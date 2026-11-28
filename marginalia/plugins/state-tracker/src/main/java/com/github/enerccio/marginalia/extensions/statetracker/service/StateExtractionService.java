@@ -189,6 +189,14 @@ public class StateExtractionService {
      * @throws StaleProposalException when the parts that are next in line are not the ones of the proposal any more
      */
     public StateApplier.Result commit(Manuscript manuscript, Proposal proposal, boolean logged) throws Exception {
+        return commit(manuscript, proposal, logged, true);
+    }
+
+    /**
+     * @param runStart whether it is the first request of a run (a commit on its own is a whole run): the state before it is kept
+     *                 whatever the limit of the checkpoints
+     */
+    public StateApplier.Result commit(Manuscript manuscript, Proposal proposal, boolean logged, boolean runStart) throws Exception {
         synchronized (processService.lockOf(manuscript)) {
             StateBook state = stateService.load(manuscript);
             StateProcessService.Before before = processService.before(state);
@@ -207,7 +215,7 @@ public class StateExtractionService {
             }
             StateApplier.Result result = StateApplier.apply(state, proposal.changes(), System.currentTimeMillis(), logged);
             stateService.save(manuscript, state);
-            processService.checkpoint(manuscript, before, Checkpoint.Kind.RUN, result.applied());
+            processService.checkpoint(manuscript, before, Checkpoint.Kind.RUN, result.applied(), runStart);
             stateService.changed(manuscript);
             return result;
         }
@@ -276,13 +284,18 @@ public class StateExtractionService {
      * automatic tidy. A change whose value is not current any more, or was locked meanwhile, is skipped.
      */
     public StateApplier.Result commitTidy(Manuscript manuscript, Proposal proposal, boolean logged) throws Exception {
+        return commitTidy(manuscript, proposal, logged, true);
+    }
+
+    /** @param runStart whether the tidy is a run of its own (not the automatic one at the end of a run), see {@link #commit} */
+    public StateApplier.Result commitTidy(Manuscript manuscript, Proposal proposal, boolean logged, boolean runStart) throws Exception {
         synchronized (processService.lockOf(manuscript)) {
             StateBook state = stateService.load(manuscript);
             StateProcessService.Before before = processService.before(state);
             state.tidied();
             StateApplier.Result result = StateApplier.apply(state, proposal.changes(), System.currentTimeMillis(), logged);
             stateService.save(manuscript, state);
-            processService.checkpoint(manuscript, before, Checkpoint.Kind.TIDY, result.applied());
+            processService.checkpoint(manuscript, before, Checkpoint.Kind.TIDY, result.applied(), runStart);
             stateService.changed(manuscript);
             return result;
         }

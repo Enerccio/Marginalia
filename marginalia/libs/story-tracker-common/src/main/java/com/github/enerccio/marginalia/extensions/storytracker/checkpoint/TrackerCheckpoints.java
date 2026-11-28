@@ -19,11 +19,13 @@ import java.util.zip.GZIPOutputStream;
  * Checkpoints of a tracker: before a run commits what it found, the whole state of the tracker in the book (with its cursor) as the
  * run found it is stored as a gzipped JSON file, so the author can undo the run (and all after it) by returning the tracker to it:
  * the next run reads the parts of the undone run again. A return to a checkpoint stores the state it replaces first, so it can be
- * undone too. A tracker keeps the last {@link #KEEP} of a book, the oldest go first.
+ * undone too. A tracker keeps the last {@link #KEEP} of a book, the oldest go first; the newest checkpoint that starts a run (the state
+ * before the first request of a series, see {@link Checkpoint#runStart()}) is kept beyond that limit, so a run of more requests than the
+ * limit can still be undone as a whole.
  * <p>
  * What a checkpoint says about itself (the part, the kind of run, the counts) is in the name of its file, so the list is read without
- * opening the files: {@code <tracker>.checkpoint.<kind>.<added>.<retracted>.<part uuid>.before.json.gz}, the part {@link #START} when
- * the tracker had read nothing. Older files have no {@code .before}: they hold the state after the run. The content is
+ * opening the files: {@code <tracker>.checkpoint.<kind>.<added>.<retracted>.<part uuid>.before[.start].json.gz}, the part {@link #START}
+ * when the tracker had read nothing, {@code .start} for the start of a run. Older files have no {@code .before}: they hold the state after the run. The content is
  * {@code {"part": uuid, "state": the state as the tracker stores it}}. How a state is serialized and put back is the tracker's.
  */
 public final class TrackerCheckpoints {
@@ -38,6 +40,7 @@ public final class TrackerCheckpoints {
 
     private static final String INFIX = ".checkpoint.";
     private static final String BEFORE = "before";
+    private static final String RUN_START = "start";
     private static final String SUFFIX = ".json.gz";
 
     /** What came of a restore. */
@@ -81,6 +84,16 @@ public final class TrackerCheckpoints {
      * @return the checkpoint, {@code null} when none was stored
      */
     public Checkpoint take(CheckpointFiles files, JsonElement state, String partUuid, Checkpoint.Kind kind, int added, int retracted) {
+        return take(files, state, partUuid, kind, added, retracted, false);
+    }
+
+    /**
+     * As above.
+     *
+     * @param runStart whether the state is the one before a whole run (the first request of a series), see {@link Checkpoint#runStart()}
+     */
+    public Checkpoint take(CheckpointFiles files, JsonElement state, String partUuid, Checkpoint.Kind kind, int added, int retracted,
+                           boolean runStart) {
         String part = partUuid == null || partUuid.isBlank() ? START : partUuid;
         if (part.contains(".")) {
             return null;
@@ -91,10 +104,10 @@ public final class TrackerCheckpoints {
             content.add("state", state);
             int a = Math.max(0, added);
             int r = Math.max(0, retracted);
-            String id = files.write(prefix + kind.name() + "." + a + "." + r + "." + part + "." + BEFORE + SUFFIX,
-                    gzip(content.toString()));
+            String id = files.write(prefix + kind.name() + "." + a + "." + r + "." + part + "." + BEFORE
+                    + (runStart ? "." + RUN_START : "") + SUFFIX, gzip(content.toString()));
             retain(files);
-            return new Checkpoint(id, part, System.currentTimeMillis(), kind, a, r, true);
+            return new Checkpoint(id, part, System.currentTimeMillis(), kind, a, r, true, runStart);
         } catch (Exception e) {
             log.warn("A checkpoint of {} can't be stored", prefix, e);
             return null;
@@ -211,11 +224,17 @@ public final class TrackerCheckpoints {
 
     // --- internals ---
 
+    /** Drops the oldest over the limit, except the newest start of a run (the latest run can always be undone as a whole). */
     private void retain(CheckpointFiles files) throws Exception {
         List<Checkpoint> all = list(files);
-        if (all.size() > keep) {
-            files.delete(all.subList(keep, all.size()).stream().map(Checkpoint::id).toList());
+        if (all.size() <= keep) {
+            return;
         }
+        Set<String> kept = new HashSet<>();
+        all.subList(0, keep).forEach(c -> kept.add(c.id()));
+        // one more than the limit when the start of the latest run is older than the ones that stay
+        all.stream().filter(Checkpoint::runStart).findFirst().ifPresent(c -> kept.add(c.id()));
+        files.delete(all.stream().map(Checkpoint::id).filter(id -> !kept.contains(id)).toList());
     }
 
     /** The checkpoint a file of this tracker holds, {@code null} for any other file. */
@@ -225,13 +244,14 @@ public final class TrackerCheckpoints {
             return null;
         }
         String[] fields = name.substring(prefix.length(), name.length() - SUFFIX.length()).split("\\.");
-        boolean before = fields.length == 5 && BEFORE.equals(fields[4]);
-        if (fields.length != 4 && !before) {
+        boolean before = fields.length >= 5 && BEFORE.equals(fields[4]);
+        boolean runStart = fields.length == 6 && before && RUN_START.equals(fields[5]);
+        if (fields.length != 4 && !(fields.length == 5 && before) && !runStart) {
             return null;
         }
         try {
             return new Checkpoint(file.id(), fields[3], file.time(), Checkpoint.Kind.valueOf(fields[0]), Integer.parseInt(fields[1]),
-                    Integer.parseInt(fields[2]), before);
+                    Integer.parseInt(fields[2]), before, runStart);
         } catch (IllegalArgumentException e) {
             return null;
         }

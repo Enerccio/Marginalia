@@ -93,7 +93,7 @@ public class KnowledgeProcessService {
                 stateService.save(manuscript, state);
                 if (report.processed() > 0 && !state.getSettings().isExtractWithModel()) {
                     // a book that reads with the model takes its checkpoints after the runs of the model
-                    checkpoint(manuscript, before, Checkpoint.Kind.READ, 0, 0);
+                    checkpoint(manuscript, before, Checkpoint.Kind.READ, 0, 0, true);
                 }
                 stateService.changed(manuscript);
             }
@@ -207,10 +207,12 @@ public class KnowledgeProcessService {
      * Takes a checkpoint of the state as the run found it (see {@link TrackerCheckpoints}), so that the run can be undone and its parts
      * read again; called by the commits of the runs with the lock of the book held, after the run was stored. A failure is logged, the
      * run stays committed.
+     *
+     * @param runStart whether the state is the one before a whole run (its first request), kept whatever the limit
      */
-    void checkpoint(Manuscript manuscript, Before before, Checkpoint.Kind kind, int added, int retracted) {
+    void checkpoint(Manuscript manuscript, Before before, Checkpoint.Kind kind, int added, int retracted, boolean runStart) {
         try {
-            checkpoints.take(files(manuscript), before.state(), before.cursor(), kind, added, retracted);
+            checkpoints.take(files(manuscript), before.state(), before.cursor(), kind, added, retracted, runStart);
         } catch (Exception e) {
             // the book is gone or not stored; there is nothing to return to then
         }

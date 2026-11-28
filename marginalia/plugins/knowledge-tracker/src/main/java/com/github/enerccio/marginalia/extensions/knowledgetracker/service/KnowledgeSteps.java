@@ -71,8 +71,8 @@ public final class KnowledgeSteps implements TrackerRun.Steps<Proposal> {
     }
 
     @Override
-    public TrackerRun.Applied commit(Proposal proposal, boolean logged) throws Exception {
-        ChangeApplier.Result result = extraction.commit(manuscript, proposal, logged);
+    public TrackerRun.Applied commit(Proposal proposal, boolean logged, boolean runStart) throws Exception {
+        ChangeApplier.Result result = extraction.commit(manuscript, proposal, logged, runStart);
         return new TrackerRun.Applied(result.added(), result.retracted(), result.added() + " added, " + result.retracted() + " retracted"
                 + (result.rejected() > 0 ? ", " + result.rejected() + " rejected (kept as old knowledge)" : ""));
     }
@@ -83,8 +83,8 @@ public final class KnowledgeSteps implements TrackerRun.Steps<Proposal> {
     }
 
     @Override
-    public TrackerRun.Applied commitTidy(Proposal proposal, boolean logged) throws Exception {
-        ChangeApplier.Result result = extraction.commitTidy(manuscript, proposal, logged);
+    public TrackerRun.Applied commitTidy(Proposal proposal, boolean logged, boolean runStart) throws Exception {
+        ChangeApplier.Result result = extraction.commitTidy(manuscript, proposal, logged, runStart);
         return new TrackerRun.Applied(result.added(), result.retracted(),
                 result.retracted() + " item(s) became old knowledge, " + result.added() + " merged item(s) added");
     }

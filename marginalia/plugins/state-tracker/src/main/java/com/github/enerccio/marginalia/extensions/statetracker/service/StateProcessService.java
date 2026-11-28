@@ -197,11 +197,12 @@ public class StateProcessService {
      * read again; called by the commits of the runs with the lock of the book held, after the run was stored. A failure is logged, the
      * run stays committed.
      *
-     * @param changes how many changes the run applied
+     * @param changes  how many changes the run applied
+     * @param runStart whether the state is the one before a whole run (its first request), kept whatever the limit
      */
-    void checkpoint(Manuscript manuscript, Before before, Checkpoint.Kind kind, int changes) {
+    void checkpoint(Manuscript manuscript, Before before, Checkpoint.Kind kind, int changes, boolean runStart) {
         try {
-            checkpoints.take(files(manuscript), before.state(), before.cursor(), kind, changes, 0);
+            checkpoints.take(files(manuscript), before.state(), before.cursor(), kind, changes, 0, runStart);
         } catch (Exception e) {
             // the book is gone or not stored; there is nothing to return to then
         }

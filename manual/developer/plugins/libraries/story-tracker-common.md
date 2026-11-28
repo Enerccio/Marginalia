@@ -64,9 +64,12 @@ taken when the run commits and keyed by the uuid of the cursor's part, `TrackerC
 that run: the run's parts are after the cursor again. (A checkpoint taken after its run would be the state the tracker is already in, the newest one
 would undo nothing and the first run could never be undone.) `TrackerCheckpoints` (one per tracker, named after it, `KEEP` = 20 per book):
 
-- `take(files, state, cursor, kind, added, retracted)` stores `{"part", "state"}` gzipped and drops the oldest over the limit. It never throws (a
-  failure is logged; the run stays committed); a `null` cursor is `START`. `Kind` is `RUN`, `TIDY`, `READ` (without the model) or `RESTORE`.
-- The metadata is in the file name, `<tracker>.checkpoint.<kind>.<added>.<retracted>.<part uuid>.before.json.gz`, so `list` (newest first) opens no
+- `take(files, state, cursor, kind, added, retracted[, runStart])` stores `{"part", "state"}` gzipped and drops the oldest over the limit. It never
+  throws (a failure is logged; the run stays committed); a `null` cursor is `START`. `Kind` is `RUN`, `TIDY`, `READ` (without the model) or `RESTORE`.
+  `runStart` marks the state before a whole run (`Checkpoint.runStart`): the retention keeps the newest such checkpoint even when it is older than the
+  last `KEEP` (then one file more than the limit), so a run of more requests than the limit, each with its checkpoint, can always be undone as a whole.
+  `CheckpointsPanel` labels that row (*the latest run starts here*).
+- The metadata is in the file name, `<tracker>.checkpoint.<kind>.<added>.<retracted>.<part uuid>.before[.start].json.gz` (`.start` for `runStart`), so `list` (newest first) opens no
   file and ignores the other files of the book. Files without `.before` (earlier 1.9.0 builds) hold the state after their run, `Checkpoint.before`
   is `false` for them. `onBranch` keeps those whose part is on the active branch, with its position (0 for `START`, on every branch).
 - `restore(files, id, branch, current, currentCursor, restorer)`: `GONE` (no such checkpoint, or the file is unreadable or does not name the part),
@@ -81,6 +84,9 @@ Tests use an in-memory implementation.
 The tracker side: the commits of its runs copy the state right after loading it (`before(state)`: its JSON and cursor, a `Before` record) and call
 `take` with that copy after the save, when the counts are known, inside the lock (the Knowledge Tracker in `ExtractionService.commit`/`commitTidy`
 and in `KnowledgeProcessService.process` when the book reads without the model; the State Tracker in `StateExtractionService.commit`/`commitTidy`).
+`Steps.commit(proposal, logged, runStart)` and `commitTidy(..., runStart)` pass the mark on: `TrackerRun` sets it on the first commit of a series and
+on a tidy run of its own, not on the later requests nor on the automatic tidy at the end of a run; the service overloads without it (a command, a
+held review, a reading without the model) are a whole run each and set it.
 The restore reads the checkpoint's state, lets it keep the current setup (`KnowledgeState.keepSetupOf`: settings and start point; `StateBook.keepSetupOf`:
 also the categories, adding back those the values use, and the settings of the clock while the marks come from the checkpoint), aligns it with the
 branch and saves it (`KnowledgeProcessService.restore`, `StateProcessService.restore`).
@@ -103,7 +109,7 @@ sequenceDiagram
             R-->>V: phase REVIEW (ProgressPanel shows "Review changes")
             V->>R: apply() or cancel()
         end
-        R->>S: commit(proposal)
+        R->>S: commit(proposal, runStart = first commit)
     end
     R->>S: tidyDue? proposeTidy / commitTidy
 ```

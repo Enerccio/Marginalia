@@ -65,8 +65,8 @@ public final class StateSteps implements TrackerRun.Steps<Proposal> {
     }
 
     @Override
-    public TrackerRun.Applied commit(Proposal proposal, boolean logged) throws Exception {
-        StateApplier.Result result = extraction.commit(manuscript, proposal, logged);
+    public TrackerRun.Applied commit(Proposal proposal, boolean logged, boolean runStart) throws Exception {
+        StateApplier.Result result = extraction.commit(manuscript, proposal, logged, runStart);
         return new TrackerRun.Applied(result.applied(), result.rejected(), result.applied() + " applied"
                 + (result.rejected() > 0 ? ", " + result.rejected() + " rejected" : "")
                 + (result.skipped() > 0 ? ", " + result.skipped() + " skipped (the state changed meanwhile)" : ""));
@@ -78,8 +78,8 @@ public final class StateSteps implements TrackerRun.Steps<Proposal> {
     }
 
     @Override
-    public TrackerRun.Applied commitTidy(Proposal proposal, boolean logged) throws Exception {
-        StateApplier.Result result = extraction.commitTidy(manuscript, proposal, logged);
+    public TrackerRun.Applied commitTidy(Proposal proposal, boolean logged, boolean runStart) throws Exception {
+        StateApplier.Result result = extraction.commitTidy(manuscript, proposal, logged, runStart);
         return new TrackerRun.Applied(result.applied(), result.rejected(), result.applied() + " value(s) tidied"
                 + (result.rejected() > 0 ? ", " + result.rejected() + " kept" : "")
                 + (result.skipped() > 0 ? ", " + result.skipped() + " skipped (the state changed meanwhile)" : ""));

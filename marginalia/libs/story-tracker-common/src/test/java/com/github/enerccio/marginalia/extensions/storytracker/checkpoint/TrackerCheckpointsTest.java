@@ -110,6 +110,46 @@ class TrackerCheckpointsTest {
     }
 
     @Test
+    void theStartOfTheLatestRunStaysOverTheLimit() throws Exception {
+        checkpoints.take(files, state("p0"), "p0", Checkpoint.Kind.RUN, 1, 0, true);
+        Checkpoint start = checkpoints.take(files, state("p1"), "p1", Checkpoint.Kind.RUN, 1, 0, true);
+        for (int n = 2; n <= 6; n++) {
+            checkpoints.take(files, state("p" + n), "p" + n, Checkpoint.Kind.RUN, n, 0);
+        }
+
+        List<Checkpoint> listed = checkpoints.list(files);
+        assertEquals(List.of("p6", "p5", "p4", "p1"), listed.stream().map(Checkpoint::partUuid).toList(),
+                "the newest three and the state before the latest run, not the start of an older run");
+        assertTrue(listed.getLast().runStart());
+        assertEquals(start.id(), listed.getLast().id());
+        assertEquals(state("p1"), checkpoints.read(files, listed.getLast()));
+    }
+
+    @Test
+    void aNewRunTakesThePlaceOfTheOldStart() throws Exception {
+        checkpoints.take(files, state("p1"), "p1", Checkpoint.Kind.RUN, 1, 0, true);
+        for (int n = 2; n <= 4; n++) {
+            checkpoints.take(files, state("p" + n), "p" + n, Checkpoint.Kind.RUN, n, 0);
+        }
+        checkpoints.take(files, state("p5"), "p5", Checkpoint.Kind.RUN, 1, 0, true);
+
+        assertEquals(List.of("p5", "p4", "p3"), checkpoints.list(files).stream().map(Checkpoint::partUuid).toList());
+    }
+
+    @Test
+    void theStartOfARunStaysWithALimitOfOne() throws Exception {
+        TrackerCheckpoints one = new TrackerCheckpoints("knowledge-tracker", 1);
+        one.take(files, state(null), null, Checkpoint.Kind.RUN, 1, 0, true);
+        one.take(files, state("p1"), "p1", Checkpoint.Kind.RUN, 1, 0);
+        one.take(files, state("p2"), "p2", Checkpoint.Kind.RUN, 1, 0);
+
+        List<Checkpoint> listed = one.list(files);
+        assertEquals(List.of("p2", TrackerCheckpoints.START), listed.stream().map(Checkpoint::partUuid).toList());
+        assertTrue(listed.getLast().isStart());
+        assertTrue(listed.getLast().runStart());
+    }
+
+    @Test
     void otherFilesOfTheBookAreLeftAlone() throws Exception {
         files.writeOther("cover.png");
         files.writeOther("state-tracker.checkpoint.RUN.1.0.p1.json.gz");

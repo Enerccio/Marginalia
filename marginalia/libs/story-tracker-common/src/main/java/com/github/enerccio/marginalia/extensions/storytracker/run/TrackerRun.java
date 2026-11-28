@@ -103,14 +103,23 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
         /** Asks the model about the next parts; a proposal without parts when nothing is waiting. */
         P propose(int maxParts, String excludeFrom, Live live) throws Exception;
 
-        /** Applies the proposal (with the choices the user made in it) and moves the cursor over its parts. */
-        Applied commit(P proposal, boolean logged) throws Exception;
+        /**
+         * Applies the proposal (with the choices the user made in it) and moves the cursor over its parts.
+         *
+         * @param runStart whether it is the first request of the run that is applied: its checkpoint (the state before the whole run)
+         *                 is kept whatever the limit of the checkpoints, see {@code TrackerCheckpoints}
+         */
+        Applied commit(P proposal, boolean logged, boolean runStart) throws Exception;
 
         /** Asks the model which values to tidy; an empty proposal (not asked) when there is nothing to tidy. */
         P proposeTidy(Live live) throws Exception;
 
-        /** Applies a reviewed tidy. */
-        Applied commitTidy(P proposal, boolean logged) throws Exception;
+        /**
+         * Applies a reviewed tidy.
+         *
+         * @param runStart whether the tidy is a run of its own (not the automatic one at the end of a run), see {@link #commit}
+         */
+        Applied commitTidy(P proposal, boolean logged, boolean runStart) throws Exception;
 
         /** Whether the automatic tidy is due at the end of a run that was not guided. */
         boolean tidyDue(boolean guided) throws Exception;
@@ -375,6 +384,7 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
         int added = 0;
         int removed = 0;
         int run = 0;
+        boolean committed = false;
         status = new Status<>(Phase.PREPARING, 0, 0, 0, 0, null, "", List.of());
         notifyListeners();
         int partsPerRun = steps.partsPerRun();
@@ -391,7 +401,9 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
                 waitForReview(run, proposal, partsRead, added, removed);
             }
             publish(Phase.APPLYING, run, null, proposal.note(), partsRead, added, removed);
-            Applied result = steps.commit(proposal, !guided);
+            // the first commit keeps the state before the whole run, however many requests follow
+            Applied result = steps.commit(proposal, !guided, !committed);
+            committed = true;
             partsRead += proposal.parts().size();
             added += result.added();
             removed += result.removed();
@@ -448,7 +460,7 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
                 lines.add("Tidy: " + steps.nothingToTidy(proposal.asked()));
                 return;
             }
-            Applied result = steps.commitTidy(proposal, true);
+            Applied result = steps.commitTidy(proposal, true, false);
             lines.add("Tidy: " + result.summary());
         } catch (CancellationException e) {
             throw e;
@@ -478,7 +490,7 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
             waitForReview(1, proposal, 0, 0, 0);
         }
         publish(Phase.APPLYING, 1, null, proposal.note());
-        Applied result = steps.commitTidy(proposal, !guided);
+        Applied result = steps.commitTidy(proposal, !guided, true);
         lines.add("Tidy: " + result.summary() + (proposal.dropped() == 0 ? "" : ", " + proposal.dropped() + " unusable answers dropped"));
         status = new Status<>(Phase.DONE, 1, 0, result.added(), result.removed(), null, "Tidy: " + result.summary(), List.copyOf(lines));
         notifyListeners();

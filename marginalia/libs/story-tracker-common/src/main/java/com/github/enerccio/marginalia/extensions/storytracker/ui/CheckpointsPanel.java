@@ -49,8 +49,11 @@ public final class CheckpointsPanel {
         VerticalLayout rows = new VerticalLayout();
         rows.setPadding(false);
         rows.setSpacing(false);
+        Checkpoint latestRun = checkpoints.stream().map(Placed::checkpoint).filter(Checkpoint::runStart).findFirst().orElse(null);
         for (Placed placed : checkpoints) {
-            Div text = new Div(new Span(describe(placed, splitCounts)));
+            String description = describe(placed, splitCounts)
+                    + (placed.checkpoint() == latestRun ? " · " + T.localized(THE_LATEST_RUN_STARTS_HERE) : "");
+            Div text = new Div(new Span(description));
             text.addClassName(StoryTrackerStyles.LOG_TEXT);
             Div row = new Div(text);
             row.addClassName(StoryTrackerStyles.LOG_ROW);

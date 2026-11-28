@@ -16,8 +16,15 @@ package com.github.enerccio.marginalia.extensions.storytracker.checkpoint;
  * @param added     how many things that run added (a tracker that does not tell added from retracted counts all its changes here)
  * @param retracted how many things that run took back or ended
  * @param before    whether the state is the one before the run (else the one after it, the old kind)
+ * @param runStart  whether it holds the state before a whole run the author (or an agent) started, a series of requests of which this
+ *                  is the first: the newest of these is kept whatever the limit of the checkpoints, so the latest run can always be
+ *                  undone as a whole
  */
-public record Checkpoint(String id, String partUuid, long time, Kind kind, int added, int retracted, boolean before) {
+public record Checkpoint(String id, String partUuid, long time, Kind kind, int added, int retracted, boolean before, boolean runStart) {
+
+    public Checkpoint(String id, String partUuid, long time, Kind kind, int added, int retracted, boolean before) {
+        this(id, partUuid, time, kind, added, retracted, before, false);
+    }
 
     public enum Kind {
         /** A run with the model over the next parts. */

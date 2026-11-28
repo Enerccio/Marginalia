@@ -60,6 +60,7 @@ public class StoryTrackerLocalization extends PluginLocalizationBundle {
     public static final String BEFORE_A_TIDY = "before a tidy";
     public static final String BEFORE_A_READING_WITHOUT_THE_MODEL = "before a reading without the model";
     public static final String BEFORE_A_RETURN_TO_A_CHECKPOINT = "before a return to a checkpoint";
+    public static final String THE_LATEST_RUN_STARTS_HERE = "the latest run starts here, kept until the next run";
     public static final String CHECKPOINT_START_OF_THE_BOOK = "Start of the book";
     public static final String RETURN_TO_THE_START_CONFIRM = "Return the tracker to how it was before it read anything? Everything it learned since is undone, and so are the changes you made by hand since then. The next run reads the story from the start point again.";
     public static final String THE_TRACKER_IS_BACK_AT_THE_START = "The tracker is back at the start";
@@ -433,6 +434,13 @@ public class StoryTrackerLocalization extends PluginLocalizationBundle {
         de(BEFORE_A_RETURN_TO_A_CHECKPOINT, "vor einer Rückkehr zu einem Prüfpunkt");
         ko(BEFORE_A_RETURN_TO_A_CHECKPOINT, "체크포인트로 돌아가기 전");
         it(BEFORE_A_RETURN_TO_A_CHECKPOINT, "prima di un ritorno a un punto di controllo");
+        ja(THE_LATEST_RUN_STARTS_HERE, "最新の実行はここから始まります（次の実行まで保持）");
+        zh(THE_LATEST_RUN_STARTS_HERE, "最近一次运行从这里开始，保留到下一次运行");
+        fr(THE_LATEST_RUN_STARTS_HERE, "la dernière exécution commence ici, gardé jusqu'à la suivante");
+        es(THE_LATEST_RUN_STARTS_HERE, "la última ejecución empieza aquí, se guarda hasta la siguiente");
+        de(THE_LATEST_RUN_STARTS_HERE, "hier beginnt der letzte Lauf, bleibt bis zum nächsten erhalten");
+        ko(THE_LATEST_RUN_STARTS_HERE, "최근 실행이 여기서 시작됨, 다음 실행까지 보관");
+        it(THE_LATEST_RUN_STARTS_HERE, "qui inizia l'ultima esecuzione, conservato fino alla prossima");
         ja(CHECKPOINT_START_OF_THE_BOOK, "本の最初");
         zh(CHECKPOINT_START_OF_THE_BOOK, "书的开头");
         fr(CHECKPOINT_START_OF_THE_BOOK, "Début du livre");

@@ -171,7 +171,9 @@ as they are now (a category you deleted since comes back when the values of the 
 everything read after the checkpoint is undone, the changes you made by hand since then too. Use it when a series of runs went
 wrong, or after you restored an older backup of the book and want the tracker to catch up from a point you trust.
 
-The tracker keeps the last 20 checkpoints of a book. They are kept among your files (*Resources*, grouped by the book), not in the
+The tracker keeps the last 20 checkpoints of a book, and always the one before the latest run, however many requests that run
+took (a long run takes a checkpoint before each of its requests): that row says *the latest run starts here*, so the whole run
+can be undone even when its other checkpoints pushed the older ones out. They are kept among your files (*Resources*, grouped by the book), not in the
 book, so book backups and copies do not include them.
 
 ### Tidying the state

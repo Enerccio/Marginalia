@@ -218,6 +218,14 @@ public class ExtractionService {
      * @param logged whether what is applied goes into the change log of the book (an automatic run, nobody reviewed it)
      */
     public ChangeApplier.Result commit(Manuscript manuscript, Proposal proposal, boolean logged) throws Exception {
+        return commit(manuscript, proposal, logged, true);
+    }
+
+    /**
+     * @param runStart whether it is the first request of a run (a commit on its own is a whole run): the state before it is kept
+     *                 whatever the limit of the checkpoints
+     */
+    public ChangeApplier.Result commit(Manuscript manuscript, Proposal proposal, boolean logged, boolean runStart) throws Exception {
         synchronized (processService.lockOf(manuscript)) {
             KnowledgeState state = stateService.load(manuscript);
             KnowledgeProcessService.Before before = processService.before(state);
@@ -228,7 +236,7 @@ public class ExtractionService {
                 throw new StaleProposalException("The story changed while the changes were being reviewed");
             }
             stateService.save(manuscript, state);
-            processService.checkpoint(manuscript, before, Checkpoint.Kind.RUN, result.added(), result.retracted());
+            processService.checkpoint(manuscript, before, Checkpoint.Kind.RUN, result.added(), result.retracted(), runStart);
             stateService.changed(manuscript);
             return result;
         }
@@ -297,13 +305,18 @@ public class ExtractionService {
      * or edited since) is skipped.
      */
     public ChangeApplier.Result commitTidy(Manuscript manuscript, Proposal proposal, boolean logged) throws Exception {
+        return commitTidy(manuscript, proposal, logged, true);
+    }
+
+    /** @param runStart whether the tidy is a run of its own (not the automatic one at the end of a run), see {@link #commit} */
+    public ChangeApplier.Result commitTidy(Manuscript manuscript, Proposal proposal, boolean logged, boolean runStart) throws Exception {
         synchronized (processService.lockOf(manuscript)) {
             KnowledgeState state = stateService.load(manuscript);
             KnowledgeProcessService.Before before = processService.before(state);
             state.tidied();
             ChangeApplier.Result result = ChangeApplier.apply(state, proposal.changes(), logged, System.currentTimeMillis());
             stateService.save(manuscript, state);
-            processService.checkpoint(manuscript, before, Checkpoint.Kind.TIDY, result.added(), result.retracted());
+            processService.checkpoint(manuscript, before, Checkpoint.Kind.TIDY, result.added(), result.retracted(), runStart);
             stateService.changed(manuscript);
             return result;
         }
