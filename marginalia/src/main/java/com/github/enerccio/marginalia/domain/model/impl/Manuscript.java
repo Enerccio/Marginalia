@@ -53,6 +53,11 @@ public class Manuscript extends ExtendableEntity {
     @Transient
     private Boolean showImagesToReaders;
 
+    // the HTTP API lists the book only when asked for all books (GET /api/v1/books?all); commands still reach it by uuid; not set: no
+    @ExtendedAttribute
+    @Transient
+    private Boolean extendedApiOnly;
+
     // the working copy of an agent, never listed with the books of the user
     private boolean agentic = false;
 
@@ -371,6 +376,14 @@ public class Manuscript extends ExtendableEntity {
 
     public void setShowImagesToReaders(Boolean showImagesToReaders) {
         this.showImagesToReaders = showImagesToReaders;
+    }
+
+    public boolean isExtendedApiOnly() {
+        return Boolean.TRUE.equals(extendedApiOnly);
+    }
+
+    public void setExtendedApiOnly(Boolean extendedApiOnly) {
+        this.extendedApiOnly = extendedApiOnly;
     }
 
     public Date getLastOpened() {

@@ -198,6 +198,104 @@ class ApiDispatcherTest extends MarginaliaTestBase {
     }
 
     @Test
+    void theFoldersAreTheFoldersOfTheUserWithTheirBooks() throws Exception {
+        User user = apiUser();
+        loginAs(user);
+        Folder top = folderService.create(uniqueName("top"), null);
+        Folder inner = folderService.create(uniqueName("inner"), top);
+        Manuscript nested = new Manuscript();
+        nested.setName(uniqueName("nested"));
+        nested.setFolder(inner);
+        nested = manuscriptService.save(nested);
+        Manuscript loose = new Manuscript();
+        loose.setName(uniqueName("loose"));
+        loose = manuscriptService.save(loose);
+        User other = apiUser();
+        loginAs(other);
+        Folder theirs = folderService.create(uniqueName("theirs"), null);
+
+        String token = key(user, ApiScope.READ);
+        Map<String, JsonObject> books = byUuid(JsonParser.parseString(call(token, "GET", "/books", null).bodyText()).getAsJsonArray());
+        JsonObject book = books.get(nested.getUuid());
+        assertThat(book.get("folder").getAsString()).isEqualTo(inner.getUuid());
+        assertThat(book.get("folderName").getAsString()).isEqualTo(inner.getName());
+        assertThat(book.get("folderPath").getAsString()).isEqualTo(top.getName() + "/" + inner.getName());
+        JsonObject outside = books.get(loose.getUuid());
+        assertThat(outside.get("folder").isJsonNull()).as("a book in no folder").isTrue();
+        assertThat(outside.get("folderName").isJsonNull()).isTrue();
+        assertThat(outside.get("folderPath").isJsonNull()).isTrue();
+
+        Map<String, JsonObject> folders = byUuid(JsonParser.parseString(call(token, "GET", "/folders", null).bodyText()).getAsJsonArray());
+        assertThat(folders).containsOnlyKeys(top.getUuid(), inner.getUuid());
+        JsonObject topJson = folders.get(top.getUuid());
+        assertThat(topJson.get("name").getAsString()).isEqualTo(top.getName());
+        assertThat(topJson.get("parent").isJsonNull()).isTrue();
+        assertThat(topJson.get("path").getAsString()).isEqualTo(top.getName());
+        assertThat(topJson.getAsJsonArray("books")).isEmpty();
+        JsonObject innerJson = folders.get(inner.getUuid());
+        assertThat(innerJson.get("parent").getAsString()).isEqualTo(top.getUuid());
+        assertThat(innerJson.get("path").getAsString()).isEqualTo(top.getName() + "/" + inner.getName());
+        assertThat(innerJson.getAsJsonArray("books").asList()).extracting(e -> e.getAsString()).containsExactly(nested.getUuid());
+        assertThat(folders).doesNotContainKey(theirs.getUuid());
+    }
+
+    @Test
+    void theBooksOnlyInTheExtendedApiAreListedWithAll() throws Exception {
+        User user = apiUser();
+        loginAs(user);
+        Folder folder = folderService.create(uniqueName("folder"), null);
+        Manuscript listed = new Manuscript();
+        listed.setName(uniqueName("listed"));
+        listed.setFolder(folder);
+        listed = manuscriptService.save(listed);
+        Manuscript hidden = new Manuscript();
+        hidden.setName(uniqueName("hidden"));
+        hidden.setFolder(folder);
+        hidden.setExtendedApiOnly(true);
+        hidden = manuscriptService.save(hidden);
+        String listedUuid = listed.getUuid();
+        String hiddenUuid = hidden.getUuid();
+
+        String token = key(user, ApiScope.READ);
+        Map<String, JsonObject> books = byUuid(JsonParser.parseString(call(token, "GET", "/books", null).bodyText()).getAsJsonArray());
+        assertThat(books).containsOnlyKeys(listedUuid);
+        assertThat(books.get(listedUuid).get("extendedApiOnly").getAsBoolean()).isFalse();
+        JsonObject inFolder = byUuid(JsonParser.parseString(call(token, "GET", "/folders", null).bodyText()).getAsJsonArray())
+                .get(folder.getUuid());
+        assertThat(inFolder.getAsJsonArray("books").asList()).extracting(e -> e.getAsString()).containsExactly(listedUuid);
+
+        for (String all : new String[]{"", "true", "1", "YES"}) {
+            Map<String, JsonObject> everything = byUuid(JsonParser.parseString(callWithQuery(token, "/books", Map.of("all", all))
+                    .bodyText()).getAsJsonArray());
+            assertThat(everything).as("all=" + all).containsOnlyKeys(listedUuid, hiddenUuid);
+            assertThat(everything.get(hiddenUuid).get("extendedApiOnly").getAsBoolean()).isTrue();
+        }
+        assertThat(byUuid(JsonParser.parseString(callWithQuery(token, "/books", Map.of("all", "false")).bodyText()).getAsJsonArray()))
+                .containsOnlyKeys(listedUuid);
+        assertThat(callWithQuery(token, "/books", Map.of("all", "maybe")).status()).isEqualTo(400);
+        JsonObject allInFolder = byUuid(JsonParser.parseString(callWithQuery(token, "/folders", Map.of("all", "true")).bodyText())
+                .getAsJsonArray()).get(folder.getUuid());
+        assertThat(allInFolder.getAsJsonArray("books").asList()).extracting(e -> e.getAsString())
+                .containsExactlyInAnyOrder(listedUuid, hiddenUuid);
+
+        // the book is still there for a command that names it
+        JsonObject result = json(call(token, "POST", "/books/" + hiddenUuid + "/commands/api-test-where", "{}"));
+        assertThat(result.get("result").getAsString()).isEqualTo(hidden.getName());
+    }
+
+    private ApiResponse callWithQuery(String token, String path, Map<String, String> query) {
+        return dispatcher.handle(new ApiRequest("GET", ApiDispatcher.PREFIX + path, query, "Bearer " + token, null));
+    }
+
+    private static Map<String, JsonObject> byUuid(JsonArray array) {
+        Map<String, JsonObject> map = new java.util.HashMap<>();
+        for (var element : array) {
+            map.put(element.getAsJsonObject().get("uuid").getAsString(), element.getAsJsonObject());
+        }
+        return map;
+    }
+
+    @Test
     void aReadKeySeesAndRunsOnlyTheCommandsThatRead() throws Exception {
         String token = key(apiUser(), ApiScope.READ);
         JsonArray commands = JsonParser.parseString(call(token, "GET", "/commands", null).bodyText()).getAsJsonArray();

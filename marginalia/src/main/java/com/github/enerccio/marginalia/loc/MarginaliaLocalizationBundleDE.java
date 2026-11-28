@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "Geplante Szene löschen");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "Die Aktivierung eines Lore-Eintrags festlegen");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "Nach beobachteten Wendungen suchen");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "Nur in der erweiterten API");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Massenänderung: Nur in der erweiterten API");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "Phrasen-Beobachtungsliste gespeichert.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "Hinzugefügte Annotationen: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Ohne Nummern wird der ganze aktive Zweig durchsucht.");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Programme, die die HTTP-API nutzen, sehen dieses Buch in ihrer Bücherliste nur, wenn sie nach allen Büchern fragen. Über seine UUID können sie weiter damit arbeiten.");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "„Nur in der erweiterten API“ wurde bei %d Buch/Büchern geändert.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "Die Sprache der eingebauten Prompts (Generierung, Zusammenfassungen, Überarbeitung, Anmerkungen, Impersonate, Agenten) und der Prompts der Plugins. Die Prompts, die du selbst geschrieben hast, bleiben, wie sie sind; die Sprache der Oberfläche wird separat festgelegt.");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Eine Phrase wird ohne Beachtung der Groß- und Kleinschreibung und als ganze Wörter gefunden, jeder Leerraum passt auf jeden Leerraum, gerade und typografische Anführungszeichen passen aufeinander; ein regulärer Ausdruck wird so verwendet, wie er geschrieben ist (ebenfalls ohne Beachtung der Groß- und Kleinschreibung). Ein Eintrag mit derselben Phrase wie ein geerbter ersetzt diesen, ein ausgeschalteter nimmt ihn heraus.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Was die Annotation eines Treffers der Phrasen-Beobachtungsliste sagt. In der Notiz ist {{match}} der gefundene Text und {{phrase}} der Eintrag der Liste. Ein Eintrag ohne Vorlage bekommt eine eingebaute Notiz.");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Aktiviere „Nur in der erweiterten API“, damit die Bücher nicht in der Bücherliste der HTTP-API stehen (Programme sehen sie, wenn sie nach allen Büchern fragen), oder deaktiviere es, um sie wieder aufzulisten; dann hake die Bücher an. Bücher, an denen ein Agent arbeitet, sind ausgegraut und können nicht geändert werden.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");

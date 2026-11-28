@@ -117,6 +117,10 @@ from its folders (see [Language](folders.md#language)).
 
 ![Changing the language of many books](../../images/mass-change-language.png)
 
+The item **Mass Change Only in the Extended API** sets the box [Only in the extended API](#the-about-tab) on many books: tick it
+to keep the books out of the book list of the [HTTP API](../account.md#api-keys), untick it to list them again, then filter and
+tick the books and press **Replace and exit**. The table shows the setting each book has now.
+
 ### Renaming many books
 
 The item **Mass Rename** renames the checked books at once. Pick how:
@@ -284,6 +288,7 @@ To start a book from a backup file, use **Import Backup as New Book** in the *Se
 | **Versions kept per part** | How many earlier versions of the text of a part the [history](version-history.md) keeps. Empty means *inherit*: the grey number in the box is the limit that applies and the line under it says which folder, your settings or the administrator sets it. **0** keeps no history. |
 | **Published** | Lets other users read the book, see [Publishing & viewer](publishing.md). Once checked, the reader link of the book (`<address of Marginalia>/view/<book ID>`) is shown under the checkbox; copy it and send it to the readers. |
 | **Show the images to readers** | Checked by default. Readers of a published book see the pictures of its parts; uncheck it to show them the text only. You always see your own pictures. |
+| **Only in the extended API** | Unchecked by default. Programs that use the [HTTP API](../account.md#api-keys) see the book in their list of books only when they ask for all books; they can still work on it by its uuid. For books that a script should not pick up by default, such as drafts or archived books. |
 
 Changes are saved as you type.
 

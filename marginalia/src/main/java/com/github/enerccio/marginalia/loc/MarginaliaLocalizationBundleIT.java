@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "Elimina una scena pianificata");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "Imposta l'attivazione di una voce del lore");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "Cerca le frasi sorvegliate");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "Solo nell'API estesa");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Modifica di massa: solo nell'API estesa");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "Elenco di frasi da sorvegliare salvato.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "Annotazioni aggiunte: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Lascia vuoti i numeri per controllare tutto il ramo attivo.");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "I programmi che usano l'API HTTP vedono questo libro nel loro elenco di libri solo quando chiedono tutti i libri. Possono comunque lavorarci tramite il suo uuid.");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "«Solo nell'API estesa» è stato cambiato su %d libro/i.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "La lingua dei prompt integrati (generazione, riassunti, riscrittura, annotazioni, impersonificazione, agenti) e dei prompt dei plugin. I prompt che hai scritto tu restano come sono; la lingua dell'interfaccia è impostata a parte.");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Una frase viene trovata senza distinguere maiuscole e minuscole e come parole intere, qualsiasi spazio corrisponde a qualsiasi spazio e le virgolette dritte e tipografiche si equivalgono; un'espressione regolare viene usata così com'è (anch'essa senza distinguere maiuscole e minuscole). Una voce con la stessa frase di una ereditata la sostituisce, una disattivata la toglie.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Ciò che dice l'annotazione di un'occorrenza dell'elenco di frasi da sorvegliare. Nella nota {{match}} è il testo trovato e {{phrase}} la voce dell'elenco. Una voce senza modello riceve una nota predefinita.");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Spunta «Solo nell'API estesa» per togliere i libri dall'elenco dei libri dell'API HTTP (i programmi li vedono quando chiedono tutti i libri), oppure toglila per elencarli di nuovo, poi spunta i libri. I libri su cui lavora un agente sono in grigio e non si possono cambiare.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

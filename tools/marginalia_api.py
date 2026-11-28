@@ -14,7 +14,7 @@ The server and the key come from the environment, so the key is never on a comma
     python3 tools/marginalia_api.py extensions                 # what is installed
     python3 tools/marginalia_api.py stop|start|uninstall|log sidequery.jar
     python3 tools/marginalia_api.py update-status | update | update-log
-    python3 tools/marginalia_api.py books | commands
+    python3 tools/marginalia_api.py books | folders [--all] | commands   # --all: also the books only in the extended API
     python3 tools/marginalia_api.py run get-book-info --book <uuid> [--args '{"name": "value"}'] [--confirm] [--wait 60]
     python3 tools/marginalia_api.py run-status <run id> | cancel <run id>
 
@@ -23,7 +23,7 @@ can-hot-install compares the commit the server runs with HEAD of this checkout: 
 and can be installed without updating it. `install` checks that first and refuses otherwise (--force skips the check; the
 server verifies every JAR anyway and rolls back one that does not fit). Uncommitted changes of the application are reported too.
 The key needs the scopes of what it is used for: install / extensions / stop / start / uninstall / log need *Manage the
-extensions*, update-status / update / update-log *Update the installation*, books / commands / run *Read* (or *Write*).
+extensions*, update-status / update / update-log *Update the installation*, books / folders / commands / run *Read* (or *Write*).
 Exit code: 0 ok, 1 the call failed or a full update is needed, 2 a usage or configuration error.
 """
 import argparse
@@ -148,7 +148,8 @@ def main():
     sub.add_parser("update-status")
     sub.add_parser("update")
     sub.add_parser("update-log")
-    sub.add_parser("books")
+    for name in ("books", "folders"):
+        sub.add_parser(name).add_argument("--all", action="store_true", help="also the books marked Only in the extended API")
     sub.add_parser("commands")
     run = sub.add_parser("run")
     run.add_argument("name")
@@ -214,7 +215,9 @@ def main():
     elif args.command == "update-log":
         show(*call("GET", "/admin/update/log", raw=True))
     elif args.command == "books":
-        show(*call("GET", "/books"))
+        show(*call("GET", "/books?all=true" if args.all else "/books"))
+    elif args.command == "folders":
+        show(*call("GET", "/folders?all=true" if args.all else "/folders"))
     elif args.command == "commands":
         show(*call("GET", "/commands"))
     elif args.command == "run":

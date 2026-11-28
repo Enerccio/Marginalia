@@ -83,10 +83,11 @@ it), `413` (too large), `422` (a command that reported an error, an extension th
 |---|---|---|
 | `GET /api/v1/version` | any | `application` (the name of `BuildInfo`, `Marginalia`), `version`, `commit`, `commitFull`, `commitTime`, `buildTime` of the running build (`BuildInfo`), `api` (1). |
 | `GET /api/v1/me` | any | The user and the key (`scopes` are the effective ones). |
-| `GET /api/v1/books` | READ | The books of the user: `uuid`, `name`, `folder`. |
+| `GET /api/v1/books?all` | READ | The books of the user: `uuid`, `name`, the folder the book is directly in: `folder` (its uuid), `folderName`, `folderPath` (the names from the top folder, separated by `/`), all three `null` for a book in no folder, and `extendedApiOnly`. Without `all` the books marked *Only in the extended API* (`Manuscript.extendedApiOnly`, an extended attribute) are left out; `all` without a value, `true`, `1` or `yes` lists them too, `false`, `0`, `no` is the default, anything else `400` (`ApiDispatcher.all`). |
+| `GET /api/v1/folders` | READ | The folders of the user (`FolderService.findAllForUser`, sorted by path): `uuid`, `name`, `parent` (the uuid of the folder it is in, `null` at the top level), `path`, `books` (the uuids of the books directly in it, those marked *Only in the extended API* only with `?all`). From `ApiTargets.folders(all)`; without targets, empty. |
 | `GET /api/v1/commands` | READ | The commands the key may run: `name`, `title`, `description`, `async`, `readOnly`, `destructive`, and `forms` (the overloads: `parameters` with `name`, `type`, `optional`, `default`, `allowed`, `min`, `max`, and `returns`). |
 | `POST /api/v1/commands/<name>` | READ / WRITE | Runs a command that needs no book. |
-| `POST /api/v1/books/<uuid>/commands/<name>` | READ / WRITE | Runs a command on a book of the user (`CommandScopes.forApi`, the book is the cage of the command as for an agent). The books are the application's `ApiTargets` (`BookApiTargets`): the list of `GET books`, the scope of a command and the session point of a call. |
+| `POST /api/v1/books/<uuid>/commands/<name>` | READ / WRITE | Runs a command on a book of the user, also one only in the extended API (`CommandScopes.forApi`, the book is the cage of the command as for an agent). The books are the application's `ApiTargets` (`BookApiTargets`): the lists of `GET books` and `GET folders` (`list(all)`, `folders(all)`), the scope of a command and the session point of a call. |
 | `GET /api/v1/runs/<id>` | READ | The state of a run of the user. |
 | `DELETE /api/v1/runs/<id>` | READ | Stops a run (`409` when it is uninterruptable now). |
 | `GET /api/v1/admin/update` | UPDATE | `UpdateService.getStatus()`: `watching`, `running`, `updateAvailable`, `runningCommit`, `remoteCommit`... |

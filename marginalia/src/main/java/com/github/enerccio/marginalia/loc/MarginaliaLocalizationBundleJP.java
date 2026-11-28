@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "予定のシーンを削除");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "ロアエントリの有効化条件を設定");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "監視フレーズを検索");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "拡張APIのみ");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "一括変更：拡張APIのみ");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "要注意フレーズ一覧を保存しました。");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "追加した注釈: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "番号を空のままにすると、アクティブなブランチ全体を検索します。");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "HTTP APIを使うプログラムは、すべての本を求めたときだけ、この本を本の一覧に表示します。uuidを指定すれば、引き続きこの本を扱えます。");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "%d冊の本の「拡張APIのみ」を変更しました。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "組み込みプロンプト（生成、要約、書き直し、注釈、代筆、エージェント）とプラグインのプロンプトの言語です。自分で書いたプロンプトはそのまま使われます。インターフェースの言語は別に設定します。");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "フレーズは大文字小文字を区別せず単語単位で探され、空白はどの空白にも、直線引用符と曲線引用符は互いに一致します。正規表現はそのまま使われます(大文字小文字は区別しません)。継承したものと同じフレーズのエントリーはそれを置き換え、無効にしたエントリーはそれを除外します。");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "要注意フレーズ一覧に一致したときの注釈の内容です。メモの中の {{match}} は見つかった語句、{{phrase}} は一覧のエントリーです。テンプレートのないエントリーには既定のメモが付きます。");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "「拡張APIのみ」をオンにすると、本はHTTP APIの本の一覧に載らなくなります（すべての本を求めたプログラムには見えます）。オフにすると再び一覧に載ります。そのうえで本にチェックを入れてください。エージェントが作業中の本はグレー表示され、変更できません。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

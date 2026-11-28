@@ -671,6 +671,11 @@ public class PhoneManuscriptPart implements ManuscriptSection {
             dialog.create();
             dialog.open();
         });
+        menu.addItem(loc.getValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY), _ -> {
+            MassExtendedApiOnlyDialog dialog = new MassExtendedApiOnlyDialog(this::refreshGrid, currentFolder);
+            dialog.create();
+            dialog.open();
+        });
     }
 
     /**

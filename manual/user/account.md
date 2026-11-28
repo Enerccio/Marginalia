@@ -319,7 +319,7 @@ Keys for programs and scripts that use Marginalia over its HTTP API (`/api/v1`):
 
 | Access | |
 |---|---|
-| **Read** | Your books and the commands that only read. |
+| **Read** | Your books and folders, and the commands that only read. |
 | **Write** | Every command, also those that change or delete; includes *Read*. |
 | **Update the installation** | Only for administrators: the [update](administration/updates.md) of the installation (its status, its log, starting it). |
 | **Manage the extensions** | Only for administrators: installing, updating, stopping and removing [extensions](administration/extensions.md). |
@@ -340,6 +340,11 @@ expires and when an administrator takes the permission away. The keys are saved 
 call, its arguments and its answers. Paste a key into **API key** at the top: the page then also lists every command that key may
 run, each with its arguments, and **Try it out** → **Execute** sends the call with that key and shows the answer. The calls are
 real: a command changes your book, an update restarts the server. The page keeps the key only while the tab is open, never on the disk.
+
+The list of your books tells the [folder](books/folders.md) each book is in (its name and its path), and the list of your folders
+shows how they nest and which books each holds. A book with **Only in the extended API** checked on its
+[About tab](books/managing-books.md#the-about-tab) is left out of both lists unless the program asks for all books (`?all`); a
+program can still work on it by its uuid.
 
 For developers, the calls are described in the [developer manual](../developer/api.md).
 

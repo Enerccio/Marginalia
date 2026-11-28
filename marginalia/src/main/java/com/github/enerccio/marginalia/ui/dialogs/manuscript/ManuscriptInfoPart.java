@@ -68,6 +68,7 @@ public class ManuscriptInfoPart implements ManuscriptDialogPart {
     private ComboBox<Protocol> protocolCombo;
     private Checkbox publishedCheckbox;
     private Checkbox showImagesCheckbox;
+    private Checkbox extendedApiOnlyCheckbox;
 
     private IntegerField totalWordCountField;
     private IntegerField totalTokenCountField;
@@ -100,9 +101,11 @@ public class ManuscriptInfoPart implements ManuscriptDialogPart {
         formLayout.setWidthFull();
         formLayout.add(nameField, tags, descriptionField);
         formLayout.setColspan(descriptionField, 2);
-        formLayout.add(languageCombo, historyLimitField, aiCombo, protocolCombo, publishedCheckbox, showImagesCheckbox);
+        formLayout.add(languageCombo, historyLimitField, aiCombo, protocolCombo, publishedCheckbox, showImagesCheckbox,
+                extendedApiOnlyCheckbox);
         formLayout.setColspan(publishedCheckbox, 2);
         formLayout.setColspan(showImagesCheckbox, 2);
+        formLayout.setColspan(extendedApiOnlyCheckbox, 2);
 
         FormLayout syntheticFormLayout = new FormLayout();
         syntheticFormLayout.setWidthFull();
@@ -181,6 +184,13 @@ public class ManuscriptInfoPart implements ManuscriptDialogPart {
         showImagesCheckbox = new Checkbox(loc.getValue(M_L.LABEL_SHOW_IMAGES_TO_READERS));
         showImagesCheckbox.setHelperComponent(new Span(loc.getValue(M_L.MSG_SHOW_IMAGES_TO_READERS_HELP)));
         showImagesCheckbox.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                autosave();
+            }
+        });
+        extendedApiOnlyCheckbox = new Checkbox(loc.getValue(M_L.LABEL_EXTENDED_API_ONLY));
+        extendedApiOnlyCheckbox.setHelperComponent(new Span(loc.getValue(M_L.MSG_EXTENDED_API_ONLY_HELP)));
+        extendedApiOnlyCheckbox.addValueChangeListener(e -> {
             if (e.isFromClient()) {
                 autosave();
             }
@@ -266,6 +276,7 @@ public class ManuscriptInfoPart implements ManuscriptDialogPart {
             manuscript.setProtocol(protocolCombo.getValue());
             manuscript.setPublished(Boolean.TRUE.equals(publishedCheckbox.getValue()));
             manuscript.setShowImagesToReaders(Boolean.TRUE.equals(showImagesCheckbox.getValue()));
+            manuscript.setExtendedApiOnly(Boolean.TRUE.equals(extendedApiOnlyCheckbox.getValue()));
 
             manuscript = parent.save();
             parent.setHeaderTitle(manuscript.getName());
@@ -339,6 +350,7 @@ public class ManuscriptInfoPart implements ManuscriptDialogPart {
             nameField.setValue(StringUtils.defaultString(manuscript.getName()));
             publishedCheckbox.setValue(manuscript.isPublished());
             showImagesCheckbox.setValue(manuscript.isShowImagesToReaders());
+            extendedApiOnlyCheckbox.setValue(manuscript.isExtendedApiOnly());
             descriptionField.setValue(StringUtils.defaultString(manuscript.getDescription()));
             languageCombo.load(manuscript.getOwnLanguage(), manuscript.getFolder());
             historyLimitField.load(manuscript.getHistoryMaxVersions(), manuscriptService.resolveInheritedHistoryLimit(manuscript.getFolder()));

@@ -171,6 +171,7 @@ public class ManuscriptPart implements ManuscriptSection {
         massChangesItem.getSubMenu().addItem(loc.getValue(L.LABEL_MASS_CHANGE_MODEL_PROTOCOL), _ -> openMassChangeDialog());
         massChangesItem.getSubMenu().addItem(loc.getValue(L.LABEL_MASS_CHANGE_LANGUAGE), _ -> openMassChangeLanguageDialog());
         massChangesItem.getSubMenu().addItem(loc.getValue(L.LABEL_MASS_RENAME), _ -> openMassRenameDialog());
+        massChangesItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY), _ -> openMassExtendedApiOnlyDialog());
         massChangesItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_TAG_FOLDERS), _ -> openTagFoldersDialog());
         Button importButton = new Button(loc.getValue(M_L.LABEL_IMPORT), Solid.FILE_IMPORT.create(),
                 event -> new NewBookAction(this::openManuscript, currentFolder).runImport());
@@ -703,6 +704,18 @@ public class ManuscriptPart implements ManuscriptSection {
             locals = {@APILocals(name = "dialog", type = MassChangeLanguageDialog.class)})
     private void openMassChangeLanguageDialog() {
         MassChangeLanguageDialog dialog = new MassChangeLanguageDialog(this::refreshGrid, currentFolder);
+        dialog.create();
+        dialog.open();
+    }
+
+    /**
+     * Opens the dialog that sets <i>Only in the extended API</i> on many books at once; the list is read again when it is closed.
+     */
+    @PublicAPI(from = "1.9.1",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "dialog", type = MassExtendedApiOnlyDialog.class)})
+    private void openMassExtendedApiOnlyDialog() {
+        MassExtendedApiOnlyDialog dialog = new MassExtendedApiOnlyDialog(this::refreshGrid, currentFolder);
         dialog.create();
         dialog.open();
     }

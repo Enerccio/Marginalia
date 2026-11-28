@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "Delete planned scene");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "Set the activation of a lore entry");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "Scan for watched phrases");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "Only in the extended API");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Mass Change Only in the Extended API");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "Phrase watch list saved.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "Annotations added: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Leave the numbers empty to scan the whole active branch.");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Programs that use the HTTP API see this book in their list of books only when they ask for all books. They can still work on it by its uuid.");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "Only in the extended API was changed on %d book(s).");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "The language of the built-in prompts (generation, summaries, redraft, annotations, impersonate, agents) and of the plugins' prompts. The prompts you wrote yourself stay as they are; the language of the interface is set apart.");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "A phrase is found regardless of case and as whole words, any white space matches any white space and straight and curly quotes match each other; a regular expression is used as written (also regardless of case). An entry with the same phrase as an inherited one replaces it, and one that is off takes it out.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "What the annotation of a hit of the phrase watch list says. In the note {{match}} is the words found and {{phrase}} the entry of the list. An entry without a template gets a built-in note.");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Tick Only in the extended API to leave the books out of the book list of the HTTP API (programs see them when they ask for all books), or untick it to list them again, then check the books. Books an agent works on are grayed out and can't be changed.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

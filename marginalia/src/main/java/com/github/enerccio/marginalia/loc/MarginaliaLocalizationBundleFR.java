@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "Supprimer une scène planifiée");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "Définir l'activation d'une entrée de lore");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "Rechercher les expressions surveillées");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "Seulement dans l'API étendue");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Modification en masse : seulement dans l'API étendue");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "Liste de phrases à surveiller enregistrée.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "Annotations ajoutées : %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Laissez les numéros vides pour parcourir toute la branche active.");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Les programmes qui utilisent l'API HTTP ne voient ce livre dans leur liste de livres que lorsqu'ils demandent tous les livres. Ils peuvent toujours y travailler par son uuid.");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "« Seulement dans l'API étendue » a été modifié sur %d livre(s).");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Une discussion qui répond aux questions sur Marginalia à partir de son manuel, pour les utilisateurs ayant l'autorisation Assistant d'aide. Choisissez l'un de vos propres modèles ; les utilisateurs n'ont pas besoin des leurs.");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "La langue des prompts intégrés (génération, résumés, réécriture, annotations, rédaction des instructions, agents) et des prompts des plugins. Les prompts que vous avez écrits vous-même restent tels quels ; la langue de l'interface se règle à part.");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Une phrase est trouvée sans tenir compte de la casse et en mots entiers, tout espace correspond à tout espace et les guillemets droits et typographiques se correspondent ; une expression régulière est utilisée telle quelle (elle aussi sans tenir compte de la casse). Une entrée ayant la même phrase qu'une entrée héritée la remplace, et une entrée désactivée la retire.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Ce que dit l'annotation d'une occurrence de la liste de phrases à surveiller. Dans la note, {{match}} est le texte trouvé et {{phrase}} l'entrée de la liste. Une entrée sans modèle reçoit une note intégrée.");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Cochez « Seulement dans l'API étendue » pour retirer les livres de la liste des livres de l'API HTTP (les programmes les voient quand ils demandent tous les livres), ou décochez-le pour les lister de nouveau, puis cochez les livres. Les livres sur lesquels travaille un agent sont grisés et ne peuvent pas être modifiés.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Résume tout jusqu'ici et remplace les tours précédents par le résumé, pour libérer le contexte. L'argument, s'il y en a un, indique sur quoi le résumé doit insister.");

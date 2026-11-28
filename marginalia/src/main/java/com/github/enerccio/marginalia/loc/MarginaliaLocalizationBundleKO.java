@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "계획된 장면 삭제");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "로어 항목의 활성화 설정");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "감시 문구 검사");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "확장 API에서만");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "일괄 변경: 확장 API에서만");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "주의 문구 목록을 저장했습니다.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "추가된 주석: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "번호를 비워 두면 활성 브랜치 전체를 검사합니다.");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "HTTP API를 쓰는 프로그램은 모든 책을 요청할 때만 이 책을 책 목록에서 봅니다. uuid로는 계속 이 책을 다룰 수 있습니다.");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "책 %d권의 '확장 API에서만'을 변경했습니다.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "내장 프롬프트(생성, 요약, 재작성, 주석, 대필, 에이전트)와 플러그인 프롬프트의 언어입니다. 직접 작성한 프롬프트는 그대로 유지되며, 인터페이스 언어는 별도로 설정합니다.");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "문구는 대소문자를 구분하지 않고 단어 단위로 찾으며, 모든 공백은 어떤 공백과도 일치하고 곧은 따옴표와 둥근 따옴표는 서로 일치합니다. 정규식은 작성된 그대로 사용됩니다(역시 대소문자 구분 없음). 상속된 항목과 같은 문구의 항목은 그것을 대체하고, 꺼진 항목은 그것을 제외합니다.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "주의 문구 목록에 걸린 항목의 주석 내용입니다. 메모에서 {{match}}는 찾은 단어, {{phrase}}는 목록의 항목입니다. 템플릿이 없는 항목에는 기본 메모가 붙습니다.");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "'확장 API에서만'을 켜면 책이 HTTP API의 책 목록에서 빠지고(모든 책을 요청한 프로그램에는 보입니다), 끄면 다시 목록에 나옵니다. 그다음 책을 체크하세요. 에이전트가 작업 중인 책은 회색으로 표시되며 바꿀 수 없습니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

@@ -842,6 +842,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_DELETE_PLANNED_SCENE, "Eliminar una escena planificada");
         setValue(M_L.LABEL_COMMAND_SET_LORE_ENTRY_ACTIVATION, "Definir la activación de una entrada de lore");
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "Buscar las frases vigiladas");
+        setValue(M_L.LABEL_EXTENDED_API_ONLY, "Solo en la API extendida");
+        setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Cambio masivo: solo en la API extendida");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1468,6 +1470,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "Lista de frases vigiladas guardada.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "Anotaciones añadidas: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Deja los números vacíos para revisar toda la rama activa.");
+        setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Los programas que usan la API HTTP ven este libro en su lista de libros solo cuando piden todos los libros. Pueden seguir trabajando con él por su uuid.");
+        setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "«Solo en la API extendida» se cambió en %d libro(s).");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");
@@ -1578,6 +1582,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PROMPT_LANGUAGE, "El idioma de los prompts integrados (generación, resúmenes, reescritura, anotaciones, suplantación, agentes) y de los prompts de los plugins. Los prompts que escribiste tú se quedan como están; el idioma de la interfaz se configura aparte.");
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Una frase se encuentra sin distinguir mayúsculas y como palabras completas, cualquier espacio coincide con cualquier espacio y las comillas rectas y tipográficas coinciden entre sí; una expresión regular se usa tal cual (también sin distinguir mayúsculas). Una entrada con la misma frase que una heredada la sustituye, y una desactivada la quita.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Lo que dice la anotación de una coincidencia de la lista de frases vigiladas. En la nota, {{match}} es el texto encontrado y {{phrase}} la entrada de la lista. Una entrada sin plantilla recibe una nota predeterminada.");
+        setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Marca «Solo en la API extendida» para dejar los libros fuera de la lista de libros de la API HTTP (los programas los ven cuando piden todos los libros), o desmárcalo para listarlos de nuevo; luego marca los libros. Los libros en los que trabaja un agente aparecen en gris y no se pueden cambiar.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");

@@ -164,7 +164,8 @@ Books never clash: their names may repeat.
 
 The **Manage → Mass changes** menu of the list (and the buttons of Organise) change many books at once. **Mass Change
 Model/Protocol** puts one model and/or one protocol on the books, **Mass Change Language** a language, **Mass Rename**
-adds a prefix or a postfix to their names, replaces a text in them or numbers them, **Tag books**
+adds a prefix or a postfix to their names, replaces a text in them or numbers them, **Mass Change Only in the Extended API**
+keeps them out of the book list of the HTTP API or lists them again (menu only), **Tag books**
 and **Tag folders** add or remove a tag. See [Managing books](managing-books.md#tagging-many-books-at-once). From the list they
 work on the books of the current folder, with their own **Include subfolders**.
 
