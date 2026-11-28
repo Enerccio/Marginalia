@@ -91,27 +91,30 @@ against.
   `GenerationListener`, `Runs`.
 - [ ] **DTOs in the wrong package.** `InferenceService` imports `LLMChatMessage` and `LLMToolCall` from
   `impl.generation.dto`; they belong next to the inference API.
-- [ ] **Generic services that name story entities:** `SessionPoint`, `CleanupServiceImpl`, `UsageContext` /
+- [x] **Generic services that name story entities:** `SessionPoint`, `CleanupServiceImpl`, `UsageContext` /
   `UsageServiceImpl`, `ResourceServiceImpl`, `TagRelationService`, `IPCService`, `CommandServiceImpl`. Each needs a
-  registration point in place of the hard reference.
-- [ ] **Story registries in `extensions`:** `AnnotationFactsRegistry`, `ExportTextRegistry`, `PartTextRegistry` move
-  to layer 3.
-- [ ] **Registries that are one file:** `persistence.xml`, `services-config.xml`, the Flyway migrations, the key
-  enums with their bundles (split per layer already: `L` and `M_L`, the VN adds its own enum and `TextBundle`s), `Defaults*`, `CssStyles`. Each needs a form per module.
-- [ ] **Tests:** `MarginaliaTestBase` and `MockLLMServer` become a test support module.
+  registration point in place of the hard reference. Done in Phase 1 of `TODO.REFACTOR.md`.
+- [x] **Story registries in `extensions`:** `AnnotationFactsRegistry`, `ExportTextRegistry`, `PartTextRegistry` move
+  to layer 3. Done (`TODO.REFACTOR.md`, Phase 1, item 10).
+- [x] **Registries that are one file:** `persistence.xml`, `services-config.xml`, the Flyway migrations, the key
+  enums with their bundles (split per layer already: `L` and `M_L`, the VN adds its own enum and `TextBundle`s), `Defaults*`, `CssStyles`. Each needs a form per module. Done in Phase 2 of `TODO.REFACTOR.md`: the XML,
+  `persistence.xml` and the migrations are per application, `L` / `M_L`, `CssStyles` / `MarginaliaCssStyles`.
+- [x] **Tests:** `MarginaliaTestBase` and `MockLLMServer` become a test support module. Done: the platform's
+  test-jar (`PlatformTestBase`, `MockLLMServer`, the CRUD contracts).
 
 ## Order of work
 
-1. [ ] Fix the leaks above in place, without changing modules, so the tests keep passing.
-2. [ ] Extract the platform module, same packages.
+1. [x] Fix the leaks above in place, without changing modules, so the tests keep passing.
+2. [x] Extract the platform module, same packages (`marginalia/platform`, `TODO.REFACTOR.md`).
 3. [ ] Extract the narrative core, once the needs of the visual novel are concrete enough to shape the payload of a
    node, with the hooks the visual novel needs (the payload of a node, resolving a branch).
 4. [ ] Create the visual novel repository with Marginalia as a submodule and start the application there.
 
 ## Open questions
 
-- How `ajc` weaving and `BuildTimeWeaver` behave per module was not checked. This is the main technical risk of step 2.
-- Vaadin frontend resources (`src/main/frontend`, `shared-styles.css`) served from a module JAR.
+- ~~How `ajc` weaving and `BuildTimeWeaver` behave per module.~~ Answered by step 2: each module weaves its own classes.
+- ~~Vaadin frontend resources served from a module JAR.~~ Answered by step 2: `platform-styles.css` and the widget
+  modules come from the platform JAR (`frontend/generated/jar-resources`).
 - Whether the plugins that are useful to both applications need anything besides the platform (most name story
   classes today).
 - Flyway: decided (`TODO.REFACTOR.md`, Phase 2): one history per application, the platform ships no migrations;

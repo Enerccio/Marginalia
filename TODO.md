@@ -69,7 +69,7 @@ Items marked 🧩 are good candidates for an extension (OSGi plugin) instead of 
      `CleanupService.registerContributor`, the context-variable API, and the 4 existing plugins as examples.
    - ✅ How to add an entity (persistence.xml, Flyway migration, `@CleanupReference`, backup/export impact).
 
-8. **Build & CI.**
+8. ✅ **Build & CI.** Done (every point below), apart from signing, which is not planned.
    - ✅ No CI. Add a GitHub Actions workflow: build core + all plugins, run tests, build the Docker image.
    - ✅ Parent/aggregator POM: plugins are separate projects depending on `marginalia:1.2.0` and are **not built or
      shipped by the Dockerfile**. Make a multi-module build, and decide whether bundled plugins ship preinstalled.
@@ -92,7 +92,7 @@ Items marked 🧩 are good candidates for an extension (OSGi plugin) instead of 
      it first (`tools/version_from_tag.sh`, every building job of `desktop.yml` and `server.yml`; a `pom.xml` that says another
      version only warns). Not planned: signing; an `.rpm`/AppImage if somebody asks.
 
-9. **WAR size / dependency hygiene.** The WAR was ~200 MB. `tika-parsers-standard-package` + `tika-async-cli`
+9. ✅ **WAR size / dependency hygiene.** The WAR was ~200 MB. `tika-parsers-standard-package` + `tika-async-cli`
    were unused and are removed (the WAR is ~185 MB; the export tests declare PDFBox themselves). `Resource` is now used for the image attachments of parts (story editor, exports) and listed in the Resources tab. Logging moved from `slf4j-log4j12` + `reload4j` to logback (`log4j-to-slf4j` for the `log4j-api` of POI). ✅ Done.
 
 10. ✅ **Story export.** The active branch (range of messages) is exported from the settings menu of the story editor
@@ -370,6 +370,9 @@ Most are 🧩 plugin-sized; the ones that need a core hook say so.
     structured, editable panel over them (date/time, location, who is present, injuries, inventory) that a side query
     updates after each part, plus a timeline view across the branch. Catches "it was night, now it is noon" and items
     that vanish.
+    ✅ Mostly: the **State Tracker** plugin (1.9.0) keeps what the characters wear, carry and hold, injuries and mood, proposed by the
+    model after each part, and its **story clock** follows the time of the story. Open: the place and who is present as state, and
+    the timeline view (106).
 41. ✅ **Continuity checker.** Done by the annotations (54): *Annotate with AI* (menu of a part), the batch over a range of parts and
     `/generate-annotation` check a part against the story around it, the lore and the existing notes with an instruction like
     "flag continuity errors", and the findings are notes, not edits (*Redraft* then fixes the accepted ones). Since 1.5.0 the
@@ -1015,6 +1018,9 @@ From a look over the feature list for what a writer would miss. Numbers continue
      events in the order of story time. A date or offset per part (typed, or proposed by the model with the trackers'
      batch), a timeline view over the active branch, and the current date and "how long ago" facts offered to the prompt
      and to the annotation reviewer (`{{{facts}}}`): travel times, ages and "three days ago" are where long books break.
+     ✅ Partly: the State Tracker's story clock gives every processed part its story time (`set-story-time` fixes one by hand),
+     values remember their story day, and the prompt gets the current time. Open: the timeline view and "how long ago" facts for
+     the annotation reviewer.
 
 ### Sharing and distribution
 

@@ -10,25 +10,16 @@ not needed so far).
 Read from the code at commit `f2f64a955`. Points marked **(check)** were not read to the end and must be confirmed before they are
 relied on.
 
-## Where the work stopped (2026-11-12)
+## What is left (checked 2026-11-28)
 
-To pick up on another machine; delete this section when it is done.
+The work is done (item 101 of `TODO.md`; the full suite and the browser check passed 2026-11-12, the open items of the
+steps were built 2026-11-17, so the "Not done" lists of the steps below are older than that). Left:
 
-1. **Full suite: passes.** The last full run (repo root, `mvn clean test -Dvaadin.skip=true -Dbuild.dir=/tmp/marginalia-build`,
-   17.5 min) passed 6,177 tests: the app's 4,888 and the plugins' (20 projects with tests), none failed or skipped. The two runs
-   before failed on tests that disturbed each other in one JVM, fixed since: the current `UI` is cleared after every test
-   (`MarginaliaTestBase`), the agent tests wait for their workers (`AgentTestBase`), `quietBackgroundWriters()` for the migration
-   tests, and the size worker and the activity tracker no longer write from a run they scheduled before they were set manual. If a
-   test fails only in the full run, look for a background writer first (a thread dump at the failure shows it). No need to run it
-   again before the browser check.
-2. ~~**The browser check**~~: done 2026-11-12, every line works (the fixes it needed are in the commits of that day). The phone in the
-   background (6d) is still untested on a device.
-3. **Developer docs:** `python3 tools/check_dev_docs.py` flags 33 pages (most from the earlier steps); review them against the code
-   and stamp each with `--stamp` in a commit of its own.
-4. Optional: a code review of the commits of this work (`097b30d14` onwards), mainly the fold / detach / close paths of
+1. The checks on a phone and in a real browser, among them the phone in the background (6d).
+2. Optional: a code review of the commits of this work (`097b30d14` onwards), mainly the fold / detach / close paths of
    `FloatingWindow` and the plugins' `onDetach`.
-5. ~~Then the open items of the steps below~~: built 2026-11-17 (the list is in item 101 of `TODO.md`); the "Not done" lists of the
-   steps below are older than that. Left: the checks on a phone and in a real browser.
+
+The developer docs are tracked by `python3 tools/check_dev_docs.py`, not here.
 
 ## Summary
 

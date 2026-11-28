@@ -36,7 +36,7 @@ back.
       class names an `app` class, or when a class has no layer. Today's references are in
       `layers/allowed-leaks.txt`, which may only shrink (a fixed one fails until its line is deleted); Phase 1 empties
       it. At the start: 153 references from 33 platform classes. `-Dlayers.update=true` rewrites the list after a change of the map.
-- [ ] Once Phase 2 is done the module border itself enforces this; the test stays to keep the split packages honest.
+- [x] Phase 2 is done: the module border itself enforces this; the test stays to keep the split packages honest.
 
 ### First cut of the map
 
@@ -237,7 +237,7 @@ Found on the way, to decide:
       compiler does it now). On the way, `DatabaseCheck` no longer hard-codes Marginalia: the migration location and
       the core tables are a `DatabaseCheck.Schema` on the `configuration` bean (`MarginaliaDatabase.SCHEMA`), and the
       default folder name is a property (`defaultFolderName`). JaCoCo still reports the app's classes only.
-- [ ] **Packaging.** The WAR has the platform JAR in `WEB-INF/lib`; the desktop app and Docker image unchanged in
+- [x] **Packaging.** The WAR has the platform JAR in `WEB-INF/lib`; the desktop app and Docker image unchanged in
       behaviour. Check the release workflows and `bin/` scripts that call `mvn install` of the app (they must install
       the platform first, the root build does it). Done with the spike, not run yet: the workflows build the app from
       the root with `-pl marginalia -am`; the Dockerfile installs the platform before the app (and downloads only the
@@ -255,9 +255,11 @@ Found on the way, to decide:
       distribution too (2026-11-18, `mvn -Pdesktop -Ddesktop.installerRequired=true -pl marginalia -am package`, Apple
       Silicon): the portable folder, the app image and the `.dmg` are built, the WAR inside has the platform JAR, and the
       app image and the portable launcher both start and serve the page and `/jobs` (the smoke test of `desktop.yml`).
-      Not run yet: the workflows (Linux and Windows desktop builds, the plugins job).
-- [ ] **Docs.** `CLAUDE.md` (commands, module layout), `manual/developer/building.md`, architecture and plugin pages;
-      `tools/check_dev_docs.py` `covers` paths that moved.
+      The workflows too: the `Server` and `Desktop` runs of the `v1.9.0` release (2026-11-24) passed, the Linux and
+      Windows desktop builds and the plugins job included.
+- [x] **Docs.** `CLAUDE.md` (commands, module layout), `manual/developer/building.md`, architecture and plugin pages;
+      `tools/check_dev_docs.py` `covers` paths that moved. Done: `CLAUDE.md`, `building.md`, `architecture.md` and the
+      plugin pages describe the platform module.
 
 Done when the WAR, the desktop app and all plugins build from the root, the full suite passes, and a 1.8 database
 starts on it without a migration error.

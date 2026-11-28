@@ -1170,7 +1170,7 @@ sets the lock's `lastTextModel` (per lock uuid, in memory) when a job is taken, 
 (a caller's own value is replaced). `GpuArbiterTest` has the cases (the text job sees its own model, speech before any text job gets it
 empty, after it keeps it, one lock does not see another's). Docs: *Administration → GPUs*, `gpu-locks.md`, the help of the step dialog.
 
-## BUG-67 - Resources: no way to store a file that is already on the disk, so Joi builds `Resource` rows by hand (low)
+~~## BUG-67 - Resources: no way to store a file that is already on the disk, so Joi builds `Resource` rows by hand (low)~~
 
 Found in Joi (2026-11-23), while its chat images were stored.
 
