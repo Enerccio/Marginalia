@@ -21,7 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * ({@code platform-test-migration} in the platform's test-jar), written from Marginalia's schema. This keeps them in
  * step: every table they create exists in a database migrated by Marginalia's migrations, with the same columns (name,
  * type, not null, primary key) and the same indexes. A change of a platform table in a Marginalia migration fails here
- * until the platform's test migrations get the same change (a new migration there).
+ * until the platform's test migrations get the same change (a new migration there). The tables of the platform's own test
+ * entities ({@code test_*}) are left out.
  */
 class PlatformSchemaTest {
 
@@ -38,6 +39,8 @@ class PlatformSchemaTest {
 
         assertThat(platform.keySet()).as("tables of the platform's test migrations")
                 .containsAll(DatabaseCheck.Schema.PLATFORM.coreTables());
+        // the tables of the platform's own test entities (test_*) are no application's
+        platform.keySet().removeIf(table -> table.startsWith("test_"));
         Map<String, List<String>> expected = new TreeMap<>();
         platform.keySet().forEach(table -> expected.put(table, marginalia.get(table)));
         assertThat(platform).as("the platform tables (platform-test-migration) against Marginalia's migrations")
