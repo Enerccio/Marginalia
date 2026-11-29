@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.domain.service.DatabaseBackupService.Datab
 import com.github.enerccio.marginalia.domain.service.OsgiService;
 import com.github.enerccio.marginalia.domain.service.OsgiService.ExtensionReport;
 import com.github.enerccio.marginalia.domain.service.manual.AdminDataSource;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import org.osgi.framework.Bundle;
 import org.springframework.web.context.request.RequestAttributes;
 

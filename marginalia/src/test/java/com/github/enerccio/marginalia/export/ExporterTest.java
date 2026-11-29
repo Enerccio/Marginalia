@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -48,7 +48,7 @@ class ExporterTest extends MarginaliaTestBase {
     }
 
     private byte[] export(Exporter exporter, boolean headers) throws Exception {
-        return exporter.export(options(headers), story(), new ProgressBarDialog(false));
+        return exporter.export(options(headers), story(), ExportProgress.NONE);
     }
 
     private Exporter exporter(String extension) {
@@ -172,7 +172,7 @@ class ExporterTest extends MarginaliaTestBase {
         for (int i = 0; i < 30; i++) {
             messages.add(message(("Lorem ipsum dolor sit amet. ".repeat(150) + "\n\n").repeat(3)));
         }
-        byte[] data = exporter("epub").export(options(false), messages, new ProgressBarDialog(false));
+        byte[] data = exporter("epub").export(options(false), messages, ExportProgress.NONE);
 
         List<String> names = new ArrayList<>();
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(data))) {
@@ -194,7 +194,7 @@ class ExporterTest extends MarginaliaTestBase {
     }
 
     private byte[] exportChapters(Exporter exporter, boolean headers) throws Exception {
-        return exporter.export(options(headers), chapters(), new ProgressBarDialog(false));
+        return exporter.export(options(headers), chapters(), ExportProgress.NONE);
     }
 
     private static String entry(byte[] epub, String name) throws Exception {
@@ -228,11 +228,11 @@ class ExporterTest extends MarginaliaTestBase {
     void storyWithoutHeadingsHasNoContents() throws Exception {
         List<ChatMessage> plain = List.of(message("Just a text."), message("And another one."));
         for (String extension : List.of("html", "epub")) {
-            String content = new String(exporter(extension).export(options(true), plain, new ProgressBarDialog(false)),
+            String content = new String(exporter(extension).export(options(true), plain, ExportProgress.NONE),
                     StandardCharsets.ISO_8859_1);
             assertThat(content).as(extension).doesNotContain("chapter_1").doesNotContain("class=\"contents\"");
         }
-        byte[] pdf = exporter("pdf").export(options(false), plain, new ProgressBarDialog(false));
+        byte[] pdf = exporter("pdf").export(options(false), plain, ExportProgress.NONE);
         try (PDDocument document = Loader.loadPDF(pdf)) {
             assertThat(new PDFTextStripper().getText(document)).doesNotContain("Contents");
         }
@@ -258,7 +258,7 @@ class ExporterTest extends MarginaliaTestBase {
         for (int i = 0; i < 30; i++) {
             messages.add(message("# Chapter " + (i + 1) + "\n\n" + ("Lorem ipsum dolor sit amet. ".repeat(150) + "\n\n").repeat(3)));
         }
-        byte[] data = exporter("epub").export(options(false), messages, new ProgressBarDialog(false));
+        byte[] data = exporter("epub").export(options(false), messages, ExportProgress.NONE);
 
         String nav = entry(data, "OEBPS/nav.xhtml");
         assertThat(nav).contains("<a href=\"part1.xhtml#chapter_1\">Chapter 1</a>");
@@ -299,7 +299,7 @@ class ExporterTest extends MarginaliaTestBase {
         for (int i = 1; i <= 12; i++) {
             messages.add(message("# Chapter " + i + "\n\n" + ("Lorem ipsum dolor sit amet. ".repeat(60) + "\n\n").repeat(2)));
         }
-        byte[] data = exporter("pdf").export(options(true), messages, new ProgressBarDialog(false));
+        byte[] data = exporter("pdf").export(options(true), messages, ExportProgress.NONE);
 
         try (PDDocument document = Loader.loadPDF(data)) {
             var destinations = document.getDocumentCatalog().getNames().getDests().getNames();
@@ -362,7 +362,7 @@ class ExporterTest extends MarginaliaTestBase {
     @Test
     void emptyStoryProducesFile() throws Exception {
         for (Exporter exporter : exporterService.getExporters()) {
-            byte[] data = exporter.export(options(false), List.of(), new ProgressBarDialog(false));
+            byte[] data = exporter.export(options(false), List.of(), ExportProgress.NONE);
             // plain text and Markdown of nothing are nothing, every other format is a container with its own structure
             if (!List.of("txt", "md").contains(exporter.getFileExtension())) {
                 assertThat(data).as(exporter.getName()).isNotEmpty();

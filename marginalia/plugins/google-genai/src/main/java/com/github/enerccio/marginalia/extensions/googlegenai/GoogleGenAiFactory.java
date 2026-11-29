@@ -7,7 +7,7 @@ import com.github.enerccio.marginalia.domain.service.InferenceService;
 import com.github.enerccio.marginalia.domain.service.InferenceServices;
 import com.github.enerccio.marginalia.domain.service.ImageTokenizer;
 import com.github.enerccio.marginalia.domain.service.TokenizerResolver;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 import com.github.enerccio.marginalia.domain.service.impl.inference.tokenizer.TokenizerStrategy;
 import com.github.enerccio.marginalia.extensions.ExtensionAIFactory;
 import com.github.enerccio.marginalia.extensions.ExtensionAIForm;

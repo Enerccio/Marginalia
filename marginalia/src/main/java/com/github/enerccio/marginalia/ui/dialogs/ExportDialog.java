@@ -6,6 +6,7 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportLoreEntry;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
@@ -375,7 +376,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
             Path target = null;
             try {
                 target = Files.createTempFile("marginalia-export-", "." + exporter.getFileExtension());
-                exporter.exportTo(options, messages, dialog, target);
+                exporter.exportTo(options, messages, new DialogProgress(dialog), target);
                 if (dialog.manualCancel) {
                     // the exporter ended the dialog itself (it had nothing to export), there is nothing to download
                     deleteQuietly(target);
@@ -464,5 +465,37 @@ public class ExportDialog extends Dialog implements LLMInteract {
         }
         base = base.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
         return (base.isEmpty() ? "export" : base) + extension;
+    }
+
+    /** The progress window of an export as the {@link ExporterService.ExportProgress} of the exporter. */
+    private static final class DialogProgress implements ExporterService.ExportProgress {
+
+        private final ProgressBarDialog dialog;
+
+        private DialogProgress(ProgressBarDialog dialog) {
+            this.dialog = dialog;
+        }
+
+        @Override
+        public void updateProgress() {
+            dialog.updateProgress();
+        }
+
+        @Override
+        public void stopWithoutResult(String message) {
+            // the after action sees the flag and offers no download, as after a failed export
+            dialog.manualCancel = true;
+            dialog.vaadinLocked(() -> {
+                dialog.close();
+                if (message != null) {
+                    Notification.warning(message, Notification.DURATION_LONGER);
+                }
+            });
+        }
+
+        @Override
+        public void warn(String message) {
+            dialog.vaadinLocked(() -> Notification.warning(message));
+        }
     }
 }

@@ -4,8 +4,6 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -139,43 +137,21 @@ public final class AudiobookExporter implements ExporterService.Exporter {
         return new Gathered(chapters, left);
     }
 
-    /**
-     * Has the export dialog end the progress window without its result window (what the dialog does for a failed export: the field is protected, a plugin
-     * reaches it by reflection). False when that is not possible, the export then fails with the message.
-     */
-    private static boolean stopWithoutResult(ProgressBarDialog progress) {
-        try {
-            java.lang.reflect.Field field = ProgressBarDialog.class.getDeclaredField("manualCancel");
-            field.setAccessible(true);
-            field.setBoolean(progress, true);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            AudiobookLog.get().warn("The export could not be stopped quietly: {}", e.getMessage());
-            return false;
-        }
-    }
-
     /** Writes the audiobook straight into the file of the export dialog, from the files of the parts. */
     @Override
-    public void exportTo(ExporterService.ExportOptions options, List<ChatMessage> parts, ProgressBarDialog progress, Path target) throws Exception {
+    public void exportTo(ExporterService.ExportOptions options, List<ChatMessage> parts, ExporterService.ExportProgress progress, Path target) throws Exception {
         Gathered gathered = gather(parts, source, progress::updateProgress);
         if (gathered.chapters().isEmpty()) {
             String message = gathered.left().isEmpty() ? T.localized(NO_PART_TO_EXPORT)
                     : T.localized(NO_PART_HAS_UP_TO_DATE_AUDIO).formatted(String.join(", ", gathered.left()));
-            if (stopWithoutResult(progress)) {
-                // nothing to download: the progress window closes and the author is told why, instead of an error page
-                progress.vaadinLocked(() -> {
-                    progress.close();
-                    Notification.warning(message, Notification.DURATION_LONGER);
-                });
-                return;
-            }
-            throw new IllegalStateException(message);
+            // nothing to download: the progress window closes and the author is told why, instead of an error page
+            progress.stopWithoutResult(message);
+            return;
         }
         if (!gathered.left().isEmpty()) {
             String message = T.localized(PARTS_LEFT_OUT_OF_THE_AUDIOBOOK).formatted(String.join(", ", gathered.left()));
             AudiobookLog.get().info("Audiobook export: {}", message);
-            progress.vaadinLocked(() -> Notification.warning(message));
+            progress.warn(message);
         }
         switch (format) {
             case ZIP -> AudiobookFiles.zip(gathered.chapters(), options.bookName(), options.author(), target);

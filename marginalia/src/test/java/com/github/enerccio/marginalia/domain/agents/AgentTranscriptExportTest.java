@@ -6,9 +6,9 @@ import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.AgentMessageService;
 import com.github.enerccio.marginalia.domain.service.agent.AgentTranscriptExport;
 import com.github.enerccio.marginalia.domain.service.agent.RunTools;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMToolCall;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

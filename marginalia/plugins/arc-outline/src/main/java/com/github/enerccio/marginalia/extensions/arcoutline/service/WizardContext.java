@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.service;
 
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMToolCall;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.WizardCall;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.WizardMessage;
 import com.github.enerccio.marginalia.extensions.arcoutline.service.ArcOutlineService.StoryMessage;

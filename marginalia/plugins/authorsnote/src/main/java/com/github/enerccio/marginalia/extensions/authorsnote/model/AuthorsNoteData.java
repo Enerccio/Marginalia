@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.authorsnote.model;
 
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 
 /**
  * Author's note of a book, stored in the book's attributes under {@link #KEY}.

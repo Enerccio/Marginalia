@@ -6,6 +6,7 @@ import com.github.enerccio.marginalia.domain.collections.PromptPlacement;
 import com.github.enerccio.marginalia.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.*;
+import com.github.enerccio.marginalia.domain.service.inference.*;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;

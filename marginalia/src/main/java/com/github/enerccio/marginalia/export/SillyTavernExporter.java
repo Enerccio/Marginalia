@@ -2,8 +2,8 @@ package com.github.enerccio.marginalia.export;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -48,13 +48,13 @@ public class SillyTavernExporter implements Exporter {
     }
 
     @Override
-    public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ProgressBarDialog progress, Path target) throws Exception {
+    public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, Path target) throws Exception {
         try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
             write(options, chatMessages, progress, out);
         }
     }
 
-    private void write(ExportOptions options, List<ChatMessage> chatMessages, ProgressBarDialog progress, OutputStream out) throws IOException {
+    private void write(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, OutputStream out) throws IOException {
         String user = StringUtils.defaultIfBlank(StringUtils.trimToNull(options.author()), "User");
         String character = StringUtils.defaultIfBlank(StringUtils.trimToNull(options.bookName()), "Story");
 

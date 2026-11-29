@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.betareaders;
 
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.betareaders.model.*;
 import com.github.enerccio.marginalia.extensions.betareaders.service.PromptBuilder;
 import com.github.enerccio.marginalia.extensions.betareaders.service.PromptBuilder.Options;

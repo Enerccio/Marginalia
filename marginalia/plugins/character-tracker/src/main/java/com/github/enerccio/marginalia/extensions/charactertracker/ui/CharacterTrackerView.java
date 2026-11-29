@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.extensions.charactertracker.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterBook;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.StoryCharacter;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;

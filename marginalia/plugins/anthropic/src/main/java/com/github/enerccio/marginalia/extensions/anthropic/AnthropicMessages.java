@@ -8,9 +8,9 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.github.enerccio.marginalia.domain.service.InferenceException;
 import com.github.enerccio.marginalia.domain.service.InferenceException.Type;
 import com.github.enerccio.marginalia.domain.service.function.FunctionDefinition;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMToolCall;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
 import org.apache.commons.lang3.StringUtils;
 
 import java.nio.charset.StandardCharsets;

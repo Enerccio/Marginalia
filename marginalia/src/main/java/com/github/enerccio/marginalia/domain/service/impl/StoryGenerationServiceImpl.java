@@ -13,14 +13,14 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationFailure;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationOutcome;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.PrePromptData;
 import com.github.enerccio.marginalia.domain.service.run.Runs;
 import com.github.enerccio.marginalia.domain.traits.NoTx;
 import com.github.enerccio.marginalia.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.vaadin.flow.component.UI;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

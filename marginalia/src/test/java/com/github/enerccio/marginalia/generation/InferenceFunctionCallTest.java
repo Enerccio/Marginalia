@@ -4,8 +4,8 @@ import com.github.enerccio.marginalia.domain.service.InferenceService;
 import com.github.enerccio.marginalia.domain.service.InferenceServices;
 import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
 import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.domain.traits.LLMFunction;
 import com.github.enerccio.marginalia.domain.traits.LLMParam;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
@@ -270,7 +270,7 @@ class InferenceFunctionCallTest extends GenerationTestBase {
         List<LLMChatMessage> payload = List.of(
                 LLMChatMessage.of(LLMRole.USER, "weather?"),
                 LLMChatMessage.ofToolCalls(null, List.of(
-                        com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMToolCall.of("c1", "weather", "{\"city\":\"Oslo\"}"))),
+                        com.github.enerccio.marginalia.domain.service.inference.LLMToolCall.of("c1", "weather", "{\"city\":\"Oslo\"}"))),
                 LLMChatMessage.ofToolResult("c1", "Snow"));
 
         run(payload);

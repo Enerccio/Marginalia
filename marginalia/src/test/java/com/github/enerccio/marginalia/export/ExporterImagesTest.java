@@ -9,7 +9,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptio
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.domain.service.ResourceService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -79,7 +79,7 @@ class ExporterImagesTest extends MarginaliaTestBase {
     private byte[] export(String extension) throws Exception {
         Exporter exporter = exporterService.getExporters().stream()
                 .filter(e -> e.getFileExtension().equals(extension)).findFirst().orElseThrow();
-        return exporter.export(new ExportOptions("Book", "Author", true, "en"), story, new ProgressBarDialog(false));
+        return exporter.export(new ExportOptions("Book", "Author", true, "en"), story, ExportProgress.NONE);
     }
 
     private static Map<String, byte[]> unzip(byte[] zip) throws Exception {
@@ -124,7 +124,7 @@ class ExporterImagesTest extends MarginaliaTestBase {
     @Test
     void latexProjectHasTheImageFilesAndIncludesThem() throws Exception {
         Exporter exporter = exporterService.getExporters().stream().filter(e -> e.getId().equals("latex")).findFirst().orElseThrow();
-        Map<String, byte[]> project = unzip(exporter.export(new ExportOptions("Book", "Author", true, "en"), story, new ProgressBarDialog(false)));
+        Map<String, byte[]> project = unzip(exporter.export(new ExportOptions("Book", "Author", true, "en"), story, ExportProgress.NONE));
 
         assertThat(project).containsOnlyKeys("Book/main.tex", "Book/images/image-1.png", "Book/images/image-2.png");
         String tex = new String(project.get("Book/main.tex"), StandardCharsets.UTF_8);
@@ -201,7 +201,7 @@ class ExporterImagesTest extends MarginaliaTestBase {
     private byte[] exportPlaced(String extension) throws Exception {
         Exporter exporter = exporterService.getExporters().stream()
                 .filter(e -> e.getFileExtension().equals(extension)).findFirst().orElseThrow();
-        return exporter.export(new ExportOptions("Book", "Author", false, "en"), placedStory(), new ProgressBarDialog(false));
+        return exporter.export(new ExportOptions("Book", "Author", false, "en"), placedStory(), ExportProgress.NONE);
     }
 
     private static void assertInOrder(String text, String... parts) {
@@ -277,7 +277,7 @@ class ExporterImagesTest extends MarginaliaTestBase {
         message.setImages(List.of(new ImageAttachment(uuid, "Left", ImageAnchor.BOTTOM_LEFT, false, 40),
                 new ImageAttachment(uuid, "Right", ImageAnchor.BOTTOM_LEFT, false, 40)));
         Exporter exporter = exporterService.getExporters().stream().filter(e -> e.getFileExtension().equals("docx")).findFirst().orElseThrow();
-        byte[] docx = exporter.export(new ExportOptions("Book", "Author", false, "en"), List.of(message), new ProgressBarDialog(false));
+        byte[] docx = exporter.export(new ExportOptions("Book", "Author", false, "en"), List.of(message), ExportProgress.NONE);
 
         try (XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(docx))) {
             assertThat(document.getTables()).hasSize(1);
@@ -312,7 +312,7 @@ class ExporterImagesTest extends MarginaliaTestBase {
                 .map(name -> name + " " + "lorem ipsum ".repeat(20)).toList()));
         message.setImages(List.of(new ImageAttachment(uuid, "Caption-band", ImageAnchor.TOP_CENTER, true, 30)));
         Exporter exporter = exporterService.getExporters().stream().filter(e -> e.getFileExtension().equals(extension)).findFirst().orElseThrow();
-        return exporter.export(new ExportOptions("Book", "Author", false, "en"), List.of(message), new ProgressBarDialog(false));
+        return exporter.export(new ExportOptions("Book", "Author", false, "en"), List.of(message), ExportProgress.NONE);
     }
 
     @Test

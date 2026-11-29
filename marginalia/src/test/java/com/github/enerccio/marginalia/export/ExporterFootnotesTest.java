@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -46,7 +46,7 @@ class ExporterFootnotesTest extends MarginaliaTestBase {
                 .findFirst().orElseThrow();
         ChatMessage message = new ChatMessage();
         message.setResponse(TEXT);
-        return exporter.export(new ExportOptions("Book", "Author", false, "en"), List.of(message), new ProgressBarDialog(false));
+        return exporter.export(new ExportOptions("Book", "Author", false, "en"), List.of(message), ExportProgress.NONE);
     }
 
     @Test
@@ -120,7 +120,7 @@ class ExporterFootnotesTest extends MarginaliaTestBase {
             parts.add(message);
         }
         try (XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(
-                exporter.export(new ExportOptions("Book", "Author", false, "en"), parts, new ProgressBarDialog(false))))) {
+                exporter.export(new ExportOptions("Book", "Author", false, "en"), parts, ExportProgress.NONE)))) {
             List<String> notes = document.getFootnotes().stream().map(f -> f.getParagraphs().stream().map(XWPFParagraph::getText)
                     .collect(Collectors.joining(" ")).trim()).filter(t -> t.contains("note.")).toList();
             assertThat(notes).hasSize(3);

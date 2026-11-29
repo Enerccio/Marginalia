@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationR
 import com.github.enerccio.marginalia.domain.service.run.Runs;
 import com.github.enerccio.marginalia.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.vaadin.flow.component.UI;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;

@@ -17,8 +17,8 @@ import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDes
 import com.github.enerccio.marginalia.extensions.bookdescription.service.StoryPlanner;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.StoryPlanner.Piece;
 import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.marginalia.utils.UIUtils;

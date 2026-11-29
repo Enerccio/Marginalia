@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -50,7 +50,7 @@ class LatexExporterTest extends MarginaliaTestBase {
     private String export(boolean headers, String language, String... texts) throws Exception {
         List<ChatMessage> messages = java.util.Arrays.stream(texts).map(LatexExporterTest::message).toList();
         Map<String, String> files = unzip(latex().export(new ExportOptions("Tom & Jerry_1", "Some Author", headers, language), messages,
-                new ProgressBarDialog(false)));
+                ExportProgress.NONE));
         assertThat(files).containsOnlyKeys("Tom & Jerry_1/main.tex");
         return files.get("Tom & Jerry_1/main.tex");
     }

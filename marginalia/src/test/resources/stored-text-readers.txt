@@ -60,7 +60,7 @@ com/github/enerccio/marginalia/export/SillyTavernExporter.java
 com/github/enerccio/marginalia/ui/dialogs/ExportDialog.java
 
 # --- the screens that show or edit the stored text (the cards, the history, the viewer, the search, the dialogs of annotate and redraft)
-com/github/enerccio/marginalia/ui/components/ThreadCopyRequestAttributes.java
+com/github/enerccio/marginalia/bound/ThreadCopyRequestAttributes.java
 com/github/enerccio/marginalia/ui/dialogs/bookimport/InsertionPicker.java
 com/github/enerccio/marginalia/ui/dialogs/manuscript/CreateSummariesDialog.java
 com/github/enerccio/marginalia/ui/dialogs/manuscript/ManuscriptStoryPart.java

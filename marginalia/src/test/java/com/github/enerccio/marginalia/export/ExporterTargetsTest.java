@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -66,7 +66,7 @@ class ExporterTargetsTest extends MarginaliaTestBase {
     }
 
     private byte[] export(String id, ExportOptions options) throws Exception {
-        return exporter(id).export(options, story(), new ProgressBarDialog(false));
+        return exporter(id).export(options, story(), ExportProgress.NONE);
     }
 
     private static Map<String, String> unzip(byte[] zip) throws Exception {
@@ -205,7 +205,7 @@ class ExporterTargetsTest extends MarginaliaTestBase {
     @Test
     void obsidianVaultWithoutChaptersOrLoreIsOneNote() throws Exception {
         List<ChatMessage> plain = List.of(message(null, "Just text."));
-        Map<String, String> vault = unzip(exporter("obsidian").export(new ExportOptions("Book", "", false, "en"), plain, new ProgressBarDialog(false)));
+        Map<String, String> vault = unzip(exporter("obsidian").export(new ExportOptions("Book", "", false, "en"), plain, ExportProgress.NONE));
 
         assertThat(vault.keySet()).containsExactly("Book/Chapters/001 Story.md", "Book/Book.md");
         assertThat(vault.get("Book/Book.md")).contains("\n# Book\n").contains("- [[Chapters/001 Story|Story]]").doesNotContain("## Lore");

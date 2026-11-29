@@ -15,8 +15,8 @@ import com.github.enerccio.marginalia.extensions.betareaders.service.PartsTracke
 import com.github.enerccio.marginalia.extensions.betareaders.service.ReplyReader.Reading;
 import com.github.enerccio.marginalia.loc.Localization;
 import com.github.enerccio.marginalia.ui.JavascriptLibrary;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
 import com.github.enerccio.marginalia.ui.widgets.DesktopNotifier;

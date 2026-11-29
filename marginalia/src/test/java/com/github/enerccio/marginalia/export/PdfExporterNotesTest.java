@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -35,7 +35,7 @@ class PdfExporterNotesTest extends MarginaliaTestBase {
             message.setResponse(text);
             parts.add(message);
         }
-        return Loader.loadPDF(exporter.export(new ExportOptions("Book", "Author", false, "en"), parts, new ProgressBarDialog(false)));
+        return Loader.loadPDF(exporter.export(new ExportOptions("Book", "Author", false, "en"), parts, ExportProgress.NONE));
     }
 
     /** One piece of text on a page: what it says, where (from the top of the page) and how large. */

@@ -10,7 +10,7 @@ import com.github.enerccio.marginalia.domain.service.function.FunctionCallExcept
 import com.github.enerccio.marginalia.domain.service.function.FunctionDefinition;
 import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
 import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMAttachment;
+import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
 import com.github.enerccio.marginalia.domain.traits.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

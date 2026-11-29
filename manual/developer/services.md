@@ -199,12 +199,15 @@ doesn't take them.
 `ExportDialog` (opened from the settings menu of `ManuscriptStoryPart`) collects the active branch in one
 `ProgressBarDialog` (indeterminate), cuts the chosen range and exports it in a second one whose total is the number of
 messages, then shows the download link. The exporter gets `ExportOptions` (title, author, title page, language, and the `PartStyle` chosen in the dialog, null for the look of the format, and `authorship`, a `BookAuthorship` that the dialog works out with `MessageRevisionService.authorship(range)` only when the exporter `usesAuthorship()` and *Include authorship statement* is checked, null otherwise: the exporters that write text for reading end the file with it, rendered from `ExporterBase.AUTHORSHIP_TEMPLATE` / `ExportAuthorshipTemplateData`), the
-messages and the progress dialog, on which it calls `updateProgress()` for every message.
+messages and an `ExporterService.ExportProgress` (the dialog's `DialogProgress` around its progress window, `ExportProgress.NONE` for a
+caller without a window: the tests), on which it calls `updateProgress()` for every message and `warn(message)` for a warning that does
+not stop the export (the audiobook's parts left out).
 
 **The file of an export is never held in memory.** The dialog creates a temporary file (`marginalia-export-*.<extension>`) and calls
 `Exporter.exportTo(options, messages, progress, target)`, which writes the export into it; the download link streams that file and it is
-deleted when the result window closes (or is detached), when the export fails, and when the exporter ended the progress dialog itself
-(`manualCancel`, nothing to download). `Exporter.export(...)`, which returns the bytes, is the other way round: each of the two methods has a
+deleted when the result window closes (or is detached), when the export fails, and when the exporter had nothing to export and called
+`ExportProgress.stopWithoutResult(message)` (the window closes, the message is shown as a warning, nothing to download; the dialog's
+`manualCancel`). `Exporter.export(...)`, which returns the bytes, is the other way round: each of the two methods has a
 default that calls the other (`exportTo` writes what `export` returns, `export` runs `exportTo` into a temporary file and reads it), so an
 exporter implements one of them, and one whose files can be large implements `exportTo`. `ExporterBase` opens the writer with the output stream
 (`open(options, out)`; `ExportWriter.finish()` writes what is left and the base closes the stream) and reads the images of a part only when

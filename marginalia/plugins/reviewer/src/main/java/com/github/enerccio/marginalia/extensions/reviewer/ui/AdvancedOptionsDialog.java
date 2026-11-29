@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.reviewer.ui;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.InferenceService;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.marginalia.extensions.reviewer.model.AdvancedOptions;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerProfile;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSetting;

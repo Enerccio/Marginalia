@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.storytracker.ui;
 
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;

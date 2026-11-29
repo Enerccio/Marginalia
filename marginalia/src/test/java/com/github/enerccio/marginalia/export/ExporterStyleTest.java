@@ -8,7 +8,7 @@ import com.github.enerccio.marginalia.domain.styles.PartStyle;
 import com.github.enerccio.marginalia.domain.styles.PartStyleOption;
 import com.github.enerccio.marginalia.domain.styles.PartStyleRegistry;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
@@ -66,7 +66,7 @@ class ExporterStyleTest extends MarginaliaTestBase {
     }
 
     private byte[] export(String extension, PartStyle style) throws Exception {
-        return exporter(extension).export(options(style), story(), new ProgressBarDialog(false));
+        return exporter(extension).export(options(style), story(), ExportProgress.NONE);
     }
 
     @Test
@@ -183,8 +183,8 @@ class ExporterStyleTest extends MarginaliaTestBase {
 
         int plain;
         int larger;
-        try (PDDocument a = Loader.loadPDF(exporter("pdf").export(options(null), long_, new ProgressBarDialog(false)));
-             PDDocument b = Loader.loadPDF(exporter("pdf").export(options(large), long_, new ProgressBarDialog(false)))) {
+        try (PDDocument a = Loader.loadPDF(exporter("pdf").export(options(null), long_, ExportProgress.NONE));
+             PDDocument b = Loader.loadPDF(exporter("pdf").export(options(large), long_, ExportProgress.NONE))) {
             plain = a.getNumberOfPages();
             larger = b.getNumberOfPages();
         }
@@ -224,7 +224,7 @@ class ExporterStyleTest extends MarginaliaTestBase {
             long_.add(message("A paragraph of the book that goes on for a while so that the pages fill up, " + "and on. ".repeat(40)));
         }
 
-        try (PDDocument document = Loader.loadPDF(exporter("pdf").export(options(dark), long_, new ProgressBarDialog(false)))) {
+        try (PDDocument document = Loader.loadPDF(exporter("pdf").export(options(dark), long_, ExportProgress.NONE))) {
             assertThat(document.getNumberOfPages()).isGreaterThan(2);
             PDFRenderer renderer = new PDFRenderer(document);
             for (int page = 0; page < document.getNumberOfPages(); page++) {

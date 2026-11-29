@@ -6,6 +6,7 @@ import com.github.enerccio.marginalia.domain.model.PartLayout;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Resource;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportTemplate;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.domain.service.ResourceService;
@@ -13,7 +14,6 @@ import com.github.enerccio.marginalia.domain.service.TemplateService;
 import com.github.enerccio.marginalia.domain.templates.ExportAuthorshipTemplateData;
 import com.github.enerccio.marginalia.domain.templates.ExportFrontMatterTemplateData;
 import com.github.enerccio.marginalia.domain.templates.ExportHeaderTemplateData;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
 import org.apache.commons.lang3.StringUtils;
 import org.commonmark.Extension;
 import org.commonmark.ext.footnotes.FootnoteDefinition;
@@ -266,7 +266,7 @@ date: {{exportDate}}
     }
 
     @Override
-    public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ProgressBarDialog progress, Path target) throws Exception {
+    public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, Path target) throws Exception {
         try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
             ExportWriter writer = open(options, out);
             if (options.includeHeaders()) {

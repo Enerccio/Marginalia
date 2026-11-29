@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -31,7 +31,7 @@ class ExporterTemplateTest extends MarginaliaTestBase {
         ChatMessage message = new ChatMessage();
         message.setResponse("The text.");
         ExportOptions options = new ExportOptions("The Book", "An Author", true, "en", null, templates);
-        return new String(exporter(extension).export(options, List.of(message), new ProgressBarDialog(false)), StandardCharsets.UTF_8);
+        return new String(exporter(extension).export(options, List.of(message), ExportProgress.NONE), StandardCharsets.UTF_8);
     }
 
     @Test

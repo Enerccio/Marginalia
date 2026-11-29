@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - **Files can carry the data of extensions (migration V33).** A resource (an image of a lore entry, a picture of a part, a file of the workspace) is an extendable entity now: an extension keeps its own data about the file under its key of `Resource.getAttributes()`, saved with `ResourceService.save`. A copy of the file (a cloned lorebook or book), a book backup and a lorebook file carry that data; a copy of somebody else's shared lorebook or published book does not. Migration V33 adds the columns `extendedContent` and `_fulltext` to `resources`. API: `Resource` extends `ExtendableEntity`, `ResourceService` is an `ExtendableService` (`ResourceRepository` an `ExtendableRepository`), `ResourceService.withAttributes`.
+- **Plugin API: the inference messages and the request copy moved to their own packages.** Plugins must be rebuilt. `LLMChatMessage`, `LLMToolCall`, `LLMRole` and `LLMAttachment` are in `domain.service.inference` (were `domain.service.impl.generation.dto`), `ThreadCopyRequestAttributes` is in `bound` (was `ui.components`). An exporter gets an `ExporterService.ExportProgress` instead of the `ProgressBarDialog` (`updateProgress()`, `warn(message)`, and `stopWithoutResult(message)` for an export with nothing to download, which a plugin did through the dialog's protected `manualCancel`); `ExportProgress.NONE` reports nothing.
 
 ### Fixed
 

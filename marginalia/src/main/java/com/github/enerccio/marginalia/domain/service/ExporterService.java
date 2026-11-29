@@ -5,7 +5,6 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.styles.PartStyle;
 import com.github.enerccio.marginalia.domain.templates.TemplateData;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
 import org.apache.commons.lang3.StringUtils;
 
 import java.nio.file.Files;
@@ -29,6 +28,42 @@ public interface ExporterService {
      */
     List<ExportLoreEntry> collectLore(Manuscript manuscript) throws Exception;
 
+
+    /**
+     * What an exporter reports to while it works. The export dialog shows it in its progress window; a caller without a window (a test, a
+     * command) passes {@link #NONE}. Called on the worker thread of the export.
+     */
+    interface ExportProgress {
+
+        /** Reports nothing and shows nothing. */
+        ExportProgress NONE = new ExportProgress() {
+            @Override
+            public void updateProgress() {
+            }
+
+            @Override
+            public void stopWithoutResult(String message) {
+            }
+
+            @Override
+            public void warn(String message) {
+            }
+        };
+
+        /** One more message of the story is done. */
+        void updateProgress();
+
+        /**
+         * Ends the export without a file, for an exporter that has nothing to export: nothing is downloaded and the progress window closes.
+         * The exporter returns right after it (what it wrote is thrown away).
+         *
+         * @param message told to the author as a warning, null for none
+         */
+        void stopWithoutResult(String message);
+
+        /** Tells the author something while the export goes on (a part that was left out), as a warning. */
+        void warn(String message);
+    }
 
     /**
      * Exporters are shared between all users and run in parallel, they must not keep state of an export between calls.
@@ -57,15 +92,15 @@ public interface ExporterService {
 
         /**
          * Writes the exported file. The export dialog calls this one: the file is a temporary file the download is served from, so an export
-         * never has to be held in memory. An exporter implements this method or {@link #export(ExportOptions, List, ProgressBarDialog)}
+         * never has to be held in memory. An exporter implements this method or {@link #export(ExportOptions, List, ExportProgress)}
          * (the default of each calls the other); a large export should implement this one and write into the file as it goes.
          *
          * @param chatMessages messages to export in the story order
-         * @param progress     dialog to report finished messages to with {@link ProgressBarDialog#updateProgress()}
+         * @param progress     where to report finished messages to, {@link ExportProgress#updateProgress()}
          * @param target       file to write the export into (it exists and is empty; the exporter may also replace it, by a move or by a
-         *                     program that writes it); leaving it empty is a valid result when the exporter ended the progress dialog itself
+         *                     program that writes it); leaving it empty is a valid result after {@link ExportProgress#stopWithoutResult(String)}
          */
-        default void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ProgressBarDialog progress, Path target) throws Exception {
+        default void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, Path target) throws Exception {
             Files.write(target, export(options, chatMessages, progress));
         }
 
@@ -74,10 +109,10 @@ public interface ExporterService {
          * writes {@link #exportTo} into a temporary file and reads it).
          *
          * @param chatMessages messages to export in the story order
-         * @param progress     dialog to report finished messages to with {@link ProgressBarDialog#updateProgress()}
+         * @param progress     where to report finished messages to, {@link ExportProgress#updateProgress()}
          * @return content of the exported file
          */
-        default byte[] export(ExportOptions options, List<ChatMessage> chatMessages, ProgressBarDialog progress) throws Exception {
+        default byte[] export(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress) throws Exception {
             Path file = Files.createTempFile("marginalia-export-", "." + getFileExtension());
             try {
                 exportTo(options, chatMessages, progress, file);

@@ -86,11 +86,19 @@ against.
 
 ## What blocks the split now
 
-- [ ] **Vaadin in the domain.** 25 files of `domain` import Vaadin or `ui.*`, among them
+- [x] **Vaadin in the domain.** 25 files of `domain` import Vaadin or `ui.*`, among them
   `OpenAICompatibleInferenceService`, `GatedInferenceService`, `OsgiService`, `GenerationStepBase`,
-  `GenerationListener`, `Runs`.
-- [ ] **DTOs in the wrong package.** `InferenceService` imports `LLMChatMessage` and `LLMToolCall` from
-  `impl.generation.dto`; they belong next to the inference API.
+  `GenerationListener`, `Runs`. Done (2026-11-29) as far as it is a fault: 15 of them only used
+  `ThreadCopyRequestAttributes`, which is no UI code and moved from `ui.components` to `bound`; `ExporterService` named
+  the `ProgressBarDialog` and takes an `ExportProgress` now. The rest stays on purpose, since both applications are Vaadin
+  and these classes track the page a piece of work belongs to: `UI` in `Runs`, `LoreChanges`, `GenerationListener` /
+  `GenerationControllerEvent.accessUI` (plugin API), `AfterPart` and the generation's listeners; `Component` in
+  `OsgiService.bindAttachableComponent` and `PassageKind.onClick`; Vaadin's `Registration` as the handle of a listener.
+  Revisit only if a platform application without Vaadin ever appears.
+- [x] **DTOs in the wrong package.** `InferenceService` imports `LLMChatMessage` and `LLMToolCall` from
+  `impl.generation.dto`; they belong next to the inference API. Done (2026-11-29): `LLMChatMessage`, `LLMToolCall`,
+  `LLMRole` and `LLMAttachment` are in `domain.service.inference`; `impl.generation.dto` keeps only the app's
+  generation DTOs.
 - [x] **Generic services that name story entities:** `SessionPoint`, `CleanupServiceImpl`, `UsageContext` /
   `UsageServiceImpl`, `ResourceServiceImpl`, `TagRelationService`, `IPCService`, `CommandServiceImpl`. Each needs a
   registration point in place of the hard reference. Done in Phase 1 of `TODO.REFACTOR.md`.

@@ -7,8 +7,8 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeL
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.PartResult;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.RangePart;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.Summary;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.ui.components.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;

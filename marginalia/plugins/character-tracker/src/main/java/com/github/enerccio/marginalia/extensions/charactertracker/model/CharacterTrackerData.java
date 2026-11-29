@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.charactertracker.model;
 
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 
 import java.util.ArrayList;
 import java.util.List;

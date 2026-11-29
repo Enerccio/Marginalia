@@ -6,8 +6,8 @@ import com.github.enerccio.marginalia.domain.service.InferenceService.InferenceA
 import com.github.enerccio.marginalia.domain.service.InferenceService.InferenceAsyncController;
 import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
 import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMRole;
+import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.domain.traits.LLMFunction;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
@@ -162,7 +162,7 @@ class StreamStopTest extends MarginaliaTestBase {
         try {
             CancellationToken token = inferenceServices.forAI(createAI()).round(PAYLOAD, null, null,
                     new InferenceService.InferenceRoundCallback() {
-                        public void onRound(String text, List<com.github.enerccio.marginalia.domain.service.impl.generation.dto.LLMToolCall> calls,
+                        public void onRound(String text, List<com.github.enerccio.marginalia.domain.service.inference.LLMToolCall> calls,
                                             InferenceService.RoundUsage usage) {
                             ended.complete("round");
                         }

@@ -2,8 +2,8 @@ package com.github.enerccio.marginalia.export;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
+import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportTemplate;
-import com.github.enerccio.marginalia.ui.dialogs.ProgressBarDialog;
 
 import java.io.OutputStream;
 import java.nio.file.Path;
@@ -31,7 +31,7 @@ public class FrontMatterMarkdownExporter extends MarkdownExporter {
     }
 
     @Override
-    public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ProgressBarDialog progress, Path target) throws Exception {
+    public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, Path target) throws Exception {
         // the front matter is the title page of this format
         ExportOptions withoutTitlePage = new ExportOptions(options.bookName(), options.author(), false, options.language(), options.style(),
                 options.templates(), options.lore(), options.authorship());

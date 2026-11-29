@@ -270,12 +270,8 @@ platform domain.service.impl.TokenizerServiceImpl
 platform domain.service.impl.ToolServiceImpl
 platform domain.service.impl.UpdateServiceImpl
 platform domain.service.impl.UsageServiceImpl
-platform domain.service.impl.generation.dto
-app domain.service.impl.generation.dto.GenerationFailure
-app domain.service.impl.generation.dto.GenerationOutcome
-app domain.service.impl.generation.dto.LoreImage
-app domain.service.impl.generation.dto.LorebookEntryVerdict
-app domain.service.impl.generation.dto.PrePromptData
+app domain.service.impl.generation.dto
+platform domain.service.inference
 platform domain.service.impl.inference
 platform domain.service.impl.job
 
@@ -327,7 +323,6 @@ platform ui.components.PageRuns
 platform ui.components.RunCorner
 platform ui.components.RunsOnPage
 platform ui.components.TagsView
-platform ui.components.ThreadCopyRequestAttributes
 platform ui.components.TreantTree
 
 app ui.dialogs
