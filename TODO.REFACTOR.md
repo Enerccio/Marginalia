@@ -293,8 +293,9 @@ split when that share drops, or when the hard border is worth the two commits.
 ### Steps
 
 1. [ ] **Make the module standalone in place** (still one repository, every step tested):
-   - its own parent: the platform POM gets no `<parent>` of Marginalia (`relativePath ../../pom.xml` goes); what it took
-     from `marginalia-parent` is only the version and the provided servlet API, so it declares both itself.
+   - no parent POM: the platform POM drops its `<parent>` (`marginalia-parent`, `relativePath ../../pom.xml`) and gets
+     none instead; what it took from it is only the version and the provided servlet API, so it declares both itself.
+     Marginalia's root POM stays the parent of the application and the plugins and lists the submodule as a `<module>`.
    - a BOM: the library versions (`vaadin.version`, `spring.version`, `junit.version`, ...) are written twice now, in the
      platform POM and in `marginalia/pom.xml` (and a third time in Joi's, "follow its POM"). The platform publishes them
      as a `marginalia-platform-bom` (or its POM as an imported `dependencyManagement`), and the application and Joi
