@@ -5,8 +5,8 @@ import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.TextBundleBase;
 
 /**
- * Simplified Chinese texts of the application ({@link M_L}); the platform's are {@link LocalizationBundleZH}. A key that
- * is missing here is shown in the default language.
+ * Simplified Chinese texts of the application ({@link M_L}); the platform's are the extension chinese-localization of
+ * llm-vaadin-commons-extensions, which offers the language. A key that is missing here is shown in the default language.
  */
 public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
 

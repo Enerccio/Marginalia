@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.ui.dialogs.agent;
 
+import com.github.enerccio.llm.commons.domain.service.InferenceSession;
+import com.github.enerccio.llm.commons.ui.widgets.InferenceScopeActionBar;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -513,6 +515,8 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
         } else {
             footer = new HorizontalLayout(pauseButton, pauseNowButton, resumeButton, finishButton, reviewButton, stopButton, refreshButton, closeButton);
         }
+        // the actions extensions offer for the requests of this run (InferenceScopeActions: the prompt history...), for the run on screen
+        footer.addComponentAsFirst(new InferenceScopeActionBar(InferenceSession.AGENT, () -> run == null ? null : String.valueOf(run.getId()), phone));
         footer.setWidthFull();
         footer.setWrap(true);
         footer.setJustifyContentMode(FlexComponent.JustifyContentMode.END);

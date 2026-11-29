@@ -7,6 +7,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
   - marginalia/plugins/chaptermarker
   - marginalia/plugins/chineselocalization
+  - marginalia/commons-extensions/chinese-localization
   - marginalia/src/main/java/com/github/enerccio/marginalia/loc
 ---
 
@@ -418,27 +419,37 @@ detail.
 
 ## Walkthrough: Chinese localization
 
-`marginalia/plugins/chineselocalization` adds Simplified Chinese to the language selector of the workspace. It is the
-smallest possible plugin - no decorators, no UI, no data - and shows the third optional interface of an extension
-besides `ExtensionHasCss`: `ExtensionHasLocalization`, with `ExtensionHasLocalizedPrompts` for the prompts.
+Simplified Chinese comes in two plugins, split like the keys. The language itself and the platform's texts (`L`) are
+`chinese-localization` of [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/chinese-localization)
+(the submodule `marginalia/commons-extensions`), usable by any application on the platform; Marginalia's texts (`M_L`) and
+its prompts are `marginalia/plugins/chineselocalization`. Both are the smallest possible plugins - no decorators, no UI,
+no data - and show the third optional interface of an extension besides `ExtensionHasCss`: `ExtensionHasLocalization`,
+with `ExtensionHasLocalizedPrompts` for the prompts.
 
 ```
-chineselocalization/
+commons-extensions/chinese-localization/
+└── src/main/java/com/github/enerccio/llmc/extensions/chineselocalization/
+    ├── ChineseLocalizationActivator.java   registers the extension service
+    ├── ChineseLocalizationExtension.java   returns the bundle
+    └── LocalizationBundleZH.java           the language: the texts of the platform (L) and the formats
+
+plugins/chineselocalization/
 ├── pom.xml
 └── src/main/java/com/github/enerccio/marginalia/extensions/chineselocalization/
     ├── ChineseLocalizationActivator.java   registers the extension service
-    ├── ChineseLocalizationExtension.java   returns the bundle and the prompts
+    ├── ChineseLocalizationExtension.java   returns the texts and the prompts
     ├── DefaultsZH.java                     the built-in prompts in Chinese
-    ├── LocalizationBundleZH.java           the language: the texts of the platform (L) and the formats
     └── MarginaliaLocalizationBundleZH.java the texts of the application (M_L)
 ```
 
-The `pom.xml` is the one of the other plugins without what the plugin doesn't use: it needs only the application
+The `pom.xml` of Marginalia's half is the one of the other plugins without what the plugin doesn't use: it needs only the application
 (`classes` classifier) and the Felix framework, both `provided`, JUnit for its test, and the bundle plugin - no AspectJ,
 since there is no `@Configurable` class, and no Vaadin.
 
-**The extension** implements `ApplicationExtension` as always - both methods stay empty, there is nothing to set up -
-and `ExtensionHasLocalization` (the languages of the interface) and `ExtensionHasLocalizedPrompts` (the built-in prompts):
+**The extension** of Marginalia's half implements `ApplicationExtension` as always - both methods stay empty, there is
+nothing to set up - and `ExtensionHasLocalization` (the texts of the interface) and `ExtensionHasLocalizedPrompts` (the
+built-in prompts). The commons half has the same extension with `getLocalizationBundles()` returning
+`new LocalizationBundleZH()` and nothing else:
 
 ```java
 public class ChineseLocalizationExtension implements ApplicationExtension, ExtensionHasLocalization, ExtensionHasLocalizedPrompts {
@@ -453,7 +464,7 @@ public class ChineseLocalizationExtension implements ApplicationExtension, Exten
 
     @Override
     public List<LocalizationBundle> getLocalizationBundles() {
-        return List.of(new LocalizationBundleZH());
+        return List.of();                       // the language is chinese-localization
     }
 
     @Override
@@ -480,7 +491,7 @@ up in the `LanguageSelector` of every workspace the next time it is attached, an
 whole UI in it after the page reloads.
 
 **The bundles.** The texts are split like the keys: the platform's `L` and the application's `M_L`. The language
-itself is the `LocalizationBundle`, which extends `LocalizationBundleBase`: `loadMessages()` fills the `L` texts with
+itself is the `LocalizationBundle` of the commons half, which extends `LocalizationBundleBase`: `loadMessages()` fills the `L` texts with
 `setValue`, the other methods describe the language.
 
 ```java
@@ -516,7 +527,9 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
 }
 ```
 
-The texts of the application are a `TextBundleBase<M_L>` of the same language, which has only them:
+The texts of the application are a `TextBundleBase<M_L>` of the same language, which has only them. Registering them
+needs no `LocalizationBundle` of the language (the two plugins load in any order), but the language is offered in the
+selector only while one is registered:
 
 ```java
 public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
@@ -552,5 +565,6 @@ What to take from it:
 - unloading the plugin makes sessions that used its language fall back to the default one - nothing is lost, the
   user's setting stays and works again when the plugin is loaded.
 
-To try it, build and load it like any plugin ([Build and load](#5-build-and-load)): in *Admin → Extensions* load
-`chineselocalization-1.5.0.jar`, then pick *中文（简体）* in the language selector.
+To try it, build and load both like any plugin ([Build and load](#5-build-and-load)): in *Admin → Extensions* load
+`chinese-localization-<version>.jar` (from `marginalia/commons-extensions/chinese-localization/target`) and
+`chineselocalization-<version>.jar`, then pick *中文（简体）* in the language selector.

@@ -54,7 +54,7 @@ báltico, turco, persa, chino, sur de Asia, sudeste asiático, Cáucaso, albané
 como cualquier otra lista y son un elemento más en la [ventana de herramientas](tools.md). Cada nombre de un grupo se elige de una de sus listas
 escogida al azar, con la misma probabilidad para cada país, así que una petición de 20 nombres obtiene nombres de varios países, nunca el mismo nombre
 dos veces. Los países donde se hablan varios idiomas (Bélgica, Luxemburgo, Malta, Andorra) no forman parte de ningún grupo. Un grupo es una
-línea en `name-groups.json`; véase el [README del plugin](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-provider/README.md#groups).
+línea en `name-groups.json`; véase el [README del plugin](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-provider/README.md#groups).
 
 Los datos proceden del [dataset de nombres populares por país](https://github.com/sigpwned/popular-names-by-country-dataset) (CC0), que
 los toma de las listas de Wikipedia de apellidos más comunes y nombres de pila más populares. Los nombres escritos en

@@ -13,9 +13,11 @@ import org.osgi.framework.Bundle;
 import java.util.List;
 
 /**
- * Adds Simplified Chinese to the languages of the UI and of the built-in prompts. There is nothing to do on load or
- * unload: Marginalia registers the bundles returned by {@link #getLocalizationBundles()} and {@link #getTextBundles()} and the prompts of
- * {@link #getPromptDefaults()} after the extension is loaded and removes them when it is unloaded.
+ * Marginalia's texts and built-in prompts in Simplified Chinese. The language itself (the platform's texts and the
+ * formats) is the extension {@code chinese-localization} of llm-vaadin-commons-extensions: without it Chinese is not
+ * offered in the language selector, with it alone Marginalia's own texts are in English. There is nothing to do on load
+ * or unload: Marginalia registers the texts of {@link #getTextBundles()} and the prompts of {@link #getPromptDefaults()}
+ * after the extension is loaded and removes them when it is unloaded.
  */
 public class ChineseLocalizationExtension implements ApplicationExtension, ExtensionHasLocalization, ExtensionHasLocalizedPrompts {
 
@@ -27,9 +29,10 @@ public class ChineseLocalizationExtension implements ApplicationExtension, Exten
     public void onExtensionUnload(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
     }
 
+    /** None: the language is the platform's extension chinese-localization. */
     @Override
     public List<LocalizationBundle> getLocalizationBundles() {
-        return List.of(new LocalizationBundleZH());
+        return List.of();
     }
 
     @Override

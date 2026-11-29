@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -27,7 +28,9 @@ import java.util.function.Supplier;
 @Configurable
 public class NameGeneratorBridge implements OsgiService.ExtensionListener {
 
-    static final String EXTENSION = "com.github.enerccio.marginalia.extensions.namegenerator.NameGeneratorExtension";
+    /** The generator's class: llm-vaadin-commons-extensions since 2.0.0, Marginalia's own plugin before. */
+    static final Set<String> EXTENSION = Set.of("com.github.enerccio.llmc.extensions.namegenerator.NameGeneratorExtension",
+            "com.github.enerccio.marginalia.extensions.namegenerator.NameGeneratorExtension");
     static final String PROVIDER_KEY = "name-categories";
 
     @Autowired
@@ -64,7 +67,7 @@ public class NameGeneratorBridge implements OsgiService.ExtensionListener {
 
     @Override
     public void extensionLoaded(Bundle bundle, ApplicationExtension extension) {
-        if (EXTENSION.equals(extension.getClass().getName())) {
+        if (EXTENSION.contains(extension.getClass().getName())) {
             register();
         }
     }
@@ -135,7 +138,7 @@ public class NameGeneratorBridge implements OsgiService.ExtensionListener {
     /** The loaded Name generator extension, found again at every call since it can be unloaded and installed again. */
     private Object generator() {
         return osgiService.getLoadedExtensions().stream().map(OsgiService.LoadedExtension::extension)
-                .filter(extension -> EXTENSION.equals(extension.getClass().getName())).findFirst().orElse(null);
+                .filter(extension -> EXTENSION.contains(extension.getClass().getName())).findFirst().orElse(null);
     }
 
     /** Calls a public method of the generator; the exception it throws is thrown as it is. */

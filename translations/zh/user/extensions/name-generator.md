@@ -57,9 +57,9 @@ order: 7
 - **美洲原住民**：`Native American - Male`、`- Female` 和 `- Surnames`（Onomastikon 中的北美类别：阿帕奇、苏族、易洛魁、切罗基、因纽特等），以及中美洲和南美洲的对应组（阿兹特克、玛雅、印加、亚马孙）。
 - **其他**：`English - Surnames`（父名、职业、地名等）、`Saints`、`Deities`、`Fantasy Creatures`、`Game of Thrones Houses`。
 
-对于每个名字，扩展先从组中随机选取一个类别，然后用该类别的链条（以及其通常的长度）生成名字。这样，一个名字听起来属于某一个民族和语言，而不是所有民族的混合，同时一次调用又能返回来自多个民族的名字。按出处或字母划分的国家列表，按其大小来选择（一个含 600 个名字的列表比含 10 个名字的被选中的机会更多）。在按整个语言或国家划分的组中（突厥语、高加索语、波罗的语、波利尼西亚语、非洲各地区、美洲原住民等），每个成员的被选中机会相同。某些组的来源较短，部分是英文译本（如 *Calf-Woman*），因此生成的名字比较粗糙。组在 `name-groups.json` 中占一行，写明成员及选取方式，参见[插件 README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md#groups)。
+对于每个名字，扩展先从组中随机选取一个类别，然后用该类别的链条（以及其通常的长度）生成名字。这样，一个名字听起来属于某一个民族和语言，而不是所有民族的混合，同时一次调用又能返回来自多个民族的名字。按出处或字母划分的国家列表，按其大小来选择（一个含 600 个名字的列表比含 10 个名字的被选中的机会更多）。在按整个语言或国家划分的组中（突厥语、高加索语、波罗的语、波利尼西亚语、非洲各地区、美洲原住民等），每个成员的被选中机会相同。某些组的来源较短，部分是英文译本（如 *Calf-Woman*），因此生成的名字比较粗糙。组在 `name-groups.json` 中占一行，写明成员及选取方式，参见[插件 README](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md#groups)。
 
-每个类别都有一条最适合它的长度的链条（短列表使用短链条，这样能减少重复原始名字的情况），并附有其名字通常具有的长度。这些列表本身不属于 Marginalia，只有概率数据属于它，因此无法从扩展中还原出原始名字。部分来源有各自的许可证，参见[插件 README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md)。
+每个类别都有一条最适合它的长度的链条（短列表使用短链条，这样能减少重复原始名字的情况），并附有其名字通常具有的长度。这些列表本身不属于 Marginalia，只有概率数据属于它，因此无法从扩展中还原出原始名字。部分来源有各自的许可证，参见[插件 README](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md)。
 
 <a id="usage"></a>
 

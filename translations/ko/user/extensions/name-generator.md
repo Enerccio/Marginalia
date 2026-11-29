@@ -58,9 +58,9 @@ order: 7
 - **기타**: `English - Surnames`(부칭, 직업, 지명 등), `Saints`, `Deities`, `Fantasy Creatures`, `Game of Thrones Houses`.
 
 확장 기능은 이름을 만들 때마다 먼저 그룹의 범주 중 하나를 무작위로 고르고, 그 범주의 체인(보통의 길이를 따름)으로 이름을 만듭니다. 그래서 이름은 여러 민족과 언어가 뒤섞인 것이 아니라 하나의 민족과 언어에 어울리게 들리며, 한 번의 호출로도 여러 민족의 이름이 나올 수 있습니다. 국가 목록 중 출처나 알파벳 기준으로 나뉜 목록은 크기에 따라 선택됩니다(600개짜리 목록은 10개짜리 목록보다 더 자주 선택됩니다). 튀르크어, 코카서스어, 발트어, 폴리네시아어, 아프리카 지역, 북미 원주민처럼 언어나 국가 전체를 묶은 그룹에서는 각 구성원이 같은 확률로 선택됩니다. 일부 그룹의 출처는 짧고 부분적으로 영어 번역본(*Calf-Woman*)이어서, 그 이름들은 다듬어지지 않은 상태입니다.
-그룹은 `name-groups.json`에 한 줄로 정의되어 있습니다(구성원과 선택 방식). 자세한 내용은 [플러그인 README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md#groups)를 참고하세요.
+그룹은 `name-groups.json`에 한 줄로 정의되어 있습니다(구성원과 선택 방식). 자세한 내용은 [플러그인 README](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md#groups)를 참고하세요.
 
-각 범주에는 그 범주에 가장 잘 맞는 길이의 체인이 있습니다(짧은 목록은 원본을 덜 반복하는 짧은 체인을 가집니다). 그리고 각 범주의 이름이 보통 가지는 길이도 있습니다. 목록 자체는 Marginalia의 일부가 아니며, 확률만 포함됩니다. 그래서 확장 기능으로는 원래 이름을 읽어 낼 수 없습니다. 일부 출처는 자체 라이선스를 가지고 있으니 [플러그인 README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md)를 참고하세요.
+각 범주에는 그 범주에 가장 잘 맞는 길이의 체인이 있습니다(짧은 목록은 원본을 덜 반복하는 짧은 체인을 가집니다). 그리고 각 범주의 이름이 보통 가지는 길이도 있습니다. 목록 자체는 Marginalia의 일부가 아니며, 확률만 포함됩니다. 그래서 확장 기능으로는 원래 이름을 읽어 낼 수 없습니다. 일부 출처는 자체 라이선스를 가지고 있으니 [플러그인 README](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md)를 참고하세요.
 
 <a id="usage"></a>
 

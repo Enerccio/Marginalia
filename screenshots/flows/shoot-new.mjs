@@ -22,8 +22,8 @@ import {
     openTab,
     outDir,
     pick,
+    pluginJar,
     press,
-    repo,
     section,
     sleep,
     snap,
@@ -77,8 +77,7 @@ await main(async ({ page }) => {
     await page.getByText('Extensions', { exact: true }).first().click();
     await idle(page, 800);
     for (const name of ['book-description-generator', 'prompt-inspector', 'prompt-history']) {
-      const jar = path.join(repo, 'marginalia/plugins', name, 'target', `${name}-1.9.0.jar`);
-      if (!fs.existsSync(jar)) throw new Error('not built: ' + jar);
+      const jar = pluginJar(name);
       await page.locator('vaadin-upload input[type=file]').setInputFiles(jar);
       await idle(page, 4000);
       await page.getByRole('button', { name: 'Refresh' }).click();

@@ -15,13 +15,14 @@ covers:
   - marginalia/plugins/arc-outline
   - marginalia/plugins/sidequery
   - marginalia/plugins/lore-generator
-  - marginalia/plugins/name-generator/src/main/java/com/github/enerccio/marginalia/extensions/namegenerator/NameGeneratorExtension.java
-  - marginalia/plugins/name-generator/src/main/java/com/github/enerccio/marginalia/extensions/namegenerator/NameGeneratorToolProvider.java
-  - marginalia/plugins/name-generator/src/main/java/com/github/enerccio/marginalia/extensions/namegenerator/NameSources.java
-  - marginalia/plugins/name-provider/src/main/java/com/github/enerccio/marginalia/extensions/nameprovider/NameProviderExtension.java
-  - marginalia/plugins/name-provider/src/main/java/com/github/enerccio/marginalia/extensions/nameprovider/NameProviderToolProvider.java
-  - marginalia/plugins/place-provider/src/main/java/com/github/enerccio/marginalia/extensions/placeprovider/PlaceProviderToolProvider.java
-  - marginalia/plugins/place-provider/src/main/java/com/github/enerccio/marginalia/extensions/placeprovider/PlaceProviderExtension.java
+  - marginalia/commons-extensions/name-generator/src/main/java/com/github/enerccio/llmc/extensions/namegenerator/NameGeneratorExtension.java
+  - marginalia/commons-extensions/name-generator/src/main/java/com/github/enerccio/llmc/extensions/namegenerator/NameGeneratorToolProvider.java
+  - marginalia/commons-extensions/name-generator/src/main/java/com/github/enerccio/llmc/extensions/namegenerator/NameSources.java
+  - marginalia/commons-extensions/name-provider/src/main/java/com/github/enerccio/llmc/extensions/nameprovider/NameProviderExtension.java
+  - marginalia/commons-extensions/name-provider/src/main/java/com/github/enerccio/llmc/extensions/nameprovider/NameProviderToolProvider.java
+  - marginalia/commons-extensions/place-provider/src/main/java/com/github/enerccio/llmc/extensions/placeprovider/PlaceProviderToolProvider.java
+  - marginalia/commons-extensions/place-provider/src/main/java/com/github/enerccio/llmc/extensions/placeprovider/PlaceProviderExtension.java
+  - marginalia/plugins/conlang-translator/src/main/java/com/github/enerccio/marginalia/extensions/conlangtranslator/service/NameGeneratorBridge.java
 verified: d479667bb
 ---
 
@@ -189,7 +190,7 @@ so the other extension is found by the name of its class:
 private static ApplicationExtension find(OsgiService osgiService) {
     for (OsgiService.LoadedExtension loaded : osgiService.getLoadedExtensions()) {
         if (loaded.extension().getClass().getName()
-                .equals("com.github.enerccio.marginalia.extensions.namegenerator.NameGeneratorExtension")) {
+                .equals("com.github.enerccio.llmc.extensions.namegenerator.NameGeneratorExtension")) {
             return loaded.extension();
         }
     }

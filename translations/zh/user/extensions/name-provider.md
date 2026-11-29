@@ -39,7 +39,7 @@ order: 6
 
 共有约 180 个列表，名称格式为 `<Country> - Surnames` 和 `<Country> - Forenames`：75 个国家的姓氏列表，以及 106 个国家的名字列表（例如 `Japan - Surnames`、`Czechia - Forenames`、`Kosovo - Surnames`）。男性和女性名字都放在同一个名字列表中。每个列表包含 5 到约 150 个名字，均为该国最常见的名字。这些名字并非凭空生成，你得到的每个名字都是真实存在的人所用的名字。
 
-另有几十个条目是按语言划分的**分组**，即 `<Language> - Forenames` 和 `<Language> - Surnames`，涵盖西班牙语（18 个国家）、葡萄牙语、法语、德语、英语、阿拉伯语、西斯拉夫语、东斯拉夫语、南斯拉夫语、北日耳曼语、北欧语、乌拉尔语、波罗的语、突厥语、波斯语、中文、南亚语、东南亚语、高加索语、阿尔巴尼亚语和罗马尼亚语（若存在此类列表）。它们与其他列表一样被列出，在[工具窗口](tools.md)中也是一个条目。分组中的每个名字都从其所含列表中随机选出一个列表来获取，每个国家的概率相同，因此请求 20 个名字时，得到的会是多个国家的名字，且不会出现同一个名字两次。同时使用多种语言的国家（比利时、卢森堡、马耳他、安道尔）不属于任何分组。分组定义是 `name-groups.json` 中的一行，参见[插件说明（README）](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-provider/README.md#groups)。
+另有几十个条目是按语言划分的**分组**，即 `<Language> - Forenames` 和 `<Language> - Surnames`，涵盖西班牙语（18 个国家）、葡萄牙语、法语、德语、英语、阿拉伯语、西斯拉夫语、东斯拉夫语、南斯拉夫语、北日耳曼语、北欧语、乌拉尔语、波罗的语、突厥语、波斯语、中文、南亚语、东南亚语、高加索语、阿尔巴尼亚语和罗马尼亚语（若存在此类列表）。它们与其他列表一样被列出，在[工具窗口](tools.md)中也是一个条目。分组中的每个名字都从其所含列表中随机选出一个列表来获取，每个国家的概率相同，因此请求 20 个名字时，得到的会是多个国家的名字，且不会出现同一个名字两次。同时使用多种语言的国家（比利时、卢森堡、马耳他、安道尔）不属于任何分组。分组定义是 `name-groups.json` 中的一行，参见[插件说明（README）](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-provider/README.md#groups)。
 
 数据来自[按国家的热门名字数据集](https://github.com/sigpwned/popular-names-by-country-dataset)（CC0 协议），取自维基百科中关于最常见姓氏和最受欢迎名字的列表。以非拉丁字母书写的名字（中文、日文、韩文、阿拉伯文、西里尔字母等）都有罗马化拼写，这些拼写要么来自源数据，要么由机器翻译生成，因此在拼写重要时请自行核对。
 

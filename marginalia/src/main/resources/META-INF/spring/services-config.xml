@@ -374,6 +374,11 @@
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.OsgiServiceImpl" />
 
+    <!-- the panels extensions add to Settings -> Extension Settings (UserExtensionAccordion of UserPart) and the actions they add
+         for the work of an inference scope (the console of an agent run) -->
+    <bean class="com.github.enerccio.llm.commons.extensions.UserExtensionContainer" />
+    <bean class="com.github.enerccio.llm.commons.extensions.InferenceScopeActions" />
+
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.ExtensionServiceImpl" />
 
     <bean class="com.github.enerccio.marginalia.domain.service.impl.BackupServiceImpl" />

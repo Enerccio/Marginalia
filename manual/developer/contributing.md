@@ -121,8 +121,8 @@ There is no formatter configuration in the repository; match the code around you
 - **UI text** is never hard-coded: add a key to `loc/M_L.java` (a text of the application) or `loc/L.java` (a text
   of the platform) and the text to its English bundle,
   `loc/MarginaliaLocalizationBundleEN.java` or `loc/LocalizationBundleEN.java` (and to the `JP`, `FR`, `ES`, `DE`,
-  `KO` and `IT` ones of the same enum and the Chinese plugin's `MarginaliaLocalizationBundleZH.java` /
-  `LocalizationBundleZH.java`; a language without the key shows the English text), and
+  `KO` and `IT` ones of the same enum and the Chinese plugin's `MarginaliaLocalizationBundleZH.java` for `M_L`, or
+  `chinese-localization/.../LocalizationBundleZH.java` in `marginalia/commons-extensions` for `L`; a language without the key shows the English text), and
   use `loc.getValue(M_L.KEY)` (see [User interface](ui.md#text)).
 - **Plugin UI text** goes through the `PluginLocalizationBundle` of the plugin: the English text is a `public static final String` constant
   of the bundle class, named after its words, never a literal at the call site (`T.localized(EXPORT_INSTRUCTIONS)`); the Japanese, Chinese, French, Spanish, German, Korean and Italian

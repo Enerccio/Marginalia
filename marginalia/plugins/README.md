@@ -3,7 +3,9 @@
 Optional extensions for Marginalia. Each plugin is an OSGi bundle (a JAR) that Marginalia loads at runtime, without
 a restart.
 
-The extensions that need only the platform (Anthropic Claude, Google Gemini, xAI Grok, the Gemma 4 tools fix) are in
+The extensions that need only the platform (Anthropic Claude, Google Gemini, xAI Grok, the Gemma 4 tools fix, the Name
+generator, the Name provider, the Place provider, Prompt History and the platform's half of the Chinese localization,
+`chinese-localization`) are in
 [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions), the submodule
 `marginalia/commons-extensions` (its own parent POM and version): `mvn package -f marginalia/commons-extensions/pom.xml`
 after the platform is installed, or `mvn package` in the repository root. Docker, the scripts and the workflows build them
@@ -18,7 +20,7 @@ with the plugins.
 | [Book Description Generator](book-description-generator/README.md) | Writes the name and the description of a book with the model from a range of its story (notes first when it is too long, optional summaries), from a button on the About tab. |
 | [Chapter Marker](chaptermarker/README.md) | Story parts starting a chapter (a Markdown `#` heading) are shown as chapters in the story sidebar. |
 | [Character Tracker](character-tracker/README.md) | The characters of the book with their relationships, and a map of the relationships, in the story sidebar. |
-| [Chinese localization](chineselocalization/README.md) | Simplified Chinese as a language of the user interface; the example for adding a language. |
+| [Chinese localization](chineselocalization/README.md) | Marginalia's texts and built-in prompts in Simplified Chinese, with [chinese-localization](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/chinese-localization) (the language, the platform's texts); the example for adding a language. |
 | [Conlang Translator](conlang-translator/README.md) | The speech of the characters in a constructed language (rules and a lexicon, edited with the model's help), the English kept as the source every model reads; a click shows it in the story and in the viewer, the exports can print it as footnotes. |
 | [Image Generator](image-generator/README.md) | "Generate image" in the menu of a part: the model writes the prompt, ComfyUI or an OpenAI-style images API makes the picture, you reroll and accept it as an image of the part. Hooks free the GPU memory around it (shared by the users of one GPU); the HTTP code is the library `http-hooks`. |
 | [Instruction Exporter](instructionexporter/README.md) | "Export instructions" in the story settings menu: copies the instructions, scene settings and characters of the active branch to the clipboard. |
@@ -26,10 +28,6 @@ with the plugins.
 | [Lore Generator](lore-generator/README.md) | Writes the content of a lorebook entry with the model from the existing lore (generation, compaction, attachments), from a button in the lorebook editor. |
 | [Lorebook VCS](lorebookvcs/README.md) | Revision history for lorebook entries: snapshots, browsing and restoring old versions, export/import. |
 | [Manga Generator](manga-generator/README.md) | Turns parts of the story into a manga script of pages and panels and into image generation tags, from the story settings menu. |
-| [Name generator](name-generator/README.md) | Functions for the model to list name categories (about 1270: names of the world, places, deities, drugs...) and generate names from Markov chains; used by the Lore Generator and Arc Outline. |
-| [Name provider](name-provider/README.md) | Functions for the model to list lists of real names (forenames and surnames of about 100 countries) and pick names from them, each as a pair of the romanized and the original name; used by the Lore Generator and Arc Outline. |
-| [Place provider](place-provider/README.md) | Functions and commands to look up real places (Natural Earth, about 18 000 notable ones): a search by name, type and country, the places around a point and the distance of two places. |
-| [Prompt History](prompt-history/README.md) | The last 20 requests sent to the models in your session (what was sent, the answer and the reasoning, the model and the type of request), shown from a button in Settings → Extension Settings. |
 | [Prompt Inspector](prompt-inspector/README.md) | "Inspect prompt before sending" in the story settings menu: shows the prompt of a generation and asks before it is sent to the model. |
 | [Real Language Translator](reallang-translator/README.md) | The speech of the characters in a real language (Japanese for a story set in Japan; rules for the script, honorifics, politeness and names, no lexicon), the English kept as the source every model reads; shares the library `translator-common` with the Conlang Translator. |
 | [Reviewer](reviewer/README.md) | AI-written reviews of a story part, with configurable reviewer profiles. |
@@ -61,7 +59,7 @@ mvn -N install                   # in the repository root: installs the parent P
 cd marginalia
 mvn install -DskipTests          # installs the application (and its classes JAR used by plugins)
 
-cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, name-generator, name-provider, place-provider, prompt-history, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, tts-reader
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, tts-reader
 mvn package                       # target/chaptermarker-1.4.0.jar
 ```
 

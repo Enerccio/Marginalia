@@ -44,6 +44,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.accordion.Accordion;
+import com.github.enerccio.llm.commons.ui.widgets.UserExtensionAccordion;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -319,10 +320,10 @@ public class UserPart implements WorkspaceComponent {
         // the keys are stored at once, not by the Save of the settings
         tabSheet.add(loc.getValue(M_L.LABEL_API_KEYS), new ApiKeysView());
 
-        extensionSettings = new Accordion();
+        // the panels of the extensions' UserExtensionContainer, followed while the settings are open (extensions that still decorate
+        // refresh() and add their panel to this accordion keep working); all closed, the user opens the one wanted
+        extensionSettings = new UserExtensionAccordion();
         extensionSettings.setSizeFull();
-        // the first panel is open by default; the panels are added by the extensions and the user opens the one wanted
-        extensionSettings.close();
         tabSheet.add(loc.getValue(M_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
 
         mainLayout.add(headerLayout, tabSheet);

@@ -58,9 +58,9 @@ order: 7
 - **その他**。`English - Surnames`（父称、職業、地名など）、`Saints`、`Deities`、`Fantasy Creatures`、`Game of Thrones Houses`。
 
 拡張機能は、名前を作るたびに、まずグループのカテゴリのひとつをランダムに選び、そのカテゴリの連鎖（通常の長さ）で名前を作ります。これにより、名前は多くの民族や言語のごちゃ混ぜではなく、ひとつの民族や言語らしく聞こえます。また、一度の呼び出しで複数の民族の名前が返ることもあります。出身や文字で分けられている国のリストは、大きさに応じて選ばれます（600個の名前のリストは、10個のリストより選ばれやすくなります）。一方、言語全体や国全体のグループ（テュルク語、コーカサス諸語、バルト語、ポリネシア語、アフリカの地域、北米先住民など）では、すべての構成要素が同じ確率で選ばれます。一部のグループは出典が短く、英訳が部分的なもの（*Calf-Woman* など）もあるため、名前は粗くなります。
-グループは `name-groups.json` の一行として定義されており（構成要素と選び方）、詳しくは[プラグインのREADME](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md#groups)を参照してください。
+グループは `name-groups.json` の一行として定義されており（構成要素と選び方）、詳しくは[プラグインのREADME](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md#groups)を参照してください。
 
-各カテゴリには、そのカテゴリに最も適した長さの連鎖があります（短いリストには短い連鎖が使われ、元の名前の繰り返しが少なくなります）。また、そのカテゴリの名前が通常持つ長さも決まっています。リストそのものは Marginalia の一部ではなく、含まれているのは確率だけです。そのため、元の名前を拡張機能から読み出すことはできません。出典の一部には独自のライセンスがあります。詳しくは[プラグインのREADME](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md)を参照してください。
+各カテゴリには、そのカテゴリに最も適した長さの連鎖があります（短いリストには短い連鎖が使われ、元の名前の繰り返しが少なくなります）。また、そのカテゴリの名前が通常持つ長さも決まっています。リストそのものは Marginalia の一部ではなく、含まれているのは確率だけです。そのため、元の名前を拡張機能から読み出すことはできません。出典の一部には独自のライセンスがあります。詳しくは[プラグインのREADME](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md)を参照してください。
 
 <a id="usage"></a>
 

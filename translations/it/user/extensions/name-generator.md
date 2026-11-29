@@ -79,12 +79,12 @@ chiamata restituisce nomi di più di uno. Le liste dei paesi, divise per origine
 dimensioni (una lista di 600 nomi viene scelta più spesso di una da 10); nei gruppi di lingue e paesi interi (turcico,
 caucasico, baltico, polinesiano, le regioni africane, nativi americani...) ogni membro ha la stessa probabilità. Le fonti di alcuni
 gruppi sono brevi e in parte traduzioni inglesi (*Calf-Woman*), quindi i nomi sono grezzi.
-Un gruppo è una riga di `name-groups.json` (i membri e il modo in cui sono scelti), vedi il [README del plugin](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md#groups).
+Un gruppo è una riga di `name-groups.json` (i membri e il modo in cui sono scelti), vedi il [README del plugin](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md#groups).
 
 Ogni categoria ha una catena della lunghezza che le si adatta meglio (le liste corte hanno catene corte, che ripetono meno gli originali)
 e le lunghezze che di solito hanno i suoi nomi. Le liste in sé non fanno parte di Marginalia: lo sono solo le
 probabilità, quindi i nomi originali non possono essere letti dall'estensione. Alcune fonti hanno licenze proprie, vedi il
-[README del plugin](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md).
+[README del plugin](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-generator/README.md).
 
 <a id="usage"></a>
 

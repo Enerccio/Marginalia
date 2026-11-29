@@ -20,6 +20,17 @@ export const users = {
 };
 
 /** Opens the browser. `phone` emulates a phone (touch, mobile user agent) in Chrome. */
+/** The built JAR of a plugin (marginalia/plugins) or of an extension of llm-vaadin-commons-extensions (marginalia/commons-extensions). */
+export function pluginJar(name) {
+  for (const dir of ['marginalia/plugins', 'marginalia/commons-extensions']) {
+    const target = path.join(repo, dir, name, 'target');
+    if (!fs.existsSync(target)) continue;
+    const jar = fs.readdirSync(target).find(f => f.startsWith(name + '-') && f.endsWith('.jar') && !f.includes('sources'));
+    if (jar) return path.join(target, jar);
+  }
+  throw new Error('not built: ' + name);
+}
+
 export async function launch({ phone = false, locale = 'en-US', scale = 1 } = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--hide-scrollbars'] });
   const context = await browser.newContext({

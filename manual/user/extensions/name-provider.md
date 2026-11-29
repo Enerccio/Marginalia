@@ -50,7 +50,7 @@ Baltic, Turkic, Persian, Chinese, South Asian, Southeast Asian, Caucasus, Albani
 are listed like any list and are one item in the [tools window](tools.md). Every name of a group is picked from one of its lists
 chosen at random, each country with the same chance, so a request for 20 names gets names of several countries, never the same name
 twice. Countries where several languages are spoken (Belgium, Luxembourg, Malta, Andorra) are in no group. A group is a
-line in `name-groups.json`, see the [plugin README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-provider/README.md#groups).
+line in `name-groups.json`, see the [plugin README](https://github.com/Enerccio/llm-vaadin-commons-extensions/blob/master/name-provider/README.md#groups).
 
 The data is the [popular names by country dataset](https://github.com/sigpwned/popular-names-by-country-dataset) (CC0), which
 takes them from Wikipedia's lists of the most common surnames and the most popular given names. The names written in

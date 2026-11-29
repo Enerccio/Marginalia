@@ -275,9 +275,9 @@ target `plugins`) mounts `marginalia/plugins/build` as `/output`. Because the im
 stage, a host that builds both (as `rebuild.sh` does) compiles the application once: the second build takes the stage
 from Docker's build cache (same instructions, same files, `.git` included). Building only the plugins therefore builds
 the whole application, frontend included. The plugins are built one after the other and none of them needs another one
-installed first (the Lore Generator finds the Name generator at run time, not at build time); only the libraries come before them. The Name generator's
-build clones the sources of its names from GitHub (the Maven image has `git`); without network it keeps the tables
-committed in the repository, see its [README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/name-generator/README.md):
+installed first (the Conlang Translator finds the Name generator at run time, not at build time); only the libraries come before them. The Name
+generator's build (in `commons-extensions`) clones the sources of its names from GitHub (the Maven image has `git`); without network it keeps the tables
+committed in the repository, see its [README](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/name-generator):
 
 ```sh
 docker compose -f marginalia/plugins/docker-compose.yml build
