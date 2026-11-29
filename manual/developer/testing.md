@@ -492,7 +492,9 @@ The `instruct` tests check the bytecode that makes `@Extendable` methods extensi
   extension - a decorator that delegates to a helper class would not be checked. One test runs the same extensions
   against a woven copy of the targets: the verifier reads the locals of a woven class from the hooks.
 - `PublicAPISignatureTest` checks the [`@PublicAPI`](plugins/extendable.md#the-public-api) of every instrumented method
-  of every `@Extendable` class of the application against the compiled classes (`target/classes`). It reads them with
+  of every `@Extendable` class of the application against the compiled classes (`target/classes`; the platform checks
+  its own classes in its own build). The checks are the platform's `PublicAPISignatureContract` (test-jar), which the
+  test runs on the application's class root. It reads them with
   ByteBuddy's type pool and the local variable table (`PublicAPISignatures`), so the application classes are not
   loaded or initialized, and it needs the classes compiled by `ajc` like the application. It checks the fields a
   plugin reads (`@PublicAPI(from, type)` on a field, opt-in) the same way. A failure names the method or field and

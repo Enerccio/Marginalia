@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.instruct;
 
+import com.github.enerccio.llm.commons.instruct.PublicAPISignatures;
+import com.github.enerccio.marginalia.architecture.ModuleClasses;
+
 import com.github.enerccio.llm.commons.instruct.BuildTimeWeaver;
 import com.github.enerccio.llm.commons.instruct.ExtendableWeaving;
 import com.github.enerccio.llm.commons.instruct.ExtensionServiceHolder;
@@ -224,7 +227,8 @@ class BuildTimeWeaverTest {
         assumeTrue(Boolean.getBoolean("marginalia.test.woven"), "not a Maven run");
         TypePool pool = PublicAPISignatures.pool();
 
-        List<TypeDescription> extendable = PublicAPISignatures.extendableTypes(pool);
+        List<TypeDescription> extendable = PublicAPISignatures.extendableTypes(pool,
+                List.of(ModuleClasses.roots().get(ModuleClasses.APP)));
 
         assertThat(extendable).isNotEmpty();
         assertThat(extendable.stream().filter(type -> !BuildTimeWeaver.isWoven(type)).map(TypeDescription::getName))
