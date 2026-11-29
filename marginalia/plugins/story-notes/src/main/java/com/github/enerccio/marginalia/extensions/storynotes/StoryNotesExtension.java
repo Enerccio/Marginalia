@@ -8,7 +8,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extension
 import com.github.enerccio.marginalia.domain.service.IPCService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.storynotes.commands.StoryNotesCommands;
 import com.github.enerccio.marginalia.extensions.storynotes.model.StoryNotesData;
 import com.github.enerccio.marginalia.extensions.storynotes.service.StoryNotesService;
@@ -40,7 +40,7 @@ import static com.github.enerccio.marginalia.extensions.storynotes.StoryNotesLoc
  * and two sources of {@link IPCService} offer them as text.
  */
 @Configurable
-public class StoryNotesExtension implements MarginaliaExtension, ExtensionHasCss {
+public class StoryNotesExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The key of the source with the titles of the notes, see {@link IPCService}; other extensions remember it, don't rename it. */
     public static final String INDEX_SOURCE = "notes-index";

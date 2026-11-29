@@ -4,7 +4,7 @@ order: 70
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/instruct
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/instruct
   - marginalia/plugins
 ---
 
@@ -216,7 +216,7 @@ Three menus of the story editor are filled from the `StoryMenuRegistry` (`ui.men
 
 ```java
 @Configurable
-public class MyExtension implements MarginaliaExtension {
+public class MyExtension implements ApplicationExtension {
     @Autowired
     private StoryMenuRegistry menuRegistry;
 
@@ -539,10 +539,10 @@ public class MyPanel extends VerticalLayout implements LLMInteract {
 ## Styles of a plugin
 
 A plugin can't add to the application's stylesheet, but it can ship its own CSS. Implement `ExtensionHasCss` on the
-class that implements `MarginaliaExtension`:
+class that implements `ApplicationExtension`:
 
 ```java
-public class MyExtension implements MarginaliaExtension, ExtensionHasCss {
+public class MyExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Override
     public String getCss(ApplicationEntryPoint entryPoint) {
@@ -580,7 +580,7 @@ For every UI it
   without a reload,
 - removes the style again when the extension is unloaded, replaced by a newer version or the application stops.
 
-The CSS goes into a `<style id="marginalia-extension-css-<extension class name>">` element in the document head; the
+The CSS goes into a `<style id="llmc-extension-css-<extension class name>">` element in the document head; the
 element is replaced if it exists, so nothing is added twice. The registry listens to `OsgiService` through an
 `ExtensionListener` ([Extension events](overview.md#extension-events)). `getCss` is called once per page and extension
 and an exception from it is logged and skips only that extension, but it should not do anything expensive.

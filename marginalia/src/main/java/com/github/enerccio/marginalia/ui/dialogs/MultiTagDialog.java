@@ -373,7 +373,7 @@ public class MultiTagDialog extends Dialog implements LLMInteract {
     /**
      * The items with the picked tag first, the others after them, each group by name.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "tag", type = Tag.class)})
     private void sort() {
@@ -417,7 +417,7 @@ public class MultiTagDialog extends Dialog implements LLMInteract {
         return dimmed(name, row);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "row", type = MultiTagDialog.Row.class)},
             locals = {@APILocals(name = "picked", type = Tag.class),
@@ -486,7 +486,7 @@ public class MultiTagDialog extends Dialog implements LLMInteract {
     /**
      * Puts the picked tag on the items, or takes it off. An item that was locked meanwhile is left alone.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "targets", type = List.class),
                     @APIParameter(name = "apply", type = boolean.class)},
@@ -563,7 +563,7 @@ public class MultiTagDialog extends Dialog implements LLMInteract {
      * A tag typed in the box that does not exist yet is created (an existing one with that value, in any case, is used) and
      * picked.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "typed", type = String.class)},
             locals = {@APILocals(name = "tag", type = Tag.class),

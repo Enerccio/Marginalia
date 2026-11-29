@@ -19,6 +19,7 @@ import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.service.manual.*;
+import com.github.enerccio.marginalia.domain.service.manual.HelpPrompts;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;

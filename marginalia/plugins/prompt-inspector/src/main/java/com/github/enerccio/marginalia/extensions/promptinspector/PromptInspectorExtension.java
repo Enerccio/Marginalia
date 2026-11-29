@@ -12,7 +12,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuItem;
 import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry;
@@ -33,7 +33,7 @@ import static com.github.enerccio.marginalia.extensions.promptinspector.PromptIn
  * generation waits for the answer (see the plugin development page of the developer manual).
  */
 @Configurable
-public class PromptInspectorExtension implements MarginaliaExtension {
+public class PromptInspectorExtension implements ApplicationExtension {
 
     /** In the attributes of the user settings: a boolean, whether the prompt is shown before it is sent. */
     static final String KEY = "com.github.enerccio.marginalia.extensions.promptinspector.enabled";

@@ -4,7 +4,7 @@ order: 80
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/traits
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/listener
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/listener
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/model
 ---
 

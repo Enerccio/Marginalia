@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extension
 import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaDialog;
@@ -39,7 +39,7 @@ import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGene
  * script and the image tags of it.
  */
 @Configurable
-public class MangaGeneratorExtension implements MarginaliaExtension, ExtensionHasCss {
+public class MangaGeneratorExtension implements ApplicationExtension, ExtensionHasCss {
 
     private static final String MENU_ITEM_KEY = "mangagenerator.open";
     /** The sources of the notifications that a script or the tags of a section are written; the continuous mode is their automatic run. */

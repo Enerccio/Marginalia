@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.ui.main;
 
+import com.github.enerccio.marginalia.loc.M_L;
+
+import com.github.enerccio.llm.commons.utils.BuildInfo;
+
 import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
 
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
@@ -41,6 +45,13 @@ public class Reset extends LoginCheckRoute {
         showLogin();
     }
 
+    @PublicAPI(from = "1.9.1",
+            returns = @APIReturn(type = String.class))
+    @Override
+    protected String getAppAdditionalInformation() {
+        return BuildInfo.current().getNamedShortText();
+    }
+
     @PublicAPI(from = "1.4.0",
             returns = @APIReturn(type = String.class))
     @Override
@@ -52,7 +63,7 @@ public class Reset extends LoginCheckRoute {
             returns = @APIReturn(type = String.class))
     @Override
     protected String getAppDescription() {
-        return loc.getValue(L.LABEL_APP_DESC);
+        return loc.getValue(M_L.LABEL_APP_DESC);
     }
 
     @PublicAPI(from = "1.4.0",
@@ -71,7 +82,7 @@ public class Reset extends LoginCheckRoute {
         return userService.authenticate(userName, password, clientAddress());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "username", type = String.class)},
             locals = {@APILocals(name = "u", type = User.class),

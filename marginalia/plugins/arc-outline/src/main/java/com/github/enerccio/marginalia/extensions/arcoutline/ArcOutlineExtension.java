@@ -8,7 +8,7 @@ import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.arcoutline.commands.ArcGenerationCommands;
 import com.github.enerccio.marginalia.extensions.arcoutline.commands.ArcOutlineCommands;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.ArcOutlineData;
@@ -47,7 +47,7 @@ import static com.github.enerccio.marginalia.extensions.arcoutline.ArcOutlineLoc
  * Adds the Arcs tab to the left sidebar of the story view.
  */
 @Configurable
-public class ArcOutlineExtension implements MarginaliaExtension, ExtensionHasCss {
+public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon ARCS_ICON = TabDockIcon.glyph(

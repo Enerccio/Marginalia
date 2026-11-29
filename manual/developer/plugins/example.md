@@ -4,7 +4,7 @@ order: 60
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/ExtensionService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
   - marginalia/plugins/chaptermarker
   - marginalia/plugins/chineselocalization
   - marginalia/src/main/java/com/github/enerccio/marginalia/loc
@@ -66,18 +66,18 @@ It only registers the extension:
 ```java
 package com.example.marginalia.bookmarks;
 
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 public class BookmarksActivator implements BundleActivator {
 
-    private ServiceRegistration<MarginaliaExtension> registration;
+    private ServiceRegistration<ApplicationExtension> registration;
 
     @Override
     public void start(BundleContext context) {
-        registration = context.registerService(MarginaliaExtension.class, new BookmarksExtension(), null);
+        registration = context.registerService(ApplicationExtension.class, new BookmarksExtension(), null);
     }
 
     @Override
@@ -97,11 +97,11 @@ package com.example.marginalia.bookmarks;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptStoryPart;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.ComponentUtil;
@@ -120,7 +120,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 @Configurable
-public class BookmarksExtension implements MarginaliaExtension {
+public class BookmarksExtension implements ApplicationExtension {
     /** The logger of the extension, its lines go to Admin → Extensions → Log. */
     private Logger log;
 
@@ -437,11 +437,11 @@ The `pom.xml` is the one of the other plugins without what the plugin doesn't us
 (`classes` classifier) and the Felix framework, both `provided`, JUnit for its test, and the bundle plugin - no AspectJ,
 since there is no `@Configurable` class, and no Vaadin.
 
-**The extension** implements `MarginaliaExtension` as always - both methods stay empty, there is nothing to set up -
+**The extension** implements `ApplicationExtension` as always - both methods stay empty, there is nothing to set up -
 and `ExtensionHasLocalization` (the languages of the interface) and `ExtensionHasLocalizedPrompts` (the built-in prompts):
 
 ```java
-public class ChineseLocalizationExtension implements MarginaliaExtension, ExtensionHasLocalization, ExtensionHasLocalizedPrompts {
+public class ChineseLocalizationExtension implements ApplicationExtension, ExtensionHasLocalization, ExtensionHasLocalizedPrompts {
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {

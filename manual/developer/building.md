@@ -38,8 +38,11 @@ are faster.
 The repository root holds the parent POM (`pom.xml`): it carries the version, which the application and all plugins
 inherit, the servlet API (`provided`) every module compiles against, and lists them as modules, so `mvn package` there builds the application and every plugin in one go. The
 application is the Maven project in `marginalia/`. It depends on the **platform** module `marginalia/platform`
-(artifact `marginalia-platform`, a JAR): the classes without a story concept that other applications can build on,
-in the same packages (see `TODO.REFACTOR.md`). The platform weaves its own classes (AspectJ for `@Configurable`, the
+(the library `io.github.enerccio:llm-vaadin-commons`, a JAR with its own version, 1.0.0, and no parent POM): the classes
+without a story concept that other applications can build on, in the packages `com.github.enerccio.llm.commons.*`
+(see `TODO.REFACTOR.md`). The application names itself to it in `META-INF/build-info/build-info.properties`
+(`application-name`, `application-id`, `application-manual`): the id `marginalia` is the prefix of the settings,
+cookies, browser storage keys and backup files the platform keeps, so they keep their names. The platform weaves its own classes (AspectJ for `@Configurable`, the
 `BuildTimeWeaver` for `@Extendable`), so the application weaves only its own. From the root, `-pl marginalia -am`
 builds the platform first; a build in `marginalia/` alone takes the platform from `~/.m2`, so install it first when
 it changed:

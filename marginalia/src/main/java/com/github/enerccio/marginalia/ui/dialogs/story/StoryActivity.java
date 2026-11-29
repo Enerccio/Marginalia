@@ -36,13 +36,13 @@ public class StoryActivity {
         this.tracker = tracker;
         host.addAttachListener(event -> start());
         host.addDetachListener(event -> stop());
-        host.getElement().addEventListener("marginalia-visibility",
+        host.getElement().addEventListener("llmc-visibility",
                 event -> {
                     if (presence != null) {
                         presence.visible(event.getEventData().get("event.detail").asBoolean());
                     }
                 }).addEventData("event.detail");
-        host.getElement().addEventListener("marginalia-typing",
+        host.getElement().addEventListener("llmc-typing",
                 event -> {
                     if (presence != null) {
                         presence.editing(!editors.isEmpty() && event.getEventData().get("event.detail").asBoolean());

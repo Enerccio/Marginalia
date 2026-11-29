@@ -265,7 +265,7 @@ public class AgentContextView extends VerticalLayout implements LLMInteract {
     /**
      * The kinds of parts against the cap: what the context is made of and how much room is left.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ChartJs.class),
             locals = {@APILocals(name = "labels", type = List.class),
                     @APILocals(name = "values", type = List.class),
@@ -304,7 +304,7 @@ public class AgentContextView extends VerticalLayout implements LLMInteract {
     /**
      * Every part in the order it is sent, a bar of its tokens in the colour of its kind.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ChartJs.class),
             locals = {@APILocals(name = "labels", type = List.class),
                     @APILocals(name = "values", type = List.class),
@@ -337,7 +337,7 @@ public class AgentContextView extends VerticalLayout implements LLMInteract {
      * The context at each answer of the model: what it was made of (estimated, a stacked bar of the kinds), the size the model
      * reported and the cap.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ChartJs.class),
             locals = {@APILocals(name = "labels", type = List.class),
                     @APILocals(name = "values", type = List.class),
@@ -397,7 +397,7 @@ public class AgentContextView extends VerticalLayout implements LLMInteract {
         return chart(config);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ChartJs.class),
             parameters = {@APIParameter(name = "config", type = Map.class)},
             locals = {@APILocals(name = "chart", type = ChartJs.class)})

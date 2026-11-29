@@ -5,7 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
 import com.github.enerccio.marginalia.extensions.ExtensionHasLocalizedPrompts;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.loc.LocalizationBundle;
 import com.github.enerccio.llm.commons.loc.TextBundle;
 import org.osgi.framework.Bundle;
@@ -17,7 +17,7 @@ import java.util.List;
  * unload: Marginalia registers the bundles returned by {@link #getLocalizationBundles()} and {@link #getTextBundles()} and the prompts of
  * {@link #getPromptDefaults()} after the extension is loaded and removes them when it is unloaded.
  */
-public class ChineseLocalizationExtension implements MarginaliaExtension, ExtensionHasLocalization, ExtensionHasLocalizedPrompts {
+public class ChineseLocalizationExtension implements ApplicationExtension, ExtensionHasLocalization, ExtensionHasLocalizedPrompts {
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {

@@ -11,7 +11,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extendabl
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.loregenerator.commands.LoreGeneratorCommands;
 import com.github.enerccio.marginalia.extensions.loregenerator.model.LoreGeneratorData;
 import com.github.enerccio.marginalia.extensions.loregenerator.service.LoreGeneratorService;
@@ -45,7 +45,7 @@ import java.util.concurrent.Callable;
 import static com.github.enerccio.marginalia.extensions.loregenerator.LoreGeneratorLocalization.*;
 
 @Configurable
-public class LoreGeneratorExtension implements MarginaliaExtension {
+public class LoreGeneratorExtension implements ApplicationExtension {
 
     private static final String USER_PART = "com.github.enerccio.marginalia.ui.workspace.parts.UserPart";
     private static final String LOREBOOK_VIEW = "com.github.enerccio.marginalia.ui.components.LorebookView";

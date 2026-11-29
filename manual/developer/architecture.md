@@ -4,12 +4,12 @@ order: 980
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/bound
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/Configuration.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/Configuration.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/ToolService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/tool
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/ToolServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/instruct
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ToolService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/tool
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/ToolServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/instruct
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/main
   - marginalia/src/main/resources/META-INF/spring
   - marginalia/src/main/webapp/config
@@ -98,7 +98,7 @@ sequenceDiagram
     Note over S: repositories, services, generation steps
     Note over S: ApplicationInitializer, RuntimeInstrumentationInitializer (agent, development runs only)
     S->>F: ContextRefreshedEvent → start framework, install JARs from extensions/
-    F->>F: each bundle's MarginaliaExtension.onExtensionLoad
+    F->>F: each bundle's ApplicationExtension.onExtensionLoad
     C->>V: load servlet (@WebServlet "/*")
     V-->>C: Vaadin ready, routes "/" and "/view"
 ```
@@ -131,7 +131,7 @@ sequenceDiagram
    `@Extendable` classes that are not woven (see [Extensions](#extensions)). Classes already loaded are retransformed.
 6. When the root context is refreshed, `OsgiServiceImpl` starts Apache Felix with `~/.marginalia/extensions` as its
    storage, installs and starts every JAR in that folder and calls `onExtensionLoad` on each registered
-   `MarginaliaExtension`. A JAR that fails is logged and skipped. When the root context closes, the extensions are
+   `ApplicationExtension`. A JAR that fails is logged and skipped. When the root context closes, the extensions are
    unloaded and the framework is stopped.
 7. `MarginaliaServlet` (`@WebServlet("/*")`, a `VaadinServlet`) serves the UI. `AppShellConfig` configures the page:
    push enabled, dark Lumo theme, `shared-styles.css` (which imports the platform's `platform-styles.css` first), the icons (`icons/icon.svg` as the vector favicon, `icons/icon.png` and the PWA icons).
@@ -158,7 +158,7 @@ All application code is in `com.github.enerccio.marginalia` (`marginalia/src/mai
 | `domain.model` (+ `impl`) | Data | Entities and their base classes. |
 | `domain.security` | Data / services | `User`, its repository and service, saved logins. |
 | `domain.traits`, `domain.collections`, `domain.listener` | Shared | Annotations (`@CommonTx`, `@Extendable`, `@PublicAPI`, `@CleanupReference`...), enums, the entity listener for extended attributes. |
-| `extensions`, `instruct` | Extensions | The `MarginaliaExtension` interface, the bytecode instrumentation. |
+| `extensions`, `instruct` | Extensions | The `ApplicationExtension` interface, the bytecode instrumentation. |
 | `bound` | Startup, sessions | Application initializer and migrations hook, the `SessionManager` and its session bookkeeping. |
 | `loc` | Shared | Localization: the `L` (platform) and `M_L` (application) keys and their texts. |
 | `concurrent`, `utils` | Shared | Helpers. |
@@ -476,7 +476,7 @@ sequenceDiagram
 - **Loading.** Extensions are OSGi bundles run by an embedded Apache Felix framework (`OsgiServiceImpl`). Boot
   delegation is open for all packages (`org.osgi.framework.bootdelegation=*`, parent = the framework's class loader,
   which is the web application's), so bundles see the application's classes and libraries directly without importing
-  them. A bundle registers a `MarginaliaExtension` service;
+  them. A bundle registers a `ApplicationExtension` service;
   Marginalia calls `onExtensionLoad` / `onExtensionUnload` and passes the `ExtensionService`. Before an extension is
   started, `ExtensionService.verifyExtension` checks the classes, methods, arguments, locals and fields its decorators
   use against the running application (the result is kept in `name.valid` / `name.invalid` next to the JAR); an
@@ -597,7 +597,7 @@ flowchart LR
   `parseValue`. A language added later (by the platform or an extension) is covered by the `*` entries.
 
   ```xml
-  <bean class="com.github.enerccio.marginalia.loc.LocalizationOverride">
+  <bean class="com.github.enerccio.llm.commons.loc.LocalizationOverride">
       <property name="replacements"><map><entry key="*"><map><entry key="Marginalia" value="Joi"/></map></entry></map></property>
       <property name="texts"><map><entry key="en"><map><entry key="L.LABEL_LOGIN" value="Sign in"/></map></entry></map></property>
   </bean>

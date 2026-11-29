@@ -124,7 +124,7 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
     private VerticalLayout centerLayout;
     private ScrollPanel centerContentPanel;
     private HorizontalLayout bottomControlsLayout;
-    @PublicAPI(from = "1.3.0", type = TabDock.class)
+    @PublicAPI(from = "1.9.1", type = TabDock.class)
     private TabDock leftBar;
     private Span sidebarHeader;
     @PublicAPI(from = "1.1.0", type = VerticalLayout.class)
@@ -1010,7 +1010,7 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
      * The Stop of the round button: the generation this tab started, else the one the window follows (started by a command or a
      * plugin), else the window just lets go.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "generation", type = Runs.Run.class)})
     private void stopGeneration() {

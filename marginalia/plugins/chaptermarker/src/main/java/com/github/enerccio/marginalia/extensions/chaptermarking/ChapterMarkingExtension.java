@@ -6,7 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -18,7 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Configurable
-public class ChapterMarkingExtension implements MarginaliaExtension {
+public class ChapterMarkingExtension implements ApplicationExtension {
 
     private static final Pattern HEADER_PATTERN = Pattern.compile("(?m)^\\s*#+\\s*(.+)$");
     private static final String MSG_UUID = "com.github.enerccio.marginalia.extensions.chaptermarking.ChapterMarkingExtension.MSG_UUID";

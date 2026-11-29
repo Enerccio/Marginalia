@@ -2,15 +2,15 @@
 label: GPU locks
 order: 63
 covers:
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/GpuService.java
-  - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/gpu
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/GpuServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/model/impl/Gpu.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/model/impl/GpuLock.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/model/impl/GpuStep.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/widgets/GpuLockSelect.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/workspace/parts/admin/GpuPanel.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/inference/GatedInferenceService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/GpuService.java
+  - marginalia/src/main/java/com/github/enerccio/llm/commons/domain/service/gpu
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/GpuServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/Gpu.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/GpuLock.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/GpuStep.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/GpuLockSelect.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/workspace/parts/admin/GpuPanel.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/inference/GatedInferenceService.java
 verified: d479667bb
 ---
 

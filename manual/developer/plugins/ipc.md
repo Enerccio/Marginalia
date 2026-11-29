@@ -4,14 +4,14 @@ order: 64
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/IPCService.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/IPCServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/ToolService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/tool
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/ToolServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/OsgiService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/OsgiServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ToolService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/tool
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/ToolServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/OsgiService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
   - marginalia/src/main/resources/META-INF/spring/services-config.xml
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/dialogs/ToolSelectionDialog.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/widgets/ToolSelectionButton.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/dialogs/ToolSelectionDialog.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/ToolSelectionButton.java
   - marginalia/plugins/arc-outline
   - marginalia/plugins/sidequery
   - marginalia/plugins/lore-generator
@@ -186,7 +186,7 @@ of the manifest. The other extension is **found at run time and used by reflecti
 so the other extension is found by the name of its class:
 
 ```java
-private static MarginaliaExtension find(OsgiService osgiService) {
+private static ApplicationExtension find(OsgiService osgiService) {
     for (OsgiService.LoadedExtension loaded : osgiService.getLoadedExtensions()) {
         if (loaded.extension().getClass().getName()
                 .equals("com.github.enerccio.marginalia.extensions.namegenerator.NameGeneratorExtension")) {
@@ -198,7 +198,7 @@ private static MarginaliaExtension find(OsgiService osgiService) {
 
 @SuppressWarnings("unchecked")
 public static List<String> categories(OsgiService osgiService) {
-    MarginaliaExtension extension = find(osgiService);
+    ApplicationExtension extension = find(osgiService);
     if (extension == null) {
         return null;
     }
@@ -228,7 +228,7 @@ The rules the bundled code follows:
 
 ### Offering something to be called
 
-An extension that wants to be called gives its `MarginaliaExtension` class a few `public` methods that use only JDK and
+An extension that wants to be called gives its `ApplicationExtension` class a few `public` methods that use only JDK and
 application types. There is no compiler between the two, so treat the class name, the method names and their signatures as a
 contract: keep them stable, say so in the README of the plugin, and when you must change them, change the callers in the same
 commit. The offering extension does not need to know who calls it. The Name generator is such an extension: other plugins add categories

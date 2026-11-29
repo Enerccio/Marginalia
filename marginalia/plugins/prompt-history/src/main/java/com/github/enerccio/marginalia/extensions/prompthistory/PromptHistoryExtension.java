@@ -7,7 +7,7 @@ import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.accordion.Accordion;
@@ -35,7 +35,7 @@ import static com.github.enerccio.marginalia.extensions.prompthistory.PromptHist
  * <b>Prompt history</b> button of the console of the agent.
  */
 @Configurable
-public class PromptHistoryExtension implements MarginaliaExtension {
+public class PromptHistoryExtension implements ApplicationExtension {
 
     private static final String SETTINGS_PANEL_KEY = "com.github.enerccio.marginalia.extensions.prompthistory.settingsPanel";
 

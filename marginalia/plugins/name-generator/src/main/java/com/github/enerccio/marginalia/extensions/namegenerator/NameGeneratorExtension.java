@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.extensions.namegenerator;
 
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  * parameters and the keys below are a contract, see the README.
  */
 @Configurable
-public class NameGeneratorExtension implements MarginaliaExtension {
+public class NameGeneratorExtension implements ApplicationExtension {
 
     /** The key of the tool suite in the tool service; callers save it, don't rename it. */
     public static final String PROVIDER_KEY = "names";

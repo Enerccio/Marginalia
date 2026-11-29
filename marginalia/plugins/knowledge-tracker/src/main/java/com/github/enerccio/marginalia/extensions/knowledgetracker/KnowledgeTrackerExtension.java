@@ -14,7 +14,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.dto.Generat
 import com.github.enerccio.marginalia.extensions.AnnotationFactsRegistry;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.commands.KnowledgeTrackerCommands;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.facts.KnowledgeFactsProvider;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.BookSettings;
@@ -60,7 +60,7 @@ import static com.github.enerccio.marginalia.extensions.knowledgetracker.Knowled
  * macro. See TODO.md for the plan.
  */
 @Configurable
-public class KnowledgeTrackerExtension implements MarginaliaExtension, ExtensionHasCss {
+public class KnowledgeTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a brain, two halves, on a 24 x 24 grid. */
     private static final TabDockIcon KNOWLEDGE_ICON = TabDockIcon.glyph(

@@ -88,14 +88,14 @@ class ManuscriptReadCommandsTest extends GenerationTestBase {
     @Test
     void aPatternThatBacktracksIsStopped() throws Exception {
         add(other, "a".repeat(40) + "c");
-        System.setProperty(TimeSafeText.TIMEOUT_PROPERTY, "300");
+        System.setProperty(TimeSafeText.timeoutProperty(), "300");
         try {
             long start = System.nanoTime();
             assertThatThrownBy(() -> run("/find-occurrences \"(a+)+\\\\1b\" true false false true")).isInstanceOf(ExecutionException.class)
                     .hasRootCauseInstanceOf(RegexTimeoutException.class);
             assertThat(System.nanoTime() - start).as("stopped, not finished").isLessThan(TimeUnit.SECONDS.toNanos(10));
         } finally {
-            System.clearProperty(TimeSafeText.TIMEOUT_PROPERTY);
+            System.clearProperty(TimeSafeText.timeoutProperty());
         }
     }
 

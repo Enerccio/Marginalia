@@ -4,18 +4,18 @@ order: 100
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/ExtensionService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/ToolService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/tool
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/ToolServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/OsgiService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/OsgiServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/instruct
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ToolService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/tool
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/ToolServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/OsgiService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/instruct
 ---
 
 # Plugin basics
 
-This page covers what every plugin needs: the Maven project, the bundle activator, the `MarginaliaExtension` and how
+This page covers what every plugin needs: the Maven project, the bundle activator, the `ApplicationExtension` and how
 Marginalia loads, starts and unloads it.
 
 ## Project layout
@@ -27,7 +27,7 @@ myplugin/
 ├── pom.xml
 └── src/main/java/com/example/marginalia/myplugin/
     ├── MyPluginActivator.java     BundleActivator - registers the extension
-    ├── MyPluginExtension.java     MarginaliaExtension - registers hooks, cleans up
+    ├── MyPluginExtension.java     ApplicationExtension - registers hooks, cleans up
     ├── model/                     data classes stored as JSON in attributes (optional)
     ├── service/                   plugin logic, @Configurable (optional)
     └── ui/                        Vaadin components (optional)
@@ -105,17 +105,17 @@ classes the plugin uses.
 
 ## The activator
 
-The bundle's activator registers one `MarginaliaExtension` as an OSGi service. That's all it should do - Marginalia
+The bundle's activator registers one `ApplicationExtension` as an OSGi service. That's all it should do - Marginalia
 discovers the service and calls it:
 
 ```java
 public class MyPluginActivator implements BundleActivator {
 
-    private ServiceRegistration<MarginaliaExtension> registration;
+    private ServiceRegistration<ApplicationExtension> registration;
 
     @Override
     public void start(BundleContext context) {
-        registration = context.registerService(MarginaliaExtension.class, new MyPluginExtension(), null);
+        registration = context.registerService(ApplicationExtension.class, new MyPluginExtension(), null);
     }
 
     @Override
@@ -128,12 +128,12 @@ public class MyPluginActivator implements BundleActivator {
 }
 ```
 
-Only bundles that register a `MarginaliaExtension` are listed in *Admin → Extensions*.
+Only bundles that register a `ApplicationExtension` are listed in *Admin → Extensions*.
 
 ## The extension
 
 ```java
-public interface MarginaliaExtension {
+public interface ApplicationExtension {
 
     void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService);
 
@@ -157,7 +157,7 @@ Annotate the extension `@Configurable` and inject what you need:
 
 ```java
 @Configurable
-public class MyPluginExtension implements MarginaliaExtension {
+public class MyPluginExtension implements ApplicationExtension {
 
     @Autowired
     private Localization loc;
@@ -191,7 +191,7 @@ sequenceDiagram
     participant O as OsgiServiceImpl
     participant F as Felix
     participant A as Activator
-    participant E as MarginaliaExtension
+    participant E as ApplicationExtension
 
     S->>O: ContextRefreshedEvent
     O->>F: start framework (storage extensions/org.eclipse.osgi, cleaned)
@@ -200,7 +200,7 @@ sequenceDiagram
         O->>O: verify (reuse name.valid / name.invalid or run ExtensionService.verifyExtension)
         O->>F: bundle.start() - only when valid
         F->>A: start(context)
-        A->>F: registerService(MarginaliaExtension)
+        A->>F: registerService(ApplicationExtension)
         O->>E: onExtensionLoad(bundle, osgiService, extensionService)
     end
     Note over O,E: Admin → Extensions → Unload
@@ -210,7 +210,7 @@ sequenceDiagram
 
 - **Startup.** `OsgiServiceImpl` listens for the root context's `ContextRefreshedEvent`, starts Felix with its
   storage in `~/.marginalia/extensions/org.eclipse.osgi` (wiped on every start, so the JARs are always read fresh),
-  installs every `*.jar` in `~/.marginalia/extensions` and starts them. For each `MarginaliaExtension` service a
+  installs every `*.jar` in `~/.marginalia/extensions` and starts them. For each `ApplicationExtension` service a
   bundle registered, it calls `onExtensionLoad`. Each JAR is installed and started on its own: one that can't be
   installed (not a bundle, a second copy of an installed plugin) or fails to start is logged with its file name and
   skipped. When the folder holds several versions of one extension (same symbolic name, e.g. an update copied next to
@@ -283,7 +283,7 @@ react to the extension set - the application itself uses it to keep the styles o
 ```java
 osgiService.addExtensionListener(listener);       // held weakly: the subscriber keeps the reference
 osgiService.removeExtensionListener(listener);
-osgiService.getLoadedExtensions();                // the extensions that are loaded now: (Bundle, MarginaliaExtension)
+osgiService.getLoadedExtensions();                // the extensions that are loaded now: (Bundle, ApplicationExtension)
 ```
 
 - `extensionLoaded(bundle, extension)` is called after `onExtensionLoad` returned. An extension whose load failed is
@@ -295,7 +295,7 @@ osgiService.getLoadedExtensions();                // the extensions that are loa
 - Listeners get no events for extensions that are loaded already. Subscribe first, then read `getLoadedExtensions()`;
   an extension loaded between the two is seen twice, so handle repeats (`CssRegistry.attach` does).
 
-**Optional interfaces.** Besides `MarginaliaExtension`, the extension class can implement `ExtensionHasCss` (styles
+**Optional interfaces.** Besides `ApplicationExtension`, the extension class can implement `ExtensionHasCss` (styles
 put into every page, see [Styles of a plugin](ui-extensions.md#styles-of-a-plugin)) and `ExtensionHasLocalization`
 (languages for the UI: `OsgiServiceImpl` registers the returned `LocalizationBundle`s, then the `TextBundle`s of
 `getTextBundles()` (the application's `M_L` texts of those languages), in `Localization` right after

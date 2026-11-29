@@ -184,7 +184,7 @@ public class AgentCommandsEditor extends VerticalLayout {
         return line;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "byName", type = Map.class),
                     @APILocals(name = "single", type = Set.class),
@@ -235,7 +235,7 @@ public class AgentCommandsEditor extends VerticalLayout {
      * What the definition of the command adds to every request of the agent, in tokens: its name, description and parameters as the
      * model reads them (the same estimate the runner makes).
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = long.class),
             parameters = {@APIParameter(name = "commandName", type = String.class)},
             locals = {@APILocals(name = "function", type = FunctionDefinition.class),

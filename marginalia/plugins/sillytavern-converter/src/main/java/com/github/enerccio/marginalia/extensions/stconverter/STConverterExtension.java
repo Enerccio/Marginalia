@@ -7,7 +7,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extension
 import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.stconverter.model.ConverterData;
 import com.github.enerccio.marginalia.extensions.stconverter.model.TurnItem;
 import com.github.enerccio.marginalia.extensions.stconverter.service.ConverterService;
@@ -41,7 +41,7 @@ import static com.github.enerccio.marginalia.extensions.stconverter.STConverterL
  * of the plugin when it only converted SillyTavern chats, so what is stored with the books and the layouts still fits.
  */
 @Configurable
-public class STConverterExtension implements MarginaliaExtension, ExtensionHasCss {
+public class STConverterExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon CONVERTER_ICON = TabDockIcon.glyph(

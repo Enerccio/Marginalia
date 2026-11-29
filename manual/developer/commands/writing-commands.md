@@ -276,7 +276,7 @@ The plugin gets the `CommandService` injected into its (`@Configurable`) extensi
 
 ```java
 @Configurable
-public class DiceExtension implements MarginaliaExtension {
+public class DiceExtension implements ApplicationExtension {
 
     @Autowired
     private CommandService commandService;

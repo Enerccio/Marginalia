@@ -8,7 +8,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extension
 import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.sidequery.model.SideQuerySettings;
 import com.github.enerccio.marginalia.extensions.sidequery.service.SideQueryService;
 import com.github.enerccio.marginalia.extensions.sidequery.ui.SideQuerySettingsForm;
@@ -33,7 +33,7 @@ import java.util.WeakHashMap;
 import static com.github.enerccio.marginalia.extensions.sidequery.SideQueryLocalization.*;
 
 @Configurable
-public class SideQueryExtension implements MarginaliaExtension, ExtensionHasCss {
+public class SideQueryExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon SIDE_QUERY_ICON = TabDockIcon.glyph(

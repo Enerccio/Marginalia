@@ -75,7 +75,7 @@ import static com.github.enerccio.marginalia.extensions.reallangtranslator.Reall
  * generated again, and the commands.
  */
 @Configurable
-public class ReallangTranslatorExtension implements MarginaliaExtension, ExtensionHasCss {
+public class ReallangTranslatorExtension implements ApplicationExtension, ExtensionHasCss {
 
     private static final String MENU_ITEM_KEY = "reallangtranslator.translate";
     private static final String SELECTION_ITEM_KEY = "reallangtranslator.selection";

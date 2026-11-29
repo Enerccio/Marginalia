@@ -683,7 +683,7 @@ public class ManuscriptTreePart implements ManuscriptDialogPart {
      * "Show in story" of a found part: shows the part on the active branch (or on the nearest branch below it when it
      * is on another one), switches to the story tab and scrolls to it.
      */
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "event", type = TreantTree.NodeGotoEvent.class)},
             locals = {@APILocals(name = "current", type = Manuscript.class),
@@ -763,7 +763,7 @@ public class ManuscriptTreePart implements ManuscriptDialogPart {
         }
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "event", type = TreantTree.NodeClickEvent.class)},
             locals = {@APILocals(name = "nodeIdStr", type = String.class),

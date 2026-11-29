@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.betareaders.model.BetaReadersSettings;
 import com.github.enerccio.marginalia.extensions.betareaders.service.BetaReadersInherited;
 import com.github.enerccio.marginalia.extensions.betareaders.service.BetaReadersService;
@@ -42,7 +42,7 @@ import static com.github.enerccio.marginalia.extensions.betareaders.BetaReadersL
  * same settings as inherited settings of books and folders, and the tab of the chats in the story sidebar. See {@code TODO.md} for the rest.
  */
 @Configurable
-public class BetaReadersExtension implements MarginaliaExtension, ExtensionHasCss {
+public class BetaReadersExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon BETA_READERS_ICON = TabDockIcon.glyph(

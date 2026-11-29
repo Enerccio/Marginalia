@@ -1,18 +1,18 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker;
 
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 public class KnowledgeTrackerActivator implements BundleActivator {
 
-    private ServiceRegistration<MarginaliaExtension> registration;
+    private ServiceRegistration<ApplicationExtension> registration;
 
     @Override
     public void start(BundleContext context) throws Exception {
         KnowledgeTrackerExtension extension = new KnowledgeTrackerExtension();
-        registration = context.registerService(MarginaliaExtension.class, extension, null);
+        registration = context.registerService(ApplicationExtension.class, extension, null);
     }
 
     @Override

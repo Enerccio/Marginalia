@@ -848,6 +848,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "Nach beobachteten Wendungen suchen");
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "Nur in der erweiterten API");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Massenänderung: Nur in der erweiterten API");
+        setValue(M_L.LABEL_APP_DESC, "Anwendung zum gemeinsamen Schreiben von Geschichten mit einem LLM");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");

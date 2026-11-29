@@ -13,7 +13,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/FolderServiceImpl.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BackupFolders.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BackupInheritance.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/OsgiServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
 verified: d479667bb
 ---
 
@@ -35,7 +35,7 @@ unregister in `onExtensionUnload` (the settings of a bundle that is unloaded are
 
 ```java
 @Configurable
-public class BetaReadersExtension implements MarginaliaExtension {
+public class BetaReadersExtension implements ApplicationExtension {
 
     @Autowired
     private InheritedSettingRegistry settings;

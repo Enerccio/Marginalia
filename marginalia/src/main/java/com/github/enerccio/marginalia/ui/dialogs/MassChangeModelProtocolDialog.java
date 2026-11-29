@@ -389,7 +389,7 @@ public class MassChangeModelProtocolDialog extends Dialog implements LLMInteract
      *
      * @return whether the books were changed, false when there was nothing to do (the window stays open then)
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = boolean.class),
             locals = {@APILocals(name = "ai", type = AI.class),
                     @APILocals(name = "protocol", type = Protocol.class),
@@ -441,7 +441,7 @@ public class MassChangeModelProtocolDialog extends Dialog implements LLMInteract
 
     // for the tests of the dialog
 
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ModelProtocolPicker.class))
     ModelProtocolPicker getPicker() {
         return picker;

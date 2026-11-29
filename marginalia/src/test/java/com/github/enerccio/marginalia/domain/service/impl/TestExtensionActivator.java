@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Language;
 import com.github.enerccio.llm.commons.loc.LocalizationBundle;
@@ -50,14 +50,14 @@ public class TestExtensionActivator implements BundleActivator {
         if (context.getBundle().getHeaders().get("X-Test-Fail-Start") != null) {
             throw new IllegalStateException("activator of " + key(context.getBundle()) + " failed");
         }
-        context.registerService(MarginaliaExtension.class, new TestExtension(), null);
+        context.registerService(ApplicationExtension.class, new TestExtension(), null);
     }
 
     @Override
     public void stop(BundleContext context) {
     }
 
-    public static class TestExtension implements MarginaliaExtension, ExtensionHasLocalization {
+    public static class TestExtension implements ApplicationExtension, ExtensionHasLocalization {
 
         private Bundle bundle;
 

@@ -331,7 +331,7 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
         return card;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "facts", type = List.class),
                     @APIParameter(name = "label", type = LocalizationKey.class),
@@ -427,7 +427,7 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
         return title;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "value", type = String.class)},
@@ -437,7 +437,7 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
         return line;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TextArea.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "value", type = String.class)},

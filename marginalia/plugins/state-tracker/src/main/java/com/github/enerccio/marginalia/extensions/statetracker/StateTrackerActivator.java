@@ -1,17 +1,17 @@
 package com.github.enerccio.marginalia.extensions.statetracker;
 
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
 public class StateTrackerActivator implements BundleActivator {
 
-    private ServiceRegistration<MarginaliaExtension> registration;
+    private ServiceRegistration<ApplicationExtension> registration;
 
     @Override
     public void start(BundleContext context) throws Exception {
-        registration = context.registerService(MarginaliaExtension.class, new StateTrackerExtension(), null);
+        registration = context.registerService(ApplicationExtension.class, new StateTrackerExtension(), null);
     }
 
     @Override

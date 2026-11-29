@@ -840,6 +840,7 @@ public enum M_L implements LocalizationKey {
     LABEL_COMMAND_SCAN_PHRASES,
     LABEL_EXTENDED_API_ONLY,
     LABEL_MASS_CHANGE_EXTENDED_API_ONLY,
+    LABEL_APP_DESC,
 
     // --- ENUM ---
     ENUM_BACKUP_STRATEGY_NONE,

@@ -532,7 +532,7 @@ public class LorebookEditorDialog extends Dialog {
      * Opens the tabs that were open when the editor was closed last (those whose entries are still there), arranged as they
      * were.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "stored", type = JsonElement.class),
                     @APILocals(name = "config", type = JsonObject.class),
@@ -1157,7 +1157,7 @@ public class LorebookEditorDialog extends Dialog {
         return targetBook;
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TabDock.class))
     TabDock getDock() {
         return dock;

@@ -396,7 +396,7 @@ public class AgentPart implements WorkspaceComponent {
     /**
      * A field that narrows the table to the agents that contain all of the words typed into it.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TextField.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class)},
             locals = {@APILocals(name = "field", type = TextField.class)})
@@ -682,7 +682,7 @@ public class AgentPart implements WorkspaceComponent {
     /**
      * A button that does something to a run; the answer of the service decides what the table shows next.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Button.class),
             parameters = {@APIParameter(name = "icon", type = FontAwesome.Solid.class),
                     @APIParameter(name = "tooltip", type = LocalizationKey.class),

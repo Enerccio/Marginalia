@@ -121,7 +121,7 @@ public class StatisticsPanel implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "user", type = User.class)})
     private void clearUser() {

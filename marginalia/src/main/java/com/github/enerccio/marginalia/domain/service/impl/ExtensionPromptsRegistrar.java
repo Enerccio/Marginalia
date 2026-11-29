@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.service.impl;
 import com.github.enerccio.marginalia.Defaults;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.marginalia.extensions.ExtensionHasLocalizedPrompts;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.loc.MarginaliaLocalization;
 import com.github.enerccio.llm.commons.loc.Localization;
 import org.osgi.framework.Bundle;
@@ -31,7 +31,7 @@ public class ExtensionPromptsRegistrar implements OsgiService.ExtensionListener 
     @Autowired
     private ObjectProvider<OsgiService> osgiService;
 
-    private final Map<MarginaliaExtension, List<Defaults>> registered = new ConcurrentHashMap<>();
+    private final Map<ApplicationExtension, List<Defaults>> registered = new ConcurrentHashMap<>();
 
     /**
      * Listens to the extensions, then takes the ones loaded already (one loaded in between is handled twice, the
@@ -49,7 +49,7 @@ public class ExtensionPromptsRegistrar implements OsgiService.ExtensionListener 
     }
 
     @Override
-    public void extensionLoaded(Bundle bundle, MarginaliaExtension extension) {
+    public void extensionLoaded(Bundle bundle, ApplicationExtension extension) {
         if (!(extension instanceof ExtensionHasLocalizedPrompts hasPrompts)) {
             return;
         }
@@ -73,7 +73,7 @@ public class ExtensionPromptsRegistrar implements OsgiService.ExtensionListener 
     }
 
     @Override
-    public void extensionUnloaded(Bundle bundle, MarginaliaExtension extension) {
+    public void extensionUnloaded(Bundle bundle, ApplicationExtension extension) {
         List<Defaults> added = registered.remove(extension);
         if (added != null) {
             added.forEach(localization::unregisterDefaults);

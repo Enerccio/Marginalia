@@ -215,7 +215,7 @@ public class PhoneWorkspace implements Workspace {
      * The red bar about invalid extensions, hidden while there are none. Extensions that become invalid later show
      * when the user logs in again (the workspace is built once per login).
      */
-    @PublicAPI(from = "1.3.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "user", type = User.class)})
     private Component createInvalidExtensionsWarning() throws Exception {
@@ -223,7 +223,7 @@ public class PhoneWorkspace implements Workspace {
         return new InvalidExtensionsWarning(user != null && user.isAdmin(), this::showAdminExtensions).create();
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "part", type = WorkspaceComponent.class)},
@@ -259,7 +259,7 @@ public class PhoneWorkspace implements Workspace {
      * The tab of the administration, for an administrator only: the part is the desktop's {@link AdminPart} (its tabs
      * scroll sideways, the lists of users and extensions are cards on a phone). Other users do not get the part at all.
      */
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "user", type = User.class),
                     @APILocals(name = "name", type = String.class),

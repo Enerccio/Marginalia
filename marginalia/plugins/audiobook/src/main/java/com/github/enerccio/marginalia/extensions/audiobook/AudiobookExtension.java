@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.marginalia.extensions.InheritedSetting;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;
 import com.github.enerccio.marginalia.extensions.audiobook.commands.AudiobookCommands;
 import com.github.enerccio.marginalia.extensions.audiobook.export.AudiobookExporter;
@@ -55,7 +55,7 @@ import static com.github.enerccio.marginalia.extensions.audiobook.AudiobookLocal
  * puts parts into the queue of the user (the narrator reads, one voice). The plan is in {@code TODO.md}.
  */
 @Configurable
-public class AudiobookExtension implements MarginaliaExtension, ExtensionHasCss {
+public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss {
 
     private static final String MENU_ITEM_KEY = "audiobook.convert";
     private static final String STUDIO_ITEM_KEY = "audiobook.studio";

@@ -11,7 +11,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.Events;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.authorsnote.commands.AuthorsNoteCommands;
 import com.github.enerccio.marginalia.extensions.authorsnote.model.AuthorsNoteData;
 import com.github.enerccio.marginalia.extensions.authorsnote.service.AuthorsNoteService;
@@ -33,7 +33,7 @@ import static com.github.enerccio.marginalia.extensions.authorsnote.AuthorsNoteL
 import static com.github.enerccio.marginalia.extensions.authorsnote.AuthorsNoteLocalization.T;
 
 @Configurable
-public class AuthorsNoteExtension implements MarginaliaExtension {
+public class AuthorsNoteExtension implements ApplicationExtension {
 
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon AUTHORS_NOTE_ICON = TabDockIcon.glyph(

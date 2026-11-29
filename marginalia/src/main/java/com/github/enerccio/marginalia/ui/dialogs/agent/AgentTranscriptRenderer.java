@@ -104,7 +104,7 @@ class AgentTranscriptRenderer {
         specialCalls.clear();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "message", type = LLMChatMessage.class),
                     @APIParameter(name = "reasoning", type = String.class),
@@ -255,7 +255,7 @@ class AgentTranscriptRenderer {
      *
      * @return null for any other call, and for these when the call has no text (it failed, the result says why)
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "call", type = LLMToolCall.class)},
             locals = {@APILocals(name = "text", type = String.class),
@@ -291,7 +291,7 @@ class AgentTranscriptRenderer {
         return bubble;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "call", type = LLMToolCall.class)},
             locals = {@APILocals(name = "body", type = VerticalLayout.class),

@@ -344,14 +344,14 @@ class LorebookReadCommandsTest extends GenerationTestBase {
     @Test
     void aPatternThatBacktracksIsStopped() throws Exception {
         entry(world, "Trap", 40, e -> e.setPayload("a".repeat(40) + "c"));
-        System.setProperty(TimeSafeText.TIMEOUT_PROPERTY, "300");
+        System.setProperty(TimeSafeText.timeoutProperty(), "300");
         try {
             long start = System.nanoTime();
             assertThatThrownBy(() -> run("/search-lore \"(a+)+\\\\1b\" true")).isInstanceOf(ExecutionException.class)
                     .hasRootCauseInstanceOf(RegexTimeoutException.class);
             assertThat(System.nanoTime() - start).as("stopped, not finished").isLessThan(TimeUnit.SECONDS.toNanos(10));
         } finally {
-            System.clearProperty(TimeSafeText.TIMEOUT_PROPERTY);
+            System.clearProperty(TimeSafeText.timeoutProperty());
         }
     }
 

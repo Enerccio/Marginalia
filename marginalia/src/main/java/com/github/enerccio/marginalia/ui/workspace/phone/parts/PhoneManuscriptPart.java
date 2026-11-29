@@ -842,7 +842,7 @@ public class PhoneManuscriptPart implements ManuscriptSection {
      * Sets the stored filters (a tag that no longer exists is skipped) and opens the stored book, unless it no longer
      * exists.
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "self", type = JsonObject.class)},
             locals = {@APILocals(name = "folderUuid", type = String.class),

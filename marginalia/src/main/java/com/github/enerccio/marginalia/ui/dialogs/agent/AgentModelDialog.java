@@ -137,7 +137,7 @@ public class AgentModelDialog extends Dialog {
         load();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "ai", type = AI.class),
                     @APILocals(name = "protocol", type = Protocol.class),
@@ -189,7 +189,7 @@ public class AgentModelDialog extends Dialog {
         return roleField;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ModelProtocolPicker.class))
     ModelProtocolPicker getModelPicker() {
         return modelPicker;

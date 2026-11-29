@@ -848,6 +848,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "監視フレーズを検索");
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "拡張APIのみ");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "一括変更：拡張APIのみ");
+        setValue(M_L.LABEL_APP_DESC, "LLM と共同で物語を執筆するアプリ");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");

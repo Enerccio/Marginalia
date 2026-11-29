@@ -11,7 +11,7 @@ import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.marginalia.extensions.InheritedSetting;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.ImageSettings;
 import com.github.enerccio.marginalia.extensions.imagegenerator.service.ImageGeneratorService;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ui.ImageGeneratorDialog;
@@ -41,7 +41,7 @@ import static com.github.enerccio.marginalia.extensions.imagegenerator.ImageGene
  * an OpenAI-style images API) makes the picture and the user accepts it as an image of the part.
  */
 @Configurable
-public class ImageGeneratorExtension implements MarginaliaExtension, ExtensionHasCss {
+public class ImageGeneratorExtension implements ApplicationExtension, ExtensionHasCss {
 
     private static final String MENU_ITEM_KEY = "imagegenerator.generate";
 

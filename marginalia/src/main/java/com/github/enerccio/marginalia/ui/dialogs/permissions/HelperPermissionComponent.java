@@ -69,7 +69,7 @@ public class HelperPermissionComponent implements PermissionUIComponent {
         return layout;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)})
     @Override
@@ -84,7 +84,7 @@ public class HelperPermissionComponent implements PermissionUIComponent {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)})
     @Override

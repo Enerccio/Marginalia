@@ -6,7 +6,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuItem;
 import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 import static com.github.enerccio.marginalia.extensions.instructionexporter.InstructionExporterLocalization.*;
 
 @Configurable
-public class InstructionExporterExtension implements MarginaliaExtension {
+public class InstructionExporterExtension implements ApplicationExtension {
 
     /** The logger of this extension, its lines go to the extension log (Admin → Extensions → Log). */
     private Logger log;

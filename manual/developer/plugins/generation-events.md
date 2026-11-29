@@ -54,7 +54,7 @@ The listeners are registered in `onExtensionLoad`, next to the decorator, and ke
 
 ```java
 @Configurable
-public class AuthorsNoteExtension implements MarginaliaExtension {
+public class AuthorsNoteExtension implements ApplicationExtension {
 
     @Autowired
     private StoryGenerationService storyGenerationService;

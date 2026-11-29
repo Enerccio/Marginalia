@@ -5,7 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extendabl
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.ttsreader.ui.TtsControl;
 import com.github.enerccio.marginalia.extensions.ttsreader.ui.TtsReaderStyles;
 import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
@@ -20,7 +20,7 @@ import org.slf4j.Logger;
  * browser ({@code speechSynthesis}); the voice, the speed and the pitch are the reader's choice, kept in the browser.
  * See {@code tts-reader.js}.
  */
-public class TtsReaderExtension implements MarginaliaExtension, ExtensionHasCss {
+public class TtsReaderExtension implements ApplicationExtension, ExtensionHasCss {
 
     private Logger log;
     private ExtensionDecorator viewerDecorator;

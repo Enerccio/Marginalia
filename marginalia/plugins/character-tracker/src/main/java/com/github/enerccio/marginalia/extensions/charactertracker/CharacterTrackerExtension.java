@@ -12,7 +12,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.charactertracker.commands.CharacterTrackerCommands;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterTrackerData;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
@@ -45,7 +45,7 @@ import static com.github.enerccio.marginalia.extensions.charactertracker.Charact
  * Adds the Characters tab to the left sidebar of the story view and the lists of the characters to the new turn form.
  */
 @Configurable
-public class CharacterTrackerExtension implements MarginaliaExtension, ExtensionHasCss {
+public class CharacterTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon CHARACTERS_ICON = TabDockIcon.glyph(

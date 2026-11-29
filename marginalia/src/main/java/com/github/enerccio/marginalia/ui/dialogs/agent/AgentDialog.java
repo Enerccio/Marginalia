@@ -290,7 +290,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = IntegerField.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "help", type = LocalizationKey.class)},
@@ -325,7 +325,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
                 compactionPromptField.getPopover(), null, defaultCompaction));
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "agent", type = Agent.class),
                     @APILocals(name = "books", type = List.class),
@@ -398,7 +398,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
      * Selects the language of the agent. One whose bundle is gone (an extension that is not loaded) stays in the list, marked, so
      * saving the agent does not change it silently.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "code", type = String.class)},
             locals = {@APILocals(name = "languages", type = List.class),
@@ -413,7 +413,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         languageCombo.setValue(stored);
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "language", type = Language.class)})
     private String languageLabel(Language language) {
@@ -478,7 +478,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
      * Puts the chosen model into the main profile, the other profiles stay. Neither an AI nor a protocol removes the
      * main profile.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "agent", type = Agent.class)},
             locals = {@APILocals(name = "profiles", type = List.class),
@@ -528,7 +528,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         return manuscriptCombo;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = ModelProtocolPicker.class))
     ModelProtocolPicker getModelPicker() {
         return modelPicker;
@@ -570,13 +570,13 @@ public class AgentDialog extends Dialog implements LLMInteract {
         return contextLimitField;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TextAreaPopoverComponent.class))
     TextAreaPopoverComponent getSystemPromptField() {
         return systemPromptField;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TextAreaPopoverComponent.class))
     TextAreaPopoverComponent getCompactionPromptField() {
         return compactionPromptField;
@@ -606,7 +606,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         return autoCompactField;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TextAreaPopoverComponent.class))
     TextAreaPopoverComponent getInstructionsField() {
         return instructionsField;

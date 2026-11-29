@@ -4,8 +4,8 @@ order: 940
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/security/service
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/security/AdminGuard.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/security/service
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/security/AdminGuard.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/export
 ---
 

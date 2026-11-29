@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.placeprovider;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Configurable;
  * and whoever else lets the user choose tools offer the functions to the model.
  */
 @Configurable
-public class PlaceProviderExtension implements MarginaliaExtension {
+public class PlaceProviderExtension implements ApplicationExtension {
 
     /** The key of the tool suite in the tool service; callers save it, don't rename it. */
     public static final String PROVIDER_KEY = "places";

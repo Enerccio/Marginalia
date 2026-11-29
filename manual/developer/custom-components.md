@@ -2,11 +2,11 @@
 label: Custom components
 order: 905
 covers:
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/components/TreantTree.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/widgets/ChartJs.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/widgets/GraphView.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/widgets/MarkdownEditor.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/JavascriptLibrary.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/TreantTree.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/ChartJs.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/GraphView.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/MarkdownEditor.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/JavascriptLibrary.java
   - marginalia/platform/src/main/resources/META-INF/frontend
 verified: d479667bb
 ---
@@ -134,7 +134,7 @@ followed until the graph is drawn again.
 `ui/widgets/MarkdownEditor.java`, `frontend/markdown-editor.tsx`. npm packages `@uiw/react-md-editor` (pinned, 4.1.2;
 the `nohighlight` build, no syntax highlighter) and `rehype-sanitize`. Unlike the other three it is not a connector
 called through `JavascriptLibrary` but a React web component: the Java class extends Vaadin's `ReactAdapterComponent`
-(`@Tag("marginalia-markdown-editor")`), the `.tsx` defines the element with a `ReactAdapterElement` whose `render` returns
+(`@Tag("llmc-markdown-editor")`), the `.tsx` defines the element with a `ReactAdapterElement` whose `render` returns
 the editor, and the two share **states** (`setState` / `addStateChangeListener` in Java, `hooks.useState` in the
 script): `value`, `placeholder`, `readOnly` and `preview` (`edit`, `live`, `preview`; `setMode`, `getMode`). The mode buttons of the toolbar write `preview` back, so `addModeChangeListener` hears the mode the user picked. `localize(loc)` sends the tooltips of the toolbar in the page's language (state `labels`, a map by command name: `bold`, `heading1`..., `edit` / `live` / `preview`); the browser keeps the shortcut of a command after the text.
 

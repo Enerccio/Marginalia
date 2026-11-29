@@ -49,7 +49,7 @@ public class ArchiveImportRunner {
     /**
      * Adds the files of the archive to the end of the story of the book.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "manuscript", type = Manuscript.class),
                     @APIParameter(name = "content", type = MarkdownArchive.Content.class),
@@ -61,7 +61,7 @@ public class ArchiveImportRunner {
     /**
      * Adds the files of the archive to the story of the book at the place: after the last part, or between two parts.
      */
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "manuscript", type = Manuscript.class),
                     @APIParameter(name = "place", type = ArchiveImportService.Insertion.class),
@@ -75,7 +75,7 @@ public class ArchiveImportRunner {
     /**
      * Makes a lorebook of the files of the archive.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "content", type = MarkdownArchive.Content.class),
                     @APIParameter(name = "name", type = String.class),
@@ -91,7 +91,7 @@ public class ArchiveImportRunner {
         ImportResult<T> run(ProgressBarDialog dialog) throws Exception;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "content", type = MarkdownArchive.Content.class),
                     @APIParameter(name = "action", type = ArchiveImportRunner.Import.class),

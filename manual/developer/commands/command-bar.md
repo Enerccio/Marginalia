@@ -2,13 +2,13 @@
 label: The command bar
 order: 80
 covers:
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/components/CommandBar.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/components/CommandResult.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/components/CommandResultTarget.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/components/CommandResultView.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/dialogs/CommandProgressDialog.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/command/CommandHelp.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/command/CommandLine.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/CommandBar.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/CommandResult.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/CommandResultTarget.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/CommandResultView.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/dialogs/CommandProgressDialog.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/command/CommandHelp.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/command/CommandLine.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/dialogs/manuscript/ManuscriptStoryPart.java
 verified: d479667bb
 ---

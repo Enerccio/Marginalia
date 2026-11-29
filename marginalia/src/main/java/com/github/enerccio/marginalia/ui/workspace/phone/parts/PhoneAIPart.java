@@ -110,7 +110,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         return mainLayout;
     }
 
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)},
             locals = {@APILocals(name = "card", type = VerticalLayout.class)})
@@ -122,7 +122,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         return card;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)},
             locals = {@APILocals(name = "textLayout", type = VerticalLayout.class)})
@@ -154,7 +154,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         return line;
     }
 
-    @PublicAPI(from = "1.2.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)},
             locals = {@APILocals(name = "editButton", type = Button.class),
@@ -237,7 +237,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)})
     private void cloneModel(AI ai) {

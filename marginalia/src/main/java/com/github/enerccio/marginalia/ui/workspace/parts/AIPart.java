@@ -222,7 +222,7 @@ public class AIPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.5.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)})
     private void cloneModel(AI ai) {

@@ -433,7 +433,7 @@ public abstract class SearchReplaceDialog extends ThreadAccessDialog {
      * The text around a match, with the match, or with what replaces it, highlighted. The matched and the replacing
      * text are shown in whole only when short.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "hit", type = TextHit.class),
                     @APIParameter(name = "replacement", type = boolean.class)},
@@ -483,7 +483,7 @@ public abstract class SearchReplaceDialog extends ThreadAccessDialog {
         }
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "searcher", type = SearchReplaceDialog.Searcher.class),
                     @APILocals(name = "e", type = TextSearch.InvalidSearchException.class),
@@ -545,7 +545,7 @@ public abstract class SearchReplaceDialog extends ThreadAccessDialog {
         run();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "result", type = SearchReplaceDialog.SearchResult.class)},
             locals = {@APILocals(name = "roots", type = List.class),

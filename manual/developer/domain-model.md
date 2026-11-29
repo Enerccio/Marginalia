@@ -5,10 +5,10 @@ verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/model
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/traits
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/listener
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/security/model
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/listener
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/security/model
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/SummaryServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/CleanupServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CleanupServiceImpl.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BackupServiceImpl.java
 ---
 

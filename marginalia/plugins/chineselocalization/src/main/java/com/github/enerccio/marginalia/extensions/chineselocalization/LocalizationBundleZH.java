@@ -141,7 +141,6 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_ALL_TYPES, "所有类型");
         setValue(L.LABEL_EXTENDED_CONTENT, "扩展内容");
         setValue(L.LABEL_ERROR, "错误");
-        setValue(L.LABEL_APP_DESC, "与大语言模型协作创作故事的应用");
         setValue(L.LABEL_LOG, "日志");
         setValue(L.LABEL_CLEAR, "清除");
         setValue(L.LABEL_SHARED_WITH_ALL_USERS, "与所有用户共享");
@@ -312,7 +311,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.LABEL_UNLOAD_NOW, "立即卸载");
         setValue(L.LABEL_TEST_STEP, "测试");
         setValue(L.LABEL_REMOVE, "移除");
-        setValue(L.LABEL_USED_OUTSIDE_MARGINALIA, "也在 Marginalia 之外使用");
+        setValue(L.LABEL_USED_OUTSIDE_THIS_APPLICATION, "也在本应用程序之外使用");
         setValue(L.LABEL_NEW_API_KEY, "新建 API 密钥");
         setValue(L.LABEL_CREATE_KEY, "创建密钥");
         setValue(L.LABEL_ACCESS, "访问权限");
@@ -498,15 +497,15 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_UPDATE_RUNNING_VERSION, "当前运行的版本：%s");
         setValue(L.MSG_UPDATE_BRANCH, "分支 %s，跟踪 %s。最新提交：%s（检查于 %s）。");
         setValue(L.MSG_UPDATE_NO_UPSTREAM, "分支 %s 没有跟踪远程分支，因此没有可用于更新的来源。");
-        setValue(L.MSG_UPDATE_NOT_SET_UP, "服务器上没有运行更新监视程序，因此无法从这里更新 Marginalia。它需要在运行 Docker 的计算机上设置一次：请参阅手册的“管理”→“更新”。");
+        setValue(L.MSG_UPDATE_NOT_SET_UP, "服务器上没有运行更新监视程序，因此无法从这里更新应用程序。它需要在运行 Docker 的计算机上设置一次：请参阅手册的“管理”→“更新”。");
         setValue(L.MSG_UPDATE_AVAILABLE, "有新版本可用。");
-        setValue(L.MSG_UPDATE_UP_TO_DATE, "Marginalia 已是最新版本。");
-        setValue(L.MSG_UPDATE_IN_PROGRESS, "正在更新：正在构建新版本。完成后 Marginalia 将重新启动。");
+        setValue(L.MSG_UPDATE_UP_TO_DATE, "应用程序已是最新版本。");
+        setValue(L.MSG_UPDATE_IN_PROGRESS, "正在更新：正在构建新版本。完成后应用程序将重新启动。");
         setValue(L.MSG_UPDATE_REQUESTED, "已请求更新，即将开始。");
         setValue(L.MSG_UPDATE_FETCH_FAILED, "上次检查时服务器无法连接 Git 仓库，显示的最新提交可能比实际的旧。");
         setValue(L.MSG_UPDATE_LAST_OK, "上次更新：%s，已完成。");
         setValue(L.MSG_UPDATE_LAST_FAILED, "上次更新：%s，失败。之前的版本仍在运行，原因见日志。");
-        setValue(L.MSG_CONFIRM_UPDATE, "服务器将拉取其分支的最新版本并构建（需要几分钟），然后重启 Marginalia。重启会打断所有正在工作的人，并停止正在生成的内容。即使没有新内容也会构建并重启。现在更新吗？");
+        setValue(L.MSG_CONFIRM_UPDATE, "服务器将拉取其分支的最新版本并构建（需要几分钟），然后重启应用程序。重启会打断所有正在工作的人，并停止正在生成的内容。即使没有新内容也会构建并重启。现在更新吗？");
         setValue(L.MSG_CONFIRM_UPDATE_JOBS, "正在运行的作业：%d。重启会停止它们。");
         setValue(L.MSG_UPDATE_LOG_EMPTY, "尚未从这里运行过更新。");
         setValue(L.MSG_WAITING_FOR_MODEL_AHEAD, "正在等待模型：前面还有 %d 个请求。");
@@ -523,7 +522,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.MSG_DELETE_GPU, "删除 GPU“%s”及其锁？");
         setValue(L.MSG_DELETE_GPU_LOCK, "删除锁“%s”？使用它的 AI 和后端将在无锁状态下运行。");
         setValue(L.MSG_DELETE_GPU_STEP, "删除步骤“%s”？它将从使用它的锁中移除。");
-        setValue(L.MSG_API_KEYS_INFO, "程序和脚本通过 HTTP API（/api/v1）以你的身份使用 Marginalia，在请求头 Authorization: Bearer <密钥> 中携带密钥。");
+        setValue(L.MSG_API_KEYS_INFO, "程序和脚本通过 HTTP API（/api/v1）以你的身份使用应用程序，在请求头 Authorization: Bearer <密钥> 中携带密钥。");
         setValue(L.MSG_API_NOT_ALLOWED, "管理员未允许你使用 API。");
         setValue(L.MSG_API_KEY_CREATED, "请立即复制密钥：它不会再次显示。");
         setValue(L.MSG_REVOKE_API_KEY, "吊销密钥 %s？使用它的程序将失去访问权限。");
@@ -558,7 +557,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_PROTOCOL_SHARED, "其他用户可以在“从其他用户导入”中看到此协议，并导入一份副本。他们无法修改你的协议。");
         setValue(L.HELP_REASONING_PASSTHROUGH, "是否在下一次请求中将模型的思考内容回传给模型(作为 reasoning_content)。工具调用之间:仅在一次回答的工具调用期间回传(Gemma 4 的预期用法)。始终:连同所有带思考内容的先前回答一起回传。大多数模型和服务器应选择“无”。");
         setValue(L.HELP_JOBS_ADMIN, "所有与外部 AI 通信的作业（生成、摘要、有声书章节、图像）都会记录在这里，包括用户、开始和结束时间，以及它对模型或语音、图像后端发出的每次调用。只保存元数据，不保存任何文本。不会自动删除：请设置筛选条件，然后删除匹配的作业。");
-        setValue(L.HELP_UPDATE, "无需登录服务器即可从 Git 检出更新 Docker 安装：拉取分支的最新版本，连同插件一起构建，然后重启 Marginalia。");
+        setValue(L.HELP_UPDATE, "无需登录服务器即可从 Git 检出更新 Docker 安装：拉取分支的最新版本，连同插件一起构建，然后重启应用程序。");
         setValue(L.HELP_AI_CONNECTIONS, "可同时发往该模型的请求数：所有用户、所有类型的请求（您的生成、侧边查询、智能体、插件）。超出的请求按到达顺序排队等待。只有一个槽位的服务器（例如一块 GPU）设为 1；能同时回答多个请求的云端模型可以设得更多。");
         setValue(L.HELP_MULTIMODAL, "模型接受图片：属于请求的图片会与文本一起发送。仅适用于具备视觉能力的模型：不具备的模型会拒绝请求。");
         setValue(L.HELP_IMAGE_PLACEMENT, "图片放在哪里。在系统消息中：系统提示的图片直接放入系统消息，仅适用于在那里接受图片的服务器和聊天模板（大多数不支持）。在正文之前或之后：放在图片所属消息的正文之前或之后；Gemma 4 需要放在之前。音频和文件始终在正文之后。");
@@ -568,7 +567,7 @@ public class LocalizationBundleZH extends LocalizationBundleBase {
         setValue(L.HELP_GPU_STEP_HEADERS, "每行一个请求头，名称: 值。加密存储。");
         setValue(L.HELP_GPU_ACQUIRE_STEPS, "在此锁的第一个作业之前按顺序运行；第一次失败即停止。");
         setValue(L.HELP_GPU_RELEASE_STEPS, "当另一个锁的作业需要 GPU 或点击“立即卸载”时运行；即使其中一个失败，也会全部运行。");
-        setValue(L.HELP_GPU_USED_OUTSIDE, "其他程序或人员也使用此 GPU：由于 Marginalia 无法知道加载了什么，它会在每个作业之前运行锁的获取步骤，而不仅是在 GPU 切换锁时。此时每个锁的获取步骤必须自行腾出空间（卸载其他模型），并且可以安全地重复执行。");
+        setValue(L.HELP_GPU_USED_OUTSIDE, "其他程序或人员也使用此 GPU：由于应用程序无法知道加载了什么，它会在每个作业之前运行锁的获取步骤，而不仅是在 GPU 切换锁时。此时每个锁的获取步骤必须自行腾出空间（卸载其他模型），并且可以安全地重复执行。");
         setValue(L.HELP_API_ACCESS, "可任意组合。任何密钥都能读取版本。写入包含读取。更新和扩展仅限管理员。");
         setValue(L.HELP_EXPIRES_AFTER_DAYS, "留空：密钥不会过期。");
         setValue(L.HELP_GPU_ALWAYS_STEPS, "在此锁的每个作业之前按顺序运行，即使 GPU 已持有此锁也会运行；未持有时在获取步骤之前运行。第一次失败会停止作业。用于每次都必须确保的步骤，例如卸载其他程序的模型（保留您自己的）。");

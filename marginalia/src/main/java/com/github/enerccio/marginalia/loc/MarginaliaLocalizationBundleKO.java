@@ -848,6 +848,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "감시 문구 검사");
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "확장 API에서만");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "일괄 변경: 확장 API에서만");
+        setValue(M_L.LABEL_APP_DESC, "LLM과 함께 쓰는 공동 이야기 집필 앱");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");

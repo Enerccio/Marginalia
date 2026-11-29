@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.workset;
 
 import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,7 +38,7 @@ public class PluginHost {
         KNOWN.put("arcoutline", "com.github.enerccio.marginalia.extensions.arcoutline.ArcOutlineExtension");
     }
 
-    private record Loaded(String name, MarginaliaExtension extension, Bundle bundle) {
+    private record Loaded(String name, ApplicationExtension extension, Bundle bundle) {
     }
 
     private final ExtensionService extensionService;
@@ -72,7 +72,7 @@ public class PluginHost {
                         + "after mvn install of the app and of marginalia/libs/translator-common) and pass the folders of target/classes to the run: "
                         + "-Dmaven.test.additionalClasspath=<plugin>/target/classes,<libs>/translator-common/target/classes (see workset/README.md)", e);
             }
-            MarginaliaExtension extension = (MarginaliaExtension) type.getDeclaredConstructor().newInstance();
+            ApplicationExtension extension = (ApplicationExtension) type.getDeclaredConstructor().newInstance();
             Bundle bundle = bundleStub("marginalia.workset." + name);
             extension.onExtensionLoad(bundle, osgi, extensionService);
             loaded.add(new Loaded(name, extension, bundle));

@@ -1,4 +1,4 @@
-package com.github.enerccio.llm.commons.domain.service.manual;
+package com.github.enerccio.marginalia.domain.service.manual;
 
 /**
  * The default instructions of the help assistant, one for administrators and one for the other users. An

@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.domain.service.IPCService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionReport;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.instruct.fixture.verify.VerifyFixtures;
 import com.github.enerccio.llm.commons.loc.Language;
 import com.github.enerccio.llm.commons.loc.LocalizationBundleEN;
@@ -166,9 +166,9 @@ class OsgiServiceImplTest {
         return service.getBundles().stream().filter(b -> symbolicName.equals(b.getSymbolicName())).findFirst().orElseThrow();
     }
 
-    private MarginaliaExtension extensionOf(Bundle bundle) throws Exception {
-        ServiceReference<?> reference = service.getServices(bundle, MarginaliaExtension.class).getFirst();
-        return (MarginaliaExtension) service.getContext().getService(reference);
+    private ApplicationExtension extensionOf(Bundle bundle) throws Exception {
+        ServiceReference<?> reference = service.getServices(bundle, ApplicationExtension.class).getFirst();
+        return (ApplicationExtension) service.getContext().getService(reference);
     }
 
     @Test
@@ -227,7 +227,7 @@ class OsgiServiceImplTest {
             assertThat(failed.getState()).isNotEqualTo(Bundle.ACTIVE);
             assertThat(TestExtensionActivator.UNLOADED).containsEntry(name + ":1.0.0", 1);
             assertThat(service.getVerificationReport(failed).valid()).isFalse();
-            assertThat(service.getVerificationReport(failed).text()).contains("another version of Marginalia");
+            assertThat(service.getVerificationReport(failed).text()).contains("another version of the application");
         }
         assertThat(service.getVerificationReport(bundleNamed("test.z")).text()).contains("NoSuchFieldError", "LABEL_GONE");
         assertThat(service.getInvalidExtensions()).extracting(Bundle::getSymbolicName).containsExactlyInAnyOrder("test.l", "test.z");
@@ -396,7 +396,7 @@ class OsgiServiceImplTest {
         writeJar("a.jar", bundle("test.a", "1.0.0"));
         service.start();
         Bundle bundle = bundleNamed("test.a");
-        MarginaliaExtension extension = extensionOf(bundle);
+        ApplicationExtension extension = extensionOf(bundle);
         Map<Object, ?> callbacks = (Map<Object, ?>) ReflectionTestUtils.getField(service, "componentCallbacks");
 
         service.bindAttachableComponent(new Div(), () -> {
@@ -418,12 +418,12 @@ class OsgiServiceImplTest {
         final List<String> events = new java.util.concurrent.CopyOnWriteArrayList<>();
 
         @Override
-        public void extensionLoaded(Bundle bundle, MarginaliaExtension extension) {
+        public void extensionLoaded(Bundle bundle, ApplicationExtension extension) {
             events.add("loaded:" + bundle.getSymbolicName());
         }
 
         @Override
-        public void extensionUnloaded(Bundle bundle, MarginaliaExtension extension) {
+        public void extensionUnloaded(Bundle bundle, ApplicationExtension extension) {
             events.add("unloaded:" + bundle.getSymbolicName());
         }
     }
@@ -474,12 +474,12 @@ class OsgiServiceImplTest {
         // listeners are held weakly: keep it, or a garbage collection before the start drops it
         OsgiService.ExtensionListener failing = new OsgiService.ExtensionListener() {
             @Override
-            public void extensionLoaded(Bundle bundle, MarginaliaExtension extension) {
+            public void extensionLoaded(Bundle bundle, ApplicationExtension extension) {
                 throw new IllegalStateException("listener broke");
             }
 
             @Override
-            public void extensionUnloaded(Bundle bundle, MarginaliaExtension extension) {
+            public void extensionUnloaded(Bundle bundle, ApplicationExtension extension) {
             }
         };
         service.addExtensionListener(failing);

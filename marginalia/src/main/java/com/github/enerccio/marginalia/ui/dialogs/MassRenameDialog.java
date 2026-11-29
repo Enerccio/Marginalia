@@ -458,7 +458,7 @@ public class MassRenameDialog extends Dialog implements LLMInteract {
     /**
      * What is missing in the settings of the way to rename, as the message to show; null when they are complete.
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = LocalizationKey.class),
             locals = {@APILocals(name = "mode", type = MassRenameDialog.Mode.class)})
     private LocalizationKey problem() {
@@ -572,7 +572,7 @@ public class MassRenameDialog extends Dialog implements LLMInteract {
      *
      * @return whether books were renamed, false when there was nothing to do (the window stays open then)
      */
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = boolean.class),
             locals = {@APILocals(name = "problem", type = LocalizationKey.class),
                     @APILocals(name = "targets", type = List.class),

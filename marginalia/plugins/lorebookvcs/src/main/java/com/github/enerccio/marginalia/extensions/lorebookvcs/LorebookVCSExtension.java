@@ -7,7 +7,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extendabl
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.lorebookvcs.model.LorebookVCSData;
 import com.github.enerccio.marginalia.extensions.lorebookvcs.service.LorebookVCSService;
 import com.github.enerccio.marginalia.extensions.lorebookvcs.ui.LoreEntryRevisionPanel;
@@ -32,7 +32,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 @Configurable
-public class LorebookVCSExtension implements MarginaliaExtension {
+public class LorebookVCSExtension implements ApplicationExtension {
 
     private static final String GLOBAL_PANEL_KEY = LorebookVCSData.KEY + ".globalPanel";
     private static final String REVISION_PANEL_KEY = LorebookVCSData.KEY + ".revisionPanel";

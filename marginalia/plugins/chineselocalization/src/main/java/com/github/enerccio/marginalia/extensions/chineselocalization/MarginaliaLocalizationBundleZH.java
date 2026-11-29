@@ -849,6 +849,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SCAN_PHRASES, "检查监视的短语");
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "仅在扩展 API 中");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "批量更改：仅在扩展 API 中");
+        setValue(M_L.LABEL_APP_DESC, "与大语言模型协作创作故事的应用");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");

@@ -16,7 +16,7 @@ import com.github.enerccio.llm.commons.domain.service.UsageService;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
-import com.github.enerccio.llm.commons.domain.service.manual.HelpPrompts;
+import com.github.enerccio.marginalia.domain.service.manual.HelpPrompts;
 import com.github.enerccio.llm.commons.domain.service.manual.UiStateSource;
 import com.github.enerccio.llm.commons.test.InferenceCollector;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;

@@ -97,7 +97,7 @@ class ManualServiceTest {
         org.junit.jupiter.api.Assumptions.assumeTrue(java.nio.file.Files.isDirectory(site), "docs/ is not there");
 
         for (ManualPage page : service.listPages()) {
-            String relative = page.url().substring(ManualPage.WEB_BASE.length());
+            String relative = page.url().substring(ManualPage.webBase().length());
             assertThat(site.resolve(relative).resolve("index.html")).as("the site page of %s", page.path()).exists();
         }
     }

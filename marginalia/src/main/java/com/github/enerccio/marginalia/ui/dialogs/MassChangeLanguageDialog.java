@@ -382,7 +382,7 @@ public class MassChangeLanguageDialog extends Dialog implements LLMInteract {
      *
      * @return whether the books were changed, false when there was nothing to do (the window stays open then)
      */
-    @PublicAPI(from = "1.6.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = boolean.class),
             locals = {@APILocals(name = "language", type = Language.class),
                     @APILocals(name = "targets", type = List.class),

@@ -40,7 +40,7 @@ public interface HelpAssistantService {
      *
      * @param aiUuid      uuid of the AI, null for none
      * @param adminPrompt the instructions for administrators, null for the default ({@link
-     *                    com.github.enerccio.llm.commons.domain.service.manual.HelpPrompts#ADMIN})
+     *                    com.github.enerccio.marginalia.domain.service.manual.HelpPrompts#ADMIN})
      * @param userPrompt  the instructions for the other users, null for the default
      * @param adminData   whether the model may read the data of the Admin page (extensions and their logs, backups,
      *                    cleanup, user counts) for an administrator, see {@link

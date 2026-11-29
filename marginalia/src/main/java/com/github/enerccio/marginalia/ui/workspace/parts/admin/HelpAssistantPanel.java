@@ -5,7 +5,7 @@ import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.marginalia.domain.service.HelpAssistantService;
 import com.github.enerccio.marginalia.domain.service.HelpAssistantService.Settings;
-import com.github.enerccio.llm.commons.domain.service.manual.HelpPrompts;
+import com.github.enerccio.marginalia.domain.service.manual.HelpPrompts;
 import com.github.enerccio.marginalia.domain.traits.*;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
@@ -84,7 +84,7 @@ public class HelpAssistantPanel implements LLMInteract {
         return layout;
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = TextArea.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class)},
             locals = {@APILocals(name = "area", type = TextArea.class)})
@@ -136,7 +136,7 @@ public class HelpAssistantPanel implements LLMInteract {
         userPrompt.setValue(settings.userPrompt() == null ? HelpPrompts.USER : settings.userPrompt());
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "ai", type = AI.class),
                     @APILocals(name = "e", type = Exception.class)})

@@ -2,13 +2,13 @@
 label: Desktop notifications
 order: 70
 covers:
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/NotificationService.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/NotificationServiceImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/model/impl/settings/NotificationSettings.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/widgets/DesktopNotifier.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/notifications/NotificationSettingsEditor.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/JavascriptLibrary.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/OsgiServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/NotificationService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/NotificationServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/settings/NotificationSettings.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/DesktopNotifier.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/notifications/NotificationSettingsEditor.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/JavascriptLibrary.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
 verified: d479667bb
 ---
 
@@ -73,7 +73,7 @@ extended attributes `enabled` and `chosen` (the keys of the entries: the source 
 
 The permission belongs to the browser and is not stored. The check box of the tab is the switch of the user (`NotificationSettings.enabled`, what
 `prepare` checks) and only enables the buttons; the button **Register this browser** is watched by `JavascriptLibrary.watchNotificationPermission`, which
-asks the browser from the click itself (browsers refuse the request otherwise) and sends the answer back as the event `marginalia-notification-permission`;
+asks the browser from the click itself (browsers refuse the request otherwise) and sends the answer back as the event `llmc-notification-permission`;
 `NotificationSettingsEditor` shows the state and says why when the click did not get the permission. A browser that was not registered shows nothing, whatever
 the user chose.
 

@@ -15,7 +15,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationOutcome;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.statetracker.commands.StateTrackerCommands;
 import com.github.enerccio.marginalia.extensions.statetracker.model.BookSettings;
 import com.github.enerccio.marginalia.extensions.statetracker.model.StateBook;
@@ -59,7 +59,7 @@ import static com.github.enerccio.marginalia.extensions.statetracker.StateTracke
  * Note, and/or by the {@code {{command::state-tracker-block::...}}} macro. See TODO.md for the plan.
  */
 @Configurable
-public class StateTrackerExtension implements MarginaliaExtension, ExtensionHasCss {
+public class StateTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
     /** The icon of the tab in the bar of the minimized tabs: a shirt, on a 24 x 24 grid. */
     private static final TabDockIcon STATE_ICON = TabDockIcon.glyph(

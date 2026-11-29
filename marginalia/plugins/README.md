@@ -84,7 +84,7 @@ server and copy the JARs into `data/extensions`, and the application is compiled
 
 A plugin is a Maven project with `bundle` packaging (`maven-bundle-plugin`) that depends on
 `io.github.enerccio:marginalia` (classifier `classes`, scope `provided`). Its bundle activator registers a
-`MarginaliaExtension` service; Marginalia calls `onExtensionLoad` / `onExtensionUnload` with the `ExtensionService`.
+`ApplicationExtension` service; Marginalia calls `onExtensionLoad` / `onExtensionUnload` with the `ExtensionService`.
 
 Through `ExtensionService.registerDecorator(decorator, className, methodName)` a plugin runs code before and after
 any method of a UI class annotated `@Extendable`, with access to the method's arguments and local variables -

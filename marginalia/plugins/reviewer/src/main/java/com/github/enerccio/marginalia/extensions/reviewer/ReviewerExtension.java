@@ -8,7 +8,7 @@ import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSetting;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSettings;
 import com.github.enerccio.marginalia.extensions.reviewer.service.ReviewerService;
@@ -37,7 +37,7 @@ import java.util.WeakHashMap;
 import static com.github.enerccio.marginalia.extensions.reviewer.ReviewerLocalization.*;
 
 @Configurable
-public class ReviewerExtension implements MarginaliaExtension {
+public class ReviewerExtension implements ApplicationExtension {
 
     // the group of the menu of a part, which the items of the sub menu name in their path
     private static final String MENU_GROUP = "review";

@@ -280,7 +280,7 @@ public class AdminPart implements WorkspaceComponent {
     /**
      * The buttons of a user: edit, permissions and delete (not for the user themself).
      */
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = HorizontalLayout.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "actions", type = HorizontalLayout.class),
@@ -307,7 +307,7 @@ public class AdminPart implements WorkspaceComponent {
     /**
      * A user on a phone: the login and the full name with the administrator badge, the buttons beside them.
      */
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "name", type = Span.class),
@@ -336,7 +336,7 @@ public class AdminPart implements WorkspaceComponent {
         return card;
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "dialog", type = UserDialog.class)})
@@ -347,7 +347,7 @@ public class AdminPart implements WorkspaceComponent {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "dialog", type = PermissionsDialog.class)})
@@ -357,7 +357,7 @@ public class AdminPart implements WorkspaceComponent {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "e", type = Exception.class)})
@@ -537,7 +537,7 @@ public class AdminPart implements WorkspaceComponent {
      * An extension on a phone: its name and version, the state and the verification result under them, the buttons of the
      * actions (start or stop, log, unload) in a row below.
      */
-    @PublicAPI(from = "1.7.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "bundle", type = Bundle.class)},
             locals = {@APILocals(name = "name", type = Span.class),
@@ -650,7 +650,7 @@ public class AdminPart implements WorkspaceComponent {
         return (name != null && !name.isBlank()) ? name : bundle.getSymbolicName();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "bundle", type = Bundle.class),
                     @APIParameter(name = "stopped", type = boolean.class)},

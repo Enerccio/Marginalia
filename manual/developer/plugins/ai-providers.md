@@ -2,15 +2,15 @@
 label: Inference providers from a plugin
 order: 62
 covers:
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/extensions/ExtensionAIFactory.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/extensions/ExtensionAIForm.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/model/impl/ExtensionAI.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/InferenceServices.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/InferenceSession.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/UsageContext.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/domain/service/impl/InferenceServicesImpl.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/ui/dialogs/AIDialog.java
-  - marginalia/platform/src/main/java/com/github/enerccio/marginalia/utils/AITypes.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionAIFactory.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionAIForm.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/ExtensionAI.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/InferenceServices.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/InferenceSession.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/UsageContext.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/InferenceServicesImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/dialogs/AIDialog.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/utils/AITypes.java
   - marginalia/src/main/resources/migration/V14__extension_ai.sql
   - marginalia/plugins/google-genai
   - marginalia/plugins/anthropic
@@ -57,7 +57,7 @@ Register the factory in `onExtensionLoad` and take it back in `onExtensionUnload
 
 ```java
 @Configurable
-public class MyExtension implements MarginaliaExtension {
+public class MyExtension implements ApplicationExtension {
 
     @Autowired
     private InferenceServices inferenceServices;

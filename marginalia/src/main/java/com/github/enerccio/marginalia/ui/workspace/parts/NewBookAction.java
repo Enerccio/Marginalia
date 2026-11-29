@@ -72,7 +72,7 @@ public class NewBookAction {
         this.folder = folder;
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "dialog", type = TextInputDialog.class)})
     public void run() {
@@ -110,7 +110,7 @@ public class NewBookAction {
         });
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = Manuscript.class),
             parameters = {@APIParameter(name = "name", type = String.class)},
             locals = {@APILocals(name = "manuscript", type = Manuscript.class),

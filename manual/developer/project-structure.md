@@ -22,7 +22,7 @@ something. [Architecture](architecture.md) explains how the parts work together;
 ```
 Marginalia/
 ├── marginalia/              the application - a Maven project (see below)
-│   ├── platform/            the platform module (marginalia-platform JAR): the classes without a story concept, same packages
+│   ├── platform/            the platform (llm-vaadin-commons JAR, packages com.github.enerccio.llm.commons): the classes without a story concept
 │   ├── libs/                code that plugins share, one Maven project each (`translator-common`, `story-tracker-common` and `http-hooks`, embedded in the bundles that use them)
 │   └── plugins/             bundled extensions, one Maven project each
 ├── manual/                  sources of this manual (Retype, Markdown)
@@ -296,7 +296,7 @@ plugins, see [HTTP hooks](plugins/libraries/http-hooks.md)),
 
 | Package | |
 |---|---|
-| `extensions` | `MarginaliaExtension` - the service interface every extension bundle registers; `ExtensionHasCss`, `ExtensionHasLocalization` and `ExtensionHasLocalizedPrompts` - optional interfaces of an extension (its styles, its languages, its built-in prompts); `ExtensionAIFactory` and `ExtensionAIForm` - an inference provider brought by an extension and its settings form; `InheritedSettingRegistry` (Spring bean), `InheritedSetting` and `InheritedSettingValues` - the settings of an extension that books and folders inherit (the core registers the templates of the exporters there too, `ExportInheritedSettings`), see [Inherited settings](plugins/inherited-settings.md). |
+| `extensions` | `ApplicationExtension` - the service interface every extension bundle registers; `ExtensionHasCss`, `ExtensionHasLocalization` and `ExtensionHasLocalizedPrompts` - optional interfaces of an extension (its styles, its languages, its built-in prompts); `ExtensionAIFactory` and `ExtensionAIForm` - an inference provider brought by an extension and its settings form; `InheritedSettingRegistry` (Spring bean), `InheritedSetting` and `InheritedSettingValues` - the settings of an extension that books and folders inherit (the core registers the templates of the exporters there too, `ExportInheritedSettings`), see [Inherited settings](plugins/inherited-settings.md). |
 | `instruct` | `BuildTimeWeaver` (puts the hooks into the `@Extendable` classes at build time and marks them `@Woven`), `RuntimeInstrumentationInitializer` (installs the ByteBuddy agent for unwoven classes in development runs), `ExtendableWeaving` (what both instrument), `ExtendableMethodVisitor` (the bytecode rewrite), `ExtensionServiceHolder` (static access to `ExtensionService` from instrumented code); `instruct.verify`: `ExtensionVerifier` (checks an extension's decorators against the application before it is started, `ExtensionService.verifyExtension`), `ContextInterpreter` and `ContextValue` (its bytecode data-flow analysis), `ExtensionVerification` (the result). |
 | `loc` | `L` (the platform's text keys) / `M_L` (the application's), both `LocalizationKey`s, `Localization` (the service interface) / `LocalizationImpl` (picks the bundle of the session's language), `MarginaliaLocalization` / `MarginaliaLocalizationImpl` (the application's: labels of the enums of books, lorebooks, revisions and agents, the built-in prompts `Defaults`; the bean is one), `Language`, `TextBundle` / `TextBundleBase` (the texts of one key enum in one language), `LocalizationBundle` (the `L` texts and the formats of one language) / `LocalizationBundleBase` / `LocalizationBundleEN` / `LocalizationBundleJP` / `LocalizationBundleFR` / `LocalizationBundleES` / `LocalizationBundleDE` / `LocalizationBundleKO` / `LocalizationBundleIT`, `MarginaliaLocalizationBundleEN` ... `IT` (the `M_L` texts), `NaturalOrderComparator`. |
 | `concurrent` | `AsyncRunnableWrapper` (keeps the submitting stack trace for errors on worker threads), `ThrowingRunnable`. |
@@ -391,7 +391,7 @@ plugins/<name>/
 ├── README.md        user documentation
 └── src/main/java/com/github/enerccio/marginalia/extensions/<name>/
     ├── <Name>Activator.java   OSGi BundleActivator - registers the extension service
-    ├── <Name>Extension.java   MarginaliaExtension - registers decorators on load, removes them on unload
+    ├── <Name>Extension.java   ApplicationExtension - registers decorators on load, removes them on unload
     ├── model/                 data kept in entity attributes
     ├── service/               plugin logic
     └── ui/                    components added to the UI

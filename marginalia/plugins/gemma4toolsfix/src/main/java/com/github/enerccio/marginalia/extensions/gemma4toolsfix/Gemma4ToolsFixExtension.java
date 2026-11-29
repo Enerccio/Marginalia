@@ -6,7 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices.ToolRoleResolver;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +24,7 @@ import java.util.Locale;
  * template of 2026-04-02 needs it.
  */
 @Configurable
-public class Gemma4ToolsFixExtension implements MarginaliaExtension, ToolRoleResolver {
+public class Gemma4ToolsFixExtension implements ApplicationExtension, ToolRoleResolver {
 
     static final String TOOL_ROLE = "tool_responses";
 

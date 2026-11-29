@@ -22,7 +22,7 @@ from source ([Building from source](../building.md)) and know a little Vaadin Fl
 ```mermaid
 flowchart LR
     subgraph Bundle["Plugin JAR (OSGi bundle)"]
-        Act["BundleActivator"] -->|registers| Ext["MarginaliaExtension"]
+        Act["BundleActivator"] -->|registers| Ext["ApplicationExtension"]
         Ext --> Dec["ExtensionDecorators"]
         Ext --> Lis["generation listeners"]
     end
@@ -46,7 +46,7 @@ gets general mechanisms and the whole application to use them on:
 
 | Mechanism | What it gives you | Page |
 |---|---|---|
-| **Bundles** | Loading, unloading, the `MarginaliaExtension` lifecycle, access to every Spring service through `@Configurable`. | [Plugin basics](overview.md) |
+| **Bundles** | Loading, unloading, the `ApplicationExtension` lifecycle, access to every Spring service through `@Configurable`. | [Plugin basics](overview.md) |
 | **`@Extendable` hooks** | Code that runs before and after *any* method of an instrumented UI class, with access to its arguments, local variables and fields, and the possibility to replace the return value. | [@Extendable hooks](extendable.md) |
 | **Extended attributes** | A JSON object on every data entity where a plugin keeps its data - saved with the entity, included in backups, no schema change. | [Extended attributes](extended-attributes.md) |
 | **Desktop notifications** | List a run of the plugin in *Settings → Notifications* (`NotificationService.register`) and tell the user in the browser when it is over (`DesktopNotifier.finished` / `failed`), with a separate entry for a run that starts by itself. | [Desktop notifications](notifications.md) |

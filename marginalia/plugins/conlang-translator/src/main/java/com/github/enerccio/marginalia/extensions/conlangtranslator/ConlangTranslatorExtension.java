@@ -72,7 +72,7 @@ import static com.github.enerccio.marginalia.extensions.conlangtranslator.Conlan
  * of the passages of a part that is generated again.
  */
 @Configurable
-public class ConlangTranslatorExtension implements MarginaliaExtension, ExtensionHasCss {
+public class ConlangTranslatorExtension implements ApplicationExtension, ExtensionHasCss {
 
     private static final String MENU_ITEM_KEY = "conlangtranslator.translate";
     private static final String SELECTION_ITEM_KEY = "conlangtranslator.selection";

@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtensionService.Extension
 import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.bookdescription.model.BookDescriptionSettings;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDescriptionInherited;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDescriptionService;
@@ -40,7 +40,7 @@ import static com.github.enerccio.marginalia.extensions.bookdescription.BookDesc
  * dialog where the model writes the name and the description of the book from a range of its story.
  */
 @Configurable
-public class BookDescriptionExtension implements MarginaliaExtension {
+public class BookDescriptionExtension implements ApplicationExtension {
 
     private static final String INFO_PART = "com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptInfoPart";
     private static final String PHONE_INFO_PART = "com.github.enerccio.marginalia.ui.dialogs.phone.manuscript.PhoneManuscriptInfoPart";
