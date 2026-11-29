@@ -4,7 +4,7 @@ The plan for splitting the platform out of the application, so that Joi (`../joi
 novel can build on it. Base: tag `pre-refactor` (`22f248c31` on `dev`). Released as part of **1.9.0**: nobody using the
 application or writing a plugin should be able to tell that the code moved.
 
-Scope: the platform module only. The narrative core (layer 2) waits until the visual novel shapes the payload of a node,
+Scope: the platform module only (Phases 0 to 2), then the platform in its own repository (Phase 3). The narrative core (layer 2) waits until the visual novel shapes the payload of a node,
 as `TODO.VN.md` says; Joi does not need it.
 
 ## Rules for the whole refactor
@@ -15,6 +15,8 @@ as `TODO.VN.md` says; Joi does not need it.
   runtime package, package-private access works) and Felix runs with `FRAMEWORK_BOOTDELEGATION=*`. There is no JPMS
   module that would forbid it. So "DTOs in the wrong package" stops being a blocker: they go to the platform module
   in the package they are in.
+  (After Phase 2 they did move, on purpose and with a changelog entry: the DTOs to `domain.service.inference`,
+  `ThreadCopyRequestAttributes` to `bound`, commit `db4b31710`, the last blockers of `TODO.VN.md`.)
 - **The direction of dependencies is the only thing to fix.** Platform code must not name a story class. Vaadin in the
   platform is allowed: the platform carries the generic UI, so `UI`, `Component` and `Registration` in a platform
   service are not leaks (the "25 files import Vaadin" count of `TODO.VN.md` mixes the two; most of them only import
@@ -263,6 +265,96 @@ Found on the way, to decide:
 
 Done when the WAR, the desktop app and all plugins build from the root, the full suite passes, and a 1.8 database
 starts on it without a migration error.
+
+## Phase 3: the platform in its own repository (planned 2026-11-29, not started)
+
+The platform module becomes a git repository of its own and comes back into Marginalia as a **git submodule** at the same
+path, `marginalia/platform`. The root POM keeps it as a `<module>`, so the reactor still builds it from source: the
+test-jar, "plugins built from the same source tree", `PublicAPISignatureTest`, `-pl marginalia -am`, the Dockerfile and
+`rebuild.sh` stay as they are, and nothing has to be published. Joi takes the platform repository as its submodule instead
+of the whole of Marginalia.
+
+Why: Joi pulls only what it uses (not 30 plugins and the frontend), the border is physical (a platform commit cannot touch
+the application), and the platform gets its own version, history, changelog and docs. The price: a change across the
+border is a commit in the platform, a push and a bump of the pointer in Marginalia (and in Joi). Of the 28 commits that
+touched the platform from 2026-11-18 to 2026-11-29, 17 changed the application or plugins in the same commit, so do the
+split when that share drops, or when the hard border is worth the two commits.
+
+### Decisions to make first
+
+- [ ] **Name and place of the repository** (e.g. `marginalia-platform` next to `marginalia` on GitHub); the license file.
+- [ ] **The version of the platform.** Now it inherits `1.9.1` from `marginalia-parent`. Either it stays in step with
+      Marginalia (one `versions:set` in both, simplest while they change together) or it starts its own numbering;
+      then `@PublicAPI(from = ...)` of a platform class means the *platform's* version and `tools/plugin_api_diff.py`
+      compares tags of the right repository. Proposed: in step at first, own numbering once it is released alone.
+- [ ] **Where its docs are published:** a `manual/platform` folder of the platform repository that Marginalia's Retype
+      site takes in through the submodule (one site and one search for plugin authors; proposed), or a site of its own.
+
+### Steps
+
+1. [ ] **Make the module standalone in place** (still one repository, every step tested):
+   - its own parent: the platform POM gets no `<parent>` of Marginalia (`relativePath ../../pom.xml` goes); what it took
+     from `marginalia-parent` is only the version and the provided servlet API, so it declares both itself.
+   - a BOM: the library versions (`vaadin.version`, `spring.version`, `junit.version`, ...) are written twice now, in the
+     platform POM and in `marginalia/pom.xml` (and a third time in Joi's, "follow its POM"). The platform publishes them
+     as a `marginalia-platform-bom` (or its POM as an imported `dependencyManagement`), and the application and Joi
+     import it, so a bump of Vaadin or Spring is made once, in the platform.
+   - it builds and tests on its own: `mvn clean install` inside `marginalia/platform` with an empty `~/.m2` of
+     Marginalia's artifacts (nothing of the parent needed).
+   - `BuildInfo` reads `git.properties` written by the application's `git-commit-id-plugin`; check that the platform
+     needs none of its own (it shows the application's version and commit, which is right).
+2. [ ] **Split the history:** `git subtree split --prefix=marginalia/platform -b platform-split` (the history of the
+   module since 2026-11-18; the classes' older history stays in Marginalia, under `marginalia/src`), push the branch as
+   `master` of the new repository.
+3. [ ] **Replace the folder with the submodule:** `git rm -r marginalia/platform`, `git submodule add <url>
+   marginalia/platform`, commit. A clone needs `git clone --recurse-submodules` (or `git submodule update --init`).
+4. [ ] **Build and CI of Marginalia:**
+   - `submodules: true` on every `actions/checkout` (`server.yml` twice, `desktop.yml`, `health.yml`, `manual.yml` when
+     the docs come from the submodule).
+   - `rebuild.sh` / `rebuild.bat`: `git pull` becomes `git pull --recurse-submodules` plus `git submodule update --init`
+     (also for the owner of the checkout, `runuser`); the check "is there anything new" compares the submodule's
+     commit too.
+   - the Dockerfile copies `marginalia/platform` from the checkout as now: check that the build context has it
+     (a checkout without the submodule gives an empty folder and a confusing Maven error: fail early with a message).
+   - `.claude/worktrees` and every worktree need `git submodule update --init` once.
+   - dependabot: the platform repository gets its own `.github/dependabot.yml` (the libraries); Marginalia's keeps the
+     application's and the plugins' dependencies, and the submodule pointer is bumped by hand.
+5. [ ] **CI of the platform repository:** a workflow that builds and runs the platform's tests (`mvn clean test`, the
+   673 tests that run on the platform alone), on pushes and pull requests. No release workflow until the platform is
+   released alone.
+6. [ ] **Joi:** the submodule `marginalia` (whole repository) becomes `marginalia-platform`; its POM's
+   `marginalia.version` becomes the platform's version and the library versions come from the BOM; its build no longer
+   goes through Marginalia's root POM.
+7. [ ] **Docs** (with the code, not before: the `covers` paths and `verified` stamps of the platform parts stop working
+   in Marginalia once the code is elsewhere):
+   - the platform repository gets `manual/platform` (or its own `manual/developer`) and its own copy of
+     `tools/check_dev_docs.py`, stamped against its own commits.
+   - pages that cover only platform code move as they are: `custom-components.md`, `plugins/notifications.md`.
+   - pages that are mostly platform are split, the mechanism moves and Marginalia keeps a short page that links to it
+     and says what Marginalia adds: `api.md`, `commands/command-bar.md`, `commands/index.md`, `plugins/gpu-locks.md`,
+     `plugins/overview.md`, `plugins/ai-providers.md`.
+   - pages that are mostly the application keep their text and turn the platform paragraphs into links: `agents`,
+     `architecture`, `database`, `domain-model`, `packaging`, `services`, `templating`, `testing`, `version-history`,
+     `plugins/extendable`, `extended-attributes`, `inherited-settings`, `ipc`, `ui-extensions`, `example`.
+   - `plugins/index.md` of Marginalia stays the entry point for plugin authors and links into the platform pages
+     (`@Extendable`, GPU locks, AI providers, notifications are platform; generation events, passages, part text are
+     Marginalia's).
+   - `retype.yml`: the platform's pages as a section of the site; `tools/manual_i18n.py` translates both sources
+     (once per release, as now).
+8. [ ] **Changelog:** the platform gets its own `CHANGELOG.MD` from the split on; an entry of Marginalia for a change of
+   the platform's API says "platform <version>:" and links to it. Plugin-visible changes are listed in Marginalia too
+   (plugin authors read that one).
+9. [ ] **CLAUDE.md** of both repositories: the platform's own (build, tests, styles, localization `L`, the rules that
+   are about platform code); Marginalia's says how to work with the submodule (commit and push inside
+   `marginalia/platform` first, then the pointer; never leave the submodule on a detached HEAD with commits),
+   and the commands that build the platform first stay.
+10. [ ] **Checks that stay in Marginalia:** `LayerDependencyTest` and `layers.txt` (the split packages: the same package
+    in both repositories), `PublicAPISignatureTest` (reads the platform's `@Extendable` classes from the reactor),
+    `db/PlatformSchemaTest` (the platform's test tables against Marginalia's migrations).
+
+Done when a fresh `git clone --recurse-submodules` of Marginalia builds the WAR, the desktop app and all plugins and the
+full suite passes; the platform repository builds and tests alone; Joi builds against the platform submodule alone; the
+release workflows pass on a tag; and the manual shows the platform pages with working links.
 
 ## Not in this refactor
 
