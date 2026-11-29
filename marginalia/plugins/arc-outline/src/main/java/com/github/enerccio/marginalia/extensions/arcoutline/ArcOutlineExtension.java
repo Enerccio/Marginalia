@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.arcoutline;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -26,8 +26,6 @@ import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.popover.Popover;
 import org.osgi.framework.Bundle;
@@ -49,11 +47,13 @@ import static com.github.enerccio.marginalia.extensions.arcoutline.ArcOutlineLoc
 @Configurable
 public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCss {
 
+    @Autowired
+    private UserExtensionContainer userExtensions;
+
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon ARCS_ICON = TabDockIcon.glyph(
             "<path d='M3 19C6 9 9 5 12 5s6 4 9 14'/><circle cx='3' cy='19' r='1.2' fill='white'/><circle cx='12' cy='5' r='1.2' fill='white'/><circle cx='21' cy='19' r='1.2' fill='white'/>");
 
-    private static final String USER_PART = "com.github.enerccio.marginalia.ui.workspace.parts.UserPart";
     private static final String VIEW_KEY = ArcOutlineData.KEY + ".view";
     private static final String SETTINGS_PANEL_KEY = ArcOutlineData.KEY + ".settingsPanel";
     /** The sources of the notifications that a generator or the plot wizard is done, see {@code NotificationService}. */
@@ -86,11 +86,8 @@ public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCs
     private ArcGenerationCommands generationCommands;
 
     private ExtensionDecorator storyPartDecorator;
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
 
     private final Set<TabDock> activeTabSheets = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
@@ -224,55 +221,9 @@ public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCs
                     "renderStoryContent"
             );
 
-            // the Arc Outline section in the extension settings of the user settings
-            userPartDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {}
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof ArcOutlineSettingsForm form) {
-                                form.refresh();
-                            }
-                        });
-                    } else {
-                        panel = extensionSettings.add(T.localized(ARC_OUTLINE), new ArcOutlineSettingsForm(service));
-                        ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                        activeAccordions.add(extensionSettings);
-                    }
-                }
-            };
-            extensionService.registerDecorator(userPartDecorator, USER_PART, "refresh");
-
-            userPartSaveDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                    UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null || userSetting == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof ArcOutlineSettingsForm form) {
-                                service.saveSettings(form.save(), userSetting);
-                            }
-                        });
-                    }
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {}
-            };
-            extensionService.registerDecorator(userPartSaveDecorator, USER_PART, "save");
+            // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+            userExtensions.register(bundle.getSymbolicName(),
+                    new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(ARC_OUTLINE), () -> new ArcOutlineSettingsForm(service)));
 
             // the outline and its generators for the command bar and for agents
             outlineCommands = new ArcOutlineCommands(service);
@@ -293,6 +244,7 @@ public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCs
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService osgiService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         ipcService.unregisterAll(b.getSymbolicName());
         if (outlineCommands != null) {
             commandService.unregisterCommands(outlineCommands);
@@ -304,12 +256,6 @@ public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCs
         }
         if (storyPartDecorator != null) {
             extensionService.unregisterDecorator(storyPartDecorator);
-        }
-        if (userPartDecorator != null) {
-            extensionService.unregisterDecorator(userPartDecorator);
-        }
-        if (userPartSaveDecorator != null) {
-            extensionService.unregisterDecorator(userPartSaveDecorator);
         }
 
         // remove the tab from story views that are open
@@ -327,19 +273,5 @@ public class ArcOutlineExtension implements ApplicationExtension, ExtensionHasCs
             activeTabSheets.clear();
         }
 
-        // remove the section from settings that are open
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                // the components belong to the UIs of all users - change each one in its own session
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
     }
 }

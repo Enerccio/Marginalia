@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.AnchoredPassage;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -48,8 +48,6 @@ import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.select.Select;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
@@ -73,6 +71,9 @@ import static com.github.enerccio.marginalia.extensions.conlangtranslator.Conlan
  */
 @Configurable
 public class ConlangTranslatorExtension implements ApplicationExtension, ExtensionHasCss {
+
+    @Autowired
+    private UserExtensionContainer userExtensions;
 
     private static final String MENU_ITEM_KEY = "conlangtranslator.translate";
     private static final String SELECTION_ITEM_KEY = "conlangtranslator.selection";
@@ -137,8 +138,6 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
     public static final String NOTIFY_AFTER_PART = BookSettings.KEY.substring(0, BookSettings.KEY.lastIndexOf('.')) + ".translate";
     private Registration cleanupRegistration;
     private UnderstandingPrompt understandingPrompt;
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
     private ExtensionDecorator viewerDecorator;
     private ExtensionDecorator storyPartDecorator;
     private ExtensionDecorator exportFieldsDecorator;
@@ -147,7 +146,6 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
     // the reader mode of the book a viewer shows, found once per viewer
     private final Map<Object, ReaderMode> readerModes = Collections.synchronizedMap(new WeakHashMap<>());
     private final Set<TabDock> activeTabDocks = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private String owner;
 
     @Override
@@ -388,57 +386,9 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
      * The panel in <i>Settings → Extension Settings</i>: filled when the Settings screen is refreshed and stored when it is saved.
      */
     private void registerSettingsPanel(ExtensionService extensionService) throws Exception {
-        userPartDecorator = new ExtensionDecorator() {
-            @Override
-            public void onMethodEnter(Object instrumented, ExtendableMethodContext context) {
-            }
-
-            @Override
-            public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                if (extensionSettings == null) {
-                    return;
-                }
-                AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                if (panel != null) {
-                    panel.getContent().findFirst().ifPresent(content -> {
-                        if (content instanceof LanguageSettingsForm form) {
-                            form.refresh();
-                        }
-                    });
-                } else {
-                    panel = extensionSettings.add(T.localized(CONLANG_TRANSLATOR), new LanguageSettingsForm(library, nameBridge));
-                    ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                    activeAccordions.add(extensionSettings);
-                }
-            }
-        };
-        extensionService.registerDecorator(userPartDecorator, "com.github.enerccio.marginalia.ui.workspace.parts.UserPart", "refresh");
-
-        userPartSaveDecorator = new ExtensionDecorator() {
-            @Override
-            public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                if (extensionSettings == null || userSetting == null) {
-                    return;
-                }
-                AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                if (panel != null) {
-                    // the body of save() stores the user settings, with the library in them
-                    LanguageSettingsForm form = panel.getContent().filter(LanguageSettingsForm.class::isInstance)
-                            .map(LanguageSettingsForm.class::cast).findFirst().orElse(null);
-                    if (form != null) {
-                        form.save(userSetting);
-                    }
-                }
-            }
-
-            @Override
-            public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) {
-            }
-        };
-        extensionService.registerDecorator(userPartSaveDecorator, "com.github.enerccio.marginalia.ui.workspace.parts.UserPart", "save");
+        // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+        userExtensions.register(owner,
+                new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(CONLANG_TRANSLATOR), () -> new LanguageSettingsForm(library, nameBridge)));
     }
 
     /**
@@ -669,6 +619,7 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService parentService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         for (Object suite : commandSuites) {
             commandService.unregisterCommands(suite);
         }
@@ -692,10 +643,6 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
         if (cleanupRegistration != null) {
             cleanupRegistration.unregister();
             cleanupRegistration = null;
-        }
-        if (userPartDecorator != null) {
-            extensionService.unregisterDecorator(userPartDecorator);
-            userPartDecorator = null;
         }
         if (storyPartDecorator != null) {
             extensionService.unregisterDecorator(storyPartDecorator);
@@ -725,23 +672,6 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
         }
         exportTexts.unregisterAll(owner);
         exportChoices.clear();
-        if (userPartSaveDecorator != null) {
-            extensionService.unregisterDecorator(userPartSaveDecorator);
-            userPartSaveDecorator = null;
-        }
-        // the accordions belong to the UIs of all users: remove the panel in each one's own session
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
         log.info("Conlang Translator unloaded");
     }
 }

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
@@ -51,7 +52,7 @@ import static com.github.enerccio.marginalia.extensions.conlangtranslator.Conlan
  * summary field, which locks the other sections of the workspace until the settings are saved or discarded, as any changed field does. The
  * languages the user did not touch are taken from the library as it is when the screen is saved, so the words a run added meanwhile stay.
  */
-public class LanguageSettingsForm extends VerticalLayout {
+public class LanguageSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     private final LanguageLibrary library;
     private final NameGeneratorBridge nameBridge;
@@ -156,6 +157,7 @@ public class LanguageSettingsForm extends VerticalLayout {
     /**
      * Loads the library and the defaults again, throwing away what was changed and not saved.
      */
+    @Override
     public void refresh() {
         try {
             shown.clear();
@@ -433,6 +435,7 @@ public class LanguageSettingsForm extends VerticalLayout {
     /**
      * Puts what the screen holds into the user settings it is about to store.
      */
+    @Override
     public void save(com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting into) throws Exception {
         UserDefaults defaults = new UserDefaults();
         Language language = languageCombo.getValue();

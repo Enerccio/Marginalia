@@ -2571,7 +2571,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         @Override
         public void showPrompt() {
             try {
-                PromptDialog dialog = new PromptDialog(messagePromptService.getBuiltPrompt(message));
+                PromptDialog dialog = new PromptDialog(messagePromptService.getBuiltPrompt(message), loc);
                 dialog.create();
                 dialog.open();
             } catch (Exception e) {

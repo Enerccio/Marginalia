@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.statetracker.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
@@ -35,7 +36,7 @@ import static com.github.enerccio.marginalia.extensions.statetracker.StateTracke
  * prompts, which books and folders inherit. The form edits a working copy; the Settings screen stores it with the rest ({@link #save}).
  */
 @Configurable(preConstruction = true)
-public class StateSettingsForm extends VerticalLayout {
+public class StateSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -92,6 +93,7 @@ public class StateSettingsForm extends VerticalLayout {
     }
 
     /** Reads the categories and the prompts as they are stored. */
+    @Override
     public void refresh() {
         try {
             UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
@@ -110,6 +112,7 @@ public class StateSettingsForm extends VerticalLayout {
      * Puts the categories and the prompts into the user settings that the Settings screen stores; an empty prompt means the inherited or
      * the built-in one is used.
      */
+    @Override
     public void save(UserSetting userSetting) {
         service.putUserCategories(userSetting, reset ? null : categories);
         service.putUserPrompt(userSetting, StateInherited.EXTRACTION_PROMPT, extractionPromptArea.getValue());

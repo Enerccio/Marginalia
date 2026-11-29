@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.extensions.loregenerator.model.LoreGeneratorData;
 import com.github.enerccio.marginalia.extensions.loregenerator.service.LoreGeneratorService;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -19,7 +21,7 @@ import static com.github.enerccio.marginalia.extensions.loregenerator.LoreGenera
  * The Lore Generator section of the user settings.
  */
 @Configurable(preConstruction = true)
-public class LoreGeneratorSettingsForm extends VerticalLayout {
+public class LoreGeneratorSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -48,6 +50,7 @@ public class LoreGeneratorSettingsForm extends VerticalLayout {
         refresh();
     }
 
+    @Override
     public void refresh() {
         try {
             data = loreGeneratorService.getData();
@@ -55,6 +58,12 @@ public class LoreGeneratorSettingsForm extends VerticalLayout {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        loreGeneratorService.saveData(save(), userSetting);
     }
 
     /**

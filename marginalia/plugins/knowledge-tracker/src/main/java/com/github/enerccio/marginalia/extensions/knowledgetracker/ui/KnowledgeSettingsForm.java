@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.service.KnowledgeInherited;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.service.KnowledgeStateService;
@@ -18,7 +19,7 @@ import static com.github.enerccio.marginalia.extensions.knowledgetracker.Knowled
  * The Knowledge Tracker section of the user settings: the user level of the two prompts, which books and folders inherit.
  */
 @Configurable(preConstruction = true)
-public class KnowledgeSettingsForm extends VerticalLayout {
+public class KnowledgeSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -52,12 +53,14 @@ public class KnowledgeSettingsForm extends VerticalLayout {
         return area;
     }
 
+    @Override
     public void refresh() {
         extractionPromptArea.setValue(StringUtils.defaultString(service.getUserPrompt(KnowledgeInherited.EXTRACTION_PROMPT)));
         tidyPromptArea.setValue(StringUtils.defaultString(service.getUserPrompt(KnowledgeInherited.TIDY_PROMPT)));
     }
 
     /** Puts the values of the form into the user settings; an empty one means the inherited or the built-in prompt is used. */
+    @Override
     public void save(UserSetting userSetting) {
         service.putUserPrompt(userSetting, KnowledgeInherited.EXTRACTION_PROMPT, extractionPromptArea.getValue());
         service.putUserPrompt(userSetting, KnowledgeInherited.TIDY_PROMPT, tidyPromptArea.getValue());

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.statetracker;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -39,8 +39,6 @@ import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,13 +59,15 @@ import static com.github.enerccio.marginalia.extensions.statetracker.StateTracke
 @Configurable
 public class StateTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
+    @Autowired
+    private UserExtensionContainer userExtensions;
+
     /** The icon of the tab in the bar of the minimized tabs: a shirt, on a 24 x 24 grid. */
     private static final TabDockIcon STATE_ICON = TabDockIcon.glyph(
             "<path d='M9 3 4 6l2 4 2-1v12h8V9l2 1 2-4-5-3c-.4 1.4-1.6 2.3-3 2.3S9.4 4.4 9 3z'/>");
 
     private static final String VIEW_KEY = StateBook.KEY + ".view";
     private static final String TAB_ID = "state-tracker";
-    private static final String USER_PART = "com.github.enerccio.marginalia.ui.workspace.parts.UserPart";
     private static final String SETTINGS_PANEL_KEY = StateBook.KEY + ".settingsPanel";
 
     /** What the generation prepared for the prompt, in the properties of the generation. */
@@ -95,14 +95,11 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
     private StateTrackerCommands commands;
 
     private ExtensionDecorator storyPartDecorator;
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
     private Registration reserveRegistration;
     private Registration payloadRegistration;
     private Registration afterPartRegistration;
     private Registration cleanupRegistration;
 
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private final Set<TabDock> activeTabSheets = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     @Override
@@ -112,57 +109,9 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
             // what books and folders inherit (their dialogs get the fields); the user level is in the State Tracker section of the settings
             StateInherited.register(inheritedSettingRegistry, bundle.getSymbolicName(), stateService::getUserPrompt);
 
-            // the State Tracker section (the user's categories and prompts) in the extension settings of the user settings
-            userPartDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof StateSettingsForm form) {
-                                form.refresh();
-                            }
-                        });
-                    } else {
-                        panel = extensionSettings.add(T.localized(StateTrackerLocalization.STATE_TRACKER), new StateSettingsForm(stateService));
-                        ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                        activeAccordions.add(extensionSettings);
-                    }
-                }
-            };
-            extensionService.registerDecorator(userPartDecorator, USER_PART, "refresh");
-
-            userPartSaveDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                    UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null || userSetting == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof StateSettingsForm form) {
-                                form.save(userSetting);
-                            }
-                        });
-                    }
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                }
-            };
-            extensionService.registerDecorator(userPartSaveDecorator, USER_PART, "save");
+            // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+            userExtensions.register(bundle.getSymbolicName(),
+                    new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(StateTrackerLocalization.STATE_TRACKER), () -> new StateSettingsForm(stateService)));
 
             // the State tab in the left sidebar of the story view (the drawer on a phone)
             storyPartDecorator = new ExtensionDecorator() {
@@ -390,6 +339,7 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService parentService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         runs.setOpener(null);
         inheritedSettingRegistry.unregisterAll(b.getSymbolicName());
         if (afterPartRegistration != null) {
@@ -404,26 +354,12 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
             commandService.unregisterCommands(commands);
             commands = null;
         }
-        for (ExtensionDecorator decorator : new ExtensionDecorator[]{storyPartDecorator, userPartDecorator, userPartSaveDecorator}) {
+        for (ExtensionDecorator decorator : new ExtensionDecorator[]{storyPartDecorator}) {
             if (decorator != null) {
                 extensionService.unregisterDecorator(decorator);
             }
         }
         storyPartDecorator = null;
-        userPartDecorator = null;
-        userPartSaveDecorator = null;
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
         if (reserveRegistration != null) {
             reserveRegistration.unregister();
             reserveRegistration = null;

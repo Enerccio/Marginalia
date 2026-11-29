@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.sidequery.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.extensions.sidequery.model.SideQuerySetting;
@@ -29,7 +31,7 @@ import java.util.List;
 import static com.github.enerccio.marginalia.extensions.sidequery.SideQueryLocalization.*;
 
 @Configurable(preConstruction = true)
-public class SideQuerySettingsForm extends VerticalLayout {
+public class SideQuerySettingsForm extends VerticalLayout implements UserSettingsForm {
 
     public static final String DEFAULT_PROFILE = "_Default";
 
@@ -116,6 +118,7 @@ public class SideQuerySettingsForm extends VerticalLayout {
         add(profileLayout, formLayout, initialQueryArea, instructionsBeforeUserArea, enableAiTabNamesBox);
     }
 
+    @Override
     public void refresh() {
         try {
             settings = sideQueryService.getSettings();
@@ -331,6 +334,12 @@ public class SideQuerySettingsForm extends VerticalLayout {
         profileCombo.setValue(currentProfileName);
         loadProfileFields(currentProfileName);
         updateProfileButtonsState();
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        sideQueryService.saveSettings(save(), userSetting);
     }
 
     public SideQuerySettings save() {

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -40,8 +40,6 @@ import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +60,9 @@ import static com.github.enerccio.marginalia.extensions.knowledgetracker.Knowled
 @Configurable
 public class KnowledgeTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
+    @Autowired
+    private UserExtensionContainer userExtensions;
+
     /** The icon of the tab in the bar of the minimized tabs: a brain, two halves, on a 24 x 24 grid. */
     private static final TabDockIcon KNOWLEDGE_ICON = TabDockIcon.glyph(
             "<path d='M12 4.5C12 3.4 11.1 3 10 3 8.2 3 7 4.3 7 5.8 5.3 6.2 4 7.5 4 9.3c0 1 .4 1.8 1 2.4C4.4 12.3 4 13.1 4 14c0 1.6 1.1 2.8 2.6 3 .3 1.8 1.7 3 3.4 3 1.1 0 2-.6 2-1.8z'/>"
@@ -70,7 +71,6 @@ public class KnowledgeTrackerExtension implements ApplicationExtension, Extensio
 
     private static final String VIEW_KEY = KnowledgeState.KEY + ".view";
     private static final String TAB_ID = "knowledge-tracker";
-    private static final String USER_PART = "com.github.enerccio.marginalia.ui.workspace.parts.UserPart";
     private static final String SETTINGS_PANEL_KEY = KnowledgeState.KEY + ".settingsPanel";
     /** The source of the notification that a run the user started reads the story or waits for the review, see {@code NotificationService}. */
     public static final String NOTIFY_EXTRACT = KnowledgeState.KEY + ".extract";
@@ -108,14 +108,11 @@ public class KnowledgeTrackerExtension implements ApplicationExtension, Extensio
     private KnowledgeFactsProvider factsProvider;
 
     private ExtensionDecorator storyPartDecorator;
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
     private Registration afterPartRegistration;
     private Registration reserveRegistration;
     private Registration payloadRegistration;
     private Registration cleanupRegistration;
 
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private final Set<TabDock> activeTabSheets = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     @Override
@@ -126,57 +123,9 @@ public class KnowledgeTrackerExtension implements ApplicationExtension, Extensio
             // what books and folders inherit (their dialogs get the fields); the user level is in the Knowledge tab
             KnowledgeInherited.register(inheritedSettingRegistry, bundle.getSymbolicName(), stateService::getUserPrompt);
 
-            // the Knowledge Tracker section in the extension settings of the user settings
-            userPartDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof KnowledgeSettingsForm form) {
-                                form.refresh();
-                            }
-                        });
-                    } else {
-                        panel = extensionSettings.add(T.localized(KnowledgeTrackerLocalization.KNOWLEDGE_TRACKER), new KnowledgeSettingsForm(stateService));
-                        ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                        activeAccordions.add(extensionSettings);
-                    }
-                }
-            };
-            extensionService.registerDecorator(userPartDecorator, USER_PART, "refresh");
-
-            userPartSaveDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                    UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null || userSetting == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof KnowledgeSettingsForm form) {
-                                form.save(userSetting);
-                            }
-                        });
-                    }
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                }
-            };
-            extensionService.registerDecorator(userPartSaveDecorator, USER_PART, "save");
+            // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+            userExtensions.register(bundle.getSymbolicName(),
+                    new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(KnowledgeTrackerLocalization.KNOWLEDGE_TRACKER), () -> new KnowledgeSettingsForm(stateService)));
 
             // a click on a run in the panel of the runs shows it in the page of the click
             runs.setOpener(this::openRun);
@@ -413,6 +362,7 @@ public class KnowledgeTrackerExtension implements ApplicationExtension, Extensio
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService parentService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         runs.setOpener(null);
         annotationFacts.unregisterAll(b.getSymbolicName());
         inheritedSettingRegistry.unregisterAll(b.getSymbolicName());
@@ -424,25 +374,6 @@ public class KnowledgeTrackerExtension implements ApplicationExtension, Extensio
         if (storyPartDecorator != null) {
             extensionService.unregisterDecorator(storyPartDecorator);
             storyPartDecorator = null;
-        }
-        for (ExtensionDecorator decorator : new ExtensionDecorator[] {userPartDecorator, userPartSaveDecorator}) {
-            if (decorator != null) {
-                extensionService.unregisterDecorator(decorator);
-            }
-        }
-        userPartDecorator = null;
-        userPartSaveDecorator = null;
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
         }
         if (afterPartRegistration != null) {
             afterPartRegistration.unregister();

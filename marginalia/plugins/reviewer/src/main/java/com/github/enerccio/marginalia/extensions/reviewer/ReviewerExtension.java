@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.reviewer;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -21,9 +21,6 @@ import com.github.enerccio.marginalia.ui.menu.*;
 import com.github.enerccio.llm.commons.ui.menu.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import org.osgi.framework.Bundle;
@@ -38,6 +35,9 @@ import static com.github.enerccio.marginalia.extensions.reviewer.ReviewerLocaliz
 
 @Configurable
 public class ReviewerExtension implements ApplicationExtension {
+
+    @Autowired
+    private UserExtensionContainer userExtensions;
 
     // the group of the menu of a part, which the items of the sub menu name in their path
     private static final String MENU_GROUP = "review";
@@ -65,13 +65,10 @@ public class ReviewerExtension implements ApplicationExtension {
     private NotificationService notificationService;
 
     private final ReviewerService reviewerService = new ReviewerService();
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
     private ExtensionDecorator infoPartCreateDecorator;
     private ExtensionDecorator infoPartLoadDecorator;
 
     private final Set<ManuscriptProfileSelect> activeProfileSelects = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
@@ -126,70 +123,9 @@ public class ReviewerExtension implements ApplicationExtension {
                     .enabledWhen((story, card) -> card != null && reviewerService.getReviewData(card.getMessage()) != null)
                     .path(MENU_GROUP));
 
-            // Hook into UserPart to insert extension settings panel into Accordion
-            userPartDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings != null) {
-                        AccordionPanel contentPanel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                        if (contentPanel != null) {
-                            contentPanel.getContent().findFirst().ifPresent(content -> {
-                                if (content instanceof ReviewerSettingsForm form) {
-                                    form.refresh();
-                                }
-                            });
-                        } else {
-                            ReviewerSettingsForm form = new ReviewerSettingsForm(reviewerService);
-                            contentPanel = extensionSettings.add(T.localized(REVIEWER_SETTINGS), form);
-                            ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, contentPanel);
-                            activeAccordions.add(extensionSettings);
-                        }
-                    }
-                }
-            };
-
-            extensionService.registerDecorator(
-                    userPartDecorator,
-                    "com.github.enerccio.marginalia.ui.workspace.parts.UserPart",
-                    "refresh"
-            );
-
-            userPartSaveDecorator = new ExtensionDecorator() {
-
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                    UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings != null && userSetting != null) {
-                        AccordionPanel contentPanel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                        if (contentPanel != null) {
-                            contentPanel.getContent().findFirst().ifPresent(content -> {
-                                if (content instanceof ReviewerSettingsForm form) {
-                                    ReviewerSettings settings = form.save();
-                                    reviewerService.saveSettings(settings, userSetting);
-                                }
-                            });
-                        }
-                    }
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-
-                }
-            };
-
-            extensionService.registerDecorator(
-                    userPartSaveDecorator,
-                    "com.github.enerccio.marginalia.ui.workspace.parts.UserPart",
-                    "save"
-            );
+            // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+            userExtensions.register(bundle.getSymbolicName(),
+                    new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(REVIEWER_SETTINGS), () -> new ReviewerSettingsForm(reviewerService)));
 
             // the profile of the reviewer for the book, next to the model and the protocol of the info tab
             infoPartCreateDecorator = new ExtensionDecorator() {
@@ -258,14 +194,9 @@ public class ReviewerExtension implements ApplicationExtension {
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService osgiService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         // the menus that are open hide the items and they run nothing any more
         menuRegistry.unregisterAll(b.getSymbolicName());
-        if (userPartDecorator != null) {
-            extensionService.unregisterDecorator(userPartDecorator);
-        }
-        if (userPartSaveDecorator != null) {
-            extensionService.unregisterDecorator(userPartSaveDecorator);
-        }
         if (infoPartCreateDecorator != null) {
             extensionService.unregisterDecorator(infoPartCreateDecorator);
         }
@@ -281,17 +212,5 @@ public class ReviewerExtension implements ApplicationExtension {
             activeProfileSelects.clear();
         }
 
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
     }
 }

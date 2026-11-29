@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.ArcOutlineSettings;
 import com.github.enerccio.marginalia.extensions.arcoutline.service.ArcOutlineService;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -18,7 +20,7 @@ import static com.github.enerccio.marginalia.extensions.arcoutline.ArcOutlineLoc
  * The Arc Outline section of the user settings.
  */
 @Configurable(preConstruction = true)
-public class ArcOutlineSettingsForm extends VerticalLayout {
+public class ArcOutlineSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -68,6 +70,7 @@ public class ArcOutlineSettingsForm extends VerticalLayout {
         refresh();
     }
 
+    @Override
     public void refresh() {
         try {
             settings = service.getSettings();
@@ -77,6 +80,12 @@ public class ArcOutlineSettingsForm extends VerticalLayout {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        service.saveSettings(save(), userSetting);
     }
 
     /**

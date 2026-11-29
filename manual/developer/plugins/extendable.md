@@ -330,9 +330,7 @@ hook for what you want to do:
    (`getReflectiveFieldValue`; if the field is not yet declared with [`@PublicAPI`](#the-public-api), declare it), or
    the method's arguments.
 4. Decide on enter or leave: almost always `onMethodLeave`, when the component exists. `onMethodEnter` is for
-   reading state the method is about to overwrite, or replacing arguments - the bundled plugins save their settings
-   in `UserPart.save`'s *enter*, so that the application's own `settingService.save(userSetting)` in the body
-   stores them.
+   reading state the method is about to overwrite, or replacing arguments.
 
 Methods the bundled plugins use, as examples:
 
@@ -351,7 +349,6 @@ Methods the bundled plugins use, as examples:
 | `ManuscriptStoryPart$ChatMessageCard` | `saveEdit()` (from 1.7.0) | field `message` | The author finished editing a part. Asks first when the new text would make summaries outdated (back to the editor, save anyway, save and revalidate); the save itself is `autosaveAndSwapToMarkdown()` after it. |
 | `AutoAnnotate` | `finished(part)` (from 1.7.0, **deprecated** in 1.8.0) | argument `part`; field `manuscript` (private) | The text of a generated part is final: called in the page that generated (not when it is gone) once the steps of [what follows the part](after-part.md) that change the text are over, at once when there are none; not when they were stopped or failed. Replaced by a binding to a stage (`EXTRACT`, `MEDIA`), which also runs without a page; the four bundled plugins moved to bindings. `AutoAnnotate.run` is deprecated too: nothing calls it. |
 | `ManuscriptStoryPart$ChatMessageCard` | `openHistory()` / `getHistoryCount()` / `comparePrompt()` (from 1.6.0) | field `message` | Open the [version history](../version-history.md) of the part / the number in the label of its menu item. |
-| `UserPart` | `refresh()` / `save()` | fields `extensionSettings`, `userSetting` | Add a settings panel; save its values (Reviewer, Side Query, Lore Generator). |
 | `LorebookView` | `create()` | local `lorebookHeaderLayout`; field `grid` | Add a panel above the lorebook header (Lorebook VCS); add a column to the entry grid (Lore Generator). |
 | `LorebookPart` | `refresh()` | field `lorebookView` | Reach the view of the workspace tab, which was built when the page opened (Lore Generator). |
 | `LorebookView` | `createEntryDetailLayout(entry)` | argument `entry`; local `detailsLayout` | Add a panel to each entry's details (Lorebook VCS). |

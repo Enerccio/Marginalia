@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.bookdescription.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.extensions.bookdescription.model.BookDescriptionSettings;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDescriptionService;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -18,7 +20,7 @@ import static com.github.enerccio.marginalia.extensions.bookdescription.BookDesc
  * The Book Description Generator section of the user settings: the user level of the two prompts, which books and folders inherit.
  */
 @Configurable(preConstruction = true)
-public class BookDescriptionSettingsForm extends VerticalLayout {
+public class BookDescriptionSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -54,6 +56,7 @@ public class BookDescriptionSettingsForm extends VerticalLayout {
         return area;
     }
 
+    @Override
     public void refresh() {
         try {
             settings = service.getSettings();
@@ -62,6 +65,12 @@ public class BookDescriptionSettingsForm extends VerticalLayout {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        service.saveSettings(save(), userSetting);
     }
 
     /**

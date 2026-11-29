@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.imagegenerator.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
@@ -44,7 +46,7 @@ import static com.github.enerccio.marginalia.extensions.imagegenerator.ImageGene
  * stores it with the other settings of the user.
  */
 @Configurable(preConstruction = true)
-public class ImageSettingsForm extends VerticalLayout {
+public class ImageSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -196,6 +198,7 @@ public class ImageSettingsForm extends VerticalLayout {
     }
 
     /** Shows the stored settings. */
+    @Override
     public void refresh() {
         settings = service.getSettings();
         backends = new ArrayList<>(settings.getBackends());
@@ -225,6 +228,12 @@ public class ImageSettingsForm extends VerticalLayout {
             return selected.getNegativePrompt();
         }
         return settings.getBackends().stream().map(BackendConfig::getNegativePrompt).filter(n -> !n.isBlank()).findFirst().orElse("");
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        service.saveSettings(save(), userSetting);
     }
 
     /** The stored settings with what the form shows. */

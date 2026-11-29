@@ -326,30 +326,38 @@ returns a `BuiltMenu` whose items (`get(key)`) can be inspected and clicked with
 
 ### Settings panels
 
-The *Settings* screen (`UserPart`) has an *Extension Settings* tab with an `Accordion` in the field
-`extensionSettings`, empty unless plugins add to it. The bundled plugins use two decorators:
+The *Settings* screen (`UserPart`) has an *Extension Settings* tab: the platform's `UserExtensionAccordion` in the field
+`extensionSettings`, with a panel for every `UserExtensionContainer.Panel` registered (see the platform's
+[Places in the UI](https://enerccio.github.io/llm-vaadin-commons/extensions/#places-in-the-ui)). No decorator is
+needed: register the panel in `onExtensionLoad` and remove it in `onExtensionUnload`.
 
 ```java
-// UserPart.refresh, on leave: add the panel once, refresh it on later calls
-Accordion accordion = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-if (panel == null) {
-    panel = accordion.add("Reviewer Settings", new ReviewerSettingsForm(reviewerService));
-    ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, panel);
-} else {
-    ((ReviewerSettingsForm) panel.getContent().findFirst().orElseThrow()).refresh();
-}
+@Autowired private UserExtensionContainer userExtensions;
 
-// UserPart.save, on ENTER: put the form's values into the user's settings object...
-UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-reviewerService.saveSettings(form.save(), userSetting);     // writes into userSetting.getAttributes()
-// ...which the body of save() then stores with settingService.save(userSetting): it loads the setting again first (other code writes it
-// too) and takes over the attributes of this object, so what you wrote into getAttributes() is kept
+// onExtensionLoad
+userExtensions.register(bundle.getSymbolicName(), new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY,
+        loc -> T.localized(REVIEWER_SETTINGS), () -> new ReviewerSettingsForm(reviewerService)));
+// onExtensionUnload
+userExtensions.unregister(SETTINGS_PANEL_KEY);
+```
+
+When the form implements **`UserSettingsForm`** (`extensions`), `UserPart` calls it: `refresh()` when the page is filled
+(and on a discard), `save(userSetting)` when the user saves, after the page's own fields validated and before
+`settingService.save(userSetting)` stores the settings, so what the form writes into `userSetting.getAttributes()` is
+stored with them (`save` loads the setting again first and takes over the attributes of this object). A form that
+throws in `save` shows an error and the rest is still saved; when the page's own fields don't validate, nothing is
+saved, the plugin's values neither.
+
+```java
+public class ReviewerSettingsForm extends VerticalLayout implements UserSettingsForm {
+    @Override public void refresh() { ... }                         // fill the fields from the user's settings
+    @Override public void save(UserSetting userSetting) { reviewerService.saveSettings(save(), userSetting); }
+}
 ```
 
 Changes in the panel's fields are tracked like the application's own: any value change outside of
-`UserPart.refresh` (and its decorators) locks the workspace navigation until the user saves or discards. Fill the form
-in the `refresh` decorator, not later (e.g. from a background thread), or the loaded values count as changes.
+`UserPart.refresh` (and the forms' `refresh`) locks the workspace navigation until the user saves or discards. Fill the form
+in `refresh`, not later (e.g. from a background thread), or the loaded values count as changes.
 Fields the panel builds later (the rows of a list, the fields of another item it shows after a selection) are tracked
 after the next change: `UserPart` walks its layout again after every change (`trackAllChanges`). A change that is not a
 value change of a field (a row added or removed, a button that clears a stored key) is reported with
@@ -357,11 +365,7 @@ value change of a field (a row added or removed, a button that clears a stored k
 with `SettingsChanges.listen`) marks the settings as changed and tracks the new fields; outside of the settings page the call
 does nothing. `HookListEditor` of `http-hooks` reports its *Add a request* and its bin this way.
 
-Saving on enter lets the application's own `settingService.save(userSetting)` store the plugin's values too. Note that
-`save()` returns early when the application's own fields don't validate - then the plugin's values are not stored
-either.
-
-A setting that a book or a folder can override (the plugin's panel then holds the user level) does not need a decorator:
+A setting that a book or a folder can override (the plugin's panel then holds the user level) does not need a panel:
 register it in the `InheritedSettingRegistry` and the *Prompts* tab and the folder dialog get the field, see
 [Inherited settings](inherited-settings.md).
 

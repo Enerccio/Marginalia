@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
@@ -36,7 +37,7 @@ import static com.github.enerccio.marginalia.extensions.reallangtranslator.Reall
  * Nothing is stored until the Settings screen is saved ({@link #save}); a language that is edited shows as changed in the summary field, which locks
  * the other sections of the workspace until the settings are saved or discarded, as any changed field does.
  */
-public class LanguageSettingsForm extends VerticalLayout {
+public class LanguageSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     private final LanguageLibrary library;
 
@@ -63,6 +64,7 @@ public class LanguageSettingsForm extends VerticalLayout {
     /**
      * Loads the library and the defaults again, throwing away what was changed and not saved.
      */
+    @Override
     public final void refresh() {
         removeAll();
         try {
@@ -137,6 +139,7 @@ public class LanguageSettingsForm extends VerticalLayout {
     /**
      * Puts what the screen holds into the user settings it is about to store.
      */
+    @Override
     public void save(UserSetting into) {
         UserDefaults defaults = new UserDefaults();
         RealLanguage language = languageCombo.getValue();

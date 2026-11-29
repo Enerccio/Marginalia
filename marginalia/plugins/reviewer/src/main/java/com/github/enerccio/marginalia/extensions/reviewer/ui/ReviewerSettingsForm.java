@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.reviewer.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSetting;
@@ -28,7 +30,7 @@ import java.util.List;
 import static com.github.enerccio.marginalia.extensions.reviewer.ReviewerLocalization.*;
 
 @Configurable(preConstruction = true)
-public class ReviewerSettingsForm extends VerticalLayout {
+public class ReviewerSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     public static final String DEFAULT_PROFILE = "_Default";
 
@@ -116,6 +118,7 @@ public class ReviewerSettingsForm extends VerticalLayout {
         add(profileLayout, formLayout, reviewPromptPreArea, reviewPromptArea, checkboxesLayout);
     }
 
+    @Override
     public void refresh() {
         try {
             settings = reviewerService.getSettings();
@@ -329,6 +332,12 @@ public class ReviewerSettingsForm extends VerticalLayout {
         profileCombo.setValue(currentProfileName);
         loadProfileFields(currentProfileName);
         updateProfileButtonsState();
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        reviewerService.saveSettings(save(), userSetting);
     }
 
     public ReviewerSettings save() {

@@ -51,7 +51,7 @@ changes the system prompt only; the story moves on with **Send as scene**.
 ## How it works
 
 The plugin decorates `renderStoryContent` of `ManuscriptStoryPart` and `PhoneManuscriptStoryPart` and adds the tab to their `leftBar`; the
-settings panel is added by decorating `refresh` and `save` of `UserPart`, and the prompts, the medium, the model and the protocol are
+settings panel is a `UserExtensionContainer.Panel` (its form a `UserSettingsForm`), and the prompts, the medium, the model and the protocol are
 registered as inherited settings (`BetaReadersInherited`). The logic is in plain classes with unit tests: `PromptBuilder` (the request),
 `BetaSchemas` (the JSON schema of a reply), `ReplyReader` (reads a reply while it streams), `PartsTracker` (what was sent and what is new),
 `ChatRunner` (asks any `InferenceService`) and `ChatEdits`; `BetaReadersService` is the part that needs Spring. The styles are in

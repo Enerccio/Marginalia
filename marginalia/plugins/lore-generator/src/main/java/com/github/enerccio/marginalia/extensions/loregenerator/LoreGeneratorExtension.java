@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.extensions.loregenerator;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.UIConstants;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -26,8 +26,6 @@ import com.github.enerccio.marginalia.ui.dialogs.phone.PhoneManuscriptDialog;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -47,7 +45,9 @@ import static com.github.enerccio.marginalia.extensions.loregenerator.LoreGenera
 @Configurable
 public class LoreGeneratorExtension implements ApplicationExtension {
 
-    private static final String USER_PART = "com.github.enerccio.marginalia.ui.workspace.parts.UserPart";
+    @Autowired
+    private UserExtensionContainer userExtensions;
+
     private static final String LOREBOOK_VIEW = "com.github.enerccio.marginalia.ui.components.LorebookView";
     private static final String LOREBOOK_PART = "com.github.enerccio.marginalia.ui.workspace.parts.LorebookPart";
     private static final String MANUSCRIPT_LOREBOOK_PART = "com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptLorebookPart";
@@ -79,8 +79,6 @@ public class LoreGeneratorExtension implements ApplicationExtension {
     /** Kept to unregister it, the service takes the object. */
     private LoreGeneratorCommands commands;
 
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
     private ExtensionDecorator lorebookViewDecorator;
     private ExtensionDecorator lorebookPartDecorator;
     private ExtensionDecorator bookLorebookPartDecorator;
@@ -89,7 +87,6 @@ public class LoreGeneratorExtension implements ApplicationExtension {
 
     // the desktop LorebookView and the PhoneLorebookView
     private final Set<VerticalLayout> activeViews = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     // the full-screen lorebook editor: the grids of its list tab (the column is kept on the grid) and the buttons of its entry tabs
     private final Set<Grid<?>> activeEditorGrids = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     private final Set<Component> activeEditorButtons = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
@@ -102,55 +99,9 @@ public class LoreGeneratorExtension implements ApplicationExtension {
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_GENERATE, () -> T.localized(LORE_GENERATOR_GENERATE_LORE)));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_COMPACT, () -> T.localized(LORE_GENERATOR_COMPACT_LORE)));
         try {
-            // the Lore Generator section in the extension settings of the user settings
-            userPartDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {}
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof LoreGeneratorSettingsForm form) {
-                                form.refresh();
-                            }
-                        });
-                    } else {
-                        panel = extensionSettings.add(T.localized(LORE_GENERATOR), new LoreGeneratorSettingsForm(loreGeneratorService));
-                        ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                        activeAccordions.add(extensionSettings);
-                    }
-                }
-            };
-            extensionService.registerDecorator(userPartDecorator, USER_PART, "refresh");
-
-            userPartSaveDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                    UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null || userSetting == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof LoreGeneratorSettingsForm form) {
-                                loreGeneratorService.saveData(form.save(), userSetting);
-                            }
-                        });
-                    }
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {}
-            };
-            extensionService.registerDecorator(userPartSaveDecorator, USER_PART, "save");
+            // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+            userExtensions.register(bundle.getSymbolicName(),
+                    new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(LORE_GENERATOR), () -> new LoreGeneratorSettingsForm(loreGeneratorService)));
 
             // the button in every row of the lorebook, in the desktop LorebookView and in the PhoneLorebookView
             lorebookViewDecorator = new ExtensionDecorator() {
@@ -348,15 +299,10 @@ public class LoreGeneratorExtension implements ApplicationExtension {
 
     @Override
     public void onExtensionUnload(Bundle bundle, OsgiService osgiService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         if (commands != null) {
             commandService.unregisterCommands(commands);
             commands = null;
-        }
-        if (userPartDecorator != null) {
-            extensionService.unregisterDecorator(userPartDecorator);
-        }
-        if (userPartSaveDecorator != null) {
-            extensionService.unregisterDecorator(userPartSaveDecorator);
         }
 
         if (lorebookViewDecorator != null) {
@@ -407,20 +353,6 @@ public class LoreGeneratorExtension implements ApplicationExtension {
             activeViews.clear();
         }
 
-        // remove the section from settings that are open
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                // the components belong to the UIs of all users - change each one in its own session
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
         log.info("Lore Generator extension unloaded");
     }
 }

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.bookdescription;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
@@ -17,8 +17,6 @@ import com.github.enerccio.marginalia.extensions.bookdescription.ui.BookDescript
 import com.github.enerccio.marginalia.extensions.bookdescription.ui.BookDescriptionSettingsForm;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -42,9 +40,11 @@ import static com.github.enerccio.marginalia.extensions.bookdescription.BookDesc
 @Configurable
 public class BookDescriptionExtension implements ApplicationExtension {
 
+    @Autowired
+    private UserExtensionContainer userExtensions;
+
     private static final String INFO_PART = "com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptInfoPart";
     private static final String PHONE_INFO_PART = "com.github.enerccio.marginalia.ui.dialogs.phone.manuscript.PhoneManuscriptInfoPart";
-    private static final String USER_PART = "com.github.enerccio.marginalia.ui.workspace.parts.UserPart";
     private static final String SETTINGS_PANEL_KEY = BookDescriptionSettings.KEY + ".settingsPanel";
     private static final String BUTTON_KEY = BookDescriptionSettings.KEY + ".button";
     /** The source of the notification that the description is written, see {@code NotificationService}. */
@@ -63,13 +63,10 @@ public class BookDescriptionExtension implements ApplicationExtension {
 
     private ExtensionDecorator infoPartCreateDecorator;
     private ExtensionDecorator infoPartLoadDecorator;
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
 
     /** The book each About tab shows, by the tab (it loads another book into the same instance). */
     private final Map<Object, Manuscript> books = Collections.synchronizedMap(new WeakHashMap<>());
     private final Set<Button> activeButtons = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
@@ -120,57 +117,9 @@ public class BookDescriptionExtension implements ApplicationExtension {
             extensionService.registerDecorator(infoPartCreateDecorator, PHONE_INFO_PART, "create");
             extensionService.registerDecorator(infoPartLoadDecorator, PHONE_INFO_PART, "load");
 
-            // the Book Description Generator section in the extension settings of the user settings
-            userPartDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof BookDescriptionSettingsForm form) {
-                                form.refresh();
-                            }
-                        });
-                    } else {
-                        panel = extensionSettings.add(T.localized(BOOK_DESCRIPTION_GENERATOR), new BookDescriptionSettingsForm(service));
-                        ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                        activeAccordions.add(extensionSettings);
-                    }
-                }
-            };
-            extensionService.registerDecorator(userPartDecorator, USER_PART, "refresh");
-
-            userPartSaveDecorator = new ExtensionDecorator() {
-                @Override
-                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                    UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                    Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                    if (extensionSettings == null || userSetting == null) {
-                        return;
-                    }
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        panel.getContent().findFirst().ifPresent(content -> {
-                            if (content instanceof BookDescriptionSettingsForm form) {
-                                service.saveSettings(form.save(), userSetting);
-                            }
-                        });
-                    }
-                }
-
-                @Override
-                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                }
-            };
-            extensionService.registerDecorator(userPartSaveDecorator, USER_PART, "save");
+            // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+            userExtensions.register(bundle.getSymbolicName(),
+                    new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(BOOK_DESCRIPTION_GENERATOR), () -> new BookDescriptionSettingsForm(service)));
 
             log.info("Book Description Generator extension loaded");
         } catch (Exception e) {
@@ -215,8 +164,9 @@ public class BookDescriptionExtension implements ApplicationExtension {
 
     @Override
     public void onExtensionUnload(Bundle bundle, OsgiService osgiService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         inheritedSettingRegistry.unregisterAll(bundle.getSymbolicName());
-        for (ExtensionDecorator decorator : new ExtensionDecorator[] {infoPartCreateDecorator, infoPartLoadDecorator, userPartDecorator, userPartSaveDecorator}) {
+        for (ExtensionDecorator decorator : new ExtensionDecorator[] {infoPartCreateDecorator, infoPartLoadDecorator}) {
             if (decorator != null) {
                 extensionService.unregisterDecorator(decorator);
             }
@@ -231,18 +181,6 @@ public class BookDescriptionExtension implements ApplicationExtension {
         }
         books.clear();
 
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
         log.info("Book Description Generator extension unloaded");
     }
 }

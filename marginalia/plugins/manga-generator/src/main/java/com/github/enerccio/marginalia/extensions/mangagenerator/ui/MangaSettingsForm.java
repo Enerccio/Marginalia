@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
@@ -16,7 +18,7 @@ import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGene
  * The defaults a new manga starts with, and the text put before every request: a panel of <i>Settings → Extension Settings</i>.
  * Saved with the settings of the user. A prompt that is empty or the built-in one is not stored: the built-in one is used.
  */
-public class MangaSettingsForm extends VerticalLayout {
+public class MangaSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     private final MangaService service;
 
@@ -75,6 +77,7 @@ public class MangaSettingsForm extends VerticalLayout {
     /**
      * Shows the stored settings.
      */
+    @Override
     public void refresh() {
         MangaSettings settings = service.getSettings();
         initialQuery.setValue(settings.getInitialQuery());
@@ -85,6 +88,12 @@ public class MangaSettingsForm extends VerticalLayout {
         prompt.setValue(StringUtils.defaultIfBlank(settings.getDefaultPromptOverride(), T.defaults().prompt()));
         tagsPrompt.setValue(StringUtils.defaultIfBlank(settings.getDefaultTagsPromptOverride(), T.defaults().tagsPrompt()));
         rules.setValue(StringUtils.defaultString(settings.getDefaultAdditionalRules()));
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        service.saveSettings(save(), userSetting);
     }
 
     /**

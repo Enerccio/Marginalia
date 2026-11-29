@@ -188,8 +188,7 @@ a *Delete entry* button. The lorebook that an agent locks (`lockedBy`) is read o
 *Organise* (`OrganiseDialog` puts its panes one over the other when `UIUtils.isPhone()`), the tags and the mass changes. `PhoneTrashPart`
 hosts `PhoneTrashGrid` (see [Trash](#trash)). `PhoneProtocolPart` and `PhoneAIPart` replace the type, name and
 action columns of their desktop lists with a text column (*Type:* and *Name:* on two lines) and a buttons column.
-`PhoneSettingsPart` extends `UserPart` (so the extension settings panels that decorate `UserPart.refresh`/`save` keep
-working) and only overrides `createHeader()`: the title, the unsaved changes hint and the *Discard*/*Save* buttons are
+`PhoneSettingsPart` extends `UserPart` (so it has the panels of *Extension Settings* too) and only overrides `createHeader()`: the title, the unsaved changes hint and the *Discard*/*Save* buttons are
 stacked, and *Import backup as new book* is left out. The other parts are the desktop ones.
 
 Code that must not care which layout the user has works with the common interfaces: `ManuscriptWindow` (package `ui.dialogs`, implemented
@@ -1016,13 +1015,13 @@ The bundled plugins hook into these methods:
 | Plugin | Class | Methods |
 |---|---|---|
 | Author's Note | `ManuscriptStoryPart` | `renderStoryContent` |
-| Book Description Generator | `ManuscriptInfoPart`, `PhoneManuscriptInfoPart`, `UserPart` | `create` (adds the button to the local `mainLayout`), `load` (the book of the tab); `refresh`, `save` |
+| Book Description Generator | `ManuscriptInfoPart`, `PhoneManuscriptInfoPart` | `create` (adds the button to the local `mainLayout`), `load` (the book of the tab) |
 | Chapter Marker | `ManuscriptStoryPart`, `ManuscriptStoryPart$ChatMessageCard` | `createSidebarButton`; `autosaveAndSwapToMarkdown` |
 | Instruction Exporter | none | registers an item in the `StoryMenuRegistry` (settings menu) |
-| Lore Generator | `LorebookView`, `LorebookPart`, `UserPart` | `create` (adds a column to the `grid` field); `refresh` (the same for a workspace tab that was built before the extension was loaded); `refresh`, `save` |
+| Lore Generator | `LorebookView`, `LorebookPart` | `create` (adds a column to the `grid` field); `refresh` (the same for a workspace tab that was built before the extension was loaded) |
 | Lorebook VCS | `LorebookView` | `create`, `createEntryDetailLayout` |
-| Reviewer | `UserPart`, `ManuscriptInfoPart`, `PhoneManuscriptInfoPart` | `refresh`, `save`; `create`, `load` (the *Review* sub menu of a part is registered in the `StoryMenuRegistry`) |
-| Side Query | `ManuscriptStoryPart`, `UserPart` | `renderStoryContent`; `refresh`, `save` |
+| Reviewer | `ManuscriptInfoPart`, `PhoneManuscriptInfoPart` | `create`, `load` (the *Review* sub menu of a part is registered in the `StoryMenuRegistry`) |
+| Side Query | `ManuscriptStoryPart` | `renderStoryContent` |
 
 Because plugins depend on method names and local variable names, **renaming or restructuring these methods breaks
 plugins**. When you change an `@Extendable` class, check the plugins in `marginalia/plugins/` and mention the change

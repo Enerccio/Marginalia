@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.betareaders.ui;
 
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
@@ -37,7 +39,7 @@ import static com.github.enerccio.marginalia.extensions.betareaders.BetaReadersL
  * discarded, as any changed field does.
  */
 @Configurable(preConstruction = true)
-public class BetaReadersSettingsForm extends VerticalLayout {
+public class BetaReadersSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     @Autowired
     private Localization loc;
@@ -135,6 +137,7 @@ public class BetaReadersSettingsForm extends VerticalLayout {
     /**
      * Loads the settings again, throwing away what was changed and not saved.
      */
+    @Override
     public void refresh() {
         try {
             settings = service.getSettings();
@@ -191,6 +194,12 @@ public class BetaReadersSettingsForm extends VerticalLayout {
             loadMedium();
             refreshSummaries();
         }).open();
+    }
+
+    /** Stores the values of the form into the user's settings, as the settings page saves. */
+    @Override
+    public void save(UserSetting userSetting) {
+        service.saveSettings(save(), userSetting);
     }
 
     /**

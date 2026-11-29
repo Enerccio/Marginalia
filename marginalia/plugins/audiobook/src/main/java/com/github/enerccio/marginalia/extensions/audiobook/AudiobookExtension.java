@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.audiobook;
 
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
@@ -31,11 +31,7 @@ import com.github.enerccio.marginalia.ui.menu.StoryMenuItem;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
-import com.github.enerccio.llm.commons.utils.UIUtils;
-import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.accordion.Accordion;
-import com.vaadin.flow.component.accordion.AccordionPanel;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
@@ -56,6 +52,9 @@ import static com.github.enerccio.marginalia.extensions.audiobook.AudiobookLocal
  */
 @Configurable
 public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss {
+
+    @Autowired
+    private UserExtensionContainer userExtensions;
 
     private static final String MENU_ITEM_KEY = "audiobook.convert";
     private static final String STUDIO_ITEM_KEY = "audiobook.studio";
@@ -82,8 +81,6 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
 
     private final AudiobookService audiobookService = new AudiobookService();
 
-    private ExtensionDecorator userPartDecorator;
-    private ExtensionDecorator userPartSaveDecorator;
     private ExtensionDecorator viewerDecorator;
     private ExtensionDecorator exportFieldsDecorator;
     private ExtensionDecorator exportDecorator;
@@ -92,7 +89,6 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
     private final List<AudiobookExporter> exporters = new java.util.ArrayList<>();
     /** The check box of each open export dialog. */
     private final Map<Object, Checkbox> finalOnly = Collections.synchronizedMap(new WeakHashMap<>());
-    private final Set<Accordion> activeAccordions = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
@@ -106,60 +102,9 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
                 StoryMenuItem.tools(STUDIO_ITEM_KEY, l -> T.localized(AUDIOBOOK_STUDIO), story -> new StudioDialog(story.getCurrentManuscript(), audiobookService).open())
                         .icon(Solid.SLIDERS::create));
 
-        userPartDecorator = new ExtensionDecorator() {
-            @Override
-            public void onMethodEnter(Object instrumented, ExtendableMethodContext context) {
-            }
-
-            @Override
-            public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
-                Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                if (extensionSettings == null) {
-                    return;
-                }
-                AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                if (panel != null) {
-                    panel.getContent().findFirst().ifPresent(content -> {
-                        if (content instanceof AudiobookSettingsForm form) {
-                            form.refresh();
-                        }
-                    });
-                } else {
-                    panel = extensionSettings.add(T.localized(AUDIOBOOK_SETTINGS), new AudiobookSettingsForm(audiobookService));
-                    ComponentUtil.setData(extensionSettings, SETTINGS_PANEL_KEY, panel);
-                    activeAccordions.add(extensionSettings);
-                }
-            }
-        };
-        userPartSaveDecorator = new ExtensionDecorator() {
-            @Override
-            public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                UserSetting userSetting = context.getReflectiveFieldValue(instrumented, "userSetting", UserSetting.class);
-                Accordion extensionSettings = context.getReflectiveFieldValue(instrumented, "extensionSettings", Accordion.class);
-                if (extensionSettings == null || userSetting == null) {
-                    return;
-                }
-                AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(extensionSettings, SETTINGS_PANEL_KEY);
-                if (panel != null) {
-                    panel.getContent().findFirst().ifPresent(content -> {
-                        if (content instanceof AudiobookSettingsForm form) {
-                            audiobookService.saveSettings(form.save(), userSetting);
-                        }
-                    });
-                }
-            }
-
-            @Override
-            public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) {
-            }
-        };
-        try {
-            extensionService.registerDecorator(userPartDecorator, "com.github.enerccio.marginalia.ui.workspace.parts.UserPart", "refresh");
-            extensionService.registerDecorator(userPartSaveDecorator, "com.github.enerccio.marginalia.ui.workspace.parts.UserPart", "save");
-        } catch (Exception e) {
-            // there may be no UI (loading at startup), the extension service logs it and skips the extension
-            throw new IllegalStateException("Failed to load the Audiobook extension", e);
-        }
+        // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
+        userExtensions.register(bundle.getSymbolicName(),
+                new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(AUDIOBOOK_SETTINGS), () -> new AudiobookSettingsForm(audiobookService)));
         // the player: in the reader of a book that has parts with audio
         viewerDecorator = new ExtensionDecorator() {
             @Override
@@ -357,6 +302,7 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
 
     @Override
     public void onExtensionUnload(Bundle bundle, OsgiService osgiService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         AudiobookLog.get().info("Audiobook unloaded");
         AudiobookLog.reset();
         menuRegistry.unregisterAll(bundle.getSymbolicName());
@@ -366,12 +312,6 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
             commands = null;
         }
         audiobookService.shutdown();
-        if (userPartDecorator != null) {
-            extensionService.unregisterDecorator(userPartDecorator);
-        }
-        if (userPartSaveDecorator != null) {
-            extensionService.unregisterDecorator(userPartSaveDecorator);
-        }
         if (viewerDecorator != null) {
             extensionService.unregisterDecorator(viewerDecorator);
             viewerDecorator = null;
@@ -393,18 +333,5 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
         exporters.clear();
         finalOnly.clear();
 
-        // the settings panels that are open: each in the session of its user
-        synchronized (activeAccordions) {
-            for (Accordion accordion : activeAccordions) {
-                UIUtils.accessComponent(accordion, () -> {
-                    AccordionPanel panel = (AccordionPanel) ComponentUtil.getData(accordion, SETTINGS_PANEL_KEY);
-                    if (panel != null) {
-                        accordion.remove(panel);
-                        ComponentUtil.setData(accordion, SETTINGS_PANEL_KEY, null);
-                    }
-                });
-            }
-            activeAccordions.clear();
-        }
     }
 }

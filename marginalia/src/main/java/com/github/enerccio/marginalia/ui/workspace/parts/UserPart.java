@@ -44,6 +44,8 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.accordion.Accordion;
+import com.vaadin.flow.component.accordion.AccordionPanel;
+import com.github.enerccio.marginalia.extensions.UserSettingsForm;
 import com.github.enerccio.llm.commons.ui.widgets.UserExtensionAccordion;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -71,6 +73,9 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.io.File;
 import java.nio.file.Files;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +84,8 @@ import java.util.concurrent.atomic.AtomicReference;
 @Configurable
 @Extendable
 public class UserPart implements WorkspaceComponent {
+
+    private static final Logger log = LoggerFactory.getLogger(UserPart.class);
 
     private static final String CHANGE_TRACKED_KEY = UserPart.class.getName() + ".changeTracked";
 
@@ -973,12 +980,58 @@ public class UserPart implements WorkspaceComponent {
             validateTemplate(defaultImpersonatePromptField, "defaultImpersonatePrompt", ImpersonateTemplateData.class);
             tagsView.refresh();
             keyBindingsEditor.setValue(KeyBindings.of(userSetting).asMap());
+            refreshExtensionForms();
 
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         } finally {
             finishLoading();
         }
+    }
+
+    /** The forms of the extensions' panels ({@link UserSettingsForm}) show the settings that were loaded. */
+    @PublicAPI(from = "1.9.1",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "form", type = UserSettingsForm.class),
+                    @APILocals(name = "e", type = RuntimeException.class)})
+    private void refreshExtensionForms() {
+        for (UserSettingsForm form : extensionForms()) {
+            try {
+                form.refresh();
+            } catch (RuntimeException e) {
+                log.warn("The settings form {} failed to refresh: {}", form.getClass().getName(), e.getMessage(), e);
+            }
+        }
+    }
+
+    /** The forms of the extensions' panels ({@link UserSettingsForm}) store their values, before the page saves its own. */
+    @PublicAPI(from = "1.9.1",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "form", type = UserSettingsForm.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void saveExtensionForms() {
+        for (UserSettingsForm form : extensionForms()) {
+            try {
+                form.save(userSetting);
+            } catch (Exception e) {
+                log.warn("The settings form {} failed to save: {}", form.getClass().getName(), e.getMessage(), e);
+                Notification.error(e.getMessage());
+            }
+        }
+    }
+
+    @PublicAPI(from = "1.9.1",
+            returns = @APIReturn(type = List.class))
+    private List<UserSettingsForm> extensionForms() {
+        if (extensionSettings == null) {
+            return List.of();
+        }
+        return extensionSettings.getChildren()
+                .filter(AccordionPanel.class::isInstance)
+                .flatMap(panel -> ((AccordionPanel) panel).getContent())
+                .filter(UserSettingsForm.class::isInstance)
+                .map(UserSettingsForm.class::cast)
+                .toList();
     }
 
     /**
@@ -1125,6 +1178,7 @@ public class UserPart implements WorkspaceComponent {
         if (annotationTemplatesEditor != null && (!annotationTemplatesEditor.validate() || !watchedPhrasesEditor.validate())) {
             return;
         }
+        saveExtensionForms();
 
         String masterTemplate = masterTemplateField.getValue();
         String userPrompt = defaultUserPromptField.getValue();
