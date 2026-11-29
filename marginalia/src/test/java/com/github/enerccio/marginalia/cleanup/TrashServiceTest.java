@@ -176,6 +176,36 @@ class TrashServiceTest extends MarginaliaTestBase {
     }
 
     @Test
+    void thePagesOfTheTrashFollowEachOtherAcrossTypesNewestFirst() throws Exception {
+        login();
+        Lorebook kept = lorebook(uniqueName("kept"));
+        for (int i = 0; i < 4; i++) {
+            delete(lorebook(uniqueName("book" + i)));
+            delete(entry(kept, "entry" + i));
+            Thread.sleep(2);
+        }
+
+        List<TrashItem> all = trashService.find(TrashFilter.all(), 0, 1000);
+        assertThat(all).hasSize(8);
+        assertThat(all.stream().map(item -> (Object) item.key().type()).toList()).contains(Lorebook.class, LorebookEntry.class);
+        for (int i = 1; i < all.size(); i++) {
+            assertThat(all.get(i - 1).deletedAt()).isAfterOrEqualTo(all.get(i).deletedAt());
+        }
+
+        List<EntityKey> paged = new ArrayList<>();
+        for (int offset = 0; offset < 10; offset += 3) {
+            List<TrashItem> page = trashService.find(TrashFilter.all(), offset, 3);
+            assertThat(page.size()).isLessThanOrEqualTo(3);
+            page.forEach(item -> paged.add(item.key()));
+        }
+        assertThat(paged).containsExactlyElementsOf(all.stream().map(TrashItem::key).toList());
+        assertThat(trashService.find(TrashFilter.all(), 8, 3)).isEmpty();
+        assertThat(trashService.find(TrashFilter.all(), 0, 0)).isEmpty();
+        assertThat(all.getFirst().uuid()).isNotBlank();
+        assertThat(all.getFirst().label()).isNotBlank();
+    }
+
+    @Test
     void restoringBlockedObjectRestoresNothing() throws Exception {
         login();
         Lorebook free = lorebook(uniqueName("free"));
