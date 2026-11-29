@@ -31,7 +31,9 @@ The buttons at the bottom of the workspace:
 - leave both password fields empty to change only the name and keep the password;
 - tick **Log out everywhere else (other browsers and all saved logins)** to log your account out on every other device
   without changing the password, see below;
-- the user name must not be used by another account.
+- the user name must not be used by another account, also not in other capital letters, and it can't contain
+  `/ \ : * ? " < > |`, start or end with a dot, or end with `-deleted`. Changing it moves your files with it and logs
+  your account out on your other devices.
 
 Click **OK** to save. With a wrong current password nothing is saved.
 
