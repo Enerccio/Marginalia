@@ -849,6 +849,13 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "Solo en la API extendida");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Cambio masivo: solo en la API extendida");
         setValue(M_L.LABEL_APP_DESC, "Aplicación de escritura colaborativa de historias con LLM");
+        setValue(M_L.LABEL_BOOK, "Libro");
+        setValue(M_L.LABEL_TAG_BOOKS, "Etiquetar libros");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "Buscar en el texto de esta rama");
+        setValue(M_L.LABEL_STORY_GENERATION, "Generación de la historia");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Abrir el formulario del nuevo turno");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Generar desde el formulario del nuevo turno");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "Guardar la parte que se está editando");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1477,6 +1484,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Deja los números vacíos para revisar toda la rama activa.");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Los programas que usan la API HTTP ven este libro en su lista de libros solo cuando piden todos los libros. Pueden seguir trabajando con él por su uuid.");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "«Solo en la API extendida» se cambió en %d libro(s).");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Elimina definitivamente de la base de datos las partes de la historia y las entradas de lorebook seleccionadas. Los demás objetos solo se pueden restaurar; la limpieza los elimina.");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "¿Eliminar definitivamente %s objetos seleccionados? No se puede deshacer. Las partes de la historia que están debajo de una parte eliminada pasan a su padre.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");

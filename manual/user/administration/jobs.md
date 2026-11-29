@@ -32,7 +32,7 @@ two seconds and shows, for each running job, the user, the kind, how long it run
 flight now (the AI or server and how long the call waits), and the book of the run the job works for, with its **Stop**. It is the quick look when the server seems busy: a long list of calls waiting
 on one model tells you why everything is slow.
 
-Below the jobs, **Runs on the books** lists what works on a book now and keeps parts of it from being deleted or changed under it
+Below the jobs, **Runs** lists what works on a book now and keeps parts of it from being deleted or changed under it
 (see the [panel of the runs](../books/story-editor.md#the-panel-of-the-runs), which shows the same to each user for their own
 books): the user, the book, what it does, where it is (what the panel says: *Waiting for the model*, *The model is thinking/writing...*, *Working*, *Waits
 for you*, and for a generation its stage, such as *INFERENCE* while it writes its part; the window of an open book shows nothing there), since when, and how many objects it holds (the book, parts). The window of an open book is a run too. **Stop**

@@ -111,7 +111,7 @@ public class ProgressPanel<P extends TrackerRun.Proposal> extends Dialog {
         getFooter().add(cancel, review, close);
         // no Stop of the window: its Cancel and the panel's Stop stop the run, closing the window never does
         floating = new FloatingWindow(this, run.getRegistryRun() == null ? "story-tracker" : run.getRegistryRun().getSource(),
-                () -> T.localized(PROCESSING_THE_STORY), null).book(run.getManuscript());
+                () -> T.localized(PROCESSING_THE_STORY), null).container(run.getManuscript());
         floating.follow(run.getRegistryRun());
         setResizable(false);
         show(run.getStatus());

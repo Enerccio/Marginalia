@@ -117,12 +117,12 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         endAfterPart(manuscript, generationRequest);
         // one generation of a book at a time, from any page, command or plugin; the run is given back when the cleanup starts
         Runs.Builder builder = Runs.run(Runs.GENERATION, () -> loc.getValue(M_L.MSG_COMMAND_GENERATING))
-                .book(manuscript).hold(manuscript, Runs.Mode.READ).stage(Runs.Stage.PREPARE).quiet().onStop(token::cancel);
+                .container(manuscript).hold(manuscript, Runs.Mode.READ).stage(Runs.Stage.PREPARE).quiet().onStop(token::cancel);
         // the page that shows it: the caller's, or the one a command started it for
         Runs.Run run = (options.page() != null ? builder.page(options.page()) : builder.currentPage())
                 .startUnless(manuscript, Runs.Operation.GENERATE);
         Runs.Run command = Runs.current();
-        if (command != null && Runs.GENERATION_COMMAND.equals(command.getSource()) && Objects.equals(command.getBookId(), run.getBookId())) {
+        if (command != null && Runs.GENERATION_COMMAND.equals(command.getSource()) && Objects.equals(command.getContainerId(), run.getContainerId())) {
             // the generation holds the book from here on
             command.end();
         }
@@ -157,7 +157,7 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
             return;
         }
         Long partId = request.getNode().getId();
-        for (Runs.Run run : Runs.ofBook(manuscript.getId())) {
+        for (Runs.Run run : Runs.ofContainer(manuscript.getId())) {
             if (Runs.AFTER_PART.equals(run.getSource()) && run.getHolds().stream()
                     .anyMatch(hold -> hold.type() == ChatMessage.class && partId.equals(hold.id()))) {
                 run.stop();

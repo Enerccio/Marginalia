@@ -79,7 +79,7 @@ public final class PartRuns<R> {
         }
         Runs.Run run;
         try {
-            run = Runs.run(threadName, label).book(part.getParentScript()).hold(part, Runs.Mode.WRITE).currentPage()
+            run = Runs.run(threadName, label).container(part.getParentScript()).hold(part, Runs.Mode.WRITE).currentPage()
                     .onStop(progress == null ? null : progress::stop)
                     .startUnless(part, Runs.Operation.WRITE);
         } catch (RuntimeException e) {
@@ -142,7 +142,7 @@ public final class PartRuns<R> {
         }
         Runs.Run run;
         try {
-            run = Runs.run(threadName, label).book(part.getParentScript()).hold(part, Runs.Mode.WRITE).currentPage()
+            run = Runs.run(threadName, label).container(part.getParentScript()).hold(part, Runs.Mode.WRITE).currentPage()
                     .onStop(progress == null ? null : progress::stop)
                     .startUnless(part, Runs.Operation.WRITE);
         } catch (RuntimeException e) {

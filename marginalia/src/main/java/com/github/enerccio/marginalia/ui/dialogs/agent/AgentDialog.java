@@ -177,7 +177,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
 
         enabledCheckbox = new Checkbox(loc.getValue(M_L.LABEL_ENABLED), true);
 
-        manuscriptCombo = new ComboBox<>(loc.getValue(L.LABEL_BOOK));
+        manuscriptCombo = new ComboBox<>(loc.getValue(M_L.LABEL_BOOK));
         manuscriptCombo.setRequiredIndicatorVisible(true);
         new BookLabels().apply(manuscriptCombo);
         manuscriptCombo.setWidthFull();

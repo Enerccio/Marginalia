@@ -849,6 +849,13 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "拡張APIのみ");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "一括変更：拡張APIのみ");
         setValue(M_L.LABEL_APP_DESC, "LLM と共同で物語を執筆するアプリ");
+        setValue(M_L.LABEL_BOOK, "本");
+        setValue(M_L.LABEL_TAG_BOOKS, "本にタグを付ける");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "このブランチのテキストを検索");
+        setValue(M_L.LABEL_STORY_GENERATION, "ストーリー生成");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "新しいターンのフォームを開く");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "新しいターンのフォームから生成");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "編集中のパートを保存");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1477,6 +1484,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "番号を空のままにすると、アクティブなブランチ全体を検索します。");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "HTTP APIを使うプログラムは、すべての本を求めたときだけ、この本を本の一覧に表示します。uuidを指定すれば、引き続きこの本を扱えます。");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "%d冊の本の「拡張APIのみ」を変更しました。");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "選択したストーリーパートとロアブックのエントリをデータベースから完全に削除します。他のオブジェクトは復元のみ可能で、クリーンアップで削除されます。");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "選択した %s 個のオブジェクトを完全に削除しますか？この操作は元に戻せません。削除したパートの下にあるパートは、その親に移動します。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");

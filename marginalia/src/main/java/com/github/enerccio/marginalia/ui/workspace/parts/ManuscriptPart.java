@@ -166,7 +166,7 @@ public class ManuscriptPart implements ManuscriptSection {
         MenuBar manageBar = new MenuBar();
         MenuItem manageItem = manageBar.addItem(loc.getValue(M_L.LABEL_MANAGE));
         manageItem.getSubMenu().addItem(loc.getValue(L.LABEL_ORGANISE), _ -> openOrganiseDialog());
-        manageItem.getSubMenu().addItem(loc.getValue(L.LABEL_TAG_BOOKS), _ -> openTagDialog());
+        manageItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_TAG_BOOKS), _ -> openTagDialog());
         manageItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_STATISTICS), _ -> openStatisticsDialog());
         manageItem.getSubMenu().addSeparator();
         MenuItem massChangesItem = manageItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_MASS_CHANGES));

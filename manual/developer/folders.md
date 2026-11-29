@@ -151,7 +151,7 @@ All the code is in `ui` (the classes are `@Configurable`, the windows `@Extendab
 | `ExtensionSettingsForm` | The section below `PromptSettingsForm` in the same two places: the editors of the settings that extensions registered (`InheritedSettingRegistry`), one group per extension, with the same placeholder and origin line; empty (and left out) when nothing is registered. See [Inherited settings](plugins/inherited-settings.md). |
 | `PromptSettingsForm` | The editors of the thirteen text settings, shared by the book's *Prompts* tab (desktop and phone) and the folder dialog. It takes the values and the folder the empty ones inherit from (`load`), gives the values back (`values`), shows the inherited value as the placeholder and the origin as the line under the field (`LABEL_INHERITED_FROM_FOLDER`, `_FROM_USER`, `_INHERITED_DEFAULT`) and reports a change only when every template is valid. |
 | `InheritedLanguageCombo` | The language box where empty means inherit; the same placeholder and origin line. |
-| `OrganiseDialog`, `FolderClashDialog` | The two-pane window (one pane over the other when `UIUtils.isPhone()`, and without the hint of the keys; the entries are marked with `MassDeleteBox`, the check box of the story's mass delete, whose one click event carries Shift for a range; the list reads itself again when the window closes) and the question of a name clash. The keys of the buttons are `ShortcutActions.ORGANISE_*` actions, registered in `ShortcutRegistry` and caught in the browser by `JavascriptLibrary.fireOrganiseKeys`; the navigation keys are fixed. |
+| `OrganiseDialog`, `FolderClashDialog` | The two-pane window (one pane over the other when `UIUtils.isPhone()`, and without the hint of the keys; the entries are marked with `MassDeleteBox`, the check box of the story's mass delete, whose one click event carries Shift for a range; the list reads itself again when the window closes) and the question of a name clash. The keys of the buttons are `MarginaliaShortcuts.ORGANISE_*` actions, registered in `ShortcutRegistry` by `MarginaliaShortcuts.register` and caught in the browser by `JavascriptLibrary.fireOrganiseKeys`; the navigation keys are fixed. |
 | `MassChangeModelProtocolDialog`, `MassChangeLanguageDialog`, `MassRenameDialog`, `MultiTagDialog` | Take a list of books (or a folder, `MultiTagDialog.Kind.FOLDERS`). |
 | `BookLabels` | How a book is named in the combo boxes: `Folder / Sub / Name`. Use it for any new picker of books. |
 
@@ -173,7 +173,7 @@ Plugins that name a changed method or variable must follow `@PublicAPI`, see [Ex
   `AgentRunService.checkNotLocked`, applied by the folder service to every book below a folder that would change
   (`FolderServiceImpl.checkNoLockedBook`); a paused or stopped run does not lock.
 - **Help assistant.** `HelpAssistantService.isBooksAllowed` / `setBooksAllowed` keep the opt-in. When it is on, `ask` adds
-  `HelpPrompts.BOOKS` and binds `BookHelpTools` (`list_folder`, `search_books`, `get_book_settings`) to `BookHelpToolsImpl` over
+  `HelpPrompts.BOOKS` and binds `BookHelpTools` (`domain.service.manual`; `list_folder`, `search_books`, `get_book_settings`) to `BookHelpToolsImpl` over
   `HelpBookData` (a `BookDataSource`), which runs each call in the request of the asking user, because the functions run on worker
   threads. The data is limited (100 entries, 20 matches, shortened descriptions), the text of a story is never returned and the
   prompts are reported only as custom or built-in. See [the help assistant](services.md#the-help-assistant).
@@ -191,7 +191,7 @@ Plugins that name a changed method or variable must follow `@PublicAPI`, see [Ex
   (`ManuscriptService.resolveExtension`) and the backups handle it, see [Inherited settings](plugins/inherited-settings.md). The values
   are in the `attributes` of the book and the folder, not in fields.
 - **A new list or picker of books:** use `BookLabels` for the names and `FolderService.getPaths` for the paths.
-- **A new action in Organise:** a constant in `ShortcutActions`, an entry in `ShortcutRegistry`, a button in the row of
+- **A new action in Organise:** a constant in `MarginaliaShortcuts`, an entry in its `register()`, a button in the row of
   `OrganiseDialog` and the key handling in `JavascriptLibrary.fireOrganiseKeys`.
 - **Anything that changes what a book inherits** (moving a folder, a setting) must go through `FolderService` so the agent lock is checked.
 

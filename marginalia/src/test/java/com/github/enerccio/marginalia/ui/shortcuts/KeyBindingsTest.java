@@ -20,6 +20,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 /**
  * The key bindings of the user: defaults, what is stored (only the differences), extensions' actions.
@@ -41,19 +42,19 @@ class KeyBindingsTest extends MarginaliaTestBase {
     @Test
     void userWithoutSettingsHasTheDefaults() {
         KeyBindings bindings = KeyBindings.of(null);
-        assertThat(bindings.get(ShortcutActions.STORY_NEW_TURN)).isEqualTo("+");
-        assertThat(bindings.get(ShortcutActions.STORY_GENERATE)).isEqualTo("Ctrl+Enter");
-        assertThat(bindings.get(ShortcutActions.STORY_SWIPE)).isEqualTo("s");
-        assertThat(bindings.get(ShortcutActions.STORY_SAVE_EDIT)).isEqualTo("Ctrl+s");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_NEW_TURN)).isEqualTo("+");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_GENERATE)).isEqualTo("Ctrl+Enter");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_SWIPE)).isEqualTo("s");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_SAVE_EDIT)).isEqualTo("Ctrl+s");
     }
 
     @Test
     void navigationActionsHaveDefaultsThatTheBrowserDoesNotKeep() {
         KeyBindings bindings = KeyBindings.of(null);
-        assertThat(bindings.get(ShortcutActions.STORY_COMMAND_BAR)).isEqualTo("/");
-        assertThat(bindings.get(ShortcutActions.STORY_SEARCH)).isEqualTo("Ctrl+Shift+f");
-        assertThat(bindings.get(ShortcutActions.STORY_SEARCH_REPLACE)).isEqualTo("Ctrl+Shift+h");
-        assertThat(bindings.get(ShortcutActions.STORY_ANNOTATE_SELECTION)).isEqualTo("a");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_COMMAND_BAR)).isEqualTo("/");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_SEARCH)).isEqualTo("Ctrl+Shift+f");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_SEARCH_REPLACE)).isEqualTo("Ctrl+Shift+h");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_ANNOTATE_SELECTION)).isEqualTo("a");
         assertThat(bindings.get(ShortcutActions.DOCK_NEXT_TAB)).isEqualTo("Alt+PageDown");
         assertThat(bindings.get(ShortcutActions.DOCK_PREVIOUS_TAB)).isEqualTo("Alt+PageUp");
         assertThat(bindings.asMap().values().stream().filter(java.util.Objects::nonNull).toList())
@@ -67,10 +68,10 @@ class KeyBindingsTest extends MarginaliaTestBase {
         UserSetting setting = new UserSetting();
         setting.setKeyBindings(json("{\"story.swipe\":\"Ctrl+Shift+S\",\"story.regenerate\":\"\",\"story.edit\":\"nonsense\"}"));
         KeyBindings bindings = KeyBindings.of(setting);
-        assertThat(bindings.get(ShortcutActions.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
-        assertThat(bindings.get(ShortcutActions.STORY_REGENERATE)).isNull();
-        assertThat(bindings.get(ShortcutActions.STORY_EDIT)).isNull();
-        assertThat(bindings.get(ShortcutActions.STORY_NEW_TURN)).isEqualTo("+");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_REGENERATE)).isNull();
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_EDIT)).isNull();
+        assertThat(bindings.get(MarginaliaShortcuts.STORY_NEW_TURN)).isEqualTo("+");
     }
 
     @Test
@@ -78,9 +79,9 @@ class KeyBindingsTest extends MarginaliaTestBase {
         Map<String, String> keys = KeyBindings.of(null).asMap();
         assertThat(KeyBindings.toStored(null, keys).size()).isZero();
 
-        keys.put(ShortcutActions.STORY_SWIPE, "Ctrl+Shift+S");
-        keys.put(ShortcutActions.STORY_REGENERATE, null);
-        keys.put(ShortcutActions.STORY_EDIT, "e");
+        keys.put(MarginaliaShortcuts.STORY_SWIPE, "Ctrl+Shift+S");
+        keys.put(MarginaliaShortcuts.STORY_REGENERATE, null);
+        keys.put(MarginaliaShortcuts.STORY_EDIT, "e");
         assertThat(KeyBindings.toStored(null, keys))
                 .isEqualTo(json("{\"story.swipe\":\"Ctrl+Shift+s\",\"story.regenerate\":\"\"}"));
     }
@@ -89,7 +90,7 @@ class KeyBindingsTest extends MarginaliaTestBase {
     void resetToTheDefaultRemovesTheStoredKey() {
         JsonObject existing = json("{\"story.swipe\":\"x\"}");
         Map<String, String> keys = new HashMap<>();
-        keys.put(ShortcutActions.STORY_SWIPE, "s");
+        keys.put(MarginaliaShortcuts.STORY_SWIPE, "s");
         assertThat(KeyBindings.toStored(existing, keys).size()).isZero();
         // the argument is not modified
         assertThat(existing.size()).isEqualTo(1);
@@ -130,6 +131,6 @@ class KeyBindingsTest extends MarginaliaTestBase {
 
         UserSetting loaded = settingService.getOrCreate(UserSetting.class);
         assertThat(loaded.getKeyBindings()).isEqualTo(json("{\"story.swipe\":\"Ctrl+Shift+s\",\"story.regenerate\":\"\"}"));
-        assertThat(KeyBindings.of(loaded).get(ShortcutActions.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
+        assertThat(KeyBindings.of(loaded).get(MarginaliaShortcuts.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
     }
 }

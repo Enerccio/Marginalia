@@ -99,8 +99,8 @@ public class SideQueryTabContent extends VerticalLayout {
         this.onSaveCallback = onSaveCallback;
         this.generationStateListener = generationStateListener;
         this.onRenamed = onRenamed;
-        request.book(manuscript);
-        naming.book(manuscript);
+        request.container(manuscript);
+        naming.container(manuscript);
 
         setSizeFull();
         setPadding(false);

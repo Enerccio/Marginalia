@@ -81,7 +81,7 @@ public class ReviewDialog extends Dialog {
         setWidth("min(900px, 80vw)");
         setHeight("80vh");
         floating = new FloatingWindow(this, ReviewerExtension.NOTIFY_REVIEW,
-                () -> T.localized(MESSAGE_REVIEW) + " \u00b7 " + manuscript.getName(), this::toggleGeneration).book(manuscript);
+                () -> T.localized(MESSAGE_REVIEW) + " \u00b7 " + manuscript.getName(), this::toggleGeneration).container(manuscript);
 
         loadData();
         buildUI();

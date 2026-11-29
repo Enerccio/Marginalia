@@ -155,7 +155,7 @@ public class MangaDialog extends Dialog {
         setCloseOnEsc(false);
         // closed for good (also from the corner, or with the book), it stops what is generated
         floating = new FloatingWindow(this, "manga-generator",
-                () -> T.localized(MANGA_GENERATOR) + " \u00b7 " + manuscript.getName(), () -> stopContinuous(null)).book(manuscript);
+                () -> T.localized(MANGA_GENERATOR) + " \u00b7 " + manuscript.getName(), () -> stopContinuous(null)).container(manuscript);
 
         try {
             data = service.loadData(manuscript);

@@ -130,7 +130,7 @@ public class ImageGeneratorDialog extends Dialog {
         setCloseOnOutsideClick(false);
         // closed for good (also from the corner, or with the book), it stops what runs and lets the backend go
         floating = new FloatingWindow(this, ImageGeneratorExtension.NOTIFY_IMAGE,
-                () -> T.localized(GENERATE_IMAGE) + " \u00b7 " + manuscript.getName(), this::dispose).book(manuscript);
+                () -> T.localized(GENERATE_IMAGE) + " \u00b7 " + manuscript.getName(), this::dispose).container(manuscript);
 
         settings = service.getSettings();
 

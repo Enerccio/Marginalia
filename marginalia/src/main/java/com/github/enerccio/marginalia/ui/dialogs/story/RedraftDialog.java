@@ -42,6 +42,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import com.github.enerccio.marginalia.domain.service.StoryNotifications;
 
 /**
  * Lets the model write a part of the story again (the desktop and the phone story tab), or only a passage of it that the author
@@ -480,7 +481,7 @@ public class RedraftDialog extends Dialog {
             public void onFinished(String reasoning, String text) {
                 ui.access(() -> {
                     completed(reasoning, text);
-                    new DesktopNotifier(ui).finished(NotificationService.REDRAFT, automatic, manuscript.getName());
+                    new DesktopNotifier(ui).finished(StoryNotifications.REDRAFT, automatic, manuscript.getName());
                     UIPushGuard.push(ui);
                 });
             }
@@ -498,7 +499,7 @@ public class RedraftDialog extends Dialog {
                 ui.access(() -> {
                     showGenerating(false);
                     UIUtils.inferenceError(loc, throwable);
-                    new DesktopNotifier(ui).failed(NotificationService.REDRAFT, automatic, manuscript.getName());
+                    new DesktopNotifier(ui).failed(StoryNotifications.REDRAFT, automatic, manuscript.getName());
                     UIPushGuard.push(ui);
                 });
             }

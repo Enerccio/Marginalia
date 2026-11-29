@@ -119,7 +119,7 @@ public class BookDescriptionDialog extends Dialog {
         setCloseOnOutsideClick(false);
         // closed for good (also from the corner, or with the book), it stops the model
         floating = new FloatingWindow(this, BookDescriptionExtension.NOTIFY_GENERATE,
-                () -> T.localized(GENERATE_NAME_AND_DESCRIPTION) + " \u00b7 " + manuscript.getName(), this::stop).book(manuscript);
+                () -> T.localized(GENERATE_NAME_AND_DESCRIPTION) + " \u00b7 " + manuscript.getName(), this::stop).container(manuscript);
 
         try {
             branch = service.activeBranch(manuscript);

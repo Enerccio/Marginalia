@@ -43,4 +43,9 @@ public class BookRunScope implements RunScope {
     public String nameOf(OwnedEntity container) {
         return container instanceof Manuscript book ? book.getName() : null;
     }
+
+    @Override
+    public Class<?> containerType() {
+        return Manuscript.class;
+    }
 }

@@ -13,7 +13,6 @@ import com.github.enerccio.marginalia.domain.service.AnnotateService;
 import com.github.enerccio.marginalia.domain.service.AnnotationService;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
-import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.marginalia.domain.service.PhraseWatchService;
 import com.github.enerccio.llm.commons.domain.service.ProtocolService;
 import com.github.enerccio.marginalia.domain.service.RedraftService;
@@ -39,6 +38,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
+import com.github.enerccio.marginalia.domain.service.StoryNotifications;
 
 /**
  * The core's steps after a generated part ({@link AfterPart}), as the book sets them in {@link AutoAnnotateDialog}: the annotation
@@ -49,8 +49,8 @@ import java.util.function.BiFunction;
 public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
 
     /** The steps' ids, the same as their notification sources. */
-    public static final String ANNOTATE = NotificationService.ANNOTATE;
-    public static final String REDRAFT = NotificationService.REDRAFT;
+    public static final String ANNOTATE = StoryNotifications.ANNOTATE;
+    public static final String REDRAFT = StoryNotifications.REDRAFT;
     /** The step of the phrase watch list (no notification: there is no model to wait for). */
     public static final String PHRASES = "phraseWatch";
     /** How many notes the annotation added (a property of the phase), for the redraft. */
@@ -200,7 +200,7 @@ public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
         Found found = context.await(done);
         context.getProperties().put(NOTES_ADDED, 0);
         if (found.proposals().isEmpty()) {
-            notify(context, NotificationService.ANNOTATE, book);
+            notify(context, StoryNotifications.ANNOTATE, book);
             return;
         }
         if (book.getAutoAnnotateAccept()) {
@@ -211,11 +211,11 @@ public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
             int made = annotateService.accept(book, stored, found.proposals(), modelName).size();
             context.getProperties().put(NOTES_ADDED, made);
             context.changed();
-            notify(context, NotificationService.ANNOTATE, book);
+            notify(context, StoryNotifications.ANNOTATE, book);
             return;
         }
         // the author chooses the notes
-        notify(context, NotificationService.ANNOTATE, book);
+        notify(context, StoryNotifications.ANNOTATE, book);
         AnnotateDialog.Auto auto = new AnnotateDialog.Auto(book.getAutoAnnotateInstructions(), chosenAi, chosenProtocol, false);
         review(context, (taken, closed) -> AnnotateDialog.openResult(book, part, auto, found.proposals(), found.raw(), modelName,
                 context.getRun(), taken, closed));
@@ -299,7 +299,7 @@ public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
         if (StringUtils.isBlank(redrafted.text())) {
             throw new IllegalStateException(loc.getValue(M_L.ERROR_REDRAFT_FAILED));
         }
-        notify(context, NotificationService.REDRAFT, book);
+        notify(context, StoryNotifications.REDRAFT, book);
         if (book.getAutoAnnotateAcceptRedraft()) {
             ChatMessage current = chatMessageService.find(part);
             if (current == null || current.isDeleted()) {

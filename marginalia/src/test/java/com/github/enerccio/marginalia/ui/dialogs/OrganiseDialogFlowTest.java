@@ -4,7 +4,6 @@ import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -18,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 /**
  * The questions the Organise window asks while it works (a clash of folder names, the go-on of a copy, the name of a folder,
@@ -102,7 +102,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
         OrganiseDialog dialog = dialog(null, target);
         dialog.cursorOn(true, "Sci-fi");
 
-        dialog.press(ShortcutActions.ORGANISE_MOVE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MOVE);
         assertThat(dialog.lastQuestion()).isInstanceOf(FolderClashDialog.class);
         click(dialog.lastQuestion(), "Rename");
 
@@ -114,7 +114,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
     void applyToAllDecidesTheOtherClashesWithoutAskingAgain() throws Exception {
         OrganiseDialog dialog = twoClashes();
 
-        dialog.press(ShortcutActions.ORGANISE_MOVE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MOVE);
         Dialog first = dialog.lastQuestion();
         tickApplyToAll(first);
         click(first, "Merge");
@@ -130,7 +130,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
     void applyToAllWithARenameGivesEachFolderANameOfItsOwn() throws Exception {
         OrganiseDialog dialog = twoClashes();
 
-        dialog.press(ShortcutActions.ORGANISE_MOVE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MOVE);
         tickApplyToAll(dialog.lastQuestion());
         click(dialog.lastQuestion(), "Rename");
 
@@ -141,7 +141,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
     void withoutApplyToAllEveryClashAsksAndSkipLeavesTheFolderWhereItIs() throws Exception {
         OrganiseDialog dialog = twoClashes();
 
-        dialog.press(ShortcutActions.ORGANISE_MOVE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MOVE);
         Dialog first = dialog.lastQuestion();
         click(first, "Skip");
         assertThat(dialog.lastQuestion()).as("the second clash asks").isNotSameAs(first);
@@ -155,7 +155,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
     void cancellingAClashQuestionTransfersNothing() throws Exception {
         OrganiseDialog dialog = twoClashes();
 
-        dialog.press(ShortcutActions.ORGANISE_MOVE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MOVE);
         click(dialog.lastQuestion(), "Cancel");
 
         assertThat(dialog.names(true)).contains("Sci-fi", "Fantasy");
@@ -169,7 +169,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
         OrganiseDialog dialog = dialog(null, target);
         dialog.cursorOn(true, "Alpha");
 
-        dialog.press(ShortcutActions.ORGANISE_COPY);
+        dialog.press(MarginaliaShortcuts.ORGANISE_COPY);
         Checkbox branch = inside(dialog.lastQuestion()).filter(Checkbox.class::isInstance).map(Checkbox.class::cast).findFirst().orElseThrow();
         assertThat(branch.isVisible()).isTrue();
         assertThat(branch.getValue()).as("the default").isTrue();
@@ -177,7 +177,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
         assertThat(dialog.names(false)).as("nothing is copied").containsExactly("..");
 
         dialog.cursorOn(true, "Fantasy");
-        dialog.press(ShortcutActions.ORGANISE_COPY);
+        dialog.press(MarginaliaShortcuts.ORGANISE_COPY);
         Checkbox none = inside(dialog.lastQuestion()).filter(Checkbox.class::isInstance).map(Checkbox.class::cast).findFirst().orElseThrow();
         assertThat(none.isVisible()).as("an empty folder has no books").isFalse();
     }
@@ -192,7 +192,7 @@ class OrganiseDialogFlowTest extends AgentTestBase {
         dialog.cursorOn(true, "Locked");
         dialog.press("Space");
 
-        dialog.press(ShortcutActions.ORGANISE_MOVE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MOVE);
 
         assertThat(dialog.names(true)).as("not even the free book is moved").contains("Alpha", "Locked");
         assertThat(dialog.names(false)).containsExactly("..");

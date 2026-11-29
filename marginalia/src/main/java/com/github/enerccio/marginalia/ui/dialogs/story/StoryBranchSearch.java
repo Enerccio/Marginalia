@@ -4,7 +4,6 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.search.FulltextQuery;
-import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
@@ -87,7 +86,7 @@ public class StoryBranchSearch extends VerticalLayout {
         setSpacing(false);
         addClassName(CssStyles.GAP_S);
 
-        field.setPlaceholder(loc.getValue(L.LABEL_SEARCH_THIS_BRANCH));
+        field.setPlaceholder(loc.getValue(M_L.LABEL_SEARCH_THIS_BRANCH));
         field.setPrefixComponent(VaadinIcon.SEARCH.create());
         field.setClearButtonVisible(true);
         field.setWidthFull();

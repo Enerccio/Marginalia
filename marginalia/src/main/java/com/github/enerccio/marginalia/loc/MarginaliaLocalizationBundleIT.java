@@ -850,6 +850,13 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "Solo nell'API estesa");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Modifica di massa: solo nell'API estesa");
         setValue(M_L.LABEL_APP_DESC, "App di scrittura collaborativa di storie con LLM");
+        setValue(M_L.LABEL_BOOK, "Libro");
+        setValue(M_L.LABEL_TAG_BOOKS, "Tagga i libri");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "Cerca nel testo di questo ramo");
+        setValue(M_L.LABEL_STORY_GENERATION, "Generazione della storia");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Apri il modulo del nuovo turno");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Genera dal modulo del nuovo turno");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "Salva la parte in modifica");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1478,6 +1485,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Lascia vuoti i numeri per controllare tutto il ramo attivo.");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "I programmi che usano l'API HTTP vedono questo libro nel loro elenco di libri solo quando chiedono tutti i libri. Possono comunque lavorarci tramite il suo uuid.");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "«Solo nell'API estesa» è stato cambiato su %d libro/i.");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Rimuove definitivamente dal database le parti della storia e le voci del lorebook selezionate. Gli altri oggetti possono solo essere ripristinati; li rimuove la pulizia.");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "Eliminare definitivamente %s oggetti selezionati? Non si può annullare. Le parti della storia sotto una parte eliminata passano al suo genitore.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");

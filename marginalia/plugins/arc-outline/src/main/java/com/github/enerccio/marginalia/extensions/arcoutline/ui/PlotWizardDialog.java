@@ -141,7 +141,7 @@ public class PlotWizardDialog extends Dialog {
         this.manuscript = manuscript;
         this.outline = outline;
         this.onArc = onArc;
-        request.book(manuscript);
+        request.container(manuscript);
         this.options = loadOptions();
         this.data = loadData();
         this.chat = data.activeChat();

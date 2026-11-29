@@ -948,7 +948,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
             case "sendToPrompt" -> M_L.LABEL_ANNOTATION_SEND_TO_PROMPT;
             case "quote" -> M_L.LABEL_ANNOTATION_PASSAGE;
             case MergeDiff.PARENT -> M_L.LABEL_AGENT_MERGE_FOLLOWS;
-            default -> L.LABEL_BOOK;
+            default -> M_L.LABEL_BOOK;
         };
     }
 

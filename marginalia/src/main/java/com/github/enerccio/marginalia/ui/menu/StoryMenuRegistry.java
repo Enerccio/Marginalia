@@ -5,13 +5,13 @@ import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
 import com.github.enerccio.llm.commons.ui.menu.MenuRegistry;
-import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.ui.dialogs.story.BookHistoryActions;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryCard;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.InitializingBean;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 /**
  * The items of the menus of the story editor ({@link MenuKind}: the settings menu, the menu of a part and the right click menu of its
@@ -46,7 +46,7 @@ public class StoryMenuRegistry extends MenuRegistry<MenuKind, StoryEditor, Story
 
     private void registerToolsItems() {
         application(StoryMenuItem.tools(StoryMenuKeys.SEARCH_REPLACE, M_L.LABEL_SEARCH_AND_REPLACE, StoryEditor::openSearchReplaceDialog)
-                .enabledWhen((part, card) -> notGenerating(part)).icon(Solid.EXCHANGE_ALT::create).actionId(ShortcutActions.STORY_SEARCH_REPLACE).defaultKey("Ctrl+Shift+h")
+                .enabledWhen((part, card) -> notGenerating(part)).icon(Solid.EXCHANGE_ALT::create).actionId(MarginaliaShortcuts.STORY_SEARCH_REPLACE).defaultKey("Ctrl+Shift+h")
                 .separatorAfter());
 
         group(APPLICATION, MenuKind.TOOLS, StoryMenuKeys.GROUP_APPEARANCE, M_L.LABEL_APPEARANCE).icon(Solid.PALETTE::create);
@@ -108,16 +108,16 @@ public class StoryMenuRegistry extends MenuRegistry<MenuKind, StoryEditor, Story
         // a group goes where it is registered: after the items above it
         application(StoryMenuItem.card(StoryMenuKeys.EDIT, L.LABEL_EDIT, (part, card) -> card.toggleEdit())
                 .contextLabel((loc, part, card) -> loc.getValue(card != null && card.isEditing() ? L.LABEL_SAVE : L.LABEL_EDIT))
-                .hintAction((part, card) -> card != null && card.isEditing() ? ShortcutActions.STORY_SAVE_EDIT : ShortcutActions.STORY_EDIT)
-                .actionId(ShortcutActions.STORY_EDIT).defaultKey("e"));
+                .hintAction((part, card) -> card != null && card.isEditing() ? MarginaliaShortcuts.STORY_SAVE_EDIT : MarginaliaShortcuts.STORY_EDIT)
+                .actionId(MarginaliaShortcuts.STORY_EDIT).defaultKey("e"));
         application(StoryMenuItem.card(StoryMenuKeys.DISCARD, M_L.LABEL_DISCARD_CHANGES, (part, card) -> card.discardEdit())
                 .visibleWhen((part, card) -> card != null && card.isEditing()));
         application(StoryMenuItem.card(StoryMenuKeys.REGENERATE, M_L.LABEL_REGENERATE, (part, card) -> card.regenerate())
                 .visibleWhen((part, card) -> card != null && card.isLast()).enabledWhen((part, card) -> notBusy(card))
-                .actionId(ShortcutActions.STORY_REGENERATE).defaultKey("r"));
+                .actionId(MarginaliaShortcuts.STORY_REGENERATE).defaultKey("r"));
         application(StoryMenuItem.card(StoryMenuKeys.SWIPE, M_L.LABEL_SWIPE, (part, card) -> card.swipe())
                 .visibleWhen((part, card) -> card != null && card.isLast()).enabledWhen((part, card) -> notBusy(card))
-                .actionId(ShortcutActions.STORY_SWIPE).defaultKey("s"));
+                .actionId(MarginaliaShortcuts.STORY_SWIPE).defaultKey("s"));
         // the text that is redrafted is the saved one
         application(StoryMenuItem.card(StoryMenuKeys.REDRAFT, L.LABEL_REDRAFT, (part, card) -> card.redraft())
                 .visibleWhen((part, card) -> card != null && !card.isEditing() && StringUtils.isNotBlank(card.getMessage().getResponse()))
@@ -194,7 +194,7 @@ public class StoryMenuRegistry extends MenuRegistry<MenuKind, StoryEditor, Story
         group(APPLICATION, MenuKind.TEXT, StoryMenuKeys.GROUP_TRANSLATE, M_L.LABEL_TRANSLATE).icon(Solid.LANGUAGE::create);
         // only here, not in the menu of the part: opening that menu takes the selection away
         application(StoryMenuItem.text(StoryMenuKeys.TEXT_ANNOTATE_SELECTION, M_L.LABEL_ANNOTATE_SELECTION, (part, card) -> card.annotateSelection())
-                .actionId(ShortcutActions.STORY_ANNOTATE_SELECTION).defaultKey("a"));
+                .actionId(MarginaliaShortcuts.STORY_ANNOTATE_SELECTION).defaultKey("a"));
         application(StoryMenuItem.text(StoryMenuKeys.TEXT_REDRAFT_SELECTION, M_L.LABEL_REDRAFT_SELECTION, (part, card) -> card.redraftSelection())
                 .enabledWhen((part, card) -> notBusy(card)));
         application(StoryMenuItem.text(StoryMenuKeys.TEXT_COPY, L.LABEL_COPY, (part, card) -> card.copySelection()));

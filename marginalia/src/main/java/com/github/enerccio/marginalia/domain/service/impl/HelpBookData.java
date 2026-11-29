@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
-import com.github.enerccio.llm.commons.domain.service.manual.BookDataSource;
+import com.github.enerccio.marginalia.domain.service.manual.BookDataSource;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.context.request.RequestAttributes;

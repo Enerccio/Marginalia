@@ -131,7 +131,7 @@ final class AfterPartPhase {
         }
         position = chatMessageService.getBranchFromLeaf(stored).size();
         // the part stays where and what it is until its text is final; the cards show the phase
-        run = Runs.run(Runs.AFTER_PART, this::label).book(storedBook).hold(stored, Runs.Mode.STRUCTURE).page(page)
+        run = Runs.run(Runs.AFTER_PART, this::label).container(storedBook).hold(stored, Runs.Mode.STRUCTURE).page(page)
                 .onStop(this::stopped).start();
         run.setAdopts(true);
         Step failed = null;

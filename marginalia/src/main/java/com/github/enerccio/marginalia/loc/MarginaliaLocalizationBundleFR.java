@@ -850,6 +850,13 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "Seulement dans l'API étendue");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Modification en masse : seulement dans l'API étendue");
         setValue(M_L.LABEL_APP_DESC, "Application d'écriture collaborative d'histoires avec un LLM");
+        setValue(M_L.LABEL_BOOK, "Livre");
+        setValue(M_L.LABEL_TAG_BOOKS, "Étiqueter des livres");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "Rechercher dans le texte de cette branche");
+        setValue(M_L.LABEL_STORY_GENERATION, "Génération de l'histoire");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Ouvrir le formulaire du nouveau tour");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Générer depuis le formulaire du nouveau tour");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "Enregistrer la partie en cours de modification");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1478,6 +1485,8 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Laissez les numéros vides pour parcourir toute la branche active.");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Les programmes qui utilisent l'API HTTP ne voient ce livre dans leur liste de livres que lorsqu'ils demandent tous les livres. Ils peuvent toujours y travailler par son uuid.");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "« Seulement dans l'API étendue » a été modifié sur %d livre(s).");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Supprime définitivement de la base de données les parties d'histoire et les entrées de lorebook sélectionnées. Les autres objets peuvent seulement être restaurés ; le nettoyage les supprime.");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "Supprimer définitivement les %s objets sélectionnés ? C'est irréversible. Les parties d'histoire situées sous une partie supprimée passent à son parent.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Une discussion qui répond aux questions sur Marginalia à partir de son manuel, pour les utilisateurs ayant l'autorisation Assistant d'aide. Choisissez l'un de vos propres modèles ; les utilisateurs n'ont pas besoin des leurs.");

@@ -91,7 +91,7 @@ public abstract class GeneratorDialog extends Dialog {
         setCloseOnOutsideClick(false);
         // closed for good (also from the corner, or with the book), it stops the model
         floating = new FloatingWindow(this, "arc-outline", () -> header + " \u00b7 " + manuscript.getName(), this::stop)
-                .book(manuscript);
+                .container(manuscript);
     }
 
     // --- what the subclass provides ---

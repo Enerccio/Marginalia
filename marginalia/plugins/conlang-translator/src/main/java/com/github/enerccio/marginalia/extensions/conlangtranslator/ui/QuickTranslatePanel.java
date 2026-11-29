@@ -59,7 +59,7 @@ public class QuickTranslatePanel extends VerticalLayout {
      */
     public QuickTranslatePanel(Manuscript book, BookConlang service, String languageId, Runnable wordsImported) {
         this.book = book;
-        request.book(book);
+        request.container(book);
         this.service = service;
         this.languageId = languageId;
         this.wordsImported = wordsImported;

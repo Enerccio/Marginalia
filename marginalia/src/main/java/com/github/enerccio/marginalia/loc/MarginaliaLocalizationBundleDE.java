@@ -849,6 +849,13 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "Nur in der erweiterten API");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Massenänderung: Nur in der erweiterten API");
         setValue(M_L.LABEL_APP_DESC, "Anwendung zum gemeinsamen Schreiben von Geschichten mit einem LLM");
+        setValue(M_L.LABEL_BOOK, "Buch");
+        setValue(M_L.LABEL_TAG_BOOKS, "Bücher taggen");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "Den Text dieses Zweigs durchsuchen");
+        setValue(M_L.LABEL_STORY_GENERATION, "Generierung der Geschichte");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Das Formular für den neuen Zug öffnen");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Aus dem Formular für den neuen Zug generieren");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "Den bearbeiteten Abschnitt speichern");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1477,6 +1484,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Ohne Nummern wird der ganze aktive Zweig durchsucht.");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Programme, die die HTTP-API nutzen, sehen dieses Buch in ihrer Bücherliste nur, wenn sie nach allen Büchern fragen. Über seine UUID können sie weiter damit arbeiten.");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "„Nur in der erweiterten API“ wurde bei %d Buch/Büchern geändert.");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Entfernt die ausgewählten Abschnitte der Geschichte und Lorebook-Einträge endgültig aus der Datenbank. Andere Objekte können nur wiederhergestellt werden; die Bereinigung entfernt sie.");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "%s ausgewählte Objekte endgültig löschen? Das kann nicht rückgängig gemacht werden. Abschnitte der Geschichte unterhalb eines gelöschten Abschnitts rücken zu dessen übergeordnetem Abschnitt auf.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");

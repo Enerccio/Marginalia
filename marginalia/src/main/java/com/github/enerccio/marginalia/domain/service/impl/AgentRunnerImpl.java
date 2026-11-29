@@ -1272,7 +1272,7 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             }
             String label = agentName == null ? "Agent run " + runId : agentName;
             AgentRun toPause = run;
-            registered = Runs.run(Runs.AGENT, () -> label).book(book).quiet().onStop(() -> {
+            registered = Runs.run(Runs.AGENT, () -> label).container(book).quiet().onStop(() -> {
                 try {
                     pauseNow(toPause);
                 } catch (Exception e) {

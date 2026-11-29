@@ -116,7 +116,7 @@ public class LoreGeneratorDialog extends Dialog {
         setCloseOnOutsideClick(false);
         // closed for good (also from the corner, or with the book), it stops the model
         floating = new FloatingWindow(this, LoreGeneratorExtension.NOTIFY_GENERATE,
-                () -> getHeaderTitle() + " \u00b7 " + lorebook.getName(), this::stop).book(book());
+                () -> getHeaderTitle() + " \u00b7 " + lorebook.getName(), this::stop).container(book());
 
         loadData();
         buildUI();

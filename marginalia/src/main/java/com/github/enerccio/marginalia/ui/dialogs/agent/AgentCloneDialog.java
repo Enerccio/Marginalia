@@ -83,7 +83,7 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
         nameField.setRequiredIndicatorVisible(true);
         nameField.setWidthFull();
 
-        manuscriptCombo = new ComboBox<>(loc.getValue(L.LABEL_BOOK));
+        manuscriptCombo = new ComboBox<>(loc.getValue(M_L.LABEL_BOOK));
         manuscriptCombo.setRequiredIndicatorVisible(true);
         new BookLabels().apply(manuscriptCombo);
         manuscriptCombo.setWidthFull();

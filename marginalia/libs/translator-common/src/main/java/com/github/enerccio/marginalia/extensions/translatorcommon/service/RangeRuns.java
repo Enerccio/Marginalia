@@ -94,7 +94,7 @@ public final class RangeRuns {
         AtomicBoolean stop = new AtomicBoolean();
         Runs.Run run;
         try {
-            Runs.Builder builder = Runs.run(threadName, label).book(book).currentPage().onStop(() -> stop.set(true));
+            Runs.Builder builder = Runs.run(threadName, label).container(book).currentPage().onStop(() -> stop.set(true));
             List<ChatMessage> held = parts.stream().map(RangePart::part).toList();
             held.forEach(part -> builder.hold(part, partMode));
             if (partMode == Runs.Mode.READ) {

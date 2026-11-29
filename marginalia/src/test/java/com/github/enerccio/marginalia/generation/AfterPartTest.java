@@ -64,7 +64,7 @@ class AfterPartTest extends GenerationTestBase {
     private CompletableFuture<Runs.Run> phaseEnd(Manuscript book) {
         CompletableFuture<Runs.Run> ended = new CompletableFuture<>();
         Runs.addEndListener(run -> {
-            if (Runs.AFTER_PART.equals(run.getSource()) && Objects.equals(run.getBookId(), book.getId())) {
+            if (Runs.AFTER_PART.equals(run.getSource()) && Objects.equals(run.getContainerId(), book.getId())) {
                 ended.complete(run);
             }
         });
@@ -170,7 +170,7 @@ class AfterPartTest extends GenerationTestBase {
         Watched generation = start(book, GenerationOptions.defaults());
 
         assertThat(waiting.await(10, TimeUnit.SECONDS)).isTrue();
-        Runs.Run phase = Runs.ofBook(book.getId()).stream().filter(run -> Runs.AFTER_PART.equals(run.getSource())).findFirst().orElseThrow();
+        Runs.Run phase = Runs.ofContainer(book.getId()).stream().filter(run -> Runs.AFTER_PART.equals(run.getSource())).findFirst().orElseThrow();
         assertThat(phase.isWaitingForUser()).isTrue();
         assertThat(phase.getOnOpen()).isNotNull();
         phase.stop();

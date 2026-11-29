@@ -53,7 +53,7 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void aPartAWindowWorksOnIsNotDeletedAndShowsWhatWorksOnIt() throws Exception {
-        Runs.Run run = Runs.run("test", () -> "Redrafting").book(book).hold(part, Runs.Mode.STRUCTURE).start();
+        Runs.Run run = Runs.run("test", () -> "Redrafting").container(book).hold(part, Runs.Mode.STRUCTURE).start();
 
         assertThat(Runs.busyWith(part.getId())).isEqualTo("Redrafting");
         assertThatThrownBy(() -> chatMessageService.delete(chatMessageService.find(part.getId()), false))
@@ -72,7 +72,7 @@ class RunsTest extends MarginaliaTestBase {
     @Test
     void aRunThatOnlyReadsAPartIsStoppedWhenThePartIsDeleted() throws Exception {
         AtomicInteger stopped = new AtomicInteger();
-        Runs.run("test", () -> "Extracting").book(book).hold(part, Runs.Mode.READ).onStop(stopped::incrementAndGet).start();
+        Runs.run("test", () -> "Extracting").container(book).hold(part, Runs.Mode.READ).onStop(stopped::incrementAndGet).start();
 
         assertThat(Runs.busyWith(part.getId())).as("a reading run does not mark the card").isNull();
         chatMessageService.delete(chatMessageService.find(part.getId()), false);
@@ -82,7 +82,7 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void aBookIsNotDeletedWhileARunWorksOnIt() throws Exception {
-        Runs.Run run = Runs.run("summaries", () -> "Summarising").book(book).hold(book, Runs.Mode.READ).quiet().start();
+        Runs.Run run = Runs.run("summaries", () -> "Summarising").container(book).hold(book, Runs.Mode.READ).quiet().start();
 
         assertThatThrownBy(() -> manuscriptService.delete(manuscriptService.find(book.getId()), false))
                 .isInstanceOf(Runs.HeldException.class);
@@ -96,14 +96,14 @@ class RunsTest extends MarginaliaTestBase {
     @Test
     void theWindowOfABookKeepsOtherPagesFromDeletingItButNotItsOwnPage() throws Exception {
         UI other = new UI();
-        Runs.Run window = Runs.run(Runs.BOOK_WINDOW, () -> "Open").book(book).hold(book, Runs.Mode.OPEN).page(other).quiet().start();
+        Runs.Run window = Runs.run(Runs.CONTAINER_WINDOW, () -> "Open").container(book).hold(book, Runs.Mode.OPEN).page(other).quiet().start();
 
         assertThat(Runs.holder(book, Runs.Operation.OPEN)).isSameAs(window);
         assertThatThrownBy(() -> manuscriptService.delete(manuscriptService.find(book.getId()), false))
                 .isInstanceOf(Runs.HeldException.class);
 
         window.end();
-        Runs.run(Runs.BOOK_WINDOW, () -> "Open").book(book).hold(book, Runs.Mode.OPEN).page(page).quiet().start();
+        Runs.run(Runs.CONTAINER_WINDOW, () -> "Open").container(book).hold(book, Runs.Mode.OPEN).page(page).quiet().start();
         assertThat(Runs.holder(book, Runs.Operation.OPEN)).as("the page's own window").isNull();
         manuscriptService.delete(manuscriptService.find(book.getId()), false);
         assertThat(manuscriptService.find(book.getId()).isDeleted()).isTrue();
@@ -111,18 +111,18 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void twoRunsDoNotWriteOnePart() {
-        Runs.Run first = Runs.run("conlang-translator", () -> "Translating").book(book).hold(part, Runs.Mode.WRITE)
+        Runs.Run first = Runs.run("conlang-translator", () -> "Translating").container(book).hold(part, Runs.Mode.WRITE)
                 .startUnless(part, Runs.Operation.WRITE);
 
-        assertThatThrownBy(() -> Runs.run("reallang-translator", () -> "Translating").book(book).hold(part, Runs.Mode.WRITE)
+        assertThatThrownBy(() -> Runs.run("reallang-translator", () -> "Translating").container(book).hold(part, Runs.Mode.WRITE)
                 .startUnless(part, Runs.Operation.WRITE))
                 .isInstanceOf(Runs.HeldException.class);
-        assertThat(Runs.ofBook(book.getId())).containsExactly(first);
+        assertThat(Runs.ofContainer(book.getId())).containsExactly(first);
 
         // a window that only needs the part to stay does not keep a translation away
         first.end();
-        Runs.run("test", () -> "Redrafting").book(book).hold(part, Runs.Mode.STRUCTURE).start();
-        assertThat(Runs.run("reallang-translator", () -> "Translating").book(book).hold(part, Runs.Mode.WRITE)
+        Runs.run("test", () -> "Redrafting").container(book).hold(part, Runs.Mode.STRUCTURE).start();
+        assertThat(Runs.run("reallang-translator", () -> "Translating").container(book).hold(part, Runs.Mode.WRITE)
                 .startUnless(part, Runs.Operation.WRITE)).isNotNull();
     }
 
@@ -134,7 +134,7 @@ class RunsTest extends MarginaliaTestBase {
         ChatMessage other = new ChatMessage();
         other.setResponse("He ran away.");
         ChatMessage elsewhere = chatMessageService.addPart(manuscriptService.find(book.getId()), part, other);
-        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").book(book).hold(book, Runs.Mode.READ)
+        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").container(book).hold(book, Runs.Mode.READ)
                 .stage(Runs.Stage.PREPARE).quiet().start();
         generation.hold(written, Runs.Mode.WRITE);
         generation.holdMore(java.util.List.of(part, second, written), Runs.Mode.STRUCTURE);
@@ -180,7 +180,7 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void aTranslationThatWritesAPartDoesNotKeepTheAuthorFromEditingIt() throws Exception {
-        Runs.run("reallang-translator", () -> "Translating").book(book).hold(part, Runs.Mode.WRITE).startUnless(part, Runs.Operation.WRITE);
+        Runs.run("reallang-translator", () -> "Translating").container(book).hold(part, Runs.Mode.WRITE).startUnless(part, Runs.Operation.WRITE);
 
         chatMessageService.updateResponse(manuscriptService.find(book.getId()), chatMessageService.find(part.getId()), "He drew his blade.");
 
@@ -191,7 +191,7 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void anEndedRunHoldsNothingAndCanNotHoldMore() {
-        Runs.Run run = Runs.run("test", () -> "Redrafting").book(book).start();
+        Runs.Run run = Runs.run("test", () -> "Redrafting").container(book).start();
         run.end();
         run.hold(part, Runs.Mode.WRITE);
 
@@ -202,11 +202,11 @@ class RunsTest extends MarginaliaTestBase {
     @Test
     void aStoppedRunEndsStoppedItsNoticeIsClaimedOnceAndItsWorkCanGiveItsStopLater() {
         AtomicInteger stopped = new AtomicInteger();
-        Runs.Run run = Runs.run("summaries", () -> "Summarising").book(book).notifies("resummarize", false, "Book").start();
+        Runs.Run run = Runs.run("summaries", () -> "Summarising").container(book).notifies("resummarize", false, "Book").start();
         assertThat(run.canStop()).as("the batch makes its token after the run").isFalse();
         run.setOnStop(stopped::incrementAndGet);
         assertThat(Runs.ofUser(run.getOwnerId())).contains(run);
-        assertThat(run.getBookName()).isEqualTo(book.getName());
+        assertThat(run.getContainerName()).isEqualTo(book.getName());
 
         run.stop();
         assertThat(stopped.get()).isEqualTo(1);
@@ -241,7 +241,7 @@ class RunsTest extends MarginaliaTestBase {
     void theSweeperEndsARunNothingWorksForAndLeavesTheOthers() throws Exception {
         // a negative idle time: every run is idle for it
         java.time.Duration always = java.time.Duration.ofSeconds(-1);
-        Runs.Run forgotten = Runs.run("test", () -> "Forgotten").book(book).hold(part, Runs.Mode.WRITE).start();
+        Runs.Run forgotten = Runs.run("test", () -> "Forgotten").container(book).hold(part, Runs.Mode.WRITE).start();
         Runs.Run working = Runs.run("test", () -> "Working").start();
         Runs.Run waitingForAuthor = Runs.run("test", () -> "Waiting").start();
         waitingForAuthor.setWaitingForUser(true);
@@ -270,7 +270,7 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void anAgentDoesNotStartOnABookAnyRunWorksOn() throws Exception {
-        Runs.Run window = Runs.run(Runs.BOOK_WINDOW, () -> "Window").book(book).hold(book, Runs.Mode.OPEN).page(page).window().start();
+        Runs.Run window = Runs.run(Runs.CONTAINER_WINDOW, () -> "Window").container(book).hold(book, Runs.Mode.OPEN).page(page).window().start();
 
         assertThatThrownBy(() -> Runs.check(book, Runs.Operation.START_AGENT)).as("not even from the page of the window")
                 .isInstanceOf(Runs.HeldException.class);
@@ -282,7 +282,7 @@ class RunsTest extends MarginaliaTestBase {
 
     @Test
     void thePartAGenerationWritesIsSavedOnlyByTheGenerationsOwnWork() throws Exception {
-        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").book(book).hold(book, Runs.Mode.READ).quiet().start();
+        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").container(book).hold(book, Runs.Mode.READ).quiet().start();
         generation.hold(part, Runs.Mode.WRITE);
         Runs.Run step = Runs.run("test", () -> "A step of it").partOf(generation).start();
 

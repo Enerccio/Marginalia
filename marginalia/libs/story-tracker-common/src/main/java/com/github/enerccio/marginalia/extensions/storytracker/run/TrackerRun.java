@@ -292,7 +292,7 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
 
     /** Starts the worker; called on the thread of the user's request (the page and the user of the registry's run). */
     void start() {
-        registryRun = Runs.run(source, label).book(manuscript).quiet().currentPage().onStop(this::cancel).start();
+        registryRun = Runs.run(source, label).container(manuscript).quiet().currentPage().onStop(this::cancel).start();
         worker = Thread.ofVirtual().name(source + "-run").start(this::work);
     }
 

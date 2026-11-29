@@ -45,7 +45,7 @@ public class StoryCommandBarHost implements CommandBarHost {
             return null;
         }
         try {
-            return Runs.run(Runs.GENERATION_COMMAND, () -> humanName).book(book).quiet().currentPage()
+            return Runs.run(Runs.GENERATION_COMMAND, () -> humanName).container(book).quiet().currentPage()
                     .startUnless(book, Runs.Operation.GENERATE);
         } catch (Runs.HeldException e) {
             return null;

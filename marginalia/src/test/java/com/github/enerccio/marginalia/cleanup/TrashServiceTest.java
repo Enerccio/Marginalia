@@ -10,6 +10,8 @@ import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.TrashService.RestoreResult;
 import com.github.enerccio.llm.commons.domain.service.TrashService.TrashFilter;
 import com.github.enerccio.llm.commons.domain.service.TrashService.TrashItem;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -26,6 +28,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * and an object is not restored while an object it depends on is deleted (unless restored with it).
  */
 class TrashServiceTest extends MarginaliaTestBase {
+
+    @Autowired
+    private TrashPolicy trashPolicy;
+
+    @Test
+    void theTrashSpeaksOfStoryPartsAndLorebookEntries() {
+        assertThat(trashPolicy.permanentDeleteHint()).isEqualTo(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT);
+        assertThat(trashPolicy.permanentDeleteConfirmation()).isEqualTo(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE);
+        assertThat(Runs.getScope().containerType()).isEqualTo(Manuscript.class);
+    }
 
     @Autowired
     private TrashService trashService;

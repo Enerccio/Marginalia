@@ -52,7 +52,7 @@ public class QuickTranslatePanel extends VerticalLayout {
      */
     public QuickTranslatePanel(Manuscript book, BookReal service, List<LanguageRef> languages) {
         this.book = book;
-        request.book(book);
+        request.container(book);
         this.service = service;
         setPadding(false);
         setSizeFull();

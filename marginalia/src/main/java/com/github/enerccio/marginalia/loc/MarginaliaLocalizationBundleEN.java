@@ -849,6 +849,13 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "Only in the extended API");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "Mass Change Only in the Extended API");
         setValue(M_L.LABEL_APP_DESC, "Collaborative story writing app with LLM");
+        setValue(M_L.LABEL_BOOK, "Book");
+        setValue(M_L.LABEL_TAG_BOOKS, "Tag books");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "Search the text of this branch");
+        setValue(M_L.LABEL_STORY_GENERATION, "Story generation");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Open the new turn form");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Generate from the new turn form");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "Save the part being edited");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1477,6 +1484,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Leave the numbers empty to scan the whole active branch.");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "Programs that use the HTTP API see this book in their list of books only when they ask for all books. They can still work on it by its uuid.");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "Only in the extended API was changed on %d book(s).");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Removes the selected story parts and lorebook entries from the database for good. Other objects can only be restored; the cleanup removes them.");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "Permanently delete %s selected objects? This cannot be undone. Story parts below a deleted part move to its parent.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");

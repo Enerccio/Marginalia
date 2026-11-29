@@ -850,6 +850,13 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "仅在扩展 API 中");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "批量更改：仅在扩展 API 中");
         setValue(M_L.LABEL_APP_DESC, "与大语言模型协作创作故事的应用");
+        setValue(M_L.LABEL_BOOK, "书籍");
+        setValue(M_L.LABEL_TAG_BOOKS, "为书籍添加标签");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "搜索当前分支的文本");
+        setValue(M_L.LABEL_STORY_GENERATION, "故事生成");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "打开新回合表单");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "从新回合表单生成");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "保存正在编辑的段落");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1478,6 +1485,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "不填编号即检查整个当前分支。");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "使用 HTTP API 的程序只有在请求全部书籍时才会在书籍列表中看到这本书。它们仍可以通过 uuid 处理这本书。");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "已更改 %d 本书的“仅在扩展 API 中”。");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "将所选的故事段落和世界书条目从数据库中彻底删除。其他对象只能恢复，由清理来移除。");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "永久删除所选的 %s 个对象吗？此操作无法撤销。已删除段落下方的段落会移到其父段落下。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");

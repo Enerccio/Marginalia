@@ -58,7 +58,7 @@ class BookWindowsTest extends MarginaliaTestBase {
         UI.setCurrent(here);
         Runs.Run hold = Runs.holder(book, Runs.Operation.OPEN);
         assertThat(hold).isNotNull();
-        assertThat(hold.getSource()).isEqualTo(Runs.BOOK_WINDOW);
+        assertThat(hold.getSource()).isEqualTo(Runs.CONTAINER_WINDOW);
         assertThat(Runs.holder(book, Runs.Operation.DELETE)).as("another page does not delete it").isSameAs(hold);
 
         UI.setCurrent(there);
@@ -110,7 +110,7 @@ class BookWindowsTest extends MarginaliaTestBase {
         window.freeze();
         assertThat(window.getHold()).isEqualTo(GenerationHold.WHOLE);
 
-        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").book(book).hold(book, Runs.Mode.READ)
+        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").container(book).hold(book, Runs.Mode.READ)
                 .stage(Runs.Stage.PREPARE).page(there).quiet().start();
         generation.setStage(Runs.Stage.INFERENCE);
         // the page's own listener needs a session; the window reads the run again when it is told
@@ -127,7 +127,7 @@ class BookWindowsTest extends MarginaliaTestBase {
     @Test
     void aWindowThatLeavesItsPageStopsTheGenerationThePageStarted() {
         AtomicInteger stoppedThere = new AtomicInteger();
-        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").book(book).page(there).quiet()
+        Runs.Run generation = Runs.run(Runs.GENERATION, () -> "Generating").container(book).page(there).quiet()
                 .onStop(stoppedThere::incrementAndGet).start();
 
         BookWindows.stopGenerationOf(book, here);

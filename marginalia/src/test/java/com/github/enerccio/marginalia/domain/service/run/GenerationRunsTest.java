@@ -50,7 +50,7 @@ class GenerationRunsTest extends GenerationTestBase {
                 GenerationRequest.newMessage(), first);
         assertThat(inInference.await(30, TimeUnit.SECONDS)).isTrue();
 
-        assertThat(Runs.ofBook(book.getId())).singleElement().satisfies(run -> {
+        assertThat(Runs.ofContainer(book.getId())).singleElement().satisfies(run -> {
             assertThat(run.getSource()).isEqualTo(Runs.GENERATION);
             assertThat(run.marksParts()).as("the page shows its own generation").isFalse();
         });
@@ -64,11 +64,11 @@ class GenerationRunsTest extends GenerationTestBase {
 
         goOn.countDown();
         assertThat(first.await(TIMEOUT)).isEqualTo(GenerationRun.Outcome.COMPLETED);
-        assertThat(Runs.ofBook(book.getId())).isEmpty();
+        assertThat(Runs.ofContainer(book.getId())).isEmpty();
 
         // the next one right after the end, as a batch of commands does
         assertThat(generate(book, "Once more").await(TIMEOUT)).isEqualTo(GenerationRun.Outcome.COMPLETED);
-        assertThat(Runs.ofBook(book.getId())).isEmpty();
+        assertThat(Runs.ofContainer(book.getId())).isEmpty();
     }
 
     @Test
@@ -116,7 +116,7 @@ class GenerationRunsTest extends GenerationTestBase {
         }
 
         assertThat(run.await(TIMEOUT)).isEqualTo(GenerationRun.Outcome.COMPLETED);
-        assertThat(Runs.ofBook(book.getId())).isEmpty();
+        assertThat(Runs.ofContainer(book.getId())).isEmpty();
         assertThat(chatMessageService.find(earlier.getId()).getResponse()).isEqualTo("It was a dark night.");
         assertThat(manuscriptService.find(book.getId()).getName()).isEqualTo("Renamed while generating");
         assertThat(manuscriptService.find(book.getId()).getActiveLeaf().getId()).isEqualTo(written.get().getId());
@@ -133,7 +133,7 @@ class GenerationRunsTest extends GenerationTestBase {
                 GenerationRequest.newMessage(), run);
 
         assertThat(run.await(TIMEOUT)).isEqualTo(GenerationRun.Outcome.CANCELLED);
-        assertThat(Runs.ofBook(book.getId())).isEmpty();
+        assertThat(Runs.ofContainer(book.getId())).isEmpty();
         assertThat(chatMessageService.hasAnyMessages(manuscriptService.find(book.getId()))).isFalse();
     }
 }

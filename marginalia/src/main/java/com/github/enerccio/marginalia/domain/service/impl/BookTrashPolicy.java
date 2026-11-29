@@ -5,6 +5,8 @@ import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
 import com.github.enerccio.marginalia.domain.service.ManuscriptSizeService;
 import com.github.enerccio.llm.commons.domain.service.TrashPolicy;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.marginalia.loc.M_L;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,5 +118,15 @@ public class BookTrashPolicy implements TrashPolicy {
             chunks.add(ids.subList(i, Math.min(ids.size(), i + CHUNK_SIZE)));
         }
         return chunks;
+    }
+
+    @Override
+    public LocalizationKey permanentDeleteHint() {
+        return M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT;
+    }
+
+    @Override
+    public LocalizationKey permanentDeleteConfirmation() {
+        return M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE;
     }
 }

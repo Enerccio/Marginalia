@@ -103,7 +103,7 @@ public class ResummarizeDialog extends Dialog {
         setMaxWidth("100vw");
         setCloseOnEsc(false);
         setCloseOnOutsideClick(false);
-        floating = new FloatingWindow(this, "summaries", this::getHeaderTitle, this::stopRunning).book(manuscript);
+        floating = new FloatingWindow(this, "summaries", this::getHeaderTitle, this::stopRunning).container(manuscript);
 
         progress.addClassName(CssStyles.TEXT_BOLD);
 

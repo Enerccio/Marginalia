@@ -362,7 +362,7 @@
     <bean class="com.github.enerccio.marginalia.domain.service.impl.ExportSettingsServiceImpl" />
 
     <!-- the desktop notifications of the browser: what can notify (the sources, extensions add theirs) and what the user chose -->
-    <bean class="com.github.enerccio.llm.commons.domain.service.impl.NotificationServiceImpl" />
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.MarginaliaNotificationService" />
 
     <bean class="com.github.enerccio.marginalia.extensions.InheritedSettingRegistry" />
 
@@ -415,4 +415,6 @@
 
     <!-- the books and parts of the runs (Runs names no story class) -->
     <bean class="com.github.enerccio.marginalia.domain.service.impl.BookRunScope" init-method="install" />
+
+    <bean class="com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts" init-method="install" />
 </beans>

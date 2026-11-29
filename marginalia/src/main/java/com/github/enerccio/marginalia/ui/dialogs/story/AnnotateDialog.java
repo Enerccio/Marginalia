@@ -39,6 +39,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.*;
+import com.github.enerccio.marginalia.domain.service.StoryNotifications;
 
 /**
  * Lets a model annotate a part of the story (the desktop and the phone story tab): the author says what to look for and with which
@@ -525,7 +526,7 @@ public class AnnotateDialog extends Dialog {
         showRunning(false);
         if (complete) {
             // the notification of the automatic annotation is the user's choice apart from the one of the dialog they open themselves
-            new DesktopNotifier(UI.getCurrent()).finished(NotificationService.ANNOTATE, auto != null, manuscript.getName());
+            new DesktopNotifier(UI.getCurrent()).finished(StoryNotifications.ANNOTATE, auto != null, manuscript.getName());
         }
         if (proposals.isEmpty() && notes.isEmpty()) {
             if (complete) {
@@ -612,7 +613,7 @@ public class AnnotateDialog extends Dialog {
                     pending.clear();
                     endRun(false);
                     UIUtils.inferenceError(loc, throwable);
-                    new DesktopNotifier(ui).failed(NotificationService.ANNOTATE, auto != null, manuscript.getName());
+                    new DesktopNotifier(ui).failed(StoryNotifications.ANNOTATE, auto != null, manuscript.getName());
                     UIPushGuard.push(ui);
                 });
             }

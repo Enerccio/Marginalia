@@ -90,7 +90,7 @@ public interface HelpAssistantService {
 
     /**
      * Whether the current user let the assistant look at their books, see {@link
-     * com.github.enerccio.llm.commons.domain.service.manual.BookHelpTools}. Off until they turn it on (the panel of the
+     * com.github.enerccio.marginalia.domain.service.manual.BookHelpTools}. Off until they turn it on (the panel of the
      * assistant): what it reads goes to the AI that answers.
      */
     boolean isBooksAllowed() throws Exception;

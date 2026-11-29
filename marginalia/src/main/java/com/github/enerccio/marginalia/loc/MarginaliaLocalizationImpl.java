@@ -19,6 +19,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.github.enerccio.marginalia.loc.M_L;
 
 /**
  * The localization of the application: the platform's {@link LocalizationImpl} with the texts of {@link M_L} (the
@@ -105,7 +106,7 @@ public class MarginaliaLocalizationImpl extends LocalizationImpl implements Marg
         lorebookDecisions.put(LorebookDecision.CREATE, M_L.ENUM_LOREBOOK_DECISION_CREATE);
         lorebookDecisions.put(LorebookDecision.SKIP, M_L.ENUM_LOREBOOK_DECISION_SKIP);
 
-        putDomainObject(Manuscript.class, L.LABEL_BOOK);
+        putDomainObject(Manuscript.class, M_L.LABEL_BOOK);
         putDomainObject(Lorebook.class, M_L.LABEL_LOREBOOK);
         putDomainObject(LorebookEntry.class, M_L.ENUM_DOMAIN_LOREBOOK_ENTRY);
         putDomainObject(ChatMessage.class, M_L.ENUM_DOMAIN_MESSAGE);

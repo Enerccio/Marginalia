@@ -40,7 +40,7 @@ class PhraseWatchStepTest extends GenerationTestBase {
     private CompletableFuture<Runs.Run> phaseEnd(Manuscript book) {
         CompletableFuture<Runs.Run> ended = new CompletableFuture<>();
         Runs.addEndListener(run -> {
-            if (Runs.AFTER_PART.equals(run.getSource()) && Objects.equals(run.getBookId(), book.getId())) {
+            if (Runs.AFTER_PART.equals(run.getSource()) && Objects.equals(run.getContainerId(), book.getId())) {
                 ended.complete(run);
             }
         });

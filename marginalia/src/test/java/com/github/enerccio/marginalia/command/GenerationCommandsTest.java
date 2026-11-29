@@ -464,7 +464,7 @@ class GenerationCommandsTest extends GenerationTestBase {
     void aRefusedGenerationLetsTheStoryGo() throws Exception {
         Story story = new Story();
         view = story;
-        Runs.Run other = Runs.run(Runs.GENERATION, () -> "another generation").book(book()).start();
+        Runs.Run other = Runs.run(Runs.GENERATION, () -> "another generation").container(book()).start();
         try {
             assertThatThrownBy(() -> run("/next")).isInstanceOf(ExecutionException.class);
         } finally {

@@ -91,7 +91,7 @@ public class SummaryDialog extends Dialog implements LLMInteract {
         setCloseOnEsc(false);
         setCloseOnOutsideClick(false);
         floating = new FloatingWindow(this, NotificationService.SUMMARY,
-                () -> getHeaderTitle() + " \u00b7 " + manuscript.getName(), this::stopGeneration).book(manuscript);
+                () -> getHeaderTitle() + " \u00b7 " + manuscript.getName(), this::stopGeneration).container(manuscript);
         if (isGenerating) {
             floating.holdParts(manuscript, metaTo == null ? List.of(message) : List.of(message, metaTo), Runs.Mode.READ);
         }

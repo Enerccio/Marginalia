@@ -849,6 +849,13 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_EXTENDED_API_ONLY, "확장 API에서만");
         setValue(M_L.LABEL_MASS_CHANGE_EXTENDED_API_ONLY, "일괄 변경: 확장 API에서만");
         setValue(M_L.LABEL_APP_DESC, "LLM과 함께 쓰는 공동 이야기 집필 앱");
+        setValue(M_L.LABEL_BOOK, "책");
+        setValue(M_L.LABEL_TAG_BOOKS, "책에 태그 지정");
+        setValue(M_L.LABEL_SEARCH_THIS_BRANCH, "이 분기의 텍스트 검색");
+        setValue(M_L.LABEL_STORY_GENERATION, "이야기 생성");
+        setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "새 턴 입력 창 열기");
+        setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "새 턴 입력 창에서 생성");
+        setValue(M_L.LABEL_SAVE_EDITED_PART, "편집 중인 파트 저장");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1477,6 +1484,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "번호를 비워 두면 활성 브랜치 전체를 검사합니다.");
         setValue(M_L.MSG_EXTENDED_API_ONLY_HELP, "HTTP API를 쓰는 프로그램은 모든 책을 요청할 때만 이 책을 책 목록에서 봅니다. uuid로는 계속 이 책을 다룰 수 있습니다.");
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "책 %d권의 '확장 API에서만'을 변경했습니다.");
+        setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "선택한 이야기 파트와 로어북 항목을 데이터베이스에서 완전히 제거합니다. 다른 객체는 복원만 할 수 있으며, 정리가 제거합니다.");
+        setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "선택한 객체 %s개를 영구 삭제하시겠습니까? 되돌릴 수 없습니다. 삭제된 파트 아래의 이야기 파트는 그 부모로 이동합니다.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");

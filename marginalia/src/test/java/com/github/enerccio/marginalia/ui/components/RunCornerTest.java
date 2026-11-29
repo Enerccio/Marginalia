@@ -103,7 +103,7 @@ class RunCornerTest extends MarginaliaTestBase {
         AtomicInteger stopped = new AtomicInteger();
 
         UI other = new UI();
-        Runs.Run run = Runs.run("reallang-translator", () -> "Translating the speech").book(book).page(other)
+        Runs.Run run = Runs.run("reallang-translator", () -> "Translating the speech").container(book).page(other)
                 .onStop(stopped::incrementAndGet).start();
         try {
             // a test page has no session: the listeners of the registry do not reach it, the test does what they do
@@ -175,7 +175,7 @@ class RunCornerTest extends MarginaliaTestBase {
         Manuscript m = new Manuscript();
         m.setName(uniqueName("book"));
         Manuscript book = manuscriptService.save(m);
-        Runs.Run window = Runs.run(Runs.BOOK_WINDOW, () -> "Open").book(book).page(ui).quiet().start();
+        Runs.Run window = Runs.run(Runs.CONTAINER_WINDOW, () -> "Open").container(book).page(ui).quiet().start();
         Runs.Run someoneElses = Runs.run("test", () -> "Elsewhere").owner(-1L).start();
         try {
             corner.refreshForTest();
@@ -193,13 +193,13 @@ class RunCornerTest extends MarginaliaTestBase {
         Manuscript m = new Manuscript();
         m.setName(uniqueName("book"));
         Manuscript book = manuscriptService.save(m);
-        Runs.Run finished = Runs.run("summaries", () -> "Rewriting the summaries").book(book).page(new UI())
+        Runs.Run finished = Runs.run("summaries", () -> "Rewriting the summaries").container(book).page(new UI())
                 .notifies("resummarize", false, book.getName()).start();
         finished.end(Runs.Outcome.FINISHED);
         corner.endedForTest(finished);
         assertThat(finished.claimNotice()).as("this page sent it").isFalse();
 
-        Runs.Run stopped = Runs.run("summaries", () -> "Rewriting the summaries").book(book).page(new UI())
+        Runs.Run stopped = Runs.run("summaries", () -> "Rewriting the summaries").container(book).page(new UI())
                 .notifies("resummarize", false, book.getName()).onStop(() -> {
                 }).start();
         stopped.stop();

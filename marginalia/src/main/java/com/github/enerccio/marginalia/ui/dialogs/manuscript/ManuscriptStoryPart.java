@@ -66,6 +66,7 @@ import org.vaadin.firitin.layouts.VTabSheet;
 
 import java.util.*;
 import java.util.function.Consumer;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 @Configurable
 @Extendable
@@ -275,7 +276,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         JavascriptLibrary.fireShortcutEvents(leftBar.getElement(), keyBindings.toJson());
         leftBar.getElement().addEventListener("llmc-shortcut",
                 event -> handleShortcut(event.getEventData().get("event.detail").asString())).addEventData("event.detail");
-        newTurnForm.setGenerateShortcut(keyBindings.get(ShortcutActions.STORY_GENERATE));
+        newTurnForm.setGenerateShortcut(keyBindings.get(MarginaliaShortcuts.STORY_GENERATE));
         refreshActionTooltip();
     }
 
@@ -305,8 +306,8 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         if (keyBindings == null || actionButton == null) {
             return;
         }
-        String key = keyBindings.get(isFrozen ? ShortcutActions.STORY_STOP : ShortcutActions.STORY_NEW_TURN);
-        String label = loc.getValue(isFrozen ? L.LABEL_STOP : L.LABEL_OPEN_NEW_TURN_FORM);
+        String key = keyBindings.get(isFrozen ? MarginaliaShortcuts.STORY_STOP : MarginaliaShortcuts.STORY_NEW_TURN);
+        String label = loc.getValue(isFrozen ? L.LABEL_STOP : M_L.LABEL_OPEN_NEW_TURN_FORM);
         actionButton.setTooltipText(key == null ? label : label + " (" + key + ")");
     }
 
@@ -317,33 +318,33 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
                     @APILocals(name = "action", type = ShortcutAction.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void handleShortcut(String actionId) {
-        if (isFrozen && ShortcutActions.STORY_STOP.equals(actionId)) {
+        if (isFrozen && MarginaliaShortcuts.STORY_STOP.equals(actionId)) {
             stopGeneration();
             return;
         }
         if (isFrozen && (parent == null || parent.getHold() == null || parent.getHold().isWhole()
-                || ShortcutActions.STORY_NEW_TURN.equals(actionId) || ShortcutActions.STORY_GENERATE.equals(actionId))) {
+                || MarginaliaShortcuts.STORY_NEW_TURN.equals(actionId) || MarginaliaShortcuts.STORY_GENERATE.equals(actionId))) {
             // while the prompt is prepared nothing, while the part is written no second turn
             return;
         }
         switch (actionId) {
-            case ShortcutActions.STORY_NEW_TURN -> {
+            case MarginaliaShortcuts.STORY_NEW_TURN -> {
                 if (currentManuscript != null) {
                     newTurnPopover.setOpened(true);
                 }
             }
-            case ShortcutActions.STORY_GENERATE -> {
+            case MarginaliaShortcuts.STORY_GENERATE -> {
                 if (newTurnPopover.isOpened()) {
                     generateFromNewTurnForm();
                 }
             }
-            case ShortcutActions.STORY_SAVE_EDIT -> cards.values().stream().filter(ChatMessageCard::isEditing)
+            case MarginaliaShortcuts.STORY_SAVE_EDIT -> cards.values().stream().filter(ChatMessageCard::isEditing)
                     .forEach(ChatMessageCard::saveEdit);
-            case ShortcutActions.STORY_COMMAND_BAR -> {
+            case MarginaliaShortcuts.STORY_COMMAND_BAR -> {
                 leftBar.select(STORY_TAB);
                 commandBar.focusInput();
             }
-            case ShortcutActions.STORY_SEARCH -> {
+            case MarginaliaShortcuts.STORY_SEARCH -> {
                 leftBar.select(CHAPTERS_TAB);
                 branchSearch.focusField();
             }
@@ -1684,7 +1685,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
             loadKeyBindings();
             toolsMenu.refresh(menuDefinition(MenuKind.TOOLS));
             JavascriptLibrary.setShortcutKeys(UI.getCurrent().getPage(), keyBindings.toJson());
-            newTurnForm.setGenerateShortcut(keyBindings.get(ShortcutActions.STORY_GENERATE));
+            newTurnForm.setGenerateShortcut(keyBindings.get(MarginaliaShortcuts.STORY_GENERATE));
             refreshActionTooltip();
         }
     }

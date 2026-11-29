@@ -18,7 +18,6 @@ import com.github.enerccio.marginalia.ui.dialogs.story.StoryCard;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
 import com.github.enerccio.llm.commons.ui.shortcuts.KeyBindings;
 import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutAction;
-import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
 import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutRegistry;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.ClickEvent;
@@ -39,6 +38,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 /**
  * The registry of the menu items of the story editor: what the application registers, the keys of the user in a definition, the
@@ -194,30 +194,30 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         assertThat(KeyBindings.of(null).asMap()).containsKey("menu." + StoryMenuKeys.DELETE);
 
         // the actions the keys of the user were stored for keep their ids; the part menu and the text menu share one for annotating
-        assertThat(ShortcutRegistry.get(ShortcutActions.STORY_SWIPE).getDefaultKey()).isEqualTo("s");
-        assertThat(ShortcutRegistry.get(ShortcutActions.STORY_SEARCH_REPLACE).getDefaultKey()).isEqualTo("Ctrl+Shift+h");
+        assertThat(ShortcutRegistry.get(MarginaliaShortcuts.STORY_SWIPE).getDefaultKey()).isEqualTo("s");
+        assertThat(ShortcutRegistry.get(MarginaliaShortcuts.STORY_SEARCH_REPLACE).getDefaultKey()).isEqualTo("Ctrl+Shift+h");
         // annotating the selection is in the right click menu only: the menu of the part takes the selection away
-        assertThat(registry.find(StoryMenuKeys.TEXT_ANNOTATE_SELECTION).getActionId()).isEqualTo(ShortcutActions.STORY_ANNOTATE_SELECTION);
-        assertThat(registry.findByAction(ShortcutActions.STORY_ANNOTATE_SELECTION).getKey()).isEqualTo(StoryMenuKeys.TEXT_ANNOTATE_SELECTION);
+        assertThat(registry.find(StoryMenuKeys.TEXT_ANNOTATE_SELECTION).getActionId()).isEqualTo(MarginaliaShortcuts.STORY_ANNOTATE_SELECTION);
+        assertThat(registry.findByAction(MarginaliaShortcuts.STORY_ANNOTATE_SELECTION).getKey()).isEqualTo(StoryMenuKeys.TEXT_ANNOTATE_SELECTION);
         assertThat(keys(registry.definition(MenuKind.CARD, false, null))).doesNotContain("card.annotateSelection");
-        assertThat(registry.findByAction(ShortcutActions.STORY_SWIPE).getKey()).isEqualTo(StoryMenuKeys.SWIPE);
+        assertThat(registry.findByAction(MarginaliaShortcuts.STORY_SWIPE).getKey()).isEqualTo(StoryMenuKeys.SWIPE);
     }
 
     @Test
     void aDefinitionHasTheKeysOfTheUserOrTheDefaults() {
         UserSetting setting = new UserSetting();
         JsonObject stored = new JsonObject();
-        stored.addProperty(ShortcutActions.STORY_SWIPE, "Ctrl+Shift+s");
+        stored.addProperty(MarginaliaShortcuts.STORY_SWIPE, "Ctrl+Shift+s");
         stored.addProperty("menu." + StoryMenuKeys.DELETE, "Ctrl+Delete");
         setting.setKeyBindings(stored);
 
         MenuDefinition<MenuKind, StoryEditor, StoryCard> changed = registry.definition(MenuKind.CARD, false, KeyBindings.of(setting));
-        assertThat(changed.keyOf(ShortcutActions.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
+        assertThat(changed.keyOf(MarginaliaShortcuts.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
         assertThat(changed.keyOf("menu." + StoryMenuKeys.DELETE)).isEqualTo("Ctrl+Delete");
-        assertThat(changed.keyOf(ShortcutActions.STORY_REGENERATE)).isEqualTo("r");
+        assertThat(changed.keyOf(MarginaliaShortcuts.STORY_REGENERATE)).isEqualTo("r");
         assertThat(changed.keyOf("menu." + StoryMenuKeys.BRANCH)).isNull();
 
-        assertThat(registry.definition(MenuKind.CARD, true, null).keyOf(ShortcutActions.STORY_SWIPE)).isNull();
+        assertThat(registry.definition(MenuKind.CARD, true, null).keyOf(MarginaliaShortcuts.STORY_SWIPE)).isNull();
     }
 
     @Test
@@ -539,7 +539,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         // the story tab asks again when it is entered (the user may have changed the keys); an extension registered since is not in the menu
         UserSetting setting = new UserSetting();
         JsonObject stored = new JsonObject();
-        stored.addProperty(ShortcutActions.STORY_SEARCH_REPLACE, "Ctrl+Alt+h");
+        stored.addProperty(MarginaliaShortcuts.STORY_SEARCH_REPLACE, "Ctrl+Alt+h");
         setting.setKeyBindings(stored);
         registry.register("test", StoryMenuItem.tools("test.late", l -> "Late", story -> {
         }).path(StoryMenuKeys.GROUP_ANALYSIS));

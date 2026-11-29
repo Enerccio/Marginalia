@@ -49,6 +49,7 @@ import java.text.NumberFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 /**
  * Two panes side by side, each showing a folder with its folders and books, like a two-pane file manager. This is the
@@ -168,20 +169,20 @@ public class OrganiseDialog extends Dialog {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
-        actions.add(new Action(ShortcutActions.ORGANISE_COPY, L.LABEL_COPY, () -> transfer(true), true));
-        actions.add(new Action(ShortcutActions.ORGANISE_MOVE, L.LABEL_MOVE, () -> transfer(false), true));
-        actions.add(new Action(ShortcutActions.ORGANISE_NEW_FOLDER, L.LABEL_NEW_FOLDER, this::newFolder, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_RENAME, L.LABEL_RENAME, this::rename, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_DELETE, L.LABEL_DELETE, this::delete, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_FOLDER_SETTINGS, L.LABEL_FOLDER_SETTINGS, this::folderSettings, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_MODEL_PROTOCOL, L.LABEL_MASS_CHANGE_MODEL_PROTOCOL, this::massChangeModelProtocol, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_LANGUAGE, L.LABEL_MASS_CHANGE_LANGUAGE, this::massChangeLanguage, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_MASS_RENAME, L.LABEL_MASS_RENAME, this::massRename, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_TAG_BOOKS, L.LABEL_TAG_BOOKS, this::tagBooks, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_SEARCH, L.LABEL_ADVANCED_SEARCH, this::search, true));
-        actions.add(new Action(ShortcutActions.ORGANISE_SHOW_IN_LIST, L.LABEL_SHOW_FOLDER_IN_LIST, this::showInList, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_COPY, L.LABEL_COPY, () -> transfer(true), true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_MOVE, L.LABEL_MOVE, () -> transfer(false), true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_NEW_FOLDER, L.LABEL_NEW_FOLDER, this::newFolder, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_RENAME, L.LABEL_RENAME, this::rename, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_DELETE, L.LABEL_DELETE, this::delete, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_FOLDER_SETTINGS, L.LABEL_FOLDER_SETTINGS, this::folderSettings, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_MODEL_PROTOCOL, L.LABEL_MASS_CHANGE_MODEL_PROTOCOL, this::massChangeModelProtocol, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_LANGUAGE, L.LABEL_MASS_CHANGE_LANGUAGE, this::massChangeLanguage, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_MASS_RENAME, L.LABEL_MASS_RENAME, this::massRename, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_TAG_BOOKS, M_L.LABEL_TAG_BOOKS, this::tagBooks, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_SEARCH, L.LABEL_ADVANCED_SEARCH, this::search, true));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_SHOW_IN_LIST, L.LABEL_SHOW_FOLDER_IN_LIST, this::showInList, true));
         // a key only, like Left / Right
-        actions.add(new Action(ShortcutActions.ORGANISE_SWITCH_PANE, L.LABEL_SWITCH_PANE, () -> active.key("ArrowRight"), false));
+        actions.add(new Action(MarginaliaShortcuts.ORGANISE_SWITCH_PANE, L.LABEL_SWITCH_PANE, () -> active.key("ArrowRight"), false));
 
         left = new Pane(leftStart);
         right = new Pane(rightStart);

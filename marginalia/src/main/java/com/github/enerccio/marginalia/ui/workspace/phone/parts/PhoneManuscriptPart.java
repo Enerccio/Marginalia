@@ -656,7 +656,7 @@ public class PhoneManuscriptPart implements ManuscriptSection {
         menu.setTarget(target);
         menu.setOpenOnClick(true);
         menu.addItem(loc.getValue(L.LABEL_ORGANISE), _ -> openOrganiseDialog());
-        menu.addItem(loc.getValue(L.LABEL_TAG_BOOKS), _ -> openTagDialog(MultiTagDialog.Kind.BOOKS));
+        menu.addItem(loc.getValue(M_L.LABEL_TAG_BOOKS), _ -> openTagDialog(MultiTagDialog.Kind.BOOKS));
         menu.addItem(loc.getValue(M_L.LABEL_TAG_FOLDERS), _ -> openTagDialog(MultiTagDialog.Kind.FOLDERS));
         menu.addItem(loc.getValue(L.LABEL_MASS_CHANGE_MODEL_PROTOCOL), _ -> {
             MassChangeModelProtocolDialog dialog = new MassChangeModelProtocolDialog(this::refreshGrid, currentFolder);

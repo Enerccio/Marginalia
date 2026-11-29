@@ -64,7 +64,7 @@ public class BookWindows {
             Notification.warning(loc.getValue(M_L.MSG_BOOK_OPEN_ELSEWHERE_NOT_RESTORED));
             return;
         }
-        List<Runs.Run> generations = Runs.ofBook(book.getId()).stream().filter(run -> Runs.GENERATION.equals(run.getSource())).toList();
+        List<Runs.Run> generations = Runs.ofContainer(book.getId()).stream().filter(run -> Runs.GENERATION.equals(run.getSource())).toList();
         String since = SINCE.format(other.getStarted().atZone(ZoneId.systemDefault()));
         String message = String.format(loc.getValue(generations.isEmpty() ? M_L.MSG_BOOK_OPEN_ELSEWHERE : M_L.MSG_BOOK_OPEN_ELSEWHERE_GENERATING), since);
         ConfirmDialog.show(message, loc.getValue(M_L.LABEL_OPEN_HERE), loc.getValue(L.LABEL_CANCEL), () -> {
@@ -188,8 +188,8 @@ public class BookWindows {
             }
             UI ui = window.getUI().orElse(UI.getCurrent());
             Localization localization = loc;
-            run = Runs.run(Runs.BOOK_WINDOW, () -> localization.getValue(M_L.LABEL_BOOK_OPEN_ELSEWHERE))
-                    .book(manuscript).hold(manuscript, Runs.Mode.OPEN).page(ui).window().quiet()
+            run = Runs.run(Runs.CONTAINER_WINDOW, () -> localization.getValue(M_L.LABEL_BOOK_OPEN_ELSEWHERE))
+                    .container(manuscript).hold(manuscript, Runs.Mode.OPEN).page(ui).window().quiet()
                     .onStop(() -> closeThere(ui))
                     .start();
         }

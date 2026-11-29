@@ -120,7 +120,7 @@ public class CreateSummariesDialog extends Dialog {
         setMaxWidth("100vw");
         setCloseOnEsc(false);
         setCloseOnOutsideClick(false);
-        floating = new FloatingWindow(this, "summaries", this::getHeaderTitle, this::stopRunning).book(manuscript);
+        floating = new FloatingWindow(this, "summaries", this::getHeaderTitle, this::stopRunning).container(manuscript);
 
         Span help = new Span(loc.getValue(M_L.HELP_CREATE_SUMMARIES));
         help.addClassName(CssStyles.HINT_TEXT);

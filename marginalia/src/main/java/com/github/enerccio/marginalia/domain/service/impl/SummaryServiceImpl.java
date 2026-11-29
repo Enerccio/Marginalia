@@ -305,7 +305,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
      * @param notice the source of the notification the panel sends when the batch ends after its page is gone, null for none
      */
     private Runs.Run summaryRun(Manuscript manuscript, String notice) {
-        return Runs.run("summaries", () -> loc.getValue(M_L.LABEL_GENERATING_SUMMARY)).book(manuscript)
+        return Runs.run("summaries", () -> loc.getValue(M_L.LABEL_GENERATING_SUMMARY)).container(manuscript)
                 .hold(manuscript, Runs.Mode.READ).quiet().currentPage().notifies(notice, false, manuscript.getName()).start();
     }
 

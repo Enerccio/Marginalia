@@ -230,7 +230,7 @@ public class AgentPart implements WorkspaceComponent {
         headerLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
 
         nameFilter = filterField(L.LABEL_NAME);
-        bookFilter = filterField(L.LABEL_BOOK);
+        bookFilter = filterField(M_L.LABEL_BOOK);
         HorizontalLayout filterLayout = new HorizontalLayout(nameFilter, bookFilter);
         filterLayout.setWidthFull();
         filterLayout.setWrap(true);
@@ -257,7 +257,7 @@ public class AgentPart implements WorkspaceComponent {
             grid.addColumn(Agent::getUuid).setHeader(loc.getValue(M_L.LABEL_AGENT_ID)).setFlexGrow(2).setResizable(true);
             grid.addColumn(Agent::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(2)
                     .setComparator(Comparator.comparing(Agent::getName, collator));
-            grid.addColumn(this::bookName).setHeader(loc.getValue(L.LABEL_BOOK)).setFlexGrow(2)
+            grid.addColumn(this::bookName).setHeader(loc.getValue(M_L.LABEL_BOOK)).setFlexGrow(2)
                     .setComparator(Comparator.comparing(this::bookName, collator));
             grid.addColumn(this::statusText).setHeader(loc.getValue(L.LABEL_STATUS)).setFlexGrow(1)
                     .setComparator(Comparator.comparing(this::statusText, collator));

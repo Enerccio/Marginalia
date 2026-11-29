@@ -2,7 +2,6 @@ package com.github.enerccio.marginalia.ui.dialogs.story;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.GenerationListener;
-import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequestType;
 import com.github.enerccio.marginalia.domain.traits.*;
@@ -22,6 +21,7 @@ import com.vaadin.flow.component.UI;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import com.github.enerccio.marginalia.domain.service.StoryNotifications;
 
 /**
  * Shows a running generation in a story tab: creates and fills the card of the new part as the chunks arrive, and
@@ -221,7 +221,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
                 UIUtils.internalServerError(loc, e);
             }
             callbacks.renderStory();
-            new DesktopNotifier(ui).finished(NotificationService.GENERATION, false, null);
+            new DesktopNotifier(ui).finished(StoryNotifications.GENERATION, false, null);
             UIPushGuard.push(ui);
         });
     }
@@ -303,7 +303,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     public void onError(Throwable cause) {
         ui.access(() -> {
             UIUtils.showError(loc.getValue(L.ERROR_INTERNAL_SERVER_ERROR), cause);
-            new DesktopNotifier(ui).failed(NotificationService.GENERATION, false, null);
+            new DesktopNotifier(ui).failed(StoryNotifications.GENERATION, false, null);
             UIPushGuard.push(ui);
         });
     }
@@ -327,7 +327,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
         ui.access(() -> {
             UiProblems.inference(description, null);
             Notification.error(description);
-            new DesktopNotifier(ui).failed(NotificationService.GENERATION, false, null);
+            new DesktopNotifier(ui).failed(StoryNotifications.GENERATION, false, null);
             UIPushGuard.push(ui);
         });
     }

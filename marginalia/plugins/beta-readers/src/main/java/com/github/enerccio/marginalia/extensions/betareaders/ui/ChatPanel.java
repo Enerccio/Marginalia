@@ -100,7 +100,7 @@ public class ChatPanel extends VerticalLayout {
         this.chat = chat;
         this.service = service;
         this.onBusy = onBusy;
-        request.book(manuscript);
+        request.container(manuscript);
         // the story changes in the request of the user, the panel looks at it then
         attributes = ThreadCopyRequestAttributes.create();
 

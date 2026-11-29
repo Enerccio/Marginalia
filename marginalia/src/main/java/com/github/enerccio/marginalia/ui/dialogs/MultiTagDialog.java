@@ -60,7 +60,7 @@ public class MultiTagDialog extends Dialog implements LLMInteract {
      * What the dialog tags.
      */
     public enum Kind {
-        BOOKS(Manuscript.class, L.LABEL_TAG_BOOKS),
+        BOOKS(Manuscript.class, M_L.LABEL_TAG_BOOKS),
         FOLDERS(Folder.class, M_L.LABEL_TAG_FOLDERS),
         LOREBOOKS(Lorebook.class, M_L.LABEL_TAG_LOREBOOKS),
         ENTRIES(LorebookEntry.class, M_L.LABEL_TAG_ENTRIES);

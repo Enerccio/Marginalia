@@ -6,7 +6,6 @@ import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.ImpersonateService;
-import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
@@ -32,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.function.Consumer;
+import com.github.enerccio.marginalia.domain.service.StoryNotifications;
 
 /**
  * Lets the model draft the instructions of the next turn in the place of the author (the new turn form of the desktop and the phone
@@ -89,7 +89,7 @@ public class ImpersonateDialog extends Dialog {
         this.turn = turn;
         this.outline = StringUtils.trimToEmpty(outline);
         this.onUse = onUse;
-        this.request = WindowRun.of(this, NotificationService.IMPERSONATE, () -> loc.getValue(M_L.LABEL_IMPERSONATING)).book(manuscript);
+        this.request = WindowRun.of(this, StoryNotifications.IMPERSONATE, () -> loc.getValue(M_L.LABEL_IMPERSONATING)).container(manuscript);
 
         setHeaderTitle(loc.getValue(L.LABEL_IMPERSONATE));
         setWidth("min(900px, 95vw)");
@@ -192,7 +192,7 @@ public class ImpersonateDialog extends Dialog {
                 request.finished();
                 ui.access(() -> {
                     finish(reasoning, text);
-                    new DesktopNotifier(ui).finished(NotificationService.IMPERSONATE, false, manuscript.getName());
+                    new DesktopNotifier(ui).finished(StoryNotifications.IMPERSONATE, false, manuscript.getName());
                     UIPushGuard.push(ui);
                 });
             }
@@ -212,7 +212,7 @@ public class ImpersonateDialog extends Dialog {
                 ui.access(() -> {
                     showGenerating(false);
                     UIUtils.inferenceError(loc, throwable);
-                    new DesktopNotifier(ui).failed(NotificationService.IMPERSONATE, false, manuscript.getName());
+                    new DesktopNotifier(ui).failed(StoryNotifications.IMPERSONATE, false, manuscript.getName());
                     UIPushGuard.push(ui);
                 });
             }

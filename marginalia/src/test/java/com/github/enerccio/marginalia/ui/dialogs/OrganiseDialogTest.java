@@ -10,7 +10,6 @@ import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.llm.commons.ui.shortcuts.KeyBindings;
-import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
 
 /**
  * The structure of the two-pane dialog: what the panes load and how they move about.
@@ -373,7 +373,7 @@ class OrganiseDialogTest extends MarginaliaTestBase {
                 "Folder settings (i)", "Mass Change Model/Protocol (p)", "Mass Change Language (l)", "Mass Rename (Shift+n)", "Tag books (t)", "Advanced search (f)", "Show folder in the list (o)");
 
         UserSetting setting = settingService.getOrCreate(UserSetting.class);
-        setting.setKeyBindings(KeyBindings.toStored(setting.getKeyBindings(), Map.of(ShortcutActions.ORGANISE_COPY, "F5", ShortcutActions.ORGANISE_MOVE, "")));
+        setting.setKeyBindings(KeyBindings.toStored(setting.getKeyBindings(), Map.of(MarginaliaShortcuts.ORGANISE_COPY, "F5", MarginaliaShortcuts.ORGANISE_MOVE, "")));
         settingService.save(setting);
 
         assertThat(dialog(null, null).buttons()).startsWith("Copy (F5)", "Move");
@@ -434,8 +434,8 @@ class OrganiseDialogTest extends MarginaliaTestBase {
         OrganiseDialog dialog = dialog(scifi, null);
         assertThat(dialog.cursor(true)).isEqualTo("..");
 
-        dialog.press(ShortcutActions.ORGANISE_RENAME);
-        dialog.press(ShortcutActions.ORGANISE_DELETE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_RENAME);
+        dialog.press(MarginaliaShortcuts.ORGANISE_DELETE);
 
         assertThat(dialog.names(true)).containsExactly("..", "Expanse", "Leviathan");
     }
@@ -460,17 +460,17 @@ class OrganiseDialogTest extends MarginaliaTestBase {
         dialog.cursorOn(true, "alpha");
         dialog.press("Space");
 
-        dialog.press(ShortcutActions.ORGANISE_MODEL_PROTOCOL);
-        dialog.press(ShortcutActions.ORGANISE_LANGUAGE);
-        dialog.press(ShortcutActions.ORGANISE_MASS_RENAME);
-        dialog.press(ShortcutActions.ORGANISE_TAG_BOOKS);
-        dialog.press(ShortcutActions.ORGANISE_SEARCH);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MODEL_PROTOCOL);
+        dialog.press(MarginaliaShortcuts.ORGANISE_LANGUAGE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MASS_RENAME);
+        dialog.press(MarginaliaShortcuts.ORGANISE_TAG_BOOKS);
+        dialog.press(MarginaliaShortcuts.ORGANISE_SEARCH);
 
         dialog.press("Space");
-        dialog.press(ShortcutActions.ORGANISE_MODEL_PROTOCOL);
-        dialog.press(ShortcutActions.ORGANISE_LANGUAGE);
-        dialog.press(ShortcutActions.ORGANISE_MASS_RENAME);
-        dialog.press(ShortcutActions.ORGANISE_TAG_BOOKS);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MODEL_PROTOCOL);
+        dialog.press(MarginaliaShortcuts.ORGANISE_LANGUAGE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_MASS_RENAME);
+        dialog.press(MarginaliaShortcuts.ORGANISE_TAG_BOOKS);
     }
 
     @Test
@@ -479,9 +479,9 @@ class OrganiseDialogTest extends MarginaliaTestBase {
         List<Folder> shown = new ArrayList<>();
         dialog.setOnShowInList(shown::add);
 
-        dialog.press(ShortcutActions.ORGANISE_SHOW_IN_LIST);
-        dialog.press(ShortcutActions.ORGANISE_SWITCH_PANE);
-        dialog.press(ShortcutActions.ORGANISE_SHOW_IN_LIST);
+        dialog.press(MarginaliaShortcuts.ORGANISE_SHOW_IN_LIST);
+        dialog.press(MarginaliaShortcuts.ORGANISE_SWITCH_PANE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_SHOW_IN_LIST);
 
         assertThat(shown).hasSize(2);
         assertThat(shown.get(0)).as("the top level").isNull();
@@ -507,10 +507,10 @@ class OrganiseDialogTest extends MarginaliaTestBase {
         OrganiseDialog dialog = dialog(null, scifi);
         assertThat(dialog.leftActive()).isTrue();
 
-        dialog.press(ShortcutActions.ORGANISE_SWITCH_PANE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_SWITCH_PANE);
         assertThat(dialog.leftActive()).isFalse();
 
-        dialog.press(ShortcutActions.ORGANISE_SWITCH_PANE);
+        dialog.press(MarginaliaShortcuts.ORGANISE_SWITCH_PANE);
         assertThat(dialog.leftActive()).isTrue();
         assertThat(dialog.buttons()).as("a key only, no button").hasSize(12);
     }
