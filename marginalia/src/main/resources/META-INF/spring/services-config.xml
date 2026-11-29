@@ -33,6 +33,9 @@
 
     <bean class="com.github.enerccio.marginalia.api.BookApiTargets" />
 
+    <!-- GET /api/v1/folders, the folders of the books -->
+    <bean class="com.github.enerccio.marginalia.api.FoldersApiRoute" />
+
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.InferenceServicesImpl">
         <property name="inferenceProviders">
             <list>

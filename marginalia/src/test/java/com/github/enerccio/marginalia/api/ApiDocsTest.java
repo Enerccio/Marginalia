@@ -18,14 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -133,18 +127,15 @@ class ApiDocsTest extends MarginaliaTestBase {
     }
 
     @Test
-    void theDescriptionListsExactlyTheCallsOfTheDispatcher() throws Exception {
-        String source = Files.readString(Path.of("platform/src/main/java/com/github/enerccio/llm/commons/api/ApiDispatcher.java"));
-        Matcher m = Pattern.compile("call\\.is\\(\"(\\w+)\"((?:,\\s*\"[^\"]*\")*)\\)").matcher(source);
-        Set<String> answered = new TreeSet<>();
-        while (m.find()) {
-            String segments = Pattern.compile("\"([^\"]*)\"").matcher(m.group(2)).results().map(r -> r.group(1))
-                    .collect(Collectors.joining("/"));
-            answered.add(m.group(1) + " /" + segments);
-        }
-        Set<String> documented = ApiDocs.ROUTES.stream().map(r -> r.method() + " " + r.path().replaceAll("\\{\\w+}", "*"))
-                .collect(Collectors.toCollection(TreeSet::new));
-        assertThat(answered).as("the calls found in ApiDispatcher").hasSizeGreaterThan(10);
-        assertThat(documented).isEqualTo(answered);
+    void theBooksAndTheirFoldersAreCallsOfMarginalia() {
+        // the fixed calls are checked against the dispatcher in the platform (ApiRoutesTest)
+        assertThat(dispatcher.routes()).extracting(r -> r.method() + " " + r.path()).contains("GET /books", "GET /folders",
+                "POST /books/{book}/commands/{command}");
+        JsonObject paths = paths(get(null, "/api/v1/openapi.json"));
+        JsonObject books = paths.getAsJsonObject("/books").getAsJsonObject("get");
+        assertThat(books.getAsJsonArray("parameters").get(0).getAsJsonObject().getAsJsonObject("schema").get("type").getAsString())
+                .as("all is true or false").isEqualTo("boolean");
+        assertThat(paths.getAsJsonObject("/books/{book}/commands/{command}").getAsJsonObject("post").getAsJsonArray("parameters")
+                .get(0).getAsJsonObject().get("description").getAsString()).contains("GET /books");
     }
 }
