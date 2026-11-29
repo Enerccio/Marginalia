@@ -1,9 +1,12 @@
 package com.github.enerccio.marginalia.ui.menu;
 
-import com.github.enerccio.llm.commons.ui.menu.MenuKind;
+import com.github.enerccio.marginalia.ui.menu.MenuKind;
+import com.github.enerccio.llm.commons.ui.menu.BuiltMenu;
+import com.github.enerccio.llm.commons.ui.menu.MenuDefinition;
+import com.github.enerccio.llm.commons.ui.menu.MenuNode;
 import com.github.enerccio.llm.commons.ui.menu.MenuPath;
 import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
-import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
+import com.github.enerccio.marginalia.ui.menu.StoryMenuKeys;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
@@ -54,8 +57,8 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         registry.unregisterAll("test");
     }
 
-    private static List<String> keys(MenuDefinition definition) {
-        return definition.getItems().stream().map(StoryMenuItem::getKey).collect(Collectors.toList());
+    private static List<String> keys(MenuDefinition<MenuKind, StoryEditor, StoryCard> definition) {
+        return definition.getItems().stream().map(item -> item.getKey()).collect(Collectors.toList());
     }
 
     /**
@@ -165,16 +168,16 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
                 StoryMenuKeys.TEXT_ANNOTATE_SELECTION, StoryMenuKeys.TEXT_REDRAFT_SELECTION, StoryMenuKeys.TEXT_COPY);
     }
 
-    private static List<String> ids(List<MenuNode> nodes) {
+    private static List<String> ids(List<MenuNode<StoryEditor, StoryCard>> nodes) {
         return nodes.stream().map(MenuNode::getId).collect(Collectors.toList());
     }
 
-    private static MenuNode node(List<MenuNode> nodes, String id) {
-        for (MenuNode node : nodes) {
+    private static MenuNode<StoryEditor, StoryCard> node(List<MenuNode<StoryEditor, StoryCard>> nodes, String id) {
+        for (MenuNode<StoryEditor, StoryCard> node : nodes) {
             if (node.getId().equals(id)) {
                 return node;
             }
-            MenuNode inside = node(node.getChildren(), id);
+            MenuNode<StoryEditor, StoryCard> inside = node(node.getChildren(), id);
             if (inside != null) {
                 return inside;
             }
@@ -208,7 +211,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         stored.addProperty("menu." + StoryMenuKeys.DELETE, "Ctrl+Delete");
         setting.setKeyBindings(stored);
 
-        MenuDefinition changed = registry.definition(MenuKind.CARD, false, KeyBindings.of(setting));
+        MenuDefinition<MenuKind, StoryEditor, StoryCard> changed = registry.definition(MenuKind.CARD, false, KeyBindings.of(setting));
         assertThat(changed.keyOf(ShortcutActions.STORY_SWIPE)).isEqualTo("Ctrl+Shift+s");
         assertThat(changed.keyOf("menu." + StoryMenuKeys.DELETE)).isEqualTo("Ctrl+Delete");
         assertThat(changed.keyOf(ShortcutActions.STORY_REGENERATE)).isEqualTo("r");
@@ -237,8 +240,8 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
                         yield null;
                     }
                 });
-        MenuDefinition definition = registry.definition(MenuKind.CARD, false, KeyBindings.of(null));
-        BuiltMenu built = definition.build(menu, loc, editor(new AtomicReference<>(false), calls), () -> card);
+        MenuDefinition<MenuKind, StoryEditor, StoryCard> definition = registry.definition(MenuKind.CARD, false, KeyBindings.of(null));
+        BuiltMenu<StoryEditor, StoryCard> built = definition.build(menu, loc, editor(new AtomicReference<>(false), calls), () -> card);
 
         assertThat(textOf(built.get(StoryMenuKeys.EDIT))).isEqualTo(loc.getValue(L.LABEL_EDIT));
         assertThat(textOf(built.get(StoryMenuKeys.HISTORY))).as("no count while the part has no versions").isEqualTo(loc.getValue(M_L.LABEL_HISTORY));
@@ -270,7 +273,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         ContextMenu menu = new ContextMenu(new Button());
         List<String> calls = new ArrayList<>();
         AtomicReference<Boolean> highlight = new AtomicReference<>(false);
-        BuiltMenu built = registry.definition(MenuKind.TOOLS, false, null).build(menu, loc, editor(highlight, calls), () -> null);
+        BuiltMenu<StoryEditor, StoryCard> built = registry.definition(MenuKind.TOOLS, false, null).build(menu, loc, editor(highlight, calls), () -> null);
 
         MenuItem item = built.get(StoryMenuKeys.HIGHLIGHT_GENERATED);
         assertThat(item.isCheckable()).isTrue();
@@ -285,7 +288,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         ContextMenu cardMenu = new ContextMenu(new Button());
         List<String> cardCalls = new ArrayList<>();
         StoryCard card = card(message("x", false), false, true, cardCalls);
-        BuiltMenu builtCard = registry.definition(MenuKind.CARD, false, null).build(cardMenu, loc, editor(highlight, calls), () -> card);
+        BuiltMenu<StoryEditor, StoryCard> builtCard = registry.definition(MenuKind.CARD, false, null).build(cardMenu, loc, editor(highlight, calls), () -> card);
         ComponentUtil.fireEvent(builtCard.get(StoryMenuKeys.SWIPE), new ClickEvent<>(builtCard.get(StoryMenuKeys.SWIPE)));
         assertThat(cardCalls).containsExactly("swipe");
     }
@@ -295,8 +298,8 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         ContextMenu cardMenu = new ContextMenu(new Button());
         List<String> calls = new ArrayList<>();
         StoryCard card = card(message("x", false), false, true, calls, "Redrafting");
-        MenuDefinition definition = registry.definition(MenuKind.CARD, false, null);
-        BuiltMenu built = definition.build(cardMenu, loc, editor(new AtomicReference<>(false), calls), () -> card);
+        MenuDefinition<MenuKind, StoryEditor, StoryCard> definition = registry.definition(MenuKind.CARD, false, null);
+        BuiltMenu<StoryEditor, StoryCard> built = definition.build(cardMenu, loc, editor(new AtomicReference<>(false), calls), () -> card);
         built.refresh(definition);
 
         for (String key : List.of(StoryMenuKeys.REGENERATE, StoryMenuKeys.SWIPE, StoryMenuKeys.REDRAFT, StoryMenuKeys.ANNOTATE_WITH_AI,
@@ -314,7 +317,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         shown.add(new StoryMenuItem.Choice("Alpha", true, () -> chosen.add("alpha")));
         registry.register("test", StoryMenuItem.tools("test.styles", l -> "Styles", null).choices(story -> new ArrayList<>(shown)));
         ContextMenu menu = new ContextMenu(new Button());
-        BuiltMenu built = registry.definition(MenuKind.TOOLS, false, null).build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
+        BuiltMenu<StoryEditor, StoryCard> built = registry.definition(MenuKind.TOOLS, false, null).build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
 
         MenuItem parent = built.get("test.styles");
         List<MenuItem> entries = parent.getSubMenu().getItems();
@@ -339,7 +342,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         List<String> ran = new ArrayList<>();
         registry.register("test", StoryMenuItem.tools("test.tool", l -> "Tool", story -> ran.add("tool")));
         ContextMenu menu = new ContextMenu(new Button());
-        BuiltMenu built = registry.definition(MenuKind.TOOLS, false, null).build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
+        BuiltMenu<StoryEditor, StoryCard> built = registry.definition(MenuKind.TOOLS, false, null).build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
         MenuItem item = built.get("test.tool");
         assertThat(item.isVisible()).isTrue();
 
@@ -361,7 +364,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
                 .parent("test.review").enabledWhen((part, card) -> reviewed[0]));
         registry.register("test", StoryMenuItem.card("test.orphan", l -> "Orphan", (part, card) -> ran.add("orphan")).parent("test.missing"));
 
-        MenuDefinition definition = registry.definition(MenuKind.CARD, false, KeyBindings.of(null));
+        MenuDefinition<MenuKind, StoryEditor, StoryCard> definition = registry.definition(MenuKind.CARD, false, KeyBindings.of(null));
         assertThat(keys(definition)).contains("test.review", "test.review.view", "test.review.delete").doesNotContain("test.orphan");
         assertThat(definition.keyOf("menu.test.review.view")).isEqualTo("Ctrl+Alt+r");
         assertThat(ShortcutRegistry.get("menu.test.review.view")).isNotNull();
@@ -369,7 +372,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         assertThat(ShortcutRegistry.get("menu.test.review")).isNull();
 
         ContextMenu menu = new ContextMenu(new Button());
-        BuiltMenu built = definition.build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()),
+        BuiltMenu<StoryEditor, StoryCard> built = definition.build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()),
                 () -> card(message("x", false), false, false, new ArrayList<>()));
         MenuItem review = built.get("test.review");
         assertThat(review.getSubMenu().getItems()).hasSize(2);
@@ -396,11 +399,11 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         registry.register("test", StoryMenuItem.tools("test.d", "Alone", story -> {
         }));
 
-        MenuDefinition definition = registry.definition(MenuKind.TOOLS, false, null);
-        MenuNode whatever = node(definition.getRoots(), "Whatever");
+        MenuDefinition<MenuKind, StoryEditor, StoryCard> definition = registry.definition(MenuKind.TOOLS, false, null);
+        MenuNode<StoryEditor, StoryCard> whatever = node(definition.getRoots(), "Whatever");
         assertThat(whatever.isGroup()).isTrue();
         assertThat(whatever.getText(loc, null, null)).as("a group that is not registered shows its name").isEqualTo("Whatever");
-        MenuNode is = whatever.getChildren().getFirst();
+        MenuNode<StoryEditor, StoryCard> is = whatever.getChildren().getFirst();
         assertThat(is.getId()).isEqualTo("Whatever/Is");
         assertThat(ids(is.getChildren())).containsExactly("test.a", "test.b");
         assertThat(is.getChildren().getFirst().getText(loc, null, null)).isEqualTo("Plugin");
@@ -418,10 +421,10 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         registry.group("test", MenuKind.TOOLS, "test-group", l -> "Translated").icon(com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid.STAR::create)
                 .position(MenuPosition.first());
 
-        MenuDefinition definition = registry.definition(MenuKind.TOOLS, false, null);
+        MenuDefinition<MenuKind, StoryEditor, StoryCard> definition = registry.definition(MenuKind.TOOLS, false, null);
         assertThat(ids(definition.getRoots()).getFirst()).isEqualTo("test-group");
         ContextMenu menu = new ContextMenu(new Button());
-        BuiltMenu built = definition.build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
+        BuiltMenu<StoryEditor, StoryCard> built = definition.build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
         assertThat(textOf(built.getGroup("test-group"))).isEqualTo("Translated");
         assertThat(built.getGroup("test-group").getSubMenu().getItems()).hasSize(1);
         assertThat(built.get("test.item").isVisible()).isTrue();
@@ -501,7 +504,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         }).path("test-sep").separatorAfter().visibleWhen((part, card) -> shown[2]));
 
         ContextMenu menu = new ContextMenu(new Button());
-        BuiltMenu built = registry.definition(MenuKind.TOOLS, false, null)
+        BuiltMenu<StoryEditor, StoryCard> built = registry.definition(MenuKind.TOOLS, false, null)
                 .build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
         MenuItem group = built.getGroup("test-sep");
         java.util.function.Supplier<List<Boolean>> lines = () -> group.getSubMenu().getChildren().filter(c -> c instanceof com.vaadin.flow.component.html.Hr)
@@ -529,7 +532,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
     @Test
     void aMenuIsRefreshedWithADefinitionThatWasAskedLaterAndKeepsItsShape() {
         ContextMenu menu = new ContextMenu(new Button());
-        BuiltMenu built = registry.definition(MenuKind.TOOLS, false, KeyBindings.of(null))
+        BuiltMenu<StoryEditor, StoryCard> built = registry.definition(MenuKind.TOOLS, false, KeyBindings.of(null))
                 .build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
         List<String> before = menu.getItems().stream().map(MenuItem::getText).collect(Collectors.toList());
 

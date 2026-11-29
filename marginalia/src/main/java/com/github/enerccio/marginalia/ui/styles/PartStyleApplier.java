@@ -6,7 +6,7 @@ import com.github.enerccio.marginalia.domain.styles.PartStyle;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
-import com.github.enerccio.marginalia.ui.menu.StoryMenuItem.Choice;
+import com.github.enerccio.llm.commons.ui.menu.MenuItemDefinition.Choice;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasStyle;

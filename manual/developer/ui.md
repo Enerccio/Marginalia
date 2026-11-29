@@ -822,10 +822,10 @@ element is found through shadow roots). Before it fires the event the script sen
 ### Menus of the story editor
 
 The three menus that act on the story are not written item by item in the story tabs, they are built from the `StoryMenuRegistry`
-(`ui.menu`, a Spring bean that fills itself in `afterPropertiesSet`): the settings menu (`MenuKind.TOOLS`, the cogs of the story), the
+(`ui.menu`, a Spring bean that fills itself in `afterPropertiesSet`; it is the platform's generic `MenuRegistry<K, H, T, I>` with Marginalia's `MenuKind` as the kinds, `StoryEditor` as the host, `StoryCard` as the target and `StoryMenuItem` as the items, the keys plain strings): the settings menu (`MenuKind.TOOLS`, the cogs of the story), the
 menu of a part (`CARD`, the hamburger button of a card) and the right click menu of its text (`TEXT`).
 
-- `StoryMenuItem` defines an item: its key (`StoryMenuKeys` has the ones of the application, a plugin prefixes its own), the label, an optional
+- `StoryMenuItem` (the platform's `MenuItemDefinition`, with the factories `tools`, `card` and `text`) defines an item: its key (`StoryMenuKeys` has the ones of the application, a plugin prefixes its own), the label, an optional
   icon, the **callback** (`Consumer<StoryEditor>` for the tools menu, `BiConsumer<StoryEditor, StoryCard>` for the other two), an optional
   default key (null = none), the `phone` flag (default true, `false` for the items only the desktop shows), `visibleWhen` / `enabledWhen` /
   `checkedWhen` predicates and `contextLabel` (text that depends on the part: *Edit* / *Save*) that are asked each time the menu opens, a
@@ -840,7 +840,7 @@ menu of a part (`CARD`, the hamburger button of a card) and the right click menu
   application's groups are `StoryMenuKeys.GROUP_*` (settings menu: *Appearance*, *Analysis*, *Import & export*, *Clean up*, *Layout*; menu of a part: *Annotations*,
   *Summary*, *Inspect*, *Branch & merge*, *Translate*; the menu of the text of a part has *Translate* too: the translators' items, a
   group with no item is hidden). `MenuPosition` (`first`, `last`, `index`, `before`, `after`) orders a level; it is resolved in
-  `StoryMenuRegistry.tree` each time a definition is asked, in this order: the entries without a position by registration, `first` in front, `index`, then the
+  `MenuRegistry.tree` each time a definition is asked, in this order: the entries without a position by registration, `first` in front, `index`, then the
   `before` / `after` ones (repeated, an anchor can be an entry that is placed too; the ones whose anchor is not there, or that ask for each other, go to the end),
   then `last`. `children(kind, path)` and `positionOf(kind, id)` tell an extension where things are.
 - `StoryMenuRegistry.definition(kind, phone, bindings)` returns a `MenuDefinition`: the tree (`getRoots()` of `MenuNode`s, a node is an item or a group with its

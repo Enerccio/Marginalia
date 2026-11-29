@@ -14,7 +14,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuItem;
-import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
+import com.github.enerccio.marginalia.ui.menu.StoryMenuKeys;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.notification.Notification;

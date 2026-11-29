@@ -33,8 +33,8 @@ import com.github.enerccio.marginalia.ui.dialogs.phone.PhoneStatisticsDialog;
 import com.github.enerccio.marginalia.ui.dialogs.phone.PhoneSummariesDialog;
 import com.github.enerccio.marginalia.ui.dialogs.search.ManuscriptSearchReplaceDialog;
 import com.github.enerccio.marginalia.ui.dialogs.story.*;
-import com.github.enerccio.marginalia.ui.menu.BuiltMenu;
-import com.github.enerccio.llm.commons.ui.menu.MenuKind;
+import com.github.enerccio.llm.commons.ui.menu.BuiltMenu;
+import com.github.enerccio.marginalia.ui.menu.MenuKind;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuItem;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry;
 import com.github.enerccio.marginalia.ui.styles.PartStyleApplier;
@@ -133,7 +133,7 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
     private MenuBar menuBar;
     private MenuItem summariesMenuItem;
     private MenuItem cogsMenuItem;
-    private BuiltMenu toolsMenu;
+    private BuiltMenu<StoryEditor, StoryCard> toolsMenu;
     private Button actionButton;
 
     @PublicAPI(from = "1.1.0", type = Popover.class)
@@ -1163,8 +1163,8 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
         });
         @PublicAPI(from = "1.1.0", type = ContextMenu.class)
         private ContextMenu hamburgerMenu;
-        private BuiltMenu cardMenu;
-        private BuiltMenu textMenu;
+        private BuiltMenu<StoryEditor, StoryCard> cardMenu;
+        private BuiltMenu<StoryEditor, StoryCard> textMenu;
         private boolean menuItemsCreated;
         private Details reasoningDetails;
         private Markdown reasoningMarkdown;

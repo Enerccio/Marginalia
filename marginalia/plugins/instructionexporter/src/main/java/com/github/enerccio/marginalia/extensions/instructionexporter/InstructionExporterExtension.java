@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuItem;
-import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
+import com.github.enerccio.marginalia.ui.menu.StoryMenuKeys;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.notification.Notification;

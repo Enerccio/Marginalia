@@ -169,7 +169,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
     private CommandResultView commandResultView;
     private MenuItem summariesMenuItem;
     private MenuItem cogsMenuItem;
-    private BuiltMenu toolsMenu;
+    private BuiltMenu<StoryEditor, StoryCard> toolsMenu;
     private Button actionButton;
 
     @PublicAPI(from = "1.1.0", type = Popover.class)
@@ -580,7 +580,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
     @PublicAPI(from = "1.9.1",
             returns = @APIReturn(type = MenuDefinition.class),
             parameters = {@APIParameter(name = "kind", type = MenuKind.class)})
-    private MenuDefinition menuDefinition(MenuKind kind) {
+    private MenuDefinition<MenuKind, StoryEditor, StoryCard> menuDefinition(MenuKind kind) {
         return menuRegistry.definition(kind, false, keyBindings);
     }
 
@@ -1704,8 +1704,8 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         });
         @PublicAPI(from = "1.1.0", type = ContextMenu.class)
         private ContextMenu hamburgerMenu;
-        private BuiltMenu cardMenu;
-        private BuiltMenu textMenu;
+        private BuiltMenu<StoryEditor, StoryCard> cardMenu;
+        private BuiltMenu<StoryEditor, StoryCard> textMenu;
         private boolean menuItemsCreated;
         private Details reasoningDetails;
         private Markdown reasoningMarkdown;

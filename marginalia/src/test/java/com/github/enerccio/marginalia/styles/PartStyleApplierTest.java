@@ -6,7 +6,7 @@ import com.github.enerccio.marginalia.domain.styles.PartStyle;
 import com.github.enerccio.marginalia.domain.styles.PartStyleOption;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.menu.StoryMenuItem.Choice;
+import com.github.enerccio.llm.commons.ui.menu.MenuItemDefinition.Choice;
 import com.github.enerccio.marginalia.ui.styles.PartStyleApplier;
 import com.vaadin.flow.component.html.Div;
 import org.junit.jupiter.api.BeforeEach;
