@@ -22,7 +22,7 @@ something. [Architecture](architecture.md) explains how the parts work together;
 ```
 Marginalia/
 ├── marginalia/              the application - a Maven project (see below)
-│   ├── platform/            the platform (llm-vaadin-commons JAR, packages com.github.enerccio.llm.commons): the classes without a story concept
+│   ├── platform/            git submodule: the platform (llm-vaadin-commons JAR, packages com.github.enerccio.llm.commons): the classes without a story concept
 │   ├── libs/                code that plugins share, one Maven project each (`translator-common`, `story-tracker-common` and `http-hooks`, embedded in the bundles that use them)
 │   └── plugins/             bundled extensions, one Maven project each
 ├── manual/                  sources of this manual (Retype, Markdown)

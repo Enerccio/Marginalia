@@ -65,6 +65,8 @@ rem Remember what runs now, so that a build that fails after the pull is made ag
 
 rem Pull the new code
 git pull || goto :fail_pull
+rem the platform (marginalia\platform) is the submodule llm-vaadin-commons, at the commit the pull brought
+git submodule sync -q && git submodule update --init --recursive || goto :fail_pull
 
 rem Build the plugins in a container (compose file in marginalia\plugins, jars end up in its build folder)
 set PLUGINS_COMPOSE=marginalia\plugins\docker-compose.yml

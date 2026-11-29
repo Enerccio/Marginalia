@@ -22,7 +22,7 @@ Planned work is in [`TODO.md`](TODO.md); known bugs are in [`TODO.BUGS.md`](TODO
 
 ## Setting up
 
-You need **JDK 25** and **Maven 3.9**, and you must build from a **git clone** (the build reads git information).
+You need **JDK 25** and **Maven 3.9**, and you must build from a **git clone** (the build reads git information) with its submodule: `marginalia/platform` is the library [llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons) (`git clone --recurse-submodules`, or `git submodule update --init` in an existing clone).
 Everything is run from the `marginalia/` directory:
 
 ```sh

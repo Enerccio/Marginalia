@@ -38,7 +38,8 @@ back.
       class names an `app` class, or when a class has no layer. Today's references are in
       `layers/allowed-leaks.txt`, which may only shrink (a fixed one fails until its line is deleted); Phase 1 empties
       it. At the start: 153 references from 33 platform classes. `-Dlayers.update=true` rewrites the list after a change of the map.
-- [x] Phase 2 is done: the module border itself enforces this; the test stays to keep the split packages honest.
+- [x] Phase 2 is done: the module border itself enforces this. Phase 3 removed the test and the layer files (no split
+      packages any more: the platform is `com.github.enerccio.llm.commons`).
 
 ### First cut of the map
 
@@ -309,23 +310,23 @@ application or plugins too.
 
 ### Steps
 
-1. [ ] **Rename in place** (still one repository; Marginalia, the libraries and all plugins follow; full suite):
+1. [x] **Rename in place** (still one repository; Marginalia, the libraries and all plugins follow; full suite):
    the packages, the neutral names and texts, the settings for the stored values, the migrations of the class names,
    the platform's POM without a parent, version 1.0.0; remove `LayerDependencyTest` and the layer files.
-2. [ ] **Split the history:** `git subtree split --prefix=marginalia/platform`, the branch becomes `master` of
+2. [x] **Split the history:** `git subtree split --prefix=marginalia/platform`, the branch becomes `master` of
    `../llm-vaadin-commons`, plus its own `README.md`, `LICENSE`, `.gitignore`, `CLAUDE.md`, `CHANGELOG.MD`, a workflow
    that builds and tests it, `dependabot.yml`. Pushing it to GitHub is the user's call.
-3. [ ] **Swap the folder for the submodule** (`.gitmodules`, relative URL `../llm-vaadin-commons` as Joi does it).
-4. [ ] **Marginalia's CI and scripts:** `submodules: true` on every `actions/checkout` (`server.yml` twice,
+3. [x] **Swap the folder for the submodule** (`.gitmodules`, relative URL `../llm-vaadin-commons` as Joi does it).
+4. [x] **Marginalia's CI and scripts:** `submodules: true` on every `actions/checkout` (`server.yml` twice,
    `desktop.yml`, `health.yml`); `rebuild.sh` / `rebuild.bat` pull and update the submodule (also the check for a new
    version); the Dockerfile fails early with a message when the submodule is empty; worktrees need
    `git submodule update --init`.
-5. [ ] **Docs:** Marginalia's `CLAUDE.md` (the submodule: commit and push inside it first, then the pointer), the
+5. [x] **Docs:** Marginalia's `CLAUDE.md` (the submodule: commit and push inside it first, then the pointer), the
    developer pages name the new packages and artifact; the platform's pages move to its repository later (the split of
    the pages: as listed below), until then they stay in Marginalia's manual with paths into the submodule.
-6. [ ] **Changelog:** Marginalia's entry (plugins must be rebuilt: the packages, `MarginaliaExtension`, the JS events);
+6. [x] **Changelog:** Marginalia's entry (plugins must be rebuilt: the packages, `MarginaliaExtension`, the JS events);
    the platform's `CHANGELOG.MD` starts at 1.0.0.
-7. [ ] **`../joi/REFACTOR.md`:** what Joi has to change (submodule, coordinates, packages, the renamed types and events,
+7. [x] **`../joi/REFACTOR.md`:** what Joi has to change (submodule, coordinates, packages, the renamed types and events,
    the settings for its stored values, the login line).
 
 The later split of the developer pages: platform-only pages move as they are (`custom-components.md`,
@@ -333,6 +334,14 @@ The later split of the developer pages: platform-only pages move as they are (`c
 `commands/command-bar.md`, `commands/index.md`, `plugins/gpu-locks.md`, `plugins/overview.md`,
 `plugins/ai-providers.md`); mostly-application pages turn their platform paragraphs into links. Marginalia's
 `plugins/index.md` stays the entry point for plugin authors.
+
+State (2026-11-29, branch `platform-split`): all seven steps done locally. No migration of class names was needed:
+`t2e.clazz` and `resources.clazz` hold only application entities (`Manuscript`, `Lorebook`, `LorebookEntry`, `Folder`,
+`ChatMessage`), which kept their packages. Full suites: platform alone 946, Marginalia 4,275, plugins and libraries
+green. Left: create `Enerccio/llm-vaadin-commons` on GitHub and push it before Marginalia's branch (CI and the
+servers resolve the relative URL there); a fresh `--recurse-submodules` clone and the desktop/Docker builds once it is
+pushed; re-verify and stamp the developer pages `tools/check_dev_docs.py` flags (42, since `d479667bb`); a
+`PublicAPISignatureTest` of the platform's own (today Marginalia's covers both).
 
 Done when a fresh `git clone --recurse-submodules` of Marginalia builds the WAR, the desktop app and all plugins and the
 full suite passes, the platform repository builds and tests alone, and nothing in the platform says Marginalia

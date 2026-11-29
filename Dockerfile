@@ -11,6 +11,7 @@ WORKDIR /build/marginalia
 # (marginalia/platform) brings the libraries; the application's own POM can't be resolved before the platform is
 # installed, so what only it needs (its build plugins, the test libraries) is downloaded by the build below
 COPY pom.xml /build/pom.xml
+# marginalia/platform is the git submodule llm-vaadin-commons: an empty folder means it was not checked out
 COPY marginalia/platform/pom.xml ./platform/pom.xml
 COPY marginalia/pom.xml .
 RUN mvn install -N -B -f /build/pom.xml \

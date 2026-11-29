@@ -43,6 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          submodules: true   # marginalia/platform is llm-vaadin-commons
           # git-commit-id-plugin reads commit and closest tag
           fetch-depth: 0
 
@@ -121,6 +122,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          submodules: true   # marginalia/platform is llm-vaadin-commons
           fetch-depth: 0
 
       - uses: actions/setup-java@v6

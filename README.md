@@ -174,7 +174,7 @@ marginalia --no-browser --no-tray
 For several users or access from other devices.
 
 ```sh
-git clone https://github.com/Enerccio/Marginalia.git
+git clone --recurse-submodules https://github.com/Enerccio/Marginalia.git
 cd Marginalia
 docker compose up -d
 ```

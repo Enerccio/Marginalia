@@ -66,7 +66,7 @@ Marginalia/
 The shortest path from a fresh clone to a running instance:
 
 ```sh
-git clone https://github.com/Enerccio/Marginalia.git
+git clone --recurse-submodules https://github.com/Enerccio/Marginalia.git
 cd Marginalia/marginalia
 mvn package -DskipTests                     # target/marginalia-1.9.0.war
 ```

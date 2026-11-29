@@ -79,6 +79,8 @@ write_deployed "$DEPLOYED"
 
 # Pull the new code
 git pull || fail "Git pull failed"
+# the platform (marginalia/platform) is the submodule llm-vaadin-commons, at the commit the pull brought
+git submodule sync -q && git submodule update --init --recursive || fail "Git submodule update failed"
 
 # Build the plugins in a container (compose file in marginalia/plugins, jars end up in its build folder)
 PLUGINS_COMPOSE="marginalia/plugins/docker-compose.yml"

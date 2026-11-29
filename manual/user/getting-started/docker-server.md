@@ -17,7 +17,7 @@ gets their own books, lorebooks, inference providers and protocols.
 ## Install
 
 ```sh
-git clone https://github.com/Enerccio/Marginalia.git
+git clone --recurse-submodules https://github.com/Enerccio/Marginalia.git
 cd Marginalia
 docker compose up -d
 ```

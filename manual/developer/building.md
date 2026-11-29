@@ -42,7 +42,10 @@ application is the Maven project in `marginalia/`. It depends on the **platform*
 without a story concept that other applications can build on, in the packages `com.github.enerccio.llm.commons.*`
 (see `TODO.REFACTOR.md`). The application names itself to it in `META-INF/build-info/build-info.properties`
 (`application-name`, `application-id`, `application-manual`): the id `marginalia` is the prefix of the settings,
-cookies, browser storage keys and backup files the platform keeps, so they keep their names. The platform weaves its own classes (AspectJ for `@Configurable`, the
+cookies, browser storage keys and backup files the platform keeps, so they keep their names. The library has its own repository
+([llm-vaadin-commons](https://github.com/Enerccio/llm-vaadin-commons)) and is a **git submodule** in `marginalia/platform`:
+clone with `--recurse-submodules` (or run `git submodule update --init`); a change of the platform is a commit there
+and a bump of the submodule here. The platform weaves its own classes (AspectJ for `@Configurable`, the
 `BuildTimeWeaver` for `@Extendable`), so the application weaves only its own. From the root, `-pl marginalia -am`
 builds the platform first; a build in `marginalia/` alone takes the platform from `~/.m2`, so install it first when
 it changed:
