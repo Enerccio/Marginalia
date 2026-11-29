@@ -15,10 +15,11 @@
   <modules>
     <module>marginalia/platform</module>
     <module>marginalia</module>
+    <!-- the submodule llm-vaadin-commons-extensions: the extensions that need only the platform (own parent POM and version) -->
+    <module>marginalia/commons-extensions</module>
     <module>marginalia/libs/http-hooks</module>
     <module>marginalia/libs/story-tracker-common</module>
     <module>marginalia/libs/translator-common</module>
-    <module>marginalia/plugins/anthropic</module>
     <module>marginalia/plugins/arc-outline</module>
     <module>marginalia/plugins/audiobook</module>
     <module>marginalia/plugins/authorsnote</module>
@@ -30,9 +31,6 @@
     <module>marginalia/plugins/conlang-translator</module>
     <module>marginalia/plugins/image-generator</module>
     <module>marginalia/plugins/instructionexporter</module>
-    <module>marginalia/plugins/gemma4toolsfix</module>
-    <module>marginalia/plugins/google-genai</module>
-    <module>marginalia/plugins/grok</module>
     <module>marginalia/plugins/knowledge-tracker</module>
     <module>marginalia/plugins/lore-generator</module>
     <module>marginalia/plugins/lorebookvcs</module>

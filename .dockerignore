@@ -4,5 +4,6 @@ marginalia/platform/target/
 /data/
 /marginalia/node_modules/
 /marginalia/plugins/*/target/
+/marginalia/commons-extensions/*/target/
 /marginalia/plugins/build/
 /marginalia/libs/*/target/

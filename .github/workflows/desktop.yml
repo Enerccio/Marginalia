@@ -130,7 +130,13 @@ jobs:
             cp "$dir"/target/*.jar ../../plugin-jars/
             echo "::endgroup::"
           done
-          ls -l ../../plugin-jars
+
+      - name: Build the extensions of llm-vaadin-commons-extensions
+        # the submodule marginalia/commons-extensions: the extensions that need only the platform, against the platform installed above
+        run: |
+          mvn -f commons-extensions/pom.xml package
+          cp commons-extensions/*/target/*.jar ../plugin-jars/
+          ls -l ../plugin-jars
 
       - name: Smoke test of the plugins
         # every JAR is loaded into the Spring context of the tests on a real OSGi framework: it must verify (its decorators name

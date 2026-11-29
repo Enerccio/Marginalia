@@ -219,11 +219,12 @@ model. Then create a book, choose the provider and a protocol, and start writing
 ## Extensions
 
 Extensions are OSGi bundles (JAR files). Administrators install them in *Admin → Extensions*; they are stored in
-`~/.marginalia/extensions`. Thirty plugins are included in [`marginalia/plugins`](marginalia/plugins/README.md) and
-built separately with Maven, or in Docker (see the plugins README):
+`~/.marginalia/extensions`. Twenty-seven plugins are included in [`marginalia/plugins`](marginalia/plugins/README.md), and four extensions that need no
+Marginalia come from [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) (the submodule
+`marginalia/commons-extensions`); all are built separately with Maven, or in Docker (see the plugins README):
 
-- [Anthropic Claude](marginalia/plugins/anthropic/README.md) - Anthropic's Claude models as an inference provider, over the Anthropic Java SDK,
-- [xAI Grok](marginalia/plugins/grok/README.md) - xAI's Grok models as an inference provider, over the xAI REST API,
+- [Anthropic Claude](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/anthropic) - Anthropic's Claude models as an inference provider, over the Anthropic Java SDK,
+- [xAI Grok](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/grok) - xAI's Grok models as an inference provider, over the xAI REST API,
   with the reasoning shown apart from the answer and the usage xAI reports.
 - [Arc Outline](marginalia/plugins/arc-outline/README.md) - the arcs of the book and their chapters in the story sidebar, written by the model if you want,
 - [Audiobook](marginalia/plugins/audiobook/README.md) - (stub) a book as an audiobook with a text-to-speech server and a voice per character,
@@ -234,8 +235,8 @@ built separately with Maven, or in Docker (see the plugins README):
 - [Character Tracker](marginalia/plugins/character-tracker/README.md) - the characters of the book with their relationships and a map of them,
 - [Chinese localization](marginalia/plugins/chineselocalization/README.md) - Simplified Chinese as a language of the interface (the example for adding a language),
 - [Conlang Translator](marginalia/plugins/conlang-translator/README.md) - the speech of your characters in a constructed language (rules and a lexicon, written with the model's help), the English kept behind it as the source every model reads,
-- [Gemma 4 tools fix](marginalia/plugins/gemma4toolsfix/README.md) - function calling with Gemma 4 models whose API wants another role for tool results,
-- [Google Gemini](marginalia/plugins/google-genai/README.md) - Google's Gemini models as an inference provider, over the Google Gen AI SDK,
+- [Gemma 4 tools fix](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/gemma4toolsfix) - function calling with Gemma 4 models whose API wants another role for tool results,
+- [Google Gemini](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/google-genai) - Google's Gemini models as an inference provider, over the Google Gen AI SDK,
 - [Image Generator](marginalia/plugins/image-generator/README.md) - make an image for a part of the story with ComfyUI or an OpenAI-style images API, the model writes the prompt,
 - [Instruction Exporter](marginalia/plugins/instructionexporter/README.md) - copy the instructions, scene settings and characters of the story to the clipboard,
 - [Knowledge Tracker](marginalia/plugins/knowledge-tracker/README.md) - what the characters you choose know and do not know, put into the prompt (and given to the annotation as facts) so the model stops giving them knowledge they cannot have,

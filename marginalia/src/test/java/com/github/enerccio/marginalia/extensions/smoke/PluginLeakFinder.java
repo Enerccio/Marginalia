@@ -15,13 +15,16 @@ import java.util.function.Function;
  * that is unloaded but still registered somewhere (a decorator, a listener, a command, a provider) shows up here, and so does the
  * class loader it keeps alive.
  * <p>
- * Only the classes of the application ({@code com.github.enerccio.marginalia}) are read field by field; of the JDK only the
+ * Only the classes of the application ({@code com.github.enerccio.marginalia}), of its platform ({@code com.github.enerccio.llm.commons},
+ * where the registries are) and of the extensions of llm-vaadin-commons-extensions ({@code com.github.enerccio.llmc}) are read field
+ * by field; of the JDK only the
  * containers above are opened, other libraries (Hibernate, Vaadin, Spring) are not entered. Weak and soft references do not hold
  * anything and are skipped.
  */
 public final class PluginLeakFinder {
 
-    private static final String APPLICATION_PACKAGE = "com.github.enerccio.marginalia.";
+    private static final List<String> APPLICATION_PACKAGES = List.of("com.github.enerccio.marginalia.", "com.github.enerccio.llm.commons.",
+            "com.github.enerccio.llmc.");
     private static final int MAX_DEPTH = 14;
 
     /** A reference into a plugin: where it was found and which plugin it belongs to. */
@@ -110,12 +113,12 @@ public final class PluginLeakFinder {
             visit(optional.orElse(null), with(path, ".get()"), depth + 1);
             return;
         }
-        if (!type.getName().startsWith(APPLICATION_PACKAGE)) {
+        if (!isApplication(type)) {
             return;
         }
         statics(type, depth);
         for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
-            if (!c.getName().startsWith(APPLICATION_PACKAGE)) {
+            if (!isApplication(c)) {
                 break;
             }
             for (Field field : c.getDeclaredFields()) {
@@ -132,7 +135,7 @@ public final class PluginLeakFinder {
     }
 
     private void statics(Class<?> type, int depth) {
-        for (Class<?> c = type; c != null && c.getName().startsWith(APPLICATION_PACKAGE); c = c.getSuperclass()) {
+        for (Class<?> c = type; c != null && isApplication(c); c = c.getSuperclass()) {
             if (!staticsDone.add(c)) {
                 continue;
             }
@@ -185,5 +188,10 @@ public final class PluginLeakFinder {
             }
         }
         return List.of();
+    }
+
+    private static boolean isApplication(Class<?> type) {
+        String name = type.getName();
+        return APPLICATION_PACKAGES.stream().anyMatch(name::startsWith);
     }
 }

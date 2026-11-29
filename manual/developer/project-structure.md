@@ -24,7 +24,8 @@ Marginalia/
 ├── marginalia/              the application - a Maven project (see below)
 │   ├── platform/            git submodule: the platform (llm-vaadin-commons JAR, packages com.github.enerccio.llm.commons): the classes without a story concept
 │   ├── libs/                code that plugins share, one Maven project each (`translator-common`, `story-tracker-common` and `http-hooks`, embedded in the bundles that use them)
-│   └── plugins/             bundled extensions, one Maven project each
+│   ├── plugins/             bundled extensions, one Maven project each
+│   └── commons-extensions/  git submodule llm-vaadin-commons-extensions: the extensions that need only the platform (anthropic, google-genai, grok, gemma4toolsfix)
 ├── manual/                  sources of this manual (Retype, Markdown)
 │   └── images/              screenshots used by the manual and the READMEs
 ├── docs/                    generated manual (tools/retype_build.sh), ignored by git - a local copy for reading
@@ -65,7 +66,8 @@ marginalia/
 ├── src/main/frontend/            Marginalia's CSS for the Vaadin frontend
 ├── src/desktop/                  desktop launcher and launch scripts (not part of the WAR)
 ├── src/test/                     tests
-└── plugins/                      bundled extensions
+├── plugins/                      bundled extensions
+└── commons-extensions/           the submodule llm-vaadin-commons-extensions (own parent POM, version 2.0.0, packages com.github.enerccio.llmc.extensions)
 ```
 
 The root `pom.xml` is the parent POM and lists the application and every plugin as modules, so `mvn package` there builds
@@ -383,6 +385,11 @@ Test classes mirror the areas they cover (paths relative to `src/test/java/com/g
 
 ## Plugins (`marginalia/plugins/`)
 
+The extensions that need only the platform (Anthropic Claude, Google Gemini, xAI Grok, the Gemma 4 tools fix) are not
+here: they are the submodule `marginalia/commons-extensions`, the repository
+[llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions), with the same layout under
+`com/github/enerccio/llmc/extensions/<name>/` and a POM that depends on the platform only.
+
 Each plugin is a Maven project with `bundle` packaging and the same layout:
 
 ```
@@ -399,15 +406,12 @@ plugins/<name>/
 
 | Plugin | Package | Size |
 |---|---|---|
-| Anthropic Claude | `extensions.anthropic` | Activator and extension, `AnthropicFactory` (the `ExtensionAIFactory`), the settings form, the inference service over the Anthropic Java SDK (embedded in the JAR) and helpers for the messages, the errors and the settings; has unit tests and a test against a fake Messages API. |
 | Arc Outline | `extensions.arcoutline` | Model (arcs, chapters, the in-memory `ArcOutline`, settings, the schema of a generated arc and `GeneratedMappedStoryArc` for the import of a story, whose chapters say the message they begin in; `OutlineNode.part` links an arc or chapter to a part of the active branch), service (outline, prompt building, `mapPart`), a sidebar tab, dialogs (arc, the generators of arcs and chapters on a common `GeneratorDialog`, `StoryImportDialog`, `PlotWizardDialog`), the plot wizard (`WizardChat` with its `WizardMessage`s and `WizardCall`s and the `WizardOptions` of the chats of a book, kept in the attributes of the book; `WizardContext` builds the request of a message: what the model sees, earlier tool calls with their results, the summary of a long chat; `PlotWizardTemplateData` for its prompt), a settings form, `LegacyNameTools` (reads the name categories saved before the tool dialog) and `arcoutline.css`. |
 | Audiobook | `extensions.audiobook` | `AudiobookExtension` (menu items, the settings panel, the viewer's player and the export decorators), `label` (`PieceSplitter` splits the text in code, `LabelPrompt` is the instruction template and `PieceLabeler` / `LabelService` ask the model for the speaker and the delivery of each piece, `ScriptFromLabels` makes the script), `script` (the entries of a part script, the spoken form, the cache keys), `queue` (`ConversionQueue`, a worker thread with the request context of the user, `AudioStore`, `LabelTrace`, what the model said while it labelled a part, shown live by the Convert window and kept with the part by `PartReasoningStore` as a JSON resource, every run), `service` (`AudiobookService`, the Chatterbox backend, `RecoveringBackend` that starts a speech server again when it is gone or every few pieces and makes the piece again, the batch with the requests around it, `ResourceAudioStore` that keeps the audio as resources of the part), `audio` (the joiners for mp3 and wav, ID3 tags, `Ffmpeg` for m4b and the levelling of the loudness), `studio`, `export` (mp3 with chapters, m4b, a zip), `commands`, `model` (backends, actors, the cast, the settings) and `ui` (the settings form, the convert dialog, the studio, the player). Embeds the `http-hooks` library. |
 | Author's Note | `extensions.authorsnote` | Model, service, a sidebar panel, a generation listener and a macro command (`authors-note`). |
 | Beta Readers | `extensions.betareaders` | Model (`BetaChat` with its `BetaMessage`s and `ChatPersona`s, the `Persona` library and the `Medium`s, the settings and the data a book keeps, the kinds of a message: said, scene, presence), service (`BetaReadersService` with the store, `ChatRunner` that asks the model, `PromptBuilder` for the system prompt and the story it sends, `PartsTracker` for what the personas have read, `ReplyReader` / `BetaSchemas` / `TextFormat` for the answer in a schema or as text, `PersonaWriter`, `BetaReadersInherited` for the settings a book and a folder inherit), UI (the tab `BetaReadersView`, `ChatPanel` and its message cards, the dialogs of a new chat, of its settings, of the persona and medium libraries and of who is present). |
 | Chapter Marker | `extensions.chaptermarking` | Activator and extension only - the smallest example. |
 | Character Tracker | `extensions.charactertracker` | Model (characters, relationships, the in-memory `CharacterBook`), service, a sidebar tab, dialogs (character, import from the lorebook, relationship map on `GraphView`) and `charactertracker.css`. |
-| Gemma 4 tools fix | `extensions.gemma4toolsfix` | Activator and extension only; registers a `ToolRoleResolver`. |
-| Google Gemini | `extensions.googlegenai` | Activator and extension, `GoogleGenAiFactory` (the `ExtensionAIFactory`), the settings form, the inference service over the Google Gen AI SDK (embedded in the JAR) and helpers for the messages, the errors and the settings; has unit tests. |
 | Image Generator | `extensions.imagegenerator` | Model (`ImageSettings`, `BackendConfig` with its `HttpHook`s), service (`ImageBackend` with `ComfyUiBackend` and `OpenAiImagesBackend`, `WorkflowTemplate`, `ImageJob` that holds the GPU lock for one image, `HookRunner`, `UrlGuard`, `ImageGeneratorService`), the window (`ImageGeneratorDialog`), `ImageSettingsForm` (the panel of the extension settings) and `image-generator.css`; has unit tests with fake ComfyUI and OpenAI servers. |
 | Instruction Exporter | `extensions.instructionexporter` | Activator and extension only. |
 | Knowledge Tracker | `extensions.knowledgetracker` | Model (`KnowledgeState` in the book's attributes: tracked characters, items, people met, the cursor and the processed list; it is the `TrackerProgress` of the shared processor and does the "has met" pass), `block` (`KnowledgeBlockBuilder`), `extract` (the request to the model and its numbering, the checking of the answer into a change set, applying reviewed changes, `RunCommit`, the log of automatic changes with its revert, and the tidy pass: `TidyPrompt`, `TidyAnswer`, `TidyChangeSetBuilder`, `TidyTrigger`; pure, no Spring), services (state, prompt, processing, `ExtractionService` that asks the model, `KnowledgeSteps`: what a run of the library's `TrackerRun` does for the Knowledge Tracker), `KnowledgeRunScreens` (the library's progress panel and review with the rows of knowledge), `KnowledgeTrackerCommands` (including a macro command and commands that ask, which are `async`), a sidebar tab and two dialogs, the mass changes window (`MassChangesDialog`) and the export and import as JSON (`KnowledgeTransfer`). The extension also listens to `BEFORE_PREPARE_CONTENT`, `AFTER_PREPARE_PAYLOAD` and `AFTER_CLEANUP`. Embeds [`story-tracker-common`](plugins/libraries/story-tracker-common.md) (the processor over the branch, `PresentCharacters`, `PayloadInsertion`, `PartReader`). |

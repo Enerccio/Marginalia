@@ -3,9 +3,14 @@
 Optional extensions for Marginalia. Each plugin is an OSGi bundle (a JAR) that Marginalia loads at runtime, without
 a restart.
 
+The extensions that need only the platform (Anthropic Claude, Google Gemini, xAI Grok, the Gemma 4 tools fix) are in
+[llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions), the submodule
+`marginalia/commons-extensions` (its own parent POM and version): `mvn package -f marginalia/commons-extensions/pom.xml`
+after the platform is installed, or `mvn package` in the repository root. Docker, the scripts and the workflows build them
+with the plugins.
+
 | Plugin | What it adds |
 |---|---|
-| [Anthropic Claude](anthropic/README.md) | Anthropic's Claude models as an inference provider (type *Extension*), over the Anthropic Java SDK: thinking summaries as reasoning, adaptive thinking and effort, exact usage. |
 | [Arc Outline](arc-outline/README.md) | The arcs of the book and their chapters, each planned, current or finished, in the story sidebar; the model can write an arc from the lore. |
 | [Audiobook](audiobook/README.md) | Stub. Will turn a book into an audiobook part by part with a text-to-speech server and a voice per character. |
 | [Author's Note](authorsnote/README.md) | A per-book note inserted into the prompt of every generation, at a chosen depth and role. |
@@ -15,9 +20,6 @@ a restart.
 | [Character Tracker](character-tracker/README.md) | The characters of the book with their relationships, and a map of the relationships, in the story sidebar. |
 | [Chinese localization](chineselocalization/README.md) | Simplified Chinese as a language of the user interface; the example for adding a language. |
 | [Conlang Translator](conlang-translator/README.md) | The speech of the characters in a constructed language (rules and a lexicon, edited with the model's help), the English kept as the source every model reads; a click shows it in the story and in the viewer, the exports can print it as footnotes. |
-| [Gemma 4 tools fix](gemma4toolsfix/README.md) | Sends the results of function calls to Gemma 4 models with the role `tool_responses`. |
-| [Google Gemini](google-genai/README.md) | Google's Gemini models as an inference provider (type *Extension*), over the Google Gen AI Java SDK: thinking summaries as reasoning, safety filters, exact usage. |
-| [xAI Grok](grok/README.md) | xAI's Grok models as an inference provider (type *Extension*), over the xAI REST API: the reasoning shown apart from the answer, exact usage with the reasoning tokens, tokens counted by xAI. |
 | [Image Generator](image-generator/README.md) | "Generate image" in the menu of a part: the model writes the prompt, ComfyUI or an OpenAI-style images API makes the picture, you reroll and accept it as an image of the part. Hooks free the GPU memory around it (shared by the users of one GPU); the HTTP code is the library `http-hooks`. |
 | [Instruction Exporter](instructionexporter/README.md) | "Export instructions" in the story settings menu: copies the instructions, scene settings and characters of the active branch to the clipboard. |
 | [Knowledge Tracker](knowledge-tracker/README.md) | What the characters you choose know and do not know, tracked per part and put into the prompt (and given to the annotation as facts), so the model stops giving them knowledge they cannot have; the Knowledge tab of the story sidebar. |
@@ -59,7 +61,7 @@ mvn -N install                   # in the repository root: installs the parent P
 cd marginalia
 mvn install -DskipTests          # installs the application (and its classes JAR used by plugins)
 
-cd plugins/chaptermarker          # or anthropic, arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, gemma4toolsfix, google-genai, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, name-generator, name-provider, place-provider, prompt-history, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, tts-reader
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, name-generator, name-provider, place-provider, prompt-history, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, tts-reader
 mvn package                       # target/chaptermarker-1.4.0.jar
 ```
 

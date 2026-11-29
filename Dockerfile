@@ -1,5 +1,5 @@
 # Stages: builder (the application, installed into the local Maven repository), plugins-build and plugins (all
-# plugins, built against the builder's application: marginalia/plugins/docker-compose.yml builds the target plugins)
+# plugins and the extensions of the submodule marginalia/commons-extensions, built against the builder's application: marginalia/plugins/docker-compose.yml builds the target plugins)
 # and runtime (the image, the default target, so it must stay the last stage). The application image and the plugin
 # image share the builder stage, so a server that builds both (rebuild.sh) compiles the application once: the second
 # build finds it in Docker's build cache.
@@ -52,6 +52,12 @@ RUN mkdir /jars \
         (cd "$(dirname "$pom")" && mvn package -DskipTests -B) || exit 1; \
         cp "$(dirname "$pom")"/target/*.jar /jars/ || exit 1; \
     done
+
+# The extensions that need only the platform (the submodule llm-vaadin-commons-extensions: Anthropic Claude, Google Gemini,
+# xAI Grok, the Gemma 4 tools fix), built against the platform the builder installed
+COPY marginalia/commons-extensions ./commons-extensions
+RUN mvn package -DskipTests -B -f commons-extensions/pom.xml \
+    && cp commons-extensions/*/target/*.jar /jars/
 
 # The plugin JARs; the command copies them into the mounted folder /output, replacing the ones from an earlier build
 # (a bind mount exists only when a container runs, so they can't be copied out during the build)

@@ -88,11 +88,16 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Build the extensions of llm-vaadin-commons-extensions
+        # the submodule marginalia/commons-extensions: the extensions that need only the platform
+        run: mvn -f marginalia/commons-extensions/pom.xml package
+
       - name: Collect artifacts
         run: |
           mkdir dist
           cp marginalia/target/marginalia-*.war dist/
           cp marginalia/plugins/*/target/*.jar dist/
+          cp marginalia/commons-extensions/*/target/*.jar dist/
           ls -l dist
 
       - name: Upload artifacts

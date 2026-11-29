@@ -443,6 +443,7 @@ root (the application, the libraries and the plugins):
 
 ```sh
 mvn clean test -Dtest=PluginSmokeTest -Dmarginalia.plugins=plugins
+mvn clean test -Dtest=PluginSmokeTest -Dmarginalia.plugins=commons-extensions   # the extensions of the submodule (after mvn package there)
 mvn clean test -Dtest=PluginSmokeTest -Dmarginalia.plugins=plugins -Dmarginalia.plugins.only=reviewer,sidequery   # some of them (start of the JAR name)
 ```
 

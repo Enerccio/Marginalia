@@ -12,9 +12,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/dialogs/AIDialog.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/utils/AITypes.java
   - marginalia/src/main/resources/migration/V14__extension_ai.sql
-  - marginalia/plugins/google-genai
-  - marginalia/plugins/anthropic
-  - marginalia/plugins/grok
+  - marginalia/commons-extensions
 verified: d479667bb
 ---
 
@@ -22,8 +20,9 @@ verified: d479667bb
 
 A plugin can bring a model API of its own. The user then creates an AI of the type **Extension**, chooses the
 provider of the plugin in the AI dialog, and the AI works like an OpenAI-compatible one: books use it, it is shared and
-limited, its usage is counted. The bundled
-[Google Gemini](https://github.com/Enerccio/Marginalia/tree/master/marginalia/plugins/google-genai) plugin is the
+limited, its usage is counted. The
+[Google Gemini](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/google-genai) extension (in llm-vaadin-commons-extensions, the submodule
+`marginalia/commons-extensions`; it needs only the platform) is the
 worked example, [Anthropic Claude](#the-anthropic-claude-plugin) a second one and [xAI Grok](#the-xai-grok-plugin) a third, without an SDK.
 
 ```mermaid
@@ -194,7 +193,7 @@ it, the form of the chosen provider and the **Test Connection** button. The meth
 
 ## The Google Gemini plugin
 
-`marginalia/plugins/google-genai` uses the
+`marginalia/commons-extensions/google-genai` uses the
 [Google Gen AI Java SDK](https://github.com/googleapis/java-genai):
 
 | Class | Role |
@@ -224,7 +223,7 @@ The SDK is not a dependency of the application. The plugin's `pom.xml` lists it 
 ```xml
 <Embed-Dependency>*;scope=compile|runtime;inline=false</Embed-Dependency>
 <Embed-Transitive>true</Embed-Transitive>
-<Import-Package>!com.github.enerccio.marginalia.extensions.googlegenai.*</Import-Package>
+<Import-Package>!com.github.enerccio.llmc.extensions.googlegenai.*</Import-Package>
 ```
 
 `maven-bundle-plugin` puts the JARs inside the bundle and adds them to `Bundle-ClassPath`. The framework is started with
@@ -248,7 +247,7 @@ The plugin has unit tests for the pure parts (`GoogleGenAiMessagesTest`, `Google
 
 ## The Anthropic Claude plugin
 
-`marginalia/plugins/anthropic` uses the [Anthropic Java SDK](https://github.com/anthropics/anthropic-sdk-java) and has the
+`marginalia/commons-extensions/anthropic` uses the [Anthropic Java SDK](https://github.com/anthropics/anthropic-sdk-java) and has the
 same classes as the Google plugin (`AnthropicActivator`, `AnthropicExtension`, `AnthropicFactory`, `AnthropicSettings`,
 `AnthropicForm`, `AnthropicInferenceService`, `AnthropicMessages`, `AnthropicErrors`). It is packaged the same way: the SDK
 (`anthropic-java`, about 36 MB with the model classes) is embedded, and what the application has (OkHttp, Jackson, Kotlin, the JSON
@@ -276,7 +275,7 @@ does not, come along. Where it differs from the Google plugin:
 
 ## The xAI Grok plugin
 
-`marginalia/plugins/grok` has the same classes as the other two (`GrokActivator`, `GrokExtension`, `GrokFactory`, `GrokSettings`,
+`marginalia/commons-extensions/grok` has the same classes as the other two (`GrokActivator`, `GrokExtension`, `GrokFactory`, `GrokSettings`,
 `GrokForm`, `GrokInferenceService`, `GrokMessages`, `GrokErrors`) and embeds nothing: the xAI API is OpenAI-shaped REST, so
 `GrokClient` talks to it with the OkHttp and Jackson of the application (provided, boot-delegated). Where it differs:
 

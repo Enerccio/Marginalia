@@ -41,7 +41,7 @@ own class loader. The consequences are the rules of a library:
 - **The library may use everything the application has** (`provided`, as a plugin does, see [the `pom.xml` of a plugin](../overview.md#pomxml)) and must be woven by
   AspectJ if it has `@Configurable` classes (its POM has the same `aspectj-maven-plugin` as a plugin's; the plugin only embeds the woven classes).
 - **A library is never loaded as an extension.** It is kept out of `marginalia/plugins/` on purpose: the install script, the plugin `Dockerfile` and the workflows
-  collect `plugins/*/target/*.jar` into the extensions folder.
+  collect `plugins/*/target/*.jar` (and `commons-extensions/*/target/*.jar`) into the extensions folder.
 
 ## Using a library in a plugin
 

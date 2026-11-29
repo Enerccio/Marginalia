@@ -51,7 +51,8 @@ Marginalia/
 │   ├── src/desktop        desktop launcher (tray icon, starts Jetty) and launch scripts
 │   ├── src/test           tests
 │   ├── libs/              code that plugins share, embedded in their bundles (`translator-common`, `story-tracker-common`, `http-hooks`)
-│   └── plugins/           the thirty bundled extensions, each a separate Maven project
+│   ├── plugins/           the twenty-seven bundled extensions, each a separate Maven project
+│   └── commons-extensions/ git submodule llm-vaadin-commons-extensions: the extensions that need only the platform (Anthropic, Gemini, Grok, Gemma 4 tools fix)
 ├── manual/                this manual (Retype sources); manual/user and its translations are also packed into the WAR for the help assistant
 ├── Dockerfile, docker-compose.yml
 └── .github/workflows/     CI (desktop builds and releases)

@@ -1,3 +1,6 @@
 [submodule "llm-vaadin-commons"]
 	path = marginalia/platform
 	url = ../llm-vaadin-commons
+[submodule "marginalia/commons-extensions"]
+	path = marginalia/commons-extensions
+	url = ../llm-vaadin-commons-extensions

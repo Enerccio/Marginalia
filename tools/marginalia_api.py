@@ -10,7 +10,7 @@ The server and the key come from the environment, so the key is never on a comma
     python3 tools/marginalia_api.py version                    # version and commit of the running application
     python3 tools/marginalia_api.py can-hot-install            # can plugins built from this checkout go in without a full update?
     python3 tools/marginalia_api.py install marginalia/plugins/sidequery/target/sidequery-*.jar [more.jar ...]
-    python3 tools/marginalia_api.py install --plugins          # every built plugin JAR (marginalia/plugins/*/target/*.jar)
+    python3 tools/marginalia_api.py install --plugins          # every built plugin JAR (marginalia/plugins/*/target/*.jar, marginalia/commons-extensions/*/target/*.jar)
     python3 tools/marginalia_api.py extensions                 # what is installed
     python3 tools/marginalia_api.py stop|start|uninstall|log sidequery.jar
     python3 tools/marginalia_api.py update-status | update | update-log
@@ -140,7 +140,7 @@ def main():
     sub.add_parser("can-hot-install")
     install = sub.add_parser("install")
     install.add_argument("jars", nargs="*")
-    install.add_argument("--plugins", action="store_true", help="every marginalia/plugins/*/target/*.jar")
+    install.add_argument("--plugins", action="store_true", help="every marginalia/plugins/*/target/*.jar and marginalia/commons-extensions/*/target/*.jar")
     install.add_argument("--force", action="store_true", help="skip the check that no full update is needed")
     sub.add_parser("extensions")
     for name in ("stop", "start", "uninstall", "log"):
@@ -173,6 +173,7 @@ def main():
         jars = list(args.jars)
         if args.plugins:
             jars += sorted(j for j in glob.glob(os.path.join(REPO, "marginalia/plugins/*/target/*.jar"))
+                           + glob.glob(os.path.join(REPO, "marginalia/commons-extensions/*/target/*.jar"))
                            if not j.endswith(("-sources.jar", "-javadoc.jar")))
         if not jars:
             fail("No JAR given")

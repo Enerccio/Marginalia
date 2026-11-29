@@ -95,7 +95,7 @@ python3 bin/list-images.py                        # the table of all pictures be
 
 The step snapshots keep the plugin JARs of the day the step was made, which are older than the build after any plugin change
 (the plugin pictures then show old screens). `bin/shoot-all.sh` (after every restore) and `bin/rebuild.sh` (after the first one)
-therefore run `bin/refresh-plugins.sh`, which replaces them by `marginalia/plugins/*/target/<name>-<version>.jar`; build the plugins first.
+therefore run `bin/refresh-plugins.sh`, which replaces them by `marginalia/plugins/*/target/<name>-<version>.jar` (the extensions of the submodule by `marginalia/commons-extensions/<name>/target/<name>-<its version>.jar`); build the plugins and the extensions (`mvn package -f marginalia/commons-extensions/pom.xml`) first.
 
 `bin/snapshot.sh` and `bin/restore.sh` stop the application first, because SQLite keeps a write-ahead log: a copy of the folder
 of a running application is not consistent.
