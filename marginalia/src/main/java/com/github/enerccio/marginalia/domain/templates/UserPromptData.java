@@ -1,19 +1,20 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
 import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
+import com.github.enerccio.marginalia.loc.M_L;
 
-public class UserPromptData extends TemplateData {
+public class UserPromptData extends StoryTemplateData {
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_POV_CHARACTER)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_POV_CHARACTER)
     private String povCharacter;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_SCENE_SETTING)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SCENE_SETTING)
     private String sceneSetting;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_PRESENT_CHARACTERS)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_PRESENT_CHARACTERS)
     private String presentCharacters;
 
     @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_INSTRUCTIONS)

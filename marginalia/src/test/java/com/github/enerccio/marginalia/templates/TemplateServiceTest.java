@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * Plain Handlebars features, property resolution, validation and render isolation of {@code TemplateServiceImpl}.
@@ -120,7 +121,7 @@ class TemplateServiceTest extends TemplateTestBase {
         assertThat(render(template)).isEqualTo("Alice - Alice meets the smuggler");
 
         LorebookTemplateData other = new LorebookTemplateData();
-        TemplateContext otherContext = newContext();
+        StoryTemplateContext otherContext = newContext();
         otherContext.setPovCharacter("Bob");
         other.setInstructions("Bob hides");
         other.setTemplateContext(otherContext);

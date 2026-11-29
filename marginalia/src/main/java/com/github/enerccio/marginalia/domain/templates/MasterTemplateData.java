@@ -1,24 +1,21 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
-import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
 import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
-import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 
-public class MasterTemplateData extends TemplateData {
+public class MasterTemplateData extends StoryTemplateData {
 
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_BACKGROUND_LORE)
     private String backgroundLore;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_POV)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_POV)
     private String narrativePov;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_TENSE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_TENSE)
     private String narrativeTense;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_STYLE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_STYLE)
     private String style;
 
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SUMMARIES)

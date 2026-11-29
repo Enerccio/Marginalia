@@ -51,6 +51,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
 import java.util.stream.Collectors;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRepository> implements SummaryService {
 
@@ -1172,7 +1173,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
         // room for the response is reserved, the prompt gets the rest of the context
         int maxTokens = TokenLimits.promptTokens(ai, protocol);
         SummaryTemplateData template = new SummaryTemplateData();
-        TemplateContext templateContext = createTemplateContext(manuscript, partTextRegistry, from, ai, protocol, tree);
+        StoryTemplateContext templateContext = createTemplateContext(manuscript, partTextRegistry, from, ai, protocol, tree);
         // estimation render must not change variables or the real render would apply them twice
         template.setTemplateContext(templateContext.fork());
 
@@ -1277,7 +1278,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
         // room for the response is reserved, the prompt gets the rest of the context
         int maxTokens = TokenLimits.promptTokens(ai, protocol);
         MetaSummaryTemplateData template = new MetaSummaryTemplateData();
-        TemplateContext templateContext = createTemplateContext(manuscript, partTextRegistry, from, ai, protocol, tree);
+        StoryTemplateContext templateContext = createTemplateContext(manuscript, partTextRegistry, from, ai, protocol, tree);
         // estimation render must not change variables or the real render would apply them twice
         template.setTemplateContext(templateContext.fork());
 
@@ -1333,9 +1334,9 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
      *
      * @param newestFirst branch from {@code from} back to the root
      */
-    static TemplateContext createTemplateContext(Manuscript manuscript, PartTextRegistry texts, ChatMessage from, AI ai, Protocol protocol,
+    static StoryTemplateContext createTemplateContext(Manuscript manuscript, PartTextRegistry texts, ChatMessage from, AI ai, Protocol protocol,
                                                  List<ChatMessage> newestFirst) {
-        TemplateContext context = new TemplateContext();
+        StoryTemplateContext context = new StoryTemplateContext();
         context.setPovCharacter(from.getPovCharacter());
         context.setPresentCharacters(from.getPresentCharacters());
         context.setSceneSetting(from.getSceneSetting());
@@ -1355,7 +1356,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
             context.setMaxResponseTokens(responseTokens);
         }
         context.setGenerationType("quiet");
-        context.setStoryMessages(texts.forModel(newestFirst.reversed()).stream()
+        context.setMessages(texts.forModel(newestFirst.reversed()).stream()
                 .filter(StringUtils::isNotBlank)
                 .collect(Collectors.toCollection(ArrayList::new)));
         context.getVariables().loadFrom(TemplateVariables.Scope.LOCAL, from.getAttributes());

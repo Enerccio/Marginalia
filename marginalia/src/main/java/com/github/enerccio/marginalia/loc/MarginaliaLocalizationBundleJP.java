@@ -1971,5 +1971,28 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_FROM_PARAM, "検索するパート範囲の一方の端（そのハンドル）");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_TO_PARAM, "検索するパート範囲のもう一方の端（そのハンドル）");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_RETURN, "付けた注釈の数を含むJSON");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV, "語りの視点（POV）。");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_TENSE, "語りに使う時制。");
+        setValue(M_L.DESC_TEMPLATE_STYLE, "文体とトーンのガイドライン。");
+        setValue(M_L.DESC_TEMPLATE_POV_CHARACTER, "場面の視点人物。");
+        setValue(M_L.DESC_TEMPLATE_SCENE_SETTING, "現在の場所と場面設定。");
+        setValue(M_L.DESC_TEMPLATE_PRESENT_CHARACTERS, "現在、場面にいる登場人物。");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_NAME, "本の名前。");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "本の説明。");
+        setValue(M_L.DESC_MACRO_USER_POV_CHARACTER, "場面の主人公（視点人物）。SillyTavern のペルソナ名。");
+        setValue(M_L.DESC_MACRO_CHAR_POV_CHARACTER, "キャラクター名 - 視点人物。");
+        setValue(M_L.DESC_MACRO_GROUP_PRESENT_CHARACTERS, "場面にいる登場人物（未設定の場合は視点人物）。");
+        setValue(M_L.DESC_MACRO_NOT_CHAR_PRESENT_CHARACTERS, "視点人物を除く登場人物。");
+        setValue(M_L.DESC_MACRO_MANUSCRIPT_DESCRIPTION, "原稿の説明。");
+        setValue(M_L.DESC_MACRO_SCENE_SETTING, "現在の場面設定。");
+        setValue(M_L.DESC_MACRO_INPUT_CONTINUATION, "今回の続きのために書かれた指示。");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART, "現在のブランチの最後のストーリー部分。");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART_ID, "現在のブランチの最後のストーリー部分のインデックス。");
+        setValue(M_L.DESC_MACRO_INSTRUCTIONS_OF_LAST_PART, "最後のストーリー部分に使われた指示。");
+        setValue(M_L.DESC_MACRO_BRANCH_SUMMARY, "現在のブランチの最新の要約。");
+        setValue(M_L.DESC_MACRO_CLOSEST_STORY_PART, "執筆中のパートに最も近いパート。数値を指定するとn番目に近いパート（1が最後のパート）。該当がなければ空です。");
+        setValue(M_L.DESC_MACRO_REPLACED_PART, "再生成またはスワイプで置き換えられるパートのテキスト。新しいパートでは空です。");
+        setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "式の結果を true または false で返します。比較（== != < <= > >= ~= contains has）を and、or、not、括弧で組み合わせられます。テキストは引用符で囲み、名前はテンプレートの値（povCharacter、presentCharacters、引数のないマクロ）、.name はローカル変数、$name はグローバル変数です。不明な名前や構文エラーは Error になります。== は完全一致（数値は値で比較）、~= は大文字小文字を無視、contains はテキスト内の検索、has はカンマ区切りのリストの項目を検索します。");
+        setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "続きのためのプロット指定と指示。");
     }
 }

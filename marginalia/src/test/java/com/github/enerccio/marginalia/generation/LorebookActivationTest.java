@@ -1672,7 +1672,7 @@ class LorebookActivationTest extends GenerationTestBase {
         List<Lorebook> books = activationService.collectLorebooks(root);
         LorebookTemplateData fiora = new LorebookTemplateData();
         fiora.setPovCharacter("Fiora");
-        fiora.templateContext().setPovCharacter("Fiora");
+        fiora.story().setPovCharacter("Fiora");
 
         List<LorebookEntryVerdict> with = activationService.evaluateAll(root, books, List.of(), "text", List.of(), null, new LoreConditions(fiora));
         List<LorebookEntryVerdict> without = activationService.evaluateAll(root, books, List.of(), "text", List.of(), null,

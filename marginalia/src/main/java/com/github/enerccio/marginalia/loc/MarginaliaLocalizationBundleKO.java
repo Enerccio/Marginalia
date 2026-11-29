@@ -1971,5 +1971,28 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_FROM_PARAM, "검사할 파트 범위의 한쪽 끝(그 핸들)");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_TO_PARAM, "검사할 파트 범위의 다른 쪽 끝(그 핸들)");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_RETURN, "단 주석의 수가 담긴 JSON");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV, "서술의 시점(POV).");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_TENSE, "서술에 사용하는 시제.");
+        setValue(M_L.DESC_TEMPLATE_STYLE, "문체와 어조 지침.");
+        setValue(M_L.DESC_TEMPLATE_POV_CHARACTER, "장면의 시점 인물.");
+        setValue(M_L.DESC_TEMPLATE_SCENE_SETTING, "현재 장소와 장면 배경.");
+        setValue(M_L.DESC_TEMPLATE_PRESENT_CHARACTERS, "현재 장면에 등장하는 인물.");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_NAME, "책의 이름.");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "책의 설명.");
+        setValue(M_L.DESC_MACRO_USER_POV_CHARACTER, "장면의 주인공(시점 인물). SillyTavern의 페르소나 이름.");
+        setValue(M_L.DESC_MACRO_CHAR_POV_CHARACTER, "인물 이름 - 시점 인물.");
+        setValue(M_L.DESC_MACRO_GROUP_PRESENT_CHARACTERS, "장면에 등장하는 인물 (설정하지 않으면 시점 인물).");
+        setValue(M_L.DESC_MACRO_NOT_CHAR_PRESENT_CHARACTERS, "시점 인물을 제외한 등장인물.");
+        setValue(M_L.DESC_MACRO_MANUSCRIPT_DESCRIPTION, "원고 설명.");
+        setValue(M_L.DESC_MACRO_SCENE_SETTING, "현재 장면 배경.");
+        setValue(M_L.DESC_MACRO_INPUT_CONTINUATION, "현재 이어 쓰기를 위해 작성된 지시문.");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART, "현재 분기의 마지막 이야기 파트.");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART_ID, "현재 분기의 마지막 이야기 파트의 인덱스.");
+        setValue(M_L.DESC_MACRO_INSTRUCTIONS_OF_LAST_PART, "마지막 이야기 파트에 사용된 지시문.");
+        setValue(M_L.DESC_MACRO_BRANCH_SUMMARY, "현재 분기의 최신 요약.");
+        setValue(M_L.DESC_MACRO_CLOSEST_STORY_PART, "지금 쓰고 있는 파트에 가장 가까운 이야기의 파트. 숫자를 주면 n번째로 가까운 것 (1은 마지막 파트). 해당 파트가 없으면 비어 있음.");
+        setValue(M_L.DESC_MACRO_REPLACED_PART, "다시 생성이나 스와이프가 교체하는 파트의 텍스트. 새 파트면 비어 있음.");
+        setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "식에 대한 true 또는 false: 비교(== != < <= > >= ~= contains has)를 and, or, not, 괄호로 연결합니다. 텍스트는 따옴표로 쓰고, 이름은 템플릿의 값(povCharacter, presentCharacters, 인수 없는 매크로)이며, .name은 로컬 변수, $name은 전역 변수입니다. 알 수 없는 이름이나 구문 오류는 Error를 반환합니다. ==는 정확히 비교하고 (숫자는 값으로), ~=는 대소문자를 무시하며, contains는 텍스트 안에서 텍스트를 찾고, has는 쉼표로 구분한 목록에서 항목을 찾습니다.");
+        setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "이어 쓰기를 위한 줄거리 명세와 지시문.");
     }
 }

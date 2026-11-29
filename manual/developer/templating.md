@@ -108,10 +108,21 @@ parameters (`{{#if name}}`) are not checked.
 | Authorship statement of an export | `ExporterBase` (the end of every format that `usesAuthorship()`, `DEFAULT_EXPORT_AUTHORSHIP_TEMPLATE`, when *Include authorship statement* is on; the user's own from *Settings → Exports*, or the book's or a folder's, see [Services](services.md)) | `ExportAuthorshipTemplateData` | `title`, `author`, `totalWords`, `writtenWords`, `generatedWords`, `writtenPercent`, `generatedPercent` and `models` (the models of the generated parts, comma separated). Not part of a generation either |
 
 The order of the [generation pipeline]
+## The story in the templates
+
+The platform's `TemplateContext` and `TemplateData` know no story: its {%{`{{char}}`}%}, {%{`{{group}}`}%},
+{%{`{{scenario}}`}%}, {%{`{{summary}}`}%} render empty. Every data class of Marginalia and of the plugins extends
+`StoryTemplateData` (`domain.templates`), whose context is a `StoryTemplateContext`: the point of view character, the present
+characters, the scene, the narrative settings, the book, the latest summary and `summaryLookup`, and the properties
+({%{`{{povCharacter}}`}%}, {%{`{{sceneSetting}}`}%}, `manuscriptName`...) that every template falls back to. `story()` (or
+`StoryTemplateContext.of(context)`) gives the story context; code that builds a context creates a `StoryTemplateContext`.
+`StoryMacros` (a bean, `install`) gives the hints of the macros the descriptions of a book (`Macros.describe`).
+
 ## Closest parts and summaries
 
 `closest-message::n`, `closest-summary::n` and `current-message` (`TemplateData.closestMessage` / `closestSummary` /
-`currentMessage`) read the `TemplateContext`: the story messages (the position counts back from the end), `summaryLookup` (an
+`currentMessage`) read the context: the messages (`getMessages()`, the position counts back from the end), `summaryLookup` (of
+the `StoryTemplateContext`, an
 `IntFunction` set by `GenerationStepBase.createTemplateContext`, it walks the branch from its end and reads the n-th summary only
 when a template asks, a long branch has many) and `currentMessage` (the stored text of `GenerationRequest.getNode()`, set for a
 regenerate and a swipe only). Their argument may be a macro: the translator turns the nested macro into a sub-expression

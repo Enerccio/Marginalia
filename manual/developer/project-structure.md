@@ -254,10 +254,10 @@ See [Services](services.md) and [Generation pipeline](generation-pipeline.md).
 
 | File | |
 |---|---|
-| `TemplateData` | Base of all template data; implements the SillyTavern-compatible macros. |
+| `StoryTemplateData` | Base of all template data (on the platform's `TemplateData`, which implements the SillyTavern-compatible macros); gives the macros of the story ({%{`{{char}}`}%}, {%{`{{group}}`}%}, {%{`{{scenario}}`}%}, {%{`{{summary}}`}%}...). |
 | `MasterTemplateData`, `UserPromptData`, `LorebookTemplateData`, `SummaryTemplateData`, `MetaSummaryTemplateData`, `RedraftTemplateData` | The variables available in each kind of template (listed in the UI hints). |
 | `ExportHeaderTemplateData` | The variables (`title`, `author`) of the title page template of story exports. |
-| `TemplateContext` | What macros are evaluated against: POV character, model, story so far, variables. One per generation. |
+| `StoryTemplateContext` | What macros are evaluated against: the platform's `TemplateContext` (model, messages, variables) with POV character, present characters, scene, narration, book, summaries. One per generation. `StoryMacros` sets the descriptions of the story macros in the hints. |
 | `TemplateVariables` | Storage of `setvar` / `getvar` variables (local per branch, global per book). |
 | `MomentFormat` | moment.js date formats → `DateTimeFormatter` for `{{datetimeformat}}`. |
 | `macros/MacroTranslator` | Rewrites SillyTavern macro syntax into Handlebars. |

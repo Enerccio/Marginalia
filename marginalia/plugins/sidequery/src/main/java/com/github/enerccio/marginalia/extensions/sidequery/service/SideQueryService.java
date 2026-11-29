@@ -8,7 +8,6 @@ import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
 import com.github.enerccio.marginalia.extensions.sidequery.SideQueryLog;
@@ -24,6 +23,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.*;
 import java.util.function.Consumer;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 @Configurable
 public class SideQueryService {
@@ -428,7 +428,7 @@ public class SideQueryService {
      * The context is a throw-away copy - variables set by the entries are not stored.
      */
     private LorebookTemplateData createTemplateData(Manuscript manuscript, List<ChatMessage> branch) throws Exception {
-        TemplateContext context = new TemplateContext();
+        StoryTemplateContext context = new StoryTemplateContext();
         ChatMessage last = branch.isEmpty() ? null : branch.getLast();
         if (last != null) {
             context.setPovCharacter(last.getPovCharacter());
@@ -456,7 +456,7 @@ public class SideQueryService {
                 story.add(text);
             }
         }
-        context.setStoryMessages(story);
+        context.setMessages(story);
         for (ChatMessage message : branch.reversed()) {
             if (message.getSummary() != null) {
                 Summary summary = summaryService.find(message.getSummary());

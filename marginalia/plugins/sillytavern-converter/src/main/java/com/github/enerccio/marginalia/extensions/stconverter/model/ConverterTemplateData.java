@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.stconverter.model;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /**
  * The variables of the prompt for preparing the turn details of a chat.
  */
-public class ConverterTemplateData extends TemplateData {
+public class ConverterTemplateData extends StoryTemplateData {
 
     /** The entries of the book's lorebook (and its sub lorebooks). */
     private String backgroundLore;

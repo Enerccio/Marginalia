@@ -12,7 +12,6 @@ import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.llm.commons.domain.service.TagRelationService;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LorebookEntryVerdict;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
@@ -41,6 +40,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * Which entries of a lorebook (and its subbooks) a turn with a given text would use, and why: the rules of the generation
@@ -214,7 +214,7 @@ public class LorebookActivationPreviewDialog extends Dialog {
     private LoreConditions conditionsFor(Manuscript manuscript) throws Exception {
         LorebookTemplateData data = new LorebookTemplateData();
         data.setInstructions(StringUtils.defaultString(textField.getValue()));
-        TemplateContext context = data.templateContext();
+        StoryTemplateContext context = StoryTemplateContext.of(data.templateContext());
         context.setInstructions(data.getInstructions());
         if (manuscript != null) {
             ChatMessage last = manuscript.getActiveLeaf();

@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.bookdescription.model;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /**
  * The variables of the prompt for the name and the description of the book.
  */
-public class DescriptionTemplateData extends TemplateData {
+public class DescriptionTemplateData extends StoryTemplateData {
 
     /** The story: the messages (and summaries) of the range, or the notes made of them when the range was too long. */
     private String story;

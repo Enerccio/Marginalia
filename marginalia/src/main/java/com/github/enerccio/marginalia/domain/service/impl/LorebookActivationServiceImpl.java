@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 public class LorebookActivationServiceImpl implements LorebookActivationService {
 
@@ -449,7 +450,7 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
             return null;
         }
         TurnInput input = new TurnInput(part.getSceneSetting(), part.getPovCharacter(), part.getPresentCharacters(), part.getInstructions());
-        TemplateContext context = new TemplateContext();
+        StoryTemplateContext context = new StoryTemplateContext();
         context.setPovCharacter(input.povCharacter());
         context.setPresentCharacters(input.presentCharacters());
         context.setSceneSetting(input.sceneSetting());

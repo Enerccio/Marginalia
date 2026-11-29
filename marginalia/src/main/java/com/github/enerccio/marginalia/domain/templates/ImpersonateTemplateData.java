@@ -1,31 +1,28 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
-import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
 import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
-import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 
 /**
  * Variables of the impersonate prompt: the story so far, the turn details the author set for the next turn, what the author
  * wants the instructions to be about, and the plan of the story a caller (an extension, a command) gives.
  */
-public class ImpersonateTemplateData extends TemplateData {
+public class ImpersonateTemplateData extends StoryTemplateData {
 
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_BACKGROUND_LORE)
     private String backgroundLore;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_POV)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_POV)
     private String narrativePov;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_TENSE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_TENSE)
     private String narrativeTense;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_STYLE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_STYLE)
     private String style;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_POV_CHARACTER)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_POV_CHARACTER)
     private String povCharacter;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_SCENE_SETTING)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SCENE_SETTING)
     private String sceneSetting;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_PRESENT_CHARACTERS)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_PRESENT_CHARACTERS)
     private String presentCharacters;
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SUMMARIES)
     private String summaries;

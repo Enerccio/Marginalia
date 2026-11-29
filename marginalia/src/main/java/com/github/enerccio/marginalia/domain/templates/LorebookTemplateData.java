@@ -1,10 +1,11 @@
 package com.github.enerccio.marginalia.domain.templates;
 
 import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
 import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
+import com.github.enerccio.marginalia.loc.M_L;
 
 /**
  * Template data for lorebook entry payloads.
@@ -12,27 +13,27 @@ import com.github.enerccio.llm.commons.loc.L;
  * A single instance is used for all activated entries of one generation, so all entries share one context - variables
  * set by an entry are visible to the entries that follow it (and to the master template).
  */
-public class LorebookTemplateData extends TemplateData {
+public class LorebookTemplateData extends StoryTemplateData {
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_POV_CHARACTER)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_POV_CHARACTER)
     private String povCharacter;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_SCENE_SETTING)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SCENE_SETTING)
     private String sceneSetting;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_PRESENT_CHARACTERS)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_PRESENT_CHARACTERS)
     private String presentCharacters;
 
     @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_INSTRUCTIONS)
     private String instructions;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_POV)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_POV)
     private String narrativePov;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_TENSE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_TENSE)
     private String narrativeTense;
 
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_STYLE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_STYLE)
     private String style;
 
     public String getPovCharacter() {

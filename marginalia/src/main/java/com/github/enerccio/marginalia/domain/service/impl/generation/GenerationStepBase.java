@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 public abstract class GenerationStepBase implements GenerationStep {
     private static final Logger log = LoggerFactory.getLogger(GenerationStepBase.class);
@@ -148,8 +149,8 @@ public abstract class GenerationStepBase implements GenerationStep {
      * Returns template context shared by all templates processed in this generation (user prompt, lorebook entries,
      * master template), creating it on first use. Must be called after {@link PrePromptData} is prepared.
      */
-    protected TemplateContext getTemplateContext(GenerationController controller) throws Exception {
-        TemplateContext context = (TemplateContext) controller.getProperties().get(GenerationProperties.TEMPLATE_CONTEXT);
+    protected StoryTemplateContext getTemplateContext(GenerationController controller) throws Exception {
+        StoryTemplateContext context = (StoryTemplateContext) controller.getProperties().get(GenerationProperties.TEMPLATE_CONTEXT);
         if (context == null) {
             context = createTemplateContext(controller);
             controller.getProperties().put(GenerationProperties.TEMPLATE_CONTEXT, context);
@@ -157,9 +158,9 @@ public abstract class GenerationStepBase implements GenerationStep {
         return context;
     }
 
-    private TemplateContext createTemplateContext(GenerationController controller) throws Exception {
+    private StoryTemplateContext createTemplateContext(GenerationController controller) throws Exception {
         Manuscript manuscript = controller.getManuscript();
-        TemplateContext context = new TemplateContext();
+        StoryTemplateContext context = new StoryTemplateContext();
 
         TurnInput input = controller.getInput();
         if (input != null) {
@@ -217,7 +218,7 @@ public abstract class GenerationStepBase implements GenerationStep {
                     story.add(text);
                 }
             }
-            context.setStoryMessages(story);
+            context.setMessages(story);
 
             if (!branch.isEmpty()) {
                 ChatMessage last = branch.getLast();

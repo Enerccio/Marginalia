@@ -1,6 +1,5 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
 import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
@@ -11,21 +10,21 @@ import com.github.enerccio.marginalia.loc.M_L;
  * Variables of the redraft prompt: the part the author wants written again, what the author wants changed, the story
  * around the part and the data the part was generated with.
  */
-public class RedraftTemplateData extends TemplateData {
+public class RedraftTemplateData extends StoryTemplateData {
 
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_BACKGROUND_LORE)
     private String backgroundLore;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_POV)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_POV)
     private String narrativePov;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_NARRATIVE_TENSE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_TENSE)
     private String narrativeTense;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_STYLE)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_STYLE)
     private String style;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_POV_CHARACTER)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_POV_CHARACTER)
     private String povCharacter;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_SCENE_SETTING)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SCENE_SETTING)
     private String sceneSetting;
-    @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_PRESENT_CHARACTERS)
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_PRESENT_CHARACTERS)
     private String presentCharacters;
     @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_INSTRUCTIONS)
     private String instructions;

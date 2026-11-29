@@ -417,4 +417,6 @@
     <bean class="com.github.enerccio.marginalia.domain.service.impl.BookRunScope" init-method="install" />
 
     <bean class="com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts" init-method="install" />
+
+    <bean class="com.github.enerccio.marginalia.domain.templates.StoryMacros" init-method="install" />
 </beans>

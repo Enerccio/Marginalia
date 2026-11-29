@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * {@code /preview-lore-activation text [limit]}, {@code /preview-lore-activation part [branch [limit]]}: which entries of
@@ -117,7 +118,7 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
         ChatMessage part = at == null ? null : at.message();
         TurnInput input = part == null ? null : new TurnInput(part.getSceneSetting(), part.getPovCharacter(),
                 part.getPresentCharacters(), part.getInstructions());
-        TemplateContext templateContext = templateContext(manuscript, input, part);
+        StoryTemplateContext templateContext = templateContext(manuscript, input, part);
         String matched = part == null ? StringUtils.defaultString(text) : userPrompt(manuscript, input, templateContext);
 
         List<String> bookTags = tagRelationService.getTagsForObject(manuscript).stream().map(Tag::getValue).toList();
@@ -234,8 +235,8 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
      * What the templates of a turn can read, as far as it can be known without the generation: the book, the settings
      * of the narration, the turn and the variables of the book and of the branch up to the part.
      */
-    private TemplateContext templateContext(Manuscript manuscript, TurnInput input, ChatMessage part) throws Exception {
-        TemplateContext context = new TemplateContext();
+    private StoryTemplateContext templateContext(Manuscript manuscript, TurnInput input, ChatMessage part) throws Exception {
+        StoryTemplateContext context = new StoryTemplateContext();
         if (input != null) {
             context.setPovCharacter(input.povCharacter());
             context.setPresentCharacters(input.presentCharacters());
@@ -260,7 +261,7 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
      * The user prompt of the book for the turn, which is what the filters of the entries are looked for in. A template
      * that fails to render is replaced by the plain fields of the turn.
      */
-    private String userPrompt(Manuscript manuscript, TurnInput input, TemplateContext context) throws Exception {
+    private String userPrompt(Manuscript manuscript, TurnInput input, StoryTemplateContext context) throws Exception {
         UserPromptData data = new UserPromptData();
         data.setInstructions(input.instructions());
         data.setPovCharacter(input.povCharacter());

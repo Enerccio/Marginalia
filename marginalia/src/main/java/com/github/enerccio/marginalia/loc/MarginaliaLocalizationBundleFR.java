@@ -1972,5 +1972,28 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_FROM_PARAM, "Une extrémité de la plage de parties à parcourir (son identifiant)");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_TO_PARAM, "L'autre extrémité de la plage de parties à parcourir (son identifiant)");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_RETURN, "JSON avec le nombre d'annotations faites");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV, "Point de vue (POV) du récit.");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_TENSE, "Temps utilisé pour le récit.");
+        setValue(M_L.DESC_TEMPLATE_STYLE, "Consignes de style et de ton.");
+        setValue(M_L.DESC_TEMPLATE_POV_CHARACTER, "Personnage du point de vue de la scène.");
+        setValue(M_L.DESC_TEMPLATE_SCENE_SETTING, "Lieu actuel et cadre de la scène.");
+        setValue(M_L.DESC_TEMPLATE_PRESENT_CHARACTERS, "Personnages actuellement présents dans la scène.");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_NAME, "Nom du livre.");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "Description du livre.");
+        setValue(M_L.DESC_MACRO_USER_POV_CHARACTER, "Protagoniste de la scène (le personnage du point de vue). Le nom de persona de SillyTavern.");
+        setValue(M_L.DESC_MACRO_CHAR_POV_CHARACTER, "Nom du personnage - le personnage du point de vue.");
+        setValue(M_L.DESC_MACRO_GROUP_PRESENT_CHARACTERS, "Personnages présents dans la scène (le personnage du point de vue s'il n'y en a pas).");
+        setValue(M_L.DESC_MACRO_NOT_CHAR_PRESENT_CHARACTERS, "Personnages présents sauf le personnage du point de vue.");
+        setValue(M_L.DESC_MACRO_MANUSCRIPT_DESCRIPTION, "Description du manuscrit.");
+        setValue(M_L.DESC_MACRO_SCENE_SETTING, "Cadre actuel de la scène.");
+        setValue(M_L.DESC_MACRO_INPUT_CONTINUATION, "Instructions écrites pour la suite en cours.");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART, "Dernière partie de l'histoire dans la branche actuelle.");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART_ID, "Indice de la dernière partie de l'histoire dans la branche actuelle.");
+        setValue(M_L.DESC_MACRO_INSTRUCTIONS_OF_LAST_PART, "Instructions utilisées pour la dernière partie de l'histoire.");
+        setValue(M_L.DESC_MACRO_BRANCH_SUMMARY, "Résumé le plus récent de la branche actuelle.");
+        setValue(M_L.DESC_MACRO_CLOSEST_STORY_PART, "La partie de l'histoire la plus proche de celle en cours d'écriture ; avec un nombre, la n-ième plus proche (1 est la dernière partie). Vide s'il n'y a pas de telle partie.");
+        setValue(M_L.DESC_MACRO_REPLACED_PART, "Le texte de la partie que Régénérer ou une variante remplace. Vide pour une nouvelle partie.");
+        setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "true ou false pour une expression : comparaisons (== != < <= > >= ~= contains has) jointes par and, or, not et des parenthèses. Un texte s'écrit entre guillemets, un nom est une valeur du modèle (povCharacter, presentCharacters, une macro sans arguments), .nom est une variable locale et $nom une globale. Un nom inconnu ou une erreur de syntaxe donne Error. == compare exactement (les nombres par valeur), ~= ignore la casse, contains cherche un texte dans un texte, has cherche un élément dans une liste séparée par des virgules.");
+        setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "Indications d'intrigue et instructions pour la suite.");
     }
 }

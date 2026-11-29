@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /**
  * The variables of the prompt for generating an arc.
  */
-public class ArcGenerationTemplateData extends TemplateData {
+public class ArcGenerationTemplateData extends StoryTemplateData {
 
     /** The entries of the book's lorebook (and its sub lorebooks). */
     private String backgroundLore;

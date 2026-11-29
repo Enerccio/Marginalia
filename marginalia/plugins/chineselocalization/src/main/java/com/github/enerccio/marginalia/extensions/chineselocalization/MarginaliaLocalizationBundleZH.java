@@ -1972,5 +1972,28 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_FROM_PARAM, "要检查的部分范围的一端（其句柄）");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_TO_PARAM, "要检查的部分范围的另一端（其句柄）");
         setValue(M_L.DESC_COMMAND_SCAN_PHRASES_RETURN, "包含所添加批注数量的 JSON");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV, "叙事视角（POV）。");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_TENSE, "叙事使用的时态。");
+        setValue(M_L.DESC_TEMPLATE_STYLE, "文风与语气指南。");
+        setValue(M_L.DESC_TEMPLATE_POV_CHARACTER, "该场景的视角角色。");
+        setValue(M_L.DESC_TEMPLATE_SCENE_SETTING, "当前地点与场景设定。");
+        setValue(M_L.DESC_TEMPLATE_PRESENT_CHARACTERS, "当前在场景中的角色。");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_NAME, "书籍名称。");
+        setValue(M_L.DESC_TEMPLATE_MANUSCRIPT_DESCRIPTION, "书籍描述。");
+        setValue(M_L.DESC_MACRO_USER_POV_CHARACTER, "场景的主角（视角角色）。即 SillyTavern 的 persona 名称。");
+        setValue(M_L.DESC_MACRO_CHAR_POV_CHARACTER, "角色名称 - 视角角色。");
+        setValue(M_L.DESC_MACRO_GROUP_PRESENT_CHARACTERS, "场景中在场的角色（未设置时为视角角色）。");
+        setValue(M_L.DESC_MACRO_NOT_CHAR_PRESENT_CHARACTERS, "除视角角色外的在场角色。");
+        setValue(M_L.DESC_MACRO_MANUSCRIPT_DESCRIPTION, "书稿描述。");
+        setValue(M_L.DESC_MACRO_SCENE_SETTING, "当前场景设定。");
+        setValue(M_L.DESC_MACRO_INPUT_CONTINUATION, "为本次续写撰写的指令。");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART, "当前分支的最后一段故事。");
+        setValue(M_L.DESC_MACRO_LAST_STORY_PART_ID, "当前分支最后一段故事的索引。");
+        setValue(M_L.DESC_MACRO_INSTRUCTIONS_OF_LAST_PART, "用于最后一段故事的指令。");
+        setValue(M_L.DESC_MACRO_BRANCH_SUMMARY, "当前分支的最新摘要。");
+        setValue(M_L.DESC_MACRO_CLOSEST_STORY_PART, "离正在撰写的段落最近的段落；带数字时为第 n 近的段落（1 为最后一段）。没有则为空。");
+        setValue(M_L.DESC_MACRO_REPLACED_PART, "重新生成或切换所要替换的段落文本。新段落为空。");
+        setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "返回表达式的结果 true 或 false：比较（== != < <= > >= ~= contains has）可以用 and、or、not 和括号组合。文本要加引号，名称是模板的值（povCharacter、presentCharacters、无参数的宏），.name 是局部变量，$name 是全局变量。未知名称或语法错误会返回 Error。== 精确比较（数字按数值），~= 忽略大小写，contains 在文本中查找文本，has 在以逗号分隔的列表中查找项目。");
+        setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "后续情节的设定与指令。");
     }
 }

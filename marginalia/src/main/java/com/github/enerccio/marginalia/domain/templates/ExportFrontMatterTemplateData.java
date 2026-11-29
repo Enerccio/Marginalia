@@ -1,6 +1,5 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
 import com.github.enerccio.marginalia.loc.M_L;
@@ -9,7 +8,7 @@ import com.github.enerccio.marginalia.loc.M_L;
  * The values of the front matter template of an export (the YAML block that static site generators and Obsidian read). The title and the
  * author are escaped for use inside double quotes.
  */
-public class ExportFrontMatterTemplateData extends TemplateData {
+public class ExportFrontMatterTemplateData extends StoryTemplateData {
 
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_EXPORT_QUOTED_TITLE)
     private final String title;

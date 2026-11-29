@@ -459,8 +459,8 @@ from the panel's Review, a window that is a part of the phase's entry (`Floating
 
 ## Template context
 
-All templates of one generation - user prompt, lorebook entries, master template - share one `TemplateContext`
-(`GenerationProperties.TEMPLATE_CONTEXT`), created by `GenerationStepBase.getTemplateContext` on first use. It holds
+All templates of one generation - user prompt, lorebook entries, master template - share one `StoryTemplateContext`
+(a `TemplateContext` of the platform with the story, `GenerationProperties.TEMPLATE_CONTEXT`), created by `GenerationStepBase.getTemplateContext` on first use. It holds
 what the macros read: the `TurnInput` fields, POV / tense / style, the book's name and description, the model name and
 token limits, the generation type (`normal`, `regenerate`, `swipe`), the story so far (`{{lastMessage}}`...), the last
 instructions and time, the latest summary, and the variables - local ones loaded from the last part of the branch,

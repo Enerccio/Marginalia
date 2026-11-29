@@ -1,11 +1,10 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
 import com.github.enerccio.marginalia.loc.M_L;
 
-public class MetaSummaryTemplateData extends TemplateData {
+public class MetaSummaryTemplateData extends StoryTemplateData {
 
     @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_BACKGROUND_LORE)
     private String backgroundLore;

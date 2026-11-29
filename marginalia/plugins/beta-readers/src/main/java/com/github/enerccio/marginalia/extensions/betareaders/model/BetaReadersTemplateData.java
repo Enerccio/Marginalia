@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.betareaders.model;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /**
  * The variables of the prompts of the chats.
  */
-public class BetaReadersTemplateData extends TemplateData {
+public class BetaReadersTemplateData extends StoryTemplateData {
 
     /** The prompt fragment of the medium of the chat; empty for none. */
     private String medium = "";

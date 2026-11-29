@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.bookdescription.model;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /**
  * The variables of the prompt for the notes of one part of a story that is too long for the model.
  */
-public class NotesTemplateData extends TemplateData {
+public class NotesTemplateData extends StoryTemplateData {
 
     /** The messages (or summaries, or earlier notes) of this part. */
     private String story;

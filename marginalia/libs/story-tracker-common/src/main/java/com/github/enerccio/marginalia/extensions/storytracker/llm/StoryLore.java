@@ -6,7 +6,6 @@ import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LorebookEntryVerdict;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
 import com.github.enerccio.marginalia.extensions.storytracker.process.Part;
@@ -15,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.*;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * The world text of a request that reads the story: the lorebook entries of the book, as a generation after the last part of the run
@@ -152,7 +152,7 @@ public class StoryLore {
 
     /** Template data for the entries, set up like a quiet generation after the last part of the run. */
     private LorebookTemplateData templateData(Manuscript manuscript, List<ChatMessage> branch) throws Exception {
-        TemplateContext context = new TemplateContext();
+        StoryTemplateContext context = new StoryTemplateContext();
         ChatMessage last = branch.isEmpty() ? null : branch.getLast();
         if (last != null) {
             context.setPovCharacter(last.getPovCharacter());
@@ -179,7 +179,7 @@ public class StoryLore {
                 story.add(text);
             }
         }
-        context.setStoryMessages(story);
+        context.setMessages(story);
         for (ChatMessage message : branch.reversed()) {
             if (message.getSummary() != null) {
                 Summary summary = summaryService.find(message.getSummary());

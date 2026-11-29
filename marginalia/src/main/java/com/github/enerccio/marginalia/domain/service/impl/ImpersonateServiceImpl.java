@@ -30,6 +30,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 public class ImpersonateServiceImpl implements ImpersonateService {
 
@@ -191,7 +192,7 @@ public class ImpersonateServiceImpl implements ImpersonateService {
         data.setSummaries("");
         data.setPreviousStory("");
 
-        TemplateContext context = last == null ? bookContext(book)
+        StoryTemplateContext context = last == null ? bookContext(book)
                 : SummaryServiceImpl.createTemplateContext(book, partTextRegistry, last, ai, protocol, new ArrayList<>(branch.reversed()));
         // estimation render must not change variables or the real render would apply them twice
         data.setTemplateContext(context.fork());
@@ -234,8 +235,8 @@ public class ImpersonateServiceImpl implements ImpersonateService {
     /**
      * The context of a book that has no part yet.
      */
-    private static TemplateContext bookContext(Manuscript book) {
-        TemplateContext context = new TemplateContext();
+    private static StoryTemplateContext bookContext(Manuscript book) {
+        StoryTemplateContext context = new StoryTemplateContext();
         context.setManuscriptName(book.getName());
         context.setManuscriptDescription(book.getDescription());
         context.setPickSeed(String.valueOf(book.getId()));

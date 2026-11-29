@@ -1,12 +1,12 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /**
  * The variables of the system prompt of the plot wizard. A part the author did not choose to send is empty and its
  * {@code has...} flag is false, so the template can leave out its heading.
  */
-public class PlotWizardTemplateData extends TemplateData {
+public class PlotWizardTemplateData extends StoryTemplateData {
 
     /** The entries of the book's lorebook (and its sub lorebooks). */
     private String backgroundLore = "";

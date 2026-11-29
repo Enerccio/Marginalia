@@ -2,7 +2,6 @@ package com.github.enerccio.marginalia.templates;
 
 import com.github.enerccio.llm.commons.domain.service.impl.TemplateServiceImpl;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import org.junit.jupiter.api.BeforeEach;
 
@@ -12,6 +11,7 @@ import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
 import java.util.Random;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * Renders templates through the real {@link TemplateServiceImpl} (macro translation + Handlebars) without Spring.
@@ -28,7 +28,7 @@ public abstract class TemplateTestBase {
     protected static final Instant NOW = Instant.parse("2026-03-15T14:30:45Z");
 
     protected TemplateServiceImpl templateService;
-    protected TemplateContext context;
+    protected StoryTemplateContext context;
     protected LorebookTemplateData data;
 
     @BeforeEach
@@ -51,8 +51,8 @@ public abstract class TemplateTestBase {
     /**
      * Context of a generation in the middle of a story.
      */
-    protected static TemplateContext newContext() {
-        TemplateContext context = new TemplateContext();
+    protected static StoryTemplateContext newContext() {
+        StoryTemplateContext context = new StoryTemplateContext();
         context.setPovCharacter("Alice");
         context.setPresentCharacters("Alice, Bob, Carol");
         context.setSceneSetting("A rainy harbour at dusk");
@@ -66,7 +66,7 @@ public abstract class TemplateTestBase {
         context.setMaxContextTokens(8192);
         context.setMaxResponseTokens(1024);
         context.setGenerationType("normal");
-        context.setStoryMessages(List.of("The ship arrived.", "Alice waited on the pier."));
+        context.setMessages(List.of("The ship arrived.", "Alice waited on the pier."));
         context.setLastInstructions("Alice waits for the ship");
         context.setLastMessageTime(Date.from(NOW.minusSeconds(2 * 60 * 60)));
         context.setLatestSummary("Alice came to the harbour.");

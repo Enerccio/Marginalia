@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
-import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateData;
 
 /** The variables of the labelling instruction (a template: a book, a folder or the user can change it). */
-public class LabelPromptData extends TemplateData {
+public class LabelPromptData extends StoryTemplateData {
 
     /** The names of the characters known so far, comma separated; blank when none is known. */
     private String characters;

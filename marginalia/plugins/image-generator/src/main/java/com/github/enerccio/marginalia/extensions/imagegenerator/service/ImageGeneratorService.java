@@ -13,7 +13,6 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LorebookEntryVerdict;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
@@ -33,6 +32,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * What the image generator does with the book: keeps the backends of the user, asks the language model for the prompt of a part,
@@ -312,7 +312,7 @@ public class ImageGeneratorService {
      * throw-away copy - variables set by the entries are not stored.
      */
     private LorebookTemplateData createTemplateData(Manuscript manuscript, List<ChatMessage> branch) throws Exception {
-        TemplateContext context = new TemplateContext();
+        StoryTemplateContext context = new StoryTemplateContext();
         ChatMessage last = branch.isEmpty() ? null : branch.getLast();
         if (last != null) {
             context.setPovCharacter(last.getPovCharacter());
@@ -340,7 +340,7 @@ public class ImageGeneratorService {
                 story.add(text);
             }
         }
-        context.setStoryMessages(story);
+        context.setMessages(story);
         for (ChatMessage message : branch.reversed()) {
             if (message.getSummary() != null) {
                 Summary summary = summaryService.find(message.getSummary());

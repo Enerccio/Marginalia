@@ -1,7 +1,6 @@
 package com.github.enerccio.marginalia.templates;
 
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import com.github.enerccio.llm.commons.domain.templates.TemplateVariables.Scope;
 import com.github.enerccio.llm.commons.domain.templates.macros.Macros;
@@ -17,6 +16,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
  * SillyTavern compatible macros rendered through the template service.
@@ -82,7 +82,7 @@ class MacroRenderingTest extends TemplateTestBase {
 
         @Test
         void firstMessageOfBranch() throws Exception {
-            context.setStoryMessages(null);
+            context.setMessages(null);
             context.setLastInstructions(null);
             context.setLatestSummary(null);
 
@@ -643,7 +643,7 @@ class MacroRenderingTest extends TemplateTestBase {
 
     @Test
     void macrosWorkInEveryTemplateDataType() throws Exception {
-        TemplateContext shared = newContext();
+        StoryTemplateContext shared = newContext();
         for (var values : List.of(new com.github.enerccio.marginalia.domain.templates.MasterTemplateData(),
                 new com.github.enerccio.marginalia.domain.templates.UserPromptData(),
                 new com.github.enerccio.marginalia.domain.templates.SummaryTemplateData(),

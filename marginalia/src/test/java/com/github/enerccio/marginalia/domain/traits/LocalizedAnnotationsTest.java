@@ -3,7 +3,6 @@ package com.github.enerccio.marginalia.domain.traits;
 import com.github.enerccio.llm.commons.domain.traits.CommandTextSource;
 import com.github.enerccio.llm.commons.domain.traits.CommandTexts;
 import com.github.enerccio.llm.commons.domain.traits.LocalizedAnnotations;
-import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
 
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
@@ -16,6 +15,7 @@ import java.lang.annotation.Target;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
 
 /**
  * The annotations with localized texts are found by their meta-annotation, whichever enum of keys they hold.
@@ -30,7 +30,7 @@ class LocalizedAnnotationsTest {
     }
 
     static class Data {
-        @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_STYLE)
+        @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_STYLE)
         String platform;
 
         @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_SUMMARIES)
@@ -45,7 +45,7 @@ class LocalizedAnnotationsTest {
 
     @Test
     void theTemplateDescriptionOfEitherLayerIsRead() throws Exception {
-        assertThat(LocalizedAnnotations.templateDescription(Data.class.getDeclaredField("platform"))).isEqualTo(L.DESC_TEMPLATE_STYLE);
+        assertThat(LocalizedAnnotations.templateDescription(Data.class.getDeclaredField("platform"))).isEqualTo(M_L.DESC_TEMPLATE_STYLE);
         assertThat(LocalizedAnnotations.templateDescription(Data.class.getDeclaredField("application"))).isEqualTo(M_L.DESC_TEMPLATE_SUMMARIES);
         assertThat(LocalizedAnnotations.templateDescription(Data.class.getDeclaredField("none"))).isNull();
     }
