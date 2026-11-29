@@ -20,7 +20,7 @@ import com.github.enerccio.marginalia.extensions.loregenerator.service.LoreGener
 import com.github.enerccio.marginalia.extensions.loregenerator.service.LoreGeneratorService.ModelSelection;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;

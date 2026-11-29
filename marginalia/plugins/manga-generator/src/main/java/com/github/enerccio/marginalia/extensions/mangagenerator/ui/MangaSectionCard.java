@@ -14,7 +14,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSecti
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;

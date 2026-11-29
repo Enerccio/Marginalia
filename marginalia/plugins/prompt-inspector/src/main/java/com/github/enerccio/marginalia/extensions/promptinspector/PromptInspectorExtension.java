@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.promptinspector;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.security.model.User;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.domain.service.StoryGenerationService;

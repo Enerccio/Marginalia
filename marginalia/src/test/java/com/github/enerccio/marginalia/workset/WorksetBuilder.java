@@ -35,6 +35,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Builds the dataset (see {@code TODO.DATASET.MD}): runs the real generation loop of the application over the skeleton of the story, a part at a

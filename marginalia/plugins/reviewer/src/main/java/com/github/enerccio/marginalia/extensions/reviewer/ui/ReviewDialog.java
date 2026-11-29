@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.extensions.reviewer.ReviewerExtension;
 import com.github.enerccio.marginalia.extensions.reviewer.model.*;
 import com.github.enerccio.marginalia.extensions.reviewer.service.ReviewerService;
 import com.github.enerccio.llm.commons.loc.Localization;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;

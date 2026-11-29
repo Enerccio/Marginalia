@@ -4,7 +4,7 @@ order: 100
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
-  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ToolService.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/tool
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/ToolServiceImpl.java

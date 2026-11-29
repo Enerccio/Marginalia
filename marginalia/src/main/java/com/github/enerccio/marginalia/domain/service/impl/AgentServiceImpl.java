@@ -123,6 +123,7 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
     @Override
     @CommonTx
     public Agent save(Agent agent) throws Exception {
+        checkOwner(agent);
         Manuscript manuscript = validate(agent);
         agent.setManuscript(manuscript);
         return super.save(agent);

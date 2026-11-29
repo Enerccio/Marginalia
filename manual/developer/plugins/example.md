@@ -4,7 +4,7 @@ order: 60
 verified: d479667bb
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
-  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ExtensionService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
   - marginalia/plugins/chaptermarker
   - marginalia/plugins/chineselocalization
   - marginalia/commons-extensions/chinese-localization
@@ -98,9 +98,9 @@ package com.example.marginalia.bookmarks;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptStoryPart;

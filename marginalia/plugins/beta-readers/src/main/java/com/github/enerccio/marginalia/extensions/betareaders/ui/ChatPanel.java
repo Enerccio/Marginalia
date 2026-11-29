@@ -18,7 +18,7 @@ import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;

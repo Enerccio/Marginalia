@@ -8,7 +8,7 @@ import com.github.enerccio.marginalia.extensions.betareaders.model.Persona;
 import com.github.enerccio.marginalia.extensions.betareaders.service.NoModelException;
 import com.github.enerccio.marginalia.extensions.betareaders.service.PersonaIcons;
 import com.github.enerccio.marginalia.extensions.betareaders.service.PersonaWriter;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.vaadin.flow.component.UI;

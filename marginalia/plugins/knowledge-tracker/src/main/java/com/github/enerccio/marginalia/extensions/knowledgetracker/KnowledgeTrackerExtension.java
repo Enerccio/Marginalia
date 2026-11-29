@@ -5,8 +5,8 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
@@ -51,6 +51,7 @@ import java.util.WeakHashMap;
 
 import static com.github.enerccio.marginalia.extensions.knowledgetracker.KnowledgeTrackerLocalization.KNOWLEDGE;
 import static com.github.enerccio.marginalia.extensions.knowledgetracker.KnowledgeTrackerLocalization.T;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Keeps track of what each tracked character of the book knows (and does not know) and puts it into the prompt: by an

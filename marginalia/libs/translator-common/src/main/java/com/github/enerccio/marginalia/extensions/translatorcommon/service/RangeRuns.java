@@ -9,7 +9,7 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeL
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.Summary;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import org.slf4j.Logger;

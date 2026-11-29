@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;

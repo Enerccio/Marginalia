@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.workset;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import org.osgi.framework.Bundle;

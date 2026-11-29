@@ -2,9 +2,9 @@ package com.github.enerccio.marginalia.extensions.chaptermarking;
 
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.vaadin.flow.component.ComponentUtil;

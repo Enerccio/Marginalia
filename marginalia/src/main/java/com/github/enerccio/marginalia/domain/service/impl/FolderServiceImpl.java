@@ -329,6 +329,7 @@ public class FolderServiceImpl extends ExtendableServiceImpl<Folder, FolderRepos
     @Override
     @CommonTx
     public Folder delete(Folder folder, boolean hard) throws Exception {
+        checkOwner(folder);
         Folder stored = findOwned(folder);
         if (stored == null) {
             return null;

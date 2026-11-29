@@ -2,9 +2,9 @@ package com.github.enerccio.marginalia.extensions.lorebookvcs;
 
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;

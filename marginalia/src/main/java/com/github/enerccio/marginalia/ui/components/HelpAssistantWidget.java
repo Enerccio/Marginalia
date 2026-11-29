@@ -27,7 +27,7 @@ import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.LLMSnapshot;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.WindowRun;
 import com.github.enerccio.llm.commons.utils.UIUtils;

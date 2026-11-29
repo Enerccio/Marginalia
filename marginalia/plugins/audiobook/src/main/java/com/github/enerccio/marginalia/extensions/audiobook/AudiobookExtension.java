@@ -6,8 +6,8 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.marginalia.domain.service.impl.generation.AfterPart;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
@@ -44,6 +44,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static com.github.enerccio.marginalia.extensions.audiobook.AudiobookLocalization.*;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Turns a book into an audiobook part by part with a text-to-speech server. So far: the settings of the user (the speech servers and the

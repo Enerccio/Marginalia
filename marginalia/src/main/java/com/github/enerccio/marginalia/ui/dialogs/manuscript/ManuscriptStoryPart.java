@@ -67,6 +67,7 @@ import org.vaadin.firitin.layouts.VTabSheet;
 import java.util.*;
 import java.util.function.Consumer;
 import com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 
 @Configurable
 @Extendable

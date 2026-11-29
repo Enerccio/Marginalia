@@ -3,9 +3,9 @@ package com.github.enerccio.marginalia.instruct;
 import com.github.enerccio.llm.commons.instruct.ExtendableMethodVisitor;
 import com.github.enerccio.llm.commons.instruct.ExtensionServiceHolder;
 
-import com.github.enerccio.llm.commons.domain.service.ExtensionService;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtensionServiceImpl;
 import com.github.enerccio.marginalia.instruct.fixture.AbstractSubject;
 import com.github.enerccio.marginalia.instruct.fixture.InstrumentedSubject;

@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
 
 import com.github.enerccio.llm.commons.bound.ApplicationPoint;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;

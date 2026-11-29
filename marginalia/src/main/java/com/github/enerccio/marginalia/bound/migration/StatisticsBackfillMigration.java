@@ -22,6 +22,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
+import com.github.enerccio.llm.commons.domain.service.ApplicationWork;
 
 /**
  * App version 8 → 9: the writing statistics (V23) of the books that existed before they were kept. The counts (tokens, words, parts,
@@ -52,9 +53,12 @@ public class StatisticsBackfillMigration implements Migration {
         if (migrationType != MigrationType.APP || cversion != 8) {
             return cversion;
         }
-        log.info("Rebuilt the statistics of {} books", rebuild());
-        log.info("Set the day the time is recorded from for {} users", setSince());
-        return 9;
+        // the settings of every user: the application's own work, whoever is on the thread
+        return ApplicationWork.call(() -> {
+            log.info("Rebuilt the statistics of {} books", rebuild());
+            log.info("Set the day the time is recorded from for {} users", setSince());
+            return 9;
+        });
     }
 
     /**

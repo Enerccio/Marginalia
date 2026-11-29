@@ -5,8 +5,8 @@ import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.arcoutline.commands.ArcGenerationCommands;
@@ -40,6 +40,7 @@ import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.arcoutline.ArcOutlineLocalization.*;
+import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 /**
  * Adds the Arcs tab to the left sidebar of the story view.
