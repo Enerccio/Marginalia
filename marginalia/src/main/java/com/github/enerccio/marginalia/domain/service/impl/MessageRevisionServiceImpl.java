@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
 import java.util.*;
+import com.github.enerccio.llm.commons.domain.model.RestorePoints;
 
 public class MessageRevisionServiceImpl extends ExtendableServiceImpl<MessageRevision, MessageRevisionRepository> implements MessageRevisionService {
 
@@ -389,6 +390,7 @@ public class MessageRevisionServiceImpl extends ExtendableServiceImpl<MessageRev
         if (latest != null && latest.getId().equals(stored.getId())) {
             throw new IllegalStateException("The newest version is the text of the part");
         }
+        RestorePoints.mark(stored, false);
         stored.setDeleted(true);
         save(stored);
     }

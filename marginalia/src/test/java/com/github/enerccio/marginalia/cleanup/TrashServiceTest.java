@@ -206,6 +206,30 @@ class TrashServiceTest extends MarginaliaTestBase {
     }
 
     @Test
+    void aRestoreBringsBackWhatTheSameDeleteTookNotWhatWasDeletedBefore() throws Exception {
+        login();
+        Lorebook lorebook = lorebook(uniqueName("restore point"));
+        LorebookEntry earlier = entry(lorebook, "deleted on its own");
+        LorebookEntry with = entry(lorebook, "deleted with the book");
+        delete(earlier);
+        delete(lorebook);
+        assertThat(lorebookEntryService.find(with.getId()).isDeleted()).as("the delete took the entry").isTrue();
+        assertThat(lorebookEntryService.find(with.getId()).getDeletedIn())
+                .isEqualTo(lorebookService.find(lorebook.getId()).getDeletedIn())
+                .isNotEqualTo(lorebookEntryService.find(earlier.getId()).getDeletedIn());
+
+        RestoreResult result = trashService.restore(List.of(key(Lorebook.class, lorebook)));
+
+        assertThat(result.isBlocked()).isFalse();
+        assertThat(lorebookService.find(lorebook.getId()).isDeleted()).isFalse();
+        assertThat(lorebookEntryService.find(with.getId()).isDeleted()).isFalse();
+        assertThat(lorebookEntryService.find(earlier.getId()).isDeleted()).as("deleted before, on its own").isTrue();
+
+        trashService.restore(List.of(key(LorebookEntry.class, earlier)));
+        assertThat(lorebookEntryService.find(earlier.getId()).isDeleted()).isFalse();
+    }
+
+    @Test
     void restoringBlockedObjectRestoresNothing() throws Exception {
         login();
         Lorebook free = lorebook(uniqueName("free"));

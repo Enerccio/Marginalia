@@ -291,6 +291,23 @@ class SoftDeleteCascadeTest extends MarginaliaTestBase {
     }
 
     @Test
+    void restoringAManuscriptLeavesAPartDeletedOnItsOwnBeforeInTheTrash() throws Exception {
+        Manuscript book = manuscript();
+        ChatMessage root = message(book, null, "root");
+        ChatMessage kept = message(book, root, "kept");
+        ChatMessage alone = message(book, root, "deleted alone");
+        chatMessageService.deleteNodeAndMigrateChildren(chatMessageService.find(alone.getId()), null, false);
+        manuscriptService.delete(manuscriptService.find(book.getId()), false);
+
+        RestoreResult result = trashService.restore(List.of(new EntityKey(Manuscript.class, book.getId())));
+
+        assertThat(result.isBlocked()).isFalse();
+        assertThat(chatMessageService.getAllMessages(book)).extracting(ChatMessage::getId)
+                .containsExactlyInAnyOrder(root.getId(), kept.getId());
+        assertThat(deleted(alone)).as("deleted by a delete of its own").isTrue();
+    }
+
+    @Test
     void messageOfDeletedManuscriptIsNotRestoredAlone() throws Exception {
         Manuscript book = manuscript();
         ChatMessage root = message(book, null, "root");
