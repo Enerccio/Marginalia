@@ -47,6 +47,9 @@ every other open session is ended. Use it when you left yourself logged in somew
 is not yours. It needs your current password like every other change in this dialog. The session you are in stays, but
 its saved login is forgotten as well, so this browser asks for the password the next time too.
 
+A generation that an ended session started (also by logging out) stops with it; agents keep working and you find
+their results when you come back.
+
 ### Language
 
 The **Language** selector above the buttons switches the user interface to another language. The choice is saved in

@@ -230,7 +230,8 @@ class PermanentDeleteTest extends MarginaliaTestBase {
         User other = createUser();
         loginAs(other);
 
-        assertThatThrownBy(() -> trashService.deletePermanently(List.of(key(root)))).isInstanceOf(SecurityException.class);
+        // skipped like a key that does not exist
+        trashService.deletePermanently(List.of(key(root)));
         assertThat(chatMessageService.find(root.getId())).isNotNull();
     }
 

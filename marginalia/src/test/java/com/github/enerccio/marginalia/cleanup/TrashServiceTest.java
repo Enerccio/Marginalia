@@ -101,10 +101,9 @@ class TrashServiceTest extends MarginaliaTestBase {
         assertThat(trashService.count(TrashFilter.all())).isEqualTo(1);
         assertThat(trashService.find(TrashFilter.all(), 0, 10).getFirst().label()).isEqualTo(mine.getName());
 
-        assertThatThrownBy(() -> trashService.restore(List.of(key(Lorebook.class, foreign))))
-                .isInstanceOf(SecurityException.class);
-        assertThatThrownBy(() -> trashService.getExtendedContent(key(Lorebook.class, foreign)))
-                .isInstanceOf(SecurityException.class);
+        // another user's key is skipped like one that does not exist: nothing tells that it does
+        assertThat(trashService.restore(List.of(key(Lorebook.class, foreign))).getRestored()).isEmpty();
+        assertThat(trashService.getExtendedContent(key(Lorebook.class, foreign))).isNull();
 
         RestoreResult result = trashService.restore(List.of(key(Lorebook.class, mine)));
         assertThat(result.isBlocked()).isFalse();
