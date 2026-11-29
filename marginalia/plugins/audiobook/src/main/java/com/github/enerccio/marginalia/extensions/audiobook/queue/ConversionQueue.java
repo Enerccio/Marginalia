@@ -291,13 +291,13 @@ public class ConversionQueue implements AutoCloseable {
                 Ended ended = watch == null ? null : watch.started(batch.stream().map(j -> j.snapshot().title()).toList(), this::cancelAll);
                 boolean failed = false;
                 // the batch is one job of the administrator's log: the labelling requests and the speech requests are its calls
-                try (com.github.enerccio.marginalia.domain.service.job.Jobs.Handle logged = com.github.enerccio.marginalia.domain.service.job.Jobs.open(
+                try (com.github.enerccio.llm.commons.domain.service.job.Jobs.Handle logged = com.github.enerccio.llm.commons.domain.service.job.Jobs.open(
                         "audiobook", "Conversion of " + batch.size() + (batch.size() == 1 ? " part" : " parts"),
-                        com.github.enerccio.marginalia.domain.service.job.JobCallType.AUDIO)) {
+                        com.github.enerccio.llm.commons.domain.service.job.JobCallType.AUDIO)) {
                     try {
                         run(batch);
                         if (stopRun) {
-                            logged.finish(com.github.enerccio.marginalia.domain.service.job.JobStatus.CANCELLED);
+                            logged.finish(com.github.enerccio.llm.commons.domain.service.job.JobStatus.CANCELLED);
                         }
                     } catch (RuntimeException e) {
                         failed = true;

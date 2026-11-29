@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.translatorcommon.ui;
 
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;

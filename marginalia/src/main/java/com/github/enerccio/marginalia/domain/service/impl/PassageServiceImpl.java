@@ -1,20 +1,23 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
+
 import com.github.enerccio.marginalia.domain.collections.AgentRunPairKind;
 import com.github.enerccio.marginalia.domain.collections.AnnotationSource;
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.marginalia.domain.model.impl.AnchoredPassage;
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.repository.PassageRepository;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.agent.UuidPair;
-import com.github.enerccio.marginalia.domain.traits.CommonTx;
-import com.github.enerccio.marginalia.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.marginalia.utils.QuoteFinder;
-import com.github.enerccio.marginalia.utils.TextAlignment;
+import com.github.enerccio.llm.commons.utils.TextAlignment;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

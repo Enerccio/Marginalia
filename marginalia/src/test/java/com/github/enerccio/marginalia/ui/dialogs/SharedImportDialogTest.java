@@ -1,15 +1,15 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
-import com.github.enerccio.marginalia.domain.model.impl.ChatCompletionProtocol;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.model.impl.ChatCompletionProtocol;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
-import com.github.enerccio.marginalia.domain.service.ProtocolService;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.domain.service.ProtocolService;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
@@ -148,7 +148,7 @@ class SharedImportDialogTest extends MarginaliaTestBase {
     }
 
     /** The owner as the current user: only the id counts (the owner of the entity may be a proxy that cannot be read any more). */
-    private static User owner(com.github.enerccio.marginalia.domain.model.OwnedEntity entity) {
+    private static User owner(com.github.enerccio.llm.commons.domain.model.OwnedEntity entity) {
         User owner = new User();
         owner.setId(entity.getOwner().getId());
         owner.setLogin("owner-" + owner.getId());

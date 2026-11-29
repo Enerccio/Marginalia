@@ -1,11 +1,13 @@
 package com.github.enerccio.marginalia.cleanup;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.CleanupService.CleanupContributor;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
-import com.github.enerccio.marginalia.domain.service.TrashService.DeleteResult;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.CleanupContributor;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.TrashService.DeleteResult;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

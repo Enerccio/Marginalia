@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.workset;
 
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

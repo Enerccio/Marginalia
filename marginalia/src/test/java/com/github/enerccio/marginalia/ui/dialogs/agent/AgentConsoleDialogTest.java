@@ -5,16 +5,17 @@ import com.github.enerccio.marginalia.Defaults;
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.agent.RunToolsImpl;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualPath;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualPath;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.marginalia.test.ComponentTree;
-import com.github.enerccio.marginalia.test.TestImages;
+import com.github.enerccio.llm.commons.test.ComponentTree;
+import com.github.enerccio.llm.commons.test.TestImages;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -33,7 +34,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import static com.github.enerccio.marginalia.test.ComponentTree.button;
+import static com.github.enerccio.llm.commons.test.ComponentTree.button;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -1055,7 +1056,7 @@ class AgentConsoleDialogTest extends AgentTestBase {
 
         assertThat(dialog.getCommandBar().isEnabled()).isTrue();
         // the bar offers what the runner says, with /compact among them as a command of its own
-        List<com.github.enerccio.marginalia.domain.service.command.CommandDefinition> offered = ReflectionTestUtils
+        List<com.github.enerccio.llm.commons.domain.service.command.CommandDefinition> offered = ReflectionTestUtils
                 .invokeMethod(dialog.getCommandBar(), "definitions");
         assertThat(offered).extracting(d -> d.commandName()).contains("compact", "get-book-info").doesNotContain("take-backup");
 

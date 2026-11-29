@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.extensions.statetracker.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.statetracker.extract.StateApplier;
 import com.github.enerccio.marginalia.extensions.statetracker.extract.StateLog;
 import com.github.enerccio.marginalia.extensions.statetracker.model.*;
@@ -31,10 +31,10 @@ import com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerLoc
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ImportCharactersDialog;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ProgressPanel;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.UiAccess;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.DetachEvent;

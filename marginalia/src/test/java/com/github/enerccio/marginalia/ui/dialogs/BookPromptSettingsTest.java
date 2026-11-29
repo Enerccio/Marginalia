@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
-import com.github.enerccio.marginalia.domain.collections.Language;
+import com.github.enerccio.llm.commons.domain.collections.Language;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.FolderService;
@@ -10,10 +10,10 @@ import com.github.enerccio.marginalia.domain.service.PromptField;
 import com.github.enerccio.marginalia.extensions.InheritedSetting;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
 import com.github.enerccio.marginalia.extensions.InheritedSettingValues;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.test.ComponentTree;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.test.ComponentTree;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.dialogs.phone.PhoneManuscriptDialog;
 import com.github.enerccio.marginalia.ui.widgets.InheritedLanguageCombo;

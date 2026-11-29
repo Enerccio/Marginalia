@@ -13,7 +13,7 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.ui.CommonStyle
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.SourceSearchReplaceDialog;
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.SpeakersEditor;
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.WordsChanged;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Span;

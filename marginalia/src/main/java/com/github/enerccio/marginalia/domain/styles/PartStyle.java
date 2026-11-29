@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.domain.styles;
 
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.Localization;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;

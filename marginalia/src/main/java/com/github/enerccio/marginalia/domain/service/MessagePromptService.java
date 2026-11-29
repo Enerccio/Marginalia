@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+
 import com.github.enerccio.marginalia.domain.components.LoreUsage;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;

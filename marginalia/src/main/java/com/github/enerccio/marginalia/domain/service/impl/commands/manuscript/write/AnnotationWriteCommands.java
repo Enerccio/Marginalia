@@ -2,16 +2,17 @@ package com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.w
 
 import com.github.enerccio.marginalia.domain.collections.AnnotationSource;
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.AnnotateService;
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.PhraseWatchService;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationOptions;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.utils.QuoteFinder;
 import com.google.gson.JsonArray;

@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.repository;
 
+import com.github.enerccio.llm.commons.domain.repository.ExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.components.RevisionRow;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;

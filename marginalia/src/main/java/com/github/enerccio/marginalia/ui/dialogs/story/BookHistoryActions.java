@@ -4,10 +4,10 @@ import com.github.enerccio.marginalia.domain.components.RevisionClearing;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.MessageRevisionService;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 

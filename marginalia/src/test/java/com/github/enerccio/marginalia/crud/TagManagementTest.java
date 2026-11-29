@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.crud;
 
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
-import com.github.enerccio.marginalia.domain.service.TagRelationService;
-import com.github.enerccio.marginalia.domain.service.TagService;
-import com.github.enerccio.marginalia.domain.service.TagService.TagUsage;
+import com.github.enerccio.llm.commons.domain.service.TagRelationService;
+import com.github.enerccio.llm.commons.domain.service.TagService;
+import com.github.enerccio.llm.commons.domain.service.TagService.TagUsage;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

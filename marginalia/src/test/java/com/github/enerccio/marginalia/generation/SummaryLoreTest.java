@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.generation;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

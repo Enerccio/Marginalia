@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.prompthistory;
 
-import com.github.enerccio.marginalia.domain.service.InferenceListener.FunctionCall;
-import com.github.enerccio.marginalia.domain.service.InferenceListener.Message;
-import com.github.enerccio.marginalia.domain.service.InferenceListener.Outcome;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.domain.service.InferenceListener.FunctionCall;
+import com.github.enerccio.llm.commons.domain.service.InferenceListener.Message;
+import com.github.enerccio.llm.commons.domain.service.InferenceListener.Outcome;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;

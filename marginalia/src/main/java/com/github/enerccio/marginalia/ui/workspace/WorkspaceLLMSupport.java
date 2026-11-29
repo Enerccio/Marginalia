@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.ui.workspace;
 
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.LLMInteract;
-import com.github.enerccio.marginalia.ui.LLMInteraction;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.LLMInteract;
+import com.github.enerccio.llm.commons.ui.LLMInteraction;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;

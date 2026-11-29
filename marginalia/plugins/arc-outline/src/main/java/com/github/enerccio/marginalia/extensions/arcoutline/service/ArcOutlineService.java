@@ -6,18 +6,20 @@ import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.collections.RevisionSource;
 import com.github.enerccio.marginalia.domain.components.RevisionOrigin;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.agent.CommandCage;
 import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.domain.service.structured.SchemaCheck;
-import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs;
-import com.github.enerccio.marginalia.domain.service.tool.ToolRequest;
-import com.github.enerccio.marginalia.domain.service.tool.ToolSelection;
-import com.github.enerccio.marginalia.domain.service.tool.ToolSet;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolRequest;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSelection;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSet;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.*;
@@ -132,7 +134,7 @@ public class ArcOutlineService {
     private IPCService ipcService;
 
     @Autowired
-    private com.github.enerccio.marginalia.loc.Localization loc;
+    private com.github.enerccio.llm.commons.loc.Localization loc;
 
     /** Set when the extension loads, to tell the tool providers who asks. */
     private Bundle bundle;

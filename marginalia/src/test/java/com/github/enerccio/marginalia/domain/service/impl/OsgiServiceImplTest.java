@@ -1,19 +1,25 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.Configuration;
-import com.github.enerccio.marginalia.domain.security.AdminGuard;
-import com.github.enerccio.marginalia.domain.service.ExtensionVerificationException;
+import com.github.enerccio.llm.commons.domain.service.impl.ExtensionLogger;
+import com.github.enerccio.llm.commons.domain.service.impl.ExtensionServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.impl.NotificationServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.impl.OsgiServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.impl.ToolServiceImpl;
+
+import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.service.ExtensionVerificationException;
 import com.github.enerccio.marginalia.domain.service.IPCService;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.domain.service.OsgiService.ExtensionReport;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionReport;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
 import com.github.enerccio.marginalia.instruct.fixture.verify.VerifyFixtures;
-import com.github.enerccio.marginalia.loc.Language;
-import com.github.enerccio.marginalia.loc.LocalizationBundleEN;
-import com.github.enerccio.marginalia.loc.LocalizationImpl;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleEN;
+import com.github.enerccio.llm.commons.loc.LocalizationImpl;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.test.ExpectedLog;
+import com.github.enerccio.llm.commons.test.ExpectedLog;
 import com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry;
 import com.vaadin.flow.component.html.Div;
 import org.junit.jupiter.api.AfterEach;

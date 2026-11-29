@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.llm.commons.domain.service.agent.CommandResults;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+
 import java.nio.file.Path;
 import java.util.UUID;
 

@@ -1,5 +1,10 @@
 package com.github.enerccio.marginalia.loc;
 
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleIT;
+import com.github.enerccio.llm.commons.loc.TextBundleBase;
+
 /**
  * The texts of the application ({@link M_L}) in Italian; the platform's are in {@link LocalizationBundleIT}.
  */

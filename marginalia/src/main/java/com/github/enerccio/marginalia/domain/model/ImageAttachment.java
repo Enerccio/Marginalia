@@ -5,7 +5,7 @@ package com.github.enerccio.marginalia.domain.model;
  * change summaries), it is shown with the message and embedded in the exports. Where it is shown is a property of the
  * attachment (see {@link PartLayout}); the editor of the part ignores it and lists the images.
  *
- * @param resource uuid of the {@link com.github.enerccio.marginalia.domain.model.impl.Resource} holding the image
+ * @param resource uuid of the {@link com.github.enerccio.llm.commons.domain.model.impl.Resource} holding the image
  * @param caption  text shown with the image, may be empty
  * @param anchor   where the image is, null for {@link #DEFAULT_ANCHOR} (after the text, centered)
  * @param wrap     true to let the text flow around the image: beside it for a left or right anchor, on both sides of it (in two

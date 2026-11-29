@@ -1,15 +1,17 @@
 package com.github.enerccio.marginalia.statistics;
 
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.StatisticsBackfillMigration;
 import com.github.enerccio.marginalia.domain.collections.StatisticSide;
 import com.github.enerccio.marginalia.domain.components.StatisticCounts;
 import com.github.enerccio.marginalia.domain.components.StatisticFilter;
 import com.github.enerccio.marginalia.domain.components.StatisticReport;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.impl.ManuscriptSizeServiceImpl;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import jakarta.persistence.EntityManager;

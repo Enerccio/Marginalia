@@ -1,13 +1,14 @@
 package com.github.enerccio.marginalia.extensions.prompthistory;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;

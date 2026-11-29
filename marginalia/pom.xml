@@ -15,6 +15,8 @@
   <name>marginalia</name>
 
   <properties>
+    <!-- the version of LLM Vaadin Commons (the submodule marginalia/platform) -->
+    <llm-vaadin-commons.version>1.0.0</llm-vaadin-commons.version>
     <marginalia.build.timestamp>${maven.build.timestamp}</marginalia.build.timestamp>
     <maven.build.timestamp.format>dd.MM.yyyy HH:mm</maven.build.timestamp.format>
 
@@ -61,15 +63,15 @@
          of the application (Vaadin, Spring, Hibernate, ...) as its own dependencies -->
     <dependency>
       <groupId>io.github.enerccio</groupId>
-      <artifactId>marginalia-platform</artifactId>
-      <version>${project.version}</version>
+      <artifactId>llm-vaadin-commons</artifactId>
+      <version>${llm-vaadin-commons.version}</version>
     </dependency>
 
     <!-- the test base of the platform (PlatformTestBase, MockLLMServer, the CRUD contracts), its test-jar -->
     <dependency>
       <groupId>io.github.enerccio</groupId>
-      <artifactId>marginalia-platform</artifactId>
-      <version>${project.version}</version>
+      <artifactId>llm-vaadin-commons</artifactId>
+      <version>${llm-vaadin-commons.version}</version>
       <type>test-jar</type>
       <scope>test</scope>
     </dependency>
@@ -276,7 +278,7 @@
               <goal>java</goal>
             </goals>
             <configuration>
-              <mainClass>com.github.enerccio.marginalia.instruct.BuildTimeWeaver</mainClass>
+              <mainClass>com.github.enerccio.llm.commons.instruct.BuildTimeWeaver</mainClass>
               <classpathScope>compile</classpathScope>
               <arguments>
                 <argument>${project.build.outputDirectory}</argument>

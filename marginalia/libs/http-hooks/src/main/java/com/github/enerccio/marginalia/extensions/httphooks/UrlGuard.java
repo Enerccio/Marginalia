@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.httphooks;
 
-import com.github.enerccio.marginalia.domain.security.OutboundAddressGuard;
+import com.github.enerccio.llm.commons.domain.security.OutboundAddressGuard;
 
 import java.net.InetAddress;
 import java.net.URI;

@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.ui.dialogs.bookimport;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ArchiveImportService.Insertion;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;

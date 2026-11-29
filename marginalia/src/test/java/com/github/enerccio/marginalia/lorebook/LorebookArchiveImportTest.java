@@ -6,7 +6,7 @@ import com.github.enerccio.marginalia.domain.service.ArchiveImportService;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.utils.MarkdownArchive;
+import com.github.enerccio.llm.commons.utils.MarkdownArchive;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

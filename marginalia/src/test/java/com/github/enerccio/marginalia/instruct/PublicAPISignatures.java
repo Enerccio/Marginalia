@@ -1,8 +1,11 @@
 package com.github.enerccio.marginalia.instruct;
 
+import com.github.enerccio.llm.commons.instruct.ExtendableMethodVisitor;
+import com.github.enerccio.llm.commons.instruct.RuntimeInstrumentationInitializer;
+
 import com.github.enerccio.marginalia.architecture.ModuleClasses;
-import com.github.enerccio.marginalia.domain.traits.Extendable;
-import com.github.enerccio.marginalia.domain.traits.PublicAPI;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
 import net.bytebuddy.description.annotation.AnnotationDescription;
 import net.bytebuddy.description.field.FieldDescription;
 import net.bytebuddy.description.method.MethodDescription;

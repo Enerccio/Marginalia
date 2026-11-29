@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.InferenceService.RoundUsage;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.RoundUsage;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 

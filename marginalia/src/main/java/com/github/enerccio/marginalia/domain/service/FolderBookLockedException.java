@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 
 /**
  * A change of a folder that would change what a book in it (or below it) inherits, and an agent works on that book: the

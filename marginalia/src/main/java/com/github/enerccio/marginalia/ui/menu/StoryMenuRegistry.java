@@ -1,19 +1,25 @@
 package com.github.enerccio.marginalia.ui.menu;
 
-import com.github.enerccio.marginalia.extensions.ExtensionRegistrations;
+import com.github.enerccio.llm.commons.ui.menu.MenuGroup;
+import com.github.enerccio.llm.commons.ui.menu.MenuKind;
+import com.github.enerccio.llm.commons.ui.menu.MenuPath;
+import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
+import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
+
+import com.github.enerccio.llm.commons.extensions.ExtensionRegistrations;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.ui.dialogs.story.BookHistoryActions;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryCard;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
-import com.github.enerccio.marginalia.ui.shortcuts.KeyBindings;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutAction;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutActions;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutRegistry;
+import com.github.enerccio.llm.commons.ui.shortcuts.KeyBindings;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutAction;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutRegistry;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.InitializingBean;
 

@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.audiobook.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.ClipQuality;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;
@@ -11,9 +11,9 @@ import com.github.enerccio.marginalia.extensions.audiobook.model.CleanupConfig;
 import com.github.enerccio.marginalia.extensions.audiobook.model.CleanupPreset;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
-import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.ui.widgets.TabDock;
+import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -855,7 +855,7 @@ public class VoicesDialog extends Dialog {
         });
         apply.addThemeName("primary");
         dialog.getFooter().add(new Button(T.localized(CANCEL), e -> dialog.close()), apply);
-        com.github.enerccio.marginalia.ui.widgets.DialogFocus.onOpen(dialog, with);
+        com.github.enerccio.llm.commons.ui.widgets.DialogFocus.onOpen(dialog, with);
         dialog.open();
     }
 }

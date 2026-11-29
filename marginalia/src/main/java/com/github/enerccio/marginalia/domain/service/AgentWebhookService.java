@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.marginalia.domain.collections.WebhookFormat;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.AgentAttentionService.Notice;
 
 /**

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.stconverter.model;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.github.enerccio.marginalia.domain.traits.LLMField;
-import com.github.enerccio.marginalia.domain.traits.LLMSchema;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
 
 /**
  * One turn of the answer of the model; its JSON schema is sent to the provider and the answer is checked against it.

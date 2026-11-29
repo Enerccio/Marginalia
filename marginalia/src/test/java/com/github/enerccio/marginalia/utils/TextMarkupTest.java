@@ -1,6 +1,8 @@
 package com.github.enerccio.marginalia.utils;
 
-import com.github.enerccio.marginalia.utils.TextMarkup.Mark;
+import com.github.enerccio.llm.commons.utils.TextMarkup;
+
+import com.github.enerccio.llm.commons.utils.TextMarkup.Mark;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

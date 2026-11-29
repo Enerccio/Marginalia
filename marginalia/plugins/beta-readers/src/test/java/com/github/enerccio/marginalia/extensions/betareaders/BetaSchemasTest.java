@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.betareaders;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.github.enerccio.marginalia.domain.service.structured.SchemaCheck;
-import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.marginalia.extensions.betareaders.model.Reply;
 import com.github.enerccio.marginalia.extensions.betareaders.service.BetaSchemas;
 import org.junit.jupiter.api.Test;

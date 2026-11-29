@@ -2,20 +2,21 @@ package com.github.enerccio.marginalia.command;
 
 import com.github.enerccio.marginalia.domain.model.WatchedPhrase;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.AnnotationService;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.GenerationListener;
 import com.github.enerccio.marginalia.domain.service.GenerationView;
 import com.github.enerccio.marginalia.domain.service.SummaryService;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.service.command.CommandException;
-import com.github.enerccio.marginalia.domain.service.command.CommandRun;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandException;
+import com.github.enerccio.llm.commons.domain.service.command.CommandRun;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequestType;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -148,7 +149,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void theNextPartIsWrittenAfterTheEndOfTheActiveBranch() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("Night fell."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("Night fell."));
 
         JsonObject result = json("/next \"A forest\" Anna \"\" \"Let night fall\"");
 
@@ -165,7 +166,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void thePartAnAgentGeneratesIsScannedByThePhraseWatchListAndTheAnswerSaysSo() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("The tapestry of fate unfurled."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("The tapestry of fate unfurled."));
         phraseWatchService.setForBook(book(), List.of(new WatchedPhrase("tapestry of fate", false, null)), true);
         agentRun = new AgentRun();
 
@@ -187,7 +188,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void aSwipeIsAnotherVersionOfTheLastPart() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("John took a walk."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("John took a walk."));
         run("/set-part-fields " + second.getUuid() + " \"Go for a walk\"");
 
         JsonObject result = json("/swipe");
@@ -210,7 +211,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void aPartIsWrittenAgainInPlaceWhenConfirmed() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("John stayed out."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("John stayed out."));
         answer = false;
         assertThat(run("/regenerate")).isEqualTo("Nothing was changed.");
         assertThat(chatMessageService.find(second.getId()).getResponse()).isEqualTo("John went home.");
@@ -230,7 +231,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void aSummaryIsWrittenForAPartAndAMetaSummaryForARange() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("Anna and John."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("Anna and John."));
 
         JsonObject summary = json("/regenerate-summary " + first.getUuid());
 
@@ -240,7 +241,7 @@ class GenerationCommandsTest extends GenerationTestBase {
         assertThat(stored.getSummary()).isEqualTo("Anna and John.");
 
         run("/regenerate-summary " + second.getUuid());
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("The whole story."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("The whole story."));
         JsonObject meta = json("/create-meta-summary " + second.getUuid() + " " + first.getUuid());
 
         assertThat(meta.get("type").getAsString()).isEqualTo("meta");
@@ -250,7 +251,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void anOlderPartIsRedraftedAndReplaced() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("Anna met John in the rain."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("Anna met John in the rain."));
 
         JsonObject result = json("/redraft-part " + first.getUuid() + " \"Add rain\"");
 
@@ -264,7 +265,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void aRedraftWithApplyFalseOnlyReturnsTheText() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("A longer meeting."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("A longer meeting."));
 
         JsonObject result = json("/redraft-part " + first.getUuid() + " \"Longer\" \"\" \"\" false");
 
@@ -275,7 +276,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void aRedraftCanUseAnotherPromptThanTheBook() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("New."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("New."));
 
         run("/redraft-part " + first.getUuid() + " \"x\" \"REWRITE {{text}} BECAUSE {{redraftInstructions}}\"");
 
@@ -285,7 +286,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void theModelAnnotatesAnOlderPartAndTheNotesAreAdded() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text(
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text(
                 "{\"findings\": [{\"quote\": \"Anna met John.\", \"note\": \"Flat opening\", \"type\": \"style\"},"
                         + " {\"quote\": \"not in the part\", \"note\": \"Contradicts the lore\"}]}"));
 
@@ -304,7 +305,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void aPartWithoutFindingsGetsNoNotes() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("{\"findings\": []}"));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("{\"findings\": []}"));
 
         JsonObject result = json("/generate-annotation " + first.getUuid());
 
@@ -326,7 +327,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void impersonateReturnsTheDraftedInstructionsAndChangesNothing() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("Anna asks John about the letter."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("Anna asks John about the letter."));
 
         Object result = run("/impersonate \"She asks about the letter\"");
 
@@ -339,7 +340,7 @@ class GenerationCommandsTest extends GenerationTestBase {
 
     @Test
     void impersonateTakesThePlanOfTheStoryAndAnotherPrompt() throws Exception {
-        llm.fallback(com.github.enerccio.marginalia.test.llm.MockLLMResponse.text("Drafted."));
+        llm.fallback(com.github.enerccio.llm.commons.test.llm.MockLLMResponse.text("Drafted."));
 
         run("/impersonate \"x\" \"Chapter 2\" \"DRAFT {{impersonateInstructions}} FOR {{outline}}\"");
 

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.model;
 
-import com.github.enerccio.marginalia.domain.service.tool.ToolSelection;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSelection;
 import com.github.enerccio.marginalia.extensions.loregenerator.names.LegacyNameTools;
 
 import java.util.List;

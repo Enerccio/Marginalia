@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator;
 
-import com.github.enerccio.marginalia.ui.widgets.TabDockIcon;
+import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 
 /**
  * The icon of the plugin. An orc shouting: the speech of an invented language, a bubble of an abstract symbol. The glyph is drawn on a 24 x 24 grid

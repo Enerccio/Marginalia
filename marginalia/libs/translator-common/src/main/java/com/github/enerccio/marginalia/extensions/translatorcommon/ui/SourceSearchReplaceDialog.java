@@ -3,10 +3,10 @@ package com.github.enerccio.marginalia.extensions.translatorcommon.ui;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextSearch;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.SourceReplace;
 import com.github.enerccio.marginalia.ui.dialogs.search.SearchReplaceDialog;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 

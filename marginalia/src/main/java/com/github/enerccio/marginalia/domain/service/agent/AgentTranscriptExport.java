@@ -3,8 +3,8 @@ package com.github.enerccio.marginalia.domain.service.agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentMessage;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.AgentMessageService;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import org.apache.commons.lang3.StringUtils;
 
 import java.text.SimpleDateFormat;

@@ -2,7 +2,9 @@ package com.github.enerccio.marginalia.ui.dialogs;
 
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Span;
@@ -87,7 +89,7 @@ class MultiTagDialogTest extends AgentTestBase {
         return dialog.getRows().stream().filter(row -> row.name().equals(name)).findFirst().orElseThrow();
     }
 
-    private List<String> tagsOf(com.github.enerccio.marginalia.domain.model.BaseEntity entity) throws Exception {
+    private List<String> tagsOf(com.github.enerccio.llm.commons.domain.model.BaseEntity entity) throws Exception {
         return tagRelationService.getTagsForObject(entity).stream().map(Tag::getValue).toList();
     }
 

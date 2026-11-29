@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.ui.dialogs.manuscript;
 
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 
 import java.util.Set;
 

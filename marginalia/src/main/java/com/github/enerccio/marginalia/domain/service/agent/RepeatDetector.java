@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

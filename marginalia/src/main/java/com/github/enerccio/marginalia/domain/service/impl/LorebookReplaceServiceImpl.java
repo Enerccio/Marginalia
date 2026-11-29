@@ -8,9 +8,9 @@ import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.domain.service.search.replace.EntityTextSearch;
 import com.github.enerccio.marginalia.domain.service.search.replace.EntityTextSearch.FieldChange;
 import com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextSearch;
-import com.github.enerccio.marginalia.domain.traits.CommonTx;
-import com.github.enerccio.marginalia.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 

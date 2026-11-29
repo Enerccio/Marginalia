@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.ui.widgets;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.FolderService;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.data.renderer.ComponentRenderer;

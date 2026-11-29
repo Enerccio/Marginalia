@@ -1,10 +1,14 @@
 package com.github.enerccio.marginalia.ui.widgets;
 
-import com.github.enerccio.marginalia.CssStyles;
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.utils.TurnDetailsMerge;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;

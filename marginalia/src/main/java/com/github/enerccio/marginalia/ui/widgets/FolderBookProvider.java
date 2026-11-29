@@ -2,13 +2,13 @@ package com.github.enerccio.marginalia.ui.widgets;
 
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService.BranchSize;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.TagRelationService;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.domain.service.TagRelationService;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.data.provider.AbstractBackEndDataProvider;
 import com.vaadin.flow.data.provider.Query;
 import org.springframework.beans.factory.annotation.Autowired;

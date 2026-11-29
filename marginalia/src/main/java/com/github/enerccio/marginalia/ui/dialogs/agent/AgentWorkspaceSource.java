@@ -2,9 +2,9 @@ package com.github.enerccio.marginalia.ui.dialogs.agent;
 
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.service.AgentVirtualFileSystemService;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualFileSystem;
-import com.github.enerccio.marginalia.domain.service.agent.WorkspaceLimits;
-import com.github.enerccio.marginalia.ui.widgets.WorkspaceBrowser;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+import com.github.enerccio.llm.commons.domain.service.agent.WorkspaceLimits;
+import com.github.enerccio.llm.commons.ui.widgets.WorkspaceBrowser;
 
 /**
  * The workspace of an agent for the {@link WorkspaceBrowser} of the agent console: opened and cleared through the

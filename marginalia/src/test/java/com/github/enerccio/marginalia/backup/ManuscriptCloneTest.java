@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.backup;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

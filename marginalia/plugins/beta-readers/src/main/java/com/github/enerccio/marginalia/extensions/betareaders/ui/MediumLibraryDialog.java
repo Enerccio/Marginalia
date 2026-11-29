@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.betareaders.ui;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.extensions.betareaders.model.Medium;
 import com.github.enerccio.marginalia.extensions.betareaders.service.BetaReadersStore;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
 

@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.translatorcommon.service;
 
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 
 import java.util.ArrayList;
 import java.util.List;

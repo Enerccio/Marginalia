@@ -1,15 +1,17 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.domain.service.structured.SchemaCheck;
-import com.github.enerccio.marginalia.domain.service.tool.ToolRequest;
-import com.github.enerccio.marginalia.domain.service.tool.ToolSelection;
-import com.github.enerccio.marginalia.domain.service.tool.ToolSet;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolRequest;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSelection;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSet;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
 import com.github.enerccio.marginalia.extensions.loregenerator.model.LoreEntryGeneration;
 import com.github.enerccio.marginalia.extensions.loregenerator.model.LoreGeneratorData;

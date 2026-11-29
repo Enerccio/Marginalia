@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.betareaders.ui;
 
 import com.github.enerccio.marginalia.extensions.betareaders.model.Persona;
-import com.github.enerccio.marginalia.ui.widgets.DialogFocus;
-import com.github.enerccio.marginalia.ui.widgets.DialogShortcuts;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;

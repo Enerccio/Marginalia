@@ -1,12 +1,14 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileException;
+
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.CheckpointService;
 import com.github.enerccio.marginalia.domain.service.CheckpointService.CheckpointException;
 import com.github.enerccio.marginalia.domain.service.CheckpointService.Made;
 import com.github.enerccio.marginalia.domain.service.CheckpointService.Usage;
 import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Info;
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;

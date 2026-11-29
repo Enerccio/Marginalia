@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands;
 
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read.*;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LoreEntryWriteCommands;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LorebookWriteCommands;

@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Summary;
 import com.github.enerccio.marginalia.domain.repository.SummaryRepository;
-import com.github.enerccio.marginalia.utils.AppClock;
+import com.github.enerccio.llm.commons.utils.AppClock;
 
 import java.util.Collection;
 import java.util.Date;

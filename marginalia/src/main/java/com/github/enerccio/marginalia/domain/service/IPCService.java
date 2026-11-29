@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.extensions.ExtensionRegistrations;
+import com.github.enerccio.llm.commons.extensions.ExtensionRegistrations;
 import org.osgi.framework.Bundle;
 
 import java.util.Map;

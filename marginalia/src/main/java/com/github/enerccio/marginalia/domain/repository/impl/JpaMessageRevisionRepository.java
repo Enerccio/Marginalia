@@ -1,11 +1,13 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.components.RevisionRow;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.MessageRevision;
 import com.github.enerccio.marginalia.domain.repository.MessageRevisionRepository;
-import com.github.enerccio.marginalia.utils.AppClock;
+import com.github.enerccio.llm.commons.utils.AppClock;
 
 import jakarta.persistence.TypedQuery;
 

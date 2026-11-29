@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.AIGate;
+
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.vaadin.flow.component.UI;
 

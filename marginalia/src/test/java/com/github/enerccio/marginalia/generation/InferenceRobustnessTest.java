@@ -1,22 +1,22 @@
 package com.github.enerccio.marginalia.generation;
 
-import com.github.enerccio.marginalia.domain.components.TokenLimits;
+import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.marginalia.domain.service.InferenceErrors;
-import com.github.enerccio.marginalia.domain.service.InferenceException;
-import com.github.enerccio.marginalia.domain.service.InferenceException.Type;
-import com.github.enerccio.marginalia.domain.service.InferenceService;
-import com.github.enerccio.marginalia.domain.service.InferenceServices;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
+import com.github.enerccio.llm.commons.domain.service.InferenceException;
+import com.github.enerccio.llm.commons.domain.service.InferenceException.Type;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.marginalia.domain.service.impl.generation.Events;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.GenerationRun;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
-import com.github.enerccio.marginalia.test.InferenceCollector;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.InferenceCollector;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

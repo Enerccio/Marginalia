@@ -1,11 +1,13 @@
 package com.github.enerccio.marginalia.crud;
 
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
-import com.github.enerccio.marginalia.domain.service.OwnedService;
-import com.github.enerccio.marginalia.domain.service.TagRelationService;
-import com.github.enerccio.marginalia.domain.service.TagService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.TagRelationService;
+import com.github.enerccio.llm.commons.domain.service.TagService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

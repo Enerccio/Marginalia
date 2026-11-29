@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.ui.dialogs.story;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.ui.JavascriptLibrary;
-import com.github.enerccio.marginalia.ui.widgets.LazyLoadIndicator;
-import com.github.enerccio.marginalia.ui.widgets.ScrollPanel;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.widgets.LazyLoadIndicator;
+import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.dom.DomEvent;
 

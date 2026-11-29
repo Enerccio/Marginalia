@@ -4,7 +4,7 @@ import com.github.enerccio.marginalia.domain.collections.RevisionDetail;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.utils.MarkdownArchive;
+import com.github.enerccio.llm.commons.utils.MarkdownArchive;
 
 import java.util.List;
 import java.util.Objects;

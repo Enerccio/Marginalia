@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
+
 import com.github.enerccio.marginalia.domain.collections.AnnotationSource;
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
@@ -11,8 +13,8 @@ import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.PassageService;
 import com.github.enerccio.marginalia.domain.service.agent.UuidPair;
-import com.github.enerccio.marginalia.domain.traits.CommonTx;
-import com.github.enerccio.marginalia.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.google.gson.JsonArray;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;

@@ -6,7 +6,7 @@ import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Info;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.Change;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.Item;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.Kind;
-import com.github.enerccio.marginalia.utils.TextDiff;
+import com.github.enerccio.llm.commons.utils.TextDiff;
 
 import java.util.ArrayList;
 import java.util.List;

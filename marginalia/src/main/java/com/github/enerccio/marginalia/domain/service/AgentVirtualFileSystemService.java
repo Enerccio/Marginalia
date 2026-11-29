@@ -3,7 +3,8 @@ package com.github.enerccio.marginalia.domain.service;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.agent.*;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.agent.*;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 import com.google.gson.JsonObject;
 
 /**
@@ -55,7 +56,7 @@ public interface AgentVirtualFileSystemService {
     VirtualFileSystem openWorkspace(Agent agent) throws Exception;
 
     /**
-     * The functions of the model for the files ({@link com.github.enerccio.marginalia.domain.service.agent.AgentFileTools}),
+     * The functions of the model for the files ({@link com.github.enerccio.llm.commons.domain.service.agent.AgentFileTools}),
      * to put with the other tools of the run.
      */
     default FunctionSet getFileTools(VirtualFileSystem fileSystem) {

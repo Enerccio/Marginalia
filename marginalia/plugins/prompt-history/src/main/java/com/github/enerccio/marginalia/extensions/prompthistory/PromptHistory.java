@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.prompthistory;
 
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 
 import java.util.LinkedHashMap;
 import java.util.Map;

@@ -1,7 +1,9 @@
 package com.github.enerccio.marginalia.ui;
 
+import com.github.enerccio.llm.commons.ui.LLMInteraction;
+
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.workspace.WorkspaceLLMSupport;
 import org.junit.jupiter.api.Test;

@@ -8,7 +8,7 @@ import com.github.enerccio.marginalia.domain.service.LorebookReplaceService.Opti
 import com.github.enerccio.marginalia.domain.service.LorebookReplaceService.Plan;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextSearch;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

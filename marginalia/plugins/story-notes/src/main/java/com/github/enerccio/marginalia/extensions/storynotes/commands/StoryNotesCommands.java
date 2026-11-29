@@ -1,8 +1,9 @@
 package com.github.enerccio.marginalia.extensions.storynotes.commands;
 
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.ManuscriptReadSupport;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.marginalia.extensions.storynotes.model.NoteBook;
 import com.github.enerccio.marginalia.extensions.storynotes.model.NotePage;
 import com.github.enerccio.marginalia.extensions.storynotes.service.StoryNotesService;

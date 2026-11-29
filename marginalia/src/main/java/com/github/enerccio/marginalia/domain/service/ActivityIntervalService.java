@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
+
 import com.github.enerccio.marginalia.domain.collections.ActivityKind;
 import com.github.enerccio.marginalia.domain.components.ActivityRow;
 import com.github.enerccio.marginalia.domain.components.ActivityTimes;
@@ -7,7 +9,7 @@ import com.github.enerccio.marginalia.domain.components.StatisticFilter;
 import com.github.enerccio.marginalia.domain.model.impl.ActivityInterval;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.repository.ActivityIntervalRepository;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.time.LocalDate;
 import java.util.*;

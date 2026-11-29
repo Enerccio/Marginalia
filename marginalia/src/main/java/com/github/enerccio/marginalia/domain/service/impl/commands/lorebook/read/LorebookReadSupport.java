@@ -3,10 +3,10 @@ package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.rea
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.ManuscriptReadSupport;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.google.gson.JsonArray;

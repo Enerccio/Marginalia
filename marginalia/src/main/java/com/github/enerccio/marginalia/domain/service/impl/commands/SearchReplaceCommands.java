@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands;
 
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextHit;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextHit;
 
 import java.util.List;
 

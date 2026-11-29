@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.ui.dialogs.story;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.marginalia.ui.dialogs.manuscript.GenerationHold;
 import com.vaadin.flow.component.Component;
 

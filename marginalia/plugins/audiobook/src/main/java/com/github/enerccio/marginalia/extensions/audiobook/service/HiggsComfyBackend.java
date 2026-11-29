@@ -114,7 +114,7 @@ public class HiggsComfyBackend implements SpeechBackend {
     @Override
     public byte[] synthesize(SpeechRequest request, Cancel cancel) throws BackendException {
         return com.github.enerccio.marginalia.extensions.httphooks.JobCalls.track(
-                com.github.enerccio.marginalia.domain.service.job.JobCallType.AUDIO, "audiobook", config.getBaseUrl(),
+                com.github.enerccio.llm.commons.domain.service.job.JobCallType.AUDIO, "audiobook", config.getBaseUrl(),
                 config.getModel(), () -> speak(request, cancel));
     }
 

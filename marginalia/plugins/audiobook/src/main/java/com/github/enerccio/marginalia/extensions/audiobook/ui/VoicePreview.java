@@ -7,7 +7,7 @@ import com.github.enerccio.marginalia.extensions.audiobook.label.Tags;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
 import com.github.enerccio.marginalia.extensions.audiobook.script.VoiceRef;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.Composite;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;

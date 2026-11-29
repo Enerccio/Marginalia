@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.templates;
 
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.marginalia.domain.templates.TemplateContext;
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
-import com.github.enerccio.marginalia.domain.templates.TemplateVariables.Scope;
-import com.github.enerccio.marginalia.domain.templates.macros.Macros;
-import com.github.enerccio.marginalia.test.ExpectedLog;
+import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateVariables.Scope;
+import com.github.enerccio.llm.commons.domain.templates.macros.Macros;
+import com.github.enerccio.llm.commons.test.ExpectedLog;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

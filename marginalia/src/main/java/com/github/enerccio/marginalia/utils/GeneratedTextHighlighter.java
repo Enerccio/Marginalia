@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.utils;
 
+import com.github.enerccio.llm.commons.utils.TextMarkup;
+import com.github.enerccio.llm.commons.utils.TextTokens;
+import com.github.enerccio.llm.commons.utils.WordAlignment;
+
 import java.util.ArrayList;
 import java.util.List;
 

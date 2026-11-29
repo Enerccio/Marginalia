@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 /**
  * The variables of the system prompt of the plot wizard. A part the author did not choose to send is empty and its

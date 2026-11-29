@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.ui;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
-import com.github.enerccio.marginalia.domain.model.impl.Resource;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.workspace.parts.ResourcesPart;
 import com.vaadin.flow.component.Component;

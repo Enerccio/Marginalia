@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.audiobook.service;
 
-import com.github.enerccio.marginalia.domain.model.impl.Resource;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.Voices;
 import com.github.enerccio.marginalia.extensions.audiobook.script.VoiceRef;

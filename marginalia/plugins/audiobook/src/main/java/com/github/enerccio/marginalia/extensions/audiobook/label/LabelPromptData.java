@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 /** The variables of the labelling instruction (a template: a book, a folder or the user can change it). */
 public class LabelPromptData extends TemplateData {

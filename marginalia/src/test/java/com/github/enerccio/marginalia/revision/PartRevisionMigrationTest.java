@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.revision;
 
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.PartRevisionMigration;
 import com.github.enerccio.marginalia.domain.collections.RevisionSource;
 import com.github.enerccio.marginalia.domain.components.RevisionRow;
@@ -8,10 +8,10 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.MessageRevision;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.MessageRevisionService;
-import com.github.enerccio.marginalia.domain.service.TrashService;
+import com.github.enerccio.llm.commons.domain.service.TrashService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

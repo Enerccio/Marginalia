@@ -6,18 +6,18 @@ import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.marginalia.domain.service.AgentService;
-import com.github.enerccio.marginalia.domain.service.CommandService;
-import com.github.enerccio.marginalia.domain.service.SettingService;
-import com.github.enerccio.marginalia.domain.service.command.CommandDefinition;
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.Language;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
@@ -28,7 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.github.enerccio.marginalia.test.ComponentTree.button;
+import static com.github.enerccio.llm.commons.test.ComponentTree.button;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -457,8 +457,8 @@ class AgentDialogTest extends AgentTestBase {
         assertThat(editor.getGrid().getColumns()).hasSize(1);
         var row = editor.getGrid().getListDataView().getItems().findFirst().orElseThrow();
         var card = editor.card(row);
-        assertThat(com.github.enerccio.marginalia.test.ComponentTree.all(card, com.vaadin.flow.component.checkbox.Checkbox.class).toList()).hasSize(1);
-        assertThat(com.github.enerccio.marginalia.test.ComponentTree.all(card, com.vaadin.flow.component.html.Span.class)
+        assertThat(com.github.enerccio.llm.commons.test.ComponentTree.all(card, com.vaadin.flow.component.checkbox.Checkbox.class).toList()).hasSize(1);
+        assertThat(com.github.enerccio.llm.commons.test.ComponentTree.all(card, com.vaadin.flow.component.html.Span.class)
                 .map(s -> s.getElement().getText()).toList()).anyMatch(text -> text.contains("Batch"));
     }
 

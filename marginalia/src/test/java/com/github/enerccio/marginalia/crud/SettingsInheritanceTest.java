@@ -1,11 +1,12 @@
 package com.github.enerccio.marginalia.crud;
 
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.domain.collections.Language;
+import com.github.enerccio.llm.commons.domain.collections.Language;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.EffectiveSetting.Origin;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.BeforeEach;

@@ -2,15 +2,15 @@ package com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.w
 
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.AgentService;
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.SummaryService.SummaryBlock;
-import com.github.enerccio.marginalia.domain.service.TagService;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.TagService;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.ManuscriptReadSupport;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationOptions;
 import com.github.enerccio.marginalia.loc.M_L;

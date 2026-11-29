@@ -9,9 +9,9 @@ import com.github.enerccio.marginalia.extensions.conlangtranslator.model.RuleSec
 import com.github.enerccio.marginalia.extensions.conlangtranslator.service.DesignerService;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.store.ConlangStore;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.translate.TranslationPrompt.Request;
-import com.github.enerccio.marginalia.ui.widgets.DialogFocus;
-import com.github.enerccio.marginalia.ui.widgets.DialogShortcuts;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;

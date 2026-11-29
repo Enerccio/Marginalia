@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+
 import com.github.enerccio.marginalia.domain.components.SummaryNode;
 import com.github.enerccio.marginalia.domain.components.SummaryPlanner;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.traits.LLMFunction;
-import com.github.enerccio.marginalia.domain.traits.LLMParam;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
+import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 
 /**
  * Starting a sub-agent: a helper that works on one task with its own conversation, in the same working copy and workspace as

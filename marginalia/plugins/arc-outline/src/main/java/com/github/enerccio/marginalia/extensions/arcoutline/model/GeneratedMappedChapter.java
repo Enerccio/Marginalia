@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.github.enerccio.marginalia.domain.traits.LLMField;
-import com.github.enerccio.marginalia.domain.traits.LLMSchema;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
 
 /**
  * A chapter of an arc written from the story, with the message of the story it begins in.

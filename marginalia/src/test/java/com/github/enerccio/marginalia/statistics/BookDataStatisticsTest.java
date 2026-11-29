@@ -5,8 +5,10 @@ import com.github.enerccio.marginalia.domain.collections.StatisticSide;
 import com.github.enerccio.marginalia.domain.components.StatisticCounts;
 import com.github.enerccio.marginalia.domain.components.StatisticFilter;
 import com.github.enerccio.marginalia.domain.model.impl.*;
-import com.github.enerccio.marginalia.domain.repository.impl.StaleSaves;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.repository.impl.StaleSaves;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.FolderService.Transfer;
 import com.github.enerccio.marginalia.domain.service.impl.ManuscriptSizeServiceImpl;
 import com.github.enerccio.marginalia.test.AgentTestBase;
@@ -344,7 +346,7 @@ class BookDataStatisticsTest extends AgentTestBase {
     void importingBooksNothing() throws Exception {
         Manuscript book = book("Imported", null);
 
-        com.github.enerccio.marginalia.utils.MarkdownArchive.Content archive = com.github.enerccio.marginalia.utils.MarkdownArchive.read(zip());
+        com.github.enerccio.llm.commons.utils.MarkdownArchive.Content archive = com.github.enerccio.llm.commons.utils.MarkdownArchive.read(zip());
         archiveImportService.appendParts(manuscriptService.find(book.getId()), archive, () -> false, () -> {
         });
 

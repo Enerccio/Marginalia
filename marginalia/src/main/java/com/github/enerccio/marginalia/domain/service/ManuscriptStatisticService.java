@@ -1,6 +1,10 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.UsageService;
+
 import com.github.enerccio.marginalia.domain.components.*;
+import com.github.enerccio.llm.commons.domain.components.*;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.ManuscriptStatistic;

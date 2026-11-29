@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.RequestActivity;
+import com.github.enerccio.llm.commons.domain.service.UsageContext;
+
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 
 /**

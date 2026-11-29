@@ -1,9 +1,10 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
 import com.github.enerccio.marginalia.domain.service.ManuscriptSizeService;
-import com.github.enerccio.marginalia.domain.service.TrashPolicy;
+import com.github.enerccio.llm.commons.domain.service.TrashPolicy;
 import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

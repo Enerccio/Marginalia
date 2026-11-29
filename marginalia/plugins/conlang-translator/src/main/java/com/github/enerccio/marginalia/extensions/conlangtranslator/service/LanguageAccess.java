@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.conlangtranslator.service;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.diff.ChangeSet;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.diff.LanguageDiff;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.Language;

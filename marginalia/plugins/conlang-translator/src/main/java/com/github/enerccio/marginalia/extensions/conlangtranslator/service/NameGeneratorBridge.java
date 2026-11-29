@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator.service;
 
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.Language;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.NameCategory;
 import org.osgi.framework.Bundle;

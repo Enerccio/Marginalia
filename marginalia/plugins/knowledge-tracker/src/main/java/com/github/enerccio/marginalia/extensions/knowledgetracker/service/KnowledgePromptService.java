@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.service;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.InferenceServices;
+import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.block.KnowledgeBlockBuilder;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.KnowledgeState;
 import org.springframework.beans.factory.annotation.Autowired;

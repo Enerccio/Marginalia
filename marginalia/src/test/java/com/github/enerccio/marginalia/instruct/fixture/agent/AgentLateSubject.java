@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.instruct.fixture.agent;
 
-import com.github.enerccio.marginalia.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
 
 import java.util.ArrayList;
 import java.util.List;

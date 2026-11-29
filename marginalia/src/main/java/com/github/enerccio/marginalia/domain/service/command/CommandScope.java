@@ -1,6 +1,10 @@
 package com.github.enerccio.marginalia.domain.service.command;
 
+import com.github.enerccio.llm.commons.domain.service.command.BaseCommandScope;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.GenerationView;
 
 /**

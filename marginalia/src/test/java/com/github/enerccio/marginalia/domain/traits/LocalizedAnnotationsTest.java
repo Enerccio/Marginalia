@@ -1,6 +1,11 @@
 package com.github.enerccio.marginalia.domain.traits;
 
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.domain.traits.CommandTextSource;
+import com.github.enerccio.llm.commons.domain.traits.CommandTexts;
+import com.github.enerccio.llm.commons.domain.traits.LocalizedAnnotations;
+import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
+
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import org.junit.jupiter.api.Test;
 

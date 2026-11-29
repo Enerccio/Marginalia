@@ -1,13 +1,16 @@
 package com.github.enerccio.marginalia.api;
 
+import com.github.enerccio.llm.commons.api.ApiException;
+import com.github.enerccio.llm.commons.api.ApiTargets;
+
 import com.github.enerccio.marginalia.bound.AgenticSessionPoint;
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.CommandScopes;
 import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.command.BaseCommandScope;
+import com.github.enerccio.llm.commons.domain.service.command.BaseCommandScope;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;

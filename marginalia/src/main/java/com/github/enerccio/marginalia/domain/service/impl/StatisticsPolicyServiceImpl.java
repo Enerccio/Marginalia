@@ -1,16 +1,16 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings;
+import com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.repository.ActivityIntervalRepository;
 import com.github.enerccio.marginalia.domain.repository.ManuscriptSizeRepository;
 import com.github.enerccio.marginalia.domain.repository.ManuscriptStatisticRepository;
-import com.github.enerccio.marginalia.domain.security.AdminGuard;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.service.UserService;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.domain.service.StatisticsPolicyService;
-import com.github.enerccio.marginalia.utils.AppClock;
+import com.github.enerccio.llm.commons.utils.AppClock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;

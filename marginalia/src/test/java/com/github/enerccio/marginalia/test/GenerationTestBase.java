@@ -1,20 +1,20 @@
 package com.github.enerccio.marginalia.test;
 
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
 import com.github.enerccio.marginalia.domain.components.TurnInput;
-import com.github.enerccio.marginalia.domain.model.impl.ChatCompletionProtocol;
+import com.github.enerccio.llm.commons.domain.model.impl.ChatCompletionProtocol;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.ProtocolService;
+import com.github.enerccio.llm.commons.domain.service.ProtocolService;
 import com.github.enerccio.marginalia.domain.service.StoryGenerationService;
 import com.github.enerccio.marginalia.domain.service.impl.generation.Events;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationObservation;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;

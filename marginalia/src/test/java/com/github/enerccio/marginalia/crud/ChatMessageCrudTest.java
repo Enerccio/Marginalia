@@ -1,13 +1,15 @@
 package com.github.enerccio.marginalia.crud;
 
-import com.github.enerccio.marginalia.domain.model.BaseEntity;
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
+import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 import com.github.enerccio.marginalia.domain.model.ImageAttachment;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Summary;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
 import com.github.enerccio.marginalia.domain.service.SummaryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

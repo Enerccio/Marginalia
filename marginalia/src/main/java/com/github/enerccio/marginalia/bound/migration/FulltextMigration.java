@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.bound.migration;
 
-import com.github.enerccio.marginalia.bound.Migration;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
-import com.github.enerccio.marginalia.domain.traits.Fulltextable;
-import com.github.enerccio.marginalia.utils.ReflectUtils;
+import com.github.enerccio.llm.commons.bound.Migration;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
+import com.github.enerccio.llm.commons.utils.ReflectUtils;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.metamodel.EntityType;

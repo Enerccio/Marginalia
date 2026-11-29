@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.llm.commons.domain.service.agent.AgentFileTools;
+import com.github.enerccio.llm.commons.domain.service.agent.CommandResults;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -7,15 +10,16 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.marginalia.Defaults;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.command.*;
-import com.github.enerccio.marginalia.domain.service.function.FunctionCallException;
-import com.github.enerccio.marginalia.domain.service.function.FunctionCallException.Kind;
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.service.function.FunctionDefinition;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.domain.service.command.*;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionCallException;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionCallException.Kind;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,7 +44,7 @@ import java.util.function.Function;
  * command after a restart.</li>
  * <li><b>Parameters</b>: the union of the parameters of the forms, in the order of the ladder. A parameter is required
  * when every form with a declared signature has it and none declares it
- * {@link com.github.enerccio.marginalia.domain.traits.CommandParameter#optional() optional}. A call goes to the form with
+ * {@link com.github.enerccio.llm.commons.domain.traits.CommandParameter#optional() optional}. A call goes to the form with
  * the fewest parameters that has all the arguments the model passed; the parameters of that form it left out are null
  * (or the declared default), so the model never has to know the ladder. A command without a declared signature takes
  * any arguments.</li>

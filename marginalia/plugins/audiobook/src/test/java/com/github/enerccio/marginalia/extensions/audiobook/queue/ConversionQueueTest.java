@@ -208,15 +208,15 @@ class ConversionQueueTest {
     void aBatchIsOneJobOfTheLogAndTheRequestsOfItsWorkerThreadAreItsCalls() throws Exception {
         queue(Set.of(BackendConfig.MODEL_TURBO));
         PartScript script = script("One.\n\nTwo.");
-        List<com.github.enerccio.marginalia.domain.service.job.FinishedJob> ended = new CopyOnWriteArrayList<>();
-        java.util.function.Consumer<com.github.enerccio.marginalia.domain.service.job.FinishedJob> sink = ended::add;
-        com.github.enerccio.marginalia.domain.service.job.Jobs.addSink(sink);
+        List<com.github.enerccio.llm.commons.domain.service.job.FinishedJob> ended = new CopyOnWriteArrayList<>();
+        java.util.function.Consumer<com.github.enerccio.llm.commons.domain.service.job.FinishedJob> sink = ended::add;
+        com.github.enerccio.llm.commons.domain.service.job.Jobs.addSink(sink);
         try {
             ConversionJob job = queue.submit("p1", "Part 1", () -> {
                 // the labelling request, made on the worker thread while the script is made
-                com.github.enerccio.marginalia.domain.service.job.Jobs.beginCall(
-                        com.github.enerccio.marginalia.domain.service.job.JobCallType.LLM, "labelling model", "m")
-                        .finish(com.github.enerccio.marginalia.domain.service.job.JobStatus.COMPLETED, null);
+                com.github.enerccio.llm.commons.domain.service.job.Jobs.beginCall(
+                        com.github.enerccio.llm.commons.domain.service.job.JobCallType.LLM, "labelling model", "m")
+                        .finish(com.github.enerccio.llm.commons.domain.service.job.JobStatus.COMPLETED, null);
                 return script;
             });
             assertEquals(State.DONE, finished(job).state());
@@ -225,13 +225,13 @@ class ConversionQueueTest {
                 Thread.sleep(10);
             }
         } finally {
-            com.github.enerccio.marginalia.domain.service.job.Jobs.removeSink(sink);
+            com.github.enerccio.llm.commons.domain.service.job.Jobs.removeSink(sink);
         }
 
         assertEquals(1, ended.size());
         assertEquals("audiobook", ended.get(0).kind());
         assertEquals("Conversion of 1 part", ended.get(0).label());
-        assertEquals(com.github.enerccio.marginalia.domain.service.job.JobStatus.COMPLETED, ended.get(0).status());
+        assertEquals(com.github.enerccio.llm.commons.domain.service.job.JobStatus.COMPLETED, ended.get(0).status());
         assertEquals(1, ended.get(0).calls().size());
         assertEquals("labelling model", ended.get(0).calls().get(0).backend());
     }

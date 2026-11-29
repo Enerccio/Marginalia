@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.manual;
 
-import com.github.enerccio.marginalia.domain.service.impl.ManualServiceImpl;
-import com.github.enerccio.marginalia.domain.service.manual.ManualHit;
-import com.github.enerccio.marginalia.domain.service.manual.ManualPage;
-import com.github.enerccio.marginalia.domain.service.manual.ManualToolsImpl;
+import com.github.enerccio.llm.commons.domain.service.impl.ManualServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.manual.ManualHit;
+import com.github.enerccio.llm.commons.domain.service.manual.ManualPage;
+import com.github.enerccio.llm.commons.domain.service.manual.ManualToolsImpl;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -115,8 +115,8 @@ class ManualServiceTest {
         assertThat(answers.get(1)).contains("URL: https://enerccio.github.io/Marginalia/user/");
     }
 
-    private static com.github.enerccio.marginalia.domain.service.function.FunctionContinuation<String> recording(List<String> answers) {
-        return new com.github.enerccio.marginalia.domain.service.function.FunctionContinuation<>() {
+    private static com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation<String> recording(List<String> answers) {
+        return new com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation<>() {
             @Override
             public void complete(String result) {
                 answers.add(result);

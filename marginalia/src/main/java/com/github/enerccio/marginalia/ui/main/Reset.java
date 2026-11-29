@@ -1,11 +1,14 @@
 package com.github.enerccio.marginalia.ui.main;
 
+import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
+
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.domain.traits.*;
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.Route;

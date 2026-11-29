@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.crud;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.repository.impl.StaleSaves;
+import com.github.enerccio.llm.commons.domain.repository.impl.StaleSaves;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;

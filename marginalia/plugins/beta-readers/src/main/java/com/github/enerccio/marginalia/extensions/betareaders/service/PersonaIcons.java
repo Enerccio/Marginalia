@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.betareaders.service;
 
 import com.github.enerccio.marginalia.extensions.betareaders.model.Persona;
-import com.github.enerccio.marginalia.ui.widgets.TabDockIcons;
+import com.github.enerccio.llm.commons.ui.widgets.TabDockIcons;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;

@@ -1,11 +1,12 @@
 package com.github.enerccio.marginalia.ui.components;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.domain.model.ImageAttachment;
-import com.github.enerccio.marginalia.domain.model.impl.Resource;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;

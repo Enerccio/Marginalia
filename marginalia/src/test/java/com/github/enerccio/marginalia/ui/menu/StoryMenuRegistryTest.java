@@ -1,17 +1,22 @@
 package com.github.enerccio.marginalia.ui.menu;
 
+import com.github.enerccio.llm.commons.ui.menu.MenuKind;
+import com.github.enerccio.llm.commons.ui.menu.MenuPath;
+import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
+import com.github.enerccio.llm.commons.ui.menu.StoryMenuKeys;
+
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryCard;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
-import com.github.enerccio.marginalia.ui.shortcuts.KeyBindings;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutAction;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutActions;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutRegistry;
+import com.github.enerccio.llm.commons.ui.shortcuts.KeyBindings;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutAction;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutRegistry;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;

@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia;
 
-import com.github.enerccio.marginalia.loc.Language;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.L;
 
 /**
  * The built-in prompts in French. The Handlebars tags and the {@code String.format} placeholders are the same as in

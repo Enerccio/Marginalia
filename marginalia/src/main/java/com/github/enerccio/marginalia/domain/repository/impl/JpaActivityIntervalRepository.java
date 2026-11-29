@@ -1,11 +1,13 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaOwnedRepository;
+
 import com.github.enerccio.marginalia.domain.collections.ActivityKind;
 import com.github.enerccio.marginalia.domain.components.ActivityRow;
 import com.github.enerccio.marginalia.domain.components.StatisticFilter;
 import com.github.enerccio.marginalia.domain.model.impl.ActivityInterval;
 import com.github.enerccio.marginalia.domain.repository.ActivityIntervalRepository;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 

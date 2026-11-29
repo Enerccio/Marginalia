@@ -1,12 +1,14 @@
 package com.github.enerccio.marginalia.crud;
 
-import com.github.enerccio.marginalia.domain.model.Setting;
-import com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings;
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
+import com.github.enerccio.llm.commons.domain.model.Setting;
+import com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
-import com.github.enerccio.marginalia.domain.service.OwnedService;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

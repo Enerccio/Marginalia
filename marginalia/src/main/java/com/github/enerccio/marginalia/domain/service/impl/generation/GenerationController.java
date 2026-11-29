@@ -1,14 +1,14 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation;
 
 import com.github.enerccio.marginalia.domain.components.TurnInput;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.GenerationListener;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationFailure;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.PrePromptData;
 import org.springframework.web.context.request.RequestAttributes;
 

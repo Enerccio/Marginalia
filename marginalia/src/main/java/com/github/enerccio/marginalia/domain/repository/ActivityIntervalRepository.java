@@ -1,10 +1,12 @@
 package com.github.enerccio.marginalia.domain.repository;
 
+import com.github.enerccio.llm.commons.domain.repository.OwnedRepository;
+
 import com.github.enerccio.marginalia.domain.collections.ActivityKind;
 import com.github.enerccio.marginalia.domain.components.ActivityRow;
 import com.github.enerccio.marginalia.domain.components.StatisticFilter;
 import com.github.enerccio.marginalia.domain.model.impl.ActivityInterval;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.time.LocalDate;
 import java.util.Collection;

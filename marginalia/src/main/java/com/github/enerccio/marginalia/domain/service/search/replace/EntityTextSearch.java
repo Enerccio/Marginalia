@@ -1,8 +1,11 @@
 package com.github.enerccio.marginalia.domain.service.search.replace;
 
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
-import com.github.enerccio.marginalia.domain.traits.Fulltextable;
-import com.github.enerccio.marginalia.utils.ReflectUtils;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextHit;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch;
+
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
+import com.github.enerccio.llm.commons.utils.ReflectUtils;
 
 import org.hibernate.Hibernate;
 

@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.KnowledgeTrackerExtension;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.extract.ChangeApplier;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.extract.ChangeLog;
@@ -33,13 +33,13 @@ import com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerLoc
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ImportCharactersDialog;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ProgressPanel;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.UiAccess;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.JavascriptLibrary;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
-import com.github.enerccio.marginalia.ui.widgets.DesktopNotifier;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;

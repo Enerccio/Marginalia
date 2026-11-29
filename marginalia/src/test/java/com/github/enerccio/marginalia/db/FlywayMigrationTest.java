@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.db;
 
-import com.github.enerccio.marginalia.DatabaseCheck;
+import com.github.enerccio.llm.commons.DatabaseCheck;
 import com.github.enerccio.marginalia.MarginaliaDatabase;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;

@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+import com.github.enerccio.llm.commons.domain.service.agent.WorkspaceUsage;
+
 import com.github.enerccio.marginalia.domain.collections.AgentRunPairKind;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;

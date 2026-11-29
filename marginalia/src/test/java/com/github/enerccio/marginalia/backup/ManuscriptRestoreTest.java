@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.backup;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
 import com.github.enerccio.marginalia.domain.service.BackupService.ManuscriptBackup;
 import com.google.gson.JsonArray;

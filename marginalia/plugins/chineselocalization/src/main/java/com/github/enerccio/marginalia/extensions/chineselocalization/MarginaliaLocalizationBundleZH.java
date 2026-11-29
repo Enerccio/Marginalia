@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.chineselocalization;
 
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.TextBundleBase;
+import com.github.enerccio.llm.commons.loc.TextBundleBase;
 
 /**
  * Simplified Chinese texts of the application ({@link M_L}); the platform's are {@link LocalizationBundleZH}. A key that

@@ -1,14 +1,16 @@
 package com.github.enerccio.marginalia.domain.model.impl.settings;
 
+import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSetting;
+
 import com.github.enerccio.marginalia.domain.collections.WebhookFormat;
 import com.github.enerccio.marginalia.domain.model.AnnotationTemplate;
 import com.github.enerccio.marginalia.domain.model.WatchedPhrase;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
-import com.github.enerccio.marginalia.domain.traits.CleanupReference;
-import com.github.enerccio.marginalia.domain.traits.CleanupReference.Policy;
-import com.github.enerccio.marginalia.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonObject;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;

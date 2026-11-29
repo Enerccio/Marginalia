@@ -2,14 +2,14 @@ package com.github.enerccio.marginalia.command;
 
 import com.github.enerccio.marginalia.domain.service.impl.commands.BuiltInCommands;
 import org.springframework.test.util.ReflectionTestUtils;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.service.command.CommandDefinition;
-import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
-import com.github.enerccio.marginalia.domain.traits.Command;
-import com.github.enerccio.marginalia.domain.traits.CommandParameter;
-import com.github.enerccio.marginalia.domain.traits.CommandParameterSignature;
-import com.github.enerccio.marginalia.domain.traits.CommandReturn;
-import com.github.enerccio.marginalia.test.commands.HelloWorldCommands;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
+import com.github.enerccio.llm.commons.domain.traits.Command;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameter;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameterSignature;
+import com.github.enerccio.llm.commons.domain.traits.CommandReturn;
+import com.github.enerccio.llm.commons.test.commands.HelloWorldCommands;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

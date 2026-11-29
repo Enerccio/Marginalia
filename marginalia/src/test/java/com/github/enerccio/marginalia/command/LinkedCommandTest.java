@@ -2,12 +2,12 @@ package com.github.enerccio.marginalia.command;
 
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.service.command.CommandLinks;
-import com.github.enerccio.marginalia.domain.service.function.FunctionDefinition;
-import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
-import com.github.enerccio.marginalia.domain.traits.Command;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandLinks;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
+import com.github.enerccio.llm.commons.domain.traits.Command;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -131,7 +131,7 @@ class LinkedCommandTest {
                 .hasMessageContaining("linked command");
     }
 
-    private static Set<String> names(com.github.enerccio.marginalia.domain.service.function.FunctionSet set) {
+    private static Set<String> names(com.github.enerccio.llm.commons.domain.service.function.FunctionSet set) {
         return set.getDefinitions().stream().map(FunctionDefinition::getName).collect(java.util.stream.Collectors.toSet());
     }
 }

@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.storytracker.ui;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun.Phase;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun.Status;
-import com.github.enerccio.marginalia.ui.widgets.FloatingWindow;
+import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.button.Button;

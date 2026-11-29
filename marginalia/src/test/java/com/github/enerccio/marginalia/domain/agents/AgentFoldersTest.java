@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.domain.agents;
 
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
-import com.github.enerccio.marginalia.domain.collections.Language;
+import com.github.enerccio.llm.commons.domain.collections.Language;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.AgentMergeService.MergeSelection;
 import com.github.enerccio.marginalia.domain.service.EffectiveSetting.Origin;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan;

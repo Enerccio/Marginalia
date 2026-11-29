@@ -1,10 +1,12 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
+
 import com.github.enerccio.marginalia.domain.components.SizeGrowth;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.ManuscriptSize;
 import com.github.enerccio.marginalia.domain.repository.ManuscriptSizeRepository;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.time.LocalDate;
 import java.util.List;

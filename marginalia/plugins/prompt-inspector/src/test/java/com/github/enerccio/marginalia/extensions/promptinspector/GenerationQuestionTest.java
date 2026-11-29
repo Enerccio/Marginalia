@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.promptinspector;
 
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.vaadin.flow.component.UI;

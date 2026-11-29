@@ -1,12 +1,12 @@
 package com.github.enerccio.marginalia.domain.model.impl;
 
-import com.github.enerccio.marginalia.domain.collections.Language;
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.collections.Language;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.marginalia.domain.model.WatchedPhrase;
-import com.github.enerccio.marginalia.domain.traits.CleanupReference;
-import com.github.enerccio.marginalia.domain.traits.CleanupReference.Policy;
-import com.github.enerccio.marginalia.domain.traits.ExtendedAttribute;
-import com.github.enerccio.marginalia.domain.traits.Fulltextable;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
 import jakarta.persistence.*;
 
 import java.util.ArrayList;

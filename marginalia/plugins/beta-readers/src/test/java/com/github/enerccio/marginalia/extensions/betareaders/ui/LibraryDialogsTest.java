@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.betareaders.ui;
 
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import com.github.enerccio.marginalia.extensions.betareaders.model.BetaReadersDefaults;
 import com.github.enerccio.marginalia.extensions.betareaders.model.Medium;
 import com.github.enerccio.marginalia.extensions.betareaders.model.Persona;

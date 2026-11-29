@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.placeprovider;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
 
 import java.util.List;
 import java.util.function.Supplier;

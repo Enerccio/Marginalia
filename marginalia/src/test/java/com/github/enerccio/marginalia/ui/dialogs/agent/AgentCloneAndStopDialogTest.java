@@ -3,8 +3,8 @@ package com.github.enerccio.marginalia.ui.dialogs.agent;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.AfterEach;
@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.github.enerccio.marginalia.test.ComponentTree.button;
+import static com.github.enerccio.llm.commons.test.ComponentTree.button;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

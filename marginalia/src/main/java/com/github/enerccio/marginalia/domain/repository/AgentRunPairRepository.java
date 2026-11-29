@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.repository;
 
+import com.github.enerccio.llm.commons.domain.repository.BaseRepository;
+
 import com.github.enerccio.marginalia.domain.model.impl.AgentRunPair;
 
 import java.util.Collection;

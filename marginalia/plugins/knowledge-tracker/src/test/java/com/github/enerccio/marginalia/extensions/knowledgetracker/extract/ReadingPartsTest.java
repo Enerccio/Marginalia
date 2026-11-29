@@ -82,7 +82,7 @@ class ReadingPartsTest {
     void theFunctionAnswersFromTheReader() {
         PartReader reader = new PartReader(branch(), 3, 1000, null);
         List<String> answers = new ArrayList<>();
-        new StoryFunctionsImpl(reader).readPart(new com.github.enerccio.marginalia.domain.service.function.FunctionContinuation<>() {
+        new StoryFunctionsImpl(reader).readPart(new com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation<>() {
             @Override
             public void complete(String result) {
                 answers.add(result);
@@ -109,7 +109,7 @@ class ReadingPartsTest {
 
     @Test
     void theApplicationAcceptsTheFunctionAndItsParameter() {
-        var definitions = new com.github.enerccio.marginalia.domain.service.impl.FunctionRegistryImpl().definitionsOf(StoryFunctions.class);
+        var definitions = new com.github.enerccio.llm.commons.domain.service.impl.FunctionRegistryImpl().definitionsOf(StoryFunctions.class);
 
         assertEquals(1, definitions.size());
         assertEquals("read_part", definitions.getFirst().getName());

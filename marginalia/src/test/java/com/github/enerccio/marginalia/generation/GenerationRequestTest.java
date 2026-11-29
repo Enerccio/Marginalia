@@ -1,15 +1,15 @@
 package com.github.enerccio.marginalia.generation;
 
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
-import com.github.enerccio.marginalia.domain.model.impl.ChatCompletionProtocol;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.model.impl.ChatCompletionProtocol;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.test.GenerationRun;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
-import com.github.enerccio.marginalia.test.llm.MockLLMRequest;
+import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;

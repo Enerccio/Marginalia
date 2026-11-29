@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.translatorcommon.ui;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 
 /**
  * The texts of the screens that the translator plugins share (the English text is the key). Each plugin embeds its own copy of this class, so the

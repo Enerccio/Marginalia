@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.command;
 import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.CommandScopes;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.PlannerService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;

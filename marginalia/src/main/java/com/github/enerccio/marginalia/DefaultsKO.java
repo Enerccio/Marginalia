@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia;
 
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 
 /**
  * The built-in prompts in Korean. The Handlebars tags and the {@code String.format} placeholders are the same as in

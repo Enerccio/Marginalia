@@ -284,7 +284,7 @@ class ChatEditsTest {
         var system = PromptBuilder.build(chat, "P", new Options(true, 0, 0, null)).messages();
         assertTrue(system.getFirst().getContent().contains("starts with \"Scene:\""));
         assertTrue(system.getLast().getContent().startsWith("[Scene: The lights go out.]"));
-        assertEquals(com.github.enerccio.marginalia.domain.service.inference.LLMRole.USER, system.getLast().getRole());
+        assertEquals(com.github.enerccio.llm.commons.domain.service.inference.LLMRole.USER, system.getLast().getRole());
 
         ChatEdits.edit(chat, scene.getId(), " The door opens. ");
         assertEquals("The door opens.", scene.getText());

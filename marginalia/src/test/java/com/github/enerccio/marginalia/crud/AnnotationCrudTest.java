@@ -1,10 +1,12 @@
 package com.github.enerccio.marginalia.crud;
 
+import com.github.enerccio.llm.commons.crud.ExtendableCrudContract;
+
 import com.github.enerccio.marginalia.domain.collections.AnnotationSource;
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
 import com.github.enerccio.marginalia.domain.service.AnnotationService;
-import com.github.enerccio.marginalia.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.ui;
 
-import com.github.enerccio.marginalia.CssStyles;
-import com.github.enerccio.marginalia.domain.service.InferenceService;
-import com.github.enerccio.marginalia.ui.widgets.ScrollPanel;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.markdown.Markdown;
@@ -65,9 +65,9 @@ public class GenerationPane extends VerticalLayout {
         setAlignSelf(FlexComponent.Alignment.END, runButton);
     }
 
-    /** Makes Ctrl+Enter in the fields press the run button, see {@link com.github.enerccio.marginalia.ui.widgets.DialogShortcuts}. */
+    /** Makes Ctrl+Enter in the fields press the run button, see {@link com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts}. */
     public void runOnShortcut(com.vaadin.flow.component.Component... fields) {
-        com.github.enerccio.marginalia.ui.widgets.DialogShortcuts.submitWith(runButton, fields);
+        com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts.submitWith(runButton, fields);
     }
 
     public boolean isRunning() {

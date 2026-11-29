@@ -1,13 +1,17 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.ProtocolService;
+import com.github.enerccio.llm.commons.domain.service.TagRelationService;
+import com.github.enerccio.llm.commons.domain.service.TagService;
+
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
-import com.github.enerccio.marginalia.domain.model.impl.ChatCompletionProtocol;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.model.impl.ChatCompletionProtocol;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

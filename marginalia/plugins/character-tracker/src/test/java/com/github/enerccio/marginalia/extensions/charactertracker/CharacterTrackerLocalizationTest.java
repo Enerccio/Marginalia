@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.charactertracker;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.loc.Language;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

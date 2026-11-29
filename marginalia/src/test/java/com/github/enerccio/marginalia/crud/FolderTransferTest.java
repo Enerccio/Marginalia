@@ -1,12 +1,13 @@
 package com.github.enerccio.marginalia.crud;
 
-import com.github.enerccio.marginalia.domain.collections.Language;
+import com.github.enerccio.llm.commons.domain.collections.Language;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.FolderService.Choice;
 import com.github.enerccio.marginalia.domain.service.FolderService.Outcome;
 import com.github.enerccio.marginalia.domain.service.FolderService.Resolution;

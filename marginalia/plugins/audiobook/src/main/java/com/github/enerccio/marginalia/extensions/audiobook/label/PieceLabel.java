@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.github.enerccio.marginalia.domain.traits.LLMField;
-import com.github.enerccio.marginalia.domain.traits.LLMSchema;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
 
 /**
  * What the model says about one piece. Its JSON schema is sent to the provider and the answer is checked against it.

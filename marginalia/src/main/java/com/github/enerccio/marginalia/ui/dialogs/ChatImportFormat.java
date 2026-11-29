@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
 import com.github.enerccio.marginalia.domain.collections.RevisionDetail;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.utils.LmStudioChats;
 import com.github.enerccio.marginalia.utils.SillyTavernChats;

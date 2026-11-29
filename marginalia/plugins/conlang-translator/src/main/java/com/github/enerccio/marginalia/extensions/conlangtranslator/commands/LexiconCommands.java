@@ -1,7 +1,8 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator.commands;
 
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.*;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

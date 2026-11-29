@@ -1,18 +1,20 @@
 package com.github.enerccio.marginalia.cleanup;
 
-import com.github.enerccio.marginalia.domain.collections.AIType;
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
-import com.github.enerccio.marginalia.domain.model.BaseEntity;
-import com.github.enerccio.marginalia.domain.model.Setting;
+import com.github.enerccio.llm.commons.domain.collections.AIType;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.model.BaseEntity;
+import com.github.enerccio.llm.commons.domain.model.Setting;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.CleanupService.CleanupContributor;
-import com.github.enerccio.marginalia.domain.service.CleanupService.CleanupPlan;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
-import com.github.enerccio.marginalia.domain.service.CleanupService.ReferenceDescriptor;
-import com.github.enerccio.marginalia.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.CleanupContributor;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.CleanupPlan;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.ReferenceDescriptor;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +42,7 @@ class CleanupServiceTest extends MarginaliaTestBase {
     private CleanupService cleanupService;
 
     @Autowired
-    private com.github.enerccio.marginalia.domain.service.UsageService usageService;
+    private com.github.enerccio.llm.commons.domain.service.UsageService usageService;
 
     @Autowired
     private ManuscriptService manuscriptService;
@@ -79,7 +81,7 @@ class CleanupServiceTest extends MarginaliaTestBase {
     private ResourceService resourceService;
 
     @Autowired
-    private com.github.enerccio.marginalia.Configuration configuration;
+    private com.github.enerccio.llm.commons.Configuration configuration;
 
     private final List<CleanupContributor> contributors = new ArrayList<>();
 

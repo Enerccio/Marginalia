@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.traits.BatchPolicy;
-import com.github.enerccio.marginalia.domain.traits.LLMFunction;
-import com.github.enerccio.marginalia.domain.traits.LLMParam;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.traits.BatchPolicy;
+import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
+import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 
 import java.util.List;
 

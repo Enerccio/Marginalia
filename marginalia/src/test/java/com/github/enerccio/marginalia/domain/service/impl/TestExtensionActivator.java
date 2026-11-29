@@ -1,16 +1,16 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.extensions.ExtensionHasLocalization;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.Language;
-import com.github.enerccio.marginalia.loc.LocalizationBundle;
-import com.github.enerccio.marginalia.loc.LocalizationBundleBase;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.LocalizationBundle;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleBase;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.TextBundle;
-import com.github.enerccio.marginalia.loc.TextBundleBase;
+import com.github.enerccio.llm.commons.loc.TextBundle;
+import com.github.enerccio.llm.commons.loc.TextBundleBase;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;

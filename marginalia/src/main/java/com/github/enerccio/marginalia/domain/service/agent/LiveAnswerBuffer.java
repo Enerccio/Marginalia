@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
 import com.github.enerccio.marginalia.domain.service.AgentRunner.LiveAnswer;
-import com.github.enerccio.marginalia.domain.service.InferenceService.ChunkType;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.ChunkType;
 
 /**
  * What the model of a run has written so far in the request that is going on, for the console to show while it is written. In

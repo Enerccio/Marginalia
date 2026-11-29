@@ -12,7 +12,7 @@ import com.github.enerccio.marginalia.domain.service.BackupService.ManuscriptBac
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.MessageRevisionService;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.BeforeEach;

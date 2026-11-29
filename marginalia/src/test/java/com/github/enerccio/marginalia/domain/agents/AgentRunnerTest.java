@@ -5,26 +5,28 @@ import com.github.enerccio.marginalia.domain.collections.AgentBatchMode;
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Info;
 import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Kind;
-import com.github.enerccio.marginalia.domain.service.agent.ImageFiles;
+import com.github.enerccio.llm.commons.domain.service.agent.ImageFiles;
 import com.github.enerccio.marginalia.domain.service.agent.RunTools;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualFileSystem;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualPath;
-import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
-import com.github.enerccio.marginalia.domain.service.job.FinishedJob;
-import com.github.enerccio.marginalia.domain.service.job.JobStatus;
-import com.github.enerccio.marginalia.domain.service.job.Jobs;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualPath;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.service.job.FinishedJob;
+import com.github.enerccio.llm.commons.domain.service.job.JobStatus;
+import com.github.enerccio.llm.commons.domain.service.job.Jobs;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.marginalia.test.TestImages;
-import com.github.enerccio.marginalia.test.commands.HelloWorldCommands;
-import com.github.enerccio.marginalia.test.llm.MockLLMRequest;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.TestImages;
+import com.github.enerccio.llm.commons.test.commands.HelloWorldCommands;
+import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -73,7 +75,7 @@ class AgentRunnerTest extends AgentTestBase {
     private AIGate aiGate;
 
     @Autowired
-    private com.github.enerccio.marginalia.domain.service.SettingService settingService;
+    private com.github.enerccio.llm.commons.domain.service.SettingService settingService;
 
     @Autowired
     private AgentMessageService messageService;
@@ -341,7 +343,7 @@ class AgentRunnerTest extends AgentTestBase {
     }
 
     /** The reading agent, on an AI that is set to get the thinking back as {@code mode} says. */
-    private Agent readingAgentWithPassthrough(com.github.enerccio.marginalia.domain.collections.ReasoningPassthrough mode) throws Exception {
+    private Agent readingAgentWithPassthrough(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough mode) throws Exception {
         Agent agent = readingAgent();
         var ai = createAI();
         ai.setReasoningPassthrough(mode);
@@ -364,7 +366,7 @@ class AgentRunnerTest extends AgentTestBase {
 
     @Test
     void anAgentOnAnAIThatTakesTheThinkingBackGetsItsThinkingWithTheNextRound() throws Exception {
-        Agent agent = readingAgentWithPassthrough(com.github.enerccio.marginalia.domain.collections.ReasoningPassthrough.TOOL_CALLS);
+        Agent agent = readingAgentWithPassthrough(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough.TOOL_CALLS);
         llm.enqueue(MockLLMResponse.toolCall("get-book-info", "{}").withReasoning("I will read the book first."),
                 MockLLMResponse.toolCall("finish", "{\"summary\":\"done\"}"));
 
@@ -378,7 +380,7 @@ class AgentRunnerTest extends AgentTestBase {
 
     @Test
     void anAgentOnAnAIThatDoesNotTakeTheThinkingBackSendsNone() throws Exception {
-        Agent agent = readingAgentWithPassthrough(com.github.enerccio.marginalia.domain.collections.ReasoningPassthrough.NONE);
+        Agent agent = readingAgentWithPassthrough(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough.NONE);
         llm.enqueue(MockLLMResponse.toolCall("get-book-info", "{}").withReasoning("I will read the book first."),
                 MockLLMResponse.toolCall("finish", "{\"summary\":\"done\"}"));
 

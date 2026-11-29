@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.ui.workspace.parts;
 
-import com.github.enerccio.marginalia.domain.traits.APIParameter;
-import com.github.enerccio.marginalia.domain.traits.APIReturn;
-import com.github.enerccio.marginalia.domain.traits.Extendable;
-import com.github.enerccio.marginalia.domain.traits.PublicAPI;
+import com.github.enerccio.llm.commons.domain.traits.APIParameter;
+import com.github.enerccio.llm.commons.domain.traits.APIReturn;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.ui.components.LorebookView;
 import com.github.enerccio.marginalia.ui.workspace.Workspace;
 import com.github.enerccio.marginalia.ui.workspace.WorkspaceComponent;

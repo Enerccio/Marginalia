@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.domain.agents;
 
 import com.github.enerccio.marginalia.domain.service.agent.RepeatDetector;
 import com.github.enerccio.marginalia.domain.service.agent.RepeatDetector.Verdict;
-import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

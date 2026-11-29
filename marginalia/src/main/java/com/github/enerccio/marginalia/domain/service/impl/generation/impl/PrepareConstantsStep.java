@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation.impl;
 
-import com.github.enerccio.marginalia.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
 import com.github.enerccio.marginalia.domain.service.impl.generation.Events;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationController;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationStepBase;

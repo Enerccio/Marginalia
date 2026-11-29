@@ -1,10 +1,12 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
-import com.github.enerccio.marginalia.domain.service.ToolService;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.tool.*;
+import com.github.enerccio.llm.commons.ui.dialogs.ToolSelectionDialog;
+
+import com.github.enerccio.llm.commons.domain.service.ToolService;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.tool.*;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.marginalia.ui.widgets.ToolSelectionButton;
+import com.github.enerccio.llm.commons.ui.widgets.ToolSelectionButton;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;

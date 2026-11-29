@@ -1,7 +1,12 @@
 package com.github.enerccio.marginalia.loc;
 
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+
 import com.github.enerccio.marginalia.Defaults;
 import com.github.enerccio.marginalia.domain.collections.*;
+import com.github.enerccio.llm.commons.domain.collections.*;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
 import com.github.enerccio.marginalia.domain.service.LorebookActivationService;
 import com.github.enerccio.marginalia.domain.service.LorebookService.LorebookDecision;

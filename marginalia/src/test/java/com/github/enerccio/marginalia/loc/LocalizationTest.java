@@ -1,8 +1,15 @@
 package com.github.enerccio.marginalia.loc;
 
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleBase;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleEN;
+import com.github.enerccio.llm.commons.loc.TextBundleBase;
+
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

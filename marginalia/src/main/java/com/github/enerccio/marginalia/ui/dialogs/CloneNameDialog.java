@@ -1,7 +1,9 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.TextInputDialog;
+
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
 
 /**
  * Asks for the name of the clone of a lorebook, protocol or AI, with the name of the original and "(Copy)" filled in.

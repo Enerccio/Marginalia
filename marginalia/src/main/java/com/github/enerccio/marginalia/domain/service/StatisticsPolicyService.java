@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service;
 
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.time.LocalDate;
 

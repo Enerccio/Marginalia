@@ -1,18 +1,20 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.Configuration;
+import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.AgentService.AgentGrant;
-import com.github.enerccio.marginalia.domain.service.CleanupService.CleanupContributor;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.CleanupContributor;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
 import com.github.enerccio.marginalia.domain.service.agent.*;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.traits.CommonTx;
-import com.github.enerccio.marginalia.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.service.agent.*;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.marginalia.loc.MarginaliaLocalization;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import jakarta.persistence.EntityManager;

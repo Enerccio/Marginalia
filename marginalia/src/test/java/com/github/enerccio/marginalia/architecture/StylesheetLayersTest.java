@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.architecture;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import org.junit.jupiter.api.Test;
 

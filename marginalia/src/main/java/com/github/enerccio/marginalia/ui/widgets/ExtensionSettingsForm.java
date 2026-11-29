@@ -1,6 +1,10 @@
 package com.github.enerccio.marginalia.ui.widgets;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.llm.commons.ui.widgets.TemplateHints;
+import com.github.enerccio.llm.commons.ui.widgets.TextAreaPopoverComponent;
+
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.service.EffectiveSetting;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
@@ -8,8 +12,8 @@ import com.github.enerccio.marginalia.extensions.InheritedSetting;
 import com.github.enerccio.marginalia.extensions.InheritedSetting.Choice;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.accordion.AccordionPanel;

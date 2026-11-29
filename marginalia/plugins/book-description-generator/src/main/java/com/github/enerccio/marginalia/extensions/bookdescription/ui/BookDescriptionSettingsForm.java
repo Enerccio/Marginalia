@@ -2,11 +2,11 @@ package com.github.enerccio.marginalia.extensions.bookdescription.ui;
 
 import com.github.enerccio.marginalia.extensions.bookdescription.model.BookDescriptionSettings;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDescriptionService;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.widgets.ResizableTextArea;
-import com.github.enerccio.marginalia.ui.widgets.TemplateHints;
-import com.github.enerccio.marginalia.ui.widgets.TextAreaPopoverComponent;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.llm.commons.ui.widgets.TemplateHints;
+import com.github.enerccio.llm.commons.ui.widgets.TextAreaPopoverComponent;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;

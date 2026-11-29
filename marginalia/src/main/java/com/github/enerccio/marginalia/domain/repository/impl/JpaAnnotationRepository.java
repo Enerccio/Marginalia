@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;

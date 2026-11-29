@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.agents;
 
-import com.github.enerccio.marginalia.domain.service.AIGate.Permit;
+import com.github.enerccio.llm.commons.domain.service.AIGate.Permit;
 import com.github.enerccio.marginalia.domain.service.agent.RequestSlots;
 import com.github.enerccio.marginalia.domain.service.agent.SubAgents;
 import com.github.enerccio.marginalia.domain.service.agent.SubAgents.State;

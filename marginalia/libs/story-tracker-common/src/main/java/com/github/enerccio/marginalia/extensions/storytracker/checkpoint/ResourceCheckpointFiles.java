@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.storytracker.checkpoint;
 
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Resource;
-import com.github.enerccio.marginalia.domain.repository.ResourceRepository;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.repository.ResourceRepository;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 
 import java.util.ArrayList;
 import java.util.Collection;

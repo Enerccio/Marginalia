@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.translatorcommon.service;
 
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

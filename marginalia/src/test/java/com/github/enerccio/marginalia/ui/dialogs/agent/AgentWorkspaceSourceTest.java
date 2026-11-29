@@ -2,8 +2,8 @@ package com.github.enerccio.marginalia.ui.dialogs.agent;
 
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.service.AgentVirtualFileSystemService;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualFileSystem;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualPath;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualPath;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class AgentWorkspaceSourceTest extends AgentTestBase {
         assertThat(source.limits()).isEqualTo(fileSystemService.getLimits(agent));
         // the names of the mounts of a run are reserved in the browser too
         assertThatThrownBy(() -> files.createFolder(VirtualPath.parse("/checkpoints")))
-                .isInstanceOf(com.github.enerccio.marginalia.domain.service.agent.VirtualFileException.class);
+                .isInstanceOf(com.github.enerccio.llm.commons.domain.service.agent.VirtualFileException.class);
     }
 
     @Test

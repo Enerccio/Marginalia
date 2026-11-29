@@ -1,11 +1,15 @@
 package com.github.enerccio.marginalia.ui;
 
+import com.github.enerccio.llm.commons.ui.Restorable;
+import com.github.enerccio.llm.commons.ui.RestorableState;
+
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Tag;
+import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.components.LorebookView;
 import com.github.enerccio.marginalia.ui.components.PhoneLorebookView;
@@ -518,12 +522,12 @@ class WorkspaceStateTest extends MarginaliaTestBase {
 
     @Test
     void phoneWorkspaceHasTheAgentsTabOnlyForAUserWhoMayUseAgents() throws Exception {
-        com.github.enerccio.marginalia.domain.security.model.User user = login();
+        com.github.enerccio.llm.commons.domain.security.model.User user = login();
         Workspace without = new PhoneWorkspace();
         without.create();
         assertThat(without.getInteraction()).doesNotContainKey("open-section:Agents");
 
-        setPermission(user, com.github.enerccio.marginalia.domain.security.permissions.PermissionType.AGENTS, true);
+        setPermission(user, com.github.enerccio.llm.commons.domain.security.permissions.PermissionType.AGENTS, true);
         Workspace with = new PhoneWorkspace();
         with.create();
         with.refresh();

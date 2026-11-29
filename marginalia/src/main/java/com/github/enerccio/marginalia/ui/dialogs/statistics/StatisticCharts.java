@@ -6,8 +6,8 @@ import com.github.enerccio.marginalia.domain.components.StatisticCounts;
 import com.github.enerccio.marginalia.domain.components.StatisticReport;
 import com.github.enerccio.marginalia.domain.components.StatisticReport.BookLine;
 import com.github.enerccio.marginalia.domain.components.StatisticReport.DayLine;
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
 
 import java.time.DayOfWeek;

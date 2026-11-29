@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.AIGate.Permit;
+import com.github.enerccio.llm.commons.domain.service.AIGate.Permit;
 
 import java.util.ArrayDeque;
 import java.util.Deque;

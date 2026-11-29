@@ -1,7 +1,8 @@
 package com.github.enerccio.marginalia.templates;
 
-import com.github.enerccio.marginalia.domain.service.TemplateService.ValidationResult;
+import com.github.enerccio.llm.commons.domain.service.TemplateService.ValidationResult;
 import com.github.enerccio.marginalia.domain.templates.*;
+import com.github.enerccio.llm.commons.domain.templates.*;
 import com.github.jknack.handlebars.HandlebarsException;
 import org.junit.jupiter.api.Test;
 

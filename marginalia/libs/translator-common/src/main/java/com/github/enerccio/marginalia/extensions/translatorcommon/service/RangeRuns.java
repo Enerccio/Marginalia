@@ -2,14 +2,14 @@ package com.github.enerccio.marginalia.extensions.translatorcommon.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.Mode;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.PartResult;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.RangePart;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.Summary;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import org.slf4j.Logger;

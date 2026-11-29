@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.loc;
 
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleKO;
+import com.github.enerccio.llm.commons.loc.TextBundleBase;
+
 /**
  * The texts of the application ({@link M_L}) in Korean; the platform's are in {@link LocalizationBundleKO}.
  */

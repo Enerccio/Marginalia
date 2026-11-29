@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.bound.migration;
 
-import com.github.enerccio.marginalia.bound.Migration;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.bound.Migration;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;

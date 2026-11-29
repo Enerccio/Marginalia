@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.repository.LorebookRepository;
 import com.github.enerccio.marginalia.domain.service.agent.UuidPair;

@@ -1,16 +1,16 @@
 package com.github.enerccio.marginalia.prompt;
 
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.ExtendedContentMigration;
 import com.github.enerccio.marginalia.domain.components.LoreUsage;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.MessagePrompt;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.MessagePromptService;
-import com.github.enerccio.marginalia.domain.service.TrashService;
+import com.github.enerccio.llm.commons.domain.service.TrashService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

@@ -1,12 +1,12 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation.impl;
 
-import com.github.enerccio.marginalia.domain.collections.AIType;
+import com.github.enerccio.llm.commons.domain.collections.AIType;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
-import com.github.enerccio.marginalia.domain.collections.PromptPlacement;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.collections.PromptPlacement;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.*;
-import com.github.enerccio.marginalia.domain.service.inference.*;
+import com.github.enerccio.llm.commons.domain.service.inference.*;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;

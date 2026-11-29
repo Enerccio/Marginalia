@@ -10,9 +10,9 @@ import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.CheckpointService;
 import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Info;
 import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Kind;
-import com.github.enerccio.marginalia.domain.service.agent.VirtualFileSystem;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.data.provider.Query;
@@ -85,7 +85,7 @@ class AgentCheckpointBrowserTest extends AgentTestBase {
 
         assertThat(browser.getGrid().getColumns()).hasSize(1);
         com.vaadin.flow.component.Component card = browser.card(rows(browser).getFirst());
-        assertThat(com.github.enerccio.marginalia.test.ComponentTree.all(card, com.vaadin.flow.component.button.Button.class).toList())
+        assertThat(com.github.enerccio.llm.commons.test.ComponentTree.all(card, com.vaadin.flow.component.button.Button.class).toList())
                 .as("restore, rewind, download, delete").hasSize(4);
     }
 

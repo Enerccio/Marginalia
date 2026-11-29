@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 
 /**
  * Texts of the Real Language Translator in the languages besides English; the English text is the key. The texts of the screens both translator plugins

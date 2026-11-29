@@ -9,9 +9,9 @@ import com.github.enerccio.marginalia.domain.service.ArchiveImportService.Import
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.SillyTavernImportService;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
-import com.github.enerccio.marginalia.domain.traits.NoTx;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.traits.NoTx;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.utils.SillyTavernChats;
 import com.github.enerccio.marginalia.utils.SillyTavernChats.Node;

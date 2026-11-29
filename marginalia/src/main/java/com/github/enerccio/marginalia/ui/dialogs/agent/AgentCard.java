@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.ui.dialogs.agent;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Span;

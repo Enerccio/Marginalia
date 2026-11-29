@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.authorsnote.commands;
 
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.ManuscriptReadSupport;
-import com.github.enerccio.marginalia.domain.traits.Command;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
-import com.github.enerccio.marginalia.domain.traits.CommandParameterSignature;
-import com.github.enerccio.marginalia.domain.traits.CommandReturn;
+import com.github.enerccio.llm.commons.domain.traits.Command;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameterSignature;
+import com.github.enerccio.llm.commons.domain.traits.CommandReturn;
 import com.github.enerccio.marginalia.extensions.authorsnote.model.AuthorsNoteData;
 import com.github.enerccio.marginalia.extensions.authorsnote.service.AuthorsNoteService;
 import org.apache.commons.lang3.StringUtils;

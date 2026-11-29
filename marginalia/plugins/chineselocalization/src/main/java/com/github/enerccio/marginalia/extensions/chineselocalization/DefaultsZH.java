@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.chineselocalization;
 
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 
 /**
  * The built-in prompts in Chinese (simplified), offered as a prompt language while the extension is loaded. The Handlebars tags and the {@code String.format} placeholders are the

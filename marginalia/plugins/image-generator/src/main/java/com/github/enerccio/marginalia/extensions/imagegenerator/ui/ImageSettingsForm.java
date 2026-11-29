@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.imagegenerator.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.ui.HookListEditor;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLog;
@@ -11,11 +11,11 @@ import com.github.enerccio.marginalia.extensions.imagegenerator.model.ImageSetti
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.PromptForm;
 import com.github.enerccio.marginalia.extensions.imagegenerator.service.ImageBackend;
 import com.github.enerccio.marginalia.extensions.imagegenerator.service.ImageGeneratorService;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.widgets.GpuLockSelect;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.ui.widgets.ResizableTextArea;
-import com.github.enerccio.marginalia.ui.widgets.SettingsChanges;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.GpuLockSelect;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.llm.commons.ui.widgets.SettingsChanges;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;

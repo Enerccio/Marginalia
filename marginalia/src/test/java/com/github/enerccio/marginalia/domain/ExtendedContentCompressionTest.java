@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.domain;
 
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.ExtendedContentMigration;
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;

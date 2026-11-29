@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.workset;
 
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.CommandScopes;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.service.manual.AdminDataSource;
-import com.github.enerccio.marginalia.domain.service.manual.AdminHelpToolsImpl;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.service.manual.AdminDataSource;
+import com.github.enerccio.llm.commons.domain.service.manual.AdminHelpToolsImpl;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

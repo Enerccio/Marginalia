@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.search;
 
 import com.github.enerccio.marginalia.domain.service.search.LikePatterns;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextHit;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextSearch;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextHit;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch;
 import org.junit.jupiter.api.Test;
 
 import java.util.stream.Collectors;

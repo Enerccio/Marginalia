@@ -1,12 +1,14 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.repository.AgentRunRepository;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.utils.AppClock;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.utils.AppClock;
 import jakarta.persistence.Query;
 
 import java.util.Collection;

@@ -1,10 +1,15 @@
 package com.github.enerccio.marginalia.api;
 
-import com.github.enerccio.marginalia.domain.security.model.ApiScope;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
-import com.github.enerccio.marginalia.domain.security.service.ApiKeyService;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.api.ApiDispatcher;
+import com.github.enerccio.llm.commons.api.ApiDocs;
+import com.github.enerccio.llm.commons.api.ApiRequest;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+
+import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -129,7 +134,7 @@ class ApiDocsTest extends MarginaliaTestBase {
 
     @Test
     void theDescriptionListsExactlyTheCallsOfTheDispatcher() throws Exception {
-        String source = Files.readString(Path.of("platform/src/main/java/com/github/enerccio/marginalia/api/ApiDispatcher.java"));
+        String source = Files.readString(Path.of("platform/src/main/java/com/github/enerccio/llm/commons/api/ApiDispatcher.java"));
         Matcher m = Pattern.compile("call\\.is\\(\"(\\w+)\"((?:,\\s*\"[^\"]*\")*)\\)").matcher(source);
         Set<String> answered = new TreeSet<>();
         while (m.find()) {

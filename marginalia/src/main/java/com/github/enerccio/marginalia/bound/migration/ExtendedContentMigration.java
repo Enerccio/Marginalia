@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.bound.migration;
 
-import com.github.enerccio.marginalia.bound.Migration;
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.bound.Migration;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.MessagePrompt;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

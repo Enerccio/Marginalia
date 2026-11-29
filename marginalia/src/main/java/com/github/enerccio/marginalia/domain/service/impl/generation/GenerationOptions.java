@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import org.springframework.web.context.request.RequestAttributes;
 
 /**

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.domain.model.impl;
 
 import com.github.enerccio.marginalia.domain.collections.ActivityKind;
-import com.github.enerccio.marginalia.domain.model.OwnedEntity;
-import com.github.enerccio.marginalia.domain.model.converter.LocalDateConverter;
+import com.github.enerccio.llm.commons.domain.model.OwnedEntity;
+import com.github.enerccio.llm.commons.domain.model.converter.LocalDateConverter;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;

@@ -1,15 +1,16 @@
 package com.github.enerccio.marginalia.extensions.betareaders.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.extensions.betareaders.BetaReadersExtension;
 import com.github.enerccio.marginalia.extensions.betareaders.model.Persona;
 import com.github.enerccio.marginalia.extensions.betareaders.service.NoModelException;
 import com.github.enerccio.marginalia.extensions.betareaders.service.PersonaIcons;
 import com.github.enerccio.marginalia.extensions.betareaders.service.PersonaWriter;
-import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
 import com.github.enerccio.marginalia.ui.widgets.*;
+import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;

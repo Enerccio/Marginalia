@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.httphooks;
 
-import com.github.enerccio.marginalia.domain.service.job.FinishedJob;
-import com.github.enerccio.marginalia.domain.service.job.JobCallType;
-import com.github.enerccio.marginalia.domain.service.job.JobStatus;
-import com.github.enerccio.marginalia.domain.service.job.Jobs;
+import com.github.enerccio.llm.commons.domain.service.job.FinishedJob;
+import com.github.enerccio.llm.commons.domain.service.job.JobCallType;
+import com.github.enerccio.llm.commons.domain.service.job.JobStatus;
+import com.github.enerccio.llm.commons.domain.service.job.Jobs;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

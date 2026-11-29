@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.betareaders.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.marginalia.extensions.betareaders.model.BetaSpoken;
 import com.github.enerccio.marginalia.extensions.betareaders.model.Reply;
 

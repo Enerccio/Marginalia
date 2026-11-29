@@ -2,10 +2,11 @@ package com.github.enerccio.marginalia.statistics;
 
 import com.github.enerccio.marginalia.domain.collections.StatisticSide;
 import com.github.enerccio.marginalia.domain.components.*;
+import com.github.enerccio.llm.commons.domain.components.*;
 import com.github.enerccio.marginalia.domain.components.BookStatistic.BookState;
 import com.github.enerccio.marginalia.domain.components.StatisticReport.BookLine;
 import com.github.enerccio.marginalia.domain.components.StatisticReport.DayLine;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.ui.dialogs.statistics.StatisticCharts;
 import com.github.enerccio.marginalia.ui.dialogs.statistics.StatisticCharts.BookMetric;
 import com.github.enerccio.marginalia.ui.dialogs.statistics.StatisticCharts.Grain;

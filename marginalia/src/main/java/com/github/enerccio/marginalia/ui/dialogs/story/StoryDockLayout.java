@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.ui.dialogs.story;
 
-import com.github.enerccio.marginalia.ui.widgets.TabDock;
+import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

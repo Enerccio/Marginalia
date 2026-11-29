@@ -4,14 +4,15 @@ import com.github.enerccio.marginalia.loc.M_L;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
-import com.github.enerccio.marginalia.domain.service.agent.CommandResults;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.service.function.FunctionCallException;
-import com.github.enerccio.marginalia.domain.service.function.FunctionDefinition;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
-import com.github.enerccio.marginalia.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.domain.service.agent.CommandResults;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionCallException;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -572,7 +573,7 @@ class CommandFunctionsTest {
         if (path.equals("/notes/draft.md")) {
             return "the long draft\nof two lines";
         }
-        throw new com.github.enerccio.marginalia.domain.service.agent.VirtualFileException("There is no file " + path);
+        throw new com.github.enerccio.llm.commons.domain.service.agent.VirtualFileException("There is no file " + path);
     };
 
     @Test
@@ -715,7 +716,7 @@ class CommandFunctionsTest {
         if (path.startsWith("/refs/")) {
             return LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/png", path, new byte[]{1, 2, 3});
         }
-        throw new com.github.enerccio.marginalia.domain.service.agent.VirtualFileException(path + " is not an image");
+        throw new com.github.enerccio.llm.commons.domain.service.agent.VirtualFileException(path + " is not an image");
     };
 
     private FunctionSet withImages(Function<String, LLMAttachment> images) {

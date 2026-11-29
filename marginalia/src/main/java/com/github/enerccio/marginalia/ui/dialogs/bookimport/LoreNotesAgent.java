@@ -6,9 +6,10 @@ import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.loc.Language;
 import com.github.enerccio.marginalia.loc.MarginaliaLocalization;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 

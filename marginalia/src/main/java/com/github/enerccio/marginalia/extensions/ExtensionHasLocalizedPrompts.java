@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions;
 
+import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+
 import com.github.enerccio.marginalia.Defaults;
 
 import java.util.List;

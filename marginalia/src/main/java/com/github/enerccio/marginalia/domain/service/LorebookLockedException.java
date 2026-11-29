@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 
 /**
  * A change of a lorebook of a book an agent works on: the lorebooks of the book (the one it links and its subbooks) are

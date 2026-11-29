@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation;
 
 import com.github.enerccio.marginalia.domain.components.TurnInput;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 
 import java.util.Map;
 

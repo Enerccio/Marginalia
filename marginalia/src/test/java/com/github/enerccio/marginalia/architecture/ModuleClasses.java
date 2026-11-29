@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.architecture;
 
-import com.github.enerccio.marginalia.Configuration;
+import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.marginalia.Defaults;
 
 import java.io.IOException;

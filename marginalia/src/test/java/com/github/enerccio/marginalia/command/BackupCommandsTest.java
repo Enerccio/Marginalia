@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.command;
 
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.BackupService;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.command.CommandRun;
+import com.github.enerccio.llm.commons.domain.service.command.CommandRun;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.workspace.Workspace;
 import com.github.enerccio.marginalia.ui.workspace.phone.PhoneWorkspace;

@@ -331,8 +331,8 @@ class LorebookEditorDialogTest extends MarginaliaTestBase {
         assertThat(listed(dialog)).isEmpty();
     }
 
-    private static com.github.enerccio.marginalia.ui.widgets.MarkdownEditor markdownOf(com.vaadin.flow.component.Component root) {
-        if (root instanceof com.github.enerccio.marginalia.ui.widgets.MarkdownEditor editor) {
+    private static com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor markdownOf(com.vaadin.flow.component.Component root) {
+        if (root instanceof com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor editor) {
             return editor;
         }
         return root.getChildren().map(LorebookEditorDialogTest::markdownOf).filter(java.util.Objects::nonNull).findFirst()
@@ -350,19 +350,19 @@ class LorebookEditorDialogTest extends MarginaliaTestBase {
         markdownOf(editor).getElement().setPropertyJson("preview",
                 (tools.jackson.databind.node.BaseJsonNode) tools.jackson.databind.json.JsonMapper.builder().build()
                         .valueToTree("preview"));
-        assertThat(editor.getEditorMode()).isEqualTo(com.github.enerccio.marginalia.ui.widgets.MarkdownEditor.Mode.PREVIEW);
+        assertThat(editor.getEditorMode()).isEqualTo(com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor.Mode.PREVIEW);
 
         // the tab shows another entry in the same mode
         dialog.openEntry(listed(dialog, "Lia"), false);
         LorebookEntryEditor lia = dialog.getTabs().values().iterator().next();
-        assertThat(lia.getEditorMode()).isEqualTo(com.github.enerccio.marginalia.ui.widgets.MarkdownEditor.Mode.PREVIEW);
+        assertThat(lia.getEditorMode()).isEqualTo(com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor.Mode.PREVIEW);
         dialog.close();
 
         LorebookEditorDialog again = dialog();
         assertThat(again.getTabs().values().iterator().next().getEditorMode())
-                .isEqualTo(com.github.enerccio.marginalia.ui.widgets.MarkdownEditor.Mode.PREVIEW);
+                .isEqualTo(com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor.Mode.PREVIEW);
         assertThat(markdownOf(again.getTabs().values().iterator().next()).getMode())
-                .isEqualTo(com.github.enerccio.marginalia.ui.widgets.MarkdownEditor.Mode.PREVIEW);
+                .isEqualTo(com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor.Mode.PREVIEW);
     }
 
     @Test

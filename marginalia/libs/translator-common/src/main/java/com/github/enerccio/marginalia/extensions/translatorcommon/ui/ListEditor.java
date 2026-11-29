@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.translatorcommon.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;

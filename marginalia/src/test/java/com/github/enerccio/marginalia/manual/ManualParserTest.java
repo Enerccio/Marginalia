@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.manual;
 
-import com.github.enerccio.marginalia.domain.service.manual.ManualPage;
-import com.github.enerccio.marginalia.domain.service.manual.ManualParser;
-import com.github.enerccio.marginalia.domain.service.manual.ManualSection;
+import com.github.enerccio.llm.commons.domain.service.manual.ManualPage;
+import com.github.enerccio.llm.commons.domain.service.manual.ManualParser;
+import com.github.enerccio.llm.commons.domain.service.manual.ManualSection;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

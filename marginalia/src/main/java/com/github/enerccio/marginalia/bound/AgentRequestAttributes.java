@@ -1,6 +1,9 @@
 package com.github.enerccio.marginalia.bound;
 
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.bound.DetachedRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 /**
  * The request context of an agent run: what the session scoped beans ({@code user}, {@code sessionPoint}) resolve

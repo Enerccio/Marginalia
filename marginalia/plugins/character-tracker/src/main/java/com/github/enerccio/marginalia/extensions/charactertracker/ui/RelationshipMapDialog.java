@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.extensions.charactertracker.model.Characte
 import com.github.enerccio.marginalia.extensions.charactertracker.model.RelationDirection;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.StoryCharacter;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
-import com.github.enerccio.marginalia.ui.widgets.GraphView;
+import com.github.enerccio.llm.commons.ui.widgets.GraphView;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.button.Button;

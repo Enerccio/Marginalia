@@ -7,8 +7,8 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeL
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.RangePart;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop.Summary;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeRuns;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;

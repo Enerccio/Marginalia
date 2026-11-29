@@ -1,7 +1,9 @@
 package com.github.enerccio.marginalia.domain.repository;
 
+import com.github.enerccio.llm.commons.domain.repository.OwnedRepository;
+
 import com.github.enerccio.marginalia.domain.model.impl.ManuscriptSize;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.time.LocalDate;
 import java.util.List;

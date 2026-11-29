@@ -7,13 +7,13 @@
         <property name="defaultLanguageCode" value="${marginalia.default-language:}" />
         <property name="bundles">
             <list>
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleEN" />
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleJP" />
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleFR" />
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleES" />
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleDE" />
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleKO" />
-                <bean class="com.github.enerccio.marginalia.loc.LocalizationBundleIT" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleEN" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleJP" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleFR" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleES" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleDE" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleKO" />
+                <bean class="com.github.enerccio.llm.commons.loc.LocalizationBundleIT" />
             </list>
         </property>
         <property name="texts">
@@ -29,7 +29,7 @@
         </property>
     </bean>
 
-    <bean name="configuration" class="com.github.enerccio.marginalia.Configuration">
+    <bean name="configuration" class="com.github.enerccio.llm.commons.Configuration">
         <!-- every setting can be overridden by an environment variable or a -D system property of the same name
              (marginalia.data = MARGINALIA_DATA), the older keys of configuration.properties are the fallback -->
         <property name="folder" value="${marginalia.data:}" />
@@ -42,19 +42,19 @@
         <property name="cookieNamespace" value="${marginalia.cookie-namespace:}" />
     </bean>
 
-    <bean name="applicationPoint" class="com.github.enerccio.marginalia.bound.ApplicationPoint" />
+    <bean name="applicationPoint" class="com.github.enerccio.llm.commons.bound.ApplicationPoint" />
 
-    <bean name="sessionManager" class="com.github.enerccio.marginalia.bound.SessionManager" />
+    <bean name="sessionManager" class="com.github.enerccio.llm.commons.bound.SessionManager" />
 
     <bean name="sessionPoint" class="com.github.enerccio.marginalia.bound.MarginaliaSessionPoint" scope="session">
         <aop:scoped-proxy />
     </bean>
 
-    <bean name="user" class="com.github.enerccio.marginalia.domain.security.model.User" scope="session">
+    <bean name="user" class="com.github.enerccio.llm.commons.domain.security.model.User" scope="session">
         <aop:scoped-proxy />
     </bean>
 
-    <bean name="applicationInitializer" class="com.github.enerccio.marginalia.bound.ApplicationInitializer">
+    <bean name="applicationInitializer" class="com.github.enerccio.llm.commons.bound.ApplicationInitializer">
         <property name="appVersion" value="9" />
         <property name="dbVersion" value="1" />
         <property name="migrations">

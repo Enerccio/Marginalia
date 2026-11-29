@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.ui;
 
-import com.github.enerccio.marginalia.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.textfield.TextField;

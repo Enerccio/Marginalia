@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.repository.LorebookEntryRepository;
 import com.github.enerccio.marginalia.domain.service.LoreChanges;

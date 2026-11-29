@@ -4,7 +4,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.marginalia.ui.shortcuts.ShortcutActions;
+import com.github.enerccio.llm.commons.ui.shortcuts.ShortcutActions;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;

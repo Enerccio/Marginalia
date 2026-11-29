@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.instruct.fixture.agent;
 
-import com.github.enerccio.marginalia.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
 
 /**
  * Loaded before the agent is installed - instrumented by retransformation.

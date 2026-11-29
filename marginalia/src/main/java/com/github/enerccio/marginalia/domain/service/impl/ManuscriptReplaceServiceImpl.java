@@ -2,24 +2,25 @@ package com.github.enerccio.marginalia.domain.service.impl;
 
 import com.github.enerccio.marginalia.domain.collections.RevisionDetail;
 import com.github.enerccio.marginalia.domain.components.RevisionOrigin;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Summary;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.SummaryService.BlockTexts;
 import com.github.enerccio.marginalia.domain.service.SummaryService.SummaryBlock;
-import com.github.enerccio.marginalia.domain.service.impl.inference.tokenizer.JavaTokkitStrategy;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.impl.inference.tokenizer.JavaTokkitStrategy;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.domain.service.search.replace.EntityTextSearch;
 import com.github.enerccio.marginalia.domain.service.search.replace.EntityTextSearch.FieldChange;
 import com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextHit;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextSearch;
-import com.github.enerccio.marginalia.domain.traits.CommonTx;
-import com.github.enerccio.marginalia.domain.traits.CommonTxReadOnly;
-import com.github.enerccio.marginalia.utils.ReflectUtils;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextHit;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.utils.ReflectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -379,7 +380,7 @@ public class ManuscriptReplaceServiceImpl implements ManuscriptReplaceService {
     /**
      * The entity still has the texts the plan was made of: it was not deleted or edited since.
      */
-    private static boolean unchanged(com.github.enerccio.marginalia.domain.model.ExtendableEntity entity, EntityChange change) throws IllegalAccessException {
+    private static boolean unchanged(com.github.enerccio.llm.commons.domain.model.ExtendableEntity entity, EntityChange change) throws IllegalAccessException {
         if (entity == null || entity.isDeleted()) {
             return false;
         }

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
-import com.github.enerccio.marginalia.domain.service.tool.ToolSelection;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSelection;
 import com.github.enerccio.marginalia.extensions.arcoutline.names.LegacyNameTools;
 
 import java.util.List;

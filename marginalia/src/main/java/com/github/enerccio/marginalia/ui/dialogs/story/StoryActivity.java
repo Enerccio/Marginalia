@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.ui.dialogs.story;
 
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ActivityTracker;
-import com.github.enerccio.marginalia.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.dom.Element;
 

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.command;
 
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
@@ -9,9 +9,9 @@ import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.CommandScopes;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.service.command.CommandRun;
-import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandRun;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
 import com.github.enerccio.marginalia.domain.service.impl.commands.SearchReplaceChatMessageCommand;
 import com.github.enerccio.marginalia.domain.service.impl.commands.SearchReplaceLoreEntryCommand;
 import com.github.enerccio.marginalia.test.GenerationTestBase;

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.gemma4toolsfix;
 
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

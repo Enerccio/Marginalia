@@ -1,12 +1,12 @@
 package com.github.enerccio.marginalia.extensions.smoke;
 
 import ch.qos.logback.classic.Level;
-import com.github.enerccio.marginalia.Configuration;
+import com.github.enerccio.llm.commons.Configuration;
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.domain.service.OsgiService.ExtensionReport;
-import com.github.enerccio.marginalia.domain.service.OsgiService.LoadedExtension;
-import com.github.enerccio.marginalia.domain.service.impl.OsgiServiceImpl;
-import com.github.enerccio.marginalia.test.ExpectedLog;
+import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionReport;
+import com.github.enerccio.llm.commons.domain.service.OsgiService.LoadedExtension;
+import com.github.enerccio.llm.commons.domain.service.impl.OsgiServiceImpl;
+import com.github.enerccio.llm.commons.test.ExpectedLog;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;

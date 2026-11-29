@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions;
 
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 

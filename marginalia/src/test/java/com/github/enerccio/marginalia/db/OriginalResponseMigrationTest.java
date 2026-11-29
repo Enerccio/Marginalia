@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.db;
 
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.OriginalResponseMigration;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;

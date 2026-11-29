@@ -12,7 +12,7 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeL
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeRuns;
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.CommonStyles;
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.TranslatorCommonLocalization;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;

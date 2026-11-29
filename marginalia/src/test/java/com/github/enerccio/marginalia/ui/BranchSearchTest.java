@@ -2,12 +2,12 @@ package com.github.enerccio.marginalia.ui;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.MessageRevisionService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.components.TreantTree;
+import com.github.enerccio.llm.commons.ui.components.TreantTree;
 import com.github.enerccio.marginalia.ui.dialogs.ManuscriptDialog;
 import com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptTreePart;
 import com.vaadin.flow.component.Component;

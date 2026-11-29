@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator.commands;
 
-import com.github.enerccio.marginalia.domain.service.command.CommandDefinition;
-import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.service.*;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeRuns;
 import org.junit.jupiter.api.BeforeAll;

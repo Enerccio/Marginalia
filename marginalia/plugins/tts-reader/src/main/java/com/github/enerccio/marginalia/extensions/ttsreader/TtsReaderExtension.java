@@ -1,14 +1,14 @@
 package com.github.enerccio.marginalia.extensions.ttsreader;
 
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.extensions.ExtensionHasCss;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
 import com.github.enerccio.marginalia.extensions.ttsreader.ui.TtsControl;
 import com.github.enerccio.marginalia.extensions.ttsreader.ui.TtsReaderStyles;
-import com.github.enerccio.marginalia.ui.main.ApplicationEntryPoint;
+import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
 import com.github.enerccio.marginalia.ui.main.Viewer;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import org.osgi.framework.Bundle;
@@ -41,7 +41,7 @@ public class TtsReaderExtension implements MarginaliaExtension, ExtensionHasCss 
                     return;
                 }
                 VerticalLayout container = context.getLocalVariable("container", VerticalLayout.class);
-                var scrollPanel = context.getLocalVariable("scrollPanel", com.github.enerccio.marginalia.ui.widgets.ScrollPanel.class);
+                var scrollPanel = context.getLocalVariable("scrollPanel", com.github.enerccio.llm.commons.ui.widgets.ScrollPanel.class);
                 VerticalLayout contentWrapper = context.getLocalVariable("contentWrapper", VerticalLayout.class);
                 if (container == null || scrollPanel == null || contentWrapper == null) {
                     return;

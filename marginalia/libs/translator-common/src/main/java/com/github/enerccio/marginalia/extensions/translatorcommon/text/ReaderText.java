@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.model.ReaderMo
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.PassageAccess;
 import com.github.enerccio.marginalia.extensions.translatorcommon.translate.Reverse;
 import com.github.enerccio.marginalia.extensions.translatorcommon.translate.Reverse.Located;
-import com.github.enerccio.marginalia.utils.TextMarkup;
+import com.github.enerccio.llm.commons.utils.TextMarkup;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.service;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
-import com.github.enerccio.marginalia.domain.service.InferenceService;
-import com.github.enerccio.marginalia.domain.service.InferenceServices;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.block.KnowledgeBlockBuilder;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.extract.*;
@@ -197,7 +197,7 @@ public class ExtractionService {
         String raw = answered.text();
         ExtractionAnswer answer;
         try {
-            answer = com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs.parse(raw, ExtractionAnswer.class);
+            answer = com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs.parse(raw, ExtractionAnswer.class);
         } catch (Exception e) {
             throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
         }
@@ -283,7 +283,7 @@ public class ExtractionService {
         ModelCall.Answered answered = ask(model, manuscript, request, live, null);
         TidyAnswer answer;
         try {
-            answer = com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs.parse(answered.text(), TidyAnswer.class);
+            answer = com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs.parse(answered.text(), TidyAnswer.class);
         } catch (Exception e) {
             throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
         }

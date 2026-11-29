@@ -1,30 +1,32 @@
 package com.github.enerccio.marginalia.ui.workspace.parts;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
-import com.github.enerccio.marginalia.UIConstants;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.service.UserService;
-import com.github.enerccio.marginalia.domain.service.AIService;
-import com.github.enerccio.marginalia.domain.service.ExtensionVerificationException;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.domain.service.OsgiService.ExtensionReport;
+import com.github.enerccio.llm.commons.UIConstants;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionVerificationException;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionReport;
 import com.github.enerccio.marginalia.domain.traits.*;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.JavascriptLibrary;
-import com.github.enerccio.marginalia.ui.LLMInteract;
-import com.github.enerccio.marginalia.ui.LLMInteraction;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.marginalia.ui.dialogs.ExtensionLogDialog;
-import com.github.enerccio.marginalia.ui.dialogs.UserDialog;
-import com.github.enerccio.marginalia.ui.dialogs.permissions.PermissionsDialog;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.LLMInteract;
+import com.github.enerccio.llm.commons.ui.LLMInteraction;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.ExtensionLogDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionsDialog;
 import com.github.enerccio.marginalia.ui.workspace.Workspace;
 import com.github.enerccio.marginalia.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.marginalia.ui.workspace.parts.admin.*;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.*;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -362,11 +364,11 @@ public class AdminPart implements WorkspaceComponent {
     private void deleteUser(User user) {
         try {
             if (user.getId().equals(currentUser.getId())) {
-                com.github.enerccio.marginalia.ui.widgets.Notification.warning(loc.getValue(M_L.MSG_CANNOT_DELETE_SELF));
+                com.github.enerccio.llm.commons.ui.widgets.Notification.warning(loc.getValue(M_L.MSG_CANNOT_DELETE_SELF));
                 return;
             }
             if (userService.isLastAdmin(user)) {
-                com.github.enerccio.marginalia.ui.widgets.Notification.warning(loc.getValue(L.MSG_CANNOT_DELETE_LAST_ADMIN));
+                com.github.enerccio.llm.commons.ui.widgets.Notification.warning(loc.getValue(L.MSG_CANNOT_DELETE_LAST_ADMIN));
                 return;
             }
         } catch (Exception e) {

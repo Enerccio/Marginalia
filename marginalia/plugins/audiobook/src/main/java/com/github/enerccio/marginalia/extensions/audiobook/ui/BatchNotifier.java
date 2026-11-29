@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.extensions.audiobook.ui;
 
 import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionJob;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionQueue;
-import com.github.enerccio.marginalia.ui.widgets.DesktopNotifier;
+import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.vaadin.flow.component.UI;
 
 import java.util.HashSet;

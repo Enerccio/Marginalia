@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.service;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
-import com.github.enerccio.marginalia.domain.service.command.CommandScopeSource;
+import com.github.enerccio.llm.commons.domain.service.command.CommandScopeSource;
 
 /**
  * Makes the {@link CommandScope}s commands run in.

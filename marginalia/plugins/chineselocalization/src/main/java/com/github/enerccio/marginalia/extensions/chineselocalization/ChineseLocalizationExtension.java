@@ -1,13 +1,13 @@
 package com.github.enerccio.marginalia.extensions.chineselocalization;
 
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.extensions.ExtensionHasLocalization;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.ExtensionHasLocalization;
 import com.github.enerccio.marginalia.extensions.ExtensionHasLocalizedPrompts;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
-import com.github.enerccio.marginalia.loc.LocalizationBundle;
-import com.github.enerccio.marginalia.loc.TextBundle;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.loc.LocalizationBundle;
+import com.github.enerccio.llm.commons.loc.TextBundle;
 import org.osgi.framework.Bundle;
 
 import java.util.List;

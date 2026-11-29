@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.utils;
 
 import com.github.enerccio.marginalia.bound.AgenticSessionPoint;
-import com.github.enerccio.marginalia.bound.SessionPoint;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.test.AgenticRequestAttributes;

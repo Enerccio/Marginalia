@@ -2,13 +2,14 @@ package com.github.enerccio.marginalia.domain;
 
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
-import com.github.enerccio.marginalia.domain.traits.ExtendedAttribute;
-import com.github.enerccio.marginalia.test.ExpectedLog;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.test.ExpectedLog;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
@@ -30,11 +31,11 @@ class ExtendableEntityListenerTest {
 
     private final ExtendableEntityListener listener = new ExtendableEntityListener();
 
-    private static JsonObject stored(com.github.enerccio.marginalia.domain.model.ExtendableEntity entity) {
+    private static JsonObject stored(com.github.enerccio.llm.commons.domain.model.ExtendableEntity entity) {
         return JsonParser.parseString(new String(entity.getExtendedContent(), StandardCharsets.UTF_8)).getAsJsonObject();
     }
 
-    private static void setStored(com.github.enerccio.marginalia.domain.model.ExtendableEntity entity, String json) {
+    private static void setStored(com.github.enerccio.llm.commons.domain.model.ExtendableEntity entity, String json) {
         entity.setExtendedContent(json.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -267,7 +268,7 @@ class ExtendableEntityListenerTest {
         assertThat(loaded.getPromptTokens()).isEqualTo(5L);
     }
 
-    private static String fulltext(com.github.enerccio.marginalia.domain.model.ExtendableEntity entity) {
+    private static String fulltext(com.github.enerccio.llm.commons.domain.model.ExtendableEntity entity) {
         return entity.get_fulltext();
     }
 

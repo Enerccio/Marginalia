@@ -3,13 +3,15 @@ package com.github.enerccio.marginalia.domain.agents;
 import com.github.enerccio.marginalia.domain.collections.AgentRunPairKind;
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
-import com.github.enerccio.marginalia.domain.traits.Command;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
-import com.github.enerccio.marginalia.domain.traits.CommandParameterSignature;
-import com.github.enerccio.marginalia.domain.traits.CommandReturn;
+import com.github.enerccio.llm.commons.domain.traits.Command;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameterSignature;
+import com.github.enerccio.llm.commons.domain.traits.CommandReturn;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -311,7 +313,7 @@ class CommandScopeTest extends AgentTestBase {
     @Test
     void anAgentIsNotAskedAgain() throws Exception {
         CommandScope scope = scopeOfNewRun();
-        com.github.enerccio.marginalia.domain.service.command.CommandRun run = commandService.execute("ask-me", Map.of(), false, scope);
+        com.github.enerccio.llm.commons.domain.service.command.CommandRun run = commandService.execute("ask-me", Map.of(), false, scope);
 
         assertThat(run.get(5, TimeUnit.SECONDS)).isEqualTo(true);
     }

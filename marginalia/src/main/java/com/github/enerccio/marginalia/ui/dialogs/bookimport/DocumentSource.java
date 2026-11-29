@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.ui.dialogs.bookimport;
 
 import com.github.enerccio.marginalia.domain.collections.RevisionDetail;
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.utils.docimport.DocumentFormat;
 import com.github.enerccio.marginalia.utils.docimport.PartSplitter;
 import com.github.enerccio.marginalia.utils.docimport.TextDocument;

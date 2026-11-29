@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.command;
 
-import com.github.enerccio.marginalia.domain.service.CommandService;
-import com.github.enerccio.marginalia.domain.service.command.CommandDefinition;
-import com.github.enerccio.marginalia.domain.service.command.CommandParameterDefinition;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
+import com.github.enerccio.llm.commons.domain.service.command.CommandParameterDefinition;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,5 +1,18 @@
 package com.github.enerccio.marginalia.loc;
 
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.LocalizationBundle;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleDE;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleEN;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleES;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleFR;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleIT;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleJP;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleKO;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.TextBundle;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

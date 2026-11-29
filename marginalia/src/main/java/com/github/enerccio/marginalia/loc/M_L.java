@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.loc;
 
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+
 /**
  * The keys of the texts of the application (books, lorebooks, agents, generation...), on top of the platform's
  * {@link L}. The texts are in the {@code MarginaliaLocalizationBundle*} classes, one per language; the bean

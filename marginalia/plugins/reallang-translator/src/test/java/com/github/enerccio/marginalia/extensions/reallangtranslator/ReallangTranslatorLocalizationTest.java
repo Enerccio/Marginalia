@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;

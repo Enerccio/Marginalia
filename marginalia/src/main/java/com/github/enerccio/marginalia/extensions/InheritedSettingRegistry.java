@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions;
 
+import com.github.enerccio.llm.commons.extensions.ExtensionRegistrations;
+
 import java.util.*;
 
 /**

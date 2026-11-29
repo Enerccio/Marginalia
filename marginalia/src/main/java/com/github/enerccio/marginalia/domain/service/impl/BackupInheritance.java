@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.domain.collections.Language;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.domain.collections.Language;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.marginalia.domain.model.WatchedPhrase;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;

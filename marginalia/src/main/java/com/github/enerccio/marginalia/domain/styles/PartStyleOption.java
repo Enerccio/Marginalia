@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.styles;
 
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
 
 import java.util.List;

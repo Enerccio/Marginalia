@@ -1,15 +1,15 @@
 package com.github.enerccio.marginalia.ui.widgets;
 
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
-import com.github.enerccio.marginalia.domain.security.model.Permission;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.model.Permission;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.marginalia.domain.service.EffectiveHistoryLimit;
 import com.github.enerccio.marginalia.domain.service.EffectiveHistoryLimit.Origin;
 import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.dialogs.permissions.VersionHistoryPermissionComponent;
 import com.vaadin.flow.component.Component;

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions;
 
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

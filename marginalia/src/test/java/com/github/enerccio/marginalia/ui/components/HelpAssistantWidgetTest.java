@@ -1,19 +1,19 @@
 package com.github.enerccio.marginalia.ui.components;
 
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
-import com.github.enerccio.marginalia.bound.SessionPoint;
-import com.github.enerccio.marginalia.domain.collections.LimitStrategy;
-import com.github.enerccio.marginalia.domain.components.AILimit;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
-import com.github.enerccio.marginalia.domain.service.AILimitService;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
+import com.github.enerccio.llm.commons.domain.collections.LimitStrategy;
+import com.github.enerccio.llm.commons.domain.components.AILimit;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.service.AILimitService;
 import com.github.enerccio.marginalia.domain.service.HelpAssistantService;
 import com.github.enerccio.marginalia.domain.service.HelpAssistantService.Settings;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.LLMInteract;
+import com.github.enerccio.llm.commons.ui.LLMInteract;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -206,9 +206,9 @@ class HelpAssistantWidgetTest extends MarginaliaTestBase {
         }
 
         @Override
-        public java.util.Map<String, com.github.enerccio.marginalia.ui.LLMInteraction> getInteraction() {
+        public java.util.Map<String, com.github.enerccio.llm.commons.ui.LLMInteraction> getInteraction() {
             String other = open.equals("first") ? "second" : "first";
-            return java.util.Map.of("open-view:" + other, new com.github.enerccio.marginalia.ui.LLMInteraction(
+            return java.util.Map.of("open-view:" + other, new com.github.enerccio.llm.commons.ui.LLMInteraction(
                     "Open the " + other + " view.", () -> open = other));
         }
     }
@@ -306,8 +306,8 @@ class HelpAssistantWidgetTest extends MarginaliaTestBase {
 
     @Test
     void theProblemsTheModelReadsAreThoseOfTheSessionAndTheBrowserNewestFirst() {
-        var inSession = new com.github.enerccio.marginalia.bound.UiProblem("s", System.currentTimeMillis() - 2_000,
-                com.github.enerccio.marginalia.bound.UiProblem.Kind.VALIDATION, "Validation failed, can't save", "");
+        var inSession = new com.github.enerccio.llm.commons.bound.UiProblem("s", System.currentTimeMillis() - 2_000,
+                com.github.enerccio.llm.commons.bound.UiProblem.Kind.VALIDATION, "Validation failed, can't save", "");
         String browser = "[{\"id\":\"b\",\"time\":" + (System.currentTimeMillis() - 90_000)
                 + ",\"kind\":\"EXCEPTION\",\"message\":\"Internal error\",\"detail\":\"X: y\"},"
                 + "{\"id\":\"s\",\"time\":1,\"kind\":\"ERROR\",\"message\":\"the same, older copy\",\"detail\":\"\"}]";

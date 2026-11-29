@@ -2,13 +2,13 @@ package com.github.enerccio.marginalia.ui.components;
 
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
-import com.github.enerccio.marginalia.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.marginalia.domain.service.LoreImages;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
-import com.github.enerccio.marginalia.domain.service.TokenizerService;
-import com.github.enerccio.marginalia.domain.service.impl.inference.tokenizer.EstimatedImageTokenizer;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.service.TokenizerService;
+import com.github.enerccio.llm.commons.domain.service.impl.inference.tokenizer.EstimatedImageTokenizer;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

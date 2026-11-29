@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.audiobook.ui;
 
 import com.github.enerccio.marginalia.extensions.audiobook.queue.LabelTrace;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.button.Button;

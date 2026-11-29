@@ -1,9 +1,12 @@
 package com.github.enerccio.marginalia.instruct;
 
+import com.github.enerccio.llm.commons.instruct.BuildTimeWeaver;
+import com.github.enerccio.llm.commons.instruct.Woven;
+
 import com.github.enerccio.marginalia.instruct.fixture.verify.VerifyFixtures;
 import com.github.enerccio.marginalia.instruct.fixture.verify.VerifyTarget;
-import com.github.enerccio.marginalia.instruct.verify.ExtensionVerification;
-import com.github.enerccio.marginalia.instruct.verify.ExtensionVerifier;
+import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerification;
+import com.github.enerccio.llm.commons.instruct.verify.ExtensionVerifier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.osgi.framework.Bundle;

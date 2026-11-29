@@ -4,7 +4,7 @@ import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.marginalia.test.ComponentTree;
+import com.github.enerccio.llm.commons.test.ComponentTree;
 import com.github.enerccio.marginalia.ui.workspace.Workspace;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;

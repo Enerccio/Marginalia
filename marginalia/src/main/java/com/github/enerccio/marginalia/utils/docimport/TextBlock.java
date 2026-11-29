@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.utils.docimport;
 
-import com.github.enerccio.marginalia.utils.WordCounter;
+import com.github.enerccio.llm.commons.utils.WordCounter;
 
 /**
  * One paragraph or heading of an imported document, the text already in Markdown (emphasis as {@code *} and {@code **}, the

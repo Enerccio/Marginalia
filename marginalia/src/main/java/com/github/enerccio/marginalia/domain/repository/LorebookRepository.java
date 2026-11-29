@@ -1,8 +1,10 @@
 package com.github.enerccio.marginalia.domain.repository;
 
+import com.github.enerccio.llm.commons.domain.repository.ExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import java.util.List;
 

@@ -2,8 +2,8 @@ package com.github.enerccio.marginalia.extensions.statetracker.ui;
 
 import com.github.enerccio.marginalia.extensions.statetracker.model.Category;
 import com.github.enerccio.marginalia.extensions.statetracker.model.StateItem;
-import com.github.enerccio.marginalia.ui.widgets.DialogFocus;
-import com.github.enerccio.marginalia.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;

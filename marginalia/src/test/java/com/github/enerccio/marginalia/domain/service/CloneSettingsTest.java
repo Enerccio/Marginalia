@@ -1,9 +1,15 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.ProtocolService;
+import com.github.enerccio.llm.commons.domain.service.TagRelationService;
+import com.github.enerccio.llm.commons.domain.service.TagService;
+
 import com.github.enerccio.marginalia.domain.collections.*;
+import com.github.enerccio.llm.commons.domain.collections.*;
 import com.github.enerccio.marginalia.domain.model.impl.*;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.BeforeEach;

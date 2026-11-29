@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.test;
 
+import com.github.enerccio.llm.commons.test.PlatformTestBase;
+
 import com.github.enerccio.marginalia.domain.service.ActivityTracker;
 import com.github.enerccio.marginalia.domain.service.ManuscriptSizeService;
 import com.github.enerccio.marginalia.domain.service.impl.ActivityTrackerImpl;

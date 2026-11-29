@@ -6,7 +6,8 @@ import com.github.enerccio.marginalia.domain.service.ManuscriptReplaceService.Ki
 import com.github.enerccio.marginalia.domain.service.ManuscriptReplaceService.Options;
 import com.github.enerccio.marginalia.domain.service.ManuscriptReplaceService.Plan;
 import com.github.enerccio.marginalia.domain.traits.*;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.checkbox.Checkbox;

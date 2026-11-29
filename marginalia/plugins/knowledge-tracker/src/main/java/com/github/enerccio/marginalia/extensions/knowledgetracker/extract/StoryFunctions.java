@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.extract;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.traits.LLMFunction;
-import com.github.enerccio.marginalia.domain.traits.LLMParam;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
+import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 
 /**
  * What the model may call while it reads the story for the Knowledge Tracker.

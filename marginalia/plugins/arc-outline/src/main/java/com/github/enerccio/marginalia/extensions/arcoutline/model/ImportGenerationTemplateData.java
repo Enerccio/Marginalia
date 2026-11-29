@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 /**
  * The variables of the prompt for importing an arc from the written story.

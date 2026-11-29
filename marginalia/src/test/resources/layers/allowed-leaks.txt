@@ -1,3 +1,0 @@
-# Platform classes that name application classes today (LayerDependencyTest, TODO.REFACTOR.md Phase 1).
-# This list may only shrink: fix a reference and delete its line. Rewrite it with -Dlayers.update=true
-# only when the layer map changes.

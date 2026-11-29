@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.betareaders.model;
 
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 /**
  * The variables of the prompts of the chats.

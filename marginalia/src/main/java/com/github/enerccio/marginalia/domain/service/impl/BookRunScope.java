@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.domain.model.BaseEntity;
-import com.github.enerccio.marginalia.domain.model.OwnedEntity;
+import com.github.enerccio.llm.commons.domain.model.BaseEntity;
+import com.github.enerccio.llm.commons.domain.model.OwnedEntity;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.run.RunScope;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.RunScope;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 
 /**
  * The books and parts of Marginalia for {@link Runs}: a book is the container of the holds, a part is in its book.

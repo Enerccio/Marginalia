@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.extensions.placeprovider;
 
-import com.github.enerccio.marginalia.domain.service.FunctionRegistry;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.tool.ToolProvider;
-import com.github.enerccio.marginalia.domain.service.tool.ToolRequest;
+import com.github.enerccio.llm.commons.domain.service.FunctionRegistry;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolProvider;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolRequest;
 
 import java.util.Collection;
 

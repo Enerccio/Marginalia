@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia;
 
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -911,12 +911,12 @@ You are a sub-agent: another agent started you for one task, which is your first
 
     /**
      * Added to the result of {@code read_file} when the whole file is shown and has at least
-     * {@link com.github.enerccio.marginalia.domain.service.agent.AgentFileToolsImpl#FILE_HINT_FROM} characters: the model is
+     * {@link com.github.enerccio.llm.commons.domain.service.agent.AgentFileToolsImpl#FILE_HINT_FROM} characters: the model is
      * about to use the text in a call, and writing it out again costs it the time of every token, while the reference to
      * the file costs nothing. {@code %s} is the path of the file.
      */
     public String agentFileHint() {
-        return com.github.enerccio.marginalia.domain.service.agent.AgentFileToolsImpl.FILE_HINT;
+        return com.github.enerccio.llm.commons.domain.service.agent.AgentFileToolsImpl.FILE_HINT;
     }
 
     /**

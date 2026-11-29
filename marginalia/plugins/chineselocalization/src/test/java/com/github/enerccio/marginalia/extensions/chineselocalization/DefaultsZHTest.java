@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.chineselocalization;
 
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;

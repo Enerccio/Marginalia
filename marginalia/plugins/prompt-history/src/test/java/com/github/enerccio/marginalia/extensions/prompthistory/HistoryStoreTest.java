@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.prompthistory;
 
-import com.github.enerccio.marginalia.domain.service.InferenceListener.*;
-import com.github.enerccio.marginalia.domain.service.InferenceService.ChunkType;
+import com.github.enerccio.llm.commons.domain.service.InferenceListener.*;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.ChunkType;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.bound;
 
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 
 /**
  * What a run keeps of the session it works in, the rest of a session (the workspace, the open book window, the help

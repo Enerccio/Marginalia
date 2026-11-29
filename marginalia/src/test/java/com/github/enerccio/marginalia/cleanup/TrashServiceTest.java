@@ -1,13 +1,15 @@
 package com.github.enerccio.marginalia.cleanup;
 
-import com.github.enerccio.marginalia.domain.model.BaseEntity;
+import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 import com.github.enerccio.marginalia.domain.model.impl.*;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityKey;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityKey;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.TrashService.RestoreResult;
-import com.github.enerccio.marginalia.domain.service.TrashService.TrashFilter;
-import com.github.enerccio.marginalia.domain.service.TrashService.TrashItem;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.TrashService.RestoreResult;
+import com.github.enerccio.llm.commons.domain.service.TrashService.TrashFilter;
+import com.github.enerccio.llm.commons.domain.service.TrashService.TrashItem;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -183,7 +185,7 @@ class TrashServiceTest extends MarginaliaTestBase {
         OpenAICompatible ai = createAI();
         ChatCompletionProtocol protocol = new ChatCompletionProtocol();
         protocol.setName(uniqueName("protocol"));
-        protocol.setProtocolType(com.github.enerccio.marginalia.domain.collections.ProtocolType.CHAT_COMPLETION);
+        protocol.setProtocolType(com.github.enerccio.llm.commons.domain.collections.ProtocolType.CHAT_COMPLETION);
         protocol.setMaxTokens(1000);
         protocol.setReplyTokens(100);
         Protocol savedProtocol = protocolService.save(protocol);

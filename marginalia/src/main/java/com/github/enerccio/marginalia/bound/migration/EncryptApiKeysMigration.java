@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.bound.migration;
 
-import com.github.enerccio.marginalia.Configuration;
-import com.github.enerccio.marginalia.bound.Migration;
+import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.bound.Migration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

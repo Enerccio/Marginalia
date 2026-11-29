@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.function.Supplier;

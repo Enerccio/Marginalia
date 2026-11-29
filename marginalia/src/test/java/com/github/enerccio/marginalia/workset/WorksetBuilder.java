@@ -1,21 +1,23 @@
 package com.github.enerccio.marginalia.workset;
 
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
 import com.github.enerccio.marginalia.domain.collections.RevisionSource;
 import com.github.enerccio.marginalia.domain.components.RevisionOrigin;
 import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.*;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationOptions;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
 import com.github.enerccio.marginalia.test.GenerationRun;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.test.TestContextPostProcessor;
-import com.github.enerccio.marginalia.test.llm.MockLLMRequest;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
-import com.github.enerccio.marginalia.utils.AppClock;
+import com.github.enerccio.llm.commons.test.TestContextPostProcessor;
+import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.utils.AppClock;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import org.junit.jupiter.api.AfterEach;
@@ -197,11 +199,11 @@ class WorksetBuilder extends MarginaliaTestBase {
         OpenAICompatible ai = findAi();
         if (ai == null) {
             ai = new OpenAICompatible();
-            ai.setAiType(com.github.enerccio.marginalia.domain.collections.AIType.OPEN_AI_COMPATIBLE);
+            ai.setAiType(com.github.enerccio.llm.commons.domain.collections.AIType.OPEN_AI_COMPATIBLE);
             ai.setName(AI_NAME);
             ai.setApiKey("workset");
-            ai.setModel(com.github.enerccio.marginalia.test.llm.MockLLMScenario.DEFAULT_MODEL);
-            ai.setModelName(com.github.enerccio.marginalia.test.llm.MockLLMScenario.DEFAULT_MODEL);
+            ai.setModel(com.github.enerccio.llm.commons.test.llm.MockLLMScenario.DEFAULT_MODEL);
+            ai.setModelName(com.github.enerccio.llm.commons.test.llm.MockLLMScenario.DEFAULT_MODEL);
             ai.setNeedsJailbreak(false);
             ai.setEnabledReasoning(false);
             ai.setMaxContext(200000);

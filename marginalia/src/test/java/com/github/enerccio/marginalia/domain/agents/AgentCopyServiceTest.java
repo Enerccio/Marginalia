@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.domain.agents;
 
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.AgentCopyService;
 import com.github.enerccio.marginalia.domain.service.AgentCopyService.CopyBranch;
 import com.github.enerccio.marginalia.domain.service.AgentCopyService.CopyLorebook;

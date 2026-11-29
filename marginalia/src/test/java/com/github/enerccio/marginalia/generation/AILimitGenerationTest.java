@@ -1,18 +1,18 @@
 package com.github.enerccio.marginalia.generation;
 
-import com.github.enerccio.marginalia.domain.collections.LimitStrategy;
-import com.github.enerccio.marginalia.domain.collections.ResetStrategy;
-import com.github.enerccio.marginalia.domain.components.AILimit;
+import com.github.enerccio.llm.commons.domain.collections.LimitStrategy;
+import com.github.enerccio.llm.commons.domain.collections.ResetStrategy;
+import com.github.enerccio.llm.commons.domain.components.AILimit;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.service.AILimitService;
-import com.github.enerccio.marginalia.domain.service.InferenceErrors;
-import com.github.enerccio.marginalia.domain.service.InferenceException;
-import com.github.enerccio.marginalia.domain.service.InferenceException.Type;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.AILimitService;
+import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
+import com.github.enerccio.llm.commons.domain.service.InferenceException;
+import com.github.enerccio.llm.commons.domain.service.InferenceException.Type;
 import com.github.enerccio.marginalia.test.GenerationRun;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 

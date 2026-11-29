@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
-import com.github.enerccio.marginalia.domain.service.TemplateService;
+import com.github.enerccio.llm.commons.domain.service.TemplateService;
 
 import java.util.List;
 

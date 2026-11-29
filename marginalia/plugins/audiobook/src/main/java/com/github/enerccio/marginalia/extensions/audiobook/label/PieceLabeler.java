@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
-import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputException;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputException;
 
 import java.util.*;
 

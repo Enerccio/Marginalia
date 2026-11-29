@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.bookdescription.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.github.enerccio.marginalia.domain.service.structured.PartialJson;
+import com.github.enerccio.llm.commons.domain.service.structured.PartialJson;
 
 import java.util.ArrayList;
 import java.util.List;

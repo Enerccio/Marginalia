@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.extensions.conlangtranslator.diff.*;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.Audience;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.EntryKind;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.EntryStatus;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;

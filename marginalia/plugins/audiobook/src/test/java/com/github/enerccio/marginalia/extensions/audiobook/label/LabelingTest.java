@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
-import com.github.enerccio.marginalia.domain.service.TemplateService;
-import com.github.enerccio.marginalia.domain.service.impl.TemplateServiceImpl;
-import com.github.enerccio.marginalia.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.llm.commons.domain.service.TemplateService;
+import com.github.enerccio.llm.commons.domain.service.impl.TemplateServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
 import org.junit.jupiter.api.Test;
 
@@ -82,7 +82,7 @@ class LabelingTest {
             long pieces = user.lines().filter(l -> !l.startsWith("(context)")).count();
             sizes.add(String.valueOf(pieces));
             if (pieces > 5) {
-                throw new com.github.enerccio.marginalia.domain.service.structured.StructuredOutputException("{\"labels\": [", List.of("cut off"), null);
+                throw new com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputException("{\"labels\": [", List.of("cut off"), null);
             }
             return answersAll(new ArrayList<>()).ask(system, user);
         };
@@ -97,7 +97,7 @@ class LabelingTest {
     @Test
     void aWindowThatCannotBeHalvedFurtherFailsWithTheReason() {
         LabelModel never = (system, user) -> {
-            throw new com.github.enerccio.marginalia.domain.service.structured.StructuredOutputException("junk", List.of("not json"), null);
+            throw new com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputException("junk", List.of("not json"), null);
         };
 
         var e = assertThrows(Exception.class, () -> PieceLabeler.label(pieces(5), sys(), never));

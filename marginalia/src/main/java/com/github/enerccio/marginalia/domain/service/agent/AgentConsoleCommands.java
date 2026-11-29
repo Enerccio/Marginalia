@@ -1,12 +1,12 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
 import com.github.enerccio.marginalia.domain.service.AgentRunner;
-import com.github.enerccio.marginalia.domain.service.CommandService;
-import com.github.enerccio.marginalia.domain.service.command.CommandDefinition;
-import com.github.enerccio.marginalia.domain.service.command.CommandReturnDefinition;
-import com.github.enerccio.marginalia.domain.service.command.CommandText;
-import com.github.enerccio.marginalia.domain.traits.BatchPolicy;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
+import com.github.enerccio.llm.commons.domain.service.command.CommandReturnDefinition;
+import com.github.enerccio.llm.commons.domain.service.command.CommandText;
+import com.github.enerccio.llm.commons.domain.traits.BatchPolicy;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
 import com.github.enerccio.marginalia.loc.M_L;
 
 import java.util.ArrayList;

@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.statetracker.service;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
 import com.github.enerccio.marginalia.extensions.statetracker.block.StateBlockBuilder;
 import com.github.enerccio.marginalia.extensions.statetracker.extract.StateLog;

@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.extensions.storytracker.run;
 
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.Live;
 import com.github.enerccio.marginalia.extensions.storytracker.process.Part;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestAttributes;

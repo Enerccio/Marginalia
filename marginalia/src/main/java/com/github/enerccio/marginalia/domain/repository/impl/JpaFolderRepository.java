@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.domain.repository.impl;
 
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+
 import com.github.enerccio.marginalia.domain.components.FolderPlacement;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.repository.FolderRepository;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 
 import com.github.enerccio.marginalia.domain.service.search.LikePatterns;
 import com.github.enerccio.marginalia.domain.service.search.ManuscriptFilterValues;

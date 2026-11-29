@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.model;
 
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.LoreMode;
 
 import java.util.ArrayList;

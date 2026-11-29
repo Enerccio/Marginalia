@@ -1,8 +1,11 @@
 package com.github.enerccio.marginalia.ui.dialogs.permissions;
 
-import com.github.enerccio.marginalia.domain.security.model.Permission;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.NotificationsPermissionComponent;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionsDialog;
+
+import com.github.enerccio.llm.commons.domain.security.model.Permission;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;

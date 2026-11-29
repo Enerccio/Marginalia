@@ -11,10 +11,10 @@ import com.github.enerccio.marginalia.domain.service.AnnotationService;
 import com.github.enerccio.marginalia.domain.service.PassageKind;
 import com.github.enerccio.marginalia.domain.service.PassageKinds;
 import com.github.enerccio.marginalia.domain.service.PassageService;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.utils.QuoteFinder;
-import com.github.enerccio.marginalia.utils.TextMarkup;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.utils.TextMarkup;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -238,7 +238,7 @@ public class StoryAnnotations {
             changed(part.getId());
             return annotation;
         } catch (IllegalArgumentException e) {
-            com.github.enerccio.marginalia.ui.widgets.Notification.error(e.getMessage());
+            com.github.enerccio.llm.commons.ui.widgets.Notification.error(e.getMessage());
             return null;
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
@@ -291,7 +291,7 @@ public class StoryAnnotations {
             change.apply();
             changed(annotation.getPartId());
         } catch (IllegalArgumentException e) {
-            com.github.enerccio.marginalia.ui.widgets.Notification.error(e.getMessage());
+            com.github.enerccio.llm.commons.ui.widgets.Notification.error(e.getMessage());
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

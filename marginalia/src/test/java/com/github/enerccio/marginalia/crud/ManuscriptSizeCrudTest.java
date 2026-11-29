@@ -1,8 +1,10 @@
 package com.github.enerccio.marginalia.crud;
 
+import com.github.enerccio.llm.commons.crud.OwnedCrudContract;
+
 import com.github.enerccio.marginalia.domain.model.impl.ManuscriptSize;
 import com.github.enerccio.marginalia.domain.service.ManuscriptSizeService;
-import com.github.enerccio.marginalia.domain.service.OwnedService;
+import com.github.enerccio.llm.commons.domain.service.OwnedService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;

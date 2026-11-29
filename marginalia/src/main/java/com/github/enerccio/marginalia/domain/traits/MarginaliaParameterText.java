@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.traits;
 
+import com.github.enerccio.llm.commons.domain.traits.CommandParameter;
+
 import com.github.enerccio.marginalia.loc.M_L;
 
 import java.lang.annotation.Documented;

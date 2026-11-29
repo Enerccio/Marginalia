@@ -1,13 +1,13 @@
 package com.github.enerccio.marginalia.ui;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.dialogs.ManuscriptDialog;
 import com.github.enerccio.marginalia.ui.dialogs.manuscript.ManuscriptStoryPart;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryDockLayout;
-import com.github.enerccio.marginalia.ui.widgets.TabDock;
+import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.vaadin.flow.component.ClickEvent;

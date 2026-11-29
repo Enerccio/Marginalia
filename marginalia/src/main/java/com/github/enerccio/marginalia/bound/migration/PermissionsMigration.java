@@ -1,12 +1,12 @@
 package com.github.enerccio.marginalia.bound.migration;
 
-import com.github.enerccio.marginalia.bound.Migration;
-import com.github.enerccio.marginalia.domain.listener.ExtendableEntityListener;
-import com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings;
-import com.github.enerccio.marginalia.domain.security.model.Permission;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.bound.Migration;
+import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
+import com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings;
+import com.github.enerccio.llm.commons.domain.security.model.Permission;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;

@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.templates;
 
 import com.github.enerccio.marginalia.Defaults;
 import com.github.enerccio.marginalia.domain.templates.*;
+import com.github.enerccio.llm.commons.domain.templates.*;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -12,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class DefaultTemplatesTest extends TemplateTestBase {
 
     private static <T extends TemplateData> T withContext(T data, boolean full) {
-        data.setTemplateContext(full ? newContext() : new com.github.enerccio.marginalia.domain.templates.TemplateContext());
+        data.setTemplateContext(full ? newContext() : new com.github.enerccio.llm.commons.domain.templates.TemplateContext());
         return data;
     }
 

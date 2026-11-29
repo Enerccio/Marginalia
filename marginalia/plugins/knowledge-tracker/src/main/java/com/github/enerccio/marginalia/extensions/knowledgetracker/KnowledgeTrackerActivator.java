@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker;
 
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
 import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;

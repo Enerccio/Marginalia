@@ -3,8 +3,9 @@ package com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.r
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -149,7 +150,7 @@ public class ListAnnotationsCommand extends ManuscriptReadSupport {
      *
      * @throws IllegalArgumentException when it names none
      */
-    static AnnotationStatus parseStatus(String status, com.github.enerccio.marginalia.loc.Localization loc) {
+    static AnnotationStatus parseStatus(String status, com.github.enerccio.llm.commons.loc.Localization loc) {
         for (AnnotationStatus value : AnnotationStatus.values()) {
             if (value.name().equalsIgnoreCase(status.strip())) {
                 return value;

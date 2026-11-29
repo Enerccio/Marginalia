@@ -13,6 +13,7 @@ import com.github.enerccio.marginalia.domain.components.WritingActivity;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.impl.ManuscriptSizeServiceImpl;
 import com.github.enerccio.marginalia.domain.service.impl.ManuscriptStatisticServiceImpl;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;

@@ -2,11 +2,12 @@ package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.rea
 
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.utils.RegexTimeoutException;
-import com.github.enerccio.marginalia.utils.TimeSafeText;
+import com.github.enerccio.llm.commons.utils.RegexTimeoutException;
+import com.github.enerccio.llm.commons.utils.TimeSafeText;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 

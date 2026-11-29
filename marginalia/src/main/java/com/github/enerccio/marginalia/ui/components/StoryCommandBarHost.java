@@ -1,10 +1,13 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.llm.commons.ui.components.CommandBar;
+import com.github.enerccio.llm.commons.ui.components.CommandBarHost;
+
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.CommandScopes;
 import com.github.enerccio.marginalia.domain.service.GenerationView;
-import com.github.enerccio.marginalia.domain.service.command.BaseCommandScope;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.command.BaseCommandScope;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 

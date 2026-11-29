@@ -2,9 +2,9 @@ package com.github.enerccio.marginalia.extensions.statetracker.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.extensions.statetracker.model.BookSettings;
 import com.github.enerccio.marginalia.extensions.statetracker.model.Category;
 import com.github.enerccio.marginalia.extensions.statetracker.model.CategoryCatalog;

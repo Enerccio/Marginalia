@@ -2,14 +2,14 @@ package com.github.enerccio.marginalia.utils;
 
 import com.github.enerccio.marginalia.bound.AgenticSessionPoint;
 import com.github.enerccio.marginalia.bound.MarginaliaSessionPoint;
-import com.github.enerccio.marginalia.bound.SessionPoint;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.marginalia.ui.dialogs.ManuscriptWindow;
-import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
 import com.github.enerccio.marginalia.ui.workspace.ManuscriptSection;
 import com.github.enerccio.marginalia.ui.workspace.Workspace;
 import com.vaadin.flow.component.UI;
@@ -26,7 +26,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * What a {@link com.github.enerccio.marginalia.domain.traits.Command} needs to know about what the user is looking at,
+ * What a {@link com.github.enerccio.llm.commons.domain.traits.Command} needs to know about what the user is looking at,
  * read from the {@link SessionPoint} of the session the command runs in (the session of the caller, also on the worker
  * thread of an {@code async} command); the methods only delegate to it, the session point knows where the book comes
  * from (the open window for the user, the working copy for an {@link AgenticSessionPoint}). A command suite is stateless, so it asks here every time it runs.

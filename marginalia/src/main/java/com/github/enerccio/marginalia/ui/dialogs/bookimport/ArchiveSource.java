@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.ui.dialogs.bookimport;
 
-import com.github.enerccio.marginalia.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.ui.dialogs.ArchiveImportRunner;
-import com.github.enerccio.marginalia.utils.MarkdownArchive;
+import com.github.enerccio.llm.commons.utils.MarkdownArchive;
 
 import java.io.IOException;
 

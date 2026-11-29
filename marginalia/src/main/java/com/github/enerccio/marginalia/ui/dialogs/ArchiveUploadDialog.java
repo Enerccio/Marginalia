@@ -1,14 +1,14 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
-import com.github.enerccio.marginalia.domain.traits.APILocals;
-import com.github.enerccio.marginalia.domain.traits.APIReturn;
-import com.github.enerccio.marginalia.domain.traits.Extendable;
-import com.github.enerccio.marginalia.domain.traits.PublicAPI;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.domain.traits.APILocals;
+import com.github.enerccio.llm.commons.domain.traits.APIReturn;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 /**
  * Asks for a zip archive and hands it to the callback; shared by the imports of {@code .md} files (see
- * {@link com.github.enerccio.marginalia.utils.MarkdownArchive}). The callback signals an archive it can't use with an
+ * {@link com.github.enerccio.llm.commons.utils.MarkdownArchive}). The callback signals an archive it can't use with an
  * {@link IllegalArgumentException}, the user is warned and the dialog stays open.
  */
 @Configurable

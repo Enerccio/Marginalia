@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress;
-import com.github.enerccio.marginalia.domain.service.search.replace.TextHit;
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextHit;
 
 import java.util.List;
 
@@ -55,7 +55,7 @@ public interface LorebookReplaceService {
     /**
      * Finds the matches and prepares the replace, nothing is changed.
      *
-     * @throws com.github.enerccio.marginalia.domain.service.search.replace.TextSearch.InvalidSearchException when the
+     * @throws com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch.InvalidSearchException when the
      *                                                                                                        regular expression or its replacement is not valid
      * @throws java.util.concurrent.CancellationException                                                     when the progress asks to stop
      */

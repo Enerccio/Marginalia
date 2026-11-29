@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.ui;
 
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.vaadin.flow.component.html.Span;

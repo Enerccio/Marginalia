@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.arcoutline;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.tool.ToolSet;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.tool.ToolSet;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.WizardChat;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.WizardData;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.WizardMessage;
@@ -193,14 +193,14 @@ class PlotWizardTest {
         var payload = WizardContext.toPayload(List.of(user("make the entry"), answer, user("now the arc")));
 
         assertEquals(5, payload.size());
-        assertEquals(com.github.enerccio.marginalia.domain.service.inference.LLMRole.USER, payload.get(0).getRole());
+        assertEquals(com.github.enerccio.llm.commons.domain.service.inference.LLMRole.USER, payload.get(0).getRole());
         var calls = payload.get(1);
-        assertEquals(com.github.enerccio.marginalia.domain.service.inference.LLMRole.ASSISTANT, calls.getRole());
+        assertEquals(com.github.enerccio.llm.commons.domain.service.inference.LLMRole.ASSISTANT, calls.getRole());
         assertEquals(1, calls.getToolCalls().size());
         assertEquals("create-lore-entry", calls.getToolCalls().getFirst().getName());
         assertEquals("{\"name\":\"Bracelet\"}", calls.getToolCalls().getFirst().getArguments());
         var result = payload.get(2);
-        assertEquals(com.github.enerccio.marginalia.domain.service.inference.LLMRole.TOOL, result.getRole());
+        assertEquals(com.github.enerccio.llm.commons.domain.service.inference.LLMRole.TOOL, result.getRole());
         assertEquals(calls.getToolCalls().getFirst().getId(), result.getToolCallId());
         assertEquals("{\"entry\":10}", result.getContent());
         assertEquals("Done.", payload.get(3).getContent());

@@ -1,12 +1,14 @@
 package com.github.enerccio.marginalia.backup;
 
-import com.github.enerccio.marginalia.domain.collections.AIType;
+import com.github.enerccio.llm.commons.domain.collections.AIType;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
-import com.github.enerccio.marginalia.domain.collections.ProtocolType;
-import com.github.enerccio.marginalia.domain.model.BaseEntity;
+import com.github.enerccio.llm.commons.domain.collections.ProtocolType;
+import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.springframework.beans.factory.annotation.Autowired;

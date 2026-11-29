@@ -1,6 +1,8 @@
 package com.github.enerccio.marginalia.domain.service;
 
-import com.github.enerccio.marginalia.domain.collections.ThemeMode;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+
+import com.github.enerccio.llm.commons.domain.collections.ThemeMode;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.Test;

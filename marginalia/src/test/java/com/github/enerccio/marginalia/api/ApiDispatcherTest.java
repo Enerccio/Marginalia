@@ -1,23 +1,27 @@
 package com.github.enerccio.marginalia.api;
 
+import com.github.enerccio.llm.commons.api.ApiDispatcher;
+import com.github.enerccio.llm.commons.api.ApiRequest;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.security.model.ApiScope;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
-import com.github.enerccio.marginalia.domain.security.service.ApiKeyService;
-import com.github.enerccio.marginalia.domain.service.CommandService;
+import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.traits.Command;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
-import com.github.enerccio.marginalia.domain.traits.CommandParameter;
-import com.github.enerccio.marginalia.domain.traits.CommandParameterSignature;
-import com.github.enerccio.marginalia.domain.traits.CommandReturn;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.traits.Command;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameter;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameterSignature;
+import com.github.enerccio.llm.commons.domain.traits.CommandReturn;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.utils.BuildInfo;
+import com.github.enerccio.llm.commons.utils.BuildInfo;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -160,7 +164,7 @@ class ApiDispatcherTest extends MarginaliaTestBase {
         assertThat(json.getAsJsonObject("key").getAsJsonArray("scopes").asList()).extracting(e -> e.getAsString())
                 .containsExactly("READ", "WRITE");
         assertThat(RequestContextHolder.getRequestAttributes()).as("the scope of the test is back")
-                .isNotInstanceOf(com.github.enerccio.marginalia.bound.ApiRequestAttributes.class);
+                .isNotInstanceOf(com.github.enerccio.llm.commons.bound.ApiRequestAttributes.class);
     }
 
     @Test

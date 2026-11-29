@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.chineselocalization;
 
-import com.github.enerccio.marginalia.loc.L;
-import com.github.enerccio.marginalia.loc.Language;
-import com.github.enerccio.marginalia.loc.LocalizationBundleBase;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.LocalizationBundleBase;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;

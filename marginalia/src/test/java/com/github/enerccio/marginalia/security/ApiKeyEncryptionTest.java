@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.security;
 
-import com.github.enerccio.marginalia.Configuration;
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.EncryptApiKeysMigration;
-import com.github.enerccio.marginalia.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

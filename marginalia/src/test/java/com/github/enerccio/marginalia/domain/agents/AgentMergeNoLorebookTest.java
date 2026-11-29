@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.domain.agents;
 
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.AgentMergeService;
 import com.github.enerccio.marginalia.domain.service.AgentMergeService.MergeSelection;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;

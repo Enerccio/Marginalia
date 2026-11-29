@@ -1,7 +1,10 @@
 package com.github.enerccio.marginalia.domain.templates;
 
-import com.github.enerccio.marginalia.domain.traits.LocalizedTemplateDescription;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+
+import com.github.enerccio.llm.commons.domain.traits.LocalizedTemplateDescription;
+import com.github.enerccio.llm.commons.loc.L;
 
 /**
  * Template data for lorebook entry payloads.

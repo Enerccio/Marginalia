@@ -1,6 +1,10 @@
 package com.github.enerccio.marginalia.ui.dialogs.permissions;
 
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.NotificationsPermissionComponent;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionUIComponent;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionUIFactory;
+
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 
 public class PermissionUIFactoryImpl implements PermissionUIFactory {
 

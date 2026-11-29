@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.ui.workspace;
 
+import com.github.enerccio.llm.commons.ui.workspace.BaseWorkspace;
+
 import com.github.enerccio.marginalia.ui.dialogs.ManuscriptWindow;
 
 /**

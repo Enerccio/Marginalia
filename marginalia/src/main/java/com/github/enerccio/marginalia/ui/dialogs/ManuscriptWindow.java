@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
-import com.github.enerccio.marginalia.ui.widgets.HostWindow;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.ui.widgets.HostWindow;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.ui.LLMInteract;
-import com.github.enerccio.marginalia.ui.Restorable;
+import com.github.enerccio.llm.commons.ui.LLMInteract;
+import com.github.enerccio.llm.commons.ui.Restorable;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryHost;
 import com.vaadin.flow.component.dialog.Dialog;
 

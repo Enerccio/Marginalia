@@ -1,23 +1,23 @@
 package com.github.enerccio.marginalia.inference;
 
-import com.github.enerccio.marginalia.domain.service.CancellationToken;
-import com.github.enerccio.marginalia.domain.service.InferenceService;
-import com.github.enerccio.marginalia.domain.service.InferenceService.InferenceAsyncCallback;
-import com.github.enerccio.marginalia.domain.service.InferenceService.InferenceAsyncController;
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.domain.traits.LLMFunction;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncCallback;
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncController;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
-import com.github.enerccio.marginalia.domain.service.impl.CommandServiceImpl;
-import com.github.enerccio.marginalia.domain.traits.Command;
-import com.github.enerccio.marginalia.domain.traits.CommandDataSeverity;
-import com.github.enerccio.marginalia.domain.traits.CommandParameterSignature;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
+import com.github.enerccio.llm.commons.domain.traits.Command;
+import com.github.enerccio.llm.commons.domain.traits.CommandDataSeverity;
+import com.github.enerccio.llm.commons.domain.traits.CommandParameterSignature;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -127,7 +127,7 @@ class StreamStopTest extends MarginaliaTestBase {
         try {
             CancellationToken token = inferenceServices.forAI(createAI()).infer(PAYLOAD, null, null, null,
                     new InferenceService.InferenceResultCallback() {
-                        public void onResult(String text, com.github.enerccio.marginalia.domain.service.structured.SchemaCheck check) {
+                        public void onResult(String text, com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck check) {
                             ended.complete("result");
                         }
 
@@ -162,7 +162,7 @@ class StreamStopTest extends MarginaliaTestBase {
         try {
             CancellationToken token = inferenceServices.forAI(createAI()).round(PAYLOAD, null, null,
                     new InferenceService.InferenceRoundCallback() {
-                        public void onRound(String text, List<com.github.enerccio.marginalia.domain.service.inference.LLMToolCall> calls,
+                        public void onRound(String text, List<com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall> calls,
                                             InferenceService.RoundUsage usage) {
                             ended.complete("round");
                         }
@@ -205,12 +205,12 @@ class StreamStopTest extends MarginaliaTestBase {
         CompletableFuture<String> nestedEnded = new CompletableFuture<>();
         CompletableFuture<String> hookRan = new CompletableFuture<>();
         CountDownLatch called = new CountDownLatch(1);
-        com.github.enerccio.marginalia.domain.service.InferenceService inference = inferenceServices.forAI(createAI());
+        com.github.enerccio.llm.commons.domain.service.InferenceService inference = inferenceServices.forAI(createAI());
         FunctionSet functions = inferenceServices.getFunctionRegistry().bind(Writer.class, (Writer) done -> {
             try {
                 CancellationToken nested = inference.infer(PAYLOAD, null, null, null,
                         new InferenceService.InferenceResultCallback() {
-                            public void onResult(String text, com.github.enerccio.marginalia.domain.service.structured.SchemaCheck check) {
+                            public void onResult(String text, com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck check) {
                                 nestedEnded.complete("result");
                                 done.complete(text);
                             }
@@ -266,7 +266,7 @@ class StreamStopTest extends MarginaliaTestBase {
         public void ask(CommandContext context) throws Exception {
             CompletableFuture<String> answer = new CompletableFuture<>();
             CancellationToken token = inference.infer(PAYLOAD, null, null, null, new InferenceService.InferenceResultCallback() {
-                public void onResult(String text, com.github.enerccio.marginalia.domain.service.structured.SchemaCheck check) {
+                public void onResult(String text, com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck check) {
                     answer.complete(text);
                 }
 

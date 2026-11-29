@@ -2,9 +2,10 @@ package com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.r
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
-import com.github.enerccio.marginalia.utils.TextDiff;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.utils.TextDiff;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 

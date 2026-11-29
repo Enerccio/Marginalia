@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia;
 
+import com.github.enerccio.llm.commons.DatabaseCheck;
+
 import java.util.List;
 
 /**

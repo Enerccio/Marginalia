@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator;
 
-import com.github.enerccio.marginalia.ui.widgets.TabDockIcon;
+import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 
 /**
  * The icon of the plugin. A person speaking: a bubble with a kanji, the speech of a real language. The glyph is drawn on a 24 x 24 grid

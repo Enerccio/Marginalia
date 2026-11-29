@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.extensions.conlangtranslator.commands;
 
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.ManuscriptReadSupport;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.diff.Change;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.diff.ChangeSet;

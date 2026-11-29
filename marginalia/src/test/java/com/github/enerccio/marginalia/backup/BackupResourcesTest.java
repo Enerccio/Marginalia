@@ -2,10 +2,10 @@ package com.github.enerccio.marginalia.backup;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupExport;
 import com.github.enerccio.marginalia.domain.service.BackupService.ManuscriptBackup;
-import com.github.enerccio.marginalia.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.apache.commons.io.FileUtils;

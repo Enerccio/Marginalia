@@ -5,7 +5,7 @@ import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.widgets.MarkdownEditor;
+import com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor;
 import com.vaadin.flow.component.AbstractField;
 import com.vaadin.flow.component.AbstractField.ComponentValueChangeEvent;
 import com.vaadin.flow.component.ComponentUtil;
@@ -36,7 +36,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
     private LorebookEntryService lorebookEntryService;
 
     @Autowired
-    private com.github.enerccio.marginalia.domain.service.ResourceService resourceService;
+    private com.github.enerccio.llm.commons.domain.service.ResourceService resourceService;
 
     // UI.setCurrent keeps a weak reference only
     private UI ui;
@@ -409,7 +409,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
                 com.github.enerccio.marginalia.domain.service.LoreImages.references(markup);
         assertThat(images).singleElement().extracting(com.github.enerccio.marginalia.domain.service.LoreImages.Reference::caption)
                 .isEqualTo("portrait");
-        com.github.enerccio.marginalia.domain.model.impl.Resource image = resourceService.findImage(images.getFirst().uuid());
+        com.github.enerccio.llm.commons.domain.model.impl.Resource image = resourceService.findImage(images.getFirst().uuid());
         assertThat(image.getObjectId()).isEqualTo(entry.getId());
         assertThat(image.getClazz()).isEqualTo(LorebookEntry.class.getName());
 

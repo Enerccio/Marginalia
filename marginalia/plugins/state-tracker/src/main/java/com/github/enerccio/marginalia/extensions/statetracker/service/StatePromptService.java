@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.statetracker.service;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.InferenceServices;
+import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.marginalia.extensions.statetracker.block.StateBlockBuilder;
 import com.github.enerccio.marginalia.extensions.statetracker.model.StateBook;
 import org.springframework.beans.factory.annotation.Autowired;

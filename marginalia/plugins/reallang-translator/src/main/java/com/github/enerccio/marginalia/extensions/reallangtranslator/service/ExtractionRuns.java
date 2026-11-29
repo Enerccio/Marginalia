@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator.service;
 
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.RangeLoop;

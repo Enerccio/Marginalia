@@ -1,11 +1,13 @@
 package com.github.enerccio.marginalia.ui.dialogs.permissions;
 
-import com.github.enerccio.marginalia.domain.security.model.Permission;
-import com.github.enerccio.marginalia.domain.traits.APIParameter;
-import com.github.enerccio.marginalia.domain.traits.APIReturn;
-import com.github.enerccio.marginalia.domain.traits.Extendable;
-import com.github.enerccio.marginalia.domain.traits.PublicAPI;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionUIComponent;
+
+import com.github.enerccio.llm.commons.domain.security.model.Permission;
+import com.github.enerccio.llm.commons.domain.traits.APIParameter;
+import com.github.enerccio.llm.commons.domain.traits.APIReturn;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.checkbox.Checkbox;

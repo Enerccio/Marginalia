@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.domain.service;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.agent.CheckpointStore.Info;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan;
-import com.github.enerccio.marginalia.utils.TextDiff;
+import com.github.enerccio.llm.commons.utils.TextDiff;
 
 import java.nio.file.Path;
 import java.util.List;

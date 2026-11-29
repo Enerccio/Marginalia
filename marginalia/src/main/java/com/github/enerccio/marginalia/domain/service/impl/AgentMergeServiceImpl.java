@@ -1,17 +1,21 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
 import com.github.enerccio.marginalia.domain.collections.*;
+import com.github.enerccio.llm.commons.domain.collections.*;
 import com.github.enerccio.marginalia.domain.components.RevisionOrigin;
-import com.github.enerccio.marginalia.domain.model.BaseEntity;
-import com.github.enerccio.marginalia.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.model.BaseEntity;
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.agent.*;
+import com.github.enerccio.llm.commons.domain.service.agent.*;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.*;
 import com.github.enerccio.marginalia.domain.service.agent.jsonmerge.JsonMerge;
 import com.github.enerccio.marginalia.domain.service.agent.jsonmerge.JsonText;
-import com.github.enerccio.marginalia.domain.traits.CommonTx;
-import com.github.enerccio.marginalia.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;

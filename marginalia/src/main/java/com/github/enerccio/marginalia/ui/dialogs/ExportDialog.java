@@ -1,27 +1,31 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
+import com.github.enerccio.llm.commons.ui.dialogs.ProgressBarDialog;
+
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.CssStyles;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportLoreEntry;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
 import com.github.enerccio.marginalia.domain.styles.PartStyle;
 import com.github.enerccio.marginalia.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.marginalia.extensions.ExportTextRegistry;
-import com.github.enerccio.marginalia.loc.L;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.ui.LLMInteract;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.LLMInteract;
 import com.github.enerccio.marginalia.ui.styles.PartStyleApplier;
-import com.github.enerccio.marginalia.ui.widgets.DialogFocus;
-import com.github.enerccio.marginalia.ui.widgets.DialogShortcuts;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ModalityMode;
 import com.vaadin.flow.component.button.Button;
@@ -377,7 +381,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
             try {
                 target = Files.createTempFile("marginalia-export-", "." + exporter.getFileExtension());
                 exporter.exportTo(options, messages, new DialogProgress(dialog), target);
-                if (dialog.manualCancel) {
+                if (dialog.isEndingWithoutResult()) {
                     // the exporter ended the dialog itself (it had nothing to export), there is nothing to download
                     deleteQuietly(target);
                 } else {
@@ -400,7 +404,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
             parameters = {@APIParameter(name = "dialog", type = ProgressBarDialog.class),
                     @APIParameter(name = "e", type = Exception.class)})
     private void failed(ProgressBarDialog dialog, Exception e) {
-        dialog.manualCancel = true;
+        dialog.endWithoutResult();
         dialog.vaadinLocked(() -> {
             dialog.close();
             UIUtils.internalServerError(loc, e);
@@ -484,7 +488,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
         @Override
         public void stopWithoutResult(String message) {
             // the after action sees the flag and offers no download, as after a failed export
-            dialog.manualCancel = true;
+            dialog.endWithoutResult();
             dialog.vaadinLocked(() -> {
                 dialog.close();
                 if (message != null) {

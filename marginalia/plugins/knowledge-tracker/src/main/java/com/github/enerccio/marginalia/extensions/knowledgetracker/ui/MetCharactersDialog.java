@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.extensions.knowledgetracker.ui;
 
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.KnowledgeState;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.TrackedCharacter;
-import com.github.enerccio.marginalia.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;

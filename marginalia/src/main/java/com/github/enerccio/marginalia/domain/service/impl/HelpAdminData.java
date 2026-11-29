@@ -1,19 +1,19 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
-import com.github.enerccio.marginalia.bound.UiProblem;
-import com.github.enerccio.marginalia.domain.security.AdminGuard;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.service.UserService;
-import com.github.enerccio.marginalia.domain.service.CleanupService;
-import com.github.enerccio.marginalia.domain.service.CleanupService.CleanupPlan;
-import com.github.enerccio.marginalia.domain.service.CleanupService.EntityStats;
-import com.github.enerccio.marginalia.domain.service.DatabaseBackupService;
-import com.github.enerccio.marginalia.domain.service.DatabaseBackupService.BackupSchedule;
-import com.github.enerccio.marginalia.domain.service.DatabaseBackupService.DatabaseBackup;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
-import com.github.enerccio.marginalia.domain.service.OsgiService.ExtensionReport;
-import com.github.enerccio.marginalia.domain.service.manual.AdminDataSource;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.bound.UiProblem;
+import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.UserService;
+import com.github.enerccio.llm.commons.domain.service.CleanupService;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.CleanupPlan;
+import com.github.enerccio.llm.commons.domain.service.CleanupService.EntityStats;
+import com.github.enerccio.llm.commons.domain.service.DatabaseBackupService;
+import com.github.enerccio.llm.commons.domain.service.DatabaseBackupService.BackupSchedule;
+import com.github.enerccio.llm.commons.domain.service.DatabaseBackupService.DatabaseBackup;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService.ExtensionReport;
+import com.github.enerccio.llm.commons.domain.service.manual.AdminDataSource;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import org.osgi.framework.Bundle;
 import org.springframework.web.context.request.RequestAttributes;
 

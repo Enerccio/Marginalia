@@ -1,14 +1,17 @@
 package com.github.enerccio.marginalia.instruct;
 
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.marginalia.domain.service.impl.ExtensionServiceImpl;
+import com.github.enerccio.llm.commons.instruct.ExtendableMethodVisitor;
+import com.github.enerccio.llm.commons.instruct.ExtensionServiceHolder;
+
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.domain.service.impl.ExtensionServiceImpl;
 import com.github.enerccio.marginalia.instruct.fixture.AbstractSubject;
 import com.github.enerccio.marginalia.instruct.fixture.InstrumentedSubject;
 import com.github.enerccio.marginalia.instruct.fixture.InstrumentedSubjectChild;
 import com.github.enerccio.marginalia.instruct.fixture.Marker;
-import com.github.enerccio.marginalia.test.ExpectedLog;
+import com.github.enerccio.llm.commons.test.ExpectedLog;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;

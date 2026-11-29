@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.templates;
 
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
+
 import com.github.enerccio.marginalia.domain.traits.MarginaliaTemplateDescription;
 import com.github.enerccio.marginalia.loc.M_L;
 

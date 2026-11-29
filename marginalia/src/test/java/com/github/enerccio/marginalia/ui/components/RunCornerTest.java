@@ -1,8 +1,11 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.llm.commons.ui.components.PageRuns;
+import com.github.enerccio.llm.commons.ui.components.RunCorner;
+
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;

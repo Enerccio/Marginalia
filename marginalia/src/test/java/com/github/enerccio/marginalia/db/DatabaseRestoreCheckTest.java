@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.db;
 
-import com.github.enerccio.marginalia.Configuration;
-import com.github.enerccio.marginalia.DatabaseCheck;
+import com.github.enerccio.llm.commons.Configuration;
+import com.github.enerccio.llm.commons.DatabaseCheck;
 import com.github.enerccio.marginalia.MarginaliaDatabase;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;

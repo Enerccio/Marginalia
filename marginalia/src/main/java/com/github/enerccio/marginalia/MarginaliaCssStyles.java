@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia;
 
+import com.github.enerccio.llm.commons.CssStyles;
+
 /**
  * Names of Marginalia's own CSS classes, defined in {@code shared-styles.css} (its frontend folder), which imports the
  * platform's stylesheet first: the shared classes (typography, layout helpers, panels, the platform widgets) are in

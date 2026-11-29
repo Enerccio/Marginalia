@@ -1,5 +1,11 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.llm.commons.domain.service.agent.ListOnlyMount;
+import com.github.enerccio.llm.commons.domain.service.agent.TextFileMount;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem;
+import com.github.enerccio.llm.commons.domain.service.agent.VirtualPath;
+import com.github.enerccio.llm.commons.domain.service.agent.WorkspaceLimits;
+
 import java.nio.file.Path;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;

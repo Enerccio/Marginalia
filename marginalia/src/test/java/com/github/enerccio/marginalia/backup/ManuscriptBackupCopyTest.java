@@ -1,10 +1,11 @@
 package com.github.enerccio.marginalia.backup;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.BackupService.BackupStrategy;
 import com.github.enerccio.marginalia.domain.service.BackupService.ManuscriptBackup;
-import com.github.enerccio.marginalia.domain.templates.TemplateVariables;
-import com.github.enerccio.marginalia.domain.templates.TemplateVariables.Scope;
+import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
+import com.github.enerccio.llm.commons.domain.templates.TemplateVariables.Scope;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

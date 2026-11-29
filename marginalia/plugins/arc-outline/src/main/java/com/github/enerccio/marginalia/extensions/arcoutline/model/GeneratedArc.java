@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.github.enerccio.marginalia.domain.traits.LLMField;
-import com.github.enerccio.marginalia.domain.traits.LLMSchema;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
 
 /**
  * What the model answers when it is asked for an arc; its JSON schema is sent to the provider and the answer is

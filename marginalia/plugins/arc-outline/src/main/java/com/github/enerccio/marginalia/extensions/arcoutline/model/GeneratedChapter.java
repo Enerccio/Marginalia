@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.model;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.github.enerccio.marginalia.domain.traits.LLMField;
-import com.github.enerccio.marginalia.domain.traits.LLMSchema;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
 
 /**
  * A chapter the model answers with. The description is shown in the outline, so it is terse; the full version goes to

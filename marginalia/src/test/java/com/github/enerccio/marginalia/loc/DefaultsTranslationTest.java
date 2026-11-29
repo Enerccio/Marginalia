@@ -1,6 +1,9 @@
 package com.github.enerccio.marginalia.loc;
 
+import com.github.enerccio.llm.commons.loc.Language;
+
 import com.github.enerccio.marginalia.*;
+import com.github.enerccio.llm.commons.*;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.audiobook.clean;
 
-import com.github.enerccio.marginalia.domain.service.job.JobCallType;
+import com.github.enerccio.llm.commons.domain.service.job.JobCallType;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.AudioKind;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.ClipQuality;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;

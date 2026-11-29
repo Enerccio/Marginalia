@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
 import com.github.enerccio.marginalia.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.test.AgentTestBase;
@@ -72,10 +73,10 @@ class LorebookEditorLockTest extends AgentTestBase {
     }
 
     private static void typed(LorebookEntryEditor editor, String text) {
-        com.github.enerccio.marginalia.ui.widgets.MarkdownEditor content = editor.getChildren()
+        com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor content = editor.getChildren()
                 .flatMap(LorebookEditorLockTest::all)
-                .filter(com.github.enerccio.marginalia.ui.widgets.MarkdownEditor.class::isInstance)
-                .map(com.github.enerccio.marginalia.ui.widgets.MarkdownEditor.class::cast).findFirst().orElseThrow();
+                .filter(com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor.class::isInstance)
+                .map(com.github.enerccio.llm.commons.ui.widgets.MarkdownEditor.class::cast).findFirst().orElseThrow();
         content.getElement().setPropertyJson("value", (BaseJsonNode) JsonMapper.builder().build().valueToTree(text));
     }
 

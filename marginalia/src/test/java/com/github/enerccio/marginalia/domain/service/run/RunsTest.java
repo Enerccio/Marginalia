@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.run;
 
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+
 import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;

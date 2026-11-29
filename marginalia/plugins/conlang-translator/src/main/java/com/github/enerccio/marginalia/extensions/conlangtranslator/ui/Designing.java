@@ -2,9 +2,9 @@ package com.github.enerccio.marginalia.extensions.conlangtranslator.ui;
 
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.AsyncRuns;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.PluginLog;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.ui.widgets.WindowRun;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.WindowRun;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Span;

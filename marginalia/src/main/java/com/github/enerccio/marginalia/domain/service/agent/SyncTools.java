@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.function.FunctionContinuation;
-import com.github.enerccio.marginalia.domain.traits.LLMFunction;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
 
 /**
  * What an agent's model can ask about the changes the user made to the book while its run was paused. The runner binds it (see

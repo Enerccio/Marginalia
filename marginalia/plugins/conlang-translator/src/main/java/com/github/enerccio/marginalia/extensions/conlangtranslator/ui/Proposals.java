@@ -4,7 +4,7 @@ import com.github.enerccio.marginalia.extensions.translatorcommon.ui.EditDialog;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.designer.Proposal;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.diff.LanguageDiff;
 import com.github.enerccio.marginalia.extensions.conlangtranslator.model.Language;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 
 import static com.github.enerccio.marginalia.extensions.conlangtranslator.ConlangTranslatorLocalization.*;
 

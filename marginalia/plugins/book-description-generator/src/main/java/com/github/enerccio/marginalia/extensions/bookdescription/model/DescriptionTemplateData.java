@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.bookdescription.model;
 
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 /**
  * The variables of the prompt for the name and the description of the book.

@@ -4,7 +4,7 @@ import com.github.enerccio.marginalia.domain.components.BookAuthorship;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.styles.PartStyle;
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import org.apache.commons.lang3.StringUtils;
 
 import java.nio.file.Files;

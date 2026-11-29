@@ -1,5 +1,10 @@
 package com.github.enerccio.marginalia.instruct;
 
+import com.github.enerccio.llm.commons.instruct.ExtendableMethodVisitor;
+import com.github.enerccio.llm.commons.instruct.ExtendableWeaving;
+import com.github.enerccio.llm.commons.instruct.ExtensionServiceHolder;
+import com.github.enerccio.llm.commons.instruct.Woven;
+
 import net.bytebuddy.jar.asm.*;
 
 import java.io.IOException;

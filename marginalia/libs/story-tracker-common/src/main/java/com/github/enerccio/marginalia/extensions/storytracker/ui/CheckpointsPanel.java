@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.storytracker.ui;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.extensions.storytracker.checkpoint.Checkpoint;
 import com.github.enerccio.marginalia.extensions.storytracker.checkpoint.TrackerCheckpoints.Placed;
-import com.github.enerccio.marginalia.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;

@@ -6,7 +6,7 @@ import com.github.enerccio.marginalia.domain.service.ExporterService;
 import com.github.enerccio.marginalia.domain.service.PartStyleService;
 import com.github.enerccio.marginalia.domain.styles.PartStyle;
 import com.github.enerccio.marginalia.domain.styles.PartStyleOption;
-import com.github.enerccio.marginalia.test.ComponentTree;
+import com.github.enerccio.llm.commons.test.ComponentTree;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import com.github.enerccio.marginalia.ui.dialogs.ExportDialog;
 import com.vaadin.flow.component.UI;

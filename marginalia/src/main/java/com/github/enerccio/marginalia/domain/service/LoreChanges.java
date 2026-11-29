@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  * is one change, not hundreds).
  * <p>
  * A change carries ids only, never the content: a listener loads what it needs through the services, as its own user. Static like
- * {@link com.github.enerccio.marginalia.domain.service.run.Runs}, in memory only.
+ * {@link com.github.enerccio.llm.commons.domain.service.run.Runs}, in memory only.
  */
 public final class LoreChanges {
 

@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.instruct;
 
-import com.github.enerccio.marginalia.domain.service.ExtensionService;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtendableMethodContext;
-import com.github.enerccio.marginalia.domain.service.ExtensionService.ExtensionDecorator;
-import com.github.enerccio.marginalia.domain.service.impl.ExtensionServiceImpl;
+import com.github.enerccio.llm.commons.instruct.RuntimeInstrumentationInitializer;
+
+import com.github.enerccio.llm.commons.domain.service.ExtensionService;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtendableMethodContext;
+import com.github.enerccio.llm.commons.domain.service.ExtensionService.ExtensionDecorator;
+import com.github.enerccio.llm.commons.domain.service.impl.ExtensionServiceImpl;
 import com.github.enerccio.marginalia.instruct.fixture.agent.AgentConfigurableSubject;
 import com.github.enerccio.marginalia.instruct.fixture.agent.AgentEarlySubject;
 import com.github.enerccio.marginalia.instruct.fixture.agent.AgentPlainSubject;

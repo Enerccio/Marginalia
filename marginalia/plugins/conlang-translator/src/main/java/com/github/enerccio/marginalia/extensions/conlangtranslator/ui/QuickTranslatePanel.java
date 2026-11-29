@@ -8,10 +8,10 @@ import com.github.enerccio.marginalia.extensions.conlangtranslator.service.BookC
 import com.github.enerccio.marginalia.extensions.conlangtranslator.translate.AnswerChecker.Word;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.AsyncRuns;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.PluginLog;
-import com.github.enerccio.marginalia.ui.JavascriptLibrary;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
-import com.github.enerccio.marginalia.ui.widgets.WindowRun;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.WindowRun;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;

@@ -1,11 +1,11 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
 import com.github.enerccio.marginalia.Defaults;
-import com.github.enerccio.marginalia.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.marginalia.extensions.ExtensionHasLocalizedPrompts;
-import com.github.enerccio.marginalia.extensions.MarginaliaExtension;
+import com.github.enerccio.llm.commons.extensions.MarginaliaExtension;
 import com.github.enerccio.marginalia.loc.MarginaliaLocalization;
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Localization;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

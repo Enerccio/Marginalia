@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+
 import com.github.enerccio.marginalia.domain.components.BranchTokens;
 import com.github.enerccio.marginalia.domain.components.PartMerge;
 import com.github.enerccio.marginalia.domain.components.RevisionOrigin;
@@ -177,7 +179,7 @@ public interface ChatMessageService extends ExtendableService<ChatMessage, ChatM
     Manuscript deleteNodeAndMigrateChildren(ChatMessage message, Manuscript manuscript, boolean hard, boolean counted) throws Exception;
 
     /**
-     * @return the number of words of the text; every Chinese or Japanese character is a word, see {@link com.github.enerccio.marginalia.utils.WordCounter}
+     * @return the number of words of the text; every Chinese or Japanese character is a word, see {@link com.github.enerccio.llm.commons.utils.WordCounter}
      */
     int countWords(String text);
 

@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.promptinspector;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 
 /**
  * Texts of the Prompt Inspector in the languages besides English; the English text is the key.

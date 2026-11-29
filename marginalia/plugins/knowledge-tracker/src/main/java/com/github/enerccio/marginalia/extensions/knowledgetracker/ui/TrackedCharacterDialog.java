@@ -4,8 +4,8 @@ import com.github.enerccio.marginalia.extensions.knowledgetracker.model.Knowledg
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.MetPerson;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.TrackedCharacter;
 import com.github.enerccio.marginalia.extensions.storytracker.scene.PresentCharacters;
-import com.github.enerccio.marginalia.ui.widgets.DialogFocus;
-import com.github.enerccio.marginalia.ui.widgets.DialogShortcuts;
+import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;

@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.domain.model.impl.settings;
 
-import com.github.enerccio.marginalia.domain.model.Setting;
-import com.github.enerccio.marginalia.domain.traits.ExtendedAttribute;
+import com.github.enerccio.llm.commons.domain.model.Setting;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.google.gson.JsonObject;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;

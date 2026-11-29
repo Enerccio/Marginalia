@@ -2,7 +2,7 @@ package com.github.enerccio.marginalia.extensions.promptinspector;
 
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import org.slf4j.Logger;
 
 import java.util.concurrent.atomic.AtomicBoolean;

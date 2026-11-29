@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.ui.menu;
 
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.ui.menu.MenuKind;
+
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryCard;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
-import com.github.enerccio.marginalia.ui.shortcuts.KeyBindings;
+import com.github.enerccio.llm.commons.ui.shortcuts.KeyBindings;
 import com.vaadin.flow.component.contextmenu.HasMenuItems;
 
 import java.util.ArrayList;

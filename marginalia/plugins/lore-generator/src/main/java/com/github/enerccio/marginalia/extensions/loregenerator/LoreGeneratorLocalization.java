@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.loregenerator;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 import com.github.enerccio.marginalia.extensions.loregenerator.service.*;
-import com.github.enerccio.marginalia.loc.Language;
+import com.github.enerccio.llm.commons.loc.Language;
 
 import java.util.Map;
 

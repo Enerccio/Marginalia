@@ -4,21 +4,21 @@ import com.github.enerccio.marginalia.Defaults;
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
-import com.github.enerccio.marginalia.domain.security.model.User;
-import com.github.enerccio.marginalia.domain.security.permissions.PermissionType;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.marginalia.domain.service.AgentApprovalService;
 import com.github.enerccio.marginalia.domain.service.AgentMessageService;
 import com.github.enerccio.marginalia.domain.service.AgentRunner;
 import com.github.enerccio.marginalia.domain.service.AgentService;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.marginalia.test.AgentTestBase;
-import com.github.enerccio.marginalia.test.llm.MockLLMRequest;
-import com.github.enerccio.marginalia.test.llm.MockLLMResponse;
+import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -411,8 +411,8 @@ class AgentSubagentsTest extends AgentTestBase {
         assertThat(conversation.stream().filter(message -> message.getRole() == LLMRole.TOOL).map(LLMChatMessage::getContent).toList())
                 .hasSize(2).noneMatch(result -> result.startsWith("Error"));
         var files = fileSystemService.open(run);
-        assertThat(files.readText(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse("/tmp/sub1/a.md"))).isEqualTo("one");
-        assertThat(files.readText(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse("/tmp/sub1/b.md"))).isEqualTo("two");
+        assertThat(files.readText(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse("/tmp/sub1/a.md"))).isEqualTo("one");
+        assertThat(files.readText(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse("/tmp/sub1/b.md"))).isEqualTo("two");
         assertThat(fileSystemService.readCallMarker(run, "sub1")).isNull();
     }
 
@@ -427,7 +427,7 @@ class AgentSubagentsTest extends AgentTestBase {
         assertThat(results).hasSize(2);
         assertThat(results.get(0)).startsWith("Error: this call was interrupted");
         assertThat(results.get(1)).startsWith("Error: this call was not made because an earlier call");
-        assertThat(fileSystemService.open(run).stat(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse("/tmp/sub1/b.md"))).isNull();
+        assertThat(fileSystemService.open(run).stat(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse("/tmp/sub1/b.md"))).isNull();
     }
 
     @Test
@@ -710,7 +710,7 @@ class AgentSubagentsTest extends AgentTestBase {
     }
 
     private String workspaceFile(Agent agent, String path) throws Exception {
-        return fileSystemService.openWorkspace(agent).readText(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse(path));
+        return fileSystemService.openWorkspace(agent).readText(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse(path));
     }
 
     @Test
@@ -751,13 +751,13 @@ class AgentSubagentsTest extends AgentTestBase {
     void whatAnEarlierRunLeftInTheFolderOfASubagentIsGone() throws Exception {
         Agent agent = agentWith(1);
         script("Done.", MockLLMResponse.toolCall("spawn_agent", "{\"task\":\"first\"}"));
-        com.github.enerccio.marginalia.domain.service.agent.VirtualFileSystem files = fileSystemService.openWorkspace(agent);
-        files.writeText(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse("/tmp/sub1/stale.md"), "old", false);
+        com.github.enerccio.llm.commons.domain.service.agent.VirtualFileSystem files = fileSystemService.openWorkspace(agent);
+        files.writeText(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse("/tmp/sub1/stale.md"), "old", false);
 
         await(startRun(agent));
 
-        assertThat(files.stat(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse("/tmp/sub1/stale.md"))).isNull();
-        assertThat(files.stat(com.github.enerccio.marginalia.domain.service.agent.VirtualPath.parse("/tmp/sub1/result.md"))).isNotNull();
+        assertThat(files.stat(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse("/tmp/sub1/stale.md"))).isNull();
+        assertThat(files.stat(com.github.enerccio.llm.commons.domain.service.agent.VirtualPath.parse("/tmp/sub1/result.md"))).isNotNull();
     }
 
     @Test

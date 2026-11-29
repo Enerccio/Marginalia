@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.storytracker.ui;
 
-import com.github.enerccio.marginalia.extensions.PluginLocalizationBundle;
+import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 
 /**
  * Texts of the library's screens (the progress panel, the review dialog) in the languages besides English; the English text is the

@@ -1,16 +1,22 @@
 package com.github.enerccio.marginalia.domain.service;
 
-import com.github.enerccio.marginalia.domain.service.InferenceService.InferenceAsyncCallback;
-import com.github.enerccio.marginalia.domain.service.function.FunctionSet;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.manual.UiStateSource;
+import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.InferenceException;
+import com.github.enerccio.llm.commons.domain.service.InferenceService;
+import com.github.enerccio.llm.commons.domain.service.ManualService;
+import com.github.enerccio.llm.commons.domain.service.UnmeteredScope;
+
+import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncCallback;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.manual.UiStateSource;
 
 import java.util.List;
 
 /**
  * The model behind the help assistant, a chat about the manual ({@link ManualService}). An administrator picks the AI it
  * uses (application settings) and gives the permission {@link
- * com.github.enerccio.marginalia.domain.security.permissions.PermissionType#HELPER} to the users who can ask it (they
+ * com.github.enerccio.llm.commons.domain.security.permissions.PermissionType#HELPER} to the users who can ask it (they
  * need no AI of their own, administrators always can). The requests have no protocol: the AI's own limits and defaults
  * apply.
  * <p>
@@ -30,15 +36,15 @@ public interface HelpAssistantService {
     /**
      * The settings. What depends on the user (do the limits apply to them, may the model move through the interface
      * for them) is in the permission {@code HELPER} of the user, see {@link
-     * com.github.enerccio.marginalia.domain.security.model.Permission#getHelperApplyLimits()}.
+     * com.github.enerccio.llm.commons.domain.security.model.Permission#getHelperApplyLimits()}.
      *
      * @param aiUuid      uuid of the AI, null for none
      * @param adminPrompt the instructions for administrators, null for the default ({@link
-     *                    com.github.enerccio.marginalia.domain.service.manual.HelpPrompts#ADMIN})
+     *                    com.github.enerccio.llm.commons.domain.service.manual.HelpPrompts#ADMIN})
      * @param userPrompt  the instructions for the other users, null for the default
      * @param adminData   whether the model may read the data of the Admin page (extensions and their logs, backups,
      *                    cleanup, user counts) for an administrator, see {@link
-     *                    com.github.enerccio.marginalia.domain.service.manual.AdminHelpTools}
+     *                    com.github.enerccio.llm.commons.domain.service.manual.AdminHelpTools}
      */
     record Settings(String aiUuid, String adminPrompt, String userPrompt, boolean adminData) {
 
@@ -84,7 +90,7 @@ public interface HelpAssistantService {
 
     /**
      * Whether the current user let the assistant look at their books, see {@link
-     * com.github.enerccio.marginalia.domain.service.manual.BookHelpTools}. Off until they turn it on (the panel of the
+     * com.github.enerccio.llm.commons.domain.service.manual.BookHelpTools}. Off until they turn it on (the panel of the
      * assistant): what it reads goes to the AI that answers.
      */
     boolean isBooksAllowed() throws Exception;
@@ -109,7 +115,7 @@ public interface HelpAssistantService {
 
     /**
      * Streams the answer of the assistant's AI (without a protocol), see
-     * {@link InferenceService#stream(List, com.github.enerccio.marginalia.domain.model.impl.Protocol, FunctionSet,
+     * {@link InferenceService#stream(List, com.github.enerccio.llm.commons.domain.model.impl.Protocol, FunctionSet,
      * InferenceAsyncCallback)}.
      *
      * @param functions the functions the model can call (like reading a page of the manual), null for none
@@ -122,7 +128,7 @@ public interface HelpAssistantService {
     /**
      * Answers the last message of the conversation as the help assistant: {@link #stream} with the assistant's
      * instructions and the index of the manual in front of the conversation and {@link
-     * com.github.enerccio.marginalia.domain.service.manual.ManualTools} for the model to search and read the manual.
+     * com.github.enerccio.llm.commons.domain.service.manual.ManualTools} for the model to search and read the manual.
      * The history is not changed and not stored, that is up to the caller.
      *
      * @param history the conversation so far (user and assistant messages, the last one is the user's question)

@@ -4,10 +4,11 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService.MessageFulltext;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService.SummaryFulltext;
-import com.github.enerccio.marginalia.domain.service.command.CommandContext;
+import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
-import com.github.enerccio.marginalia.utils.RegexTimeoutException;
-import com.github.enerccio.marginalia.utils.TimeSafeText;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.utils.RegexTimeoutException;
+import com.github.enerccio.llm.commons.utils.TimeSafeText;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 

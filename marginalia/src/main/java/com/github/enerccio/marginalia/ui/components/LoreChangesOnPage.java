@@ -1,6 +1,8 @@
 package com.github.enerccio.marginalia.ui.components;
 
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.ui.components.RunsOnPage;
+
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.marginalia.domain.service.LoreChanges;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.shared.Registration;

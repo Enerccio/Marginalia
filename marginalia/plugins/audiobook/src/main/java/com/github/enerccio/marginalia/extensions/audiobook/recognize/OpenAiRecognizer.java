@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.audiobook.recognize;
 
-import com.github.enerccio.marginalia.domain.service.job.JobCallType;
+import com.github.enerccio.llm.commons.domain.service.job.JobCallType;
 import com.github.enerccio.marginalia.extensions.audiobook.model.RecognizerConfig;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.Http;

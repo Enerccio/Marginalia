@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.instruct.fixture.agent;
 
-import com.github.enerccio.marginalia.domain.traits.Extendable;
-import com.github.enerccio.marginalia.instruct.Woven;
+import com.github.enerccio.llm.commons.domain.traits.Extendable;
+import com.github.enerccio.llm.commons.instruct.Woven;
 
 /**
  * Carries the mark of a class woven at build time (here written by hand, the methods have no hooks): neither the

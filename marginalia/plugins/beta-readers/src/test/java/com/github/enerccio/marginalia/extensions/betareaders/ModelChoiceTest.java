@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.extensions.betareaders;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.extensions.betareaders.service.ModelChoice;
 import org.junit.jupiter.api.Test;
 

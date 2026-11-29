@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.domain.model.impl.AI;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.model.ExtractionPrompt;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.model.ExtractionPrompts;
@@ -12,7 +12,7 @@ import com.github.enerccio.marginalia.extensions.reallangtranslator.service.Lang
 import com.github.enerccio.marginalia.extensions.reallangtranslator.store.RealStore;
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.CommonStyles;
 import com.github.enerccio.marginalia.extensions.translatorcommon.ui.ListEditor;
-import com.github.enerccio.marginalia.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;

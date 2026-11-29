@@ -8,10 +8,11 @@ import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Summary;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.SummaryService.BlockTexts;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
-import com.github.enerccio.marginalia.ui.components.PageRuns;
+import com.github.enerccio.llm.commons.ui.components.PageRuns;
 import com.github.enerccio.marginalia.ui.dialogs.ManuscriptWindow;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ModalityMode;
@@ -122,7 +123,7 @@ class RedraftDialogTest extends MarginaliaTestBase {
         }));
         com.vaadin.flow.component.details.Details changes = components.stream().filter(com.vaadin.flow.component.details.Details.class::isInstance)
                 .map(com.vaadin.flow.component.details.Details.class::cast)
-                .filter(d -> d.getContent().anyMatch(com.github.enerccio.marginalia.ui.widgets.WordDiffView.class::isInstance)).findFirst().orElseThrow();
+                .filter(d -> d.getContent().anyMatch(com.github.enerccio.llm.commons.ui.widgets.WordDiffView.class::isInstance)).findFirst().orElseThrow();
         assertThat(changes.isVisible()).isFalse();
 
         redrafted(components).setValue("He drew his sword slowly.");
@@ -534,7 +535,7 @@ class RedraftDialogTest extends MarginaliaTestBase {
 
         @Override public void create() {}
         @Override public Manuscript getManuscript() { return null; }
-        @Override public com.github.enerccio.marginalia.domain.model.impl.AI getAi() { return null; }
+        @Override public com.github.enerccio.llm.commons.domain.model.impl.AI getAi() { return null; }
         @Override public void selectStoryPart() {}
         @Override public void reload() {}
         @Override public void showMessage(Long messageId) {}

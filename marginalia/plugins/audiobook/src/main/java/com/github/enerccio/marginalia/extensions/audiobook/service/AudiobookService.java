@@ -1,12 +1,13 @@
 package com.github.enerccio.marginalia.extensions.audiobook.service;
 
-import com.github.enerccio.marginalia.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.*;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.AudioKind;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;
@@ -24,7 +25,7 @@ import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.HookKeys;
 import com.github.enerccio.marginalia.extensions.httphooks.HookRunner;
 import com.github.enerccio.marginalia.extensions.httphooks.HttpHook;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;
@@ -63,7 +64,7 @@ public class AudiobookService {
     private ChatMessageService chatMessageService;
 
     @Autowired
-    private com.github.enerccio.marginalia.domain.security.AdminGuard adminGuard;
+    private com.github.enerccio.llm.commons.domain.security.AdminGuard adminGuard;
 
     @Autowired
     private StoryGenerationService generationService;
@@ -81,7 +82,7 @@ public class AudiobookService {
     private TemplateService templateService;
 
     @Autowired
-    private com.github.enerccio.marginalia.domain.security.service.UserService userService;
+    private com.github.enerccio.llm.commons.domain.security.service.UserService userService;
 
     /** The inherited setting (book, folders, user) that says whether a new part is made into audio by itself. */
     public static final String AUTO_SETTING = "audiobook.auto";
@@ -143,7 +144,7 @@ public class AudiobookService {
     /** What the administrator chose, whether it can be used or not. */
     public AudioKind chosenStorage() {
         try {
-            JsonObject attrs = settingService.findOrBlank(com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings.class, null).getAttributes();
+            JsonObject attrs = settingService.findOrBlank(com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings.class, null).getAttributes();
             if (attrs != null && attrs.has(APP_KEY) && attrs.getAsJsonObject(APP_KEY).has("storage")) {
                 return AudioKind.ofName(attrs.getAsJsonObject(APP_KEY).get("storage").getAsString());
             }
@@ -162,7 +163,7 @@ public class AudiobookService {
     public void saveStorage(AudioKind kind) {
         try {
             adminGuard.requireAdmin();
-            var app = settingService.getOrCreateApp(com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings.class);
+            var app = settingService.getOrCreateApp(com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings.class);
             JsonObject attrs = app.getAttributes();
             if (attrs == null) {
                 attrs = new JsonObject();
@@ -181,7 +182,7 @@ public class AudiobookService {
 
     /** The section of the plugin in the settings of the installation, null when there is none. */
     private JsonObject appSection() throws Exception {
-        JsonObject attrs = settingService.findOrBlank(com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings.class, null).getAttributes();
+        JsonObject attrs = settingService.findOrBlank(com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings.class, null).getAttributes();
         return attrs != null && attrs.has(APP_KEY) && attrs.get(APP_KEY).isJsonObject() ? attrs.getAsJsonObject(APP_KEY) : null;
     }
 
@@ -205,7 +206,7 @@ public class AudiobookService {
     public void saveSharedSettings(SharedSettings shared) {
         try {
             adminGuard.requireAdmin();
-            var app = settingService.getOrCreateApp(com.github.enerccio.marginalia.domain.model.impl.settings.AppSettings.class);
+            var app = settingService.getOrCreateApp(com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings.class);
             JsonObject attrs = app.getAttributes();
             if (attrs == null) {
                 attrs = new JsonObject();
@@ -221,10 +222,10 @@ public class AudiobookService {
     }
 
     /** The users an administrator can give a speech server to (the ones that are not deleted). */
-    public List<com.github.enerccio.marginalia.domain.security.model.User> usersToShareWith() {
+    public List<com.github.enerccio.llm.commons.domain.security.model.User> usersToShareWith() {
         try {
             adminGuard.requireAdmin();
-            List<com.github.enerccio.marginalia.domain.security.model.User> users = new ArrayList<>(userService.findAll());
+            List<com.github.enerccio.llm.commons.domain.security.model.User> users = new ArrayList<>(userService.findAll());
             users.sort(Comparator.comparing(u -> u.getLogin() == null ? "" : u.getLogin(), String.CASE_INSENSITIVE_ORDER));
             return users;
         } catch (Exception e) {
@@ -411,7 +412,7 @@ public class AudiobookService {
         try {
             AudiobookSettings settings = getSettings();
             Map<String, String> files = new LinkedHashMap<>();
-            for (com.github.enerccio.marginalia.domain.model.impl.Resource resource : resourceService.findAllForUser()) {
+            for (com.github.enerccio.llm.commons.domain.model.impl.Resource resource : resourceService.findAllForUser()) {
                 String name = resource.getOriginalName() == null ? "" : resource.getOriginalName();
                 String lower = name.toLowerCase(java.util.Locale.ROOT);
                 boolean audio = (resource.getMimeType() != null && resource.getMimeType().startsWith("audio/")) || lower.endsWith(".wav")
@@ -511,15 +512,15 @@ public class AudiobookService {
     public void recognizeClip(String clipUuid, java.util.function.BiConsumer<String, String> done) {
         inBackground("audiobook-recognize", () -> {
             // one job of the live list (/jobs) and the log, the wait for the GPU included
-            try (com.github.enerccio.marginalia.domain.service.job.Jobs.Handle logged = com.github.enerccio.marginalia.domain.service.job.Jobs.open(
-                    "audiobook", "Recognition of a clip", com.github.enerccio.marginalia.domain.service.job.JobCallType.AUDIO)) {
+            try (com.github.enerccio.llm.commons.domain.service.job.Jobs.Handle logged = com.github.enerccio.llm.commons.domain.service.job.Jobs.open(
+                    "audiobook", "Recognition of a clip", com.github.enerccio.llm.commons.domain.service.job.JobCallType.AUDIO)) {
                 recognizeClipJob(clipUuid, done, logged);
             }
         });
     }
 
     private void recognizeClipJob(String clipUuid, java.util.function.BiConsumer<String, String> done,
-                                  com.github.enerccio.marginalia.domain.service.job.Jobs.Handle logged) {
+                                  com.github.enerccio.llm.commons.domain.service.job.Jobs.Handle logged) {
         try {
             byte[] bytes = clipBytes(clipUuid);
             if (bytes == null) {
@@ -641,8 +642,8 @@ public class AudiobookService {
     public void cleanClipWith(String uuid, String presetName, java.util.function.BiConsumer<Clip, String> done) {
         inBackground("audiobook-clean", () -> {
             // one job of the live list (/jobs) and the log, for the user of the page, the wait for the GPU included; the cleanup on ComfyUI is its call
-            try (com.github.enerccio.marginalia.domain.service.job.Jobs.Handle logged = com.github.enerccio.marginalia.domain.service.job.Jobs.open(
-                    "audiobook", "Cleanup of a clip (" + presetName + ")", com.github.enerccio.marginalia.domain.service.job.JobCallType.AUDIO)) {
+            try (com.github.enerccio.llm.commons.domain.service.job.Jobs.Handle logged = com.github.enerccio.llm.commons.domain.service.job.Jobs.open(
+                    "audiobook", "Cleanup of a clip (" + presetName + ")", com.github.enerccio.llm.commons.domain.service.job.JobCallType.AUDIO)) {
                 try {
                     com.github.enerccio.marginalia.extensions.audiobook.model.CleanupConfig config = getSettings().cleanup();
                     if (config == null) {
@@ -879,7 +880,7 @@ public class AudiobookService {
     /** Puts a clip among the resources of the user; the result is what a voice names ({@code clip:<uuid>}). */
     public Clip uploadClip(String filename, byte[] content, String contentType) {
         try {
-            com.github.enerccio.marginalia.domain.model.impl.Resource resource = resourceService.upload(filename, content, contentType);
+            com.github.enerccio.llm.commons.domain.model.impl.Resource resource = resourceService.upload(filename, content, contentType);
             return new Clip(resource.getUuid(), filename);
         } catch (Exception e) {
             throw new IllegalStateException(e);
@@ -927,10 +928,10 @@ public class AudiobookService {
             return SpeechBatch.NO_GPU;
         }
         return cancelled -> {
-            com.github.enerccio.marginalia.domain.service.gpu.GpuLease lease;
+            com.github.enerccio.llm.commons.domain.service.gpu.GpuLease lease;
             try {
-                lease = gpuService.acquire(lock, com.github.enerccio.marginalia.domain.service.GpuService.model(model), cancelled);
-            } catch (com.github.enerccio.marginalia.domain.service.gpu.GpuException e) {
+                lease = gpuService.acquire(lock, com.github.enerccio.llm.commons.domain.service.GpuService.model(model), cancelled);
+            } catch (com.github.enerccio.llm.commons.domain.service.gpu.GpuException e) {
                 throw new BackendException(e.getMessage(), e);
             }
             return new SpeechBatch.Lease() {
@@ -943,7 +944,7 @@ public class AudiobookService {
                 public void reload() throws BackendException {
                     try {
                         lease.reload();
-                    } catch (com.github.enerccio.marginalia.domain.service.gpu.GpuException e) {
+                    } catch (com.github.enerccio.llm.commons.domain.service.gpu.GpuException e) {
                         throw new BackendException(e.getMessage(), e);
                     }
                 }
@@ -1187,8 +1188,8 @@ public class AudiobookService {
      */
     public void speakTest(String voice, String text, Integer seed, java.util.function.BiConsumer<byte[], String> done) {
         inBackground("audiobook-try", () -> {
-            try (com.github.enerccio.marginalia.domain.service.job.Jobs.Handle logged = com.github.enerccio.marginalia.domain.service.job.Jobs.open(
-                    "audiobook", "Test of a voice", com.github.enerccio.marginalia.domain.service.job.JobCallType.AUDIO)) {
+            try (com.github.enerccio.llm.commons.domain.service.job.Jobs.Handle logged = com.github.enerccio.llm.commons.domain.service.job.Jobs.open(
+                    "audiobook", "Test of a voice", com.github.enerccio.llm.commons.domain.service.job.JobCallType.AUDIO)) {
                 try {
                     BackendConfig backend = selectedBackend();
                     if (backend == null) {
@@ -1949,7 +1950,7 @@ public class AudiobookService {
      */
     public byte[] audioBytes(String resourceUuid, String manuscriptUuid) {
         try {
-            com.github.enerccio.marginalia.domain.model.impl.Resource resource = resourceService.findForUser(resourceUuid);
+            com.github.enerccio.llm.commons.domain.model.impl.Resource resource = resourceService.findForUser(resourceUuid);
             if (resource != null) {
                 return resourceService.getResourceData(resource);
             }

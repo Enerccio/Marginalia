@@ -1,6 +1,6 @@
 package com.github.enerccio.marginalia.workset;
 
-import com.github.enerccio.marginalia.bound.Migration.MigrationType;
+import com.github.enerccio.llm.commons.bound.Migration.MigrationType;
 import com.github.enerccio.marginalia.bound.migration.PartRevisionMigration;
 import com.github.enerccio.marginalia.bound.migration.StatisticsBackfillMigration;
 import com.github.enerccio.marginalia.domain.collections.StatisticSide;
@@ -9,6 +9,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.ManuscriptSize;
 import com.github.enerccio.marginalia.domain.model.impl.ManuscriptStatistic;
 import com.github.enerccio.marginalia.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.impl.ManuscriptSizeServiceImpl;
 import com.github.enerccio.marginalia.test.MarginaliaTestBase;
 import jakarta.persistence.EntityManager;

@@ -1,6 +1,9 @@
 package com.github.enerccio.marginalia.ui.menu;
 
-import com.github.enerccio.marginalia.loc.Localization;
+import com.github.enerccio.llm.commons.ui.menu.MenuGroup;
+import com.github.enerccio.llm.commons.ui.menu.MenuPosition;
+
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryCard;
 import com.github.enerccio.marginalia.ui.dialogs.story.StoryEditor;
 import com.vaadin.flow.component.icon.Icon;

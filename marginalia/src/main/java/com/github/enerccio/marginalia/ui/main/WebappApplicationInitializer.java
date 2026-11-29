@@ -1,7 +1,10 @@
 package com.github.enerccio.marginalia.ui.main;
 
-import com.github.enerccio.marginalia.bound.SessionCookie;
-import com.github.enerccio.marginalia.bound.SessionTrackingListener;
+import com.github.enerccio.llm.commons.ui.main.ApiServlet;
+import com.github.enerccio.llm.commons.ui.main.HealthServlet;
+
+import com.github.enerccio.llm.commons.bound.SessionCookie;
+import com.github.enerccio.llm.commons.bound.SessionTrackingListener;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import org.jspecify.annotations.NonNull;

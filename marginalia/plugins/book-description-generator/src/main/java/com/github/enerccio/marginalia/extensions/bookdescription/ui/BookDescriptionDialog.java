@@ -1,10 +1,10 @@
 package com.github.enerccio.marginalia.extensions.bookdescription.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.marginalia.CssStyles;
-import com.github.enerccio.marginalia.domain.components.TokenLimits;
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.extensions.bookdescription.BookDescriptionExtension;
 import com.github.enerccio.marginalia.extensions.bookdescription.model.BookDescriptionSettings;
 import com.github.enerccio.marginalia.extensions.bookdescription.model.OutputFormat;
@@ -16,12 +16,13 @@ import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDes
 import com.github.enerccio.marginalia.extensions.bookdescription.service.BookDescriptionService.Result;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.StoryPlanner;
 import com.github.enerccio.marginalia.extensions.bookdescription.service.StoryPlanner.Piece;
-import com.github.enerccio.marginalia.loc.Localization;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes;
-import com.github.enerccio.marginalia.bound.ThreadCopyRequestAttributes.InRequestScope;
-import com.github.enerccio.marginalia.ui.dialogs.UIPushGuard;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
+import com.github.enerccio.llm.commons.ui.dialogs.UIPushGuard;
 import com.github.enerccio.marginalia.ui.widgets.*;
-import com.github.enerccio.marginalia.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.*;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;

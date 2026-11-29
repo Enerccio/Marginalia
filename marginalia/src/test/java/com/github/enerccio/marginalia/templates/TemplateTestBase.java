@@ -1,9 +1,9 @@
 package com.github.enerccio.marginalia.templates;
 
-import com.github.enerccio.marginalia.domain.service.impl.TemplateServiceImpl;
+import com.github.enerccio.llm.commons.domain.service.impl.TemplateServiceImpl;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
-import com.github.enerccio.marginalia.domain.templates.TemplateContext;
-import com.github.enerccio.marginalia.domain.templates.TemplateData;
+import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
+import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.time.Clock;

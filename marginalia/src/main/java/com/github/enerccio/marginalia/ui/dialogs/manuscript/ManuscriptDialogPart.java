@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.ui.dialogs.manuscript;
 
-import com.github.enerccio.marginalia.ui.LLMInteract;
+import com.github.enerccio.llm.commons.ui.LLMInteract;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.marginalia.ui.Restorable;
+import com.github.enerccio.llm.commons.ui.Restorable;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.Component;
 import org.vaadin.firitin.layouts.VTabSheet;

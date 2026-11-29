@@ -6,8 +6,8 @@ import com.github.enerccio.marginalia.domain.service.AgentActivityService;
 import com.github.enerccio.marginalia.domain.service.AgentMessageService;
 import com.github.enerccio.marginalia.domain.service.agent.LiveAnswerBuffer;
 import com.github.enerccio.marginalia.domain.service.impl.AgentActivityServiceImpl;
-import com.github.enerccio.marginalia.domain.service.inference.LLMChatMessage;
-import com.github.enerccio.marginalia.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.test.AgentTestBase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import org.springframework.test.util.AopTestUtils;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static com.github.enerccio.marginalia.domain.service.InferenceService.ChunkType.RESPONSE;
+import static com.github.enerccio.llm.commons.domain.service.InferenceService.ChunkType.RESPONSE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
