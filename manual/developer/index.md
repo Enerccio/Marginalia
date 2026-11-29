@@ -22,7 +22,7 @@ the desktop app.
 
 The classes without a story concept (users, models, settings, extensions, commands, the shared widgets) are the library
 [LLM Vaadin Commons](https://enerccio.github.io/llm-vaadin-commons/) (the submodule `marginalia/platform`), which has
-its own developer documentation and [Javadoc](https://enerccio.github.io/llm-vaadin-commons/api/).
+its own developer documentation and [Javadoc](https://enerccio.github.io/llm-vaadin-commons/javadoc/).
 
 ## Technology
 
