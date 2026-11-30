@@ -8,7 +8,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/MarkdownEditor.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/JavascriptLibrary.java
   - marginalia/platform/src/main/resources/META-INF/frontend
-verified: d479667bb
+verified: f3b2ecb3b
 ---
 
 # Custom components

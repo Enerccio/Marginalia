@@ -1,7 +1,7 @@
 ---
 label: Domain model
 order: 960
-verified: d479667bb
+verified: f3b2ecb3b
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/model
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/traits

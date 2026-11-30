@@ -14,7 +14,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BackupFolders.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BackupInheritance.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/OsgiServiceImpl.java
-verified: d479667bb
+verified: f3b2ecb3b
 ---
 
 # Inherited settings

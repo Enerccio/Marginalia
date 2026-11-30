@@ -20,7 +20,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/bound/ApiRequestAttributes.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/ApiKeysView.java
   - tools/marginalia_api.py
-verified: ecc4a625a
+verified: f3b2ecb3b
 ---
 
 # HTTP API

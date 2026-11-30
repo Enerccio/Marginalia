@@ -1,7 +1,7 @@
 ---
 label: Database & migrations
 order: 950
-verified: d479667bb
+verified: f3b2ecb3b
 covers:
   - marginalia/src/main/resources/migration
   - marginalia/src/main/java/com/github/enerccio/marginalia/bound/migration

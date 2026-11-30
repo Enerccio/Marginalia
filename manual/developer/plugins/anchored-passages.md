@@ -8,7 +8,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/PassageKinds.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/PassageServiceImpl.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/dialogs/story/StoryAnnotations.java
-verified: d479667bb
+verified: f3b2ecb3b
 ---
 
 # Anchored passages

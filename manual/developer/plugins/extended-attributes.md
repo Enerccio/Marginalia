@@ -1,7 +1,7 @@
 ---
 label: Extended attributes
 order: 80
-verified: d479667bb
+verified: f3b2ecb3b
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/traits
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/listener

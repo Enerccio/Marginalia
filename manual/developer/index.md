@@ -3,7 +3,7 @@ label: Developer guide
 icon: code
 expanded: true
 order: 800
-verified: d479667bb
+verified: f3b2ecb3b
 covers:
   - marginalia/pom.xml
   - Dockerfile
