@@ -38,7 +38,7 @@ public class JpaAgentRunPairRepository implements AgentRunPairRepository {
                 .setParameter("run", runId)
                 .setParameter("uuid", copyUuid)
                 .setMaxResults(1)
-                .getResultStream().findFirst().orElse(null);
+                .getResultList().stream().findFirst().orElse(null);
     }
 
     @Override
@@ -48,7 +48,7 @@ public class JpaAgentRunPairRepository implements AgentRunPairRepository {
                 .setParameter("run", runId)
                 .setParameter("uuid", originalUuid)
                 .setMaxResults(1)
-                .getResultStream().findFirst().orElse(null);
+                .getResultList().stream().findFirst().orElse(null);
     }
 
     @Override
@@ -58,7 +58,7 @@ public class JpaAgentRunPairRepository implements AgentRunPairRepository {
                 .setParameter("run", runId)
                 .setParameter("handle", handle)
                 .setMaxResults(1)
-                .getResultStream().findFirst().orElse(null);
+                .getResultList().stream().findFirst().orElse(null);
     }
 
     @Override

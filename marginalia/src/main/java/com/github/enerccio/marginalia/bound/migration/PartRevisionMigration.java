@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.marginalia.domain.collections.RevisionSource;
 import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
@@ -15,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.*;
 
@@ -40,6 +42,9 @@ public class PartRevisionMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private ChatMessageService chatMessageService;
@@ -157,33 +162,26 @@ public class PartRevisionMigration implements Migration {
     }
 
     private void writeOnce(List<Draft> drafts) throws Exception {
-        try (EntityManager em = entityManagerFactory.createEntityManager()) {
-            em.getTransaction().begin();
-            try {
-                for (Draft draft : drafts) {
-                    MessageRevision revision = new MessageRevision();
-                    revision.setUuid(UUID.randomUUID().toString());
-                    revision.setCreation(draft.creation());
-                    revision.setModification(draft.creation());
-                    revision.setOwner(draft.owner() == null ? null : em.getReference(User.class, draft.owner()));
-                    revision.setDeleted(draft.deleted());
-                    revision.setMessage(em.getReference(ChatMessage.class, draft.message()));
-                    revision.setSource(draft.source());
-                    revision.setSourceDetail(draft.detail());
-                    revision.setWordCount(draft.words());
-                    revision.setTokenCount(draft.tokens());
-                    revision.setResponse(draft.text());
-                    revision.setResponseReasoning(draft.reasoning());
-                    listener.serialize(revision);
-                    em.persist(revision);
-                }
-                em.getTransaction().commit();
-            } catch (Exception e) {
-                if (em.getTransaction().isActive()) {
-                    em.getTransaction().rollback();
-                }
-                throw e;
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            EntityManager em = tx.entityManager();
+            for (Draft draft : drafts) {
+                MessageRevision revision = new MessageRevision();
+                revision.setUuid(UUID.randomUUID().toString());
+                revision.setCreation(draft.creation());
+                revision.setModification(draft.creation());
+                revision.setOwner(draft.owner() == null ? null : em.getReference(User.class, draft.owner()));
+                revision.setDeleted(draft.deleted());
+                revision.setMessage(em.getReference(ChatMessage.class, draft.message()));
+                revision.setSource(draft.source());
+                revision.setSourceDetail(draft.detail());
+                revision.setWordCount(draft.words());
+                revision.setTokenCount(draft.tokens());
+                revision.setResponse(draft.text());
+                revision.setResponseReasoning(draft.reasoning());
+                listener.serialize(revision);
+                em.persist(revision);
             }
+            tx.commit();
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
@@ -11,6 +12,7 @@ import jakarta.persistence.metamodel.EntityType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.List;
 
@@ -26,6 +28,9 @@ public class FulltextMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     private final ExtendableEntityListener listener = new ExtendableEntityListener();
 
@@ -53,28 +58,21 @@ public class FulltextMigration implements Migration {
         int filled = 0;
         long lastId = 0;
         while (true) {
-            try (EntityManager em = entityManagerFactory.createEntityManager()) {
-                em.getTransaction().begin();
-                try {
-                    List<? extends ExtendableEntity> batch = em
-                            .createQuery("select e from " + entityName + " e where e.id > :last order by e.id", ExtendableEntity.class)
-                            .setParameter("last", lastId)
-                            .setMaxResults(BATCH)
-                            .getResultList();
-                    for (ExtendableEntity entity : batch) {
-                        listener.updateFulltext(entity);
-                        lastId = entity.getId();
-                    }
-                    em.getTransaction().commit();
-                    filled += batch.size();
-                    if (batch.size() < BATCH) {
-                        return filled;
-                    }
-                } catch (Exception e) {
-                    if (em.getTransaction().isActive()) {
-                        em.getTransaction().rollback();
-                    }
-                    throw e;
+            try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+                EntityManager em = tx.entityManager();
+                List<? extends ExtendableEntity> batch = em
+                        .createQuery("select e from " + entityName + " e where e.id > :last order by e.id", ExtendableEntity.class)
+                        .setParameter("last", lastId)
+                        .setMaxResults(BATCH)
+                        .getResultList();
+                for (ExtendableEntity entity : batch) {
+                    listener.updateFulltext(entity);
+                    lastId = entity.getId();
+                }
+                tx.commit();
+                filled += batch.size();
+                if (batch.size() < BATCH) {
+                    return filled;
                 }
             }
         }

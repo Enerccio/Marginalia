@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.marginalia.bound.migration.StatisticsReconstruction.*;
 import com.github.enerccio.marginalia.domain.collections.RevisionSource;
@@ -17,6 +18,7 @@ import jakarta.persistence.PessimisticLockException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -44,6 +46,9 @@ public class StatisticsBackfillMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private SettingService settingService;
@@ -153,55 +158,48 @@ public class StatisticsBackfillMigration implements Migration {
     }
 
     private void writeOnce(Book book, String path, Result result) {
-        try (EntityManager em = entityManagerFactory.createEntityManager()) {
-            em.getTransaction().begin();
-            try {
-                User owner = em.getReference(User.class, book.ownerId());
-                for (CountRow row : result.counts()) {
-                    ManuscriptStatistic statistic = new ManuscriptStatistic();
-                    Date now = new Date();
-                    statistic.setUuid(UUID.randomUUID().toString());
-                    statistic.setCreation(now);
-                    statistic.setModification(now);
-                    statistic.setOwner(owner);
-                    statistic.setBookUuid(book.uuid());
-                    statistic.setBookName(book.name());
-                    statistic.setFolderPath(path);
-                    statistic.setDay(row.day());
-                    statistic.setAgent(row.agent());
-                    statistic.setCounts(row.counts());
-                    statistic.setReconstructed(true);
-                    statistic.setLastChange(row.lastChange());
-                    em.persist(statistic);
-                }
-                for (SizeRow row : result.sizes()) {
-                    ManuscriptSize size = new ManuscriptSize();
-                    Date now = new Date();
-                    size.setUuid(UUID.randomUUID().toString());
-                    size.setCreation(now);
-                    size.setModification(now);
-                    size.setOwner(owner);
-                    size.setBookUuid(book.uuid());
-                    size.setBookName(book.name());
-                    size.setFolderPath(path);
-                    size.setDay(row.day());
-                    size.setBookWords(row.bookWords());
-                    size.setBookTokens(row.bookTokens());
-                    size.setBranchWords(row.branchWords());
-                    size.setBranchTokens(row.branchTokens());
-                    size.setLeafUuid(row.leafUuid());
-                    size.setBaseline(false);
-                    size.setReconstructed(true);
-                    size.setLastChange(Date.from(row.day().atTime(12, 0).atZone(clock.getZone()).toInstant()));
-                    em.persist(size);
-                }
-                em.getTransaction().commit();
-            } catch (RuntimeException e) {
-                if (em.getTransaction().isActive()) {
-                    em.getTransaction().rollback();
-                }
-                throw e;
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            EntityManager em = tx.entityManager();
+            User owner = em.getReference(User.class, book.ownerId());
+            for (CountRow row : result.counts()) {
+                ManuscriptStatistic statistic = new ManuscriptStatistic();
+                Date now = new Date();
+                statistic.setUuid(UUID.randomUUID().toString());
+                statistic.setCreation(now);
+                statistic.setModification(now);
+                statistic.setOwner(owner);
+                statistic.setBookUuid(book.uuid());
+                statistic.setBookName(book.name());
+                statistic.setFolderPath(path);
+                statistic.setDay(row.day());
+                statistic.setAgent(row.agent());
+                statistic.setCounts(row.counts());
+                statistic.setReconstructed(true);
+                statistic.setLastChange(row.lastChange());
+                em.persist(statistic);
             }
+            for (SizeRow row : result.sizes()) {
+                ManuscriptSize size = new ManuscriptSize();
+                Date now = new Date();
+                size.setUuid(UUID.randomUUID().toString());
+                size.setCreation(now);
+                size.setModification(now);
+                size.setOwner(owner);
+                size.setBookUuid(book.uuid());
+                size.setBookName(book.name());
+                size.setFolderPath(path);
+                size.setDay(row.day());
+                size.setBookWords(row.bookWords());
+                size.setBookTokens(row.bookTokens());
+                size.setBranchWords(row.branchWords());
+                size.setBranchTokens(row.branchTokens());
+                size.setLeafUuid(row.leafUuid());
+                size.setBaseline(false);
+                size.setReconstructed(true);
+                size.setLastChange(Date.from(row.day().atTime(12, 0).atZone(clock.getZone()).toInstant()));
+                em.persist(size);
+            }
+            tx.commit();
         }
     }
 

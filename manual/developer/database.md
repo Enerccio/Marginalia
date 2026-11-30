@@ -60,8 +60,15 @@ flowchart LR
   (`transaction_mode=IMMEDIATE`, writers queue for the busy timeout) and a read-only one
   (`@CommonTxReadOnly`) a plain connection of `dataSource` (never waits for a writer). The transaction manager asks for
   the connection before it publishes the read-only flag, so the `jpaDialect` bean (`ReadWriteRoutingDataSource.Dialect`)
-  notes it while the transaction begins. Flyway and code outside a transaction use `dataSource`. `ConcurrentTransactionsTest`
-  covers both sides.
+  notes it while the transaction begins. Flyway and code outside a transaction use `dataSource`. The data migrations
+  (`bound.migration`) write their batches in a `WriteTransaction` of the platform (one Spring transaction per batch, with
+  an entity manager of its own): a transaction begun with `createEntityManager()` and `getTransaction().begin()` would read
+  from the read-only pool and allocate the ids of new rows on a second connection. `ConcurrentTransactionsTest`
+  (platform) covers both sides and `WriteTransaction`.
+- **No cursor stays open at the commit.** The driver runs `BEGIN IMMEDIATE` again right after each commit, and SQLite does
+  not let a connection with an open statement wait for the lock: when another writer holds it, the commit fails with
+  `SQLITE_BUSY` after the data was saved. So a query never returns `getResultStream().findFirst()` (the stream keeps its
+  result set open until the session closes): `setMaxResults(1).getResultList()` instead.
 - The persistence unit `PU` is defined in `src/main/webapp/config/persistence.xml`: the list of entity classes
   (`exclude-unlisted-classes`), the dialect and `hibernate.hbm2ddl.auto=validate`.
 

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
@@ -17,6 +18,7 @@ import org.hibernate.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Statement;
@@ -42,6 +44,9 @@ public class ExtendedContentMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Override
     public int migrate(int cversion, MigrationType migrationType) throws Exception {
@@ -157,33 +162,26 @@ public class ExtendedContentMigration implements Migration {
     }
 
     private void writeOnce(Move move) throws Exception {
-        try (EntityManager em = entityManagerFactory.createEntityManager()) {
-            em.getTransaction().begin();
-            try {
-                boolean worth = move.prompt() != null && !move.prompt().isEmpty() || move.lore() != null && !move.lore().isEmpty();
-                if (!move.hasRow() && worth) {
-                    MessagePrompt row = new MessagePrompt();
-                    row.setUuid(UUID.randomUUID().toString());
-                    row.setCreation(new Date());
-                    row.setModification(move.modification());
-                    row.setOwner(move.owner() == null ? null : em.getReference(User.class, move.owner()));
-                    row.setDeleted(move.deleted());
-                    row.setMessage(em.getReference(ChatMessage.class, move.message()));
-                    row.setBuiltPrompt(move.prompt());
-                    row.setBackgroundLore(move.lore());
-                    em.persist(row);
-                }
-                em.createQuery("update ChatMessage m set m.extendedContent = :content where m.id = :id")
-                        .setParameter("content", move.content())
-                        .setParameter("id", move.message())
-                        .executeUpdate();
-                em.getTransaction().commit();
-            } catch (Exception e) {
-                if (em.getTransaction().isActive()) {
-                    em.getTransaction().rollback();
-                }
-                throw e;
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            EntityManager em = tx.entityManager();
+            boolean worth = move.prompt() != null && !move.prompt().isEmpty() || move.lore() != null && !move.lore().isEmpty();
+            if (!move.hasRow() && worth) {
+                MessagePrompt row = new MessagePrompt();
+                row.setUuid(UUID.randomUUID().toString());
+                row.setCreation(new Date());
+                row.setModification(move.modification());
+                row.setOwner(move.owner() == null ? null : em.getReference(User.class, move.owner()));
+                row.setDeleted(move.deleted());
+                row.setMessage(em.getReference(ChatMessage.class, move.message()));
+                row.setBuiltPrompt(move.prompt());
+                row.setBackgroundLore(move.lore());
+                em.persist(row);
             }
+            em.createQuery("update ChatMessage m set m.extendedContent = :content where m.id = :id")
+                    .setParameter("content", move.content())
+                    .setParameter("id", move.message())
+                    .executeUpdate();
+            tx.commit();
         }
     }
 
@@ -195,30 +193,23 @@ public class ExtendedContentMigration implements Migration {
         int compressed = 0;
         long lastId = 0;
         while (true) {
-            try (EntityManager em = entityManagerFactory.createEntityManager()) {
-                em.getTransaction().begin();
-                try {
-                    List<? extends ExtendableEntity> batch = em
-                            .createQuery("select e from " + entityName + " e where e.id > :last order by e.id", ExtendableEntity.class)
-                            .setParameter("last", lastId)
-                            .setMaxResults(BATCH)
-                            .getResultList();
-                    for (ExtendableEntity entity : batch) {
-                        lastId = entity.getId();
-                        if (entity.needsCompression()) {
-                            entity.setExtendedContent(entity.getExtendedContent());
-                            compressed++;
-                        }
+            try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+                EntityManager em = tx.entityManager();
+                List<? extends ExtendableEntity> batch = em
+                        .createQuery("select e from " + entityName + " e where e.id > :last order by e.id", ExtendableEntity.class)
+                        .setParameter("last", lastId)
+                        .setMaxResults(BATCH)
+                        .getResultList();
+                for (ExtendableEntity entity : batch) {
+                    lastId = entity.getId();
+                    if (entity.needsCompression()) {
+                        entity.setExtendedContent(entity.getExtendedContent());
+                        compressed++;
                     }
-                    em.getTransaction().commit();
-                    if (batch.size() < BATCH) {
-                        return compressed;
-                    }
-                } catch (Exception e) {
-                    if (em.getTransaction().isActive()) {
-                        em.getTransaction().rollback();
-                    }
-                    throw e;
+                }
+                tx.commit();
+                if (batch.size() < BATCH) {
+                    return compressed;
                 }
             }
         }

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings;
@@ -12,6 +13,7 @@ import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.*;
 
@@ -27,6 +29,9 @@ public class PermissionsMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private SettingService settingService;
@@ -81,31 +86,24 @@ public class PermissionsMigration implements Migration {
         if (missing.isEmpty()) {
             return 0;
         }
-        try (EntityManager em = entityManagerFactory.createEntityManager()) {
-            em.getTransaction().begin();
-            try {
-                for (Grant grant : missing) {
-                    Permission permission = new Permission();
-                    permission.setPermissionHolder(em.getReference(User.class, grant.user()));
-                    permission.setPermissionType(grant.type());
-                    permission.setGranted(true);
-                    if (grant.type() == PermissionType.HELPER) {
-                        permission.setHelperApplyLimits(settings.getHelpApplyLimits());
-                        permission.setHelperInteractions(settings.getHelpInteractions());
-                    }
-                    permission.setUuid(UUID.randomUUID().toString());
-                    permission.setCreation(new Date());
-                    permission.setModification(new Date());
-                    listener.serialize(permission);
-                    em.persist(permission);
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            EntityManager em = tx.entityManager();
+            for (Grant grant : missing) {
+                Permission permission = new Permission();
+                permission.setPermissionHolder(em.getReference(User.class, grant.user()));
+                permission.setPermissionType(grant.type());
+                permission.setGranted(true);
+                if (grant.type() == PermissionType.HELPER) {
+                    permission.setHelperApplyLimits(settings.getHelpApplyLimits());
+                    permission.setHelperInteractions(settings.getHelpInteractions());
                 }
-                em.getTransaction().commit();
-            } catch (Exception e) {
-                if (em.getTransaction().isActive()) {
-                    em.getTransaction().rollback();
-                }
-                throw e;
+                permission.setUuid(UUID.randomUUID().toString());
+                permission.setCreation(new Date());
+                permission.setModification(new Date());
+                listener.serialize(permission);
+                em.persist(permission);
             }
+            tx.commit();
         }
         return missing.size();
     }

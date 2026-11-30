@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.llm.commons.domain.security.model.Permission;
@@ -11,6 +12,7 @@ import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.*;
 
@@ -25,6 +27,9 @@ public class VersionHistoryPermissionMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     private final ExtendableEntityListener listener = new ExtendableEntityListener();
 
@@ -52,28 +57,21 @@ public class VersionHistoryPermissionMigration implements Migration {
         if (missing.isEmpty()) {
             return 0;
         }
-        try (EntityManager em = entityManagerFactory.createEntityManager()) {
-            em.getTransaction().begin();
-            try {
-                for (Long user : missing) {
-                    Permission permission = new Permission();
-                    permission.setPermissionHolder(em.getReference(User.class, user));
-                    permission.setPermissionType(PermissionType.VERSION_HISTORY);
-                    permission.setGranted(true);
-                    permission.setHistoryMaxVersions(EffectiveHistoryLimit.DEFAULT_MAX_VERSIONS);
-                    permission.setUuid(UUID.randomUUID().toString());
-                    permission.setCreation(new Date());
-                    permission.setModification(new Date());
-                    listener.serialize(permission);
-                    em.persist(permission);
-                }
-                em.getTransaction().commit();
-            } catch (Exception e) {
-                if (em.getTransaction().isActive()) {
-                    em.getTransaction().rollback();
-                }
-                throw e;
+        try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+            EntityManager em = tx.entityManager();
+            for (Long user : missing) {
+                Permission permission = new Permission();
+                permission.setPermissionHolder(em.getReference(User.class, user));
+                permission.setPermissionType(PermissionType.VERSION_HISTORY);
+                permission.setGranted(true);
+                permission.setHistoryMaxVersions(EffectiveHistoryLimit.DEFAULT_MAX_VERSIONS);
+                permission.setUuid(UUID.randomUUID().toString());
+                permission.setCreation(new Date());
+                permission.setModification(new Date());
+                listener.serialize(permission);
+                em.persist(permission);
             }
+            tx.commit();
         }
         return missing.size();
     }

@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **A change could be reported as failed although it was saved** ("database is locked") when another write ran at the same time, for example while an agent worked: the handles an agent gives the items of its copy (`AgentRunPairRepository`) left a database cursor open over the commit. The data migrations at start write each batch in a transaction that takes the write lock when it begins (`WriteTransaction` of the platform), so another write can't make them fail with `SQLITE_BUSY_SNAPSHOT`.
+
 ## [1.10.0] - 2026-11-30
 
 ### Added

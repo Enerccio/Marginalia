@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.bound.migration;
 
+import com.github.enerccio.llm.commons.WriteTransaction;
 import com.github.enerccio.llm.commons.bound.Migration;
 import com.github.enerccio.llm.commons.domain.listener.ExtendableEntityListener;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
@@ -8,6 +9,7 @@ import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.PlatformTransactionManager;
 
 import java.util.List;
 
@@ -23,6 +25,9 @@ public class OriginalResponseMigration implements Migration {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     private final ExtendableEntityListener listener = new ExtendableEntityListener();
 
@@ -44,31 +49,24 @@ public class OriginalResponseMigration implements Migration {
         int copied = 0;
         long lastId = 0;
         while (true) {
-            try (EntityManager em = entityManagerFactory.createEntityManager()) {
-                em.getTransaction().begin();
-                try {
-                    List<ChatMessage> batch = em
-                            .createQuery("select m from ChatMessage m where m.id > :last order by m.id", ChatMessage.class)
-                            .setParameter("last", lastId)
-                            .setMaxResults(BATCH)
-                            .getResultList();
-                    for (ChatMessage message : batch) {
-                        lastId = message.getId();
-                        if (message.getResponse() != null && message.getOriginalResponse() == null) {
-                            message.setOriginalResponse(message.getResponse());
-                            listener.serialize(message);
-                            copied++;
-                        }
+            try (WriteTransaction tx = WriteTransaction.begin(transactionManager, entityManagerFactory)) {
+                EntityManager em = tx.entityManager();
+                List<ChatMessage> batch = em
+                        .createQuery("select m from ChatMessage m where m.id > :last order by m.id", ChatMessage.class)
+                        .setParameter("last", lastId)
+                        .setMaxResults(BATCH)
+                        .getResultList();
+                for (ChatMessage message : batch) {
+                    lastId = message.getId();
+                    if (message.getResponse() != null && message.getOriginalResponse() == null) {
+                        message.setOriginalResponse(message.getResponse());
+                        listener.serialize(message);
+                        copied++;
                     }
-                    em.getTransaction().commit();
-                    if (batch.size() < BATCH) {
-                        return copied;
-                    }
-                } catch (Exception e) {
-                    if (em.getTransaction().isActive()) {
-                        em.getTransaction().rollback();
-                    }
-                    throw e;
+                }
+                tx.commit();
+                if (batch.size() < BATCH) {
+                    return copied;
                 }
             }
         }
