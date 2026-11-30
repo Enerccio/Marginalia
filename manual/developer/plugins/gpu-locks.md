@@ -11,7 +11,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/GpuLockSelect.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/workspace/parts/admin/GpuPanel.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/inference/GatedInferenceService.java
-verified: d479667bb
+verified: 2c9f33fb7
 ---
 
 # GPU locks
