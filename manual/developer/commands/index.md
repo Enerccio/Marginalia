@@ -6,6 +6,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/CommandService.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/command
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandServiceImpl.java
+  - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/commands/BuiltInCommands.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandContextImpl.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandRunImpl.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandValues.java
@@ -181,7 +182,7 @@ name another object already holds. It returns the `CommandDefinition`s. Register
 service does not know which bundle a suite came from: **an extension unregisters its suites in `onExtensionUnload`**.
 Runs in progress are not interrupted by unregistering.
 
-The application registers its own suites in `CommandServiceImpl.afterPropertiesSet` (`BackupCommands`, the two search and replace commands and the [commands that read the book](#commands-that-read-the-book)).
+The application registers its own suites in `BuiltInCommands.install` (the init method of its bean in `services-config.xml`; `BackupCommands`, the two search and replace commands and the [commands that read the book](#commands-that-read-the-book)).
 
 ## Statelessness
 
@@ -206,7 +207,7 @@ book's own fields.
 asking was decided when it called the command). `CommandService.execute`, `executePositional` and `executeLine` have a form with a last
 argument `scope`; without one the scope of the session of the calling thread is made on that thread.
 
-`getModel()` answers which AI and protocol work that a command starts should use when the user did not choose (a `ModelChoice`; null is "no opinion"). For an agent it is the model of the agent, or the one of its book when the agent was told not to use its own (`Agent.useAgentModel`); the user at the command bar has none, so a command falls back to its own choice (the Lore Generator to the default model of the user, the Arc Outline to the model of the book first). A command of an extension that calls a model must ask it first, or it ignores what the author of the agent decided. A command that writes through the story services asks nothing: the working copy already holds the model (see [Agents](../agents.md#the-working-copy-and-the-lock)). Tools with their own request to a model inside a long-lived agent should also take a place at the AI with `AIGate` (`ManuscriptWriteSupport.placeAt`).
+`getModel()` answers which AI and protocol work that a command starts should use when the user did not choose (a `ModelChoice`; null is "no opinion"). For an agent it is the model of the agent, or the one of its book when the agent was told not to use its own (`Agent.useAgentModel`); the user at the command bar has none, so a command falls back to its own choice (the Lore Generator to the default model of the user, the Arc Outline to the model of the book first). A command of an extension that calls a model must ask it first, or it ignores what the author of the agent decided. A command that writes through the story services asks nothing: the working copy already holds the model (see [Agents](../agents.md#the-working-copy-and-the-lock)). A request to a model takes its own place at the AI (`AIGate`, the connections of the AI) like any request, so a tool with its own request inside a long-lived agent needs nothing more.
 
 The scope is also the **cage**. `resolveMessage(uuid)`, `resolveLorebook(uuid)` and `resolveEntry(uuid)` find an item by the uuid, and only
 the ones of the book of the scope: the parts of the book, the lorebook of the book and its subbooks however deep, and their entries. A uuid of
@@ -233,7 +234,7 @@ both:
 | `getWorkspace()`          | The user's `Workspace` (desktop or phone); `null` for an agent.               |
 | `getManuscriptSection()`  | The part of the workspace that holds book windows (`ManuscriptSection`); `null` for an agent. |
 | `getManuscriptWindow()`   | The open book window (`ManuscriptWindow`, the same interface on the desktop and the phone); `null` for an agent. |
-| `getCurrentManuscript()`  | The open book (`SessionPoint.getCurrentManuscript()`) or the book of the agent session; a command takes the book from `CommandScope.of(context)` instead. |
+| `getCurrentManuscript()`  | The open book (`MarginaliaSessionPoint.getCurrentManuscript()`) or the book of the agent session; a command takes the book from `CommandScope.of(context)` instead. |
 | `getCurrentAI()`          | The AI of that book.                                                          |
 
 `confirm` and `reloadManuscriptWindow` talk to the window, so in a session without one they answer *no* and do nothing (`CommandContext.confirm` is what a command calls, it is routed by the scope).
@@ -246,7 +247,7 @@ A command that changes the UI does it on the UI thread: from a synchronous comma
 The package `domain.service.impl.commands.manuscript.read` holds one class per command (`GetBookInfoCommand`, `ListPartsCommand`,
 `GetPartCommand`, `ListSwipesCommand`, `ListBranchesCommand`, `GetPartMetricsCommand`, `ShowPromptCommand`, `SearchPartsCommand`,
 `FindOccurrencesCommand`, `ComparePartsCommand`, `CountTokensCommand`, `ListSummariesCommand`, `GetSummaryCommand`,
-`CheckSummariesCommand`, `GetTemplateVariablesCommand`, `GetBookStatisticsCommand`, `GetStatisticsCommand`), each a `@Configurable` suite registered by `CommandServiceImpl`. They share
+`CheckSummariesCommand`, `GetTemplateVariablesCommand`, `GetBookStatisticsCommand`, `GetStatisticsCommand`), each a `@Configurable` suite registered by `BuiltInCommands`. They share
 `ManuscriptReadSupport` (the services, the `Book` loaded again from the current manuscript, the JSON helpers) and `StoryTree` (the
 parts as a tree, with the numbers of the branches). All are `NON_DESTRUCTIVE`, synchronous and answer JSON text.
 

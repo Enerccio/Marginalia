@@ -899,7 +899,7 @@ model, so a whole run is tested without a network. The main classes: `AgentRunne
 | A tool the agent can call | A command (see above) is the normal way, it appears in the editor by itself. A tool of the runner (needs the run, not the book) goes into `RunTools` / `AgentFileTools` (an `@LLMFunction` method plus its implementation and a test) and, if it needs per run state, a holder passed in `tools()` like `CommandResults`. |
 | A rule for all agents | A bullet in `Defaults.agentRunnerNote()`; keep it a targeted rule, models take a general "be brief" literally. |
 | A limit of a run | Next to `maxRounds` in `Agent`, checked in `Worker.limit`; a limit pauses the run with a reason (`needsAttention`). |
-| A status | Add it to `AgentRunStatus` and to `next()` (stored by name, do not rename), decide `isActive` / `holdsLock` / `needsAttention`, handle it in `AgentRunServiceImpl` and the localization of the status (`Localization.getAgentRunStatus`). |
+| A status | Add it to `AgentRunStatus` and to `next()` (stored by name, do not rename), decide `isActive` / `holdsLock` / `needsAttention`, handle it in `AgentRunServiceImpl` and the localization of the status (`MarginaliaLocalization.getAgentRunStatus`). |
 | A screen | A class in `ui.dialogs.agent`, refreshed from `AgentConsoleDialog.refreshRun` when it shows run data (an `AgentActivityService` event, a button, the safety poll). |
 
 Not done: a read only window of the working copy, the sync of the changes of the book into the copy on resume, summaries of

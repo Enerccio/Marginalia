@@ -49,7 +49,7 @@ record, the limit and the pruning, restoring, search, backups and copies, the mi
 | `message` / `messageId` | column `message_id`, `@CleanupReference(OWNED_BY)` | The part. Nullable, the cleanup nulls it before it purges the part. `messageId` is the same column read-only, for code with no session to load the part. |
 | `source` | column, `RevisionSource` | `GENERATE`, `REGENERATE`, `REDRAFT`, `HUMAN`, `PLUGIN`, `AUTOMATIC`, `MERGE`, `SPLIT` (reserved, nothing splits a part yet), `DUPLICATE`, `RESTORE`, `SNAPSHOT`. `isModel()` says whether the reasoning is kept. |
 | `agent` | column `is_agent` | An agent did it, whatever the source. |
-| `sourceDetail` | column | A short word: "model · protocol" of a generated version, the name of an extension. What the application itself names is a `RevisionDetail` stored as `#NAME` (`RevisionDetail.parse` reads it back) and shown through `Localization.getRevisionDetail`, so it is in the language of the reader; anything else is free text shown as it is. |
+| `sourceDetail` | column | A short word: "model · protocol" of a generated version, the name of an extension. What the application itself names is a `RevisionDetail` stored as `#NAME` (`RevisionDetail.parse` reads it back) and shown through `MarginaliaLocalization.getRevisionDetail`, so it is in the language of the reader; anything else is free text shown as it is. |
 | `label` | column | A version with a label is a saved version, exempt from pruning. |
 | `wordCount`, `tokenCount` | columns | |
 | `response`, `responseReasoning`, `restoredFrom` | `@ExtendedAttribute` | The text and the reasoning of the text (gzipped with the rest of the extended content); the uuid of the version a `RESTORE` is a copy of. `response` is `@Fulltextable`, the reasoning is not. |
