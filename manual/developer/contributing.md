@@ -152,6 +152,12 @@ no build) sends one chat completion to the AI set up in your dev database `~/.ma
 `java tools/LocalLlm.java --list`, then for example `java tools/LocalLlm.java --system-file sys.txt --user-file scene.txt --samples 3`. The other options (`--json-schema`,
 `--reasoning` to show the thinking, `--extra` for more raw JSON members of the request) are listed at the top of the file. Say "3 of 3 samples", not rates, and write down the model and the token numbers with the result.
 
+To run the application on **Claude** in development, the platform's `java marginalia/platform/tools/ClaudeProxy.java` (one file, JDK only) is
+an OpenAI-compatible server on `http://127.0.0.1:8099/v1` whose answers come from the `claude` command line tool, logged in as you. Add an
+OpenAI-compatible AI with that base URI, any API key and one of the models it lists (`haiku`, `sonnet`, `opus`). What maps and what does not
+(flattened history, emulated function calls, no sampling settings) is in llm-vaadin-commons' *Models and inference* page. A development tool
+only; what the application sends through it goes to Anthropic.
+
 `python3 tools/plugin_api_diff.py <tag> [<tag>] [--changelog]` prints the `@PublicAPI` methods and fields that changed between two git revisions, for the plugin-visible part of the CHANGELOG (see [@Extendable hooks](plugins/extendable.md#the-public-api)).
 
 `python3 tools/marginalia_api.py` is a command line client of the [HTTP API](api.md) (standard library only; the server and the key come

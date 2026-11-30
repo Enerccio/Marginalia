@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The platform is llm-vaadin-commons 1.1.0: plugins can add Czech and Slovak texts with `PluginLocalizationBundle.cs(...)` /
+  `sk(...)` (Marginalia itself does not offer the two languages yet). For development, the platform's
+  `tools/ClaudeProxy.java` runs the application on Claude through the `claude` command line tool.
+
 ## [1.10.0] - 2026-11-30
 
 ### Added
