@@ -3,7 +3,7 @@ label: GPU locks
 order: 63
 covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/GpuService.java
-  - marginalia/src/main/java/com/github/enerccio/llm/commons/domain/service/gpu
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/gpu
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/GpuServiceImpl.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/Gpu.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/model/impl/GpuLock.java
