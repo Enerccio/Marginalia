@@ -4,7 +4,7 @@ order: 70
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/MarginaliaNotificationService.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/StoryNotifications.java
-verified: d479667bb
+verified: f6aedd0b0
 ---
 
 # Desktop notifications
