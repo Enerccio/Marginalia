@@ -10,7 +10,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/command/CommandHelp.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/command/CommandLine.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/dialogs/manuscript/ManuscriptStoryPart.java
-verified: f3b2ecb3b
+verified: bb63f4990
 ---
 
 # The command bar
