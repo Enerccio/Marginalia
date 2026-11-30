@@ -573,7 +573,7 @@ with the application and other plugins.
 
 A plugin can use the application's components that draw with a JavaScript library (`TreantTree`, `ChartJs`, `GraphView`,
 Character Tracker's relationship map is a `GraphView`), but it can't add a library of its own, see
-[Custom components](../custom-components.md#components-in-plugins).
+[Custom components](https://enerccio.github.io/llm-vaadin-commons/custom-components/#components-in-plugins).
 
 **What the application does.** Each entry point owns a `CssRegistry` (created in `onAttach`, released in `onDetach`).
 For every UI it

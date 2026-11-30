@@ -832,7 +832,7 @@ them, except the cleanup of a purged user, which takes the user's jobs along (`o
 The GPUs of the installation and the ways to use them, set up by the administrator (*Admin → GPUs*) and picked by every user for an AI
 (`AI.gpuLock`) or a backend of an extension. All three are `BaseEntity`, not owned by a user and not part of a backup (migrations V29, V30):
 `Gpu` (a name, `usedOutside`), `GpuStep` (an HTTP request with encrypted headers) and `GpuLock` (a GPU, `maxConcurrent`, the ordered acquire
-and release steps). Deletes are hard. The fields and the turns are described in [GPU locks](plugins/gpu-locks.md#the-model).
+and release steps). Deletes are hard. The fields and the turns are described in [GPU locks](https://enerccio.github.io/llm-vaadin-commons/gpu-locks/#the-model).
 
 ## Resources
 

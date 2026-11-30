@@ -17,7 +17,7 @@ and they run in CI on every push and pull request. This page explains the test i
 
 The tests are in two modules, split like the classes. The platform's own tests and its test base (`PlatformTestBase`,
 the fake LLM, the CRUD contracts) are in `marginalia/platform/src/test/java/com/github/enerccio/llm/commons/`, run on the
-platform alone and are published as the platform's test-jar ([below](#the-platform-s-tests-and-the-test-jar)); the
+platform alone and are published as the platform's test-jar ([below](#the-platforms-tests-and-the-test-jar)); the
 tests of Marginalia are in `marginalia/src/test/java/com/github/enerccio/marginalia/`. The packages are the same in
 both, so paths below are relative to either.
 
@@ -43,7 +43,7 @@ Surefire is configured in `pom.xml` with:
 | `forkCount=${test.forks}` (default 3), `reuseForks=true` | The test classes are spread over that many JVMs, one class at a time in each. Every JVM has its own Spring context and so its own database: SQLite lets one writer in at a time, and the `@Configurable` aspect (the `@Autowired` fields of the UI classes) is one for the JVM and bound to one Spring context, so threads of one JVM with a context each do not work. `-Dtest.forks=1` runs the classes one after another (times below). |
 
 The platform's POM (`marginalia/platform/pom.xml`) configures its tests the same way, with 2 forks by default and
-`logback.configurationFile` pointing to its test logging ([The platform's tests](#the-platform-s-tests-and-the-test-jar)).
+`logback.configurationFile` pointing to its test logging ([The platform's tests](#the-platforms-tests-and-the-test-jar)).
 
 How long `mvn test` takes (about 3,000 tests in the first two rows), with the machine, as the time depends on it. Add a row for yours: the
 `Total time` line of Maven, once with `-Dtest.forks=1` and once as it is. Each fork has a heap of `-Xmx1g` (`test.heap` in the pom; `-Dtest.heap=-Xmx3g` for a test that needs more): the JVM default is a quarter of the RAM, which three forks and the Maven JVM filled on a 16 GB machine.
@@ -211,7 +211,7 @@ classDiagram
 `test/MarginaliaTestBase` on top of it (the background writers of the application, the sizes of the books and the
 activity, see `quietBackgroundWriters`) start the context `classpath:META-INF/spring/test-application-config.xml`.
 Each module has its own file of that name: Marginalia's (`src/test/resources/META-INF/spring/`) imports the production
-`application-config.xml`, the platform's is the platform alone ([below](#the-platform-s-tests-and-the-test-jar)). Both
+`application-config.xml`, the platform's is the platform alone ([below](#the-platforms-tests-and-the-test-jar)). Both
 add `TestContextPostProcessor`, which
 
 - removes the OSGi framework (`OsgiServiceImpl`) and the instrumentation agent (`RuntimeInstrumentationInitializer`;
