@@ -102,7 +102,7 @@ public class PhoneProtocolPart implements WorkspaceComponent {
         return mainLayout;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "protocol", type = Protocol.class)},
             locals = {@APILocals(name = "textLayout", type = VerticalLayout.class)})
@@ -129,7 +129,7 @@ public class PhoneProtocolPart implements WorkspaceComponent {
         return line;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "protocol", type = Protocol.class)},
             locals = {@APILocals(name = "editButton", type = Button.class),
@@ -189,7 +189,7 @@ public class PhoneProtocolPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "protocol", type = Protocol.class)})
     private void cloneProtocol(Protocol protocol) {

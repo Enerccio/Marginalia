@@ -167,7 +167,7 @@ public class ProtocolPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "protocol", type = Protocol.class)})
     private void cloneProtocol(Protocol protocol) {

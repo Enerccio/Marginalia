@@ -428,7 +428,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         applyReadOnly();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = FlexLayout.class),
             locals = {@APILocals(name = "form", type = FlexLayout.class),
                     @APILocals(name = "filteringModeCombo", type = ComboBox.class),
@@ -674,7 +674,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     /**
      * What the Markdown editor of the content shows: the text, the text with the preview, or the preview.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "mode", type = MarkdownEditor.Mode.class)})
     public void setEditorMode(MarkdownEditor.Mode mode) {
@@ -684,7 +684,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = MarkdownEditor.Mode.class))
     public MarkdownEditor.Mode getEditorMode() {
         return editorMode;
@@ -705,7 +705,7 @@ public class LorebookEntryEditor extends VerticalLayout {
      *
      * @return the Markdown put in at the cursor
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "fileName", type = String.class),
                     @APIParameter(name = "content", type = byte[].class)},
@@ -721,7 +721,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     /**
      * The content of an image of the user for the preview, null when the user has no such image.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = AbstractStreamResource.class),
             parameters = {@APIParameter(name = "uuid", type = String.class)},
             locals = {@APILocals(name = "image", type = Resource.class),
@@ -853,7 +853,7 @@ public class LorebookEntryEditor extends VerticalLayout {
      * @param after run after a save, before the dialog is told
      * @return whether it was saved
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "getter", type = Function.class),
                     @APIParameter(name = "setter", type = BiConsumer.class),
@@ -1001,7 +1001,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     /**
      * What is wrong with the template of the content (it is saved anyway), and the names it uses that are not known.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "payload", type = String.class),
                     @APILocals(name = "result", type = TemplateService.ValidationResult.class),
@@ -1046,7 +1046,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         return orderField;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = MarkdownEditor.class))
     MarkdownEditor getContentEditor() {
         return contentEditor;

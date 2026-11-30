@@ -292,7 +292,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
     /**
      * Messages are collected on the active branch as it is now, in a dialog of its own since long books take a while.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "exporter", type = ExporterService.Exporter.class),
                     @APIParameter(name = "options", type = ExporterService.ExportOptions.class),
@@ -360,7 +360,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
         });
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "exporter", type = ExporterService.Exporter.class),
                     @APIParameter(name = "options", type = ExporterService.ExportOptions.class),
@@ -399,7 +399,7 @@ public class ExportDialog extends Dialog implements LLMInteract {
     /**
      * Called on the worker thread of the progress dialog, which then must not run its after action.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "dialog", type = ProgressBarDialog.class),
                     @APIParameter(name = "e", type = Exception.class)})

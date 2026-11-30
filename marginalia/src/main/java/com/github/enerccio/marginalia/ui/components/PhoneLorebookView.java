@@ -774,7 +774,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
      * where the entry is used and the note. The first three are added to the layout, the others (to go under the content)
      * are returned. See {@link #createEntryDetailLayout}.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "detailsLayout", type = VerticalLayout.class),
                     @APIParameter(name = "entry", type = LorebookEntry.class)},
@@ -1004,7 +1004,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         return row;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),
@@ -1082,7 +1082,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
     /**
      * A "label: value" line, empty when there is no value.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "value", type = String.class)},
@@ -1181,7 +1181,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         lorebookTokensSpan.setText(formatTokens(total));
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "payloadField", type = TextArea.class)},
             locals = {@APILocals(name = "payload", type = String.class),

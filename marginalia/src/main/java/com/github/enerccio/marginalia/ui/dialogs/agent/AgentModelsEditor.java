@@ -86,7 +86,7 @@ public class AgentModelsEditor extends VerticalLayout {
         refresh();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "ai", type = AI.class),
                     @APILocals(name = "protocol", type = Protocol.class),

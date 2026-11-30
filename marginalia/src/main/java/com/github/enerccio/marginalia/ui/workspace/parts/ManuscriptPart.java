@@ -713,7 +713,7 @@ public class ManuscriptPart implements ManuscriptSection {
     /**
      * Opens the dialog that sets <i>Only in the extended API</i> on many books at once; the list is read again when it is closed.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "dialog", type = MassExtendedApiOnlyDialog.class)})
     private void openMassExtendedApiOnlyDialog() {
@@ -859,7 +859,7 @@ public class ManuscriptPart implements ManuscriptSection {
      * Sets the stored filters (a tag that no longer exists is skipped) and opens the stored book, unless it no longer
      * exists.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "self", type = JsonObject.class)},
             locals = {@APILocals(name = "folderUuid", type = String.class),

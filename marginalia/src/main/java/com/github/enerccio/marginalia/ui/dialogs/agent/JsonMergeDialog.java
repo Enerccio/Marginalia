@@ -238,7 +238,7 @@ public class JsonMergeDialog extends Dialog {
         return layout;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "side", type = JsonMergeNode.Side.class),
                     @APIParameter(name = "header", type = LocalizationKey.class)})
@@ -390,7 +390,7 @@ public class JsonMergeDialog extends Dialog {
         };
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Button.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "listener", type = ComponentEventListener.class)},

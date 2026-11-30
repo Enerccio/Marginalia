@@ -140,7 +140,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
         this.chosen = List.copyOf(books);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "hint", type = Span.class),
                     @APILocals(name = "nameColumn", type = Grid.Column.class),
@@ -215,7 +215,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
         load();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = String.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private String scopeName() {
@@ -232,7 +232,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
     /**
      * The books the dialog lists: the ones it was given (read again, without those deleted meanwhile) or those in the folder.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "nested", type = boolean.class)},
             locals = {@APILocals(name = "books", type = List.class),
@@ -255,7 +255,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
     /**
      * Reads the books and their settings again. The checks and the filter stay.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "loaded", type = List.class),
                     @APILocals(name = "paths", type = Map.class),
@@ -292,7 +292,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
      * Shows the books whose name has the filter text in it (in any case). A book that the filter hides is unchecked, so
      * that nothing is changed that the user can not see.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "filter", type = String.class),
                     @APILocals(name = "row", type = MassExtendedApiOnlyDialog.Row.class)})
@@ -316,7 +316,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
     /**
      * The header box is ticked when every book that can be changed and is shown is checked.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "changeable", type = List.class)})
     private void updateAllBox() {
@@ -324,7 +324,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
         allBox.setValue(!changeable.isEmpty() && changeable.stream().allMatch(row -> row.checked));
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Checkbox.class),
             parameters = {@APIParameter(name = "row", type = MassExtendedApiOnlyDialog.Row.class)},
             locals = {@APILocals(name = "box", type = Checkbox.class)})
@@ -339,7 +339,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
         return box;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "row", type = MassExtendedApiOnlyDialog.Row.class),
                     @APIParameter(name = "value", type = String.class)},
@@ -362,7 +362,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
         return component;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class))
     private void replaceAndExit() {
         if (replace()) {
@@ -375,7 +375,7 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
      *
      * @return whether the books were changed, false when there was nothing to do (the window stays open then)
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = boolean.class),
             locals = {@APILocals(name = "targets", type = List.class),
                     @APILocals(name = "row", type = MassExtendedApiOnlyDialog.Row.class),
@@ -413,43 +413,43 @@ public class MassExtendedApiOnlyDialog extends Dialog implements LLMInteract {
 
     // for the tests of the dialog
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Checkbox.class))
     Checkbox getValueBox() {
         return valueBox;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = TextField.class))
     TextField getNameFilter() {
         return nameFilter;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Grid.class))
     Grid<Row> getGrid() {
         return grid;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = List.class))
     List<Row> getRows() {
         return rows;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = List.class))
     List<Row> getShown() {
         return shown;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Checkbox.class))
     Checkbox getAllBox() {
         return allBox;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "row", type = MassExtendedApiOnlyDialog.Row.class),
                     @APIParameter(name = "checked", type = boolean.class)})

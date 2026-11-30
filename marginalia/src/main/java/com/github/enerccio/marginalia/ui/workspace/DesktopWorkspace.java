@@ -106,7 +106,7 @@ public class DesktopWorkspace implements Workspace {
 
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
                     @APILocals(name = "user", type = User.class),
@@ -321,7 +321,7 @@ public class DesktopWorkspace implements Workspace {
      * The red bar about invalid extensions, hidden while there are none. Extensions that become invalid later show
      * when the user logs in again (the workspace is built once per login).
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "user", type = User.class)})
     private Component createInvalidExtensionsWarning() throws Exception {
@@ -329,7 +329,7 @@ public class DesktopWorkspace implements Workspace {
         return new InvalidExtensionsWarning(user != null && user.isAdmin(), this::showAdminExtensions).create();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "footer", type = VerticalLayout.class),

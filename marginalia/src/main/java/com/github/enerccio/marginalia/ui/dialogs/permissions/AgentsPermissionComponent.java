@@ -64,7 +64,7 @@ public class AgentsPermissionComponent implements PermissionUIComponent {
         layout.setPadding(false);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = IntegerField.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "help", type = LocalizationKey.class)},
@@ -96,7 +96,7 @@ public class AgentsPermissionComponent implements PermissionUIComponent {
         return layout;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)},
             locals = {@APILocals(name = "budget", type = Long.class)})
@@ -120,7 +120,7 @@ public class AgentsPermissionComponent implements PermissionUIComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "permission", type = Permission.class)})
     @Override

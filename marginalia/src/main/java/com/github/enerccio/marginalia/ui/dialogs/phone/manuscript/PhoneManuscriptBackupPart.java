@@ -391,7 +391,7 @@ public class PhoneManuscriptBackupPart implements PhoneManuscriptDialogPart {
     /**
      * Packs the images into a file on disk, one image at a time, and offers it for download.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "backup", type = BackupService.ManuscriptBackup.class)},
             locals = {@APILocals(name = "packed", type = AtomicReference.class),
@@ -613,7 +613,7 @@ public class PhoneManuscriptBackupPart implements PhoneManuscriptDialogPart {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "backup", type = BackupService.ManuscriptBackup.class)},
             locals = {@APILocals(name = "dialog", type = TextInputDialog.class)})

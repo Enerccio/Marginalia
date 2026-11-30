@@ -38,7 +38,7 @@ public class MessageImages extends Div {
         setImages(images);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "images", type = List.class)},
             locals = {@APILocals(name = "attachment", type = ImageAttachment.class),
@@ -62,7 +62,7 @@ public class MessageImages extends Div {
     /**
      * @return the image with its caption, the image is limited to the given width and keeps its proportions
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "resource", type = Resource.class),
                     @APIParameter(name = "caption", type = String.class),

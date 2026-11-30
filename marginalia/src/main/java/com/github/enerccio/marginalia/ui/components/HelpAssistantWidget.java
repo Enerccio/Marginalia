@@ -278,7 +278,7 @@ public class HelpAssistantWidget extends Div {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "copy", type = List.class),
                     @APILocals(name = "message", type = LLMChatMessage.class)})
@@ -332,7 +332,7 @@ public class HelpAssistantWidget extends Div {
         renderHistory();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "current", type = CancellationToken.class)})
     private void stop() {
@@ -343,7 +343,7 @@ public class HelpAssistantWidget extends Div {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "text", type = String.class),
                     @APILocals(name = "question", type = LLMChatMessage.class),

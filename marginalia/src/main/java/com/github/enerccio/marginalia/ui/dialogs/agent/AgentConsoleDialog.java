@@ -583,7 +583,7 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
     /**
      * A tab of the console: its name, on a phone an icon with the name for the title and for a screen reader.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "icon", type = FontAwesome.Solid.class),
@@ -605,7 +605,7 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
     /**
      * A button of the phone without its words: the icon, the words are its tooltip and its label for a screen reader.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "button", type = Button.class),
                     @APIParameter(name = "label", type = LocalizationKey.class)})
@@ -1073,7 +1073,7 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
      * A message or a command of the author that waits for the agent: a bubble marked as queued, with the small button that
      * gives it to the agent now.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "message", type = AgentRunner.QueuedMessage.class)},
             locals = {@APILocals(name = "force", type = Button.class),
@@ -1200,7 +1200,7 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
      *
      * @return their paths
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = List.class),
             locals = {@APILocals(name = "paths", type = List.class),
                     @APILocals(name = "files", type = VirtualFileSystem.class),
@@ -1275,7 +1275,7 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
         return messageField;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = CommandBar.class))
     CommandBar getCommandBar() {
         return commandBar;
@@ -1461,7 +1461,7 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
         return diagnosticsView;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = WorkspaceBrowser.class))
     WorkspaceBrowser getWorkspaceBrowser() {
         return workspaceBrowser;

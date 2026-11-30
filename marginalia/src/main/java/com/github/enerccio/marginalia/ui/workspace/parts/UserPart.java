@@ -399,7 +399,7 @@ public class UserPart implements WorkspaceComponent {
      * The desktop notifications: whether the browser tells the user a run of a model is over and for which runs. Like the styles it keeps its
      * changes in its fields and tells this part; {@link #save} stores them and {@link #refresh} reloads them.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "editor", type = NotificationSettingsEditor.class)})
     private Component createNotificationsTab() {
@@ -708,7 +708,7 @@ public class UserPart implements WorkspaceComponent {
      * Shows the built-in prompts of the language as the placeholders (and in the hints) of the template fields: what a field left
      * empty stands for. Called when the settings are loaded and when the user picks another prompt language, before it is saved.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "language", type = Language.class)},
             locals = {@APILocals(name = "defaults", type = Defaults.class)})
@@ -785,7 +785,7 @@ public class UserPart implements WorkspaceComponent {
      * The address, its format and the wish for the message while the application is open, into the setting. Only for a user who
      * sees them: they are hidden where the administrator turned the messages off, and what was set stays then.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = IntegerField.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class)},
             locals = {@APILocals(name = "field", type = IntegerField.class)})
@@ -858,7 +858,7 @@ public class UserPart implements WorkspaceComponent {
         return TemplateHints.create(loc, field, popover, clazz, defaultValue);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "allModels", type = List.class),
                     @APILocals(name = "defaultModelId", type = Long.class),
@@ -990,7 +990,7 @@ public class UserPart implements WorkspaceComponent {
     }
 
     /** The forms of the extensions' panels ({@link UserSettingsForm}) show the settings that were loaded. */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "form", type = UserSettingsForm.class),
                     @APILocals(name = "e", type = RuntimeException.class)})
@@ -1005,7 +1005,7 @@ public class UserPart implements WorkspaceComponent {
     }
 
     /** The forms of the extensions' panels ({@link UserSettingsForm}) store their values, before the page saves its own. */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "form", type = UserSettingsForm.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -1020,7 +1020,7 @@ public class UserPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = List.class))
     private List<UserSettingsForm> extensionForms() {
         if (extensionSettings == null) {
@@ -1123,7 +1123,7 @@ public class UserPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "strategy", type = BackupService.BackupStrategy.class),
                     @APILocals(name = "masterTemplate", type = String.class),
@@ -1278,7 +1278,7 @@ public class UserPart implements WorkspaceComponent {
     /**
      * @return false if the template is invalid and must not be saved; unknown names are only shown as a warning
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "field", type = TextAreaPopoverComponent.class),
                     @APIParameter(name = "templateName", type = String.class),

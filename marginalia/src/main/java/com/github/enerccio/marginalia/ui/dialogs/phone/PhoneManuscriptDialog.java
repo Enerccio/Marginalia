@@ -192,7 +192,7 @@ public class PhoneManuscriptDialog extends Dialog implements ManuscriptWindow {
         tabToContent.forEach((tab, component) -> component.setVisible(tab == tabs.getSelectedTab()));
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Tab.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "part", type = PhoneManuscriptDialogPart.class),
@@ -280,7 +280,7 @@ public class PhoneManuscriptDialog extends Dialog implements ManuscriptWindow {
     /**
      * Reads what the generation of the book holds now and gives it to the tabs when it changed.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "generation", type = Runs.Run.class),
                     @APILocals(name = "next", type = GenerationHold.class)})
@@ -321,7 +321,7 @@ public class PhoneManuscriptDialog extends Dialog implements ManuscriptWindow {
     /**
      * The exit button: while a generation of the book runs, leaving stops it, so the author is asked first.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "generation", type = Runs.Run.class)})
     private void leave() {
@@ -390,7 +390,7 @@ public class PhoneManuscriptDialog extends Dialog implements ManuscriptWindow {
         this.onClose = onClose;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = AI.class))
     public AI getAi() {
         return ai;

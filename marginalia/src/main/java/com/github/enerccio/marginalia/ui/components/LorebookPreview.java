@@ -361,7 +361,7 @@ public class LorebookPreview extends VerticalLayout implements LLMInteract {
         return rows;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = HorizontalLayout.class),
             parameters = {@APIParameter(name = "row", type = LorebookPreview.Row.class)},
             locals = {@APILocals(name = "name", type = Span.class),
@@ -509,7 +509,7 @@ public class LorebookPreview extends VerticalLayout implements LLMInteract {
     /**
      * A "label: value" line, empty when there is no value.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "value", type = String.class)},

@@ -77,7 +77,7 @@ public class Main extends LoginCheckRoute implements LLMInteract {
         return workspace == null ? List.of() : List.of(workspace);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = String.class))
     @Override
     protected String getAppAdditionalInformation() {
@@ -114,7 +114,7 @@ public class Main extends LoginCheckRoute implements LLMInteract {
         return userService.authenticate(userName, password, clientAddress());
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "username", type = String.class)},
             locals = {@APILocals(name = "u", type = User.class),

@@ -255,7 +255,7 @@ public class ImagesDialog extends Dialog implements LLMInteract {
         return new Div(row, hint);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onChanged", type = Consumer.class)},
             locals = {@APILocals(name = "images", type = List.class),

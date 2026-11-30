@@ -48,7 +48,7 @@ public class PhoneTrashPart implements WorkspaceComponent {
         return loc.getValue(L.LABEL_TRASH);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "mainLayout", type = VerticalLayout.class),
                     @APILocals(name = "user", type = User.class)})

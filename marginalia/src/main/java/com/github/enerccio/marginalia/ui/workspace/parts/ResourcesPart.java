@@ -182,7 +182,7 @@ public class ResourcesPart implements WorkspaceComponent {
      * The first column: the object that uses the resources of a group with the number of them, or the picture (if it
      * is one) and the name of a resource.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "row", type = Row.class)},
             locals = {@APILocals(name = "resource", type = Resource.class),
@@ -213,7 +213,7 @@ public class ResourcesPart implements WorkspaceComponent {
      * The object that uses the resources of the group and how many there are; nothing for the resources that are
      * not used, in red the object that is gone (the resources are probably not needed any more).
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "group", type = ResourceGroup.class)},
             locals = {@APILocals(name = "title", type = Span.class),
@@ -250,7 +250,7 @@ public class ResourcesPart implements WorkspaceComponent {
      * A row on a phone: a group as the object with the number and size of its resources, a resource as the picture
      * (if it is one) and the name with the type, size and date below it, and the buttons in a row under them.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "row", type = Row.class)},
             locals = {@APILocals(name = "resource", type = Resource.class),
@@ -337,7 +337,7 @@ public class ResourcesPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "resource", type = Resource.class)},
             locals = {@APILocals(name = "fileName", type = String.class),
@@ -387,7 +387,7 @@ public class ResourcesPart implements WorkspaceComponent {
     /**
      * The bytes of the resource as a download (the content type of the resource, the name as the file name).
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = DownloadHandler.class),
             parameters = {@APIParameter(name = "resource", type = Resource.class),
                     @APIParameter(name = "fileName", type = String.class)})
@@ -512,7 +512,7 @@ public class ResourcesPart implements WorkspaceComponent {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "resource", type = Resource.class)},
             locals = {@APILocals(name = "dialog", type = Dialog.class),

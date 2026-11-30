@@ -406,7 +406,7 @@ public class LorebookMassEditDialog extends Dialog {
         return dimmed(box, row);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = TagMultiComboBox.class),
             parameters = {@APIParameter(name = "row", type = LorebookMassEditDialog.Row.class)},
             locals = {@APILocals(name = "box", type = TagMultiComboBox.class)})
@@ -476,7 +476,7 @@ public class LorebookMassEditDialog extends Dialog {
         return dimmed(box, row);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = TagMultiComboBox.class),
             parameters = {@APIParameter(name = "row", type = LorebookMassEditDialog.Row.class)},
             locals = {@APILocals(name = "box", type = TagMultiComboBox.class)})

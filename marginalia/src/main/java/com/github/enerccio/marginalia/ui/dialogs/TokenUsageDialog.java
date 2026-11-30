@@ -86,7 +86,7 @@ public class TokenUsageDialog extends Dialog implements LLMInteract {
         getFooter().add(footerLayout);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "content", type = VerticalLayout.class)},
             locals = {@APILocals(name = "labels", type = List.class),
@@ -146,7 +146,7 @@ public class TokenUsageDialog extends Dialog implements LLMInteract {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "labels", type = List.class),
                     @APIParameter(name = "values", type = List.class),
@@ -162,7 +162,7 @@ public class TokenUsageDialog extends Dialog implements LLMInteract {
         colors.add(PALETTE.get(colors.size() % PALETTE.size()));
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "content", type = VerticalLayout.class)},
             locals = {@APILocals(name = "messages", type = List.class),

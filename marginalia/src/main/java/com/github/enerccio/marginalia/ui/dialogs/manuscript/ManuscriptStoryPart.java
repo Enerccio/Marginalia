@@ -157,7 +157,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
     private VerticalLayout centerLayout;
     private ScrollPanel centerContentPanel;
     private HorizontalLayout bottomControlsLayout;
-    @PublicAPI(from = "1.9.1", type = TabDock.class)
+    @PublicAPI(from = "1.10.0", type = TabDock.class)
     private TabDock leftBar;
     private Span sidebarHeader;
     @PublicAPI(from = "1.1.0", type = VerticalLayout.class)
@@ -312,7 +312,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         actionButton.setTooltipText(key == null ? label : label + " (" + key + ")");
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "actionId", type = String.class)},
             locals = {@APILocals(name = "item", type = StoryMenuItem.class),
@@ -579,7 +579,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
     /**
      * The menu of the kind with the keys the user has.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = MenuDefinition.class),
             parameters = {@APIParameter(name = "kind", type = MenuKind.class)})
     private MenuDefinition<MenuKind, StoryEditor, StoryCard> menuDefinition(MenuKind kind) {
@@ -1385,7 +1385,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
      * The Stop of the round button: the generation this tab started, else the one the window follows (started by a command or a
      * plugin), else the window just lets go.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "generation", type = Runs.Run.class)})
     private void stopGeneration() {

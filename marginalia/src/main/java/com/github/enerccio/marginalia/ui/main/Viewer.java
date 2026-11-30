@@ -133,7 +133,7 @@ public class Viewer extends LoginCheckRoute implements HasUrlParameter<String> {
         showLogin();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = String.class))
     @Override
     protected String getAppAdditionalInformation() {
@@ -187,7 +187,7 @@ public class Viewer extends LoginCheckRoute implements HasUrlParameter<String> {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "username", type = String.class)},
             locals = {@APILocals(name = "u", type = User.class),
@@ -620,7 +620,7 @@ public class Viewer extends LoginCheckRoute implements HasUrlParameter<String> {
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "param", type = String.class)},
             locals = {@APILocals(name = "manuscript", type = Manuscript.class),

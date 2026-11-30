@@ -247,7 +247,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         return details;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Button.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "listener", type = ComponentEventListener.class)},
@@ -430,7 +430,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         return states;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "text", type = LocalizationKey.class),
                     @APIParameter(name = "theme", type = String.class)},
@@ -668,7 +668,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
      * The words that change, word by word: from the book now to the text that is applied (it follows what the user writes), and
      * for a conflict also what each side did since the run started.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "field", type = MergePlan.Field.class),
                     @APIParameter(name = "toApply", type = TextArea.class)},
@@ -700,7 +700,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         return details;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Span.class),
             parameters = {@APIParameter(name = "text", type = LocalizationKey.class)},
             locals = {@APILocals(name = "heading", type = Span.class)})
@@ -736,7 +736,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
      * The data of the field is JSON: the data that is applied, read only, with what to do with it. The user puts it together in the
      * dialog of the JSON merge, which remembers what they decided while this one is open.
      */
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "item", type = MergePlan.Item.class),
                     @APIParameter(name = "field", type = MergePlan.Field.class),
@@ -886,7 +886,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         return value == null ? "" : value;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "value", type = String.class)})
@@ -894,7 +894,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         return readOnlyArea(label, value);
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = TextArea.class),
             parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "value", type = String.class)},
@@ -909,7 +909,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         return area;
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = LocalizationKey.class),
             parameters = {@APIParameter(name = "field", type = String.class)})
     private LocalizationKey fieldText(String field) {

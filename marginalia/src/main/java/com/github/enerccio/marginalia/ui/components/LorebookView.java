@@ -744,7 +744,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         grid.setItemDetailsRenderer(new ComponentRenderer<>(this::createEntryDetailLayout));
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),
@@ -1017,7 +1017,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         }
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "payloadField", type = TextArea.class)},
             locals = {@APILocals(name = "payload", type = String.class),

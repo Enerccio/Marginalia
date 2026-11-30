@@ -45,7 +45,7 @@ public class Reset extends LoginCheckRoute {
         showLogin();
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = String.class))
     @Override
     protected String getAppAdditionalInformation() {
@@ -82,7 +82,7 @@ public class Reset extends LoginCheckRoute {
         return userService.authenticate(userName, password, clientAddress());
     }
 
-    @PublicAPI(from = "1.9.1",
+    @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "username", type = String.class)},
             locals = {@APILocals(name = "u", type = User.class),
