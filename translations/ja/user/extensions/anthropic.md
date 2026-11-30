@@ -5,101 +5,81 @@ order: 25
 
 # Anthropic Claude
 
-Adds Anthropic's Claude models as an [inference provider](../inference-providers.md), over Anthropic's own API instead of
-an OpenAI-compatible one.
+Anthropic の Claude モデルを[推論プロバイダー](../inference-providers.md)として追加します。OpenAI 互換の API ではなく、Anthropic 独自の API を使います。
 
-Claude is also reachable through aggregators such as OpenRouter with the normal *OpenAI Compatible* provider. This extension
-talks to the Claude API directly (the Anthropic SDK), which gives the things a compatible endpoint doesn't: the **summaries
-of the model's thinking** shown as reasoning, the effort of Claude 4.6 and later models, and the exact token counts Anthropic
-reports and counts.
+Claude は、通常の *OpenAI Compatible* プロバイダーを使い、OpenRouter などのアグリゲーター経由でも利用できます。この拡張機能は Claude API と直接通信するため（Anthropic SDK を使用）、互換エンドポイントでは得られない機能が使えます。推論として表示される**モデルの思考の要約**、Claude 4.6 以降のモデルの effort、そして Anthropic が報告・計測する正確なトークン数です。
 
-!!!warning Your story text goes to Anthropic
-Every request of an AI that uses this provider - the prompt with the story, the lorebook entries and the summaries, the
-answers of the model, the files and pictures an agent or a command sends - is sent to Anthropic's servers
-(`api.anthropic.com`, or the proxy you set). Anthropic's terms and privacy policy for the API decide what happens to it there
-(retention, safeguards that can decline a request). The other providers send to the server you chose, which may be your own.
-Do not use this provider for text you may not send to Anthropic. On a server shared with other users, an administrator who
-shares an AI of this provider sends the story text of everybody who uses it to Anthropic.
+!!!warning あなたの物語の文章は Anthropic に送信されます
+このプロバイダーを使う AI のリクエストは、すべて Anthropic のサーバー（`api.anthropic.com`、または設定したプロキシ）に送信されます。物語、ロアブックの項目、要約を含むプロンプト、モデルの回答、エージェントやコマンドが送るファイルや画像が対象です。送信先でのデータの扱い（保持期間や、リクエストを拒否することがある安全対策）は、Anthropic の API の利用規約とプライバシーポリシーによって決まります。ほかのプロバイダーは、あなたが選んだサーバー（自分のサーバーの場合もあります）に送信します。
+Anthropic に送ってはいけない文章には、このプロバイダーを使わないでください。ほかのユーザーと共有しているサーバーで、管理者がこのプロバイダーの AI を共有すると、それを使うすべての人の物語の文章が Anthropic に送信されます。
 !!!
 
-## Installing
+<a id="installing"></a>
 
-Load the extension in *Admin → Extensions*, as described in [Managing extensions](../administration/extensions.md).
-The JAR is large (about 36 MB): it contains Anthropic's SDK and the libraries only the SDK needs. Nothing else in
-Marginalia uses them.
+## インストール
 
-Once it is loaded, the **Type** list of the inference provider dialog has a new entry, **Extension**, and the **Provider**
-list at the top of the *Per Type Settings* tab offers **Anthropic Claude** (it is chosen for you while it is the only one).
-Without a loaded extension that provides AIs, **Extension** is not offered.
+[拡張機能の管理](../administration/extensions.md)の説明に従って、*Admin → Extensions* で拡張機能を読み込みます。
+JAR は大きめです（約 36 MB）。Anthropic の SDK と、SDK だけが必要とするライブラリが含まれています。Marginalia のほかの部分では使われません。
 
-## Adding a Claude provider
+読み込むと、推論プロバイダーのダイアログの **Type** の一覧に **Extension** という項目が加わり、*Per Type Settings* タブ上部の **Provider** の一覧で **Anthropic Claude** を選べるようになります（これしかない場合は自動的に選択されます）。
+AI を提供する拡張機能が読み込まれていないと、**Extension** は表示されません。
 
-1. Get an API key in the [Claude Console](https://platform.claude.com).
-2. On the **Inference Providers** tab click **Add Inference Provider**, enter a **Name**, choose the type **Extension** and
-   the provider **Anthropic Claude**.
-3. Fill in the *General Settings* (context size, response size, [reasoning](#reasoning)) and the settings of the
-   provider on the *Per Type Settings* tab, then click **Test Connection**.
+<a id="adding-a-claude-provider"></a>
 
-| Field | |
+## Claude プロバイダーを追加する
+
+1. [Claude Console](https://platform.claude.com) で API キーを取得します。
+2. **Inference Providers** タブで **Add Inference Provider** をクリックし、**Name** を入力して、タイプに **Extension**、プロバイダーに **Anthropic Claude** を選びます。
+3. *General Settings*（コンテキストサイズ、応答サイズ、[推論](#reasoning)）と、*Per Type Settings* タブのプロバイダー設定を入力してから、**Test Connection** をクリックします。
+
+| 項目 | |
 |---|---|
-| **Api Key** | The key of the Claude Console. It is stored encrypted and not shown again; when you edit the provider, click **Reset** to enter another one. |
-| **Model** | The model to use, e.g. `claude-opus-5-5` or `claude-sonnet-5-5`. **Refresh** lists the models your key can use; you can type a name that is not in the list. |
-| **URL** | Optional. Empty uses Anthropic's API (`api.anthropic.com`), set it to send the requests through a proxy. |
-| **Timeout (seconds)** | How long to wait for Anthropic to answer, and for more text once it started writing. The default is 300. |
-| **Retries** | How often a request is repeated when Anthropic answers with a rate limit (429) or a server error (5xx, also 529 *overloaded*), or cannot be reached. The default is 2, 0 turns retrying off. |
+| **Api Key** | Claude Console のキーです。暗号化して保存され、再び表示されることはありません。プロバイダーを編集するときに別のキーを入力するには、**Reset** をクリックします。 |
+| **Model** | 使うモデルです（例: `claude-opus-5-5` や `claude-sonnet-5-5`）。**Refresh** をクリックすると、あなたのキーで使えるモデルが一覧表示されます。一覧にない名前を入力することもできます。 |
+| **URL** | 省略できます。空欄の場合は Anthropic の API（`api.anthropic.com`）を使います。プロキシ経由でリクエストを送る場合に設定します。 |
+| **Timeout (seconds)** | Anthropic の応答を待つ時間と、書き始めた後に続きの文章を待つ時間です。デフォルトは 300 です。 |
+| **Retries** | Anthropic がレート制限（429）やサーバーエラー（5xx。529 *overloaded* も含みます）を返したとき、または接続できないときに、リクエストをやり直す回数です。デフォルトは 2 で、0 にすると再試行しません。 |
 
-**Test Connection** lists the models and asks the chosen one for a few tokens, with the values in the dialog (before you
-save them).
+**Test Connection** は、ダイアログに入力されている値（保存前の値）を使って、モデルの一覧を取得し、選んだモデルに数トークンの生成を依頼します。
 
-![The Per Type Settings of the Anthropic Claude provider](../../images/plugin-anthropic.png)
+![Anthropic Claude プロバイダーの Per Type Settings](../../images/plugin-anthropic.png)
 
-![The Inference Providers list with a Claude provider](../../images/plugin-anthropic-list.png)
+![Claude プロバイダーを含む Inference Providers の一覧](../../images/plugin-anthropic-list.png)
 
-## Reasoning
+<a id="reasoning"></a>
 
-The reasoning settings are those of the general settings of the provider, like for any provider:
+## 推論
 
-- With **Enabled Reasoning** off nothing about thinking is sent. The models that think by default (Opus 5.5 can't be told
-  not to) do, and their thinking is not shown; the others do not think.
-- With it on, the model sends summaries of its thinking and they are shown as the reasoning of the story part. For Claude 4.6
-  and later the **Reasoning Effort** is the effort of the model (low, medium, high) with adaptive thinking: the model decides
-  how much to think. For the earlier models (Claude 4.5 and before, Haiku 4.5 among them) it is a budget of 1 024, 8 192 or
-  24 576 thinking tokens. **None** is the same as off.
+推論の設定は、ほかのプロバイダーと同じく、プロバイダーの一般設定にあるものを使います。
 
-Thinking tokens count as generated tokens, and they are taken from the response size you set: if the model uses it all for
-thinking, the story part comes back empty and the error says the response size was used up. Raise **Max Response Tokens**
-or lower the effort. Claude needs a response size on every request: when neither the provider nor the protocol sets one,
-16 000 is used.
+- **Enabled Reasoning** がオフの場合、思考に関する指定は何も送られません。デフォルトで思考するモデル（Opus 5.5 には思考しないよう指示できません）は思考しますが、その内容は表示されません。それ以外のモデルは思考しません。
+- オンの場合、モデルは思考の要約を送り、物語のパートの推論として表示されます。Claude 4.6 以降では、**Reasoning Effort** はアダプティブ思考におけるモデルの effort（low、medium、high）で、どれだけ考えるかはモデルが決めます。それより前のモデル（Claude 4.5 以前。Haiku 4.5 も含みます）では、1 024、8 192、24 576 の思考トークンの予算になります。**None** はオフと同じです。
 
-## What works
+思考トークンは生成トークンに数えられ、設定した応答サイズから差し引かれます。モデルが応答サイズをすべて思考に使い切ると、物語のパートは空で返され、応答サイズを使い切ったというエラーが表示されます。**Max Response Tokens** を増やすか、effort を下げてください。Claude では、すべてのリクエストに応答サイズが必要です。プロバイダーにもプロトコルにも設定されていない場合は、16 000 が使われます。
 
-Everything a story needs works as with an OpenAI-compatible provider: streaming, stopping a generation, summaries,
-[extensions that call the model](index.md), functions the model can call (the
-[Name generator](name-generator.md) offers some), and pictures (JPEG, PNG, GIF, WebP), PDF and text files attached to a
-message. The tokens a user uses are counted in the **Tokens sent** and **Tokens generated** columns from the numbers
-Anthropic reports (tokens read from the cache and written to it count as sent), and the
-[limits](../inference-providers.md#limits-of-shared-providers) of a shared provider apply.
+<a id="what-works"></a>
 
-The token counts shown in the story (the size of a part, the prompt) are counted by Anthropic (the `count_tokens` request of
-the model), once for each text: the answers are remembered. When Anthropic cannot be asked (no key, no network, an error),
-Marginalia estimates the count itself for a minute and then tries again; a text that is saved or edited while another save is
-going on is estimated too.
+## できること
 
-Two things differ from other providers:
+物語に必要な機能は、OpenAI 互換プロバイダーと同じようにすべて使えます。ストリーミング、生成の停止、要約、[モデルを呼び出す拡張機能](index.md)、モデルが呼び出せる関数（[名前ジェネレーター](name-generator.md)がいくつか提供しています）、そしてメッセージに添付した画像（JPEG、PNG、GIF、WebP）、PDF、テキストファイルです。
+ユーザーが使ったトークンは、Anthropic が報告する数値をもとに **Tokens sent** 列と **Tokens generated** 列に集計されます（キャッシュから読み込んだトークンと書き込んだトークンは、送信分として数えます）。共有プロバイダーの[上限](../inference-providers.md#limits-of-shared-providers)も適用されます。
 
-- **Temperature, top p and the penalties of the protocol are not sent.** The current Claude API refuses them; the model
-  samples with its own settings. The response size of the protocol is used.
-- A conversation has to start and end with a message of the user, and Claude does not continue an answer. The prompt of a
-  book always does; a request from an extension that does not is refused with a "bad request" error.
+物語に表示されるトークン数（パートのサイズ、プロンプト）は、Anthropic が数えたものです（モデルの `count_tokens` リクエストを使います）。数えるのは文章ごとに一度だけで、結果は記憶されます。Anthropic に問い合わせできない場合（キーがない、ネットワークがない、エラーが起きた）は、Marginalia が 1 分間は自分でトークン数を見積もり、その後もう一度試します。別の保存の処理中に保存または編集された文章も、見積もりになります。プロンプトと一緒に送られるロアの画像も、同じように Anthropic が数えます。
 
-## When the extension is not loaded
+ほかのプロバイダーと異なる点が 2 つあります。
 
-The providers you created stay in the list when the extension is unloaded, with the type *Extension: anthropic*, and
-work again when the extension is loaded. While it is not loaded, a book that uses such a provider can't generate: the error
-tells you to load the extension or to choose another provider. The provider can still be opened and its general settings
-changed; the Claude settings are only shown when the extension is loaded, and they are not touched.
+- **プロトコルの temperature、top p、ペナルティは送信されません。** 現在の Claude API はこれらを受け付けないため、モデルは独自の設定でサンプリングします。プロトコルの応答サイズは使われます。
+- 会話はユーザーのメッセージで始まり、ユーザーのメッセージで終わる必要があります。また、Claude は回答の続きを書きません。本のプロンプトは常にこの条件を満たしています。条件を満たさない拡張機能からのリクエストは、「bad request」エラーで拒否されます。
 
-## Not supported
+<a id="when-the-extension-is-not-loaded"></a>
 
-- **Amazon Bedrock, Google Vertex AI and Microsoft Foundry.** Only API keys of the Claude API are supported.
-- Prompt caching and the tools that run on Anthropic's servers (web search, code execution).
+## 拡張機能が読み込まれていない場合
+
+拡張機能をアンロードしても、作成したプロバイダーは *Extension: anthropic* というタイプで一覧に残り、拡張機能を読み込むとまた使えるようになります。読み込まれていない間は、そのプロバイダーを使う本では生成できません。エラーには、拡張機能を読み込むか、別のプロバイダーを選ぶよう表示されます。プロバイダーを開いて一般設定を変更することは引き続きできます。Claude の設定は拡張機能が読み込まれているときだけ表示され、変更されずに保たれます。
+
+<a id="not-supported"></a>
+
+## 対応していないもの
+
+- **Amazon Bedrock、Google Vertex AI、Microsoft Foundry。** 対応しているのは Claude API の API キーのみです。
+- プロンプトキャッシュと、Anthropic のサーバー上で実行されるツール（ウェブ検索、コード実行）。

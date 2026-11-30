@@ -1,63 +1,72 @@
 ---
-label: Traducteur de langues construites
+label: Traducteur de conlang
 order: 17
 ---
 
-# Traducteur de langues construites
+# Traducteur de conlang
 
-Permet aux personnages de votre histoire de parler une langue construite. Vous décrivez la langue (ses règles et ses mots), et le modèle écrit les **discours directs** des personnages qui la parlent dans cette langue, tandis que l'histoire conserve l'anglais qui se cache derrière.
+Permet aux personnages de votre histoire de parler une langue construite. Vous décrivez la langue (ses règles et ses mots) et le modèle
+écrit le **discours direct** des personnages qui la parlent dans cette langue, tandis que l'histoire conserve l'anglais qui se trouve derrière.
 
 !!!
-Le texte de l'histoire contient la **langue construite**. Tout ce qui lit l'histoire pour un modèle (la génération suivante, les résumés, l'analyse du lorebook, les annotations, les autres extensions) lit l'**anglais** à partir duquel le discours a été traduit. Ainsi, le modèle n'a jamais besoin de comprendre votre langue pour poursuivre l'histoire. Un clic sur un discours traduit affiche l'anglais.
+Le texte de l'histoire contient le **conlang**. Tout ce qui lit l'histoire à destination d'un modèle (la génération suivante, les résumés,
+l'analyse du lorebook, les annotations, les autres extensions) lit l'**anglais** à partir duquel le discours a été traduit, si bien que le modèle n'a jamais
+besoin de comprendre votre langue pour poursuivre l'histoire. Un clic sur un discours traduit affiche l'anglais.
 !!!
 
-!!!warning En cours de développement
-L'extension fonctionne pour une personne qui utilise les écrans décrits ici et, par l'intermédiaire des [commandes](#commands), pour un agent. Le téléphone ne propose qu'une partie des fonctions, voir [Limites](#limits).
+!!!warning Travail en cours
+L'extension fonctionne pour une personne qui utilise les écrans décrits ici et, au moyen de [commandes](#commands), pour un agent. Le téléphone n'en propose qu'une partie, voir
+[Limites](#limits).
 !!!
 
 <a id="the-idea"></a>
 
-## L'idée
+## Le principe
 
-1. Une **langue** est constituée de deux éléments : des **règles** (un texte rédigé pour le modèle, à la manière d'un livre de grammaire) et un **lexique** (les mots, rédigés surtout par le modèle et évalués par vous). Les langues sont conservées une seule fois dans vos paramètres, et un nombre quelconque de livres peuvent les utiliser.
-2. Un **livre** (ou un dossier de livres) choisit sa langue. Une partie est traduite **à la main** depuis son menu, **automatiquement** lorsqu'elle est définitive, ou **par plage**.
-3. Une seule requête au modèle par partie classe chaque discours direct (est-il prononcé dans la langue, ou dans la langue commune de l'histoire, par ce personnage, et compris de l'interlocuteur ?) et traduit ceux qui sont dans la langue. Un mot qui manque à la langue est inventé selon les règles, **signalé avec la raison**, et ajouté au lexique comme **nouveau**, pour que vous l'acceptiez, le modifiiez, le verrouilliez ou le supprimiez.
-4. L'anglais est conservé (dans les données du livre, en tant que *source* du discours) et lu par chaque modèle. La langue construite est l'original : ce que vous modifiez à la main y reste, et une partie que vous éditez n'est jamais écrasée à votre insu.
+1. Une **langue**, ce sont deux choses : des **règles** (un texte, rédigé pour le modèle comme un livre de grammaire) et un **lexique** (les mots, écrits
+   pour la plupart par le modèle et jugés par vous). Les langues sont conservées dans vos paramètres, en un seul exemplaire, et autant de livres que voulu les utilisent.
+2. Un **livre** (ou un dossier de livres) choisit sa langue. Une partie est traduite **à la main** depuis son menu, **d'elle-même** lorsqu'elle
+   est finale, ou bien **toute une plage à la fois**.
+3. Une seule requête au modèle par partie classe chaque discours direct (est-il prononcé dans la langue, ou dans la langue commune de
+   l'histoire, par ce personnage, compris de celui qui écoute ?) et traduit le discours qui l'est. Un mot qui manque à la langue est inventé
+   d'après les règles, **signalé avec la raison**, et ajouté au lexique comme **nouveau**, pour que vous l'acceptiez, le modifiiez, le verrouilliez ou le jetiez.
+4. L'anglais est conservé (dans les données du livre, comme *source* du discours) et lu par tous les modèles. Le conlang est l'original :
+   ce que vous y changez à la main reste, et une partie que vous modifiez n'est jamais écrasée à votre insu.
 <a id="languages"></a>
 
 ## Langues
 
-Une langue se modifie dans **Paramètres → Paramètres des extensions → Conlang Translator**, le panneau qui liste vos langues.
+Une langue se modifie dans **Settings → Extension Settings → Conlang Translator**, le panneau qui liste vos langues.
 
-![Les langues dans les paramètres](../../images/plugin-conlang-settings.png)
+![Les langues dans les réglages](../../images/plugin-conlang-settings.png)
 
 | Bouton | |
 |---|---|
 | **New language** | Une langue vide. |
 | **Design a language** | Un [assistant](#the-designer) dans lequel le modèle propose chaque partie d'une nouvelle langue, que vous modifiez et acceptez. |
-| **Modifier** | L'[éditeur](#the-editor) de la langue sélectionnée. |
-| **Dupliquer** | Une copie indépendante avec un nouveau nom, mots compris. Utilisez-la pour essayer une modification (une copie est aussi le seul moyen d'avoir une langue *pour un seul livre* : un livre qui choisit une langue la partage avec tous les autres livres qui la choisissent). |
-| **Compare** | Apporte les modifications d'une autre langue dans la langue sélectionnée, après une [revue](#comparing-and-merging). |
-| **Exporter**, **Importer** | Une langue sous forme de document (JSON) : les règles et le lexique, sans les liens vers un livre. L'import d'une langue dont vous avez déjà le nom propose la revue des différences ou une nouvelle langue. |
-| **Supprimer** | Après une confirmation. |
+| **Edit** | L'[éditeur](#the-editor) de la langue sélectionnée. |
+| **Duplicate** | Une copie indépendante avec un nouveau nom, mots compris. Servez-vous-en pour essayer un changement (une copie est aussi le seul moyen d'avoir une langue *pour un seul livre* : un livre qui choisit une langue la partage avec tous les autres livres qui la choisissent). |
+| **Compare** | Apporte les changements d'une autre langue dans la langue sélectionnée, après une [relecture](#comparing-and-merging). |
+| **Export**, **Import** | Une langue sous forme de document (JSON) : les règles et le lexique, sans les liens avec un livre. L'importation d'une langue dont vous avez déjà le nom propose la relecture des différences ou une nouvelle langue. |
+| **Delete** | Après une question. |
 
-En haut se trouvent le **modèle et le protocole du concepteur**. Sous la liste figurent les choix que les livres et les dossiers **héritent** de vous : la langue, le fait qu'une partie soit traduite seule,
-et le modèle et le protocole de la traduction. Un livre ou un dossier peut définir les siens, voir [Choisir la langue d'un
-livre](#choosing-the-language-of-a-book). **Enregistrer** l'écran des paramètres pour conserver vos modifications (les mots qu'une traduction a ajoutés entre-temps
-ne sont pas perdus : une langue que vous n'avez pas touchée est relue lorsque l'écran est enregistré).
+En haut se trouvent le **modèle et le protocole du concepteur**. Sous la liste figurent les choix que les livres et les dossiers **héritent** de vous : la langue, si une partie est traduite d'elle-même,
+ainsi que le modèle et le protocole de la traduction. Un livre ou un dossier peut définir les siens, voir [Choisir la langue d'un
+livre](#choosing-the-language-of-a-book). Utilisez **Save** sur l'écran Settings pour conserver vos changements (les mots qu'une traduction a ajoutés entre-temps
+ne sont pas perdus : une langue à laquelle vous n'avez pas touché est relue lorsque l'écran est enregistré).
 
 <a id="the-editor"></a>
 
 ### L'éditeur
 
-L'éditeur est une fenêtre à cinq onglets ; il travaille sur une copie jusqu'à **Enregistrer**, et peut être redimensionné, déplacé et agrandi.
+L'éditeur est une fenêtre à cinq onglets ; il travaille sur une copie jusqu'à **Save**, et peut être redimensionné, déplacé et agrandi.
 
 | Onglet | |
 |---|---|
-| **Overview** | Le nom, une description pour vous, l'option **A hyphen is a part of a word** (désactivée : `thal-orun` et `thalorun` sont le même mot ; activée, le trait d'union fait partie de la forme), et le **example book** et le **example lorebook** que lit le concepteur. |
-| **Rules** | Les règles, en **sections** (sons et orthographe, grammaire, formation des mots...). Chaque section indique **qui la lit** : *the translator* (envoyée à chaque requête), *only the designer* (l'histoire de la langue, notes pour fabriquer des mots) ou *nobody* (vos propres notes). Le plugin n'analyse pas les règles : ce sont des textes destinés au modèle. |
-| **Categories** | Des groupes de mots (*People & Social*, *Nature*, *Particles*...). Le lexique est affiché et envoyé au modèle sous ces intitulés. Une catégorie **toujours envoyée** (particules, pronoms, nombres) est transmise à chaque requête, même lorsque le lexique est trop gros pour être envoyé en entier. |
-| **Registers** | Les registres de langue (*formal*, *soft*, *vulgar*, *archaic*...) avec une note. Un concept peut avoir une forme pour chaque registre ; le modèle choisit selon qui parle et à qui. |
+| **Overview** | Le nom, une description à votre usage, l'option **A hyphen is a part of a word** (désactivée : `thal-orun` et `thalorun` sont le même mot ; activée, le trait d'union appartient à la forme), ainsi que le **livre d'exemple** et le **lorebook d'exemple** que lit le concepteur. |
+| **Rules** | Les règles en **sections** (sons et orthographe, grammaire, formation des mots...). Chaque section indique **qui la lit** : *le traducteur* (envoyée à chaque requête), *seulement le concepteur* (l'histoire de la langue, des notes pour créer des mots) ou *personne* (vos propres notes). Le plugin n'analyse pas les règles : c'est du texte destiné au modèle. |
+| **Categories** | Des groupes de mots (*People & Social*, *Nature*, *Particles*...). Le lexique est affiché et envoyé au modèle sous ces titres. Une catégorie **toujours envoyée** (particules, pronoms, nombres) figure dans chaque requête, même quand le lexique est trop gros pour être envoyé en entier. |
+| **Registers** | Les styles de parole (*formel*, *doux*, *vulgaire*, *archaïque*...) avec une note. Un concept peut avoir une forme pour chaque registre ; le modèle choisit selon qui parle et à qui. |
 | **Lexicon** | Les mots, voir ci-dessous. |
 
 ![Les règles d'une langue](../../images/plugin-conlang-rules.png)
@@ -68,57 +77,57 @@ L'éditeur est une fenêtre à cinq onglets ; il travaille sur une copie jusqu'�
 
 ![Le lexique d'une langue](../../images/plugin-conlang-lexicon.png)
 
-La grille dispose d'une **recherche** (par mot ou par sens), de filtres par **catégorie** et par **statut**, et des actions **Add**, **Modifier**, **Accept**,
-**Lock**, **Retire**, **Supprimer** et **Accept all new**. Un mot comporte :
+La grille offre une **recherche** (par mot ou par sens), des filtres par **category** et par **status**, et les actions **Add**, **Edit**, **Accept**,
+**Lock**, **Retire**, **Delete** et **Accept all new**. Un mot possède :
 
-- la **forme** (la façon dont l'histoire l'écrit), éventuellement la forme dans un **script**, une **catégorie** et un **genre** (racine, composé, particule,
-  nom propre, nombre, expression);
-- un ou plusieurs **sens** (un homophone en a plusieurs, chacun avec une classe grammaticale et une note) et les **autres formes du concept**
-  (le mot formel, doux et vulgaire pour la même chose, affichés et envoyés ensemble);
-- la **justification** : pourquoi le modèle a choisi ce mot (la règle ou les racines). Vous la lisez pour juger le mot, et elle est reprise dans les requêtes suivantes
-  afin que l'invention suivante suive la même logique;
-- une **origine** : la vôtre, ou celle du modèle (avec la partie pour laquelle il a été inventé, le modèle et l'heure). Un mot du modèle que vous modifiez devient le vôtre;
-- un **statut** : **New** (le modèle l'a créé et vous ne l'avez pas encore examiné), **Accepted**, **Locked** (le modèle peut l'utiliser mais ne peut jamais le redéfinir) ou **Retired**
+- la **forme** (la façon dont l'histoire l'écrit), éventuellement la forme dans une **écriture**, une **category** et un **type** (racine, composé, particule,
+  nom, nombre, expression) ;
+- un ou plusieurs **sens** (un homophone en a plusieurs, chacun avec sa classe grammaticale et une note) et les **autres formes du concept**
+  (le mot formel, doux et vulgaire pour la même chose, affichés et envoyés ensemble) ;
+- la **justification** : pourquoi le modèle a choisi ce mot (la règle ou les racines). Vous la lisez pour juger le mot, et elle revient dans les requêtes ultérieures
+  afin que l'invention suivante suive la même logique ;
+- une **origine** : la vôtre, ou celle du modèle (avec la partie pour laquelle il a été inventé, le modèle et l'heure). Un mot du modèle que vous modifiez devient le vôtre ;
+- un **status** : **New** (le modèle l'a créé et vous ne l'avez pas encore regardé), **Accepted**, **Locked** (le modèle peut l'employer mais jamais le redéfinir) ou **Retired**
   (conservé, non proposé au modèle : pour un mot qui a été remplacé).
 
-Un mot dont le modèle a besoin mais qui manque au lexique n'est **jamais écarté parce qu'il est nouveau** : il est ajouté immédiatement, afin que la partie suivante dise la même chose de la même
-façon, et il reste en *New*. Une traduction qui utilise des mots absents du lexique et que le modèle **n'a pas** signalés est marquée, car
-personne ne peut savoir s'il s'agit d'une erreur.
+Un mot dont le modèle a besoin mais qui manque au lexique n'est **jamais écarté parce qu'il est nouveau** : il est ajouté aussitôt, de sorte que la partie suivante dit la même chose de la même
+façon, et il attend en tant que *New* (un onglet *Words* du livre déjà ouvert l'affiche immédiatement). Une traduction qui emploie des mots absents du lexique et que le modèle n'a **pas** signalés est marquée, car
+personne ne peut dire si le mot est une erreur.
 
 <a id="names-for-the-name-generator"></a>
 
-### Noms pour le générateur de noms
+### Des noms pour le Name generator
 
-L'onglet **Names** de l'éditeur rend la langue disponible pour le [générateur de noms](name-generator.md) : les noms qu'il produit sonnent comme la langue. Ajoutez une **catégorie de noms**
-(par exemple *Places* ou *People*), puis cochez les mots du lexique qui la composent. La **recherche** et le **filtre de catégorie** restreignent la liste, **Check all shown** et **Uncheck all shown**
-agissent sur les mots affichés, et **Preview names** produit 20 noms à partir des mots cochés à cet instant, avant que vous n'enregistriez quoi que ce soit. Le générateur de noms entraîne une chaîne de Markov sur les
-mots cochés, si bien qu'une catégorie a besoin de quelques mots (une douzaine ou plus donne de meilleurs noms).
+L'onglet **Names** de l'éditeur met la langue à la disposition du [Name generator](name-generator.md) : les noms qu'il donne sonnent comme la langue. Ajoutez une **catégorie de noms**
+(par exemple *Lieux* ou *Personnes*), puis cochez les mots du lexique dont elle est faite. La **recherche** et le **filtre de catégorie** restreignent la liste, **Check all shown** et **Uncheck all shown**
+agissent sur les mots affichés, et **Preview names** crée 20 noms à partir des mots cochés à ce moment-là, avant que vous n'enregistriez quoi que ce soit. Le Name generator entraîne une chaîne de Markov sur les mots
+cochés ; une catégorie a donc besoin de quelques mots (une douzaine ou plus donne de meilleurs noms).
 
-Seul votre choix est conservé, pas les mots : un mot que vous modifiez est lu tel qu'il est maintenant, et un mot que vous supprimez ou retirez est laissé de côté lorsque les noms sont produits. Après l'enregistrement des paramètres, la
-catégorie est proposée dans le générateur de noms (la boîte de dialogue **Outils** du générateur de lore et de la trame de l'arc, la commande `generate-names`, une exécution d'agent) sous la forme *Conlang - langue - catégorie*.
-Elle vous est propre : un autre utilisateur de l'installation ne voit que ses propres catégories.
+Seul votre choix est conservé, pas les mots : un mot que vous modifiez est lu tel qu'il est maintenant, et un mot que vous supprimez ou retirez est laissé de côté lorsque les noms sont créés. Une fois les réglages enregistrés, la
+catégorie est proposée dans le Name generator (la boîte de dialogue **Tools** du générateur de lore et du plan d'arc, la commande `generate-names`, l'exécution d'un agent) sous la forme *Conlang - langue - catégorie*.
+Elle vous est propre : un autre utilisateur de l'installation ne voit que ses catégories.
 
-![L'onglet Names : une catégorie de noms, les mots qui la composent et vingt noms produits à partir d'eux](../../images/plugin-conlang-names.png)
+![L'onglet Names : une catégorie de noms, les mots dont elle est faite et vingt noms qui en sont tirés](../../images/plugin-conlang-names.png)
 
 <a id="the-designer"></a>
 
 ### Le concepteur
 
-Le menu **Design with AI** de l'éditeur demande de l'aide au modèle, toujours avec la langue **telle qu'elle est** (ses règles, registres, catégories, lexique et le lorebook d'exemple), et
-toujours sous forme de **proposition** : rien n'est écrit avant que vous ne l'ayez relu.
+Le menu **Design with AI** de l'éditeur demande de l'aide au modèle, toujours avec la langue **telle qu'elle est** (ses règles, ses registres, ses catégories, son lexique et le lorebook d'exemple), et
+toujours sous forme de **proposition** : rien n'est écrit avant que vous l'ayez relu.
 
 ![Le menu du concepteur](../../images/plugin-conlang-designer-menu.png)
 
 | Action | |
 |---|---|
-| **Generate words...** | Des mots pour une catégorie, un nombre donné, avec une note (« la cuisine d'un camp de siège »). |
-| **Add a section with AI...** | Une nouvelle section des règles pour ce qui manque (nombres, couleurs, politesse) et les mots dont elle a besoin. |
-| **Rewrite a section...** | Le modèle réécrit une section selon votre demande. Le modèle renvoie la **section entière**, si bien qu'une section très longue est lente et coûteuse : gardez les sections courtes, un seul sujet chacune. |
-| **Review the language** | Une liste de contradictions, de lacunes et de mots qui cassent le système des sons, chacun avec une section et une correction. Rien n'est modifié. |
-| **Ask the designer...** | Une conversation ; une réponse contenant des mots ou des sections peut être relue comme des modifications. |
+| **Generate words...** | Des mots pour une catégorie, en nombre choisi, avec une note (« la cuisine d'un camp de siège »). |
+| **Add a section with AI...** | Une nouvelle section des règles pour ce qui leur manque (nombres, couleurs, politesse) et les mots dont elle a besoin. |
+| **Rewrite a section...** | Le modèle réécrit une section selon votre demande. Il renvoie la **section entière**, si bien qu'une section très longue est lente et coûteuse : gardez des sections courtes, un sujet par section. |
+| **Review the language** | Une liste des contradictions, des lacunes et des mots qui enfreignent le système phonétique, chacun avec une section et une correction. Rien n'est modifié. |
+| **Ask the designer...** | Une conversation ; une réponse contenant des mots ou des sections peut être relue sous forme de changements. |
 
-**Design a language** dans le panneau est un assistant en sept étapes (le cahier des charges, les sons, l'écriture, la grammaire, la formation des mots, les premiers mots par catégorie, et un test avec
-des phrases). Chaque étape est une section que le modèle propose et que vous modifiez, affinez avec une note et acceptez ; la langue n'existe que dans la fenêtre jusqu'à **Terminer**.
+**Design a language**, dans le panneau, est un assistant en sept étapes (le cahier des charges, les sons, l'écriture, la grammaire, la formation des mots, les premiers mots par catégorie et un test avec
+des phrases). Chaque étape est une section que le modèle propose et que vous modifiez, affinez avec une note et acceptez ; la langue n'existe que dans la fenêtre jusqu'à **Finish**.
 
 ![L'assistant qui conçoit une langue](../../images/plugin-conlang-wizard.png)
 
@@ -126,95 +135,117 @@ des phrases). Chaque étape est une section que le modèle propose et que vous m
 
 ### Comparer et fusionner
 
-**Compare** (et l'import d'une langue que vous possédez déjà) ouvre une fenêtre avec les différences entre deux langues, chacune sur une ligne avec une case à cocher : ce qui a été ajouté,
-modifié, supprimé ou déplacé parmi les champs, règles, catégories, registres, mots et catégories de noms de la langue. Une modification que les deux côtés ont faite différemment est un **conflit** :
-votre valeur est conservée jusqu'à ce que vous choisissiez la leur ou que vous écriviez la vôtre. Ce que vous retenez est écrit dans la langue à l'écran, puis enregistré lorsque vous enregistrez l'écran des paramètres. La
-même fenêtre montre ce que le concepteur propose.
+**Compare** (ainsi que l'importation d'une langue que vous avez déjà) ouvre une fenêtre présentant les différences entre deux langues, chacune sur une ligne avec une case à cocher : ce qui a été ajouté,
+modifié, supprimé ou déplacé parmi les champs de la langue, les règles, les catégories, les registres, les mots et les catégories de noms. Un changement que les deux côtés ont fait différemment est un **conflit** :
+votre valeur est conservée jusqu'à ce que vous choisissiez la leur ou que vous écriviez la vôtre. Ce que vous retenez est écrit dans la langue à l'écran, et enregistré lorsque vous sauvegardez l'écran Settings. La
+même fenêtre montre ce que propose le concepteur.
 
-![La revue des différences entre deux langues](../../images/plugin-conlang-review.png)
-
+![La relecture des différences entre deux langues](../../images/plugin-conlang-review.png)
 <a id="choosing-the-language-of-a-book"></a>
 
 ## Choisir la langue d'un livre
 
-L'onglet **Prompts** de la fenêtre du livre, sous *Extension Settings*, contient les champs de l'extension ; la fenêtre du dossier a les mêmes. Vide signifie *hériter* : le dossier
-au-dessus, puis les paramètres de votre utilisateur.
+L'onglet **Prompts** de la fenêtre du livre, sous *Extension Settings*, contient les champs de l'extension ; la fenêtre du dossier propose les mêmes. Un champ vide signifie *hériter* : du dossier
+parent, puis des réglages de votre compte utilisateur.
 
 ![Les champs d'un livre](../../images/plugin-conlang-book.png)
 
 | Champ | |
 |---|---|
 | **Language of the speech** | La langue dans laquelle le livre est traduit. Vide : le livre n'est pas traduit. |
-| **Translate a new part by itself** | Une partie est traduite lorsqu'elle est définitive : après une génération, après l'annotation automatique et la réécriture si le livre les prévoit, comme une étape de [ce qui suit la partie](../books/story-editor.md#what-follows-a-generated-part) (le panneau des exécutions le montre, son **Arrêter** l'arrête). |
+| **Translate a new part by itself** | Une partie est traduite quand elle est définitive : après une génération, après l'annotation et la réécriture automatiques si le livre en a, comme l'une des étapes de [ce qui suit la partie](../books/story-editor.md#what-follows-a-generated-part) (le panneau des exécutions l'affiche, et son bouton **Stop** l'arrête). |
 | **Model of the translation**, **Protocol of the translation** | Vide : le modèle et le protocole du livre, sinon vos valeurs par défaut. |
 | **Readers of the published book see** | Ce que montre la [visionneuse](#the-viewer). |
+
 <a id="the-conlang-tab-of-the-book"></a>
 
 ## L'onglet Conlang du livre
 
-La fenêtre de l'histoire comporte un onglet **Conlang** (dans le même dock que les chapitres et le lorebook ; faites-le glisser où vous voulez) pour la langue de *ce* livre. Il comporte quatre onglets
-qui lui sont propres, et **Actualiser** relit la langue après que vous l'avez modifiée dans la fenêtre du livre. Un livre [avec plusieurs langues](#more-than-one-language-in-a-book) dispose d'un champ
-à côté de **Actualiser** qui choisit laquelle des langues concernent les onglets *Mots*, *Locuteurs* et *Traduction rapide*.
+La fenêtre de l'histoire possède un onglet **Conlang** (dans le même dock que les chapitres et le lorebook ; faites-le glisser où vous voulez) consacré à la langue de *ce* livre. Il a lui-même
+quatre onglets, et **Refresh** relit la langue après que vous l'avez modifiée dans la fenêtre du livre. Un livre qui a [plus d'une langue](#more-than-one-language-in-a-book) présente à côté de **Refresh**
+un champ qui permet de choisir celle que concernent les onglets *Words*, *Speakers* et *Quick translate*.
 
-<a id="words"></a>
+### Words
 
-### Mots
+Le lexique de la langue du livre, avec la recherche, les filtres et les actions de l'[éditeur](#the-lexicon) : cherchez un mot pendant que vous écrivez, modifiez-le, acceptez les mots que le
+modèle a inventés, verrouillez-en un ou mettez-le au rebut. La modification est aussitôt enregistrée dans votre bibliothèque (les mots qu'une traduction a ajoutés entre-temps ne sont pas perdus).
 
-Le lexique de la langue du livre, avec la recherche, les filtres et les actions de l'[éditeur](#the-lexicon) : consulter un mot pendant l'écriture, le modifier, accepter les mots inventés par le modèle, verrouiller ou retirer un mot. La modification est enregistrée dans votre bibliothèque immédiatement (les mots ajoutés entre-temps par une traduction ne sont pas perdus).
+### Speakers
 
-<a id="speakers"></a>
+Qui parle la langue **dans ce livre**. Les locuteurs appartiennent au livre, et non à la langue : la même langue est parlée par d'autres personnes dans une autre histoire, si bien qu'une langue
+que vous dupliquez, exportez ou comparez n'emporte aucun personnage.
 
-### Locuteurs
+Par défaut, **tout le monde parle la langue sauf les personnages indiqués** (ou, à l'inverse, seuls ceux qui sont indiqués). Ce n'est que la règle par défaut : le
+texte l'emporte sur elle (« dit-elle dans la langue commune », « le garde ne comprit pas un mot ») et le modèle décide pour chaque réplique. Pour chaque personnage,
+vous pouvez noter le **genre** (une langue qui marque le genre se trompe quand la partie dit seulement « elle ») et la **voix** (« formelle, sèche, grossière »), que
+le modèle fait correspondre aux registres de la langue. Les modifications sont aussitôt enregistrées dans le livre.
 
-Qui parle la langue **dans ce livre**. Les locuteurs appartiennent au livre, et non à la langue : la même langue est parlée par d'autres personnes dans une autre histoire ; une langue que vous dupliquez, exportez ou comparez n'emporte donc aucun personnage.
-
-Par défaut, **tout le monde parle la langue, à l'exception des personnages listés** (ou, à l'inverse, seuls les personnages listés la parlent). Ce n'est qu'une valeur par défaut : le texte la remplace (« elle dit dans la langue commune », « le garde ne comprenait pas un mot »), et le modèle décide pour chaque réplique. Pour chaque personnage, vous pouvez noter le **genre** (une langue qui marque le genre se trompe si le passage dit seulement « elle ») et la **voix** (« formelle, sèche, rude »), que le modèle fait correspondre aux registres de la langue. Les modifications sont enregistrées dans le livre immédiatement.
-
-Chaque personnage peut aussi avoir un niveau de **compréhension** : *ne comprend rien*, *connaît quelques mots*, *suit l'essentiel* ou *suit tout*. Laissez le champ vide (ou choisissez *suit tout*) et les modèles ne reçoivent aucune information à ce sujet. Utilisez-le pour les personnes qui entendent la langue sans la parler : *Tomáš : ne comprend rien*, *Autres villageois : suit l'essentiel* (le nom n'est qu'un texte, donc un groupe convient). Les niveaux sont **statiques pour tout le livre** et sont transmis aux modèles comme simple information ; ce que fait un personnage de cette information relève du modèle, et vous pouvez toujours préciser davantage dans les instructions (« Tomáš ne comprend pas ce qu'ils disent »). Ils atteignent les modèles de deux façons : le **modèle de l'histoire** reçoit un court message avec les niveaux (inséré dans le prompt comme la Note de l'auteur ; la case au-dessus de la liste le désactive, et le nombre indique à partir de combien de messages en partant de la fin il est inséré) ; et le modèle qui **relit un passage** (*Annoter avec l'IA*) les reçoit sous forme de section des faits, afin de pouvoir signaler un personnage qui réagit à des mots qu'il ne comprend pas. Si vous préférez placer vous-même le texte, désactivez l'insertion et utilisez la [macro](../templates/macros.md#commands) {%{`{{command::conlang-understanding}}`}%} dans un modèle ; elle accepte une liste facultative de personnages à conserver.
+Chaque personnage peut aussi avoir un niveau de **compréhension** : *understands nothing*, *knows a few words*, *follows most of it* ou *follows everything*. Laissez-le vide (ou sur *follows everything*) et
+rien n'est dit aux modèles. Servez-vous-en pour les gens qui entendent la langue sans la parler : *Tomáš : understands nothing*, *Les autres villageois : follows most of it* (le nom n'est que du texte, un groupe convient donc aussi). Les niveaux sont
+**fixes pour tout le livre** et sont transmis aux modèles à titre d'information ; ce qu'un personnage en fait est laissé au modèle, et vous pouvez toujours en dire plus dans les instructions (« Tomáš ne comprend pas ce qu'ils disent »).
+Ils parviennent aux modèles de deux façons : le **modèle qui écrit l'histoire** reçoit un court message indiquant les niveaux (inséré dans le prompt comme l'Author's Note ; la case à cocher au-dessus de la liste le désactive et le nombre indique à combien de
+messages de la fin il se place), et le modèle qui **relit une partie** (*Annotate with AI*) les reçoit dans une section des faits, ce qui lui permet de signaler un personnage qui réagit à des mots qu'il ne peut pas suivre. Si vous préférez
+placer le texte vous-même, désactivez l'insertion et utilisez la [macro](../templates/macros.md#commands) {%{`{{command::conlang-understanding}}`}%} dans un modèle de prompt ; elle accepte une liste facultative de personnages à conserver.
 
 ![L'onglet Conlang : les locuteurs, et deux personnages qui ne suivent pas la langue](../../images/plugin-conlang-tab.png)
 
-<a id="languages"></a>
+### Languages
 
-### Langues
+Les autres langues du livre, en plus de celle que désigne son champ **Language of the speech** : voir [Plus d'une langue dans un livre](#more-than-one-language-in-a-book).
 
-Les autres langues du livre, en plus de celle que désigne son champ **Langue de la parole** : voir [Plusieurs langues dans un livre](#more-than-one-language-in-a-book).
+### Quick translate
 
-<a id="quick-translate"></a>
-
-### Traduction rapide
-
-Écrivez un texte en anglais (une phrase, un nom, une réplique que vous n'avez pas encore écrite), éventuellement qui le dit et à qui, puis appuyez sur **Traduire** : le modèle le traduit dans la langue du livre, avec les règles, les registres et le lexique, ainsi que les notes des personnages nommés dans le texte. Rien n'est écrit dans l'histoire. Le résultat comprend la traduction, une note sur les choix, et les **mots dont la traduction avait besoin** et que le lexique ne contenait pas, chacun avec son sens et sa raison ; sélectionnez ceux que vous voulez, puis **Importer les mots sélectionnés** : ils entrent dans le lexique comme *nouveaux*, comme les mots d'un passage traduit. Les mots de la traduction qui ne figurent ni dans le lexique ni dans la liste sont signalés en avertissement.
+Écrivez un texte en anglais (une expression, un nom, une réplique que vous n'avez pas encore écrite), indiquez si vous le souhaitez qui le dit et à qui, puis appuyez sur **Translate** : le modèle le traduit dans la
+langue du livre en s'appuyant sur les règles, les registres et le lexique, ainsi que sur les notes des personnages nommés dans le texte. Rien n'est écrit dans l'histoire. Le résultat comprend la
+traduction, une note sur les choix effectués et les **mots dont la traduction avait besoin** et qui manquaient au lexique, chacun avec son sens et sa raison d'être ; sélectionnez ceux que vous voulez et **Import the selected words** :
+ils entrent dans le lexique comme *new*, de la même façon que les mots d'une partie traduite. Les mots de la traduction qui ne sont ni dans le lexique ni signalés sont listés en guise d'avertissement.
 
 <a id="more-than-one-language-in-a-book"></a>
 
-## Plusieurs langues dans un livre
+## Plus d'une langue dans un livre
 
-Une épopée peut avoir une langue pour les elfes, une autre pour les nains et une troisième pour les orques. Un livre désigne **une langue en premier** (le champ ci-dessus, que peuvent aussi fournir un dossier ou vos paramètres), et l'onglet **Langues** de l'onglet **Conlang** ajoute **d'autres langues** depuis votre bibliothèque, une à une, et les retire de nouveau.
+Une épopée peut avoir une langue pour les elfes, une autre pour les nains et une troisième pour les orques. Un livre désigne **d'abord une langue** (le champ ci-dessus, qu'un dossier ou vos réglages peuvent aussi fournir),
+et l'onglet **Languages** de l'onglet **Conlang** ajoute **d'autres langues** de votre bibliothèque, une par une, et permet de les retirer.
 
-- **Chaque langue a ses propres locuteurs.** L'onglet *Locuteurs* concerne la langue que choisit le champ en haut. La première langue est parlée par tout le monde, à l'exception des personnages que vous listez, comme auparavant ; **une langue que vous ajoutez démarre avec « seuls les personnages listés la parlent », sans personne listé**, de sorte qu'elle ne réclame rien tant que vous n'avez pas indiqué qui la parle. Listez un personnage comme exception de la première langue lorsqu'une autre langue est la sienne, sinon la première langue sera aussi demandée pour sa parole (une parole que deux langues revendiquent reste à celle qui est demandée en premier). Un personnage peut parler plusieurs langues (listez-les dans les deux ; le texte du passage indique au modèle laquelle est employée pour une réplique).
-- **Une requête par langue.** Une requête ne contient que les règles et le lexique d'une seule langue, et seulement les répliques de ses locuteurs ; un passage contenant les répliques de deux langues donne lieu à deux requêtes, l'une après l'autre. La seconde lit le passage avec l'anglais des répliques de la première et laisse ces répliques traduites. Un passage dont le point de vue et les personnages présents sont tous hors des locuteurs d'une langue n'est pas soumis pour cette langue (un passage qui ne nomme aucun personnage est soumis pour chaque langue qui a des locuteurs).
-- **Un passage connaît sa langue.** Le popover, l'export et la visionneuse fonctionnent comme avant ; **Traduire les dialogues (langue construite)** pour une seule langue laisse les répliques des autres intactes, et **Remettre l'anglais** peut porter sur une langue ou sur toutes.
-- **Les menus demandent quelle langue** lorsque le livre en a plusieurs : le menu d'un passage (*Traduire les dialogues (langue construite)* : l'une des langues ou *Toutes les langues*) et le clic droit sur une phrase sélectionnée (une langue). **Traduire les passages (langue construite)** comporte un champ *Langue* (toutes les langues par défaut) ; *les passages non traduits* signifie « non traduits dans cette langue ».
-- **L'exécution automatique** traduit un nouveau passage dans chaque langue dont les locuteurs peuvent y figurer.
+- **Chaque langue a ses propres locuteurs.** L'onglet *Speakers* concerne la langue choisie dans le champ du haut. La première langue est parlée par tout le monde sauf les personnages que vous indiquez, comme auparavant ;
+  **une langue que vous ajoutez commence en mode « seuls les personnages indiqués la parlent », sans personne d'indiqué**, de sorte que rien n'est demandé pour elle tant que vous n'avez pas indiqué qui la parle. Inscrivez un personnage comme exception de la première
+  langue quand une autre langue est la sienne, sans quoi la première langue est demandée aussi pour ses répliques (une réplique que deux langues revendiquent reste à celle qui est demandée en premier). Un personnage peut parler plus d'une langue
+  (inscrivez-le dans les deux ; le texte de la partie indique au modèle dans laquelle est dite une réplique).
+- **Une requête par langue.** Une requête contient les règles et le lexique d'une seule langue, et uniquement les répliques de ses locuteurs ; une partie qui comporte des répliques en deux langues demande deux requêtes, l'une après
+  l'autre. La seconde lit la partie avec l'anglais des répliques de la première et laisse ces répliques traduites. Une partie dont le point de vue et les personnages présents sont tous étrangers aux locuteurs d'une
+  langue n'est pas demandée pour cette langue (une partie qui ne nomme aucun personnage est demandée pour chaque langue qui a des locuteurs).
+- **Un passage connaît sa langue.** La fenêtre contextuelle, l'exportation et la visionneuse fonctionnent comme auparavant ; relancer **Translate dialogs (constructed language)** pour une langue laisse intactes les répliques des autres, et **Put the English back**
+  peut porter sur une seule langue ou sur toutes.
+- **Les menus demandent quelle langue** quand le livre en a plus d'une : le menu d'une partie (*Translate dialogs (constructed language)* : l'une des langues ou *All languages*) et le clic droit sur une phrase sélectionnée (une seule langue).
+  **Translate parts (constructed language)** possède un champ *Language* (toutes les langues par défaut) ; *the parts that are not translated* signifie « non traduites dans cette langue ».
+- **L'exécution automatique** traduit une nouvelle partie dans chaque langue dont des locuteurs peuvent s'y trouver.
 <a id="translating"></a>
 
-## Traduction
+## Traduire
 
-- **À la main :** le menu d'une partie contient le sous-menu **Traduire** (le clic droit sur le texte en a un aussi), et on y trouve **Traduire les dialogues (langue construite)** (ces éléments et **Traduire les parties** n'apparaissent que dans un livre qui a une langue de cette extension). Une partie déjà traduite est retraduite **à partir de son anglais** : c'est donc aussi la manière de retraduire une partie après un changement des règles ou du lexique. Un livre avec plusieurs langues demande d'abord [laquelle](#more-than-one-language-in-a-book).
-- **Automatiquement :** avec **Traduire une nouvelle partie automatiquement**, une partie générée est traduite dès qu'elle est finale. Un *régénérer* d'une partie lui donne un nouvel anglais et supprime l'ancienne traduction.
-- **Dialogues oubliés par le modèle :** une traduction laisse parfois un dialogue en anglais. **Traduire → Traduire les dialogues manquants (langue construite)** dans le menu d'une partie ne traduit que les dialogues encore en anglais et laisse les dialogues traduits tels quels ; avec du texte sélectionné, le clic droit **Traduire → Traduire les dialogues manquants de la sélection (langue construite)** le fait pour les dialogues que la sélection touche. Le modèle reçoit la partie telle quelle, avec les dialogues déjà traduits, et on ne lui demande que les dialogues restant en anglais : l'opération coûte donc moins cher qu'une traduction complète de la partie. Seuls les dialogues sont écrits, ce n'est donc pas un moyen de traduire une phrase que le modèle ne voit pas comme un dialogue : utilisez alors *Traduire le texte sélectionné*.
-- **Une phrase que vous avez écrite :** sélectionnez-la dans le texte d'une partie, faites un clic droit et choisissez **Traduire → Traduire le texte sélectionné (langue construite)**. Le modèle traduit le texte sélectionné (les espaces et une paire de guillemets qui l'entourent sont exclus) avec la langue, les notes des personnages et l'histoire autour ; le texte est remplacé par la traduction et l'anglais est conservé comme source du dialogue, si bien qu'un clic dessus montre l'anglais comme pour tout dialogue traduit. Les mots que le modèle a dû inventer sont ajoutés au lexique comme *nouveaux*, comme pour une partie traduite. Une sélection qui contient un dialogue traduit est refusée (remettez d'abord l'anglais), et il en va de même pour une sélection faite dans une partie modifiée entre-temps.
-- **Une plage :** **Traduire les parties (langue construite)** dans le menu des outils de l'histoire ouvre une fenêtre qui reste ouverte à côté de l'histoire.
+- **À la main :** le menu d'une partie comporte le sous-menu **Translate** (le clic droit sur le texte aussi), et on y trouve **Translate dialogs (constructed language)** (ces entrées et **Translate parts** n'apparaissent que dans un livre qui possède une langue de ce plugin). Une partie déjà traduite est retraduite **à partir de son anglais** : c'est donc aussi de cette façon que l'on retraduit une
+  partie après une modification des règles ou du lexique. Un livre qui a plusieurs langues demande d'abord [laquelle](#more-than-one-language-in-a-book).
+- **Automatiquement :** avec **Translate a new part by itself**, une partie générée est traduite dès qu'elle est définitive. Un *regenerate* d'une partie lui donne un nouvel anglais et supprime l'ancienne traduction.
+- **Les répliques que le modèle a oubliées :** une traduction laisse parfois une réplique en anglais. **Translate → Translate missing dialogs (constructed language)**, dans le menu d'une partie, traduit uniquement les répliques encore en anglais et laisse les répliques traduites telles quelles ; avec du texte sélectionné, le clic droit **Translate → Translate missing dialogs in selection (constructed language)** fait de même pour les répliques que touche la sélection. Le modèle reçoit la partie telle qu'elle est, avec les répliques traduites, et on ne lui demande que les répliques encore en anglais ; l'opération coûte donc moins cher qu'une traduction de la partie entière. Seules les répliques sont écrites : ce n'est donc pas un moyen de traduire une phrase que le modèle ne considère pas comme une réplique. Utilisez pour cela *Translate selected text*.
+- **Une phrase que vous avez écrite :** sélectionnez-la dans le texte d'une partie, faites un clic droit et choisissez **Translate → Translate selected text (constructed language)**. Le modèle traduit le texte sélectionné
+  (les espaces et les guillemets qui l'entourent sont laissés de côté) en tenant compte de la langue, des notes sur les personnages et du récit environnant ; le texte est remplacé par la traduction et
+  l'anglais est conservé comme source de la réplique, si bien qu'un clic dessus affiche l'anglais, comme pour toute réplique traduite. Les mots que le modèle a dû inventer sont ajoutés au lexique avec la mention
+  *new*, comme pour une partie traduite. Une sélection qui contient une réplique déjà traduite est refusée (remettez d'abord l'anglais), de même qu'une sélection faite dans une partie qui a changé entre-temps.
+- **Une plage de parties :** **Translate parts (constructed language)**, dans le menu des outils du récit, ouvre une fenêtre qui reste ouverte à côté du récit.
 
-  ![Traduire les parties](../../images/plugin-conlang-range.png)
+  ![Traduire des parties](../../images/plugin-conlang-range.png)
 
-  Choisissez **Depuis la partie** et **Jusqu'à la partie** (parties avec du texte, comptées à partir de 1 comme dans l'export) puis l'action : *Traduire les parties qui ne sont pas traduites*, *Traduire de nouveau les parties traduites* (après un changement des règles ou du lexique), ou *Remettre l'anglais*, après une question. La fenêtre indique combien de parties contient la plage et combien l'action concerne, affiche *Partie n sur m*, et un bouton **Arrêter** qui prend effet après la partie en cours de traitement (une requête au modèle déjà commencée ne peut pas être annulée). Une partie en échec est comptée et le traitement continue ; une langue ou un modèle manquant l'arrête. L'histoire est redessinée à la fin du traitement. Une partie que vous modifiez pendant le traitement fait échouer cette seule partie, pas le traitement entier.
+  Choisissez **From part** et **To part** (les parties qui ont du texte, comptées à partir de 1 comme dans l'export) et l'opération à effectuer : *Translate the parts that are not translated*, *Translate the translated
+  parts again* (après une modification des règles ou du lexique) ou *Put the English back*, après une demande de confirmation. La fenêtre indique combien de parties contient la plage et sur combien d'entre elles porte le choix
+  effectué, affiche *Part n of m*, ainsi qu'un bouton **Stop** qui prend effet une fois terminée la partie en cours (une requête déjà envoyée au modèle ne peut pas être annulée). Une partie qui échoue est
+  comptabilisée et le traitement continue ; l'absence de langue ou de modèle y met fin. Le récit est réaffiché à la fin du traitement. Si vous modifiez une partie pendant le traitement, seule cette partie échoue, pas l'ensemble.
 
-Une traduction est enregistrée comme toute modification du texte : l'historique de la partie reçoit une version, la partie n'est **pas marquée comme modifiée**, et l'anglais est conservé. **Un dialogue que vous avez modifié à la main est laissé tel quel** lorsque la partie est retraduite ou remise en anglais, car il contient vos mots.
+Une traduction est enregistrée comme toute modification du texte : l'historique de la partie reçoit une version, la partie **n'est pas marquée comme modifiée**, et l'anglais est conservé. **Une réplique que vous avez modifiée à la main
+est laissée telle quelle** lorsque la partie est retraduite ou remise en anglais, car elle contient vos mots.
 
 !!!
-Une traduction prend autant de temps que le modèle en met pour la partie : quelques minutes avec un modèle local qui réfléchit. L'extension demande au modèle de réfléchir (la traduction du genre, du nombre et du registre est bien meilleure ainsi), donnez donc au modèle une limite de sortie généreuse.
+Une traduction prend autant de temps qu'il en faut au modèle pour la partie : plusieurs minutes avec un modèle local qui réfléchit. L'extension demande au modèle de réfléchir (le rendu du genre, du nombre et
+du registre est ainsi bien meilleur), accordez donc au modèle une limite de sortie généreuse.
 !!!
 
 <a id="what-the-reader-sees"></a>
@@ -223,104 +254,108 @@ Une traduction prend autant de temps que le modèle en met pour la partie : quel
 
 <a id="in-the-story"></a>
 
-### Dans l'histoire
+### Dans le récit
 
-Un dialogue traduit est souligné d'un **trait pointillé**. Un clic dessus affiche l'anglais dans une bulle : qui a parlé, et *(non compris par l'interlocuteur)* lorsque l'interlocuteur ne comprend pas la langue ; une note rouge indique que vous avez modifié le texte de la langue après la traduction, si bien que l'anglais ne dit peut-être plus ce qu'il dit maintenant.
+Une réplique traduite porte un **soulignement en pointillés**. Un clic dessus affiche l'anglais dans une bulle : qui a parlé, et *(not understood by the listener)* lorsque l'interlocuteur ne comprend pas la
+langue ; une note en rouge signale que vous avez modifié le texte en langue construite après la traduction, et que l'anglais ne correspond donc peut-être plus à ce qu'il dit désormais.
 
-**Modifier la source** (un bouton de la bulle, uniquement dans vos propres vues ; les lecteurs d'un livre publié ne l'ont pas) ouvre une petite fenêtre avec la traduction telle que l'histoire la contient et l'anglais que lisent les modèles. Utilisez-la lorsqu'un locuteur natif a corrigé la traduction à la main et que l'anglais dit autre chose maintenant, ou lorsque le modèle a mal rendu l'anglais. L'enregistrement donne au dialogue son nouvel anglais, prend la traduction telle qu'elle est maintenant comme celle à laquelle l'anglais correspond (la note rouge disparaît), et à partir de là les modèles lisent le nouvel anglais à sa place. Le texte de la partie n'est pas modifié, et *Traduire les dialogues (langue construite)* à nouveau remplace les deux. `conlang-edit-source` fait la même chose en ligne de commande.
+**Edit the source** (un bouton de la bulle, présent uniquement dans vos propres vues ; les lecteurs d'un livre publié ne l'ont pas) ouvre une petite fenêtre contenant la traduction telle qu'elle figure dans le récit et l'anglais
+que lisent les modèles. Utilisez-le lorsqu'un locuteur natif a corrigé la traduction à la main et que l'anglais dit désormais autre chose, ou lorsque le modèle s'est trompé sur l'anglais. L'enregistrement donne à la réplique son nouvel
+anglais, considère la traduction actuelle comme celle à laquelle correspond cet anglais (la note en rouge disparaît), et les modèles lisent dès lors le nouvel anglais à sa place. Le texte de la partie n'est pas
+modifié, et un nouveau *Translate dialogs (constructed language)* remplace les deux. `conlang-edit-source` fait la même chose en ligne de commande.
 
-![La fenêtre qui modifie la source d'un dialogue](../../images/plugin-conlang-source.png)
+![La fenêtre qui modifie la source d'une réplique](../../images/plugin-conlang-source.png)
 
-**Chercher et remplacer dans les sources** (le bouton avec les flèches en haut de l'onglet Langue construite) ouvre la fenêtre de recherche et remplacement de l'application sur les sources anglaises des dialogues traduits de la branche active (texte brut ou expression régulière, avec ou sans respect de la casse ; le tableau liste, par partie et numéro de dialogue, les dialogues où il y a une correspondance). Utilisez-la pour un nom qui a été écrit de deux façons dans l'anglais. Seules les sources changent ; pour modifier les mots de la traduction elle-même, utilisez la recherche et le remplacement du livre. Un dialogue dont la source a été modifiée après la recherche est laissé tel quel et compté.
+**Search and replace in the sources** (le bouton avec les flèches, en haut de l'onglet Conlang) ouvre la fenêtre de recherche et remplacement de l'application sur les sources anglaises des répliques traduites de la
+branche active (texte simple ou expression régulière, en respectant ou non la casse ; le tableau liste les répliques qui contiennent une correspondance, par numéro de partie et de réplique). Servez-vous-en pour un nom orthographié de deux façons dans l'anglais.
+Seules les sources changent ; pour modifier les mots de la traduction elle-même, utilisez la recherche et le remplacement du livre. Une réplique dont la source a été modifiée après la recherche est laissée telle quelle et comptabilisée.
 
-![Chercher et remplacer sur les sources anglaises des dialogues](../../images/plugin-conlang-search-replace.png)
+![Recherche et remplacement dans les sources anglaises des répliques](../../images/plugin-conlang-search-replace.png)
 
-![L'anglais derrière un dialogue traduit](../../images/plugin-conlang-story.png)
+![L'anglais derrière une réplique traduite](../../images/plugin-conlang-story.png)
 
 <a id="the-viewer"></a>
 
 ### La visionneuse
 
-La visionneuse d'un [livre publié](../books/publishing.md) affiche le dialogue traduit de la manière que le livre demande, avec le champ **Les lecteurs du livre publié voient** (un choix du livre ou de ses dossiers ; vos valeurs par défaut ne décident jamais de ce que voit un lecteur) :
+La visionneuse d'un [livre publié](../books/publishing.md) présente les répliques traduites de la manière que demande le livre, au moyen du champ **Readers of the published book see** (un choix propre au livre ou à ses dossiers ; vos réglages par défaut personnels ne
+décident jamais de ce que voit un lecteur) :
 
 | | |
 |---|---|
-| **La langue construite, l'anglais au clic** | Le défaut. Un clic (un toucher sur un téléphone) ouvre la bulle avec l'anglais. |
-| **La langue construite seulement** | L'anglais n'est jamais envoyé au navigateur du lecteur. |
-| **L'anglais seulement** | Le livre comme s'il n'avait jamais été traduit. |
+| **The conlang, the English on a click** | Le réglage par défaut. Un clic (un appui sur un téléphone) ouvre la bulle contenant l'anglais. |
+| **The conlang only** | L'anglais n'est jamais envoyé au navigateur du lecteur. |
+| **The English only** | Le livre comme s'il n'avait jamais été traduit. |
 
-Dans le mode au clic, la page ne contient que la langue construite ; l'anglais d'un dialogue est chargé depuis le serveur lorsque le lecteur clique dessus.
+Dans le mode avec clic, la page ne contient que la langue construite ; l'anglais d'une réplique est demandé au serveur lorsque le lecteur clique dessus.
 
-![L'anglais derrière un dialogue traduit, dans la visionneuse](../../images/plugin-conlang-viewer.png)
+![L'anglais derrière une réplique traduite, dans la visionneuse](../../images/plugin-conlang-viewer.png)
 
 <a id="exporting"></a>
 
 ## Exporter
 
-Lorsque le livre contient des dialogues traduits, la boîte de dialogue d'[export](../books/export.md) a le champ **Dialogues traduits** :
+Lorsque le livre contient des répliques traduites, la boîte de dialogue d'[export](../books/export.md) comporte le champ **Translated speech** :
 
 ![La boîte de dialogue d'export](../../images/plugin-conlang-export.png)
 
 | | |
 |---|---|
-| **La langue construite, telle quelle** | Le défaut : le texte tel qu'il est enregistré. |
-| **L'anglais seulement** | Le dialogue est remplacé par son anglais. |
-| **La langue construite, l'anglais en notes de bas de page** | Chaque dialogue traduit reçoit une note de bas de page avec l'anglais (et le locuteur). |
-| **L'anglais, la langue construite en notes de bas de page** | L'inverse. |
+| **The conlang, as it is** | Le réglage par défaut : le texte tel qu'il est enregistré. |
+| **The English only** | La réplique est remplacée par son anglais. |
+| **The conlang, the English in footnotes** | Chaque réplique traduite reçoit une note de bas de page avec l'anglais (et le nom du locuteur). |
+| **The English, the conlang in footnotes** | L'inverse. |
 
-Les notes de bas de page sont les [notes de bas de page de l'export](../books/export.md#footnotes) : des notes liées en HTML et en EPUB, des notes de fin après chaque partie en texte brut, de vraies notes en bas de page dans Word et PDF. Un dialogue que vous avez modifié après sa traduction reste tel quel et n'a pas de note. Le texte enregistré du livre n'est jamais modifié par un export.
+Les notes de bas de page sont les [notes de bas de page de l'export](../books/export.md#footnotes) : des notes liées en HTML et en EPUB, des notes de fin après chaque partie en texte simple, de véritables notes en bas de page en Word et en PDF. Une réplique que vous avez modifiée après
+sa traduction reste telle quelle et n'a pas de note. Un export ne modifie jamais le texte enregistré du livre.
 <a id="commands"></a>
 
 ## Commandes
 
-Tout ce que fait l'interface est aussi une commande, utilisable depuis la [ligne de commande](../commands/index.md) et par les [agents](../agents.md) : un agent peut créer une langue, l'enrichir, traduire un livre et vérifier le résultat sans
-personne devant les boîtes de dialogue. Une langue s'adresse par son **nom** (la casse n'a pas d'importance) ou par son identifiant ; une section des règles par son titre ou son numéro dans `conlang-list-rules` ; une catégorie par son nom ou son numéro ; un mot par sa
-forme (l'identifiant de `conlang-list-words` ne sert qu'à distinguer les homophones) ; une partie comme dans les autres commandes de l'application, par son descripteur ou sa position sur la branche active (la première partie est la 1). La ligne de commande accepte tous
-les arguments d'une commande ; un agent peut omettre les arguments facultatifs.
+Tout ce que font les écrans existe aussi sous forme de commande, pour la [ligne de commande](../commands/index.md) et pour les [agents](../agents.md) : un agent peut créer une langue, la développer, traduire un livre et vérifier le résultat sans personne devant les boîtes de dialogue. Une langue est désignée par son **nom** (la casse n'a pas d'importance) ou son identifiant ; une section de règles par son titre ou son numéro dans `conlang-list-rules` ; une catégorie par son nom ou son numéro ; un mot par sa forme (l'identifiant de `conlang-list-words` ne sert qu'à distinguer les homophones) ; un passage comme dans les autres commandes de l'application, par son identifiant court (handle) ou sa position sur la branche active (le premier passage est le 1). La ligne de commande prend tous les arguments d'une commande ; un agent peut omettre les arguments facultatifs.
 
 | Commande | |
 |---|---|
-| `conlang-list`, `conlang-get`, `conlang-create`, `conlang-duplicate`, `conlang-update`, `conlang-delete`, `conlang-export`, `conlang-import`, `conlang-set-references` | La bibliothèque. `conlang-delete` demande confirmation et n'est pas disponible pour un agent. |
-| `conlang-list-name-categories`, `conlang-add-name-category`, `conlang-update-name-category`, `conlang-delete-name-category`, `conlang-preview-names` | Les catégories de noms du [générateur de noms](name-generator.md) (l'onglet **Names**). L'ajout et la mise à jour prennent les mots du lexique (séparés par `;`) ou une catégorie entière du lexique ; la suppression demande confirmation à l'utilisateur ; l'aperçu nécessite le générateur de noms. Les commandes `list-name-categories` et `generate-names` du générateur listent et produisent les noms. |
+| `conlang-list`, `conlang-get`, `conlang-create`, `conlang-duplicate`, `conlang-update`, `conlang-delete`, `conlang-export`, `conlang-import`, `conlang-set-references` | La bibliothèque. `conlang-delete` demande confirmation et n'est pas accessible à un agent. |
+| `conlang-list-name-categories`, `conlang-add-name-category`, `conlang-update-name-category`, `conlang-delete-name-category`, `conlang-preview-names` | Les catégories de noms pour le [Name generator](name-generator.md) (l'onglet **Names**). L'ajout et la mise à jour prennent les mots du lexique (séparés par `;`) ou une catégorie entière du lexique ; la suppression demande confirmation à l'utilisateur ; l'aperçu nécessite le Name generator. Les commandes `list-name-categories` et `generate-names` du générateur lui-même listent et créent les noms. |
 | `conlang-set-book-language` | La langue du livre ouvert (le champ **Language of the speech** de ses *Extension Settings*). |
-| `conlang-add-book-language`, `conlang-remove-book-language` | Les autres langues du livre ouvert. La suppression demande confirmation à l'utilisateur et n'est pas disponible pour un agent. |
+| `conlang-add-book-language`, `conlang-remove-book-language` | Les autres langues du livre ouvert. Le retrait demande confirmation à l'utilisateur et n'est pas accessible à un agent. |
 | `conlang-list-rules`, `conlang-get-rules`, `conlang-add-rules`, `conlang-update-rules`, `conlang-delete-rules`, `conlang-move-rules` | Les sections des règles. |
 | `conlang-list-categories`, `conlang-add-category`, `conlang-update-category`, `conlang-move-category`, `conlang-delete-category` | Les catégories des mots. |
 | `conlang-list-registers`, `conlang-add-register`, `conlang-update-register`, `conlang-delete-register` | Les registres. |
-| `conlang-list-words` | Le lexique, par pages, avec des filtres : catégorie, état (*new*, accepted, locked, retired) et un texte. |
-| `conlang-get-word`, `conlang-add-word`, `conlang-update-word`, `conlang-delete-word` | Un mot. Un mot qu'un agent ajoute ou modifie appartient au modèle et est **new** ; un mot verrouillé ne peut être ni modifié ni supprimé. |
+| `conlang-list-words` | Le lexique, paginé, avec des filtres : catégorie, état (*new*, accepté, verrouillé, retiré) et un texte. |
+| `conlang-get-word`, `conlang-add-word`, `conlang-update-word`, `conlang-delete-word` | Un mot. Un mot qu'un agent ajoute ou modifie est attribué au modèle et marqué **new** ; un mot verrouillé ne peut être ni modifié ni supprimé. |
 | `conlang-lock-word`, `conlang-unlock-word`, `conlang-retire-word`, `conlang-restore-word`, `conlang-accept-words` | L'état des mots. |
-| `conlang-check-lexicon` | Les sens répétés, les mots sans catégorie, les composés dont les parties ne sont pas dans le lexique, et les homophones (à titre indicatif). Sans modèle. |
-| `conlang-status` | La langue du livre et les parties déjà traduites. |
-| `conlang-translate-part`, `conlang-translate-range`, `conlang-translate-sentence`, `conlang-translate-text`, `conlang-revert-to-source` | La traduction : une partie (`missingOnly` ne traduit que les répliques encore en anglais, `within` cite un passage pour limiter la traduction à celui-ci), un intervalle (`mode` *new* ou *again*), une phrase d'une partie, un texte qui est seulement renvoyé, et le retour à l'anglais. Un intervalle demande à l'utilisateur confirmation pour *again* ; il en va de même pour le retour à l'anglais. Avec l'argument facultatif `language`, elles concernent une langue du livre (toutes par défaut, la première pour une phrase ou un texte). |
-| `conlang-edit-source` | Fixe la source anglaise d'une réplique traduite (`part`, `speech` selon la numérotation de `conlang-list-passages`, `source`) ; la traduction telle qu'elle est maintenant est considérée comme la sienne. Remplace l'ancienne source. |
-| `conlang-check-translation`, `conlang-get-source`, `conlang-list-passages` | La lecture : les mots d'une réplique traduite que le lexique ne contient pas, le texte d'une partie tel que lisent les modèles (l'anglais), et les répliques traduites d'une partie avec leur anglais. |
-| `conlang-speakers`, `conlang-set-speakers-mode`, `conlang-set-speaker`, `conlang-remove-speaker` | Qui parle la langue dans le livre ouvert (`language` désigne une des langues du livre, la première par défaut) ; `conlang-set-speaker` fixe aussi le niveau de `understands`. |
-| `conlang-set-understanding-prompt` | Indique si les niveaux de compréhension sont insérés d'eux-mêmes dans le prompt de l'histoire, et sur combien de messages en partant de la fin. |
-| `conlang-design-words`, `conlang-design-rules`, `conlang-rewrite-rules`, `conlang-design-stage`, `conlang-ask-designer`, `conlang-try-sentences` | Le concepteur. Avec `ask true`, une commande renvoie la proposition sous forme de liste numérotée de modifications et la conserve ; rien n'est modifié. |
-| `conlang-review` | L'examen de la langue par le concepteur : des constats seulement. |
-| `conlang-apply-changes` | Applique les modifications en attente, toutes ou les numéros donnés (identique à **Appliquer** dans l'examen). |
-| `conlang-pending-changes`, `conlang-take-pending-changes`, `conlang-discard-pending-changes` | Ce qu'une exécution d'agent a laissé dans le livre, voir [plus bas](#agent-runs). |
-| `conlang-understanding` | Qui ne suit pas quelle langue, sous forme de texte, pour la macro {%{`{{command::conlang-understanding::<characters>}}`}%} (les personnages sont facultatifs). |
+| `conlang-check-lexicon` | Les sens répétés, les mots sans catégorie, les composés dont des éléments ne sont pas dans le lexique et les homophones (pour information). Aucun modèle. |
+| `conlang-status` | La langue du livre et les passages qui sont traduits. |
+| `conlang-translate-part`, `conlang-translate-range`, `conlang-translate-sentence`, `conlang-translate-text`, `conlang-revert-to-source` | Traduire : un passage (`missingOnly` ne traduit que les répliques encore en anglais, `within` cite un extrait pour s'y limiter), une plage (`mode` *new* ou *again*), une phrase d'un passage, un texte qui est seulement renvoyé, et le retour à l'anglais. Pour une plage, *again* demande confirmation à l'utilisateur ; le retour à l'anglais aussi. Avec le `language` facultatif, ces commandes portent sur une seule langue du livre (par défaut toutes, ou la première pour une phrase ou un texte). |
+| `conlang-edit-source` | Définit la source anglaise d'une réplique traduite (`part`, `speech` selon la numérotation de `conlang-list-passages`, `source`) ; la traduction dans son état actuel est considérée comme celle qui lui correspond. Remplace l'ancienne source. |
+| `conlang-check-translation`, `conlang-get-source`, `conlang-list-passages` | Lire : les mots d'une réplique traduite que le lexique ne contient pas, le texte d'un passage tel que les modèles le lisent (l'anglais) et les répliques traduites d'un passage avec leur anglais. |
+| `conlang-speakers`, `conlang-set-speakers-mode`, `conlang-set-speaker`, `conlang-remove-speaker` | Qui parle la langue dans le livre ouvert (`language` désigne l'une des langues du livre, la première par défaut) ; `conlang-set-speaker` définit aussi le niveau de `understands`. |
+| `conlang-set-understanding-prompt` | Si les niveaux de compréhension sont insérés d'eux-mêmes dans le prompt de l'histoire, et à combien de messages de la fin. |
+| `conlang-design-words`, `conlang-design-rules`, `conlang-rewrite-rules`, `conlang-design-stage`, `conlang-ask-designer`, `conlang-try-sentences` | Le concepteur. Avec `ask true`, une commande renvoie la proposition sous forme de liste numérotée de changements et la garde en attente ; rien n'est modifié. |
+| `conlang-review` | La relecture de la langue par le concepteur : des constats uniquement. |
+| `conlang-apply-changes` | Applique les changements en attente, tous ou seulement les numéros indiqués (comme **Apply** dans la révision). |
+| `conlang-pending-changes`, `conlang-take-pending-changes`, `conlang-discard-pending-changes` | Ce qu'une exécution d'agent a laissé dans le livre, voir [ci-dessous](#agent-runs). |
+| `conlang-understanding` | Qui ne comprend pas quelle langue, sous forme de texte, pour la macro {%{`{{command::conlang-understanding::<characters>}}`}%} (les personnages sont facultatifs). |
 | `conlang-lexicon`, `conlang-rules` | Le lexique et les règles qu'envoie une demande de traduction, sous forme de texte, pour les [macros](../templates/macros.md#commands) {%{`{{command::conlang-lexicon::<language>}}`}%} et {%{`{{command::conlang-rules::<language>}}`}%}. |
 
 <a id="agent-runs"></a>
 
-### Exécutions d'agents
+### Exécutions d'agent
 
-Un agent travaille sur une **copie du livre**, et les langues ne font pas partie du livre : un agent ne peut donc pas modifier votre bibliothèque à votre insu. La première fois qu'une exécution **modifie** une langue (un mot, une règle, ou les mots qu'une traduction invente), cette langue est copiée dans la copie du livre, avec la version dont elle provient ; à partir de là, l'exécution lit et écrit sa propre copie. Une exécution qui ne fait que lire, ou qui ne traduit qu'avec les mots existants, ne copie jamais rien. La copie suit la copie du livre : les points de contrôle et leur restauration, l'examen de l'exécution, et sa suppression.
+Un agent travaille sur une **copie du livre**, et les langues ne font pas partie du livre : un agent ne peut donc pas modifier votre bibliothèque à votre insu. La première fois qu'une exécution **modifie** une langue (un mot, une règle ou les mots qu'une traduction invente), cette langue est copiée dans la copie du livre, avec la version à partir de laquelle elle a été copiée ; à partir de là, l'exécution lit et écrit sa propre copie. Une exécution qui ne fait que lire, ou qui ne fait que traduire avec les mots dont elle dispose, ne copie jamais rien. La copie suit la copie du livre partout : les points de contrôle et leur restauration, la révision de l'exécution et sa suppression.
 
-Lorsque vous **appliquez** le résultat de l'exécution, la langue entre dans le livre, **et non dans votre bibliothèque**. L'onglet **Conlang** du livre affiche alors *An agent run changed the language ...* avec **Examiner** et **Drop**.
-Examiner compare trois versions : la langue au moment où l'exécution en a fait la copie, la version de l'exécution, et votre bibliothèque telle qu'elle est maintenant. Ce que vous avez modifié entre-temps dans la bibliothèque est donc conservé, et ce que vous avez modifié tous les deux constitue un conflit que vous tranchez. Depuis les commandes : `conlang-pending-changes` liste les modifications par numéros et `conlang-take-pending-changes` les prend (elle vous demande confirmation). Une langue créée par l'exécution est ajoutée entière après votre confirmation.
+Lorsque vous **appliquez** le résultat de l'exécution, la langue arrive dans le livre, **pas dans votre bibliothèque**. L'onglet **Conlang** du livre affiche alors *An agent run changed the language ...* avec **Review** et **Drop**. La révision compare trois versions, la langue au moment où l'exécution l'a copiée, la version de l'exécution et votre bibliothèque dans son état actuel : ce que vous avez modifié entre-temps dans la bibliothèque est ainsi conservé, et ce que vous avez modifié tous les deux est un conflit qu'il vous revient de trancher. La même chose depuis les commandes : `conlang-pending-changes` liste les changements numérotés et `conlang-take-pending-changes` les reprend (elle vous demande confirmation). Une langue créée par l'exécution est ajoutée en entier après votre confirmation.
 
-L'exécution lit la bibliothèque jusqu'à la première modification d'une langue, puis sa propre copie : ce que vous modifiez dans une langue pendant que l'exécution travaille n'est pas vu par l'exécution, mais n'est pas perdu non plus.
+L'exécution lit la bibliothèque jusqu'à ce qu'elle modifie une langue pour la première fois, puis sa propre copie : ce que vous modifiez dans une langue pendant que l'exécution travaille n'est pas vu par elle, mais n'est pas perdu non plus.
 
 <a id="limits"></a>
 
 ## Limites
 
-- **La qualité relève du modèle.** L'extension vérifie gratuitement ce qu'elle peut (que la réplique citée figure dans la partie, la langue, les mots par rapport au lexique et à ses règles de composés et d'affixes) et signale le reste ; elle ne contrôle pas votre grammaire. Essayez une langue sur quelques parties avant une longue exécution, et utilisez **Examiner la langue** du concepteur lorsqu'une erreur se répète.
-- **Une langue est partagée par les livres qui l'utilisent.** Un mot que vous modifiez, ou un mot qu'une traduction ajoute, change pour chaque livre de la série. C'est voulu (un seul monde), et **Dupliquer** permet de séparer une langue.
-- **Les modifications de langue d'un agent attendent dans le livre.** Vous les intégrez à la bibliothèque après avoir appliqué l'exécution ; une langue n'est pas verrouillée pendant qu'une exécution travaille.
-- **Les commandes ne remplacent pas un mot dans l'histoire**, et une nouvelle traduction ne peut pas conserver les traductions dont l'anglais n'a pas changé (chaque partie de l'intervalle est à nouveau demandée).
-- **Un téléphone** affiche le panneau, l'éditeur, l'examen et l'assistant, mais la grille du lexique défile horizontalement ; le toucher d'une réplique dans la visionneuse fonctionne ; le côté histoire (le menu d'une partie, la fenêtre d'intervalle, le clic dans l'histoire) n'y a pas été essayé.
+- **La qualité est celle du modèle.** L'extension vérifie ce qu'elle peut gratuitement (que la réplique citée se trouve bien dans le passage, la langue, les mots par rapport au lexique et à ses règles de composition et d'affixation) et signale le reste ; elle ne vérifie pas votre grammaire. Essayez une langue sur quelques passages avant une longue exécution, et utilisez **Review the language** du concepteur lorsqu'une erreur se répète.
+- **Une langue est partagée par les livres qui l'utilisent.** Un mot que vous modifiez, ou un mot qu'une traduction ajoute, la modifie pour tous les livres de la série. C'est voulu (un seul monde), et **Duplicate** permet de garder une langue à part.
+- **Les changements de langue d'un agent attendent dans le livre.** C'est vous qui les intégrez à la bibliothèque, après l'application de l'exécution ; une langue n'est pas verrouillée pendant qu'une exécution travaille.
+- **Les commandes ne remplacent pas un mot dans l'histoire** et une retraduction ne peut pas conserver les traductions dont l'anglais n'a pas changé (chaque passage de la plage est redemandé).
+- **Sur un téléphone**, on dispose du panneau, de l'éditeur, de la révision et de l'assistant, mais la grille du lexique défile horizontalement ; toucher une réplique dans la visionneuse fonctionne ; le côté histoire (le menu d'un passage, la fenêtre de plage, le clic dans l'histoire) n'y a pas été essayé.

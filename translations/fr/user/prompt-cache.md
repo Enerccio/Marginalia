@@ -6,84 +6,93 @@ icon: database
 
 # Cache de prompt et identifiant de session
 
-Les serveurs de modèles conservent le prompt qu'ils viennent de lire (le *cache de prompt*), afin que la requête suivante qui commence par le même texte n'ait pas à le relire. Pour un long récit, la différence est entre quelques secondes d'attente et plusieurs minutes. Un cache n'aide que dans la mesure où le nouveau prompt commence comme l'ancien (voir [Pourquoi un cache peut ne pas aider](#why-a-cache-may-not-help)). Marginalia peut aussi indiquer au serveur **quel type de travail une requête représente**, afin qu'un serveur, ou un proxy placé devant lui, puisse conserver un cache pour chaque type.
+Les serveurs de modèles conservent le prompt qu'ils viennent de lire (le *cache de prompt*), afin que la requête suivante qui commence par le même texte n'ait pas à le relire. Pour une longue histoire, c'est la différence entre quelques secondes et plusieurs minutes d'attente. Un cache n'est utile que dans la mesure où le nouveau prompt commence comme l'ancien (voir [Pourquoi un cache peut ne servir à rien](#why-a-cache-may-not-help)). Marginalia peut aussi indiquer au serveur **de quel type de travail relève une requête**, pour qu'un serveur, ou un proxy placé devant lui, puisse garder un cache pour chaque type.
 
 <a id="what-is-sent"></a>
 
 ## Ce qui est envoyé
 
-Chaque requête que Marginalia fait pour un type de travail porte l'en-tête HTTP
+Chaque requête que Marginalia envoie pour un type de travail porte l'en-tête HTTP
 
 ```
 X-Session-ID: 3f9a0c1d5b7e4a2c8d6f1e0b9a7c5d3e
 ```
 
-La valeur est la même pour le même utilisateur faisant le même type de travail, quel que soit le livre concerné, et elle diffère selon les utilisateurs et selon les types :
+La valeur est la même pour un même utilisateur effectuant le même type de travail, quel que soit le livre concerné, et elle diffère d'un utilisateur à l'autre et d'un type à l'autre :
 
 | Type | Requêtes |
 |---|---|
-| generation | Une nouvelle partie, *Regenerate* et *Swipe* : leurs prompts partagent le récit, donc la valeur est la même. |
+| generation | Une nouvelle partie, *Regenerate* et *Swipe* : leurs prompts ont l'histoire en commun, ils partagent donc la même valeur. |
 | impersonate | *Impersonate*. |
-| annotate | *Annotate with AI* et l'annotation automatique ; le second modèle du mode en deux étapes a une valeur propre. |
+| annotate | *Annotate with AI* et l'annotation automatique ; le second modèle du mode en deux étapes a sa propre valeur. |
 | redraft | *Redraft* et la réécriture de l'annotation automatique. |
 | summary | Les résumés. |
-| agent | Les requêtes d'un [agent](agents.md) ; chaque exécution a sa propre valeur, puisqu'elle fait grandir sa propre conversation. |
+| agent | Les requêtes d'un [agent](agents.md) ; chaque exécution a sa propre valeur, puisqu'elle développe sa propre conversation. |
 | help | L'assistant d'aide. |
-| plugins | Chaque plugin a la sienne : *Reviewer*, *Side Query* (ses titres d'onglets sont différents), *Lore Generator*, *Arc Outline*, *Converter* et *Manga Generator*. |
+| plugins | Chaque plugin a la sienne : *Reviewer*, *Side Query* (les titres de ses onglets en ont une autre), *Lore Generator*, *Arc Outline*, *Converter* et *Manga Generator*. |
 
-Les requêtes qui n'appartiennent à aucun type (lister les modèles, tester la connexion, compter les tokens) n'envoient aucun en-tête.
+Les requêtes qui ne relèvent d'aucun type (liste des modèles, test de la connexion, comptage des tokens) n'envoient aucun en-tête.
 
-La valeur est un hachage à clé de l'utilisateur et du type (la clé provient de `secret.key` dans le [dossier de données](administration/index.md#the-data-folder)). Elle ne révèle ni l'utilisateur ni le livre, personne ne peut déterminer à qui elle appartient, et une autre installation donne une valeur différente pour le même utilisateur. Il y a une valeur par utilisateur et par type, et non une par livre, de sorte qu'un serveur n'a jamais à conserver plus de caches que cela.
+La valeur est un hachage à clé de l'utilisateur et du type (la clé provient de `secret.key` dans le [dossier de données](administration/index.md#the-data-folder)). Elle ne révèle ni l'utilisateur ni le livre, personne ne peut retrouver à qui elle appartient, et une autre installation donne une autre valeur pour le même utilisateur. Il y a une valeur par utilisateur et par type, et non une par livre : un serveur n'a donc jamais à conserver davantage de caches que cela.
 
-Tous les fournisseurs l'envoient : les fournisseurs compatibles OpenAI, ainsi que les fournisseurs [Anthropic Claude](extensions/anthropic.md) et [Google Gemini](extensions/google-genai.md). Un serveur qui n'utilise pas cet en-tête l'ignore. Il n'existe aucun réglage pour le désactiver.
+Tous les fournisseurs l'envoient : ceux compatibles avec OpenAI, ainsi que les fournisseurs [Anthropic Claude](extensions/anthropic.md) et [Google Gemini](extensions/google-genai.md). Un serveur qui n'utilise pas cet en-tête l'ignore. Aucun réglage ne permet de le désactiver.
 
 <a id="why-a-cache-may-not-help"></a>
 
-## Pourquoi un cache peut ne pas aider
+## Pourquoi un cache peut ne servir à rien
 
-Un serveur réutilise la partie du cache où le nouveau prompt est identique à l'ancien **dès le tout premier token** ; la première différence met fin à la réutilisation, et tout ce qui suit est relu, même si une grande partie est inchangée. Regardez la ligne `llama-server` affichée au démarrage d'une requête :
+Un serveur réutilise la partie du cache où le nouveau prompt est identique à l'ancien **depuis le tout premier token** ; la première différence y met fin, et tout ce qui suit est relu, même si une grande partie n'a pas changé. Regardez la ligne `llama-server` affichée au démarrage d'une requête :
 
 ```
 selected slot by LCP similarity, sim_best = 0.163, f_keep = 0.151
 ```
 
-`f_keep` est la part du prompt en cache que conserve la nouvelle requête. Proche de 1, le cache est utilisé ; ici, seuls 15 % le sont, donc le prompt diffère de celui en cache dès le début, que le cache ait été restauré depuis le disque ou soit resté dans le slot.
+`f_keep` est la part du prompt en cache que la nouvelle requête conserve. Proche de 1, le cache est utilisé ; ici, seuls 15 % le sont : le prompt diffère donc tôt de celui en cache, que ce cache ait été restauré depuis le disque ou qu'il n'ait jamais quitté le slot.
 
-Les modèles à **fenêtre glissante** (Gemma, par exemple) et les modèles hybrides ne peuvent pas supprimer la fin de leur cache pour repartir du milieu. D'après le code source de `llama.cpp`, `llama-server` ne peut poursuivre à partir d'un prompt en cache que lorsque le nouveau prompt prolonge exactement celui-ci, ou lorsqu'un **point de contrôle de contexte** existe à l'endroit où les deux prompts diffèrent ou avant. Il ne crée des points de contrôle qu'au début des messages de l'utilisateur (à au moins 8192 tokens d'intervalle) et peu avant la fin du prompt, et il les conserve dans le fichier du slot (les lignes INFO `appended N context checkpoint(s)` et `restored N context checkpoint(s)` indiquent quand il le fait). Sans point de contrôle utilisable, il relit tout le prompt, quelle que soit la valeur de `f_keep`, et ne le signale qu'au niveau trace (`-lv 4` : `forcing full prompt re-processing due to lack of cache data`). C'est pourquoi le récit d'une génération, d'une annotation et d'une réécriture est envoyé sous forme de chaîne de messages, chaque partie suivant un message de l'utilisateur en tant que réponse du modèle : le dernier message de l'utilisateur fait l'objet d'un point de contrôle, c'est là que la requête suivante commence à différer, et une nouvelle partie n'ajoute des messages qu'à la fin. Pour lire un préremplissage à froid dans le journal : ici, la première ligne `prompt processing, n_tokens = 4096` apparaît après environ 7 s ; si un préfixe avait été réutilisé, elle apparaîtrait après une ou deux secondes.
+Les modèles à **fenêtre glissante** (Gemma, par exemple) et les modèles hybrides ne peuvent pas abandonner la fin de leur cache pour repartir du milieu. D'après ce qu'indique le code source de `llama.cpp`, `llama-server` ne peut repartir d'un prompt en cache que lorsque le nouveau prompt le prolonge exactement, ou lorsqu'un **point de contrôle de contexte** existe à l'endroit où les deux diffèrent, ou avant. Il ne crée des points de contrôle qu'au début des messages utilisateur (espacés d'au moins 8192 tokens) et peu avant la fin du prompt, et les conserve dans le fichier du slot (les lignes INFO `appended N context checkpoint(s)` et `restored N context checkpoint(s)` signalent quand il le fait). Sans point de contrôle utilisable, il relit tout le prompt, quoi qu'indique `f_keep`, et ne le signale qu'au niveau trace (`-lv 4` : `forcing full prompt re-processing due to lack of cache data`). C'est pourquoi l'histoire d'une génération, d'une annotation et d'une réécriture est envoyée sous forme d'une chaîne de messages, chaque partie étant une réponse du modèle à la suite d'un message de l'utilisateur : le dernier message de l'utilisateur reçoit un point de contrôle, c'est là que la requête suivante commence à différer, et une nouvelle partie ne fait qu'ajouter des messages à la fin. Pour reconnaître dans le journal un préremplissage à froid : la première ligne `prompt processing, n_tokens = 4096` arrive ici après environ 7 s ; si un préfixe avait été réutilisé, elle arriverait au bout d'une ou deux secondes.
 
-Le [prompt](books/prompts.md#how-the-prompt-is-put-together) commence par le **message système**, et le récit vient après, donc ce qui figure dans le message système doit rester identique d'une requête à l'autre. Dans le modèle maître par défaut, le message système contient, dans cet ordre, le bloc de lore, les résumés et les notes de l'auteur (annotations). Lorsque l'un d'eux change entre deux requêtes, ce qui est courant (le nouveau texte active d'autres entrées de lore, un résumé est ajouté, une note est ajoutée ou résolue), le cache n'est valable que jusqu'à ce point, et tout le récit qui le suit est relu. Les parties les plus anciennes quittent le prompt en premier lorsque le récit ne tient plus, ce qui décale le début du récit d'une partie à chaque tour. Voici ce qui aide :
+Le [prompt](books/prompts.md#how-the-prompt-is-put-together) commence par le **message système**, et l'histoire vient après : le contenu du message système doit donc rester le même d'une requête à l'autre. Dans le modèle principal (master template) par défaut, le message système contient, dans cet ordre, le bloc de lore, les résumés et les notes d'auteur (annotations). Lorsque l'un d'eux change entre deux requêtes, ce qui est courant (le nouveau texte active d'autres entrées de lore, un résumé est ajouté, une note est ajoutée ou résolue), le cache n'est valable que jusqu'à ce point et toute l'histoire qui suit est relue. Les parties les plus anciennes sont les premières à quitter le prompt quand l'histoire ne tient plus, ce qui décale le début de l'histoire d'une partie à chaque tour. Ce qui aide :
 
-- Donnez aux entrées qui changent d'une partie à l'autre le mode d'insertion **Before User Prompt** ([Ordre et insertion](lorebooks/entries.md#order-and-insertion)) : elles vont à la fin du prompt, après le récit, et ne perturbent pas le cache. Gardez dans le bloc de lore ce qui est toujours vrai.
-- Retirez du modèle maître les blocs que vous n'utilisez pas (les notes de l'auteur, par exemple, si vous ne donnez pas de notes au modèle), afin que le message système reste identique.
-- Ouvrez **Compare Prompt** dans le menu d'une partie pour voir où le cache s'arrête : il compare le prompt de la partie à celui d'une partie antérieure (la plus proche par défaut ; la liste présente les parties qui la précèdent et ses swipes) et marque le premier message qui diffère. Voir [Compare Prompt](#compare-prompt).
+- Donnez aux entrées qui changent d'une partie à l'autre le mode d'insertion **Before User Prompt** ([Ordre et insertion](lorebooks/entries.md#order-and-insertion)) : elles vont à la fin du prompt, après l'histoire, et ne perturbent pas le cache. Gardez dans le bloc de lore ce qui est toujours vrai.
+- Retirez du modèle principal les blocs que vous n'utilisez pas (les notes d'auteur, par exemple, si vous ne donnez pas de notes au modèle), pour que le message système reste le même.
+- Ouvrez **Compare Prompt** dans le menu d'une partie pour voir où s'arrête le cache : cette fonction compare le prompt de la partie avec celui d'une partie antérieure (la plus proche par défaut ; la liste déroulante propose les parties qui la précèdent et ses swipes) et marque le premier message qui diffère. Voir [Compare Prompt](#compare-prompt).
 
 ### Compare Prompt
 
-**Compare Prompt** dans le menu d'une partie (ordinateur et téléphone) répond à la question *pourquoi le cache n'a-t-il pas été utilisé pour cette partie ?* Il liste les messages des deux prompts (le message système, puis un message de l'utilisateur et une réponse du modèle par partie, puis le message de l'utilisateur du tour) avec un statut pour chacun : identique, modifié, ajouté ou supprimé. Le premier message qui diffère est mis en évidence, et ceux qui le suivent sont marqués *Read again*, car un serveur relit tout ce qui suit la première différence. Au-dessus du tableau :
+**Compare Prompt**, dans le menu d'une partie (sur ordinateur comme sur téléphone), répond à la question *pourquoi le cache n'a-t-il pas été utilisé pour cette partie ?* Il dresse la liste des messages des deux prompts (le message système, puis un message utilisateur et une réponse du modèle par partie, puis le message utilisateur du tour) avec un statut pour chacun : identique, modifié, ajouté ou supprimé. Le premier message qui diffère est mis en évidence et ceux qui le suivent sont marqués *Read again*, car un serveur relit tout ce qui vient après la première différence. Au-dessus du tableau :
 
-- l'emplacement de la première différence (message et caractère) et la part du prompt, en caractères et à peu près en tokens, qui est identique depuis le début ;
-- une interprétation de la différence : le **message système** diffère (le jailbreak, le modèle, le lore, les résumés ou les notes ont changé entre les deux requêtes : la cause habituelle), une partie **au milieu du récit** diffère (elle a été modifiée, régénérée ou remplacée par un résumé), le **début du récit a bougé** (les parties les plus anciennes ont été écartées ou résumées), ou la différence ne porte que sur le **dernier message du prompt précédent**, le message de l'utilisateur de ce tour, que le récit ne répète pas. Ce dernier cas est le plus que la partie suivante ou un swipe peut réutiliser ; si le serveur n'a tout de même pas utilisé son cache, la cause n'est pas le prompt (vérifiez le slot, le modèle et l'identifiant de session).
+- l'emplacement de la première différence (message et caractère) et la portion du prompt, en caractères et approximativement en tokens, qui est identique depuis le début ;
+- une interprétation de la différence : le **message système** diffère (le jailbreak, le modèle, le lore, les résumés ou les notes ont changé entre les deux requêtes : la cause habituelle), une partie **au milieu de l'histoire** diffère (elle a été modifiée, régénérée ou remplacée par un résumé), le **début de l'histoire s'est déplacé** (les parties les plus anciennes ont été laissées de côté ou résumées), ou la différence se limite au **dernier message du prompt antérieur**, le message utilisateur de ce tour-là, que l'histoire ne reprend pas. Ce dernier cas est le maximum qu'une partie suivante ou un swipe puisse réutiliser ; si le serveur n'a malgré tout pas utilisé son cache, le prompt n'est pas en cause (vérifiez le slot, le modèle et l'identifiant de session).
 
-Sélectionner un message affiche les deux textes côte à côte, à partir juste avant la première différence. Seuls les messages sont comparés : le modèle, les outils de la requête et le slot du serveur ne font pas partie du prompt conservé. La partie doit disposer d'un prompt conservé (les parties saisies par l'auteur et les parties générées avant que les prompts ne soient conservés n'en ont pas).
+La sélection d'un message affiche les deux textes côte à côte, à partir d'un peu avant la première différence. Seuls les messages sont comparés : le modèle, les outils de la requête et le slot du serveur ne font pas partie du prompt enregistré. La partie doit disposer d'un prompt enregistré (les parties tapées par l'auteur et celles générées avant que les prompts ne soient conservés n'en ont pas).
 
-Les types de requêtes ci-dessous comptent pour ce qui est conservé lorsque vous passez de l'un à l'autre ; le prompt détermine la part qui est utilisée.
+Les types de requêtes ci-dessous comptent pour ce qui est conservé quand vous passez de l'un à l'autre ; c'est le prompt qui détermine quelle part en est utilisée.
 <a id="using-it-one-slot-on-disk-with-llamacpp"></a>
 
-## Utilisation : un seul emplacement sur disque avec llama.cpp
+## Utilisation : un seul slot sur disque avec llama.cpp
 
-Ce qui suit vous concerne si le serveur manque de mémoire pour les caches. Un `llama-server` local disposant de assez de mémoire pour plusieurs emplacements peut garder un cache pour chaque type de travail, sans rien de plus. Avec de la mémoire pour **un seul** emplacement, chaque autre type de travail jette le cache de l'histoire : l'annotation d'une partie, la réécriture qui la suit et la génération suivante relisent leurs prompts à chaque fois.
+Cela vous concerne si le serveur manque de mémoire pour les caches. Un `llama-server` local disposant d'assez de mémoire pour plusieurs
+slots peut conserver un cache pour chaque type de travail et n'a besoin de rien d'autre. Avec de la mémoire pour **un seul** slot, tout autre type de
+travail jette le cache de l'histoire : l'annotation d'une partie, la réécriture qui la suit et la génération suivante relisent
+chaque fois leur prompt.
 
-La solution consiste à garder sur disque le cache de chaque type et à le remettre dans l'unique emplacement quand une requête de ce type arrive. `llama-server` peut enregistrer un emplacement dans un fichier et le restaurer ; un proxy placé devant lui sait de quel type est une requête grâce à l'en-tête. L'exemple ci-dessous est un hook pour [LiteLLM](https://docs.litellm.ai/).
+La solution consiste à conserver sur disque le cache de chaque type et à le charger dans l'unique slot lorsqu'une requête de ce type
+arrive. `llama-server` peut enregistrer un slot dans un fichier et le restaurer ; un proxy placé devant lui sait de quel type est une requête
+grâce à l'en-tête. L'exemple ci-dessous est un hook pour [LiteLLM](https://docs.litellm.ai/).
 
-**Prérequis :** un `llama-server` daté du 2026-10-08 ou plus récent (llama.cpp PR #26004, *preserve context checkpoints across slot save/restore*). Un build plus ancien écrit et restaure la mémoire de l'emplacement, mais pas ses [points de contrôle de contexte](#why-a-cache-may-not-help) ; un modèle à fenêtre glissante (Gemma, par exemple) ou un modèle hybride relit alors tout le prompt après chaque restauration, quelle que soit la part inchangée. Vérifiez la version avec `llama-server --version` ; une image de conteneur avec une étiquette mobile (`full`, `server`...) n'est pas mise à jour tant que vous ne l'avez pas tirée (pull).
+**Prérequis :** un `llama-server` du 2026-10-08 ou plus récent (llama.cpp PR #26004, *preserve context checkpoints across
+slot save/restore*). Une version plus ancienne écrit et restaure la mémoire du slot, mais pas ses [points de contrôle
+du contexte](#why-a-cache-may-not-help), si bien qu'un modèle à fenêtre glissante (Gemma, par exemple) ou un modèle hybride relit tout
+le prompt après chaque restauration, même s'il n'a presque pas changé. Vérifiez la version avec `llama-server --version` ;
+une image de conteneur avec un tag mobile (`full`, `server`...) n'est pas mise à jour tant que vous ne la récupérez pas.
 
-Démarrez `llama-server` avec un seul emplacement et un dossier pour les fichiers :
+Démarrez `llama-server` avec un seul slot et un dossier pour les fichiers :
 
 ```sh
 llama-server -m model.gguf -c 65536 -np 1 --slot-save-path /var/cache/llama-slots
 ```
 
-Enregistrez ceci sous `slot_cache.py` à côté de la configuration LiteLLM :
+Enregistrez ceci sous le nom `slot_cache.py` à côté de la configuration de LiteLLM :
 
 ```python
 """LiteLLM hook: keeps the prompt cache of llama-server on disk, one file per X-Session-ID.
@@ -480,7 +489,9 @@ class SlotCacheHook(CustomLogger):
 proxy_handler_instance = SlotCacheHook()
 ```
 
-et activez-le dans le `config.yaml` de LiteLLM : le callback, et `slot_cache` dans le `model_info` de la route qui mène au `llama-server`. Une seule entrée joker suffit, aucun modèle n'a besoin d'être listé dans LiteLLM (le serveur les connaît, et le client nomme celui qu'il veut) :
+et activez-le dans le `config.yaml` de LiteLLM : le callback, et `slot_cache` dans les `model_info` de la route qui mène
+au `llama-server`. Une seule entrée générique (wildcard) suffit, aucun modèle n'a besoin d'être listé dans LiteLLM (le serveur les connaît, et
+le client nomme celui qu'il veut) :
 
 ```yaml
 model_list:
@@ -498,32 +509,118 @@ litellm_settings:
   callbacks: slot_cache.proxy_handler_instance
 ```
 
-Le hook n'a pas d'adresse propre : il utilise le `api_base` et le `api_key` de la route vers laquelle va la requête (les emplacements sont à la racine du serveur, donc un `/v1` final est supprimé). Seules les routes avec `slot_cache` sont concernées ; une requête pour tout autre modèle, un modèle dans le cloud par exemple, passe telle quelle même si elle porte l'en-tête. Plusieurs serveurs peuvent fonctionner côte à côte, chacun avec son propre emplacement. Avec le joker, la route est le modèle demandé par le client, si bien que les fichiers sont conservés par modèle (`qwen3-32b`), et vous pouvez tout de même lister par leur nom certains modèles à côté, s'ils ont besoin d'autres réglages. LiteLLM lit la partie du nom d'un modèle qui précède un `/` comme le fournisseur ; pour les noms qui en contiennent un (`org/model`, comme dans un préréglage de routeur), utilisez la route `model_name: "openai/*"` et indiquez à Marginalia le modèle sous la forme `openai/org/model` : le hook retire le `openai/`, et les fichiers et les appels aux emplacements utilisent le nom que connaît le serveur. Les routes et leurs `model_info` viennent de la `model_list` : un proxy lancé sans elle (seulement `litellm --model ...`) n'en a aucun, et le hook ne fait rien. L'entrée joker unique en est le remplacement.
+Le hook n'a pas besoin d'une adresse à lui : il utilise les `api_base` et `api_key` de la route vers laquelle part la requête (les slots
+sont à la racine du serveur, un `/v1` final est donc retiré). Seules les routes avec `slot_cache` sont concernées ; une requête
+destinée à tout autre modèle, un modèle dans le cloud par exemple, passe telle quelle même si elle porte l'en-tête. Plusieurs serveurs
+fonctionnent côte à côte, chacun avec son propre slot. Avec le wildcard, la route est le modèle demandé par le client, les fichiers sont donc
+conservés par modèle (`qwen3-32b`), et vous pouvez tout de même lister certains modèles par leur nom à côté s'ils demandent d'autres réglages. LiteLLM lit la partie d'un nom
+de modèle située avant un `/` comme le fournisseur ; pour les noms qui en contiennent un (`org/model`, comme dans un préréglage de routeur), utilisez donc la route
+`model_name: "openai/*"` et donnez le modèle à Marginalia sous la forme `openai/org/model` : le hook retire le `openai/`, et les
+fichiers ainsi que les appels aux slots utilisent le nom que connaît le serveur. Les
+routes et leurs `model_info` viennent du `model_list` : un proxy démarré sans lui (seulement `litellm --model ...`) n'a
+ni les unes ni les autres, et le hook n'y fait rien. L'unique entrée générique en tient lieu.
 
-**`llama-server` en mode routeur** (plusieurs modèles derrière une même adresse, chargés à la demande) fonctionne : chaque modèle est une instance à part, avec ses propres emplacements, donc le hook conserve l'état par serveur, par modèle et par emplacement, et nomme le modèle dans le corps de ses appels aux emplacements (le nom utilisé par le client, sans le `openai/` de LiteLLM ; le réglage `model` en donne un autre, pour une route dont le nom n'est pas celui du modèle). Il faut un llama.cpp de février 2026 ou plus récent, qui transmet `/slots` à l'instance (avant, il répondait `400 Invalid action`).
+**`llama-server` en mode routeur** (plusieurs modèles derrière une seule adresse, chargés à la demande) fonctionne : chaque modèle est une instance
+à part avec ses propres slots, le hook garde donc l'état par serveur, modèle et slot, et nomme le modèle dans le corps
+de ses appels aux slots (le nom utilisé par le client, sans le `openai/` de LiteLLM ; le réglage `model` en donne un autre, pour une
+route dont le nom n'est pas le modèle). Il faut un llama.cpp de février 2026 ou plus récent, qui transmet `/slots` à
+l'instance (auparavant il répondait `400 Invalid action`).
 
-Lorsque le routeur ne peut garder que certains de ses modèles (`--models-max`, 4 par défaut), demander un autre fait décharger le modèle utilisé il y a le plus longtemps, et l'emplacement de ce modèle, avec son cache, disparaît. Le hook suit le même ordre (réglez `models_max` dans `slot_cache`, ou `LLAMA_MODELS_MAX`, au même nombre que `--models-max` ; 0 pour aucune limite) et enregistre cet emplacement **avant** la requête qui fait décharger le modèle par le routeur. Pour cela, le proxy doit être le seul client du routeur : une requête qui l'atteint autrement n'est pas vue. Un enregistrement ne charge jamais un modèle que le routeur a déchargé. Voici ce qu'il fait : le cache d'une session est écrit sur disque **quand l'emplacement est nécessaire à une autre** (une requête d'un autre type, un autre modèle, ou le déchargement du modèle par le routeur), et non après chaque requête : une écriture de 3 Go après chaque génération ralentirait seulement le serveur. Ainsi, un fichier apparaît après le premier changement, par exemple génération, annotation, génération : l'annotation enregistre d'abord la génération. Avec `save_idle_seconds` dans le `slot_cache` (ou `LLAMA_SAVE_IDLE_SECONDS`), le cache est aussi écrit lorsqu'aucune requête n'est arrivée pendant ce délai, si bien que le dossier le contient peu après la fin de votre travail ; une requête relance l'attente, et un cache déjà présent sur disque n'est pas réécrit au changement suivant. Le hook n'envoie un enregistrement, une restauration ou un effacement que lorsque l'emplacement est libre (il demande `GET /slots`, `is_processing` ; sans ce point d'accès, il envoie tout de suite) : `llama-server` met en attente un tel appel pendant qu'une requête tourne et ne libère qu'un seul appel en attente à chaque fin de requête, si bien qu'une requête d'un autre client arrivée derrière lui pourrait y attendre indéfiniment. Le serveur ne fait rien d'autre pendant qu'un enregistrement écrit.
+Lorsque le routeur ne peut garder qu'une partie de ses modèles (`--models-max`, 4 par défaut), en demander un autre lui fait
+décharger le modèle utilisé le moins récemment, et le slot de ce modèle, avec le cache qu'il contient, disparaît. Le hook suit le même
+ordre (réglez `models_max` dans les `slot_cache`, ou `LLAMA_MODELS_MAX`, sur le même nombre que `--models-max` ; 0 pour aucune limite)
+et enregistre ce slot **avant** la requête qui amène le routeur à le décharger. Pour cela, le proxy doit être le seul client
+du routeur : une requête qui l'atteint par un autre chemin n'est pas vue. Un enregistrement ne charge jamais un modèle que le routeur a déchargé.
+Ce qu'il fait : le cache d'une session est écrit sur disque **quand le slot est nécessaire pour une autre** (une requête d'un
+autre type, un autre modèle, ou le routeur qui décharge le modèle), et non après chaque requête : écrire 3 Go après chaque
+génération ne ferait que ralentir le serveur. Un fichier apparaît donc après le premier changement, par exemple générer, annoter,
+générer : l'annotation enregistre d'abord la génération. Avec `save_idle_seconds` dans les `slot_cache` (ou
+`LLAMA_SAVE_IDLE_SECONDS`), le cache est aussi écrit quand aucune requête n'est arrivée pendant ce délai, le dossier le contient ainsi peu après
+que vous avez cessé de travailler ; une requête relance l'attente, et un cache déjà présent sur disque n'est pas réécrit au prochain
+changement. Le hook n'envoie un enregistrement, une restauration ou un effacement que lorsque le slot est inactif (il interroge `GET /slots`, `is_processing` ; sans
+ce point d'accès, il envoie immédiatement) : `llama-server` met un tel appel en attente pendant qu'une requête s'exécute et ne libère qu'un appel en attente
+chaque fois qu'une requête se termine, si bien qu'une requête d'un autre client arrivée derrière lui pourrait y attendre indéfiniment. Le serveur
+ne fait rien d'autre pendant qu'un enregistrement écrit.
 
-Les détails : lorsqu'une requête arrive d'une autre session que celle présente dans l'emplacement, le hook enregistre l'emplacement sous le nom de la session qui s'y trouvait, restaure le fichier de la nouvelle (ou vide l'emplacement s'il n'existe pas encore de fichier), et laisse la requête suivre son cours. Les fichiers sont conservés **par route** (le `model_name`) : un état enregistré ne convient qu'au modèle qui l'a écrit, donc le fichier porte le nom de la route et de la session, et deux routes ne partagent jamais le même, même lorsqu'elles utilisent le même serveur et le même dossier. Le serveur ne lit alors que ce qui diffère du prompt restauré. Un cache qui ne peut pas être restauré, un fichier disparu ou un serveur qui ne répond pas font seulement relire le prompt ; la requête elle-même n'échoue jamais à cause du hook.
+Les détails : lorsqu'une requête arrive d'une autre session que celle qui occupe le slot, le hook enregistre le slot sous le
+nom de la session qui s'y trouvait, restaure le fichier de la nouvelle (ou vide le slot s'il n'y a pas encore de fichier),
+puis laisse la requête continuer. Les fichiers sont conservés **par route** (le `model_name`) : un état enregistré ne convient qu'au modèle qui
+l'a écrit, le fichier porte donc le nom de la route et de la session, et deux routes n'en partagent jamais un, même lorsqu'elles utilisent le
+même serveur et le même dossier. Le serveur ne lit alors que ce qui diffère du prompt restauré. Un cache impossible à
+restaurer, un fichier disparu ou un serveur qui ne répond pas signifient seulement que le prompt est relu ; la requête
+elle-même n'échoue jamais à cause du hook.
 
 À savoir :
 
-- **Taille.** Un fichier contient la mémoire de l'emplacement **et ses points de contrôle de contexte**, il a donc la taille des deux réunis : pour une longue histoire et un grand modèle, de quelques centaines de mégaoctets à plusieurs gigaoctets. Un exemple mesuré : un modèle de 31 B avec un prompt de 18 000 tokens a produit des fichiers de 1,3 à 11 Go, le plus gros avec environ 18 points de contrôle d'environ 450 Mo chacun, en plus d'environ 1,5 Go de cache. Un serveur garde par défaut jusqu'à 32 points de contrôle, et chaque changement écrit et lit tous les points de contrôle. `--ctx-checkpoints N` de `llama-server` limite ce nombre, ce qui rend les fichiers plus petits et les changements plus courts, mais un point de contrôle n'est utile que lorsque le prompt suivant diffère du prompt en cache pour la première fois à ce point ou juste après. Une nouvelle partie ou un swipe diffère au début du dernier message utilisateur (le point de contrôle le plus récent), alors qu'une annotation ou une réécriture peut modifier une partie située plusieurs parties en arrière ; gardez donc autant de points de contrôle que l'histoire remonte en arrière (regardez les lignes `prompt:` du hook, elles indiquent où chaque requête diffère). Il y a un fichier par route, par utilisateur et par type, et chacun est réécrit sur place, si bien que le dossier reste aussi petit que cela.
-- **Vitesse.** Vérifiez qu'un changement est plus rapide que la relecture du prompt (le hook journalise la taille et la durée de chaque enregistrement et restauration). L'exemple ci-dessus, sur un disque NVMe avec une AMD Radeon AI PRO R9700 : l'enregistrement de 11 Go a pris 6 s et la restauration de 7,6 Go pour 20 000 tokens 8 s, soit environ 14 s pour un changement, alors que relire un prompt de cette longueur prend environ 45 s à 440 tokens par seconde, et le préremplissage croît avec le prompt. Sans points de contrôle, les mêmes fichiers faisaient environ 1 Go et un changement prenait 5 s.
-- **Mémoire.** Les points de contrôle de l'emplacement sont conservés dans la **mémoire système** du serveur (et non dans la mémoire du GPU), jusqu'à `--ctx-checkpoints` (32 par défaut, de quelques centaines de mégaoctets chacun pour un grand modèle), et un enregistrement ou une restauration lit ou écrit tous. `llama-server` garde aussi les prompts des emplacements qu'il a abandonnés dans un cache mémoire à lui (`--cache-ram`, 8 GiB par défaut) ; les fichiers du hook font le même travail, on peut donc le régler à 0 sur une machine à court de mémoire. Lorsque la machine commence à utiliser son swap, les enregistrements et restaurations deviennent plusieurs fois plus lents, car les points de contrôle doivent d'abord être relus depuis le swap : regardez `free -h` avant de regarder le disque.
-- **Limites.** Sans limite, le dossier grossit avec le nombre de routes, d'utilisateurs et de types. Réglez `max_files` (un nombre de fichiers) et/ou `max_gib` (leur taille totale) dans le `slot_cache` d'une route (ou `LLAMA_CACHE_MAX_FILES` et `LLAMA_CACHE_MAX_GIB` dans l'environnement du proxy pour toutes les routes) : après chaque enregistrement, le hook supprime les caches **de cette route** qui ont été **utilisés** il y a le plus longtemps. Restaurer un cache compte comme l'utiliser. Il ne supprime jamais le cache qu'il vient d'enregistrer ni celui qu'il va restaurer (ainsi, une route avec deux sessions alternées garde au moins deux fichiers, quelle que soit la limite), et il ne touche qu'aux fichiers de la route, si bien que les autres routes et les autres fichiers du dossier sont en sécurité. Un cache unique plus grand que `max_gib` est conservé (avec un avertissement dans le journal). La suppression requiert le dossier : réglez `save_path` (ou `LLAMA_SLOT_SAVE_PATH`) sur le dossier `--slot-save-path` tel que le proxy le voit ; avec `llama-server` dans un conteneur, c'est un volume monté par les deux conteneurs. Sans cela, rien n'est supprimé. Un cache supprimé signifie seulement que sa session relit son prompt une fois. Les limites sont facultatives : une tâche cron sur l'hôte fait de même lorsque vous n'avez pas besoin de plafonner la taille, par exemple `find /srv/ai/slots -name '*.bin' -mtime +2 -delete` (un cache en cours d'utilisation est réenregistré chaque fois que sa session est sortie de l'emplacement, si bien que son âge recommence à zéro). Les fichiers supprimés de l'extérieur n'affectent pas le hook ; un fichier manquant est simplement un échec de lecture du cache.
-- **Après un changement de modèle d'une route**, supprimez ses fichiers du dossier (leurs noms commencent par celui de la route) : un état enregistré avec d'autres poids ne convient pas au nouveau modèle.
-- **Chaque changement coûte un enregistrement et une restauration.** Avec l'[annotation automatique](books/annotations.md) activée, une partie est suivie d'une annotation et d'une réécriture, si bien qu'un tour peut changer trois ou quatre fois d'emplacement. Mesurez un tour avant de vous y fier.
-- **Un redémarrage du proxy** fait oublier quelle session se trouve dans l'emplacement ; la première requête qui suit restaure son fichier par-dessus l'emplacement, et ce que contenait celui-ci est perdu.
-- **Un modèle déchargé par le routeur à l'insu du hook** (un `models_max` erroné, un autre client) laisse un emplacement vide alors que le hook croit toujours que la dernière session s'y trouve. Une requête pour la même session relit simplement son prompt ; une requête pour une autre session enregistre d'abord l'emplacement vide par-dessus le fichier de cette session, si bien que son cache est perdu aussi. Dans les deux cas, cela ne coûte qu'un préremplissage.
-- **`llama-server` ne journalise pas un enregistrement ou une restauration simples** (il journalise les points de contrôle de contexte qu'il ajoute ou restaure, ainsi que les erreurs). Ce qu'il a fait figure dans sa réponse, et le journal du proxy (avec `LITELLM_LOG=INFO`) le contient, avec une ligne pour chaque appel que fait le hook, par exemple `slot_cache: https://… restore <file> (openai/model): ok (21920 tokens, 2580 MB,
-  3.1 s)`, `… save <file> …: ok (…)` ou `… restore … miss (400)` ; l'échec de la première requête d'une session est normal (llama-server le journalise ainsi : "Unable to restore slot, no available space in KV cache or invalid slot save file"). Les vrais problèmes sont signalés comme avertissements : un certificat qui ne correspond pas à l'adresse, une clé d'API refusée, un serveur qui ne répond pas.
-- **Où le prompt diffère.** Pour chaque requête après la première d'une session, le journal comporte une ligne qui indique jusqu'où le prompt est identique au dernier prompt de cette session, par exemple `slot_cache: <route>_<session> prompt: 14 messages, the last
-  one had 12: the first 11 are the same, message 12 (user) is the same for its first 2150 of 9031 characters`. Un serveur ne peut réutiliser son cache que jusqu'à cet endroit (un message représente environ trois ou quatre caractères par token), c'est donc la ligne à lire lorsqu'une seconde requête relit presque tout : le message nommé est celui dont le début a changé. La ligne compare aussi le dernier message des deux prompts, qui contient ce qui change (le lore, la partie, la tâche) : lorsque l'histoire s'est allongée d'une partie, l'ancien dernier message n'est plus à la même place, et le nombre de caractères que partagent les deux derniers messages indique dans quelle mesure le lore, par exemple, est identique dans les deux.
-- **Si rien ne se passe**, regardez le journal du proxy (`docker logs litellm-proxy 2>&1 | grep slot_cache`) : lorsque le hook fonctionne, il y a une ligne pour chaque appel, et une requête de Marginalia pour une route sans `slot_cache` n'est signalée qu'une fois (`not used for <route>: no model_info.slot_cache`). L'absence totale de ligne `slot_cache` signifie que le hook ne s'est pas exécuté : le conteneur a encore un ancien fichier ou une ancienne configuration. Un fichier unique monté dans un conteneur (`./slot_cache.py:/app/slot_cache.py`) continue d'afficher la version qu'il avait à la création du conteneur si un éditeur a remplacé le fichier ; `docker compose up -d
-  --force-recreate` prend en compte le nouveau (un simple redémarrage non). `docker exec litellm-proxy grep -c save_idle_seconds
+- **Taille.** Un fichier contient la mémoire du slot **et ses points de contrôle du contexte**, il est donc aussi gros que les deux réunis : pour une
+  longue histoire et un grand modèle, de plusieurs centaines de mégaoctets à plusieurs gigaoctets. Un exemple mesuré : un modèle de 31 B avec un
+  prompt de 18,000 tokens a produit des fichiers de 1.3 à 11 Go, le plus gros avec environ 18 points de contrôle d'environ 450 Mo chacun en plus
+  d'environ 1.5 Go de cache. Un serveur conserve par défaut jusqu'à 32 points de contrôle, et chaque échange les écrit et les lit tous.
+  `--ctx-checkpoints N` de `llama-server` plafonne ce nombre, ce qui rend les fichiers plus petits et les échanges plus courts, mais un
+  point de contrôle n'aide que lorsque le prompt suivant diffère pour la première fois de celui en cache à cet endroit ou juste après. Une nouvelle partie ou un
+  swipe diffère au début du dernier message utilisateur (le point de contrôle le plus récent), tandis qu'une annotation ou une réécriture peut
+  modifier une partie située plusieurs parties en arrière ; conservez donc autant de points de contrôle que l'histoire remonte loin (regardez les lignes `prompt:`
+  du hook, elles indiquent où chaque requête diffère). Il y a un fichier par route, utilisateur et
+  type, et chacun est écrasé sur place, le dossier reste donc aussi petit que cela.
+- **Vitesse.** Vérifiez qu'un échange est plus rapide que la lecture du prompt (le hook journalise la taille et la durée de chaque enregistrement et
+  restauration). Pour l'exemple ci-dessus, sur un disque NVMe avec une AMD Radeon AI PRO R9700 : un enregistrement de 11 Go a pris 6 s et une restauration
+  de 7.6 Go pour 20,000 tokens 8 s, soit environ 14 s pour un échange, alors que relire un prompt de cette longueur prend environ 45 s
+  à 440 tokens par seconde, et un prefill s'allonge avec le prompt. Sans points de contrôle, les mêmes fichiers pesaient environ 1 Go et
+  un échange prenait 5 s.
+- **Mémoire.** Les points de contrôle du slot sont gardés dans la **mémoire système** du serveur (et non dans la mémoire du GPU),
+  jusqu'à `--ctx-checkpoints` d'entre eux (32 par défaut, des centaines de mégaoctets chacun pour un grand modèle), et un enregistrement ou une
+  restauration les lit ou les écrit tous. `llama-server` conserve aussi les prompts des slots qu'il a abandonnés dans un cache mémoire qui lui est
+  propre (`--cache-ram`, 8 GiB par défaut) ; les fichiers du hook font le même travail, il peut donc être réglé sur 0 sur une machine
+  à court de mémoire. Quand la machine commence à utiliser le swap, les enregistrements et les restaurations deviennent plusieurs fois plus lents, car les
+  points de contrôle doivent d'abord être relus depuis le swap : regardez `free -h` avant de regarder le disque.
+- **Limites.** Sans limite, le dossier grossit avec le nombre de routes, d'utilisateurs et de types. Définissez `max_files` (un nombre de
+  fichiers) et/ou `max_gib` (leur taille totale) dans les `slot_cache` d'une route (ou `LLAMA_CACHE_MAX_FILES` et
+  `LLAMA_CACHE_MAX_GIB` dans l'environnement du proxy pour toutes les routes) et le hook supprime, après chaque enregistrement, les caches **de cette route**
+  qui ont été **utilisés** le moins récemment : restaurer un cache compte comme une utilisation. Il ne supprime jamais le cache
+  qu'il vient d'enregistrer ni celui qu'il s'apprête à restaurer (une route avec deux sessions en alternance garde donc au moins deux fichiers,
+  quelle que soit la limite), et il ne touche qu'aux fichiers de la route, les autres routes et les autres fichiers du dossier ne risquent donc rien. Un cache unique plus gros que `max_gib` reste en place (avec un avertissement dans le journal).
+  La suppression nécessite le dossier : réglez `save_path` (ou `LLAMA_SLOT_SAVE_PATH`) sur le dossier `--slot-save-path` tel que le proxy
+  le voit ; avec `llama-server` dans un conteneur, il s'agit d'un volume monté par les deux conteneurs. Sans cela, rien n'est supprimé. Un
+  cache supprimé signifie seulement que sa session relit son prompt une fois. Les limites sont facultatives : une tâche cron sur l'hôte
+  convient tout aussi bien si vous n'avez pas besoin de plafonner la taille, par exemple `find /srv/ai/slots -name '*.bin' -mtime +2 -delete`
+  (un cache en cours d'utilisation est réenregistré chaque fois que sa session est évacuée, son âge repart donc sans cesse de zéro). Les fichiers
+  supprimés de l'extérieur sont sans danger pour le hook ; un fichier manquant est simplement un cache absent.
+- **Après avoir changé le modèle d'une route**, supprimez ses fichiers dans le dossier (leurs noms commencent par la route) : un état
+  enregistré avec d'autres poids ne convient pas au nouveau modèle.
+- **Chaque changement coûte un enregistrement et une restauration.** Avec l'[annotation automatique](books/annotations.md) activée, une partie est suivie d'une
+  annotation et d'une réécriture, un seul tour peut donc provoquer trois ou quatre échanges. Mesurez un tour avant de vous y fier.
+- **Un redémarrage du proxy** fait oublier quelle session occupe le slot ; la première requête suivante restaure son fichier par-dessus le
+  slot, et ce que contenait le slot est perdu.
+- **Un modèle que le routeur a déchargé à l'insu du hook** (un `models_max` erroné, un autre client) a un slot vide
+  alors que le hook croit toujours que la dernière session s'y trouve. Une requête pour la même session relit simplement son prompt ;
+  une requête pour une autre enregistre d'abord le slot vide par-dessus le fichier de cette session, son cache est donc perdu lui aussi. Les deux ne
+  coûtent qu'un prefill.
+- **`llama-server` ne journalise pas un simple enregistrement ou une simple restauration** (il journalise les points de contrôle du contexte qu'il ajoute ou restaure, et
+  les erreurs). Ce qu'il a fait figure dans sa réponse, et le journal du proxy (avec `LITELLM_LOG=INFO`) le contient, avec une ligne pour chaque
+  appel du hook, par exemple `slot_cache: https://… restore <file> (openai/model): ok (21920 tokens, 2580 MB,
+  3.1 s)`, `… save <file> …: ok (…)` ou `… restore … miss (400)` ; l'absence de cache à la
+  première requête d'une session est normale (llama-server la journalise sous la forme "Unable to restore slot, no available space in KV
+  cache or invalid slot save file"). Les vrais problèmes sont des avertissements : un certificat qui ne correspond pas à l'adresse, une
+  clé d'API refusée, un serveur qui ne répond pas.
+- **Où le prompt diffère.** Pour chaque requête après la première d'une session, le journal contient une ligne qui indique jusqu'où le
+  prompt est identique au dernier de cette session, par exemple `slot_cache: <route>_<session> prompt: 14 messages, the last
+  one had 12: the first 11 are the same, message 12 (user) is the same for its first 2150 of 9031 characters`. Un serveur ne peut
+  réutiliser son cache que jusque-là (un message représente environ trois ou quatre caractères par token), c'est donc la ligne à lire
+  quand une deuxième requête relit presque tout : le message qu'elle nomme est celui dont le début a changé. La ligne compare
+  aussi le dernier message des deux prompts, qui contient ce qui change (le lore, la partie, la tâche) : quand l'histoire s'est allongée
+  d'une partie, l'ancien dernier message n'est plus à la même place, et le nombre de caractères que partagent les deux derniers messages indique
+  jusqu'où le lore, par exemple, est identique dans les deux.
+- **S'il ne se passe rien**, regardez le journal du proxy (`docker logs litellm-proxy 2>&1 | grep slot_cache`) : quand le
+  hook est à l'œuvre, il y a une ligne pour chaque appel, et une requête de Marginalia pour une route sans `slot_cache` est signalée
+  une fois (`not used for <route>: no model_info.slot_cache`). Aucune ligne `slot_cache` du tout signifie que le hook ne s'est pas exécuté : le
+  conteneur a encore un fichier ou une configuration plus anciens. Un fichier unique monté dans un conteneur (`./slot_cache.py:/app/slot_cache.py`)
+  continue d'afficher la version qu'il avait à la création du conteneur si un éditeur a remplacé le fichier ; `docker compose up -d
+  --force-recreate` prend en compte la nouvelle (un simple redémarrage ne le fait pas). `docker exec litellm-proxy grep -c save_idle_seconds
   /app/slot_cache.py` affiche 0 pour un fichier trop ancien.
-- **Avec Docker**, le proxy et `llama-server` sont deux conteneurs ; le dossier de `--slot-save-path` est donc un répertoire de l'hôte que les deux montent (le proxy doit pouvoir y écrire : il supprime les anciens fichiers et renouvelle l'âge de ceux qui sont utilisés), le fichier du hook va à côté de la configuration LiteLLM, et `api_base` est une adresse que le proxy peut atteindre, avec le nom d'hôte du certificat lorsque le serveur utilise TLS :
+- **Dans Docker**, le proxy et `llama-server` sont deux conteneurs ; le dossier de `--slot-save-path` est donc un répertoire de
+  l'hôte que les deux montent (le proxy doit pouvoir y écrire : il supprime les anciens fichiers et renouvelle l'âge de ceux utilisés), le
+  fichier du hook se place à côté de la configuration de LiteLLM, et `api_base` est une adresse que le proxy peut atteindre, avec le nom d'hôte du
+  certificat lorsque le serveur utilise TLS :
 
   ```yaml
   # llama-server                              # litellm
@@ -534,13 +631,19 @@ Les détails : lorsqu'une requête arrive d'une autre session que celle présent
     --slot-save-path /slots
   ```
 
-  avec `save_path: /slots` et `models_max: 1` dans le `slot_cache` de la route.
-- Le hook utilise `CustomLogger.async_pre_call_deployment_hook`, que LiteLLM appelle après avoir choisi le déploiement et avant d'envoyer la requête (la version 1.106.5 a été vérifiée avec un vrai routeur et un serveur substitut) ; vérifiez-la par rapport à la version que vous utilisez. Un proxy qui change de modèle derrière une même adresse en redémarrant un seul serveur (llama-swap) n'est pas pris en charge : les appels aux emplacements atteindraient le modèle chargé, quel qu'il soit. Rien de tout cela n'a été exécuté contre un vrai routeur `llama-server` ; les tests utilisent un substitut qui vérifie les appels que fait le hook.
+  avec `save_path: /slots` et `models_max: 1` dans les `slot_cache` de la route.
+- Le hook utilise `CustomLogger.async_pre_call_deployment_hook`, que LiteLLM appelle après avoir choisi le déploiement et
+  avant d'envoyer la requête (la version 1.106.5 a été vérifiée avec un vrai routeur et un serveur factice) ; vérifiez-le avec
+  la version que vous exécutez. Un proxy qui change de modèle derrière une même adresse en redémarrant un unique serveur (llama-swap) n'est pas
+  pris en charge : les appels aux slots atteindraient le modèle chargé à ce moment-là, quel qu'il soit. Rien de tout cela n'a été exécuté contre un vrai routeur `llama-server` ;
+  les tests utilisent un serveur factice qui vérifie les appels que fait le hook.
 <a id="freeing-the-gpu-for-another-model"></a>
 
 ## Libérer le GPU pour un autre modèle
 
-Un GPU qui porte le modèle de langage n'a pas de place pour un modèle d'image ou de parole à côté. Avec `llama-server` en mode routeur, un second hook peut décharger les modèles sur demande : une étape d'un [verrou GPU](administration/gpus.md) (le verrou du serveur d'image ou de parole, avant qu'il ne démarre ce serveur) la demande par une requête au proxy, avec la même clé que pour tout le reste :
+Un GPU qui héberge le modèle de langage n'a pas de place à côté pour un modèle d'images ou de synthèse vocale. Avec `llama-server` en mode routeur, un second
+hook peut décharger les modèles sur demande : une étape d'un [verrou GPU](administration/gpus.md) (le verrou du serveur d'images ou de synthèse vocale, avant
+de démarrer ce serveur) la réclame par une requête au proxy, avec la même clé que pour tout le reste :
 
 ```sh
 curl http://litellm:4000/v1/chat/completions \
@@ -550,9 +653,20 @@ curl http://litellm:4000/v1/chat/completions \
   -d '{"model": "qwen3-32b", "messages": [{"role": "user", "content": "unload"}]}'
 ```
 
-Une requête avec l'en-tête `X-Llama-Unload` est traitée par le hook lui-même (HTTP 200, le texte `unloaded: <names>`) et n'atteint jamais un modèle. Le hook récupère la liste des modèles du routeur (`GET /models`), décharge ceux qui sont chargés (`POST /models/unload` avec le nom) et attend que le routeur indique qu'aucun n'est plus en mémoire (`loaded`, `loading` et `unloading` portent l'état de la mémoire), au plus `LLAMA_UNLOAD_WAIT_SECONDS` (120). Si le serveur est injoignable, s'il répond par une erreur, ou si les modèles sont encore là après l'attente, la réponse est une erreur (HTTP 502). Ainsi, un verrou dont la première étape d'acquisition est cette requête ne démarre pas l'autre modèle sur un GPU plein. Le modèle revient de lui-même : la requête ordinaire suivante fait charger le modèle par le routeur, de sorte que la requête *after* d'un plugin peut être vide pour le modèle de langage. Le nom du modèle dans le corps doit seulement être celui qu'une route accepte (avec la route `openai/*`, il commence par `openai/`, par exemple `openai/unload`) ; c'est l'en-tête qui compte. Un nom qu'aucune route n'accepte reçoit une 400 *après* que les modèles ont été déchargés, car le hook s'exécute avant que LiteLLM ne vérifie le nom. Le déchargement va à chaque serveur dont la route porte `unload`, et non à un seul modèle.
+Une requête portant l'en-tête `X-Llama-Unload` reçoit sa réponse du hook lui-même (HTTP 200, le texte `unloaded: <names>`) et n'atteint jamais un
+modèle. Le hook liste les modèles du routeur (`GET /models`), décharge ceux qui sont chargés (`POST /models/unload` avec le nom) et
+attend que le routeur signale qu'il n'y en a plus aucun en mémoire (`loaded`, `loading` et `unloading` occupent la mémoire), au maximum
+`LLAMA_UNLOAD_WAIT_SECONDS` (120). Si le serveur est injoignable, répond par une erreur, ou si les modèles sont toujours là après l'attente, la réponse est une
+erreur (HTTP 502) : ainsi, un verrou dont la première étape d'acquisition est cette requête ne démarre pas l'autre modèle sur un GPU plein. Le modèle revient de
+lui-même : la requête ordinaire suivante amène le routeur à le charger, la requête *after* d'un plugin peut donc rester vide pour le modèle de langage. Le nom de modèle dans
+le corps doit seulement être accepté par une route (avec la route `openai/*`, il commence par `openai/`, par exemple `openai/unload`) ; c'est l'en-tête qui compte.
+Un nom qu'aucune route n'accepte reçoit une réponse 400 *après* le déchargement des modèles, parce que le hook s'exécute avant que LiteLLM n'examine le nom. Le déchargement concerne tous les serveurs dont la route a `unload`, et non un seul modèle.
 
-Le hook est un script à part, `gpu_unload.py`, à côté de `slot_cache.py` et enchaîné avec lui. Ils sont indépendants : `gpu_unload.py` fonctionne sans le hook de cache. Quand les deux sont enchaînés, `gpu_unload.py` trouve le hook de cache parmi les callbacks de LiteLLM et appelle sa `release_server`, qui **sauvegarde d'abord le cache de chaque slot et oublie ce qu'il contenait**. Ainsi, la requête suivante restaure dans le modèle rechargé le cache de sa session. (Sans cet appel, le hook de cache croirait encore que la session est dans le slot et ne restaurerait rien : tout le prompt serait relu après chaque changement de modèle.)
+Le hook est un script à part, `gpu_unload.py`, placé à côté de `slot_cache.py` et chaîné avec lui. Ils sont indépendants : `gpu_unload.py` fonctionne
+sans le hook de cache. Quand les deux sont chaînés, `gpu_unload.py` trouve le hook de cache parmi les callbacks de LiteLLM et appelle sa
+méthode `release_server`, qui **enregistre d'abord le cache de chaque slot et oublie ce qu'il contenait**, pour que la requête suivante restaure le cache de sa session dans
+le modèle rechargé. (Sans cet appel, le hook de cache croirait que la session est toujours dans le slot et ne restaurerait rien : tout le prompt
+serait relu après chaque échange.)
 
 ```python
 """LiteLLM hook: frees the GPU on request, so that another model (images, speech) can use it.
@@ -684,9 +798,11 @@ class GpuUnloadHook(CustomLogger):
 proxy_handler_instance = GpuUnloadHook()
 ```
 
-Dans Docker, le fichier doit se trouver dans le conteneur comme `slot_cache.py` : ajoutez `- ./gpu_unload.py:/app/gpu_unload.py:ro` au `volumes` du proxy, à côté de la ligne de `slot_cache.py`. Un fichier absent apparaît au démarrage comme `ImportError: Could not import proxy_handler_instance from gpu_unload` (la vraie raison, `FileNotFoundError` ou une erreur du script lui-même, se trouve quelques lignes au-dessus dans le journal).
+Avec Docker, le fichier doit se trouver dans le conteneur comme `slot_cache.py` : ajoutez `- ./gpu_unload.py:/app/gpu_unload.py:ro` aux `volumes` du proxy,
+à côté de la ligne de `slot_cache.py`. Un fichier absent se manifeste au démarrage par `ImportError: Could not import proxy_handler_instance from gpu_unload`
+(la vraie raison, `FileNotFoundError` ou une erreur du script lui-même, se trouve quelques lignes plus haut dans le journal).
 
-Enchaînez les deux dans `litellm_config.yml` et marquez la route avec `unload` :
+Chaînez les deux dans `litellm_config.yml` et marquez la route avec `unload` :
 
 ```yaml
 model_list:
@@ -700,9 +816,18 @@ litellm_settings:
   callbacks: [slot_cache.proxy_handler_instance, gpu_unload.proxy_handler_instance]
 ```
 
-Faites-en une [étape GPU](administration/gpus.md) qui envoie une requête `POST` à l'adresse ci-dessus avec les en-têtes `Authorization: Bearer <key>` et `X-Llama-Unload: all` et le corps de l'exemple (les en-têtes sont stockés chiffrés), et placez-la en premier dans les étapes d'acquisition des verrous des serveurs d'image et de parole.
+Faites-en une [étape GPU](administration/gpus.md) qui envoie une requête `POST` à l'adresse ci-dessus avec les en-têtes `Authorization: Bearer <key>` et
+`X-Llama-Unload: all` et le corps de l'exemple (les en-têtes sont stockés chiffrés), et placez-la en tête des étapes d'acquisition des verrous
+des serveurs d'images et de synthèse vocale.
 
-Le serveur de l'autre modèle peut être piloté par le même proxy. LiteLLM relaie un chemin vers une autre adresse (`general_settings: pass_through_endpoints`, `path`, `target` et `include_subpath: true` ; la clé du proxy est vérifiée, et l'en-tête `Authorization` du client n'est **pas** transmis, de sorte que la cible a son propre secret dans `headers`). Un petit service à côté du serveur de parole ou d'image, qui arrête et démarre son conteneur, est une telle cible : [`tools/gpu-control`](https://github.com/Enerccio/Marginalia/tree/master/tools/gpu-control) (`POST /<container>/start` répond quand le service qu'il contient est prêt, `stop` quand il s'est arrêté ; son README contient l'exemple compose et la route LiteLLM du serveur de parole, `/v1/audio/speech`). Il peut aussi décharger les modèles d'un routeur **sauf** ceux nommés (`POST /llama/unload` avec `{"keep": ["my-model"]}`), de sorte que Marginalia et un autre programme sur le même routeur ne gardent chacun que leur propre modèle, sans se connaître. Cet appel ne sauvegarde pas les caches des slots comme le fait le hook.
+Le serveur de l'autre modèle peut être piloté à travers le même proxy. LiteLLM relaie un chemin vers une autre adresse
+(`general_settings: pass_through_endpoints`, `path`, `target` et `include_subpath: true` ; la clé du proxy est vérifiée, et
+l'en-tête `Authorization` du client n'est **pas** transmis, la cible a donc son propre secret dans `headers`). Un petit
+service placé à côté du serveur de synthèse vocale ou d'images, qui arrête et démarre son conteneur, constitue une telle cible : [`tools/gpu-control`](https://github.com/Enerccio/Marginalia/tree/master/tools/gpu-control)
+(`POST /<container>/start` répond quand le service qu'il contient est prêt, `stop` quand il s'est arrêté ; son README contient l'exemple compose et la route
+LiteLLM pour le serveur de synthèse vocale, `/v1/audio/speech`). Il peut aussi décharger les modèles d'un routeur **sauf** ceux qui sont nommés
+(`POST /llama/unload` avec `{"keep": ["my-model"]}`), pour que Marginalia et un autre programme utilisant le même routeur ne gardent chacun que leur propre modèle
+sans rien savoir l'un de l'autre ; cet appel n'enregistre pas les caches des slots comme le fait le hook.
 
 ```yaml
 general_settings:
@@ -713,4 +838,10 @@ general_settings:
       headers: {X-Control-Token: os.environ/GPU_CONTROL_TOKEN}
 ```
 
-Ce qui a été vérifié : LiteLLM 1.108.3 avec un faux routeur qui annonce `loaded`, `unloading` et `unloaded` (l'attente a retenu la réponse jusqu'à ce que l'état soit `unloaded` ; un serveur arrêté a donné 502 ; avec les deux hooks enchaînés, le slot a été sauvegardé avant le déchargement et restauré par la requête suivante ; avec seulement `gpu_unload.py`, rien d'autre n'a été appelé ; et le passage a atteint sa cible, ajouté sa propre valeur `headers` à la place de celle envoyée par le client, et refusé une requête sans la clé). Il a aussi été lancé contre un vrai routeur `llama-server` derrière LiteLLM (un modèle de 31B) : la requête a renvoyé `unloaded: <model>` après 1 à 2 secondes, le routeur a journalisé `stopping model instance` et `exited with status 0` (le processus a disparu, la mémoire est donc libérée), une seconde requête, sans rien de chargé, a renvoyé `unloaded: nothing` aussitôt, et la requête ordinaire suivante a pris environ une minute, parce que le routeur a rechargé le modèle. Si votre `GET /models` nomme les états autrement, modifiez `IN_MEMORY` dans le script.
+Ce qui a été vérifié : LiteLLM 1.108.3 avec un routeur factice qui signale `loaded`, `unloading` et `unloaded` (l'attente a retenu la réponse jusqu'à ce que l'état
+soit `unloaded`, un serveur arrêté a donné 502, avec les deux hooks chaînés le slot a été enregistré avant le déchargement et restauré par la requête suivante, avec seulement
+`gpu_unload.py` rien d'autre n'a été appelé, et le pass-through a atteint sa cible, a ajouté sa propre valeur `headers` à la place de celle envoyée par le client, et a refusé une requête sans la clé). Il a aussi été exécuté face à un vrai
+routeur `llama-server` derrière LiteLLM (un modèle 31B) : la requête a renvoyé `unloaded: <model>` après 1 à 2 secondes, le routeur a journalisé
+`stopping model instance` et `exited with status 0` (le processus a disparu, la mémoire est donc libre), une seconde requête sans rien de chargé
+a renvoyé `unloaded: nothing` immédiatement, et la requête ordinaire suivante a pris environ une minute parce que le routeur chargeait de nouveau le modèle. Si votre
+`GET /models` nomme les états différemment, modifiez `IN_MEMORY` dans le script.

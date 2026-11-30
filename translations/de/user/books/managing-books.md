@@ -6,54 +6,54 @@ order: 100
 # Bücher verwalten
 <a id="the-book-list"></a>
 
-## Die Buchliste
+## Die Bücherliste
 
-Der Reiter **Bücher** listet deine Bücher auf. Bücher anderer Benutzer werden nicht angezeigt. Die Liste zeigt jeweils einen [Ordner](folders.md) an, die Ordner des aktuellen Ordners oberhalb seiner Bücher; auf oberster Ebene, wenn noch keine Ordner angelegt sind, sind es einfach alle deine Bücher.
+Der Tab **Books** listet Ihre Bücher auf. Bücher anderer Benutzer werden nicht angezeigt. Die Liste zeigt immer nur einen [Ordner](folders.md), wobei die Ordner des aktuellen Ordners über seinen Büchern stehen; auf der obersten Ebene, ohne angelegte Ordner, sind es einfach alle Ihre Bücher.
 
-![Der Reiter Bücher](../../images/books.png)
+![Der Tab Books](../../images/books.png)
 
 | Spalte | |
 |---|---|
-| **Name** | Der Name des Buchs. |
-| **Tags** | Die Tags des Buchs. |
-| **Erstellt** | Wann das Buch erstellt wurde. |
-| **Zuletzt geändert** | Wann das Buch zuletzt geändert wurde. |
+| **Name** | Der Name des Buches. |
+| **Tags** | Die Tags des Buches. |
+| **Created** | Wann das Buch angelegt wurde. |
+| **Last Modified** | Wann das Buch zuletzt geändert wurde. |
 
-Die Liste ist nach *Zuletzt geändert* sortiert, das neueste zuerst. Klicke auf eine Spaltenüberschrift, um danach zu sortieren; bei mehreren sortierten Spalten wird die Liste nach allen von ihnen der Reihe nach sortiert.
+Die Liste ist nach *Last Modified* sortiert, die neuesten zuerst. Klicken Sie auf eine Spaltenüberschrift, um nach dieser Spalte zu sortieren; sind mehrere Spalten zur Sortierung ausgewählt, wird die Liste der Reihe nach nach allen sortiert.
 
 Die Zeile unter den Überschriften filtert die Liste:
 
-- **Name** - Bücher, deren Name mit dem Text *beginnt*. Verwende `*` als Platzhalter: `*dragon` findet jedes Buch mit „dragon“ irgendwo im Namen.
+- **Name** - Bücher, deren Name mit dem Text *beginnt*. Verwenden Sie `*` als Platzhalter: `*dragon` findet jedes Buch, das irgendwo im Namen „dragon“ enthält.
 - **Tags** - Bücher, die *alle* ausgewählten Tags haben.
 
-Die Aktualisieren-Schaltfläche am Ende der Filterzeile lädt die Liste neu.
+Die Schaltfläche zum Aktualisieren am Ende der Filterzeile lädt die Liste neu.
 
-Jede Zeile hat Schaltflächen: der Stern macht das Buch zu einem [Favoriten](folders.md#favorites), der Stift öffnet es, **In Ordner verschieben** legt es in einen [Ordner](folders.md), die Klonen-Schaltfläche erstellt eine Kopie davon und die Papierkorb-Schaltfläche löscht es. Die Kopfzeile hat **Neuer Ordner**, das Menü **Verwalten** (**Organisieren**, das Fenster zum [Verschieben und Kopieren](folders.md#organise) von Büchern und Ordnern, **Bücher taggen**, **Statistik** und das Untermenü **Massenänderungen**) und **Importieren**, das aus Dateien, die du hast, ein neues Buch erstellt (siehe [Ein Buch importieren](#importing-a-book)).
+Jede Zeile hat Schaltflächen: Der Stern macht das Buch zu einem [Favoriten](folders.md#favorites), der Stift öffnet es, **Move to folder** legt es in einen [Ordner](folders.md), die Schaltfläche zum Klonen erstellt eine Kopie davon und die Papierkorb-Schaltfläche löscht es. In der Kopfzeile finden Sie **New folder**, das Menü **Manage** (**Organise**, das Fenster zum [Verschieben und Kopieren](folders.md#organise) von Büchern und Ordnern, **Tag books**, **Statistics** und das Untermenü **Mass changes**) sowie **Import**, das aus vorhandenen Dateien ein neues Buch macht (siehe [Ein Buch importieren](#importing-a-book)).
 
 <a id="a-book-is-open-in-one-window"></a>
 
 ### Ein Buch ist in einem Fenster geöffnet
 
-Ein Buch kann jeweils nur in einem Fenster geöffnet sein, auch über deine Browser-Tabs, andere Browser und dein Telefon hinweg. Wenn du ein Buch öffnest, das irgendwo anders geöffnet ist, sagt Marginalia, seit wann, und fragt **Hier öffnen**: Das Buch öffnet sich dann hier, und sein Fenster an der anderen Stelle schließt sich mit einer Erklärung dafür (wird dort gerade ein Teil generiert, sagt die Frage das, und **Hier öffnen** beendet die Generierung; was bis dahin geschrieben wurde, bleibt erhalten). **Abbrechen** lässt es, wo es ist. Wenn du dich anmeldest und Marginalia das Buch öffnet, das du zuletzt geöffnet hattest, entzieht es dieses nicht einem anderen Fenster: Es lässt es geschlossen und sagt dir, wo es ist. Ein Fenster in einem Tab, der geschlossen wurde, oder einem Gerät, das ausgeschaltet wurde, hält das Buch nicht fest: **Hier öffnen** übernimmt es sofort.
+Ein Buch kann immer nur in einem Fenster geöffnet sein, auch über Ihre Browser-Tabs, andere Browser und Ihr Telefon hinweg. Wenn Sie ein Buch öffnen, das anderswo geöffnet ist, sagt Marginalia, seit wann, und bietet **Open here** an: Das Buch wird dann hier geöffnet, und sein Fenster an der anderen Stelle schließt sich mit einer Begründung (wird dort gerade ein Teil generiert, weist die Frage darauf hin, und **Open here** stoppt die Generierung; was bis dahin geschrieben wurde, bleibt erhalten). **Cancel** lässt es, wo es ist. Wenn Sie sich anmelden und Marginalia das zuletzt geöffnete Buch wieder öffnet, nimmt es das Buch keinem anderen Fenster weg: Es lässt das Buch geschlossen und sagt Ihnen, wo es ist. Ein Fenster in einem geschlossenen Tab oder auf einem ausgeschalteten Gerät behält das Buch nicht: **Open here** übernimmt es sofort.
 
 <a id="advanced-search"></a>
 
 ### Erweiterte Suche
 
-**Suchen** (in der Kopfzeile, neben **Verwalten**; die Lupe in der Kopfzeile auf einem Telefon) öffnet ein Fenster, das Bücher nach mehr findet, als die Filterzeile kann. Fülle aus, was du prüfen möchtest, lasse den Rest leer und drücke **Suchen** (oder Enter in einem Textfeld):
+**Search** (in der Kopfzeile neben **Manage**; auf dem Telefon die Lupe in der Kopfzeile) öffnet ein Fenster, das Bücher nach mehr Kriterien findet, als die Filterzeile bietet. Füllen Sie aus, was Sie prüfen möchten, lassen Sie den Rest leer und drücken Sie **Search** (oder Enter in einem Textfeld):
 
-| Feld | Findet Bücher... |
+| Feld | Findet Bücher ... |
 | ----- | -------------- |
 | **Name** | deren Name den Text enthält (`*` ist ein Platzhalter). |
-| **Einzuschließende Tags** | die die Tags haben: *Alle Tags* oder *Beliebiger Tag*, wie du neben dem Feld wählst. |
-| **Auszuschließende Tags** | die diese Tags nicht haben: Bei *Beliebiger Tag* wird ein Buch mit mindestens einem davon ausgeschlossen, bei *Alle Tags* nur ein Buch, das jeden davon hat. |
-| **Erstellt von / bis**, **Geändert von / bis** | erstellt oder zuletzt geändert im Zeitraum; der Tag eines *bis*-Datums ist eingeschlossen. |
-| **Anzahl Teile von / bis** | mit so vielen Teilen in allen seinen Zweigen (Teile im Papierkorb werden nicht gezählt). |
-| **Text** | mit einem Teil, der jedes Wort des Textes hat. Wörter, `"phrases"` und `*` funktionieren wie in [der Suche der Geschichte](story-editor.md#searching-the-story). |
-| **Versionen einbeziehen** | aus (der Standard): nur der aktuelle Text der Teile wird durchsucht; an: ein Buch wird auch gefunden, wenn eine frühere Version eines seiner Teile die Wörter hat, siehe [Versionsverlauf](version-history.md#searching-the-old-text). |
-| **In allen Zweigen suchen** | aus (der Standard): der Text wird nur im Zweig durchsucht, in dem das Buch steht (die Geschichte, wie du sie beim Öffnen des Buchs siehst); an: in den Teilen aller Zweige. |
+| **Tags to include** | die die Tags haben: *All of the tags* oder *Any of the tags*, je nachdem, was Sie neben dem Feld wählen. |
+| **Tags to exclude** | die die Tags nicht haben: Mit *Any of the tags* wird ein Buch ausgelassen, das mindestens eines davon hat, mit *All of the tags* nur ein Buch, das jedes einzelne davon hat. |
+| **Created from / to**, **Modified from / to** | die in diesem Zeitraum angelegt oder zuletzt geändert wurden; der Tag eines *to*-Datums ist eingeschlossen. |
+| **Number of parts from / to** | mit so vielen Teilen in allen ihren Zweigen (Teile im Papierkorb werden nicht mitgezählt). |
+| **Text** | mit einem Teil, der jedes Wort des Textes enthält. Wörter, `"phrases"` und `*` funktionieren wie in [der Suche in der Geschichte](story-editor.md#searching-the-story). |
+| **Include versions** | aus (Standard): Nur der aktuelle Text der Teile wird durchsucht; an: Ein Buch wird auch gefunden, wenn eine frühere Version eines seiner Teile die Wörter enthält, siehe [Versionsverlauf](version-history.md#searching-the-old-text). |
+| **Search in all branches** | aus (Standard): Der Text wird nur in dem Zweig gesucht, in dem sich das Buch befindet (die Geschichte, wie Sie sie beim Öffnen des Buches sehen); an: in den Teilen aller Zweige. |
 
-Ein Buch muss jede Prüfung bestehen, die du ausgefüllt hast. Die gefundenen Bücher werden unten mit ihren Tags aufgelistet, zuletzt geändert zuerst; ein Klick auf eine Spaltenüberschrift sortiert sie. Die Ordner-Schaltfläche öffnet ein Buch (in seinem Fenster oberhalb der Suche, sodass du mit dem Schließen des Buchs zu den Ergebnissen zurückkehrst). **Leeren** leert die Felder.
+Ein Buch muss jede Prüfung bestehen, die Sie ausgefüllt haben. Die gefundenen Bücher werden darunter mit ihren Tags aufgelistet, die zuletzt geänderten zuerst; ein Klick auf eine Spaltenüberschrift sortiert sie. Die Ordner-Schaltfläche öffnet ein Buch (in seinem Fenster über der Suche, sodass Sie beim Schließen des Buches wieder bei den Ergebnissen sind). **Clear** leert die Felder.
 
 ![Die erweiterte Suche der Bücher](../../images/book-search-advanced.png)
 
@@ -61,23 +61,23 @@ Ein Buch muss jede Prüfung bestehen, die du ausgefüllt hast. Die gefundenen B�
 
 ### Ein Buch klonen
 
-Die Klonen-Schaltfläche fragt nach dem **Name** des neuen Buchs (standardmäßig der Name des Originals mit *(Kopie)*) und hat das Kontrollkästchen **Nur aktueller Zweig**, das standardmäßig angekreuzt ist. Das neue Buch ist ein eigenständiges Buch, das erhält:
+Die Schaltfläche zum Klonen fragt nach dem **Name** des neuen Buches (standardmäßig der Name des Originals mit *(Copy)*) und hat das Kontrollkästchen **Only current branch**, das standardmäßig angehakt ist. Das neue Buch ist ein eigenständiges Buch und erhält:
 
 ![Ein Buch klonen](../../images/book-clone.png)
 
-- die Einstellungen des Buchs (Beschreibung, Sprache, Prompts, Erzählperspektive, Zeitform, Stil, Sicherungseinstellungen), die Daten, die Erweiterungen im Buch speichern, und die Tags;
-- dasselbe **Modell**, **Protokoll** und dasselbe Lorebook. Das Lorebook wird *verknüpft*, nicht kopiert: Eine Änderung daran zeigt sich in beiden Büchern;
-- die Geschichte mit einer eigenen Kopie der Teile, ihrer Zusammenfassungen und Bilder. Mit **Nur aktueller Zweig** werden nur die Teile vom Anfang bis zum Ende des [aktiven Zweigs](branches-and-story-tree.md) kopiert; ohne diese Option werden alle Zweige kopiert.
+- die Einstellungen des Buches (Beschreibung, Sprache, Prompts, Erzählperspektive, Zeitform, Stil, Backup-Einstellungen), die Daten, die Erweiterungen im Buch speichern, und die Tags;
+- dasselbe **Model**, **Protocol** und **lorebook**. Das Lorebook wird *verknüpft*, nicht kopiert: Eine Änderung daran zeigt sich in beiden Büchern;
+- die Geschichte mit einer eigenen Kopie der Teile, ihrer Zusammenfassungen und Bilder. Mit **Only current branch** werden nur die Teile vom Anfang bis zum Ende des [aktiven Zweigs](branches-and-story-tree.md) kopiert; ohne diese Option alle Zweige.
 
-Der Klon beginnt mit einem eigenen [Versionsverlauf](version-history.md#backups-copies-and-the-trash) (eine Version pro Teil); der Verlauf des Originals wird nicht kopiert.
+Der Klon beginnt einen eigenen [Versionsverlauf](version-history.md#backups-copies-and-the-trash) (eine Version pro Teil); der Verlauf des Originals wird nicht kopiert.
 
-Der Klon wird nicht veröffentlicht, auch wenn das Original veröffentlicht ist. Das Original wird nicht verändert. Er wird in denselben [Ordner](folders.md) gelegt wie das Original.
+Der Klon ist nicht veröffentlicht, selbst wenn das Original es ist. Das Original wird nicht verändert. Der Klon wird in denselben [Ordner](folders.md) wie das Original gelegt.
 
 <a id="tagging-many-books-at-once"></a>
 
 ### Viele Bücher auf einmal taggen
 
-**Bücher taggen** (im Menü **Verwalten** der Kopfzeile) öffnet ein Fenster, das einen Tag zu vielen Büchern hinzufügt oder von ihnen entfernt, ohne jedes einzeln zu öffnen. Wähle den **Tag** (oder tippe einen neuen ein und drücke Enter); die Liste zeigt jedes Buch mit seinen Tags. Die Bücher, die den gewählten Tag haben, stehen zuerst und zeigen ihn hervorgehoben. Jede Zeile hat eine Schaltfläche **+**, die den Tag auf dieses Buch anwendet, und eine Schaltfläche **-**, die ihn entfernt. Um dasselbe für mehrere Bücher zu tun, hake deren Kontrollkästchen an (das Kästchen in der Kopfzeile hakt alle an) und verwende unten **Den Tag auf die Markierten anwenden** oder **Den Tag von den Markierten entfernen**. Ein Buch, an dem ein Agent arbeitet, ist ausgegraut: Es ist gesperrt, sodass es nicht angehakt oder geändert werden kann, bis der Lauf angehalten oder gestoppt wird. Dasselbe Fenster taggt [Lorebooks und ihre Einträge](../lorebooks/lorebooks.md#tagging-many-at-once).
+**Tag books** (im Menü **Manage** der Kopfzeile) öffnet ein Fenster, in dem Sie ein Tag an viele Bücher vergeben oder von ihnen entfernen können, ohne jedes einzeln zu öffnen. Wählen Sie das **Tag** (oder tippen Sie ein neues ein und drücken Sie Enter), und die Liste zeigt jedes Buch mit seinen Tags; die Bücher, die das gewählte Tag haben, stehen oben und zeigen es hervorgehoben. Jede Zeile hat eine Schaltfläche **+**, die das Tag diesem Buch zuweist, und eine Schaltfläche **-**, die es entfernt. Um dasselbe für mehrere Bücher zu tun, haken Sie deren Kontrollkästchen an (das Kästchen in der Kopfzeile hakt alle an) und verwenden Sie unten **Apply the tag to the checked** oder **Remove the tag from the checked**. Ein Buch, an dem ein Agent arbeitet, ist ausgegraut: Es ist gesperrt und kann daher weder angehakt noch geändert werden, bis der Lauf pausiert oder gestoppt wird. Dasselbe Fenster taggt [Lorebooks und ihre Einträge](../lorebooks/lorebooks.md#tagging-many-at-once).
 
 ![Bücher taggen](../../images/multi-tag-books.png)
 
@@ -85,172 +85,213 @@ Der Klon wird nicht veröffentlicht, auch wenn das Original veröffentlicht ist.
 
 ### Modell und Protokoll vieler Bücher ändern
 
-Das Untermenü **Massenänderungen** des Menüs **Verwalten** hat den Eintrag **Modell/Protokoll für Massenänderungen**. Er öffnet ein Fenster, das ein **Modell** und/oder ein **Protokoll** auf viele Bücher setzt, ohne jedes einzeln zu öffnen. Lasse ein Feld leer (dort steht *Nicht ersetzen*), dann bleibt dieser Teil der Bücher unverändert: Wähle nur ein Modell, um die Modelle zu ändern und die Protokolle zu behalten. Die Tabelle listet die Bücher des aktuellen [Ordners](folders.md) mit Namen, dem jetzigen Modell und Protokoll auf; **Unterordner einbeziehen** fügt die Bücher darunter hinzu. Tippe in den Filter unter **Name**, um die Liste einzugrenzen, hake die zu ändernden Bücher an (das Kästchen in der Kopfzeile hakt alle angezeigten Bücher an) und drücke **Ersetzen und beenden**. Bücher, die der Filter ausblendet, werden abgehakt, sodass nur geändert wird, was du siehst. Ein Buch, an dem ein Agent arbeitet, ist ausgegraut: Es ist gesperrt, sodass es nicht angehakt oder geändert werden kann, bis der Lauf angehalten oder gestoppt wird.
+Das Untermenü **Mass changes** des Menüs **Manage** hat den Eintrag **Mass Change Model/Protocol**. Er öffnet ein Fenster, in dem Sie ein **Model** und/oder ein **Protocol** für viele Bücher setzen, ohne jedes einzeln zu öffnen. Lassen Sie ein Feld leer (es zeigt *Do not replace*), bleibt dieser Teil der Bücher, wie er ist: Wählen Sie nur ein Modell, um die Modelle zu ändern und die Protokolle zu behalten. Die Tabelle listet die Bücher des aktuellen [Ordners](folders.md) nach Namen auf, mit dem Modell und Protokoll, die sie derzeit haben; **Include subfolders** fügt die Bücher darunter hinzu. Tippen Sie in den Filter unter **Name**, um die Liste einzugrenzen, haken Sie die zu ändernden Bücher an (das Kästchen in der Kopfzeile hakt alle angezeigten Bücher an) und drücken Sie **Replace and exit**. Bücher, die der Filter ausblendet, werden abgehakt, sodass nur das geändert wird, was Sie sehen. Ein Buch, an dem ein Agent arbeitet, ist ausgegraut: Es ist gesperrt und kann daher weder angehakt noch geändert werden, bis der Lauf pausiert oder gestoppt wird.
 
 ![Modell und Protokoll vieler Bücher ändern](../../images/mass-change-model-protocol.png)
 
-Der Eintrag **Sprache für Massenänderungen** desselben Menüs funktioniert genauso für die **Sprache** der Bücher: Wähle die Sprache, filtere und hake die Bücher an, drücke **Ersetzen und beenden**. Die Tabelle zeigt die Sprache, die jedes Buch jetzt hat, mit dem, was es von seinen Ordnern erbt (siehe [Sprache](folders.md#language)).
+Der Eintrag **Mass Change Language** desselben Menüs funktioniert genauso für die **Language** der Bücher: Wählen Sie die Sprache, filtern Sie die Bücher und haken Sie sie an, dann drücken Sie **Replace and exit**. Die Tabelle zeigt die Sprache, die jedes Buch derzeit hat, einschließlich dessen, was es von seinen Ordnern erbt (siehe [Sprache](folders.md#language)).
 
-![Sprache vieler Bücher ändern](../../images/mass-change-language.png)
+![Die Sprache vieler Bücher ändern](../../images/mass-change-language.png)
+
+Der Eintrag **Mass Change Only in the Extended API** setzt das Kästchen [Nur in der erweiterten API](#the-about-tab) bei vielen Büchern: Haken Sie es an, um die Bücher aus der Bücherliste der [HTTP-API](../account.md#api-keys) herauszuhalten, haken Sie es ab, um sie wieder aufzulisten, dann filtern Sie die Bücher, haken Sie sie an und drücken Sie **Replace and exit**. Die Tabelle zeigt die Einstellung, die jedes Buch derzeit hat.
 
 <a id="renaming-many-books"></a>
 
 ### Viele Bücher umbenennen
 
-Der Eintrag **Massenumbenennung** benennt die markierten Bücher auf einmal um. Wähle die Art:
+Der Eintrag **Mass Rename** benennt die angehakten Bücher auf einmal um. Wählen Sie, wie:
 
-| Art | Was sie tut |
+| Methode | Was sie bewirkt |
 |---|---|
-| **Präfix hinzufügen** | Setzt den **Hinzuzufügenden Text** vor den Namen. |
-| **Postfix hinzufügen** | Setzt den **Hinzuzufügenden Text** hinter den Namen. |
-| **Suchen und ersetzen** | Ersetzt jedes Vorkommen von **Suchen** im Namen durch **Ersetzen durch** (leer entfernt es). Der Text wird wörtlich genommen, nicht als Muster; **Groß-/Kleinschreibung beachten** ist standardmäßig aus. |
-| **Bücher nummerieren** | Gibt den Büchern Nummern: Das **Namensmuster** ist der neue Name, mit `{name}` für den aktuellen Namen und `{n}` für die Nummer, zum Beispiel `{name} {n}`, `{n}. {name}` oder `Chapter {n}`. Das erste markierte Buch erhält **Beginnen bei**, jedes nächste die **Schrittweite** mehr, und **Stellen** füllt die Nummer mit Nullen auf (`007`). |
+| **Add prefix** | Setzt den **Text to add** vor den Namen. |
+| **Add postfix** | Setzt den **Text to add** hinter den Namen. |
+| **Find and replace** | Ersetzt jedes Vorkommen von **Find** im Namen durch **Replace with** (ein leeres Feld entfernt es). Der Text wird so genommen, wie er ist, nicht als Muster; **Case sensitive** ist standardmäßig aus. |
+| **Number the books** | Nummeriert die Bücher: Das **Name pattern** ist der neue Name, mit `{name}` für den aktuellen Namen und `{n}` für die Nummer, zum Beispiel `{name} {n}`, `{n}. {name}` oder `Chapter {n}`. Das erste angehakte Buch erhält **Start at**, jedes folgende um **Step** mehr, und **Digits** füllt die Nummer mit Nullen auf (`007`). |
 
 ![Die Bücher aller Ordner nummerieren](../../images/mass-rename.png)
 
-Die Spalte **Neuer Name** zeigt, was jedes markierte Buch beim Tippen bekäme, also prüfe es, bevor du **Umbenennen** drückst. Eine Nummerierung zählt die markierten Bücher in der Reihenfolge der Liste (nach Name). Leerzeichen am Anfang und am Ende des neuen Namens werden entfernt. Nichts wird umbenannt, und das Fenster bleibt offen, wenn ein Text fehlt, wenn das Muster kein `{n}` enthält, wenn sich kein Name ändern würde oder wenn ein Name leer würde. Filtern, **Unterordner einbeziehen** und gesperrte Bücher funktionieren wie bei den anderen Massenänderungen.
+Die Spalte **New name** zeigt schon während der Eingabe, was jedes angehakte Buch erhalten würde. Prüfen Sie sie also, bevor Sie **Rename** drücken. Eine Nummerierung zählt die angehakten Bücher in der Reihenfolge der Liste (nach Namen). Leerzeichen am Anfang und Ende des neuen Namens werden entfernt. Nichts wird umbenannt, und das Fenster bleibt offen, wenn ein Text fehlt, wenn das Muster kein `{n}` enthält, wenn sich kein Name ändern würde oder wenn ein Name am Ende leer wäre. Filtern, **Include subfolders** und gesperrte Bücher funktionieren wie bei den anderen Massenänderungen.
 
-**Bücher taggen** und der Eintrag **Ordner taggen** arbeiten auf die Bücher bzw. die Ordner des aktuellen Ordners auf die gleiche Weise.
-<a id="creating-a-book"></a>
+**Tag books** und der Eintrag **Tag folders** wirken auf dieselbe Weise auf die Bücher bzw. auf die Ordner des aktuellen Ordners.
+## Creating a book
 
-## Ein Buch anlegen
-
-1. Klicken Sie auf **Buch hinzufügen**.
+1. Klicken Sie auf **Add Book**.
 2. Geben Sie den Namen ein und bestätigen Sie.
 
-Das neue Buch wird in den [Ordner](folders.md) gelegt, den die Liste zeigt, ebenso die Bücher, die Sie importieren. Es öffnet sich sofort. Es beginnt mit Ihrem **Standardmodell** und **Standardprotokoll** aus dem Reiter *Einstellungen*
-(siehe [Konto & Einstellungen](../account.md)), sofern Sie sie festgelegt haben; andernfalls wählen Sie sie auf dem Reiter *Info* aus, bevor Sie etwas generieren.
+Das neue Buch wird in den [Ordner](folders.md) gelegt, den die Liste gerade anzeigt; das gilt auch für importierte Bücher. Es öffnet sich sofort. Es beginnt mit Ihrem **Default Model** und Ihrem **Default Protocol** aus dem Tab *Settings*
+(siehe [Konto & Einstellungen](../account.md)), sofern Sie diese festgelegt haben; andernfalls wählen Sie beides vor dem Generieren im Tab *About*
+aus.
 
 <a id="importing-a-book"></a>
 
 ### Ein Buch importieren
 
-**Importieren** in der Kopfzeile der Liste (auf dem Telefon die Dateischaltfläche) öffnet ein Fenster für alles, woraus ein neues Buch bestehen kann.
-Wählen Sie die **Quelle**; der Text, die akzeptierten Dateien und die Optionen unter dem Namen richten sich danach:
+**Import** in der Kopfzeile der Liste (auf dem Smartphone die Datei-Schaltfläche) öffnet ein einziges Fenster für alles, woraus ein neues Buch entstehen kann.
+Wählen Sie unter **Source** die Quelle; der Text, die akzeptierten Dateien und die Optionen unter dem Namen richten sich danach:
 
 | Quelle | Upload | Optionen |
 |---|---|---|
-| **Aus Archiv importieren** | ein `.zip` aus `.md`-Dateien, ein Abschnitt für jede Datei, siehe [Import in das Buch](story-editor.md#importing-into-the-book) | keine |
-| **Aus SillyTavern importieren** | ein oder mehrere `.jsonl`-Chats, siehe [unten](#importing-from-sillytavern) | Benutzer- und Assistentennachrichten zu einem Abschnitt zusammenführen |
-| **Aus LM Studio importieren** | eine oder mehrere Unterhaltungen, siehe [unten](#importing-from-lm-studio) | Benutzer- und Assistentennachrichten zu einem Abschnitt zusammenführen |
-| **Aus einem Dokument importieren** | ein Manuskript in einer Datei (Word, LibreOffice, RTF, Markdown, Klartext, EPUB), siehe [unten](#importing-a-finished-manuscript) | Wörter pro Abschnitt, Überschriftenebene der Kapitel |
-| **Aus einem Obsidian-Vault importieren** | der `.zip` eines Vaults, siehe [unten](#from-an-obsidian-vault-or-a-scrivener-project) | dasselbe |
-| **Aus einem Scrivener-Projekt importieren** | der `.zip` eines `.scriv`-Projekts, siehe [unten](#from-an-obsidian-vault-or-a-scrivener-project) | dasselbe |
+| **Import from archive** | eine `.zip` mit `.md`-Dateien, ein Teil je Datei, siehe [In das Buch importieren](story-editor.md#importing-into-the-book) | keine |
+| **Import from SillyTavern** | ein oder mehrere `.jsonl`-Chats, siehe [unten](#importing-from-sillytavern) | Nachrichten von Benutzer und Assistent zusammenführen |
+| **Import from LM Studio** | eine oder mehrere Unterhaltungen, siehe [unten](#importing-from-lm-studio) | Nachrichten von Benutzer und Assistent zusammenführen |
+| **Import from a document** | ein Manuskript in einer Datei (Word, LibreOffice, RTF, Markdown, reiner Text, EPUB), siehe [unten](#importing-a-finished-manuscript) | Wörter pro Teil, Überschriftenebene der Kapitel |
+| **Import from an Obsidian vault** | die `.zip` eines Vaults, siehe [unten](#from-an-obsidian-vault-or-a-scrivener-project) | dieselben |
+| **Import from a Scrivener project** | die `.zip` eines `.scriv`-Projekts, siehe [unten](#from-an-obsidian-vault-or-a-scrivener-project) | dieselben |
 
-Laden Sie die Datei hoch, geben Sie dem Buch einen Namen (er wird aus der Datei, dem Titel eines Dokuments oder der Figur eines Chats übernommen; das Buch heißt *Neues Buch*, wenn Sie das Feld leer lassen) und klicken Sie auf **Importieren**. Ein Fortschrittsfenster mit **Stopp** zeigt die Abschnitte, die gespeichert werden; durch Stoppen bleibt erhalten, was bereits gespeichert wurde. Eine Datei, die die Quelle nicht lesen kann, wird mit einer Warnung abgelehnt, die übrigen Uploads bleiben erhalten.
+Laden Sie die Datei hoch, geben Sie dem Buch einen Namen (er wird aus der Datei, dem Titel eines Dokuments oder der Figur eines Chats übernommen; lassen Sie das Feld leer, heißt das Buch
+*New book*) und klicken Sie auf **Import**. Ein Fortschrittsfenster mit **Stop** zeigt, wie die Teile gespeichert werden;
+beim Anhalten bleibt erhalten, was bereits gespeichert wurde. Eine Datei, die die gewählte Quelle nicht lesen kann, wird mit einer Warnung abgelehnt, die anderen Uploads bleiben bestehen.
 
-Dasselbe Fenster fügt über das Einstellungsmenü (⚙) eines Buchs die Abschnitte diesem Buch an einer Stelle Ihrer Wahl hinzu, siehe [Import in das Buch](story-editor.md#importing-into-the-book).
+Dasselbe Fenster, aufgerufen über das Einstellungsmenü (⚙) eines Buches, fügt die Teile an einer von Ihnen gewählten Stelle in dieses Buch ein, siehe
+[In das Buch importieren](story-editor.md#importing-into-the-book).
 
 ![Die Quellen des Importfensters](../../images/import-source.png)
 
-![Import eines Zip-Archivs mit Textdateien als neues Buch](../../images/archive-upload.png)
+![Eine ZIP-Datei mit Textdateien als neues Buch importieren](../../images/archive-upload.png)
 
 <a id="importing-a-finished-manuscript"></a>
 
 ### Ein fertiges Manuskript importieren
 
-Für einen bereits vorhandenen Entwurf wählen Sie **Aus einem Dokument importieren** und laden die Datei hoch: ein `.docx` (Word), `.odt` (LibreOffice,
-OpenOffice), `.rtf` (Rich Text, aus WordPad, TextEdit und anderen Programmen), `.md` (eine Markdown-Datei), `.txt` (Klartext) oder `.epub` (ein E-Book). Der Text wird zu den Abschnitten eines neuen Buches, und alles davon ist als von Ihnen geschrieben markiert (der Import zählt nicht als Schreiben in der [Statistik](statistics.md), und in der Historie eines Abschnitts steht *Import aus einem Dokument*).
+Haben Sie bereits einen Entwurf, wählen Sie **Import from a document** und laden Sie die Datei hoch: eine `.docx` (Word), `.odt` (LibreOffice,
+OpenOffice), `.rtf` (Rich Text, aus WordPad, TextEdit und jedem anderen Programm), `.md` (eine Markdown-Datei), `.txt` (reiner Text) oder `.epub` (ein E-Book). Der Text wird zu den Teilen eines neuen Buches und vollständig als von Ihnen geschrieben markiert (der Import zählt in der
+[Statistik](statistics.md) nicht als Schreiben, und im Verlauf eines Teils steht *Import from a document*).
 
-- **Kapitel.** Ein Absatz im Stil *Überschrift* (in einer Markdown-Datei eine `#`-Überschrift) beginnt ein Kapitel, und jedes Kapitel beginnt mit seiner Überschrift (die erste
-  Überschrift eines Abschnitts ist sein Kapitelttitel, wie beim [Export](export.md)). **Kapitel beginnen bei Überschriftenebene** legt fest, welche
-  Überschriften das sind: die gewählte Ebene und die darüberliegenden (zu Beginn wird die flachste Ebene gewählt, die das Dokument hat); tiefere
-  Überschriften bleiben als kleinere Überschriften im Text. Ein Dokument ohne Überschriften ist ein einziges Kapitel. Der *Titel* des Dokuments wird nicht als Text importiert, er benennt das Buch (in einer Markdown-Datei die `title:` einer Kopfzeile oben, oder eine einzelne `#`-Überschrift vor `##`-Kapiteln). Eine Klartextdatei hat keine Überschriften, daher beginnt eine eigene Zeile, die `Chapter 12`, `Part IV: The Return`,
-  `Book two` oder `Prologue` (auch `Epilogue`, `Interlude`, `Preface`, `Foreword`, `Afterword`) sagt, ein Kapitel; die Wahl der
-  Überschriftenebene entfällt dann.
-- **Wörter pro Abschnitt.** Der Text wird zwischen Absätzen in Abschnitte von etwa dieser Wortzahl geschnitten (zu Beginn 1000), an der Absatzgrenze, die der Zahl am nächsten liegt. Ein Abschnitt enthält nie das Ende eines Kapitels und den Anfang des nächsten, und ein Kapitel wird nicht grundlos geteilt: Was am Ende eines Kapitels übrig bliebe, wenn es weniger als die Hälfte der Zahl ist, bleibt beim vorherigen Abschnitt, sodass ein Kapitel von bis zu eineinhalbfacher Zahl ein Abschnitt ist. Ein Absatz, der länger als die Zahl ist, wird nicht geschnitten.
-- Eine Zeile unter dem Namen gibt an, wie viele Kapitel, Wörter und Abschnitte der Import ergibt; sie ändert sich, wenn Sie die Optionen ändern.
-- **Absätze einer Textdatei.** Leerzeilen trennen die Absätze, und die Zeilen eines Absatzes werden zusammengefügt (auf eine Spalte umgebrochener Text wird zu einem Absatz); eine Datei ohne Leerzeilen hat einen Absatz pro Zeile. Eine Markdown-Datei bleibt so erhalten, wie sie geschrieben ist, geschnitten an Leerzeilen, Überschriften und Codeblöcken; Text in Windows-1252 statt UTF-8 wird ebenfalls gelesen.
-- **Formatierung.** Kursiv und fett bleiben erhalten (als Markdown `*italic*`, `**bold**`); die übrige Formatierung (Schriften, Größen, Ausrichtung), Bilder, Kopf- und Fußzeilen, Fußnoten, Kommentare und gelöschter Text nachverfolgter Änderungen werden nicht importiert. Tabellen werden Zelle für Zelle gelesen.
+- **Kapitel.** Ein Absatz mit einer Formatvorlage *Überschrift* (in einer Markdown-Datei eine `#`-Überschrift) beginnt ein Kapitel, und jedes Kapitel beginnt mit seiner Überschrift (die erste
+  Überschrift eines Teils ist sein Kapiteltitel, wie beim [Export](export.md)). **Chapters start at heading level** legt fest, welche Überschriften
+  das sind: die gewählte Ebene und die darüberliegenden (anfangs ist die oberste Ebene gewählt, die im Dokument vorkommt); tiefere
+  Überschriften bleiben als kleinere Überschriften im Text. Ein Dokument ohne Überschriften ist ein einziges Kapitel. Der *Titel* des Dokuments wird nicht
+  als Text importiert, sondern gibt dem Buch seinen Namen (in einer Markdown-Datei ist das der `title:` eines Kopfbereichs am Anfang oder eine einzelne `#`-Überschrift vor
+  `##`-Kapiteln). Eine reine Textdatei hat keine Überschriften. Deshalb beginnt eine eigene Zeile mit `Chapter 12`, `Part IV: The Return`,
+  `Book two` oder `Prologue` (auch `Epilogue`, `Interlude`, `Preface`, `Foreword`, `Afterword`) ein Kapitel; die Wahl der Überschriftenebene
+  ist dann nicht nötig.
+- **Wörter pro Teil.** Der Text wird zwischen Absätzen in Teile von ungefähr so vielen Wörtern zerlegt (anfangs 1000), und zwar an der Absatzgrenze,
+  die der Zahl am nächsten liegt. Ein Teil enthält nie das Ende eines Kapitels und den Anfang des nächsten, und ein Kapitel wird nicht
+  unnötig zerschnitten: Was am Ende eines Kapitels übrig bliebe, bleibt beim vorherigen Teil, wenn es weniger als die Hälfte der Zahl ist.
+  Ein Kapitel mit bis zum Anderthalbfachen der Zahl ist also ein einziger Teil. Ein Absatz, der länger als die Zahl ist, wird nicht zerschnitten.
+- Eine Zeile unter dem Namen zeigt, wie viele Kapitel, Wörter und Teile beim Import entstehen; sie ändert sich, wenn Sie die Optionen ändern.
+- **Absätze einer Textdatei.** Leerzeilen trennen die Absätze, und die Zeilen eines Absatzes werden zusammengefügt (an einer
+  festen Spalte umbrochener Text wird zu einem Absatz); in einer Datei ohne Leerzeilen steht in jeder Zeile ein eigener Absatz. Eine Markdown-Datei bleibt so,
+  wie sie geschrieben ist, und wird an Leerzeilen, Überschriften und Codeblöcken geteilt; auch Text in Windows-1252 statt UTF-8 wird gelesen.
+- **Formatierung.** Kursiv und fett bleiben erhalten (als Markdown `*italic*`, `**bold**`); die übrige Formatierung (Schriftarten, Größen,
+  Ausrichtung), Bilder, Kopf- und Fußzeilen, Fußnoten, Kommentare und gelöschter Text aus nachverfolgten Änderungen werden nicht importiert. Tabellen werden
+  Zelle für Zelle gelesen.
 
-![Import eines Word-Dokuments, geschnitten in Abschnitte von etwa 500 Wörtern](../../images/document-import.png)
+![Ein Word-Dokument importieren, zerlegt in Teile von etwa 500 Wörtern](../../images/document-import.png)
 
 Eine alte `.doc`-Datei muss zuerst als `.docx`, `.odt` oder `.rtf` gespeichert werden.
 
 **Ein EPUB** wird Seite für Seite in seiner Lesereihenfolge gelesen. Die Überschriften der Seiten (`h1` bis `h6`) sind die Kapitel; eine Seite ohne
-Überschrift, die das Inhaltsverzeichnis des E-Books nennt, erhält diesen Namen als Überschrift. Umschlag, Inhaltsverzeichnis, Fußnoten und die Lesungen von Ruby-Text bleiben weg, und der Titel des E-Books benennt das Buch. Ein Buch mit DRM-Schutz kann nicht gelesen werden.
+Überschrift, die im Inhaltsverzeichnis des E-Books benannt ist, erhält diesen Namen als Überschrift. Das Cover, das Inhaltsverzeichnis, Fußnoten und
+die Lesungen von Ruby-Text werden ausgelassen, und der Titel des E-Books gibt dem Buch seinen Namen. Ein durch DRM geschütztes Buch kann nicht gelesen werden.
 
 <a id="from-an-obsidian-vault-or-a-scrivener-project"></a>
 
 #### Aus einem Obsidian-Vault oder einem Scrivener-Projekt
 
-Beides sind Ordner; packen Sie den Ordner daher zuerst in ein Zip-Archiv (auf dem Mac **Komprimieren** im Finder; der `.scriv` von Scrivener ist ebenfalls ein Ordner) und laden Sie das `.zip` hoch. Die Optionen sind dieselben wie bei einem Dokument.
+Beides sind Ordner. Packen Sie den Ordner also zuerst als ZIP-Datei (auf dem Mac mit **Komprimieren** im Finder; das `.scriv` von Scrivener ist ebenfalls ein Ordner) und laden Sie die `.zip` hoch. Die Optionen sind
+dieselben wie bei einem Dokument.
 
-- **Obsidian-Vault.** Jede Notiz (`.md`) ist ein Kapitel, benannt nach der Notiz (oder dem `title:` ihrer Kopfzeile), in der Reihenfolge der Pfade, wobei Zahlen als Zahlen gezählt werden (`Chapter 2` vor `Chapter 10`). Ein Ordner ist ein Abschnitt über seinen Notizen, und die Überschriften innerhalb einer Notiz liegen unterhalb der eigenen Ebene der Notiz. Links `[[Note|text]]` werden zu ihrem Text; Einbettungen (`[[file]]` mit einem `!` davor), Kommentare `%%...%%`, Block-IDs und die Markierung eines Hinweises werden entfernt; eine Hervorhebung `==text==` ist einfacher Text. Versteckte Ordner (`.obsidian`, `.trash`), Anhänge und Notizen ohne Text werden übersprungen. Enthält der Vault Notizen, die nicht Teil der Geschichte sind, löschen Sie sie, bevor Sie das Archiv erstellen.
-- **Scrivener-Projekt.** Importiert wird das Manuskript (der Ordner *Draft* der Binder-Ansicht, Scrivener 2 und 3), nicht die Recherche, der Papierkorb oder die Dokumente, die nicht *In Kompilierung enthalten* sind. Ein Ordner oder ein Dokument mit Dokumenten darunter ist eine Überschrift (ihre Tiefe im Binder ist ihre Ebene, ihr Titel der Text); die Dokumente, die ein Ordner nur enthält, sind seine Szenen, nacheinander mit einem Szenenwechsel dazwischen (ihre Titel werden nicht verwendet). Ein Dokument direkt im Manuskript oder in einem Ordner mit anderen Ordnern ist ein Kapitel mit seinem Titel. Der Name des Projekts benennt das Buch.
+- **Obsidian-Vault.** Jede Notiz (`.md`) ist ein Kapitel, benannt nach der Notiz (oder nach dem `title:` ihres Kopfbereichs), in der Reihenfolge der Pfade, wobei Zahlen
+  als Zahlen gezählt werden (`Chapter 2` vor `Chapter 10`). Ein Ordner ist ein Abschnitt über seinen Notizen, und die Überschriften innerhalb einer Notiz liegen unterhalb
+  der Überschrift der Notiz selbst. Links `[[Note|text]]` werden zu ihrem Text; Einbettungen (`[[file]]` mit einem `!` davor), Kommentare `%%...%%`, Block-IDs und die Markierung eines Callouts werden entfernt; eine
+  Hervorhebung `==text==` wird zu normalem Text. Versteckte Ordner (`.obsidian`, `.trash`), Anhänge und Notizen ohne Text werden übersprungen. Enthält der
+  Vault Notizen, die nicht zur Geschichte gehören, löschen Sie diese vor dem Packen.
+- **Scrivener-Projekt.** Importiert wird das Manuskript (der Ordner *Draft* im Binder, Scrivener 2 und 3), nicht die Recherche, der Papierkorb oder die Dokumente,
+  die nicht *included in compile* sind. Ein Ordner oder ein Dokument mit untergeordneten Dokumenten ist eine Überschrift (seine Tiefe im Binder ist die
+  Ebene, sein Titel der Text); die Dokumente, die den gesamten Inhalt eines Ordners ausmachen, sind seine Szenen, eine nach der anderen mit einem Szenenwechsel
+  dazwischen (ihre Titel werden nicht verwendet). Ein Dokument, das direkt im Manuskript oder in einem Ordner mit weiteren Ordnern liegt, ist ein Kapitel mit seinem Titel. Der
+  Name des Projekts gibt dem Buch seinen Namen.
 
-Unabhängig von der Quelle wird das neue Buch nach Abschluss des Imports geöffnet (auch wenn Sie abgebrochen haben), und das Fenster [**Import abgeschlossen**](story-editor.md#after-an-import) bietet an, die Zusammenfassungen der Abschnitte zu schreiben und einen Agenten die Lore-Notizen anlegen zu lassen.
+Unabhängig von der Quelle wird das neue Buch geöffnet, sobald der Import beendet ist (auch wenn Sie ihn angehalten haben), und das Fenster [**Import finished**](story-editor.md#after-an-import) bietet an,
+die Zusammenfassungen der Teile schreiben und einen Agenten die Lore-Notizen anlegen zu lassen.
 
-<a id="importing-from-sillytavern"></a>
-
-### Aus SillyTavern importieren
+### Importing from SillyTavern
 
 Um ein Rollenspiel oder eine Geschichte fortzusetzen, die Sie in [SillyTavern](https://github.com/SillyTavern/SillyTavern) begonnen haben, verwenden Sie
-**Importieren → Aus SillyTavern importieren**. Exportieren Sie in SillyTavern den Chat (*Chat-Dateien verwalten*, oder nehmen Sie die `.jsonl`-Dateien aus `data/<user>/chats/<character>/`), dann:
+**Import → Import from SillyTavern**. Exportieren Sie in SillyTavern den Chat
+(*Manage chat files*, oder nehmen Sie die `.jsonl`-Dateien aus `data/<user>/chats/<character>/`) und gehen Sie dann so vor:
 
-1. Laden Sie **einen oder mehrere** `.jsonl`-Chats hoch. Eine Datei, die kein SillyTavern-Chat ist, wird abgelehnt, die übrigen bleiben erhalten.
+1. Laden Sie **einen oder mehrere** `.jsonl`-Chats hoch. Eine Datei, die kein SillyTavern-Chat ist, wird abgelehnt, die anderen bleiben.
 2. Geben Sie dem Buch einen Namen (er wird aus der Figur des ersten Chats übernommen).
-3. Setzen Sie den Haken bei **Benutzer- und Assistentennachrichten zu einem Abschnitt zusammenführen**, wenn Sie einen Abschnitt pro Runde möchten: Die Nachricht des Benutzers (mehrere Nachrichten hintereinander werden mit einer Leerzeile verbunden) wird zu den *Anweisungen* des Abschnitts, und die Antwort danach wird sein Text. Ohne Haken ist jede Nachricht ein eigener Abschnitt, mit ihrem Text als Text des Abschnitts, sodass das Buch so liest, wie der Chat gelesen wurde.
-4. Klicken Sie auf **Importieren**. Ein Fortschrittsfenster mit **Stopp** zeigt die Abschnitte, die gespeichert werden; durch Stoppen bleibt erhalten, was bereits gespeichert wurde.
+3. Aktivieren Sie **Merge user and assistant messages into one part**, wenn Sie einen Teil pro Gesprächsrunde möchten: Die Nachricht des Benutzers
+   (mehrere Nachrichten hintereinander werden mit einer Leerzeile verbunden) wird zu den *instructions* des Teils und die darauf folgende Antwort
+   zu seinem Text. Ohne diese Option ist jede Nachricht ein eigener Teil mit der Nachricht als Text, sodass sich das Buch wie
+   der Chat liest.
+4. Klicken Sie auf **Import**. Ein Fortschrittsfenster mit **Stop** zeigt, wie die Teile gespeichert werden; beim Anhalten bleibt erhalten, was bereits gespeichert wurde.
 
-![Import eines SillyTavern-Chats](../../images/sillytavern-import.png)
+![Einen SillyTavern-Chat importieren](../../images/sillytavern-import.png)
 
-SillyTavern kopiert den Chat, wenn Sie einen *Zweig* oder einen *Kontrollpunkt* anlegen, sodass die Chats einer Geschichte ihren Anfang teilen. Laden Sie sie zusammen hoch, und Marginalia findet die gemeinsamen Nachrichten und speichert sie einmal: Die Chats werden zu den Zweigen eines Baums, den Sie in der [Baumansicht](story-editor.md) durchgehen können. Die *Swipes* (alternative Antworten) einer Nachricht werden zu Geschwisterabschnitten, und das Buch öffnet sich am Ende des zuletzt geschriebenen Chats (nach dem Datum seiner letzten Nachricht). Chats, die nicht mit derselben Nachricht beginnen, werden zu getrennten ersten Abschnitten. Versteckte (System-)Nachrichten werden übersprungen, ebenso leere Swipes. Die Begründung und der Modellname einer Antwort bleiben beim Abschnitt erhalten.
+SillyTavern kopiert den Chat, wenn Sie einen *branch* oder einen *checkpoint* erstellen, sodass die Chats einer Geschichte denselben
+Anfang haben. Laden Sie sie zusammen hoch, dann findet Marginalia die gemeinsamen Nachrichten und speichert sie nur einmal: Die Chats werden zu den
+Zweigen eines Baums, durch den Sie in der [Baumansicht](story-editor.md) navigieren können. Die *swipes* (alternative Antworten) einer Nachricht werden zu Geschwisterteilen, und das Buch öffnet sich am Ende des zuletzt geschriebenen Chats (nach dem Datum seiner
+letzten Nachricht). Chats, die nicht mit derselben Nachricht beginnen, werden zu getrennten ersten Teilen. Versteckte (System-)Nachrichten werden
+übersprungen, ebenso leere swipes. Das Reasoning und der Modellname einer Antwort werden beim Teil gespeichert.
 
-<a id="importing-from-lm-studio"></a>
+### Importing from LM Studio
 
-### Aus LM Studio importieren
-
-Um eine Unterhaltung fortzusetzen, die Sie in [LM Studio](https://lmstudio.ai) geführt haben, verwenden Sie **Importieren → Aus LM Studio importieren**.
+Um eine Unterhaltung fortzusetzen, die Sie in [LM Studio](https://lmstudio.ai) geführt haben, verwenden Sie **Import → Import from LM Studio**.
 LM Studio speichert jede Unterhaltung in einer Datei `<number>.conversation.json` im Ordner `.lmstudio/conversations` Ihres Benutzerordners (unter Windows
-`%USERPROFILE%\.lmstudio\conversations`). Es funktioniert wie [Aus SillyTavern importieren](#importing-from-sillytavern):
+`%USERPROFILE%\.lmstudio\conversations`). Es funktioniert wie [der Import aus SillyTavern](#importing-from-sillytavern):
 
-1. Laden Sie **eine oder mehrere** Unterhaltungen hoch. Eine Datei, die keine Unterhaltung von LM Studio ist, wird abgelehnt, die übrigen bleiben erhalten.
-2. Geben Sie dem Buch einen Namen (er wird mit dem Namen der Unterhaltung gefüllt oder, wenn sie keinen hat, mit dem Dateinamen).
-3. Setzen Sie den Haken bei **Benutzer- und Assistentennachrichten zu einem Abschnitt zusammenführen** für einen Abschnitt pro Runde (Ihre Nachricht sind die *Anweisungen* des Abschnitts), oder lassen Sie ihn weg, sodass jede Nachricht ein eigener Abschnitt ist.
-4. Klicken Sie auf **Importieren**.
+1. Laden Sie **eine oder mehrere** Unterhaltungen hoch. Eine Datei, die keine Unterhaltung aus LM Studio ist, wird abgelehnt, die anderen bleiben.
+2. Geben Sie dem Buch einen Namen (er wird mit dem Namen der Unterhaltung ausgefüllt oder mit dem Dateinamen, wenn sie keinen hat).
+3. Aktivieren Sie **Merge user and assistant messages into one part** für einen Teil pro Gesprächsrunde (Ihre Nachricht bildet die *instructions* des Teils), oder lassen Sie
+   die Option deaktiviert, damit jede Nachricht ein eigener Teil wird.
+4. Klicken Sie auf **Import**.
 
-![Das Fenster des Imports aus LM Studio mit einer hochgeladenen Unterhaltung](../../images/lmstudio-import.png)
+![Das Fenster für den Import aus LM Studio mit einer hochgeladenen Unterhaltung](../../images/lmstudio-import.png)
 
-Die Versionen einer Nachricht, die LM Studio aufbewahrt (die Antworten, die Sie neu erzeugt haben, der Text, den Sie bearbeitet haben), werden zu Geschwisterabschnitten, und das Buch öffnet sich bei der Version, die angezeigt wurde; Unterhaltungen, die ihren Anfang teilen, werden zu einem Baum verbunden. Das Denken eines Reasoning-Modells bleibt als Begründung des Abschnitts erhalten, zusammen mit dem Modellnamen. Der Systemprompt der Unterhaltung, die Tool-Aufrufe und angehängte Dateien werden nicht importiert.
+Die Versionen einer Nachricht, die LM Studio aufbewahrt (neu generierte Antworten, von Ihnen bearbeiteter Text), werden zu Geschwisterteilen, und das Buch öffnet sich bei der Version, die
+angezeigt wurde; Unterhaltungen mit gemeinsamem Anfang werden zu einem Baum zusammengeführt. Die Denkschritte eines Reasoning-Modells werden
+als Reasoning des Teils zusammen mit dem Modellnamen gespeichert. Der System-Prompt der Unterhaltung, Tool-Aufrufe und angehängte Dateien werden nicht
+importiert.
 
-Um ein Buch aus einer Sicherungsdatei zu beginnen, verwenden Sie **Sicherung als neues Buch importieren** im Reiter *Einstellungen*, siehe [Buchsicherungen](backups.md#importing-a-backup-as-a-new-book).
+Um ein Buch aus einer Sicherungsdatei zu erstellen, verwenden Sie **Import Backup as New Book** im Tab *Settings*, siehe
+[Buchsicherungen](backups.md#importing-a-backup-as-a-new-book).
 <a id="the-about-tab"></a>
 
-## Der Reiter „Über“
+## Der Tab About
 
-![Der Reiter „Über“ eines Buches](../../images/book-about.png)
+![Der Tab About eines Buchs](../../images/book-about.png)
 
 | Feld | |
 |---|---|
-| **Name** | Der Name des Buches. |
-| **Tags** | Tags zum Sortieren deiner Bücher und zur Aktivierung des [Lorebooks](../lorebooks/entries.md). Tippe, um einen vorhandenen Tag auszuwählen oder einen neuen anzulegen. |
-| **Beschreibung** | Worum es in dem Buch geht. Den Prompt-Vorlagen als Buchbeschreibung zur Verfügung gestellt. |
-| **Sprache** | Die Sprache, in der das Buch geschrieben ist. Wird für die automatische Silbentrennung des Textes im Buchlesestil und im [Viewer](publishing.md) verwendet; sie ändert nicht, was das Modell schreibt. Leer bedeutet *erben*: die Sprache des nächstgelegenen [Ordners](folders.md#language) über dem Buch, der eine festlegt, sonst Englisch; das Feld zeigt dann an, welche Sprache es ist und woher sie stammt. |
-| **Modell** | Der [Inferenzanbieter](../inference-providers.md), der dieses Buch schreibt. |
-| **Protokolle** | Das [Protokoll](../protocols.md) mit den Generierungseinstellungen. |
-| **Aufbewahrte Versionen je Abschnitt** | Wie viele frühere Versionen des Textes eines Abschnitts der [Verlauf](version-history.md) behält. Leer bedeutet *erben*: die graue Zahl im Feld ist die Grenze, die gilt, und die Zeile darunter sagt, welcher Ordner, deine Einstellungen oder der Administrator sie festlegt. **0** behält keinen Verlauf. |
-| **Veröffentlicht** | Erlaubt anderen Benutzern, das Buch zu lesen, siehe [Veröffentlichen & Viewer](publishing.md). Sobald das Kästchen aktiviert ist, wird der Leselink des Buches (`<address of Marginalia>/view/<book ID>`) unter dem Kästchen angezeigt; kopiere ihn und schicke ihn an die Leser. |
-| **Die Bilder den Lesern zeigen** | Standardmäßig aktiviert. Leser eines veröffentlichten Buches sehen die Bilder seiner Abschnitte; deaktiviere das Kästchen, um ihnen nur den Text zu zeigen. Deine eigenen Bilder siehst du immer. |
+| **Name** | Der Name des Buchs. |
+| **Tags** | Tags zum Sortieren deiner Bücher und zur Aktivierung von [Lorebooks](../lorebooks/entries.md). Tippe, um einen vorhandenen Tag auszuwählen oder einen neuen anzulegen. |
+| **Description** | Worum es in dem Buch geht. Steht den Prompt-Vorlagen als Buchbeschreibung zur Verfügung. |
+| **Language** | Die Sprache, in der das Buch geschrieben ist. Sie wird für die automatische Silbentrennung des Texts im Lesestil „Buch“ und im [Viewer](publishing.md) verwendet; was das Modell schreibt, ändert sie nicht. Leer bedeutet *übernehmen*: die Sprache des nächstgelegenen [Ordners](folders.md#language) oberhalb des Buchs, der eine festlegt, sonst Englisch; das Feld zeigt dann an, welche Sprache gilt und woher sie stammt. |
+| **Model** | Der [Inferenzanbieter](../inference-providers.md), der dieses Buch schreibt. |
+| **Protocols** | Das [Protokoll](../protocols.md) mit den Einstellungen für die Generierung. |
+| **Versions kept per part** | Wie viele frühere Versionen des Texts eines Teils der [Verlauf](version-history.md) aufbewahrt. Leer bedeutet *übernehmen*: Die graue Zahl im Feld ist die geltende Grenze, und die Zeile darunter sagt, welcher Ordner, deine Einstellungen oder der Administrator sie festlegt. **0** bewahrt keinen Verlauf auf. |
+| **Published** | Erlaubt anderen Benutzern, das Buch zu lesen, siehe [Veröffentlichen & Viewer](publishing.md). Sobald das Häkchen gesetzt ist, wird der Leselink des Buchs (`<address of Marginalia>/view/<book ID>`) unter dem Kontrollkästchen angezeigt; kopiere ihn und schicke ihn an die Leser. |
+| **Show the images to readers** | Standardmäßig angehakt. Leser eines veröffentlichten Buchs sehen die Bilder seiner Teile; entferne das Häkchen, um ihnen nur den Text zu zeigen. Deine eigenen Bilder siehst du immer. |
+| **Only in the extended API** | Standardmäßig nicht angehakt. Programme, die die [HTTP-API](../account.md#api-keys) verwenden, sehen das Buch in ihrer Bücherliste nur, wenn sie alle Bücher abfragen; über seine uuid können sie trotzdem damit arbeiten. Gedacht für Bücher, die ein Skript nicht von sich aus aufgreifen soll, etwa Entwürfe oder archivierte Bücher. |
 
-Änderungen werden beim Tippen gespeichert.
+Änderungen werden schon beim Tippen gespeichert.
 
-Darunter stehen schreibgeschützte Zählwerte:
+Darunter stehen Zählwerte, die nur angezeigt werden:
 
 | | |
 |---|---|
-| **Wörter insgesamt**, **Tokens insgesamt** | Alle Abschnitte des Buches, in allen Zweigen. |
-| **Wörter des aktiven Zweigs**, **Tokens des aktiven Zweigs** | Nur die Abschnitte des [aktiven Zweigs](branches-and-story-tree.md). |
-| **Urheberschaft des Zweigs** | Drücke **Berechnen**: wie viel Prozent der Wörter des aktiven Zweigs du geschrieben hast und wie viele ein Modell generiert hat, sowie die Anzahl der Wörter. Sie wird aus dem [Versionsverlauf](version-history.md) jedes Abschnitts ermittelt, daher dauert es bei einem langen Buch eine Weile; ein Abschnitt, dessen Verlauf ausgeschaltet ist, wird mit dem Text verglichen, den das Modell zuerst generiert hat. Siehe [Hervorheben generierten Textes](story-editor.md#highlighting-generated-text). |
+| **Total Word Count**, **Total Token Count** | Alle Teile des Buchs, in allen Zweigen. |
+| **Active Branch Word Count**, **Active Branch Token Count** | Nur die Teile des [aktiven Zweigs](branches-and-story-tree.md). |
+| **Authorship of the branch** | Drücke **Calculate**: wie viel Prozent der Wörter des aktiven Zweigs du geschrieben hast und wie viel ein Modell generiert hat, dazu die Anzahl der Wörter. Ermittelt wird das aus dem [Versionsverlauf](version-history.md) jedes Teils, daher dauert es bei einem langen Buch eine Weile; ein Teil, dessen Verlauf abgeschaltet ist, wird mit dem Text verglichen, den das Modell zuerst generiert hat. Siehe [Generierten Text hervorheben](story-editor.md#highlighting-generated-text). |
 
-Ein Buch braucht ein Modell und ein Protokoll, um zu generieren. Fehlen sie, bricht die Generierung mit *Dem Buch fehlt ein Modell.* oder *Dem Buch fehlt ein Protokoll.* ab.
+Ein Buch braucht ein Modell und ein Protokoll, um zu generieren. Ohne sie bricht die Generierung mit *Book is missing model.* oder
+*Book is missing protocol.* ab.
 
 <a id="deleting-a-book"></a>
 
 ## Ein Buch löschen
 
-Klicke in der Buchliste auf die Papierkorb-Schaltfläche und bestätige. Das Buch verschwindet aus deiner Liste.
+Klicke in der Bücherliste auf die Papierkorb-Schaltfläche und bestätige. Das Buch verschwindet aus deiner Liste.
 
-Ein Buch wird nicht gelöscht, solange etwas daran arbeitet: ein Abschnitt, der generiert wird, ein Zusammenfassungsstapel, eine Übersetzung, ein Neuentwurf- oder Anmerkungsfenster, oder das Buch ist in einem anderen Fenster geöffnet. Marginalia sagt dann, was im Weg ist (*Dies ist in Verwendung: ...*); warte, bis es fertig ist, oder stoppe es, und lösche erneut. Dasselbe gilt für das Wiederherstellen eines [Backups](backups.md) in das Buch, während ein anderes Fenster oder ein Lauf daran arbeitet.
+Ein Buch wird nicht gelöscht, solange etwas daran arbeitet: ein Teil, der gerade generiert wird, ein Stapel von Zusammenfassungen, eine Übersetzung, ein Fenster für Überarbeitung oder
+Anmerkungen oder das in einem anderen Fenster geöffnete Buch. Marginalia sagt dann, was im Weg steht (*This is in use: ...*); warte, bis es fertig ist, oder
+stoppe es, und lösche erneut. Dasselbe gilt für das Wiederherstellen eines [Backups](backups.md) in das Buch, während ein anderes Fenster oder ein Lauf daran arbeitet.
 
-Gelöschte Bücher werden nicht sofort aus der Datenbank entfernt. Bis ein Administrator sie zusammen mit all ihren Abschnitten über [Bereinigung](../administration/cleanup.md) entfernt, kannst du das Buch über den Reiter [Papierkorb](../trash.md) wiederherstellen. Bis dahin sind die Daten noch in den [Datenbank-Backups](../administration/database-backups.md) enthalten. Die eigenen [Backups](backups.md) des Buches sind Dateien und bleiben, wo sie sind.
+Gelöschte Bücher werden nicht sofort aus der Datenbank entfernt. Bis ein Administrator sie mit all ihren Teilen
+über [Cleanup](../administration/cleanup.md) entfernt, kannst du das Buch über den Tab [Trash](../trash.md) zurückholen. Bis dahin sind die Daten auch noch in den
+[Datenbank-Backups](../administration/database-backups.md) enthalten. Die eigenen [Backups](backups.md) des Buchs sind Dateien und bleiben,
+wo sie sind.
