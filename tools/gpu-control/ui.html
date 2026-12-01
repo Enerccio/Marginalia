@@ -68,6 +68,11 @@
     </section>
 
     <section>
+      <h2>Lease of the card</h2>
+      <div id="lease"></div>
+    </section>
+
+    <section>
       <h2>Containers</h2>
       <div id="containers"></div>
     </section>
@@ -185,6 +190,26 @@
       row.appendChild(bar);
       row.appendChild(el('span', 'muted', gib(card.used) + ' / ' + gib(card.total) + ' (' + pct + '%)'));
       vram.appendChild(row);
+    });
+
+    var lease = $('lease');
+    lease.textContent = '';
+    var l = data.lease || {};
+    function who(x) {
+      var needs = (x.models || []).concat(x.containers || []);
+      return x.owner + (x.lock ? ' (' + x.lock + ')' : '') + (needs.length ? ': ' + needs.join(', ') : '');
+    }
+    var holder = el('div', 'row');
+    holder.appendChild(el('div', 'name', 'Holder'));
+    if (l.holder) holder.appendChild(badge(who(l.holder), 'ok'));
+    else if (l.switching) holder.appendChild(badge('switching to ' + who(l.switching)));
+    else holder.appendChild(el('span', 'muted', 'nobody (programs that use the lease connect to /gpu/lease)'));
+    lease.appendChild(holder);
+    (l.waiting || []).forEach(function (w, i) {
+      var row = el('div', 'row');
+      row.appendChild(el('div', 'name', 'Waiting ' + (i + 1)));
+      row.appendChild(el('span', '', who(w)));
+      lease.appendChild(row);
     });
 
     var list = $('containers');

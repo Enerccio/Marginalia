@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Sharing a GPU with other programs through gpu-control (migration V34).** A GPU in *Admin → GPUs* can have a **card
+  arbiter**: the address of `tools/gpu-control`'s new `/gpu/lease` and its token. Programs that share the card (Marginalia
+  and an assistant on the same `llama-server` router) then take turns through one lease: one holder at a time, in the order
+  they asked, and gpu-control switches the card itself to what the holder's lock needs (**Models on the card**, **Containers
+  on the card** on the lock; it unloads and stops the rest). Marginalia keeps the card between its jobs and gives it back
+  when another program waits, once its running jobs end, so one program's unload no longer throws out the other's model in
+  the middle of a reply. A crash or a lost network frees the card. gpu-control: the WebSocket `/gpu/lease`, the lease on its
+  page and in `/overview`, `GPU_CONTROL_KEEP_RUNNING`, `LEASE_PING`, optional HTTPS (`GPU_CONTROL_TLS_CERT` / `_KEY`).
+  Migration V34 adds `gpus.arbiter_url`, `gpus.arbiter_token`, `gpu_locks.card_models` and `gpu_locks.card_containers`.
+
 ### Changed
 
 - The platform is llm-vaadin-commons 1.1.0: plugins can add Czech and Slovak texts with `PluginLocalizationBundle.cs(...)` /

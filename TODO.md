@@ -1028,3 +1028,43 @@ From a look over the feature list for what a writer would miss. Numbers continue
      least by turns: the owner invites a user, both see the same tree, a part records who wrote its instructions, and
      generation uses the AI of the one who asks (limits and usage stay per user). Ownership (`OwnedEntity`,
      `findForUser`) is the hard part, so check what a second writer of one book means there before promising it.
+
+## Proposed 2026-12-01 (not reviewed by the author yet)
+
+### Sharing one GPU with other programs
+
+108. ✅ **A GPU lock held over a socket, shared by programs.** Done 2026-12-01 as proposed below: gpu-control's WebSocket
+     `/gpu/lease` (FIFO, the switch done by gpu-control, `release_requested`, the open connection is the lease, pings drop a silent
+     one), the platform's card arbiter of a GPU (`CardArbiterEndpoint`, `CardNeed`, `WebSocketCardLeaseClient`, `GpuArbiter.takeCard`)
+     and the lock's *Models / Containers on the card*. Not done: a priority (the voice before a batch); Joi's side (its GPU settings
+     must name the arbiter and the needs too); a short grace before letting go, for agents that call functions between requests.
+     Found in Joi (2026-12-01). Marginalia and Joi share one card
+     (a `llama-server` router, Chatterbox and ComfyUI in containers) and each keeps its GPU locks in its own database. A lock
+     of a GPU *used outside* checks the card only at the start of a job (*steps before every job*: `tools/gpu-control`'s
+     `POST /llama/unload` with `keep`, `/<container>/ensure`), and nothing holds it while the job runs. So:
+     - one program's `unload keep [mine]` unloads the other's model **in the middle of a generation** (gpu-control's
+       `LLAMA_LOCK` keeps two unloads apart, not an unload and a running request);
+     - `{{last_text_model}}` is empty after a restart, so a speech job that runs first unloads every model, the other's too;
+     - `keep` knows only the router's models: a container (Chatterbox, 5.9 GB) stays next to the other program's big model, or
+       is stopped and costs about 60 s on the next `ensure`;
+     - an unload slower than `UNLOAD_TIMEOUT` fails the job and leaves the lock unknown.
+
+     **Proposal:** gpu-control becomes the arbiter of the card, over a WebSocket (`/gpu/lease`; TLS, the token; directly, not
+     through LiteLLM, which does not pass WebSockets on). **The open connection is the lease:** a program that crashes or loses
+     the network closes it and the card is free, no timeouts or heartbeats (a ping keeps proxies from closing it).
+     1. A program connects and asks with what it needs: `{"owner": "joi", "lock": "Lifeforce", "models": ["gemma-12b"],
+        "containers": ["chatterbox"]}`.
+     2. gpu-control queues the askers (FIFO); on a program's turn it **does the switch itself** (unloads the other models,
+        stops the other containers, ensures the ones asked for) and answers `granted`. It alone changes the card, so it knows
+        what the card holds: no `keep` guesses.
+     3. The holder keeps the lease between its jobs (a warm model, as a loaded lock now). When someone waits, gpu-control
+        sends `release requested`: the holder finishes its running jobs, starts no new one, and lets go (or closes).
+     4. Several jobs of one holder run side by side, as the jobs of one lock do now.
+
+     **In the platform:** a GPU marked *used outside* hands its arbiter to the socket (`GpuArbiter`: the switch's release is
+     letting go of the lease, the acquire is waiting for `granted`); the lock's steps become the declaration of what it needs.
+     A long batch (audiobook, images) lets go between its jobs when someone waits. **Costs:** a reply of the other program
+     waits for the running job and the switch (about 20 s to reload a 12B); a priority (the voice before a batch) can come
+     later. Touches `tools/gpu-control`, llm-vaadin-commons (`domain/service/gpu`) and the GPU settings of both programs.
+     A smaller step first, if wanted: `/llama/unload` waits until a model it would unload has no running request (the
+     router's slots), which stops the mid-generation unloads without the platform changing.
