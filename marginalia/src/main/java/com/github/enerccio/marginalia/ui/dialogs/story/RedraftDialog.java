@@ -306,7 +306,7 @@ public class RedraftDialog extends Dialog {
         apply.addClickListener(_ -> apply(false, false));
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), _ -> close());
         getFooter().add(close, apply);
-        DialogShortcuts.submitWith(start, instructions);
+        DialogShortcuts.submitWith(start, () -> generating, instructions);
         DialogFocus.onOpen(this, instructions);
     }
 

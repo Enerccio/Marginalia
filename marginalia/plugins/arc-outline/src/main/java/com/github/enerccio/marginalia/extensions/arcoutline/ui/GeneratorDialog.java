@@ -131,7 +131,7 @@ public abstract class GeneratorDialog extends Dialog {
      * from {@link #createInputs()}, where the button exists already.
      */
     protected final void generateOnShortcut(Component... fields) {
-        DialogShortcuts.submitWith(generateButton, fields);
+        DialogShortcuts.submitWith(generateButton, () -> generating, fields);
     }
 
     /** Enables or disables the inputs of the subclass. */

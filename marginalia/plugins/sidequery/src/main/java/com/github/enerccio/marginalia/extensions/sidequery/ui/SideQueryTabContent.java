@@ -239,7 +239,7 @@ public class SideQueryTabContent extends VerticalLayout {
 
         sendBtn = new Button("SEND", e -> handleSend());
         sendBtn.setThemeName("primary");
-        DialogShortcuts.submitWith(sendBtn, userInputArea);
+        DialogShortcuts.submitWith(sendBtn, () -> activeToken != null, userInputArea);
 
         undoBtn = new Button("UNDO", e -> handleUndo());
         generateAgainBtn = new Button("REGENERATE", e -> handleGenerateAgain());

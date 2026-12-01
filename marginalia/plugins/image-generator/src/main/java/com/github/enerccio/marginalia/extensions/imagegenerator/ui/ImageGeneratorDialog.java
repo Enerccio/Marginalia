@@ -212,8 +212,8 @@ public class ImageGeneratorDialog extends Dialog {
         add(compact(new VerticalLayout(top, split, prompt, imageRow, status, preview)));
 
         getFooter().add(new Button(T.localized(CLOSE), e -> close()), discard, accept, generate);
-        DialogShortcuts.submitWith(writePrompt, details);
-        DialogShortcuts.submitWith(generate, prompt, negative, style, width, height, loraStrength);
+        DialogShortcuts.submitWith(writePrompt, () -> writing, details);
+        DialogShortcuts.submitWith(generate, () -> making, prompt, negative, style, width, height, loraStrength);
 
         applyBackendDefaults(selected);
         restorePartValues();

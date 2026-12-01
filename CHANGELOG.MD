@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The platform is llm-vaadin-commons 1.1.0: plugins can add Czech and Slovak texts with `PluginLocalizationBundle.cs(...)` /
   `sk(...)` (Marginalia itself does not offer the two languages yet). For development, the platform's
   `tools/ClaudeProxy.java` runs the application on Claude through the `claude` command line tool.
+  Plugin API: `DialogShortcuts.submitWith(button, busy, fields...)`, the keys do nothing while `busy` says the work runs.
 
 ### Fixed
 
@@ -30,6 +31,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Anthropic: structured output with any JSON schema.** A request whose schema has something Claude's structured output
   does not take (`maxItems`, `minLength`, `minimum`, `oneOf`...) failed with an error 400; the plugin now sends a schema
   Claude accepts and still checks the answer against the full one.
+- **Enter pressed twice in a dialog** no longer saves or creates twice, and no longer stops the generation it just started
+  (Impersonate, Redraft, Annotate, Create summaries, the help assistant and the generators of the plugins Arc Outline,
+  Lore Generator, Image Generator, Book Description, Side Query and Beta Readers); the button still stops it.
 
 ## [1.10.0] - 2026-11-30
 
