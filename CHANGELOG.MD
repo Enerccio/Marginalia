@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   of `tools/gpu-control`: programs that share the card take turns, and gpu-control switches it to what the holder's lock
   needs (**Models on the card**, **Containers on the card**). Marginalia keeps the card between its jobs and gives it back
   when another program waits, so one program no longer unloads the other's model in the middle of a reply.
+- **Anthropic: prompt caching.** A new setting of a Claude provider, **Prompt caching** (5 minutes, the default also for
+  existing providers; 1 hour; off), asks Anthropic to keep the prompt, so the next part reads the unchanged start of the
+  story from the cache: cheaper and quicker to start.
 
 ### Changed
 
