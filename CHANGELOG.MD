@@ -9,21 +9,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- **Sharing a GPU with other programs through gpu-control (migration V34).** A GPU in *Admin → GPUs* can have a **card
-  arbiter**: the address of `tools/gpu-control`'s new `/gpu/lease` and its token. Programs that share the card (Marginalia
-  and an assistant on the same `llama-server` router) then take turns through one lease: one holder at a time, in the order
-  they asked, and gpu-control switches the card itself to what the holder's lock needs (**Models on the card**, **Containers
-  on the card** on the lock; it unloads and stops the rest). Marginalia keeps the card between its jobs and gives it back
-  when another program waits, once its running jobs end, so one program's unload no longer throws out the other's model in
-  the middle of a reply. A crash or a lost network frees the card. gpu-control: the WebSocket `/gpu/lease`, the lease on its
-  page and in `/overview`, `GPU_CONTROL_KEEP_RUNNING`, `LEASE_PING`, optional HTTPS (`GPU_CONTROL_TLS_CERT` / `_KEY`).
-  Migration V34 adds `gpus.arbiter_url`, `gpus.arbiter_token`, `gpu_locks.card_models` and `gpu_locks.card_containers`.
+- **Sharing a GPU with other programs (migration V34).** A GPU in *Admin → GPUs* can name a **card arbiter**, the new lease
+  of `tools/gpu-control`: programs that share the card take turns, and gpu-control switches it to what the holder's lock
+  needs (**Models on the card**, **Containers on the card**). Marginalia keeps the card between its jobs and gives it back
+  when another program waits, so one program no longer unloads the other's model in the middle of a reply.
 
 ### Changed
 
 - The platform is llm-vaadin-commons 1.1.0: plugins can add Czech and Slovak texts with `PluginLocalizationBundle.cs(...)` /
   `sk(...)` (Marginalia itself does not offer the two languages yet). For development, the platform's
   `tools/ClaudeProxy.java` runs the application on Claude through the `claude` command line tool.
+
+### Fixed
+
+- **Anthropic: structured output with any JSON schema.** A request whose schema has something Claude's structured output
+  does not take (`maxItems`, `minLength`, `minimum`, `oneOf`...) failed with an error 400; the plugin now sends a schema
+  Claude accepts and still checks the answer against the full one.
 
 ## [1.10.0] - 2026-11-30
 
