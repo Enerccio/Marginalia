@@ -294,8 +294,10 @@ down`, copy the JARs into `data/extensions` (overwriting the installed ones; ext
 build (the old order, for a host short of memory). The commit the running container was built from is kept in
 `.rebuild-deployed` (ignored by Git), written before the pull and after a successful start: a run that failed after
 the pull leaves it behind the checkout, so the next run builds again although there is nothing to pull. As root in a
-checkout of another user `rebuild.sh` runs git as the owner of the checkout (`runuser`). The two scripts must be kept
-in step; `.gitattributes` keeps the shell script on LF and the batch file on CRLF.
+checkout of another user `rebuild.sh` runs git as the owner of the checkout (`runuser`). A pull that changes the script
+starts it again with the same arguments (`exec` in `rebuild.sh`; in `rebuild.bat` the pull and the restart are one
+parenthesized block, because cmd reads a batch file line by line as it runs), so a change of the script takes effect in
+the update that brings it. The two scripts must be kept in step; `.gitattributes` keeps the shell script on LF and the batch file on CRLF.
 
 ### Update from the application
 

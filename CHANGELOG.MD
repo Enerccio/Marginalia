@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `rebuild.sh` / `rebuild.bat` start again when the pull changes them, so the update that brings a new script runs it
+  (the update that made the platform a submodule ran the old script and failed on the missing `marginalia/platform`).
 - **Anthropic: structured output with any JSON schema.** A request whose schema has something Claude's structured output
   does not take (`maxItems`, `minLength`, `minimum`, `oneOf`...) failed with an error 400; the plugin now sends a schema
   Claude accepts and still checks the answer against the full one.
