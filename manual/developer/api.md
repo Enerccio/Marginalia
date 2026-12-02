@@ -19,6 +19,8 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/bound/DetachedRequestAttributes.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/bound/ApiRequestAttributes.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/components/ApiKeysView.java
+  - marginalia/src/main/resources/META-INF/spring/services-config.xml
+  - marginalia/src/main/java/com/github/enerccio/marginalia/ui/main/WebappApplicationInitializer.java
   - tools/marginalia_api.py
 verified: f3b2ecb3b
 ---
@@ -34,7 +36,7 @@ run, and a few administration calls: the version, the [update of the installatio
 
 A key belongs to a user and acts as that user: `ApiKey` (table `api_keys`, migration `V31`), an `ExtendableEntity` owned by the
 user. Users create, edit and revoke their keys in **Settings → API keys** (`ApiKeysView`); a user may have keys when they are an
-administrator or have the permission `API` (`PermissionType.API`). The key is `mrg_<prefix>_<secret>` (12 characters `a-z0-9`, then
+administrator, have the permission `API` (`PermissionType.API`), or the administrator opened the API to everyone (`ApiAccess.everyone`). The key is `mrg_<prefix>_<secret>` (12 characters `a-z0-9`, then
 32 random bytes in base64url). `ApiKeyService.create` gives it once (`CreatedKey.token`); the database keeps only the prefix (to
 find the key) and a SHA-256 of the whole key (the key has 256 random bits, a slow hash would add nothing). A revoked key is soft
 deleted; the [cleanup](../user/administration/cleanup.md) purges the keys with their user.
@@ -56,6 +58,20 @@ What a key may do is a set of `ApiScope`s, any combination and at least one (sto
 `UPDATE` and `EXTENSIONS` are administration scopes (`isAdministration()`): only an administrator gives them, and `authenticate`
 drops them while the owner is not an administrator (the key keeps its other scopes). The services check `AdminGuard` again (from the
 database) on every call. A deploy key can so be `EXTENSIONS` alone, or `UPDATE` + `EXTENSIONS` without access to any book.
+`ApiScope` is an interface (the constants are the platform's `PlatformScope`), so an application or a plugin can register scopes of its
+own (`ApiScopes.register`).
+
+## Devices and API access
+
+The rest of the login of clients is the platform's too (see its manual, *The HTTP API*): the **OAuth device login** (RFC 8628;
+`DeviceAuthorizationServiceImpl`, the `OAuthServlet` on `/oauth/*` and `/.well-known/oauth-authorization-server`, mapped by
+`WebappApplicationInitializer`), the QR pairing (`PairDeviceDialog`, `marginalia://pair?...`) and the administrator's choices
+(`ApiAccessServiceImpl`, the app settings attribute `marginalia.api_access`; the tab **Admin → API access** is `ApiAccessView`). A
+device is two `ApiKey` rows (kinds `OAUTH` and `REFRESH`, `mrga_` / `mrgr_`) with the device scopes (`READ`, `WRITE`); `Main`
+opens `DeviceApprovalDialog` for the link `/?device=<code>` after the login. Marginalia keeps the platform's defaults: keys on,
+the device login off, the API only for administrators and the `API` permission. `marginalia.api.public-url` (the bean `apiConfiguration`
+in `container-config.xml`) is the address put into the links and QR codes behind a proxy. The wire format is the platform's module
+`marginalia/platform/protocol` (`llm-vaadin-commons-protocol`).
 
 ## The request context
 

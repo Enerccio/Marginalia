@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.main;
 
+import com.github.enerccio.llm.commons.ui.dialogs.DeviceApprovalDialog;
 import com.github.enerccio.marginalia.loc.M_L;
 
 import com.github.enerccio.llm.commons.utils.BuildInfo;
@@ -155,6 +156,10 @@ public class Main extends LoginCheckRoute implements LLMInteract {
             add(new BuildInfoFooter());
             workspace.refresh();
             workspace.restoreAutosaved();
+            // a device of the OAuth device login sent the user here (/?device=<code>): ask to approve it; a reload must not ask again
+            if (DeviceApprovalDialog.openIfAsked(UI.getCurrent().getActiveViewLocation(), null)) {
+                UI.getCurrent().getPage().getHistory().replaceState(null, "");
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

@@ -55,6 +55,7 @@ mvn install -DskipTests -pl marginalia -am   # (repository root) the parent POM,
 mvn test -pl marginalia -am                  # (repository root) the tests, all in the application, after the platform build
 
 cd marginalia
+mvn install -DskipTests -f platform/protocol/pom.xml  # the platform's protocol (the login of clients), which the platform needs
 mvn install -DskipTests -f platform/pom.xml  # the platform alone into ~/.m2, before the builds below
 mvn package                  # builds and tests, WAR in target/marginalia-1.9.0.war
 mvn package -DskipTests      # the same without tests

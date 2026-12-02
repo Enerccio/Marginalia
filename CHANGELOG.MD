@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Anthropic: prompt caching.** A new setting of a Claude provider, **Prompt caching** (5 minutes, the default also for
   existing providers; 1 hour; off), asks Anthropic to keep the prompt, so the next part reads the unchanged start of the
   story from the cache: cheaper and quicker to start.
+- **Signing in devices to the HTTP API.** Besides API keys, a program can now sign in with the **device login (OAuth)**: it
+  shows a code, you approve it under **Settings → API keys → Connect a device** (or by its link), or pair it by a QR code
+  (**Pair a device**). The new **Admin → API access** turns API keys and the device login on or off, can open the API to every
+  user, and sets how long the device tokens live. The device login is off until the administrator turns it on. A key can
+  now be edited (its name, access and expiry).
 
 ### Changed
 
@@ -23,6 +28,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `sk(...)` (Marginalia itself does not offer the two languages yet). For development, the platform's
   `tools/ClaudeProxy.java` runs the application on Claude through the `claude` command line tool.
   Plugin API: `DialogShortcuts.submitWith(button, busy, fields...)`, the keys do nothing while `busy` says the work runs.
+  The login of clients is the platform's too (its module `marginalia/platform/protocol`, built before the platform: from
+  the root `-pl marginalia -am` does it). Plugin API: `ApiScope` is an interface with the same constants (`READ`, `WRITE`,
+  `UPDATE`, `EXTENSIONS`; `ApiScopes` registers more), `AdminPart.create` has the local `apiAccessTab`.
 
 ### Fixed
 

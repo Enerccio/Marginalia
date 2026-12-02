@@ -13,6 +13,7 @@
   <name>marginalia-parent</name>
 
   <modules>
+    <module>marginalia/platform/protocol</module>
     <module>marginalia/platform</module>
     <module>marginalia</module>
     <!-- the submodule llm-vaadin-commons-extensions: the extensions that need only the platform (own parent POM and version) -->

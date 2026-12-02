@@ -313,7 +313,8 @@ its type and whether it is given to the model. Saved with the **Save** of the se
 
 Keys for programs and scripts that use Marginalia over its HTTP API (`/api/v1`): a program sends the key in the header
 `Authorization: Bearer <key>` and does what you could do, in your books. Only for administrators and users with the permission
-[*API access*](administration/permissions.md); without it the tab says so.
+[*API access*](administration/permissions.md), or everybody when the administrator opened the API to every user; without it the tab
+says so. The administrator can also turn API keys off (**Admin → API access**); the tab then says so.
 
 ![The API keys tab](../images/settings-api-keys.png)
 
@@ -340,6 +341,22 @@ the days until it expires (empty: never; the days left are filled in, and a key 
 new days). The key itself stays the same, so the programs that use it go on with the new access. A key also stops working when it
 expires and when an administrator takes the permission away. The keys are saved when you make, edit or revoke them, not by the
 **Save** of the settings.
+
+#### Devices
+
+When the administrator offers the **device login** (**Admin → API access**), a program or a device can sign in without a key:
+
+1. It shows a code like `WDJB-MJHT` and a link to this Marginalia.
+2. Open the link (sign in first if asked), or press **Connect a device** in this tab and type the code.
+3. Check the name of the device, then press **Approve** (or **Deny**).
+
+**Pair a device** shows a QR code instead: a device with a camera scans it and is approved by itself, with no code to type. Keep the
+window open until it says the device is connected. If the address in it is `localhost`, change it to the one the device reaches
+(this computer's address on your network, or the server's public one). The code works once, and only while the window is open.
+
+A device reads and writes, never updates the installation or manages the extensions. It is listed with your keys and is revoked the
+same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator turns the device login off, or it
+is not used for as long as the administrator set.
 
 **The API page**: open `/api/v1/` of your Marginalia in a browser (for example `https://marginalia.example.org/api/v1/`) to see every
 call, its arguments and its answers. Paste a key into **API key** at the top: the page then also lists every command that key may

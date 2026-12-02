@@ -29,6 +29,7 @@ narrower than 768 pixels) it is the tab **Admin** of the drawer. It opens the ad
 | **Jobs** | The log of everything that was asked of an external AI (who, when, which calls, how they ended), a filter that deletes old entries by hand, and the page `/jobs` with the jobs that run now. See [Jobs](jobs.md). |
 | **GPUs** | One graphics card shared by the language model and the image and speech servers: the GPUs, the GPU locks (how each model is loaded and the card freed of it) and the steps they run, what each GPU holds now and **Unload now**. See [GPUs](gpus.md). |
 | **Update** | On a Docker server: the running version, the newest version of the branch the server follows, and the button that updates and restarts Marginalia. See [Updates](updates.md). |
+| **API access** | How programs may sign in to the [HTTP API](../account.md#api-keys): **API keys**, the **Device login (OAuth)** (off by default) and whether **Every user may use the API** (off: only administrators and users with the permission *API access*), and how long the tokens of devices live (**Access token lifetime**, **Refresh token lifetime**). Turning a way off stops its keys or devices at once; turning it on again brings them back. |
 | **Extensions** | Installing and removing extensions. See [Managing extensions](extensions.md). |
 
 ![The Agents tab of the Admin page](../../images/admin-agents.png)

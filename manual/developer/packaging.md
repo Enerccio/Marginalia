@@ -80,7 +80,8 @@ The `Dockerfile` in the repository root builds the image and, in two more stages
 [plugins](#building-the-plugins-in-docker); the image is its last stage, the default target:
 
 1. **builder** (`maven:3.9-eclipse-temurin-25`)
-   - copies the parent `pom.xml` and `marginalia/pom.xml` and runs `mvn dependency:go-offline`, so the dependency layer is cached while only
+   - copies the parent `pom.xml` and `marginalia/pom.xml`, installs the platform's protocol module (`marginalia/platform/protocol`, which the
+     platform needs) and runs `mvn dependency:go-offline`, so the dependency layer is cached while only
      the sources change;
    - copies `marginalia/src`, `manual/user` (the manual packed into the WAR), `translations` and `.git` (for `git-commit-id-plugin`);
    - runs `mvn clean install -DskipTests` and `mvn install -N` for the parent POM: the WAR for the image, and the
