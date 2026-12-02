@@ -857,6 +857,11 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "打开新回合表单");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "从新回合表单生成");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "保存正在编辑的段落");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "自动写作");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "要写的场景数");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "写作时生成摘要");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "未摘要文本超过此值时生成摘要(令牌)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "保留最新文本不摘要(令牌)");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1100,6 +1105,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "范围为空：从第 %d 部分开始，到第 %d 部分结束。");
         setValue(M_L.ERROR_PHRASE_INVALID, "无法使用此短语：%s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "每个批注模板都需要名称和备注。");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "无法写作场景:这本书没有模型。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "无法选择该子世界书：检测到循环。");
@@ -1487,6 +1493,17 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "已更改 %d 本书的“仅在扩展 API 中”。");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "将所选的故事段落和世界书条目从数据库中彻底删除。其他对象只能恢复，由清理来移除。");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "永久删除所选的 %s 个对象吗？此操作无法撤销。已删除段落下方的段落会移到其父段落下。");
+        setValue(M_L.MSG_PLANNER_RUN, "计划场景 %d / %d:%s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "计划场景 %d / %d:摘要");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "无法自动写作场景,部分之后的这些步骤会等待你:%s。请在自动批注中让本书不经询问就添加批注并应用重写,或关闭它们。");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "规划器中的所有场景都已完成。");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "这本书的计划场景已在写作中。");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "已写作计划场景:%d。");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "计划场景的写作已停止:已写 %d / %d。");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "写作计划场景\"%s\"失败:%s(已写 %d / %d)。");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "部分之后的处理失败。");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "正在写作 %d 个计划场景;运行面板显示进度。");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "未完成的场景按顺序写作。每个场景根据其细节生成,然后运行生成部分之后的处理(批注、重写、翻译、追踪器、音频,按本书的设置),场景被勾选为完成,然后开始下一个。启用摘要时,一旦未摘要文本超过上限,就会摘要到某个部分的结尾,至少保留最新的文本原样。在运行面板中停止它;关闭页面也会停止它。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1598,6 +1615,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "查找短语时不区分大小写，并按整词匹配；任何空白都与任何空白匹配，直引号与弯引号相互匹配。正则表达式按原样使用（同样不区分大小写）。与继承条目短语相同的条目会替换它，关闭的条目会将其移除。");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "监视短语列表命中时批注的内容。备注中 {{match}} 是找到的文字，{{phrase}} 是列表中的条目。没有模板的条目会使用内置备注。");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "勾选“仅在扩展 API 中”可让这些书不出现在 HTTP API 的书籍列表中（请求全部书籍的程序仍能看到），取消勾选则重新列出；然后勾选书籍。代理正在处理的书显示为灰色，无法更改。");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "依次写作接下来未完成的场景,每个场景都运行生成部分之后的全部处理");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

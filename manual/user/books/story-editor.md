@@ -98,6 +98,21 @@ fields as the new turn form.
   when you have written the scene. The line above the list counts how many are done.
 - **Click a scene** to put its details into the **new turn form** (the form opens, with the scene setting, POV, present characters and instructions of the
   scene in it; what was there is replaced) and press **Generate** when you are happy with it. On the phone the drawer closes first.
+- **Write automatically** writes the next scenes that are not done, one after another, in their order, with nothing for you to
+  click. Choose how many (all of them by default). Each scene goes through the whole cycle of a part you generate: the part is
+  generated from the scene's details, then [what follows a generated part](#what-follows-a-generated-part) runs (the automatic
+  annotation and redraft, the translators, the trackers, the audio, as the book has them), the scene is ticked done, and the next
+  one starts.
+  - **Summarize while writing** (on by default) keeps the prompt from losing the older scenes: after a scene, when the parts
+    without a [summary](summaries.md) add up to more than **Summarize when the text without a summary is over**, they are
+    summarized, but at least **Keep the newest text without a summary** stays as it is. The summaries always end at the end of a
+    part. Merging old summaries into [meta summaries](summaries.md#meta-summaries) is still up to you.
+  - It does not start while a step after a part would wait for you: the automatic annotation that asks before adding its notes,
+    or a redraft that asks before it is applied. Let the book take them without asking (or turn them off) first; the message names
+    the steps.
+  - The run is one entry of the [panel of the runs](#the-panel-of-the-runs), *Planned scene 2 of 5: …*, and its **Stop** stops it
+    where it is: the scenes written so far stay ticked, the scene in hand is not ticked (its part stays in the story). Closing the
+    page stops it too, and so does a step that fails; a message says how many scenes were written.
 - The scenes are saved with the book, so they are in its backups and copies. A model can add scenes too: the [plot wizard](../extensions/arc-outline.md#developing-the-plot-in-a-conversation)
   of the Arc Outline extension and an [agent](../agents.md) can read and change the planner with [commands](../commands/index.md#the-planner); the list
   shows what they added at once.
@@ -511,7 +526,7 @@ When a part you generated (from the page or the command bar) is complete, the bo
 2. **Mark phrases**: the [phrase watch list](annotations.md#watching-for-phrases) annotates the phrases it finds (no model).
 3. **Redraft**: the part is written again to address the notes.
 4. **Translate**: the [Real language](../extensions/real-language-translator.md) and [Conlang](../extensions/conlang-translator.md) translators translate its speeches.
-5. **Knowledge**: the [Knowledge Tracker](../extensions/knowledge-tracker.md) reads it.
+5. **Knowledge** and **State**: the [Knowledge Tracker](../extensions/knowledge-tracker.md) and the [State Tracker](../extensions/state-tracker.md) read it, both at the same time.
 6. **Audio**: the [Audiobook](../extensions/audiobook.md) makes it into audio.
 
 Only the steps the book has switched on run. They run on the server, so the page can be closed, and they are one entry in the

@@ -254,6 +254,7 @@
     <!-- the automatic annotation and redraft of a generated part: steps of what follows a generation -->
     <bean class="com.github.enerccio.marginalia.ui.dialogs.story.AutoAnnotateSteps" />
     <bean class="com.github.enerccio.marginalia.domain.service.impl.PlannerServiceImpl" />
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.PlannerRunServiceImpl" />
 
     <bean id="agentRepository" class="com.github.enerccio.marginalia.domain.repository.impl.JpaAgentRepository">
         <property name="entityManager" ref="em"/>

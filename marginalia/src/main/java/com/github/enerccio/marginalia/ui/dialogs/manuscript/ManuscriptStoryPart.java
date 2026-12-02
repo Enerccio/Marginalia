@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.dialogs.manuscript;
 
+import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
@@ -168,6 +169,27 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
     private CommandBar commandBar;
     // the page of the command bar, read by the command that starts a generation (another thread)
     private volatile UI commandPage;
+
+    /**
+     * The story as the view of a generation it does not start itself: a command of the bar ({@code /next}) and the automatic run of the
+     * planner stream their parts into it.
+     */
+    private final GenerationView generationView = new GenerationView() {
+        @Override
+        public Object getPage() {
+            return commandPage;
+        }
+
+        @Override
+        public GenerationListener show(Manuscript book, GenerationRequest request) {
+            return showCommandGeneration(book, request);
+        }
+
+        @Override
+        public Manuscript getBook() {
+            return currentManuscript;
+        }
+    };
     private CommandResultView commandResultView;
     private MenuItem summariesMenuItem;
     private MenuItem cogsMenuItem;
@@ -458,22 +480,7 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         // a generation by a command of the bar streams into the story as one of the round button
         commandBar.addAttachListener(event -> commandPage = event.getUI());
         commandBar.addDetachListener(_ -> commandPage = null);
-        commandBar.setHost(new StoryCommandBarHost(new GenerationView() {
-            @Override
-            public Object getPage() {
-                return commandPage;
-            }
-
-            @Override
-            public GenerationListener show(Manuscript book, GenerationRequest request) {
-                return showCommandGeneration(book, request);
-            }
-
-            @Override
-            public Manuscript getBook() {
-                return currentManuscript;
-            }
-        }));
+        commandBar.setHost(new StoryCommandBarHost(generationView));
         return commandBar;
     }
 
@@ -1254,13 +1261,22 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
     @PublicAPI(from = "1.7.0",
             returns = @APIReturn(type = void.class))
     private void createPlannerTab() {
-        plannerPanel = new PlannerPanel(() -> currentManuscript, scene -> {
-            if (newTurnForm == null || newTurnPopover == null) {
-                return false;
+        plannerPanel = new PlannerPanel(() -> currentManuscript, new PlannerPanel.Host() {
+            @Override
+            public boolean open(PlannedScene scene) {
+                if (newTurnForm == null || newTurnPopover == null) {
+                    return false;
+                }
+                newTurnForm.restoreState(PlannerPanel.toFormState(scene));
+                newTurnPopover.setOpened(true);
+                return true;
             }
-            newTurnForm.restoreState(PlannerPanel.toFormState(scene));
-            newTurnPopover.setOpened(true);
-            return true;
+
+            @Override
+            public GenerationView generationView() {
+                // the automatic run of the planner streams into the story as a command of the bar does
+                return generationView;
+            }
         });
         leftBar.add(PLANNER_TAB, loc.getValue(M_L.LABEL_PLANNER), TabDockIcon.PLANNER, plannerPanel);
     }

@@ -857,6 +857,11 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Ouvrir le formulaire du nouveau tour");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Générer depuis le formulaire du nouveau tour");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "Enregistrer la partie en cours de modification");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "Écrire automatiquement");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "Scènes à écrire");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Résumer pendant l'écriture");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Résumer quand le texte sans résumé dépasse (jetons)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Garder le texte le plus récent sans résumé (jetons)");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1100,6 +1105,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "La plage est vide : elle commence à la partie %d et finit à la partie %d.");
         setValue(M_L.ERROR_PHRASE_INVALID, "Cette phrase ne peut pas être utilisée : %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "Chaque modèle d'annotation doit avoir un nom et une note.");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "Les scènes ne peuvent pas être écrites : le livre n'a pas de modèle.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Impossible de sélectionner le sous-lorebook : cycle détecté.");
@@ -1487,6 +1493,17 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "« Seulement dans l'API étendue » a été modifié sur %d livre(s).");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Supprime définitivement de la base de données les parties d'histoire et les entrées de lorebook sélectionnées. Les autres objets peuvent seulement être restaurés ; le nettoyage les supprime.");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "Supprimer définitivement les %s objets sélectionnés ? C'est irréversible. Les parties d'histoire situées sous une partie supprimée passent à son parent.");
+        setValue(M_L.MSG_PLANNER_RUN, "Scène planifiée %d sur %d : %s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "Scène planifiée %d sur %d : résumés");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "Les scènes ne peuvent pas être écrites automatiquement, ces étapes après une partie vous attendent : %s. Dans l'annotation automatique, laissez le livre ajouter les notes et appliquer la réécriture sans demander, ou désactivez-les.");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "Toutes les scènes du planificateur sont faites.");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "Les scènes planifiées de ce livre sont déjà en cours d'écriture.");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "Scènes planifiées écrites : %d.");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "L'écriture des scènes planifiées s'est arrêtée : %d sur %d écrites.");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "L'écriture de la scène planifiée « %s » a échoué : %s (%d sur %d écrites).");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "Ce qui suit la partie a échoué.");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "Écriture de %d scènes planifiées ; le panneau des exécutions montre l'avancement.");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "Les scènes qui ne sont pas faites sont écrites dans leur ordre. Chacune est générée à partir de ses détails, puis ce qui suit une partie générée s'exécute (annotation, réécriture, traductions, suivis, audio, selon le livre), la scène est cochée comme faite et la suivante commence. Avec les résumés, dès que le texte sans résumé dépasse la limite, il est résumé jusqu'à la fin d'une partie en gardant au moins le texte le plus récent tel quel. Arrêtez-la dans le panneau des exécutions ; fermer la page l'arrête aussi.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Une discussion qui répond aux questions sur Marginalia à partir de son manuel, pour les utilisateurs ayant l'autorisation Assistant d'aide. Choisissez l'un de vos propres modèles ; les utilisateurs n'ont pas besoin des leurs.");
@@ -1598,6 +1615,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Une phrase est trouvée sans tenir compte de la casse et en mots entiers, tout espace correspond à tout espace et les guillemets droits et typographiques se correspondent ; une expression régulière est utilisée telle quelle (elle aussi sans tenir compte de la casse). Une entrée ayant la même phrase qu'une entrée héritée la remplace, et une entrée désactivée la retire.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Ce que dit l'annotation d'une occurrence de la liste de phrases à surveiller. Dans la note, {{match}} est le texte trouvé et {{phrase}} l'entrée de la liste. Une entrée sans modèle reçoit une note intégrée.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Cochez « Seulement dans l'API étendue » pour retirer les livres de la liste des livres de l'API HTTP (les programmes les voient quand ils demandent tous les livres), ou décochez-le pour les lister de nouveau, puis cochez les livres. Les livres sur lesquels travaille un agent sont grisés et ne peuvent pas être modifiés.");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Écrit les prochaines scènes non faites, l'une après l'autre, chacune avec tout ce qui suit une partie générée");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Résume tout jusqu'ici et remplace les tours précédents par le résumé, pour libérer le contexte. L'argument, s'il y en a un, indique sur quoi le résumé doit insister.");

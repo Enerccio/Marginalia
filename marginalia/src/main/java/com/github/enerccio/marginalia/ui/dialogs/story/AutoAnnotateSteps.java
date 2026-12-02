@@ -101,6 +101,12 @@ public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
             }
 
             @Override
+            public boolean waitsForAuthor(Manuscript book) {
+                // notes the book does not add without asking are chosen in a window
+                return !book.getAutoAnnotateAccept();
+            }
+
+            @Override
             public void run(AfterPart.Context context) throws Exception {
                 annotate(context);
             }
@@ -123,6 +129,12 @@ public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
             @Override
             public boolean appliesTo(Manuscript book) {
                 return (AutoAnnotate.isEnabled(book) || book.getPhraseWatch()) && book.getAutoAnnotateAccept() && book.getAutoAnnotateRedraft();
+            }
+
+            @Override
+            public boolean waitsForAuthor(Manuscript book) {
+                // a redraft the book does not apply without asking is taken in a window
+                return !book.getAutoAnnotateAcceptRedraft();
             }
 
             @Override

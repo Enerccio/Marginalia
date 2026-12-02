@@ -75,6 +75,15 @@ public final class AfterPart {
         }
 
         /**
+         * Whether the step, as the book sets it, may stop to wait for a decision of the author ({@link Context#waitForAuthor}): notes or
+         * a redraft that the book does not take without asking. Asked only when {@link #appliesTo} said yes; the automatic run of the
+         * planner does not start while a step of the book may wait, as nobody would be there to decide.
+         */
+        default boolean waitsForAuthor(Manuscript book) throws Exception {
+            return false;
+        }
+
+        /**
          * Does the step; returns when it is done. Throws to fail (a failure ends the phase); {@link Stopped} (from
          * {@link Context#await}) when the phase was stopped.
          */

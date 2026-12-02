@@ -22,6 +22,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   user, and sets how long the device tokens live. The device login is off until the administrator turns it on. A key can
   now be edited (its name, access and expiry).
 
+- **Planner: write the scenes automatically.** **Write automatically** in the Planner tab writes the next N scenes that are not
+  done (all of them by default), each with the whole cycle of a generated part (the automatic annotation and redraft, the
+  translators, the trackers, the audio, as the book has them), ticks each one done and goes on. It can summarize the book on the
+  way: once the text without a summary is over a limit, it is summarized up to the end of a part, keeping at least the newest
+  tokens as they are. It does not start while a step after a part would wait for the author. One entry in the panel of the
+  runs, with Stop. Plugin API: `AfterPart.Handler.waitsForAuthor(book)` (a step that may wait for the author says so),
+  `GenerationListener.onAfterPartEnded(part, outcome)`, `StoryGenerationService.afterPartStepsWaitingForAuthor(book)`,
+  `PlannerRunService`.
+
 ### Changed
 
 - The platform is llm-vaadin-commons 1.1.0: plugins can add Czech and Slovak texts with `PluginLocalizationBundle.cs(...)` /

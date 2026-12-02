@@ -91,6 +91,21 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         return () -> afterPartBindings.remove(binding);
     }
 
+    @Override
+    public List<String> afterPartStepsWaitingForAuthor(Manuscript book) {
+        List<String> names = new ArrayList<>();
+        for (AfterPart.Binding binding : afterPartBindings) {
+            try {
+                if (binding.handler().appliesTo(book) && binding.handler().waitsForAuthor(book)) {
+                    names.add(StringUtils.defaultIfBlank(binding.name().get(), binding.id()));
+                }
+            } catch (Exception e) {
+                log.warn("The step {} could not say whether it waits for the author: {}", binding.id(), e.getMessage(), e);
+            }
+        }
+        return names;
+    }
+
     // Accessible to GenerationEngine
     protected List<GenerationEvent> getListeners(Events event) {
         return listeners.get(event);
@@ -417,6 +432,11 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                         uiListener.onPartFinal(chatMessage);
                     } catch (RuntimeException e) {
                         log.debug("The page of the generation is gone: {}", e.getMessage());
+                    }
+                    try {
+                        uiListener.onAfterPartEnded(chatMessage, Runs.Outcome.FINISHED);
+                    } catch (RuntimeException e) {
+                        log.debug("The end of what follows the part could not be told: {}", e.getMessage(), e);
                     }
                 }
                 return;

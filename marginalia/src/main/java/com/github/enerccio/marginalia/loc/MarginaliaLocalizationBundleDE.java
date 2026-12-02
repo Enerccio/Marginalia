@@ -856,6 +856,11 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Das Formular für den neuen Zug öffnen");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Aus dem Formular für den neuen Zug generieren");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "Den bearbeiteten Abschnitt speichern");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "Automatisch schreiben");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "Zu schreibende Szenen");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Beim Schreiben zusammenfassen");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Zusammenfassen, wenn der Text ohne Zusammenfassung mehr hat als (Tokens)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Den neuesten Text ohne Zusammenfassung lassen (Tokens)");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1099,6 +1104,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "Der Bereich ist leer: Er beginnt bei Abschnitt %d und endet bei Abschnitt %d.");
         setValue(M_L.ERROR_PHRASE_INVALID, "Diese Phrase kann nicht verwendet werden: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "Jede Annotationsvorlage braucht einen Namen und eine Notiz.");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "Die Szenen können nicht geschrieben werden: Das Buch hat kein Modell.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Das Unter-Lorebook kann nicht ausgewählt werden: Zyklus erkannt.");
@@ -1486,6 +1492,17 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "„Nur in der erweiterten API“ wurde bei %d Buch/Büchern geändert.");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Entfernt die ausgewählten Abschnitte der Geschichte und Lorebook-Einträge endgültig aus der Datenbank. Andere Objekte können nur wiederhergestellt werden; die Bereinigung entfernt sie.");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "%s ausgewählte Objekte endgültig löschen? Das kann nicht rückgängig gemacht werden. Abschnitte der Geschichte unterhalb eines gelöschten Abschnitts rücken zu dessen übergeordnetem Abschnitt auf.");
+        setValue(M_L.MSG_PLANNER_RUN, "Geplante Szene %d von %d: %s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "Geplante Szene %d von %d: Zusammenfassungen");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "Die Szenen können nicht automatisch geschrieben werden, diese Schritte nach einem Teil warten auf Sie: %s. Lassen Sie das Buch in der automatischen Annotation die Notizen ohne Rückfrage hinzufügen und die Überarbeitung anwenden, oder schalten Sie sie aus.");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "Alle Szenen des Planers sind erledigt.");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "Die geplanten Szenen dieses Buches werden bereits geschrieben.");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "Geplante Szenen geschrieben: %d.");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "Das Schreiben der geplanten Szenen wurde gestoppt: %d von %d geschrieben.");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "Das Schreiben der geplanten Szene „%s“ ist fehlgeschlagen: %s (%d von %d geschrieben).");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "Was auf den Teil folgt, ist fehlgeschlagen.");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "%d geplante Szenen werden geschrieben; das Feld der Läufe zeigt den Fortschritt.");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "Die nicht erledigten Szenen werden in ihrer Reihenfolge geschrieben. Jede wird aus ihren Angaben generiert, dann läuft, was auf einen generierten Teil folgt (Annotation, Überarbeitung, Übersetzungen, Tracker, Audio, wie das Buch es eingestellt hat), die Szene wird als erledigt markiert und die nächste beginnt. Mit Zusammenfassungen wird der Text ohne Zusammenfassung, sobald er über der Grenze liegt, bis zum Ende eines Teils zusammengefasst; mindestens der neueste Text bleibt, wie er ist. Stoppen Sie es im Feld der Läufe; das Schließen der Seite stoppt es ebenfalls.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -1597,6 +1614,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Eine Phrase wird ohne Beachtung der Groß- und Kleinschreibung und als ganze Wörter gefunden, jeder Leerraum passt auf jeden Leerraum, gerade und typografische Anführungszeichen passen aufeinander; ein regulärer Ausdruck wird so verwendet, wie er geschrieben ist (ebenfalls ohne Beachtung der Groß- und Kleinschreibung). Ein Eintrag mit derselben Phrase wie ein geerbter ersetzt diesen, ein ausgeschalteter nimmt ihn heraus.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Was die Annotation eines Treffers der Phrasen-Beobachtungsliste sagt. In der Notiz ist {{match}} der gefundene Text und {{phrase}} der Eintrag der Liste. Ein Eintrag ohne Vorlage bekommt eine eingebaute Notiz.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Aktiviere „Nur in der erweiterten API“, damit die Bücher nicht in der Bücherliste der HTTP-API stehen (Programme sehen sie, wenn sie nach allen Büchern fragen), oder deaktiviere es, um sie wieder aufzulisten; dann hake die Bücher an. Bücher, an denen ein Agent arbeitet, sind ausgegraut und können nicht geändert werden.");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Schreibt die nächsten nicht erledigten Szenen nacheinander, jede mit allem, was auf einen generierten Teil folgt");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");

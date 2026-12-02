@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.llm.commons.domain.service.AIGate;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.vaadin.flow.component.UI;
@@ -66,6 +67,15 @@ public interface GenerationListener {
      * when they were stopped or failed. On the thread of the step; the page may be gone.
      */
     default void onPartFinal(ChatMessage part) {
+    }
+
+    /**
+     * After the generation: what follows the part is over, every step of it (or there were none), with how it ended:
+     * {@code FINISHED}, {@code STOPPED} or {@code FAILED}. Called once for every completed generation whose part is followed by the
+     * second phase, never for one that was cancelled or failed (those end with {@link #onCancelled} or {@link #onError}). On the thread
+     * of the phase; the page may be gone.
+     */
+    default void onAfterPartEnded(ChatMessage part, Runs.Outcome outcome) {
     }
 
     /**

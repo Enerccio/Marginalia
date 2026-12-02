@@ -102,19 +102,23 @@ final class AfterPartPhase {
         // by stage; inside a stage in the order of the bindings (the sort is stable)
         ordered.sort(Comparator.comparing(AfterPart.Binding::stage));
         executor.submit(() -> {
+            Runs.Outcome outcome = Runs.Outcome.FAILED;
             try (InRequestScope _ = new InRequestScope(attributes)) {
-                run(ordered);
+                outcome = run(ordered);
             } catch (Throwable e) {
                 log.error("What follows the generated part failed: {}", e.getMessage(), e);
+            } finally {
+                ended(outcome);
             }
         });
     }
 
-    private void run(List<AfterPart.Binding> bindings) throws Exception {
+    /** @return how the phase ended */
+    private Runs.Outcome run(List<AfterPart.Binding> bindings) throws Exception {
         Manuscript storedBook = manuscriptService.find(book);
         ChatMessage stored = chatMessageService.find(part);
         if (storedBook == null || stored == null || stored.isDeleted()) {
-            return;
+            return Runs.Outcome.STOPPED;
         }
         for (AfterPart.Binding binding : bindings) {
             try {
@@ -127,7 +131,7 @@ final class AfterPartPhase {
         }
         if (steps.isEmpty()) {
             final_(stored);
-            return;
+            return Runs.Outcome.FINISHED;
         }
         position = chatMessageService.getBranchFromLeaf(stored).size();
         // the part stays where and what it is until its text is final; the cards show the phase
@@ -137,6 +141,7 @@ final class AfterPartPhase {
         Step failed = null;
         Throwable failure = null;
         boolean finalSent = false;
+        Runs.Outcome outcome = Runs.Outcome.FAILED;
         try (Runs.Binding _ = run.bind()) {
             for (AfterPart.Stage stage : AfterPart.Stage.values()) {
                 if (stopped) {
@@ -195,8 +200,10 @@ final class AfterPartPhase {
             run.setBlocksGeneration(false);
             // told before the end: what ends it is over then
             report(failed, failure);
-            run.end(failure != null ? Runs.Outcome.FAILED : stopped ? Runs.Outcome.STOPPED : Runs.Outcome.FINISHED);
+            outcome = failure != null ? Runs.Outcome.FAILED : stopped ? Runs.Outcome.STOPPED : Runs.Outcome.FINISHED;
+            run.end(outcome);
         }
+        return outcome;
     }
 
     /** What the author is told when the phase was stopped or failed: where, and what did not run. */
@@ -302,6 +309,15 @@ final class AfterPartPhase {
             listener.onPartFinal(stored);
         } catch (RuntimeException e) {
             log.debug("The page of the generation is gone: {}", e.getMessage());
+        }
+    }
+
+    /** What follows the part is over: whoever waits for it (the automatic run of the planner) may go on. */
+    private void ended(Runs.Outcome outcome) {
+        try {
+            listener.onAfterPartEnded(part, outcome);
+        } catch (RuntimeException e) {
+            log.debug("The end of what follows the part could not be told: {}", e.getMessage(), e);
         }
     }
 

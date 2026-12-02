@@ -856,6 +856,11 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "新しいターンのフォームを開く");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "新しいターンのフォームから生成");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "編集中のパートを保存");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "自動で執筆");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "執筆するシーン数");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "執筆中に要約する");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "要約のないテキストがこれを超えたら要約(トークン)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "最新のテキストを要約せずに残す(トークン)");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1099,6 +1104,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "範囲が空です：パート %d から始まり、パート %d で終わります。");
         setValue(M_L.ERROR_PHRASE_INVALID, "このフレーズは使用できません: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "注釈テンプレートには名前とメモが必要です。");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "シーンを執筆できません。この本にはモデルがありません。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "サブロアブックを選択できません：循環が検出されました。");
@@ -1486,6 +1492,17 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "%d冊の本の「拡張APIのみ」を変更しました。");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "選択したストーリーパートとロアブックのエントリをデータベースから完全に削除します。他のオブジェクトは復元のみ可能で、クリーンアップで削除されます。");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "選択した %s 個のオブジェクトを完全に削除しますか？この操作は元に戻せません。削除したパートの下にあるパートは、その親に移動します。");
+        setValue(M_L.MSG_PLANNER_RUN, "計画シーン %d / %d: %s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "計画シーン %d / %d: 要約");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "シーンを自動で執筆できません。パートの後の次のステップがあなたを待ちます: %s。自動注釈で、確認せずに注釈を追加して書き直しを適用するようにするか、オフにしてください。");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "プランナーのすべてのシーンが完了しています。");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "この本の計画シーンはすでに執筆中です。");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "計画シーンを執筆しました: %d");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "計画シーンの執筆を停止しました: %d / %d 執筆済み。");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "計画シーン「%s」の執筆に失敗しました: %s(%d / %d 執筆済み)");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "パートの後の処理に失敗しました。");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "%d個の計画シーンを執筆中です。進行状況は実行パネルに表示されます。");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "未完了のシーンが順番に執筆されます。各シーンは詳細から生成され、その後パートの後の処理(注釈、書き直し、翻訳、トラッカー、音声など本の設定どおり)が実行され、シーンが完了になり、次のシーンが始まります。要約ありの場合、要約のないテキストが上限を超えると、パートの終わりまで要約され、少なくとも最新のテキストはそのまま残ります。実行パネルで停止できます。ページを閉じても停止します。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1597,6 +1614,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "フレーズは大文字小文字を区別せず単語単位で探され、空白はどの空白にも、直線引用符と曲線引用符は互いに一致します。正規表現はそのまま使われます(大文字小文字は区別しません)。継承したものと同じフレーズのエントリーはそれを置き換え、無効にしたエントリーはそれを除外します。");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "要注意フレーズ一覧に一致したときの注釈の内容です。メモの中の {{match}} は見つかった語句、{{phrase}} は一覧のエントリーです。テンプレートのないエントリーには既定のメモが付きます。");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "「拡張APIのみ」をオンにすると、本はHTTP APIの本の一覧に載らなくなります（すべての本を求めたプログラムには見えます）。オフにすると再び一覧に載ります。そのうえで本にチェックを入れてください。エージェントが作業中の本はグレー表示され、変更できません。");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "未完了の次のシーンを、生成パートの後の処理も含めて順に執筆します");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");
