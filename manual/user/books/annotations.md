@@ -137,8 +137,9 @@ does: it tells the model what each tracked character of the part knew when the p
 heard is noted. The facts are in the built-in [annotate prompt](prompts.md#annotate-prompt) (a prompt of your own has to use
 `{%{{{facts}}}%}`); with no such extension the prompt is as it was.
 
-If an answer can't be read, Marginalia asks once more; if it still can't be read, the model's answer is shown so the work
-is not lost. The prompt is the [annotate prompt](prompts.md#annotate-prompt).
+If an answer can't be read, Marginalia tells the model what is wrong and asks again, as many times as the
+**Retries** of the AI (2 unless you changed it, see [models](../inference-providers.md)); if it still can't be read, the
+model's answer is shown so the work is not lost. The prompt is the [annotate prompt](prompts.md#annotate-prompt).
 
 ### Annotating every new part automatically
 

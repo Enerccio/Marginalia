@@ -7,6 +7,7 @@ import com.github.enerccio.marginalia.domain.components.ModelText;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
+import com.github.enerccio.llm.commons.domain.service.impl.inference.OpenAICompatibleInferenceService;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.marginalia.domain.service.*;
@@ -218,7 +219,7 @@ public class AnnotateServiceImpl implements AnnotateService {
                     run.stream(inference, protocol, payload, true, extractAi == null ? ai : extractAi,
                             extractAi == null ? protocol : (extractProtocol == null ? protocol : extractProtocol));
                 }
-                default -> run.structured(inference, protocol, payload, mode == Mode.AUTO);
+                default -> run.structured(inference, protocol, payload, retriesOf(ai), mode == Mode.AUTO);
             }
         } catch (Exception e) {
             log.error("Failed to start the annotation inference", e);
@@ -295,12 +296,13 @@ public class AnnotateServiceImpl implements AnnotateService {
         }
 
         /**
-         * The answer is JSON matching a schema, one more try when it doesn't. A service that can't ask for a schema makes the answer
-         * text in blocks when {@code fallBack}.
+         * The answer is JSON matching a schema, asked for again (up to {@code retries} times, the retries of the AI) when it doesn't.
+         * A service that can't ask for a schema makes the answer text in blocks when {@code fallBack}.
          */
-        void structured(InferenceService inference, Protocol protocol, List<LLMChatMessage> payload, boolean fallBack) throws Exception {
+        void structured(InferenceService inference, Protocol protocol, List<LLMChatMessage> payload, int retries, boolean fallBack)
+                throws Exception {
             try {
-                ask(inference, protocol, payload, Findings.class, 1, result -> finish(proposalsOf(result), null));
+                ask(inference, protocol, payload, Findings.class, retries, result -> finish(proposalsOf(result), null));
             } catch (UnsupportedOperationException e) {
                 if (!fallBack) {
                     throw e;
@@ -312,8 +314,8 @@ public class AnnotateServiceImpl implements AnnotateService {
 
         /**
          * The answer is the JSON of the class, streamed (so the reasoning of the model can be shown and a stop stops the model) and
-         * read when it is complete. When it can't be read the model is told what is wrong and asked once more; after that the answer
-         * is handed over as it is.
+         * read when it is complete. When it can't be read the model is told what is wrong and asked again, {@code retries} times at most;
+         * after that the answer is handed over as it is.
          */
         <T> void ask(InferenceService inference, Protocol protocol, List<LLMChatMessage> payload, Class<T> type, int retries,
                      Done<T> done) throws Exception {
@@ -477,7 +479,7 @@ public class AnnotateServiceImpl implements AnnotateService {
                             + critique + "\n=== CRITIQUE END ==="));
             partial = () -> critique;
             try {
-                ask(inference, protocol, payload, Findings.class, 1, result -> finish(proposalsOf(result), critique));
+                ask(inference, protocol, payload, Findings.class, retriesOf(ai), result -> finish(proposalsOf(result), critique));
             } catch (UnsupportedOperationException e) {
                 // the second model can't answer in a schema: it is asked for text
                 List<LLMChatMessage> asText = List.of(LLMChatMessage.of(LLMRole.SYSTEM,
@@ -598,6 +600,14 @@ public class AnnotateServiceImpl implements AnnotateService {
                 log.error("The annotation failed and the failure could not be reported", e);
             }
         }
+    }
+
+    /**
+     * How many times an answer that can not be read is asked for again: the retries of the AI (those of a failed request).
+     */
+    static int retriesOf(AI ai) {
+        Integer retries = ai instanceof OpenAICompatible compatible ? compatible.getMaxRetries() : null;
+        return retries != null && retries >= 0 ? retries : OpenAICompatibleInferenceService.DEFAULT_MAX_RETRIES;
     }
 
     /**

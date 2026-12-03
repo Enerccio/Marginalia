@@ -296,15 +296,41 @@ class AnnotateServiceTest extends GenerationTestBase {
     }
 
     @Test
-    void anAnswerThatCanNotBeReadTwiceIsGivenAsItIs() throws Exception {
-        llm.enqueue(MockLLMResponse.text("First, no JSON."), MockLLMResponse.text("Second, no JSON either."));
+    void anAnswerThatCanNotBeReadIsAskedForAsManyTimesAsTheAiRetriesThenGivenAsItIs() throws Exception {
+        // the retries of the AI are not set: two, as for a failed request
+        llm.enqueue(MockLLMResponse.text("First, no JSON."), MockLLMResponse.text("Second, no JSON either."),
+                MockLLMResponse.text("Third, still no JSON."));
 
         Outcome outcome = run(request(null, Mode.STRUCTURED));
 
         assertThat(outcome).isInstanceOf(Unreadable.class);
-        assertThat(((Unreadable) outcome).raw()).isEqualTo("Second, no JSON either.");
+        assertThat(((Unreadable) outcome).raw()).isEqualTo("Third, still no JSON.");
         assertThat(((Unreadable) outcome).reason()).isNotBlank();
-        assertThat(llm.getCompletionRequests()).hasSize(2);
+        assertThat(llm.getCompletionRequests()).hasSize(3);
+    }
+
+    @Test
+    void theRetriesOfTheAiAreTheTimesAnUnreadableAnswerIsAskedForAgain() throws Exception {
+        ai.setMaxRetries(3);
+        ai = (OpenAICompatible) aiService.save(ai);
+        llm.enqueue(MockLLMResponse.text("a"), MockLLMResponse.text("b"), MockLLMResponse.text("c"), MockLLMResponse.text(FINDINGS));
+
+        Done result = done(request(null, Mode.AUTO));
+
+        assertThat(result.proposals()).hasSize(2);
+        assertThat(llm.getCompletionRequests()).hasSize(4);
+    }
+
+    @Test
+    void anAiWithoutRetriesAsksOnce() throws Exception {
+        ai.setMaxRetries(0);
+        ai = (OpenAICompatible) aiService.save(ai);
+        llm.enqueue(MockLLMResponse.text("No JSON."), MockLLMResponse.text(FINDINGS));
+
+        Outcome outcome = run(request(null, Mode.STRUCTURED));
+
+        assertThat(outcome).isInstanceOf(Unreadable.class);
+        assertThat(llm.getCompletionRequests()).hasSize(1);
     }
 
     @Test
