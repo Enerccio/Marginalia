@@ -256,7 +256,7 @@ signed as a whole (its WAR has the signed libraries). The conditions are in two 
 execution of `pom.xml` and the `init` target of `installer.xml`: keep them in sync.
 
 **Notarization** is a step of its own after the build: `src/desktop/macos/notarize.sh <dmg>...` submits each dmg
-(`xcrun notarytool submit --wait`), prints Apple's log when it is refused, and staples the ticket (`xcrun stapler`), so
+(`xcrun notarytool submit`, all of them first so Apple checks them at the same time, then `notarytool wait`, up to `NOTARY_TIMEOUT`, 2 hours by default: it usually takes minutes, the first submissions of a team took hours), prints Apple's log when it is refused, and staples the ticket (`xcrun stapler`), so
 Gatekeeper opens the app without asking, also offline. Its credentials come from the environment: `NOTARY_PROFILE` (a
 profile saved with `xcrun notarytool store-credentials`), or `NOTARY_KEY`, `NOTARY_KEY_ID` and `NOTARY_ISSUER` (an App
 Store Connect API key). The archive of the app image (`-app.tar.gz`) is not stapled: Gatekeeper looks up its ticket
