@@ -35,6 +35,15 @@ class GenerationGpuLockTest extends GenerationTestBase {
 
     @Test
     void theGenerationHoldsTheGpuLockOfTheAiWhileItStreams() throws Exception {
+        holdsTheLock(false);
+    }
+
+    @Test
+    void aBookSavedBeforeItsGenerationStillHasTheLockOfItsAi() throws Exception {
+        holdsTheLock(true);
+    }
+
+    private void holdsTheLock(boolean savedFirst) throws Exception {
         // the GPU status is for administrators: the author of the book is one here
         loginAdmin();
         Gpu gpu = new Gpu();
@@ -72,7 +81,13 @@ class GenerationGpuLockTest extends GenerationTestBase {
             }
         });
 
-        GenerationRun run = generate(manuscriptService.find(book.getId()), "go");
+        Manuscript generated = manuscriptService.find(book.getId());
+        if (savedFirst) {
+            // the story saves the book (a detached copy of its window) and generates with what the save returns
+            generated = manuscriptService.save(generated);
+            assertThat(generated.getAi().getGpuLock()).as("the AI of the saved book").isEqualTo(lock.getUuid());
+        }
+        GenerationRun run = generate(generated, "go");
         sampling.set(false);
         sampler.join();
 
