@@ -236,10 +236,42 @@ list. `jdeps --print-module-deps` on the WAR's libraries helps to find it.
 
 ### Signing
 
-The app images and installers are not signed or notarized. macOS Gatekeeper and Windows SmartScreen warn on the first start; the
-[Desktop app](../user/getting-started/desktop-app.md) page tells users how to get past it. Signing would be added to
-the `jpackage` call (`--mac-sign`, `--mac-signing-key-user-name`...) and, for Windows, as a separate `signtool` step
-in CI.
+**macOS.** With a signing identity the desktop build signs everything a Mac user downloads with the **Developer ID
+Application** certificate of the team `UN7458WJ4G`:
+
+```sh
+mvn -Pdesktop -DskipTests package -pl marginalia -am \
+    "-Ddesktop.macSignIdentity=Developer ID Application: Peter Vanusanik (UN7458WJ4G)"
+# -Ddesktop.macKeychain=<path>: when the identity is not in the default keychains (CI)
+```
+
+| What | How |
+|---|---|
+| Native libraries in the JARs (SQLite, JNA, Brotli, the Netty of Copilot), also in the JARs of the WAR and in the plugins of the full build | `src/desktop/macos/sign-natives.sh` (target `sign-natives` of `src/desktop/installer.xml`), before `jpackage`: the notary looks into archives and refuses an unsigned Mach-O file there. A signed JAR (`META-INF/*.SF`) is left alone. |
+| The app images (`Marginalia.app`, plain and full) | `jpackage --mac-sign --mac-app-image-sign-identity ... --mac-entitlements src/desktop/macos/entitlements.plist`: the runtime, the launcher and the bundle, with the hardened runtime. The entitlements let the JVM compile code (`allow-jit`, `allow-unsigned-executable-memory`) and load the native libraries the JARs unpack (`disable-library-validation`). |
+| The dmgs | `codesign` after `jpackage` (target `sign-dmg`). |
+
+Without `desktop.macSignIdentity` (or empty, or not on macOS) nothing is signed, as before; the portable folder is never
+signed as a whole (its WAR has the signed libraries). The conditions are in two places, the `desktop-distribution`
+execution of `pom.xml` and the `init` target of `installer.xml`: keep them in sync.
+
+**Notarization** is a step of its own after the build: `src/desktop/macos/notarize.sh <dmg>...` submits each dmg
+(`xcrun notarytool submit --wait`), prints Apple's log when it is refused, and staples the ticket (`xcrun stapler`), so
+Gatekeeper opens the app without asking, also offline. Its credentials come from the environment: `NOTARY_PROFILE` (a
+profile saved with `xcrun notarytool store-credentials`), or `NOTARY_KEY`, `NOTARY_KEY_ID` and `NOTARY_ISSUER` (an App
+Store Connect API key). The archive of the app image (`-app.tar.gz`) is not stapled: Gatekeeper looks up its ticket
+online. A signed but not notarized app is still refused by Gatekeeper on the first start (*Open Anyway* in *Privacy &
+Security*), only the dmg of a notarized build opens at once.
+
+In CI (`desktop.yml`, below) the macOS jobs import CI's own certificate (the secrets `MACOS_SIGNING_P12` and
+`MACOS_SIGNING_P12_PASSWORD`, the variable `MACOS_SIGNING_IDENTITY`) into a keychain of the run and pass it to the
+build; they notarize for `v*` tags and manual runs when the secrets `MACOS_NOTARY_KEY` (the `.p8`, base64),
+`MACOS_NOTARY_KEY_ID` and `MACOS_NOTARY_ISSUER` are set. Without the secrets (a pull request from a fork) the build is
+unsigned; without the notary secrets it is signed and not notarized. The keys never go into the repository.
+
+**Windows.** The installers and `Marginalia.exe` are not signed; SmartScreen warns about an unknown publisher on the
+first start, the [Desktop app](../user/getting-started/desktop-app.md) page tells users how to get past it. Signing would
+be a `signtool` step in CI.
 
 ## Plugins
 
@@ -346,7 +378,7 @@ flowchart LR
 |---|---|---|
 | `test` | `ubuntu-latest` | For `v*` tags, checks that the tag matches the POM version; `mvn test`; uploads `surefire-reports/` when a test fails. |
 | `plugins` | `ubuntu-latest` | Installs the application (`-Dvaadin.skip=true`: the plugins need only its classes JAR), installs the libraries of `marginalia/libs` and builds every plugin; runs the [plugin smoke test](testing.md#the-plugin-smoke-test) on the JARs (each verifies, loads and unloads without leaving anything behind; `surefire-reports/` are uploaded when it fails); uploads the JARs, which are the same on every platform (kept 14 days). |
-| `desktop` | one runner per platform | downloads the plugin JARs to `target/desktop-plugins`, `mvn -Pdesktop -DskipTests -Ddesktop.installerRequired=true -Ddesktop.skipFull=false package`, a smoke test, uploads the archives and the installer (kept 14 days). |
+| `desktop` | one runner per platform | downloads the plugin JARs to `target/desktop-plugins`; on macOS imports the signing certificate into a keychain of the run ([Signing](#signing)); `mvn -Pdesktop -DskipTests -Ddesktop.installerRequired=true -Ddesktop.skipFull=false package` (with the signing identity on macOS); on macOS checks the signatures (`codesign --verify --strict`); a smoke test; on macOS for `v*` tags and manual runs notarizes and staples the dmgs; uploads the archives and the installer (kept 14 days). |
 | `release` | `ubuntu-latest`, `v*` tags only | Downloads all archives and attaches them to the GitHub release of the tag. |
 
 All jobs use Temurin JDK 25 with the Maven cache and check out the full history (`fetch-depth: 0`) for

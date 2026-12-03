@@ -30,8 +30,10 @@ file name is `x86_64` for 64-bit Intel and AMD processors (Windows, macOS Intel,
 With the installer: open the `.dmg` and drag *Marginalia* to *Applications*. With the archive:
 
 1. Extract the archive and move `Marginalia.app` to *Applications*.
-2. Open it. The app is not signed yet, so the first time macOS refuses to open it. Right-click the app and choose
-   *Open*, or run:
+2. Open it. The app is signed by its developer. When a release is also notarized by Apple, its `.dmg` opens without
+   a question. Otherwise (an older release, or one not notarized) macOS refuses to open it the first time: open
+   *System Settings → Privacy & Security*, scroll down to the message about Marginalia and click *Open Anyway*, or
+   run:
 
    ```sh
    xattr -dr com.apple.quarantine /Applications/Marginalia.app

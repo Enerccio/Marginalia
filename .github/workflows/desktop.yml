@@ -10,6 +10,12 @@
 #
 # Installers need tools on the runner: dpkg-deb + fakeroot (Linux), hdiutil (macOS), WiX Toolset 3 (Windows); the
 # GitHub images have them. The build is told to fail when an installer cannot be made (-Ddesktop.installerRequired).
+#
+# macOS signing: with the secrets MACOS_SIGNING_P12 (CI's Developer ID Application certificate and key, a base64 .p12)
+# and MACOS_SIGNING_P12_PASSWORD and the variable MACOS_SIGNING_IDENTITY, the app images, their native libraries and
+# the dmgs are signed (hardened runtime); without them (a pull request from a fork) they are not. Notarization needs an
+# App Store Connect API key besides (MACOS_NOTARY_KEY, the base64 .p8, MACOS_NOTARY_KEY_ID, MACOS_NOTARY_ISSUER) and
+# runs for v* tags and manual runs: the dmgs are notarized and stapled (src/desktop/macos/notarize.sh).
 
 name: Desktop
 
@@ -206,11 +212,60 @@ jobs:
           name: marginalia-plugins
           path: marginalia/target/desktop-plugins
 
+      - name: Signing keychain (macOS)
+        # CI's Developer ID certificate in a keychain of this run only; without the secrets the build is not signed
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          P12: ${{ secrets.MACOS_SIGNING_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_SIGNING_P12_PASSWORD }}
+          IDENTITY: ${{ vars.MACOS_SIGNING_IDENTITY }}
+        run: |
+          if [ -z "$P12" ] || [ -z "$IDENTITY" ]; then
+            echo "No signing secrets: the macOS build is not signed"
+            exit 0
+          fi
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/signing.p12"
+          security import "$RUNNER_TEMP/signing.p12" -k "$keychain" -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/signing.p12"
+          # the intermediate certificate of Developer ID, in case the runner image lacks it
+          curl -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$RUNNER_TEMP/DeveloperIDG2CA.cer"
+          security import "$RUNNER_TEMP/DeveloperIDG2CA.cer" -k "$keychain" || true
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          # this keychain first in the search list, the others kept
+          existing=()
+          while IFS= read -r line; do
+            line="${line#"${line%%[![:space:]]*}"}"
+            existing+=("${line//\"/}")
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$keychain" "${existing[@]}"
+          security find-identity -v -p codesigning "$keychain"
+          echo "DESKTOP_MAC_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "DESKTOP_MAC_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
       - name: Build desktop distribution
         # tests ran in the test job; quoted for PowerShell on Windows. The full installer takes the JARs of
-        # target/desktop-plugins (desktop.pluginsDir). From the root with -am, so the platform module is built first
+        # target/desktop-plugins (desktop.pluginsDir). From the root with -am, so the platform module is built first.
+        # The signing properties are empty except on a macOS runner with the signing secrets
         working-directory: .
-        run: mvn "-Pdesktop" "-DskipTests" "-Ddesktop.installerRequired=true" "-Ddesktop.skipFull=false" "-pl" "marginalia" "-am" package
+        run: mvn "-Pdesktop" "-DskipTests" "-Ddesktop.installerRequired=true" "-Ddesktop.skipFull=false" "-Ddesktop.macSignIdentity=${{ env.DESKTOP_MAC_IDENTITY }}" "-Ddesktop.macKeychain=${{ env.DESKTOP_MAC_KEYCHAIN }}" "-pl" "marginalia" "-am" package
+
+      - name: Check the signatures (macOS)
+        if: runner.os == 'macOS' && env.DESKTOP_MAC_IDENTITY != ''
+        shell: bash
+        run: |
+          for app in target/desktop/package/Marginalia.app target/desktop/package-full/Marginalia.app; do
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority|TeamIdentifier|Timestamp|CodeDirectory)'
+          done
+          for dmg in target/desktop/marginalia-*.dmg; do
+            codesign --verify --strict --verbose=2 "$dmg"
+          done
 
       - name: Smoke test
         # the native app and the portable launcher script must start the bundled server and serve Marginalia
@@ -273,6 +328,32 @@ jobs:
               port=$((port + 1))
             done
           fi
+
+      - name: Notarize (macOS)
+        # Apple checks the signed dmgs and the stapled ticket lets Gatekeeper open them offline; for releases and manual runs
+        if: runner.os == 'macOS' && env.DESKTOP_MAC_IDENTITY != '' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+        shell: bash
+        env:
+          NOTARY_KEY_P8: ${{ secrets.MACOS_NOTARY_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+        run: |
+          if [ -z "$NOTARY_KEY_P8" ] || [ -z "$NOTARY_KEY_ID" ] || [ -z "$NOTARY_ISSUER" ]; then
+            echo "No notarization secrets: the dmgs are signed but not notarized"
+            exit 0
+          fi
+          export NOTARY_KEY="$RUNNER_TEMP/notary.p8"
+          printf '%s' "$NOTARY_KEY_P8" | base64 --decode > "$NOTARY_KEY"
+          trap 'rm -f "$NOTARY_KEY"' EXIT
+          bash src/desktop/macos/notarize.sh target/desktop/marginalia-*.dmg
+          for dmg in target/desktop/marginalia-*.dmg; do
+            spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"
+          done
+
+      - name: Remove the signing keychain (macOS)
+        if: always() && runner.os == 'macOS' && env.DESKTOP_MAC_KEYCHAIN != ''
+        shell: bash
+        run: security delete-keychain "$DESKTOP_MAC_KEYCHAIN"
 
       - name: Upload distribution
         uses: actions/upload-artifact@v7

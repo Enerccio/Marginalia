@@ -40,6 +40,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   The login of clients is the platform's too (its module `marginalia/platform/protocol`, built before the platform: from
   the root `-pl marginalia -am` does it). Plugin API: `ApiScope` is an interface with the same constants (`READ`, `WRITE`,
   `UPDATE`, `EXTENSIONS`; `ApiScopes` registers more), `AdminPart.create` has the local `apiAccessTab`.
+- The macOS desktop app is signed with a Developer ID (the app, the native libraries in its JARs and the `.dmg`, with
+  the hardened runtime), and the release `.dmg`s are notarized by Apple once the notarization key is set up in CI
+  (`src/desktop/macos`, `-Ddesktop.macSignIdentity`, see Packaging & releases). Until a release is notarized, macOS still
+  asks once (*Open Anyway* in *Privacy & Security*).
 
 ### Fixed
 
