@@ -43,6 +43,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Prompt cache (`slot_cache.py` of the manual): the idle check of a slot asks with `autoload=false`, so saving the cache of
+  a model the router had already unloaded (after a GPU switch by another program) no longer loads that model again over the
+  model in use. Replace the hook with the one from the manual.
 - A model with a GPU lock was loaded outside the lock to count the tokens of the prompt (a server tokenizer, for example
   through LiteLLM): with the card given to another program it ran out of memory and the generation never started. While
   the GPU does not hold the model's lock, its tokens are counted with the local estimate (platform 86a6da3). A request of
