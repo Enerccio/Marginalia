@@ -43,6 +43,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Knowledge Tracker, State Tracker:** an answer of the model that can't be read (a broken JSON) is asked for again, as many
+  times as the AI's **Retries**, instead of failing the run (and with it the automatic run of the planner). Plugin API:
+  `ModelCall.askAndRead` of `story-tracker-common`.
 - Prompt cache (`slot_cache.py` of the manual): the idle check of a slot asks with `autoload=false`, so saving the cache of
   a model the router had already unloaded (after a GPU switch by another program) no longer loads that model again over the
   model in use. Replace the hook with the one from the manual.

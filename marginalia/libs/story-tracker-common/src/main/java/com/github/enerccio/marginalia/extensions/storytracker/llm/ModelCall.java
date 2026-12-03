@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions.storytracker.llm;
 
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
+import com.github.enerccio.llm.commons.domain.service.impl.inference.OpenAICompatibleInferenceService;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
@@ -118,6 +121,45 @@ public class ModelCall {
         } catch (ExecutionException e) {
             throw e.getCause() instanceof Exception cause ? cause : e;
         }
+    }
+
+    /** Reads the answer; throws when the model did not answer in the expected form. */
+    @FunctionalInterface
+    public interface Reader<T> {
+        T read(Answered answered) throws Exception;
+    }
+
+    /** The answer and what was read out of it. */
+    public record Read<T>(Answered answered, T value) {
+    }
+
+    /**
+     * {@link #ask} and reads the answer; an answer that can not be read (a broken JSON, not the expected form) is asked for again, as
+     * many times as the AI retries a failed request ({@code maxRetries}, 2 when it does not say). A request that fails, is stopped or is
+     * interrupted is not asked again: that is the provider's retry.
+     *
+     * @throws Exception what the reader threw for the last answer, when no answer could be read
+     */
+    public <T> Read<T> askAndRead(ModelSelection model, Manuscript book, String session, String system, String user, Live live,
+                                  Reading<?> reading, Reader<T> reader) throws Exception {
+        int retries = retries(model.ai());
+        for (int attempt = 0; ; attempt++) {
+            Answered answered = ask(model, book, session, system, user, live, reading);
+            try {
+                return new Read<>(answered, reader.read(answered));
+            } catch (Exception e) {
+                if (attempt >= retries || Thread.currentThread().isInterrupted()) {
+                    throw e;
+                }
+                tell(live, true, "\n[The answer could not be read (" + e.getMessage() + "), asking again.]\n");
+            }
+        }
+    }
+
+    /** How many times an answer that can not be read is asked for again: the retries of the AI. */
+    static int retries(AI ai) {
+        Integer retries = ai instanceof OpenAICompatible compatible ? compatible.getMaxRetries() : null;
+        return retries != null && retries >= 0 ? retries : OpenAICompatibleInferenceService.DEFAULT_MAX_RETRIES;
     }
 
     private <T> FunctionSet bind(Reading<T> reading, PartReader noted) {
