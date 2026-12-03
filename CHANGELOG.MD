@@ -43,6 +43,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A model with a GPU lock was loaded outside the lock to count the tokens of the prompt (a server tokenizer, for example
+  through LiteLLM): with the card given to another program it ran out of memory and the generation never started. While
+  the GPU does not hold the model's lock, its tokens are counted with the local estimate (platform 86a6da3). A request of
+  an AI with a lock that runs without it is now logged as a warning.
 - `rebuild.sh` / `rebuild.bat` start again when the pull changes them, so the update that brings a new script runs it
   (the update that made the platform a submodule ran the old script and failed on the missing `marginalia/platform`).
 - **Anthropic: structured output with any JSON schema.** A request whose schema has something Claude's structured output
