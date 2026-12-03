@@ -24,6 +24,15 @@ Builds are available for Windows x64, macOS (Apple Silicon and Intel) and Linux 
 file name is `x86_64` for 64-bit Intel and AMD processors (Windows, macOS Intel, Linux) and `aarch64` for ARM
 (Apple Silicon, Linux arm64).
 
+**Checking a download (optional).** Every file is attested by GitHub: a signed record that the Marginalia repository's
+own build made it, from which commit. With the [GitHub command line tool](https://cli.github.com/):
+
+```sh
+gh attestation verify marginalia-1.10.1-linux-x86_64.deb --repo Enerccio/Marginalia
+```
+
+It says *Verification succeeded* for a file that is exactly what the build made, and fails for one that was changed.
+
 ## Install and start
 
 +++ macOS

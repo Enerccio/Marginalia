@@ -269,6 +269,13 @@ build; they notarize for `v*` tags and manual runs when the secrets `MACOS_NOTAR
 `MACOS_NOTARY_KEY_ID` and `MACOS_NOTARY_ISSUER` are set. Without the secrets (a pull request from a fork) the build is
 unsigned; without the notary secrets it is signed and not notarized. The keys never go into the repository.
 
+**Every platform: build provenance.** The `desktop` job attests every file it uploads
+(`actions/attest-build-provenance`, the job has `id-token: write` and `attestations: write`; not in pull requests, a
+fork gets no token): a statement signed with the workflow's identity (Sigstore, no key of ours) that this workflow
+built the file from a commit, stored with the repository. `gh attestation verify <file> --repo Enerccio/Marginalia`
+checks a download. It is the only check a Linux download has: a `.deb` installed from a file is not checked by
+anything (apt trusts the GPG-signed index of a repository, and Marginalia has none).
+
 **Windows.** The installers and `Marginalia.exe` are not signed; SmartScreen warns about an unknown publisher on the
 first start, the [Desktop app](../user/getting-started/desktop-app.md) page tells users how to get past it. Signing would
 be a `signtool` step in CI.
@@ -378,7 +385,7 @@ flowchart LR
 |---|---|---|
 | `test` | `ubuntu-latest` | For `v*` tags, checks that the tag matches the POM version; `mvn test`; uploads `surefire-reports/` when a test fails. |
 | `plugins` | `ubuntu-latest` | Installs the application (`-Dvaadin.skip=true`: the plugins need only its classes JAR), installs the libraries of `marginalia/libs` and builds every plugin; runs the [plugin smoke test](testing.md#the-plugin-smoke-test) on the JARs (each verifies, loads and unloads without leaving anything behind; `surefire-reports/` are uploaded when it fails); uploads the JARs, which are the same on every platform (kept 14 days). |
-| `desktop` | one runner per platform | downloads the plugin JARs to `target/desktop-plugins`; on macOS imports the signing certificate into a keychain of the run ([Signing](#signing)); `mvn -Pdesktop -DskipTests -Ddesktop.installerRequired=true -Ddesktop.skipFull=false package` (with the signing identity on macOS); on macOS checks the signatures (`codesign --verify --strict`); a smoke test; on macOS for `v*` tags and manual runs notarizes and staples the dmgs; uploads the archives and the installer (kept 14 days). |
+| `desktop` | one runner per platform | downloads the plugin JARs to `target/desktop-plugins`; on macOS imports the signing certificate into a keychain of the run ([Signing](#signing)); `mvn -Pdesktop -DskipTests -Ddesktop.installerRequired=true -Ddesktop.skipFull=false package` (with the signing identity on macOS); on macOS checks the signatures (`codesign --verify --strict`); a smoke test; on macOS for `v*` tags and manual runs notarizes and staples the dmgs; except in pull requests attests the build provenance of every file (`actions/attest-build-provenance`, after the notarization, which changes the dmgs); uploads the archives and the installer (kept 14 days). |
 | `release` | `ubuntu-latest`, `v*` tags only | Downloads all archives and attaches them to the GitHub release of the tag. |
 
 All jobs use Temurin JDK 25 with the Maven cache and check out the full history (`fetch-depth: 0`) for

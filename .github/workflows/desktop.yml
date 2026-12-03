@@ -16,6 +16,9 @@
 # the dmgs are signed (hardened runtime); without them (a pull request from a fork) they are not. Notarization needs an
 # App Store Connect API key besides (MACOS_NOTARY_KEY, the base64 .p8, MACOS_NOTARY_KEY_ID, MACOS_NOTARY_ISSUER) and
 # runs for v* tags and manual runs: the dmgs are notarized and stapled (src/desktop/macos/notarize.sh).
+#
+# Every file gets a build provenance attestation (except in pull requests): gh attestation verify <file> --repo
+# Enerccio/Marginalia shows that this workflow built it, from which commit.
 
 name: Desktop
 
@@ -173,6 +176,11 @@ jobs:
     name: Desktop ${{ matrix.name }}
     needs: [test, plugins]
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      # the build provenance attestation of the files (signed with the workflow's identity, stored with the repository)
+      id-token: write
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
@@ -354,6 +362,19 @@ jobs:
         if: always() && runner.os == 'macOS' && env.DESKTOP_MAC_KEYCHAIN != ''
         shell: bash
         run: security delete-keychain "$DESKTOP_MAC_KEYCHAIN"
+
+      - name: Attest the build provenance
+        # anyone can check a download: gh attestation verify <file> --repo Enerccio/Marginalia. Not for pull requests
+        # (a fork gets no id-token)
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            marginalia/target/desktop/marginalia-*.tar.gz
+            marginalia/target/desktop/marginalia-*.zip
+            marginalia/target/desktop/marginalia-*.deb
+            marginalia/target/desktop/marginalia-*.dmg
+            marginalia/target/desktop/marginalia-*.msi
 
       - name: Upload distribution
         uses: actions/upload-artifact@v7

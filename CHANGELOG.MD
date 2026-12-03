@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Checking a desktop download.** Every file of the desktop build (archives and installers of all platforms) has a
+  build provenance attestation: `gh attestation verify <file> --repo Enerccio/Marginalia` shows that the project's
+  own build made it, from which commit.
 - **Sharing a GPU with other programs (migration V34).** A GPU in *Admin → GPUs* can name a **card arbiter**, the new lease
   of `tools/gpu-control`: programs that share the card take turns, and gpu-control switches it to what the holder's lock
   needs (**Models on the card**, **Containers on the card**). Marginalia keeps the card between its jobs and gives it back
