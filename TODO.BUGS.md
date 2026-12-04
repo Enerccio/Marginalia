@@ -1299,3 +1299,25 @@ Joi's `PlatformTexts` is then removed.
 (`L.LABEL_CLOSE`, `M_L.X`, or the constant alone for `L`), `replacements` per language or `*` applied to every text, `TextTransformer`s last. Lookup:
 language override → `*` override → language bundle → default-language override → default bundle; `parseValue` sees the overridden texts. Tests in
 `LocalizationOverrideTest`; documented in `architecture.md` (Localization) and `CHANGELOG.MD`. Joi's `PlatformTexts` can then be replaced by one bean.
+
+---
+
+## BUG-71 - The page's `lang` stays `en` whatever the language of the interface (low)
+
+**Where:** platform, `loc/LocalizationImpl` (the session's language), `ui/widgets/LanguageSelector`, the UI's start
+(the `index.html`/`AppShell` of each application). Found in nomd, holds for every application on the platform.
+
+The `<html>` element keeps `lang="en"` (the `index.html` default) after the user picks another language, and on a new
+page load in a session or for a user whose language is not English. Screen readers then read Slovak, Czech or Japanese
+text with English pronunciation, the browser's spell check of text fields is English, and CSS `hyphens: auto` (wanted
+where long words run out of narrow tiles) breaks words by English rules, so it cannot be used.
+
+**Steps:**
+1. Log in, pick *Slovenčina* in the language selector (the page reloads in Slovak).
+2. In the browser console: `document.documentElement.lang` gives `"en"`.
+
+**Expected:** `lang` is the code of the current language (`sk`, `cs`, `ja`, ...) on every page load and after a switch,
+e.g. set from `Localization.getCurrentLanguage()` when the UI is created (`UI.getElement()`/`Page` executing
+`document.documentElement.lang = ...` through `JavascriptLibrary`, or the app shell's `BootstrapPageResponse`), so
+every application gets it without code of its own; the UI's `Locale` follows too (`UI.setLocale`, for Vaadin's own
+date pickers and number formats). A test checks the attribute after a switch.
