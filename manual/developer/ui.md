@@ -781,7 +781,9 @@ that reads one argument too many gets `undefined` and fails silently in the brow
 `JavascriptLibrary.rememberReaderPosition` / `readReaderPosition` (the viewer keeps the id of the first visible part per book uuid in the `localStorage` of the browser, key `marginalia.reader.position.<uuid>`; the server only reads it once when the book opens, it is never stored in the database) and
 `JavascriptLibrary.scrollTextAreaToBottom` (the extension log is shown scrolled to its newest line),
 `JavascriptLibrary.selectionOwner` / `mostVisible` (which of some elements the user means: the one that holds the selected text, else the most visible one, the largest part inside the viewport and the scrolling areas around it; the keys of a part act on that part, `ManuscriptStoryPart.runOnCard`; `StoryLazyLoader` uses `mostVisible` too) and `removePageStyleUnlessUsed` (removes the `<style>` of a text style from the page when no element carries its class any more, see `PartStyleApplier`).
-Extensions keep their own scripts.
+Extensions keep their own scripts. A listener a script puts on `document` or `window` goes through `window.llmcOnPage`
+and holds no element (see the platform's UI page): one that closed over its element kept every closed book window in the
+page's memory.
 
 There are four JavaScript modules, all of platform widgets, in the platform JAR (`platform/src/main/resources/META-INF/frontend/`, an add-on's place: Vaadin finds `@JsModule("./x.js")` there) and documented in [Custom components](custom-components.md). `chart-connector.js` is loaded by `ChartJs` (`@JsModule`, with the
 npm package `chart.js`); it registers Chart.js and draws the configuration it gets from

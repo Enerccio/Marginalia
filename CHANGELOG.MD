@@ -50,6 +50,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The browser's memory grew with every book opened** (about 4,000 page elements and 2 MB per opening and closing): a
+  closed book window stayed in the page's memory, held by the listeners of its keyboard shortcuts, its scroll and the
+  visibility of the page, until the page was reloaded. Closed windows are now freed (platform).
 - **Knowledge Tracker, State Tracker:** an answer of the model that can't be read (a broken JSON) is asked for again, as many
   times as the AI's **Retries**, instead of failing the run (and with it the automatic run of the planner). Plugin API:
   `ModelCall.askAndRead` of `story-tracker-common`.
