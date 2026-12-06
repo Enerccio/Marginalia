@@ -403,6 +403,15 @@ removes the `Entry` and its `Tab`, takes the id out of its group (`takeOut`: an 
 it. `setCaption(id, caption)` renames a tab: `Tab.setLabel` sets the text of the element and so drops its children, the buttons are
 added again after it. `getCurrentId()` is the tab the user (or `select`) showed last. `place(id, withId, rightOfId)`, called before `add`, puts a tab the layout does not know into the sheet of `withId` or into a new column right of the one of `rightOfId`.
 
+**Maximizing (platform 1.1.0).** A double click on a tab of a detachable dock (a `dblclick` listener on the `Tab` element, added
+by `makeDraggable`) runs `toggleMaximized`: `maximize(id)` sets `maximizedId` (and selects the tab), a double click on the
+maximized tab runs `unmaximize()`. `getMaximizedId()` is the id only while that tab is in the dock and not minimized, and
+`presentEntries` leaves out every other tab while it is set: `arrange()` then shows one column with one sheet holding that tab,
+and `refreshBar` hides the bar. The model (`columns`, the groups, their sizes and `selectedId`s) is not touched, so `unmaximize`
+gets everything back from it, and `getLayout()` does not change (no `onLayoutChange`); it is not in the state either, a reload
+shows the whole dock. `select` of another tab, `restore`, `minimize`, `close` and `remove` of the maximized tab clear it; while a
+tab is maximized `applyEnabled` makes no tab draggable, and a frozen dock (`setTabsEnabled(false, ...)`) ignores the double click.
+
 **The full-screen lorebook editor (1.8.0).** `LorebookEditorDialog` (`ui.dialogs`, opened by **Full-screen editor** of
 `LorebookView.openEditor`, hidden while an agent locks the lorebook) is a `TabDock` with a fixed tab (`LIST_TAB`, not minimizable,
 not closable): a grid of the entries (enabled, name, order, *Open*, *Open in new tab*, *Delete*; double-click opens), the

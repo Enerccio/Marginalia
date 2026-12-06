@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Maximizing a tab.** A double click on the name of a tab of the story editor (or of the full-screen lorebook editor) shows
+  it alone in the whole window, another double click brings the panels back as they were. Not saved with the book (platform).
+  Plugins: `TabDock.maximize(id)`, `unmaximize()`, `getMaximizedId()`; also `JavascriptLibrary.forwardPastedImages(element,
+  upload, replace)`.
 - **Checking a desktop download.** Every file of the desktop build (archives and installers of all platforms) has a
   build provenance attestation: `gh attestation verify <file> --repo Enerccio/Marginalia` shows that the project's
   own build made it, from which commit.

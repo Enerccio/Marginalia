@@ -171,6 +171,13 @@ the editor, clockwise: left, top, right, bottom. The story can't be minimized, s
 The icons are in the alphabetical order of the names of the tabs until you change it: drag an icon onto another one and it takes
 the place of that one. Which tabs are minimized, where the bar is and the order of the icons are saved with the book, together with the arrangement and the sizes.
 
+### Maximizing a tab
+
+**Double-click** the name of a tab and it fills the whole editor alone: the other tabs, the other panels and the bar of minimized
+tabs are hidden for the time being. Double-click it again and everything comes back as it was, with the same panels, sizes and
+tabs shown. Opening another tab (from the menu, or with a keyboard shortcut) brings everything back too. Maximizing is not saved
+with the book: a book opened again shows all its panels.
+
 ### The default arrangement
 
 A new book opens with the standard arrangement (the outline, the lorebook and the annotations on the left, the story on the
