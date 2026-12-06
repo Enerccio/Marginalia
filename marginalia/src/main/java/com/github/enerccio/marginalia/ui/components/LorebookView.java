@@ -305,10 +305,14 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
 
         HorizontalLayout lorebookHeaderLayout = new HorizontalLayout();
         lorebookHeaderLayout.setWidthFull();
+        // wraps on a narrow screen: a row that can't shrink would widen the whole section past the window, the grid under it
+        // with it, and the page would clip the grid instead of letting it scroll
+        lorebookHeaderLayout.setWrap(true);
         lorebookHeaderLayout.setAlignItems(FlexComponent.Alignment.BASELINE);
 
         lorebookNameField = new TextField(loc.getValue(L.LABEL_NAME));
-        lorebookNameField.setWidthFull();
+        // grows with the row (setFlexGrow below), shares a line with the others when the row wraps
+        lorebookNameField.setWidth("12em");
         lorebookNameField.addValueChangeListener(e -> {
             if (currentLorebook != null && e.isFromClient()) {
                 try {
@@ -333,7 +337,8 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
 
         subLorebooksCombo = new MultiSelectComboBox<>(loc.getValue(M_L.LABEL_SUB_LOREBOOKS));
         subLorebooksCombo.setItemLabelGenerator(Lorebook::getName);
-        subLorebooksCombo.setWidthFull();
+        // grows with the row (setFlexGrow below), shares a line with the others when the row wraps
+        subLorebooksCombo.setWidth("12em");
         subLorebooksCombo.addValueChangeListener(e -> {
             if (currentLorebook != null && e.isFromClient()) {
                 Set<Lorebook> newSelection = e.getValue();
@@ -360,7 +365,8 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         JavascriptLibrary.fireChipClickEvent(subLorebooksCombo.getElement());
 
         tagMultiComboBox = new TagMultiComboBox(loc.getValue(M_L.LABEL_TAGS));
-        tagMultiComboBox.setWidthFull();
+        // grows with the row (setFlexGrow below), shares a line with the others when the row wraps
+        tagMultiComboBox.setWidth("12em");
 
         lorebookEnabledCheckbox = new Checkbox(loc.getValue(M_L.LABEL_ENABLED));
         lorebookEnabledCheckbox.addValueChangeListener(e -> {
@@ -653,6 +659,8 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
     private void setupGrid() {
         grid = new Grid<>(LorebookEntry.class, false);
         grid.setSizeFull();
+        // the name and the tags keep a width they fit in and can be resized: on a narrow screen the grid scrolls sideways
+        // instead of squeezing them
         // the buttons of the rows are the only way to open details, so that openEntries knows about all of them
         grid.setDetailsVisibleOnClick(false);
         grid.setSelectionMode(Grid.SelectionMode.MULTI);
@@ -681,7 +689,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
                 }
             });
             return tf;
-        }).setHeader(loc.getValue(M_L.LABEL_ENTRY_NAME)).setFlexGrow(2);
+        }).setHeader(loc.getValue(M_L.LABEL_ENTRY_NAME)).setWidth("14em").setFlexGrow(2).setResizable(true);
 
         grid.addComponentColumn(entry -> {
             IntegerField orderField = new IntegerField();
@@ -701,7 +709,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             tagCombo.setWidthFull();
             tagCombo.setForEntity(entry);
             return tagCombo;
-        }).setHeader(loc.getValue(M_L.LABEL_TAGS)).setFlexGrow(2);
+        }).setHeader(loc.getValue(M_L.LABEL_TAGS)).setWidth("14em").setFlexGrow(2).setResizable(true);
 
         grid.addComponentColumn(entry -> {
             HorizontalLayout actions = new HorizontalLayout();
@@ -739,7 +747,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
 
             actions.add(toggleDetails, fullScreen, deleteBtn);
             return actions;
-        }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_HUGE);
+        }).setHeader("").setFlexGrow(0).setWidth("180px"); // three buttons (details, full screen, delete) and their spacing
 
         grid.setItemDetailsRenderer(new ComponentRenderer<>(this::createEntryDetailLayout));
     }

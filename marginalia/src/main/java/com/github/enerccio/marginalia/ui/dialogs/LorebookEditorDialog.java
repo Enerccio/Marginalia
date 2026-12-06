@@ -404,7 +404,8 @@ public class LorebookEditorDialog extends Dialog {
         // the column of the check mark is as narrow as the mark, it needs no title (the tooltip of the cell says it)
         grid.addComponentColumn(this::enabledMark).setFlexGrow(0).setWidth("2.5em");
         grid.addComponentColumn(this::nameCell).setHeader(loc.getValue(M_L.LABEL_ENTRY_NAME))
-                .setComparator(entry -> StringUtils.defaultString(entry.getName()).toLowerCase()).setFlexGrow(1);
+                .setComparator(entry -> StringUtils.defaultString(entry.getName()).toLowerCase()).setWidth("10em").setFlexGrow(1)
+                .setResizable(true);
         // a narrow list beside the open entries: the tags and the filter are in the entry tab
         grid.addColumn(LorebookEntry::getOrder).setHeader(loc.getValue(M_L.LABEL_ORDER)).setSortable(true)
                 .setFlexGrow(0).setWidth("5.5em");
