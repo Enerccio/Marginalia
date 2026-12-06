@@ -197,11 +197,15 @@ public class ManuscriptPart implements ManuscriptSection {
 
         grid = new Grid<>();
         grid.setSizeFull();
+        // every column has a width it does not shrink below and can be resized: on a narrow screen (a tablet) the grid
+        // scrolls sideways instead of clipping the names and dates
         grid.setMultiSort(true);
 
         nameColumn = grid.addComponentColumn(this::nameCell)
                 .setHeader(loc.getValue(L.LABEL_NAME))
+                .setWidth("16em")
                 .setFlexGrow(4)
+                .setResizable(true)
                 .setSortProperty("name")
                 .setSortable(true);
         nameFilter = new TextField();
@@ -217,13 +221,17 @@ public class ManuscriptPart implements ManuscriptSection {
         // the folder of the row, shown while the folders below the current one are listed too
         folderColumn = grid.addColumn(FolderBookRow::getPath)
                 .setHeader(loc.getValue(M_L.LABEL_FOLDER))
+                .setWidth("10em")
                 .setFlexGrow(2)
+                .setResizable(true)
                 .setSortable(false);
         folderColumn.setVisible(false);
 
         tagsColumn = grid.addColumn(row -> String.join(", ", row.getTags()))
                 .setHeader(loc.getValue(M_L.LABEL_TAGS))
+                .setWidth("10em")
                 .setFlexGrow(2)
+                .setResizable(true)
                 .setSortable(false);
         tagFilter = new MultiSelectComboBox<>();
         tagFilter.setWidthFull();
@@ -249,25 +257,32 @@ public class ManuscriptPart implements ManuscriptSection {
                 .setHeader(loc.getValue(M_L.LABEL_BOOKS))
                 .setFlexGrow(0)
                 .setWidth(UIConstants.TOOL_COLUMN_SIZE_LARGE)
+                .setResizable(true)
                 .setSortable(false);
         wordsColumn = grid.addColumn(row -> size(row, BranchSize::words))
                 .setHeader(loc.getValue(M_L.LABEL_WORDS))
                 .setFlexGrow(0)
                 .setWidth(UIConstants.TOOL_COLUMN_SIZE_LARGE)
+                .setResizable(true)
                 .setSortable(false);
         tokensColumn = grid.addColumn(row -> size(row, BranchSize::tokens))
                 .setHeader(loc.getValue(M_L.LABEL_TOKENS))
                 .setFlexGrow(0)
                 .setWidth(UIConstants.TOOL_COLUMN_SIZE_LARGE)
+                .setResizable(true)
                 .setSortable(false);
 
         creationColumn = grid.addColumn(row -> row.isFavorites() ? "" : loc.getDateHourFormat().format(row.isFolder() ? row.getFolder().getCreation() : row.getBook().getCreation()))
                 .setHeader(loc.getValue(L.LABEL_CREATED))
+                .setWidth("13em")
+                .setResizable(true)
                 .setSortProperty("creation")
                 .setSortable(true);
 
         modificationColumn = grid.addColumn(row -> row.isFavorites() ? "" : loc.getDateHourFormat().format(row.isFolder() ? row.getFolder().getModification() : row.getBook().getModification()))
                 .setHeader(loc.getValue(L.LABEL_LAST_MODIFIED))
+                .setWidth("13em")
+                .setResizable(true)
                 .setSortProperty("modification")
                 .setSortable(true);
 

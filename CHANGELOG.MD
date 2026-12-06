@@ -50,6 +50,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Books: the columns were clipped on a narrow screen** (an iPad): the names, tags and dates were cut off and no column
+  could be widened. Every column now keeps a width that fits it and can be resized; on a narrow screen the list scrolls
+  sideways.
 - **The browser's memory grew with every book opened** (about 4,000 page elements and 2 MB per opening and closing): a
   closed book window stayed in the page's memory, held by the listeners of its keyboard shortcuts, its scroll and the
   visibility of the page, until the page was reloaded. Closed windows are now freed (platform).
