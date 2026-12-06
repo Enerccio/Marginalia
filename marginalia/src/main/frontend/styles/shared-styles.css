@@ -1192,3 +1192,16 @@ vaadin-dialog-overlay.agent-console-phone .help-message-user {
     text-overflow: ellipsis;
     max-width: 40ch;
 }
+
+/* a lorebook's page on a short window (an iPad): the controls above the entries would leave them no height, so the
+   page scrolls and the entries keep nearly the whole window, an entry open in them can be edited */
+@media (max-height: 900px) {
+    .lorebook-view {
+        overflow-y: auto;
+    }
+
+    .lorebook-view > .lorebook-entries {
+        flex-shrink: 0;
+        min-height: calc(100dvh - 5em);
+    }
+}

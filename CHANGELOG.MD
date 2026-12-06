@@ -62,6 +62,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   cut off. The row wraps now, the name and tags columns keep a width that fits them and can be resized, and the table
   scrolls sideways. The delete button of an entry, which did not fit in its column, shows again. The list of the
   full-screen lorebook editor keeps a width for the names too.
+- **Lorebooks: no room for the entries on a short screen** (an iPad): the buttons and the lorebook's fields above the table
+  took the window's height and left the table a line, so an entry opened in it could not be edited. On a window up to
+  900 pixels high the page scrolls now and the table keeps nearly the whole window.
 - **The browser's memory grew with every book opened** (about 4,000 page elements and 2 MB per opening and closing): a
   closed book window stayed in the page's memory, held by the listeners of its keyboard shortcuts, its scroll and the
   visibility of the page, until the page was reloaded. Closed windows are now freed (platform).

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.UIConstants;
@@ -183,6 +184,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         setSizeFull();
         setPadding(false);
         setSpacing(false);
+        addClassName(MarginaliaCssStyles.LOREBOOK_VIEW);
 
         HorizontalLayout controlsLayout = new HorizontalLayout();
         controlsLayout.setWidthFull();
@@ -659,6 +661,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
     private void setupGrid() {
         grid = new Grid<>(LorebookEntry.class, false);
         grid.setSizeFull();
+        grid.addClassName(MarginaliaCssStyles.LOREBOOK_ENTRIES);
         // the name and the tags keep a width they fit in and can be resized: on a narrow screen the grid scrolls sideways
         // instead of squeezing them
         // the buttons of the rows are the only way to open details, so that openEntries knows about all of them
