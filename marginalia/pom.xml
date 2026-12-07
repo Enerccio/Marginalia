@@ -233,7 +233,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.4</version>
+        <version>3.6.1</version>
         <configuration>
           <!-- Test classes are spread over several JVMs, every one has its own Spring context and so its own database (SQLite
                lets one writer in at a time). Not threads of one JVM: the @Configurable aspect is one for the JVM and
