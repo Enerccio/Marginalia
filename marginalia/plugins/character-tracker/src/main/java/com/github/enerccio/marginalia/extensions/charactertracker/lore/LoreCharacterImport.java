@@ -60,11 +60,11 @@ public final class LoreCharacterImport {
 
     static final String ENTRIES = "Lorebook entries:";
 
-    /** Tokens of the entries of one request when the model's context is not known or large. */
-    public static final long MAX_ENTRY_TOKENS = 8000;
+    /** Tokens of the entries of one request when the model's context is not known and the settings name no limit. */
+    public static final long UNKNOWN_CONTEXT_ENTRY_TOKENS = 8000;
 
     /** Tokens of the entries of one request at the least, even when the model's context is small. */
-    static final long MIN_ENTRY_TOKENS = 1000;
+    public static final long MIN_ENTRY_TOKENS = 1000;
 
     /** Room for the prompt, the format, the known characters and the headers of the messages. */
     static final long PROMPT_RESERVE = 3000;
@@ -85,17 +85,21 @@ public final class LoreCharacterImport {
 
     /**
      * How many tokens of entries one request takes: the model's context without its answer and the prompt, at most
-     * {@link #MAX_ENTRY_TOKENS} (a long answer is cut off or wanders), at least {@link #MIN_ENTRY_TOKENS}.
+     * {@code limit} when the user set one, at least {@link #MIN_ENTRY_TOKENS}. When the context is not known: the limit, else
+     * {@link #UNKNOWN_CONTEXT_ENTRY_TOKENS}.
      *
      * @param maxContext       the context of the model, null when not known
      * @param maxCompletion    the tokens of its answer, null when not known
+     * @param limit            the most tokens of entries per request the user wants, null or 0 for no limit
      */
-    public static long entryBudget(Integer maxContext, Integer maxCompletion) {
+    public static long entryBudget(Integer maxContext, Integer maxCompletion, Integer limit) {
+        boolean limited = limit != null && limit > 0;
+        long most = limited ? Math.max(limit, MIN_ENTRY_TOKENS) : Long.MAX_VALUE;
         if (maxContext == null || maxContext <= 0) {
-            return MAX_ENTRY_TOKENS;
+            return limited ? most : UNKNOWN_CONTEXT_ENTRY_TOKENS;
         }
         long room = maxContext - (maxCompletion != null && maxCompletion > 0 ? maxCompletion : maxContext / 4) - PROMPT_RESERVE;
-        return Math.clamp(room, MIN_ENTRY_TOKENS, MAX_ENTRY_TOKENS);
+        return Math.clamp(room, MIN_ENTRY_TOKENS, most);
     }
 
     /**

@@ -49,11 +49,18 @@ class LoreCharacterImportTest {
     }
 
     @Test
-    void theBudgetFollowsTheContextOfTheModel() {
-        assertEquals(LoreCharacterImport.MAX_ENTRY_TOKENS, LoreCharacterImport.entryBudget(null, null));
-        assertEquals(LoreCharacterImport.MAX_ENTRY_TOKENS, LoreCharacterImport.entryBudget(128_000, 8000));
-        assertEquals(8192 - 2048 - LoreCharacterImport.PROMPT_RESERVE, LoreCharacterImport.entryBudget(8192, 2048));
-        assertEquals(LoreCharacterImport.MIN_ENTRY_TOKENS, LoreCharacterImport.entryBudget(4096, 4000));
+    void theBudgetFollowsTheContextOfTheModelUpToTheLimitOfTheSettings() {
+        assertEquals(128_000 - 8000 - LoreCharacterImport.PROMPT_RESERVE, LoreCharacterImport.entryBudget(128_000, 8000, null));
+        assertEquals(8192 - 2048 - LoreCharacterImport.PROMPT_RESERVE, LoreCharacterImport.entryBudget(8192, 2048, null));
+        assertEquals(LoreCharacterImport.MIN_ENTRY_TOKENS, LoreCharacterImport.entryBudget(4096, 4000, null));
+        // the limit of the settings
+        assertEquals(20_000, LoreCharacterImport.entryBudget(128_000, 8000, 20_000));
+        assertEquals(8192 - 2048 - LoreCharacterImport.PROMPT_RESERVE, LoreCharacterImport.entryBudget(8192, 2048, 20_000));
+        assertEquals(LoreCharacterImport.MIN_ENTRY_TOKENS, LoreCharacterImport.entryBudget(128_000, 8000, 10));
+        assertEquals(128_000 - 8000 - LoreCharacterImport.PROMPT_RESERVE, LoreCharacterImport.entryBudget(128_000, 8000, 0));
+        // a model whose context is not known
+        assertEquals(LoreCharacterImport.UNKNOWN_CONTEXT_ENTRY_TOKENS, LoreCharacterImport.entryBudget(null, null, null));
+        assertEquals(30_000, LoreCharacterImport.entryBudget(null, null, 30_000));
     }
 
     @Test

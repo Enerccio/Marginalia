@@ -127,6 +127,10 @@ for the built-in one (shown in the field). It tells the model what to look for; 
 after it, so your prompt does not have to describe the JSON. The model answers in JSON with a schema; a model whose
 provider takes no schema gets the format from the prompt alone.
 
+**Tokens of lore per request**, next to it, caps how much of the lorebook goes into one request. Empty sends as much as the
+model's context takes (its size and its answer's from the AI's settings; when the AI has no context size, about 8000
+tokens). A smaller number makes more requests with shorter answers, which helps a model that loses track of a long list.
+
 ## The relationship map
 
 **Relationship map** shows all relationships of the book as a graph. Every character that has a relationship is a

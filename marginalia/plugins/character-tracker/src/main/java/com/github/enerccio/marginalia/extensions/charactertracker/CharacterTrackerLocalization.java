@@ -93,6 +93,8 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
     public static final String CHARACTER_TRACKER = "Character Tracker";
     public static final String LORE_IMPORT_PROMPT = "Prompt of the import from lore";
     public static final String THE_PROMPT_OF_IMPORT_CHARACTERS_WITH = "Tells the model what to read from the lorebook entries in Import characters from lore with AI; empty uses the built-in prompt. The plugin adds the format of the answer after it.";
+    public static final String LORE_TOKENS_PER_REQUEST = "Tokens of lore per request";
+    public static final String AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK = "At most this many tokens of lorebook entries go into one request of the import; empty sends as many as the model's context takes. Smaller parts make shorter answers but more requests.";
 
     @Override
     protected void loadKeys() {
@@ -767,5 +769,21 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
         de(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "Sagt dem Modell, was es beim Import von Figuren mit KI aus den Lorebook-Einträgen lesen soll; leer nimmt den eingebauten Prompt. Das Plugin hängt das Format der Antwort an.");
         ko(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "'AI로 로어에서 캐릭터 가져오기'에서 모델이 로어북 항목에서 무엇을 읽을지 알려 줍니다. 비워 두면 내장 프롬프트를 사용합니다. 답변 형식은 플러그인이 뒤에 덧붙입니다.");
         it(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "Dice al modello cosa leggere dalle voci del lorebook in Importa i personaggi dal lore con l'IA; se vuoto si usa il prompt integrato. Il plugin aggiunge poi il formato della risposta.");
+
+        ja(LORE_TOKENS_PER_REQUEST, "1リクエストあたりのロアのトークン数");
+        zh(LORE_TOKENS_PER_REQUEST, "每次请求的世界书词元数");
+        fr(LORE_TOKENS_PER_REQUEST, "Tokens de lore par requête");
+        es(LORE_TOKENS_PER_REQUEST, "Tokens de lore por solicitud");
+        de(LORE_TOKENS_PER_REQUEST, "Lore-Tokens pro Anfrage");
+        ko(LORE_TOKENS_PER_REQUEST, "요청당 로어 토큰 수");
+        it(LORE_TOKENS_PER_REQUEST, "Token di lore per richiesta");
+
+        ja(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "インポートの1回のリクエストに入れるロアブックのエントリは最大でこのトークン数までです。空の場合はモデルのコンテキストに収まるだけ送ります。小さく分けると回答は短くなりますが、リクエストが増えます。");
+        zh(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "导入的每次请求最多放入这么多词元的世界书条目；留空则按模型上下文能容纳的量发送。分得越小回答越短，但请求越多。");
+        fr(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "Au plus ce nombre de tokens d'entrées du lorebook par requête de l'import ; vide, autant que le contexte du modèle en accepte. Des parts plus petites donnent des réponses plus courtes mais plus de requêtes.");
+        es(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "Como máximo esta cantidad de tokens de entradas del lorebook en cada solicitud de la importación; si está vacío, tantos como quepan en el contexto del modelo. Partes más pequeñas dan respuestas más cortas pero más solicitudes.");
+        de(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "Höchstens so viele Tokens an Lorebook-Einträgen gehen in eine Anfrage des Imports; leer schickt so viele, wie der Kontext des Modells fasst. Kleinere Teile geben kürzere Antworten, aber mehr Anfragen.");
+        ko(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "가져오기의 요청 하나에 들어가는 로어북 항목은 최대 이 토큰 수까지입니다. 비워 두면 모델의 컨텍스트에 들어가는 만큼 보냅니다. 작게 나누면 답변은 짧아지지만 요청이 늘어납니다.");
+        it(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "Al massimo questi token di voci del lorebook in una richiesta dell'importazione; se vuoto, quanti ne entrano nel contesto del modello. Parti più piccole danno risposte più brevi ma più richieste.");
     }
 }

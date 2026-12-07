@@ -87,8 +87,9 @@ characters is stored after every change.
 `lore.LoreCharacterImport` holds the logic, `ui.LoreImportDialog` the UI.
 
 - **Requests.** `CharacterTrackerService.collectLoreTexts` gives the entries (name and content) of the book's lorebook and its
-  sub lorebooks; `split` packs them into parts of at most `entryBudget(maxContext, maxCompletionTokens)` tokens (the model's
-  context without its answer and 3000 tokens of prompt, between 1000 and 8000; `countTokensApprox` of the model), one request
+  sub lorebooks; `split` packs them into parts of at most `entryBudget(maxContext, maxCompletionTokens, limit)` tokens (the model's
+  context without its answer and 3000 tokens of prompt, at least 1000, at most the user's `importTokensPerRequest` when set;
+  8000 when the AI has no context size and no limit is set; `countTokensApprox` of the model), one request
   each, one after another. The system message is the user's prompt (`CharacterTrackerSettings.importPrompt`, else
   `DEFAULT_PROMPT`), the extra instructions of the dialog, then `FORMAT` (and `RELATIONS_FORMAT`); the user message lists the
   known characters (the tracker's and those of the earlier requests, `Findings.known`) and the entries as `### name` blocks.

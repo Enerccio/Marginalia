@@ -12,6 +12,8 @@ public class CharacterTrackerSettings {
     private String importPrompt;
     /** Whether the import also reads the relationships, as the dialog was last used. */
     private boolean importRelations;
+    /** Tokens of lorebook entries in one request of the import at most; null: as many as the model's context takes. */
+    private Integer importTokensPerRequest;
 
     public String getImportPrompt() {
         return importPrompt;
@@ -27,5 +29,13 @@ public class CharacterTrackerSettings {
 
     public void setImportRelations(boolean importRelations) {
         this.importRelations = importRelations;
+    }
+
+    public Integer getImportTokensPerRequest() {
+        return importTokensPerRequest;
+    }
+
+    public void setImportTokensPerRequest(Integer importTokensPerRequest) {
+        this.importTokensPerRequest = importTokensPerRequest;
     }
 }

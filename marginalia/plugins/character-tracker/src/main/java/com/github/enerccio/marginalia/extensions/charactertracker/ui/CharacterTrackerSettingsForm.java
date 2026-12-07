@@ -9,6 +9,7 @@ import com.github.enerccio.marginalia.extensions.charactertracker.lore.LoreChara
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterTrackerSettings;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,8 @@ import org.springframework.beans.factory.annotation.Configurable;
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.*;
 
 /**
- * The Character Tracker section of the user settings: the prompt of the import of characters from the lore with a model.
+ * The Character Tracker section of the user settings: the prompt of the import of characters from the lore with a model and
+ * how many tokens of entries one of its requests takes at most.
  */
 @Configurable(preConstruction = true)
 public class CharacterTrackerSettingsForm extends VerticalLayout implements UserSettingsForm {
@@ -27,6 +29,7 @@ public class CharacterTrackerSettingsForm extends VerticalLayout implements User
 
     private final CharacterTrackerService service;
     private final TextArea promptArea = new TextArea();
+    private final IntegerField tokensField = new IntegerField();
 
     private CharacterTrackerSettings settings;
 
@@ -44,6 +47,14 @@ public class CharacterTrackerSettingsForm extends VerticalLayout implements User
         ResizableTextArea.install(loc, promptArea, "240px");
         add(promptArea);
 
+        tokensField.setLabel(T.localized(LORE_TOKENS_PER_REQUEST));
+        tokensField.setHelperText(T.localized(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK));
+        tokensField.setMin((int) LoreCharacterImport.MIN_ENTRY_TOKENS);
+        tokensField.setStep(1000);
+        tokensField.setStepButtonsVisible(true);
+        tokensField.setClearButtonVisible(true);
+        add(tokensField);
+
         refresh();
     }
 
@@ -52,6 +63,7 @@ public class CharacterTrackerSettingsForm extends VerticalLayout implements User
         try {
             settings = service.getSettings();
             promptArea.setValue(StringUtils.defaultString(settings.getImportPrompt()));
+            tokensField.setValue(settings.getImportTokensPerRequest());
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -64,6 +76,9 @@ public class CharacterTrackerSettingsForm extends VerticalLayout implements User
         CharacterTrackerSettings current = service.getSettings(userSetting);
         // empty means the built-in prompt
         current.setImportPrompt(StringUtils.defaultIfBlank(promptArea.getValue(), null));
+        // empty means as much as the model's context takes
+        Integer tokens = tokensField.getValue();
+        current.setImportTokensPerRequest(tokens != null && tokens > 0 ? Math.max(tokens, (int) LoreCharacterImport.MIN_ENTRY_TOKENS) : null);
         settings = current;
         service.saveSettings(current, userSetting);
     }

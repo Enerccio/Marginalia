@@ -264,7 +264,8 @@ public class LoreImportDialog extends Dialog {
                 service.saveSettings(settings);
             }
             InferenceService inference = inferenceServices.forAIOrThrow(ai);
-            long budget = LoreCharacterImport.entryBudget(ai.getMaxContext(), ai.getMaxCompletionTokens());
+            long budget = LoreCharacterImport.entryBudget(ai.getMaxContext(), ai.getMaxCompletionTokens(),
+                    settings.getImportTokensPerRequest());
             parts = LoreCharacterImport.split(entries, text -> {
                 try {
                     return inference.countTokensApprox(text);

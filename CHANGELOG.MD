@@ -62,7 +62,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   anything is saved: new characters, existing ones (matched by name) whose empty fields it fills, and new relationships, each
   with a checkbox; your own taglines and notes are never overwritten, and running it again adds only what is new. Extra
   instructions for one import; the prompt is **Prompt of the import from lore** in *Settings → Extension Settings →
-  Character Tracker* (the plugin adds the format of the answer after it). The plain *Import lore entries as characters*
+  Character Tracker* (the plugin adds the format of the answer after it), and **Tokens of lore per request** next to it caps
+  how much of the lorebook one request takes (empty: as much as the model's context takes). The plain *Import lore entries as characters*
   stays.
 
 ### Changed
