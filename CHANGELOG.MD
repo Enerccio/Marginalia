@@ -63,6 +63,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Settings: a change in Extension Settings did not lock the page.** A field of a plugin's settings panel (Reviewer, Side
+  Query...) changed without the *Unsaved changes* hint, so leaving the tab lost it.
 - **Books: the columns were clipped on a narrow screen** (an iPad): the names, tags and dates were cut off and no column
   could be widened. Every column now keeps a width that fits it and can be resized; on a narrow screen the list scrolls
   sideways.

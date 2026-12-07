@@ -331,6 +331,9 @@ public class UserPart implements WorkspaceComponent {
         // refresh() and add their panel to this accordion keep working); all closed, the user opens the one wanted
         extensionSettings = new UserExtensionAccordion();
         extensionSettings.setSizeFull();
+        // the accordion builds its panels when its tab is first shown (after the page started to track its fields): their fields are
+        // tracked then; the accordion's own attach listener, which builds them, runs first
+        extensionSettings.addAttachListener(e -> e.getUI().beforeClientResponse(extensionSettings, ctx -> trackAllChanges()));
         tabSheet.add(loc.getValue(M_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
 
         mainLayout.add(headerLayout, tabSheet);
