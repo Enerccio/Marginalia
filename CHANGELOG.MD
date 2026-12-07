@@ -105,6 +105,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Knowledge Tracker, State Tracker:** an answer of the model that can't be read (a broken JSON) is asked for again, as many
   times as the AI's **Retries**, instead of failing the run (and with it the automatic run of the planner). Plugin API:
   `ModelCall.askAndRead` of `story-tracker-common`.
+- **Logged out after an update.** With several tabs open, an update (a restart of the server) could end the saved login:
+  the tabs came back together with the same remember-me cookie, the first renewed its secret and the others deleted the
+  cookies. Late requests now get in with the secret before the renewal, and a saved login expires when it was not used
+  for 30 days, not 30 days after the login (platform 6c43e42).
 - **Knowledge Tracker: Mass changes no longer jumps to the top after every change.** Retract, restore, delete, copy, paste,
   select all and an import update the grids in place, so the dialog and each grid stay where they were scrolled.
 - Annotating with a model (also the automatic annotation after a part): an answer that can't be read is asked for again as
