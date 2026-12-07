@@ -3,7 +3,11 @@ package com.github.enerccio.marginalia.generation;
 import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.llm.commons.domain.components.TokenizerKey;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.ExtensionTokenizer;
+import com.github.enerccio.llm.commons.domain.service.TokenizerService;
 import com.github.enerccio.marginalia.domain.service.impl.generation.Events;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationProperties;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
@@ -13,6 +17,7 @@ import com.github.enerccio.marginalia.test.GenerationRun;
 import com.github.enerccio.marginalia.test.GenerationTestBase;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Duration;
 import java.util.List;
@@ -59,6 +64,9 @@ class GenerationEndEventsTest extends GenerationTestBase {
         });
         return watcher;
     }
+
+    @Autowired
+    private TokenizerService tokenizerService;
 
     private Manuscript book() throws Exception {
         return manuscriptService.save(newManuscript());
@@ -180,6 +188,52 @@ class GenerationEndEventsTest extends GenerationTestBase {
             assertThat(run.await(Duration.ofSeconds(5))).isEqualTo(GenerationRun.Outcome.CANCELLED);
         } finally {
             prompt.countDown();
+        }
+    }
+
+    @Test
+    void stoppedWhileTheServerLoadsTheModelToCountTokensEndsAtOnce() throws Exception {
+        CountDownLatch counting = new CountDownLatch(1);
+        CountDownLatch loaded = new CountDownLatch(1);
+        // a server that loads the model on demand: the first count of the prompt waits until the model is loaded
+        ExtensionTokenizer loading = new ExtensionTokenizer() {
+            @Override
+            public String getId() {
+                return "loading-" + ai.getId();
+            }
+
+            @Override
+            public String getName() {
+                return "Loading";
+            }
+
+            @Override
+            public long countTokens(TokenizerKey key, String text) throws Exception {
+                counting.countDown();
+                loaded.await(30, TimeUnit.SECONDS);
+                return 1;
+            }
+        };
+        tokenizerService.registerTokenizer(loading);
+        try {
+            ai.setTokenizer("ext:" + loading.getId());
+            ai = (OpenAICompatible) aiService.save(ai);
+            Manuscript manuscript = book();
+            EndWatcher watcher = watchEnd(manuscript);
+            GenerationRun run = new GenerationRun();
+            CancellationToken token = storyGenerationService.generateNextTurn(manuscriptService.find(manuscript.getId()),
+                    new TurnInput(null, null, null, "write"), GenerationRequest.newMessage(), run);
+            assertThat(counting.await(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)).as("the prompt is being counted").isTrue();
+
+            token.cancel();
+
+            assertThat(watcher.latch.await(5, TimeUnit.SECONDS)).as("ended within seconds of the stop, not once the model is loaded").isTrue();
+            assertThat(watcher.ended.getLast().outcome()).isEqualTo(GenerationOutcome.CANCELLED);
+            assertThat(run.await(Duration.ofSeconds(5))).isEqualTo(GenerationRun.Outcome.CANCELLED);
+            assertThat(llm.getCompletionRequests()).as("nothing was sent").isEmpty();
+        } finally {
+            loaded.countDown();
+            tokenizerService.unregisterTokenizer(loading);
         }
     }
 }

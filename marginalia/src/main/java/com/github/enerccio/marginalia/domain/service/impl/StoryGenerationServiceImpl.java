@@ -388,9 +388,10 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
 
                 GenerationStep step = steps.get(currentStep);
                 try {
-                    // the requests of the step report to the run (the panel shows what the model writes)
+                    // the requests of the step report to the run (the panel shows what the model writes); a stop ends the
+                    // counts of tokens it waits for (a server that loads the model to count would hold it until it is loaded)
                     wrapper.run(() -> {
-                        try (Runs.Binding _ = run.bind()) {
+                        try (Runs.Binding _ = run.bind(); CancellationToken.Binding _ = cancellationToken.bind()) {
                             runStep(step);
                         }
                     });
@@ -482,7 +483,8 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                     AsyncRunnableWrapper wrapper = new AsyncRunnableWrapper(configuration);
                     taskExecutor.submit(() -> {
                         // the listeners of an event work for the generation (an extension that changes the part on an event)
-                        try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind()) {
+                        try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind();
+                         CancellationToken.Binding _ = cancellationToken.bind()) {
                             if (cancellationToken.isCancelled() && !event.isTerminal()) {
                                 invokeContinuation(continueAfterEventHandling);
                                 return;
@@ -553,7 +555,8 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                 AsyncRunnableWrapper wrapper = new AsyncRunnableWrapper(configuration);
                 taskExecutor.submit(() -> {
                     // the work after an event is the generation's own: its saves of the part and its requests are the run's
-                    try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind()) {
+                    try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind();
+                         CancellationToken.Binding _ = cancellationToken.bind()) {
                         wrapper.run(continuation::returnFromEvent);
                     } catch (Throwable e) {
                         log.error("Failed continuation after event emission", e);
