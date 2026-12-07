@@ -38,7 +38,7 @@
         <dependency>
             <groupId>com.flowingcode.addons</groupId>
             <artifactId>font-awesome-iron-iconset</artifactId>
-            <version>6.0.1</version>
+            <version>6.0.2</version>
             <scope>provided</scope>
         </dependency>
         <!-- the job log (Jobs) and the widgets of the application the editor of the requests uses -->

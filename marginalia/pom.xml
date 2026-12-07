@@ -283,7 +283,7 @@
       <plugin>
         <groupId>org.eclipse.jetty.ee11</groupId>
         <artifactId>jetty-ee11-maven-plugin</artifactId>
-        <version>12.1.15</version>
+        <version>12.1.16</version>
         <configuration>
           <webApp>
             <contextPath>/</contextPath>
@@ -293,7 +293,7 @@
           <dependency>
             <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-server</artifactId>
-            <version>12.1.15</version>
+            <version>12.1.16</version>
           </dependency>
         </dependencies>
       </plugin>
@@ -476,7 +476,7 @@
         <!-- the full installer (every built-in plugin inside) needs the plugin JARs in desktop.pluginsDir -->
         <desktop.skipFull>true</desktop.skipFull>
         <desktop.pluginsDir>${project.build.directory}/desktop-plugins</desktop.pluginsDir>
-        <desktop.jetty.version>12.1.15</desktop.jetty.version>
+        <desktop.jetty.version>12.1.16</desktop.jetty.version>
         <!-- JDK modules of the runtime image: the app, Jetty, the tray icon / browser opening (java.desktop) and
              the ByteBuddy agent (jdk.attach, java.instrument). The packaged application is woven at build time and
              does not install the agent; the modules stay for -Dmarginalia.extendable.agent=true -->
