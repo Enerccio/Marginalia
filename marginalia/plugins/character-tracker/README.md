@@ -18,7 +18,10 @@ The story view gets a *Characters* tab in its left sidebar (next to the outline)
   before the instructions), as a system, assistant or user message. Its tokens are reserved from the room for the story.
 - The wand menu next to it, with **Import lore entries as characters**: a dialog lists the entries of the book's
   lorebook and of its sub lorebooks, sorted by their order, each with a checkbox and an (i) icon that shows the entry's content in a popover (the checkbox in the header checks all); *Import*
-  creates a character with the name of every checked entry.
+  creates a character with the name of every checked entry. **Import characters from lore with AI** (`LoreImportDialog`):
+  a model reads all the entries and writes the characters (name, tagline, note, color) and, when *Also import the
+  relationships* is checked, the relationships between them; the result is listed for review (new characters, existing ones
+  whose empty fields it fills, new relationships, each with a checkbox) and *Import* adds the checked ones. See below.
 - **Relationship map** - all relationships as a tree, see below.
 - The list of the characters, ordered by name. Each shows its name and, in small letters (two lines at most), its
   tagline, on the color of the character. The chevron expands the character to show its icon and note, the pen edits
@@ -78,6 +81,42 @@ their `leftBar`; in the same place it reads their `newTurnForm` and gives its PO
 button (`TurnCharacterPicker`, a `ContextMenu` filled when it opens) that calls `NewTurnForm.setPovCharacter` /
 `setPresentCharacters`. The characters are loaded into memory (`CharacterBook`) when the tab is created and the whole book of
 characters is stored after every change.
+
+## Import from the lore with a model
+
+`lore.LoreCharacterImport` holds the logic, `ui.LoreImportDialog` the UI.
+
+- **Requests.** `CharacterTrackerService.collectLoreTexts` gives the entries (name and content) of the book's lorebook and its
+  sub lorebooks; `split` packs them into parts of at most `entryBudget(maxContext, maxCompletionTokens)` tokens (the model's
+  context without its answer and 3000 tokens of prompt, between 1000 and 8000; `countTokensApprox` of the model), one request
+  each, one after another. The system message is the user's prompt (`CharacterTrackerSettings.importPrompt`, else
+  `DEFAULT_PROMPT`), the extra instructions of the dialog, then `FORMAT` (and `RELATIONS_FORMAT`); the user message lists the
+  known characters (the tracker's and those of the earlier requests, `Findings.known`) and the entries as `### name` blocks.
+- **Answers.** JSON of `ExtractedCast` / `ExtractedCastWithRelations` (`ExtractedCharacter`: name, tagline, note, color;
+  `ExtractedRelation`: source and target by name, `mutual`, name, tagline): `InferenceService.stream(payload, protocol,
+  schema, null, cb)` with `StructuredOutputs.schemaOf`, and the plain `stream` when the provider throws
+  `UnsupportedOperationException`. `read` uses `StructuredOutputs.parse` (it also counts the characters of an answer that is
+  still streaming). An answer that can't be read is reported and the next part is sent.
+- **Merging.** `Findings` keeps each character once by `key(name)` (lower case, spaces normalized): a character found again
+  keeps its first tagline and color and gets a note that adds something; a color that is not `#rrggbb` is dropped. A
+  relationship is kept once per ends, direction and name (`mutual` ones in either order), never to itself.
+  `propose(book, findings)` compares them with the book: `Kind.NEW`, `UPDATE` (an existing character with an empty tagline or
+  note, or the default color, that the finding fills) or `UNCHANGED` (only counted); a relationship is offered when both ends
+  are in the book or found and the book has no relationship with the same ends, direction and name. `apply` creates the chosen
+  new characters, fills only the empty fields of the existing ones, and adds the chosen relationships whose ends are in the
+  book afterwards (`RelationDirection.UNIDIRECTIONAL` for `mutual`).
+- **Settings.** `CharacterTrackerSettings` in the user settings (key `...charactertracker.settings`): `importPrompt` and
+  `importRelations` (the last choice of the checkbox); the prompt is the panel `CharacterTrackerSettingsForm` of *Settings →
+  Extension Settings* (`UserExtensionContainer`, `UserSettingsForm`).
+
+**The default prompt on a real model** (`tools/LocalLlm.java`, `gemma-4-31b-it-MTP-MM`, the system and user messages and the
+schema made by the plugin's own code, a test lorebook of 10 entries: 6 people, a cat, a place, a guild, an event, a sea;
+about 970 prompt tokens, 1 800 to 3 200 completion tokens with the reasoning, 40 s to 6 min): in 3 of 3 samples with
+relationships and 1 of 1 without, the same 8 characters (the 6 people, the cat, and a character who is only mentioned in
+another entry), no place, guild or event; taglines and notes only from the lore, valid `#rrggbb` colors. Relationships:
+7 or 8 per sample, all from the lore (mother of, employs, mentor of, owes a debt to, enemies...). One sample named a
+`mutual` relationship one way (*wife of*); `RELATIONS_FORMAT` asks for names that read the same both ways, and with it
+2 of 2 further samples had the same 8 characters and *spouses*, *lovers* for the mutual ones.
 
 ## Storage
 

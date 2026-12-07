@@ -1,6 +1,12 @@
 package com.github.enerccio.marginalia.extensions.charactertracker.service;
 
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.ProtocolService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.marginalia.extensions.charactertracker.lore.LoreCharacterImport.LoreText;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -64,6 +70,15 @@ public class CharacterTrackerService {
 
     @Autowired
     private InferenceServices inferenceServices;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Autowired
+    private AIService aiService;
+
+    @Autowired
+    private ProtocolService protocolService;
 
     /**
      * Buffer for the headers of the inserted message, like {@code PrepareContentStep} adds for every story part.
@@ -253,6 +268,74 @@ public class CharacterTrackerService {
         // a stable sort
         entries.sort(Comparator.comparingInt(LorebookEntry::getOrder));
         return entries;
+    }
+
+    /**
+     * The entries of {@link #collectLoreEntries} as the import with a model sends them: the name and the content.
+     */
+    public List<LoreText> collectLoreTexts(Manuscript manuscript) throws Exception {
+        return collectLoreEntries(manuscript).stream().map(entry -> new LoreText(entry.getName(), entry.getPayload())).toList();
+    }
+
+    // --- settings of the user ---
+
+    /** Settings of the current user, empty ones when there are none. */
+    public CharacterTrackerSettings getSettings() throws Exception {
+        return getSettings(settingService.getOrCreate(UserSetting.class));
+    }
+
+    public CharacterTrackerSettings getSettings(UserSetting userSetting) {
+        JsonObject attrs = userSetting.getAttributes();
+        CharacterTrackerSettings settings = null;
+        if (attrs != null && attrs.has(CharacterTrackerSettings.KEY)) {
+            settings = gson.fromJson(attrs.get(CharacterTrackerSettings.KEY), CharacterTrackerSettings.class);
+        }
+        return settings != null ? settings : new CharacterTrackerSettings();
+    }
+
+    public void saveSettings(CharacterTrackerSettings settings) throws Exception {
+        UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
+        saveSettings(settings, userSetting);
+        settingService.save(userSetting);
+    }
+
+    /** Puts the settings into {@code userSetting}, saving the setting is up to the caller. */
+    public void saveSettings(CharacterTrackerSettings settings, UserSetting userSetting) {
+        JsonObject attrs = userSetting.getAttributes();
+        if (attrs == null) {
+            attrs = new JsonObject();
+            userSetting.setAttributes(attrs);
+        }
+        attrs.add(CharacterTrackerSettings.KEY, gson.toJsonTree(settings));
+    }
+
+    // --- the model of the import ---
+
+    /** The model and the protocol the import runs with. */
+    public record ModelSelection(AI ai, Protocol protocol) {
+    }
+
+    /**
+     * The model and protocol the import starts with: those of the book, and when the book has no model the defaults of
+     * the user.
+     *
+     * @return null when neither the book nor the user has a model
+     */
+    public ModelSelection resolveModel(Manuscript manuscript) throws Exception {
+        Manuscript current = manuscriptService.find(manuscript);
+        Manuscript book = current != null ? current : manuscript;
+        AI ai = book.getAi();
+        if (ai != null && !ai.isDeleted()) {
+            Protocol protocol = book.getProtocol();
+            return new ModelSelection(ai, protocol != null && !protocol.isDeleted() ? protocol : null);
+        }
+        UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
+        AI defaultAi = userSetting.getDefaultModel() != null ? aiService.find(userSetting.getDefaultModel()) : null;
+        if (defaultAi == null || defaultAi.isDeleted()) {
+            return null;
+        }
+        Protocol protocol = userSetting.getDefaultProtocol() != null ? protocolService.find(userSetting.getDefaultProtocol()) : null;
+        return new ModelSelection(defaultAi, protocol != null && !protocol.isDeleted() ? protocol : null);
     }
 
     /**

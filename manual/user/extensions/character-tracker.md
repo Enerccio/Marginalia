@@ -21,8 +21,8 @@ ways). *Depth* is the number of messages after it (`0` the very end, after your 
 the role is *System*, *Assistant* or *User*. The text takes its tokens from the room for the story. Nothing is inserted
 while the book has no characters. The settings are saved with the book.
 
-The wand button between them has the menu item **Import lore entries as characters**, see
-[below](#importing-characters-from-the-lorebook).
+The wand button between them has the menu items **Import lore entries as characters** and **Import characters from lore
+with AI**, see [below](#importing-characters-from-the-lorebook).
 
 The list is ordered by name. Every character is on its own color and shows its **name** with the **tagline** below it in
 smaller letters (two lines at most). The buttons of a character:
@@ -90,6 +90,42 @@ without importing.
 Entries are not compared with the characters you already have: importing the same entry twice creates two characters.
 
 ![Importing characters from the lorebook](../../images/plugin-charactertracker-import.png)
+
+### With a model
+
+**Import characters from lore with AI** lets a model read the lorebook and write the characters for you: their name,
+tagline, note and a color that suits them, and, if you want, the relationships between them. It reads every entry of the
+book's lorebook and of its sub lorebooks, also the entries about places or events, since a character may only be mentioned
+in the entry of something else.
+
+| Field | |
+|---|---|
+| model | The model and protocol to use; the book's model at first (your default model when the book has none). |
+| **Also import the relationships between the characters** | The model also writes the relationships it finds in the lore (*father of*, *employs*, *friends*...). The dialog remembers your choice. |
+| **Extra instructions** | Added to the prompt for this import only, for example *only the main characters* or *write the notes in English*. |
+
+**Read the lore** (or <kbd>Ctrl/Cmd+Enter</kbd> in *Extra instructions*) starts it. A large lorebook is sent in several
+requests, as much of it at a time as fits the model; each request also gets the list of the characters you have and the
+ones found so far, so the model uses the same names and does not list a character twice. The dialog shows which request
+runs and how many characters the model has written; the button turns into **Stop**, which ends the import and keeps
+what was found until then. A request that fails or whose answer can't be read is reported under the button.
+
+Then the dialog lists what it found, everything checked:
+
+- **Characters**: the new ones (*New*) and the ones you already have whose tagline or note is still empty, or whose color is
+  the default one (*Fills empty fields*). A character is matched by its name, the case and the spaces do not matter. Only the
+  empty fields of your characters are filled, a tagline or a note you wrote is never changed. Characters that are in the
+  tracker with nothing to add are not listed, the line above the list counts them. Hover over a note to read it whole.
+- **Relationships** (when you asked for them): the relationships the book does not have yet, each with its characters
+  (`→` from one to the other, `↔` both ways), its name and tagline.
+
+Uncheck what you don't want and press **Import**. A relationship of a new character you unchecked is not imported. Running
+the import again later adds only what is new.
+
+The prompt is **Prompt of the import from lore** in *Settings → Extension Settings → Character Tracker*; leave it empty
+for the built-in one (shown in the field). It tells the model what to look for; the plugin adds the format of the answer
+after it, so your prompt does not have to describe the JSON. The model answers in JSON with a schema; a model whose
+provider takes no schema gets the format from the prompt alone.
 
 ## The relationship map
 

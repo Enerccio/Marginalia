@@ -55,6 +55,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   names stay the same; the tags are not translated. The continuous mode has *Translations only*, *Copy all* copies the
   translations too. The script, the tags and the translation each send a session id of their own
   (`manga-generator/script`, `/tags`, `/translation`), so one pass no longer takes the prompt cache of another.
+- **Character Tracker: import characters from the lore with a model.** **Import characters from lore with AI** in the wand
+  menu of the Characters tab lets a model read the book's lorebook (and its sub lorebooks) and write the characters: name,
+  tagline, note and a color, and with **Also import the relationships** the relationships between them. A large lorebook goes
+  in several requests that fit the model; the answers are JSON with a schema. What it found is listed for review before
+  anything is saved: new characters, existing ones (matched by name) whose empty fields it fills, and new relationships, each
+  with a checkbox; your own taglines and notes are never overwritten, and running it again adds only what is new. Extra
+  instructions for one import; the prompt is **Prompt of the import from lore** in *Settings → Extension Settings →
+  Character Tracker* (the plugin adds the format of the answer after it). The plain *Import lore entries as characters*
+  stays.
 
 ### Changed
 

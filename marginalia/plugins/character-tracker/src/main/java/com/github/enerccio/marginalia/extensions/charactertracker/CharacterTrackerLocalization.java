@@ -68,6 +68,31 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
     public static final String PICK_THE_POV_CHARACTER = "Pick the POV character";
     public static final String ADD_A_PRESENT_CHARACTER = "Add a present character";
     public static final String THERE_ARE_NO_CHARACTERS_YET = "There are no characters yet";
+    public static final String IMPORT_CHARACTERS_FROM_LORE_WITH_AI = "Import characters from lore with AI";
+    public static final String ALSO_IMPORT_THE_RELATIONSHIPS = "Also import the relationships between the characters";
+    public static final String EXTRA_INSTRUCTIONS = "Extra instructions";
+    public static final String ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT = "Added to the prompt for this import only, e.g. \"only the main characters\"";
+    public static final String THE_LOREBOOK_HAS_D_ENTRIES = "The lorebook of the book has %d entries; the model reads all of them.";
+    public static final String THE_PROMPT_IS_SET_IN_THE_SETTINGS = "The prompt is set in Settings → Extension Settings → Character Tracker.";
+    public static final String STATUS = "Status";
+    public static final String NEW_CHARACTER_STATUS = "New";
+    public static final String FILLS_EMPTY_FIELDS = "Fills empty fields";
+    public static final String STOP = "Stop";
+    public static final String READ_THE_LORE = "Read the lore";
+    public static final String CHOOSE_A_MODEL = "Choose a model";
+    public static final String REQUEST_D_OF_D_ENTRIES = "Request %d of %d (entries %d–%d of %d)";
+    public static final String THINKING = "thinking…";
+    public static final String D_CHARACTERS_WRITTEN = "%d characters written";
+    public static final String THE_REQUEST_FAILED = "Request %d failed: %s";
+    public static final String THE_ANSWER_COULD_NOT_BE_READ = "The answer to request %d could not be read: %s";
+    public static final String FOUND_D_CHARACTERS = "The model found %d characters.";
+    public static final String D_ARE_ALREADY_IN_THE_TRACKER = "%d of them are already in the tracker with nothing to add.";
+    public static final String NOTHING_NEW_TO_IMPORT = "There is nothing new to import.";
+    public static final String CHECK_WHAT_TO_IMPORT = "Check what to import.";
+    public static final String IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS = "Imported %d new characters, updated %d, added %d relationships";
+    public static final String CHARACTER_TRACKER = "Character Tracker";
+    public static final String LORE_IMPORT_PROMPT = "Prompt of the import from lore";
+    public static final String THE_PROMPT_OF_IMPORT_CHARACTERS_WITH = "Tells the model what to read from the lorebook entries in Import characters from lore with AI; empty uses the built-in prompt. The plugin adds the format of the answer after it.";
 
     @Override
     protected void loadKeys() {
@@ -542,5 +567,205 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
         de(THERE_ARE_NO_CHARACTERS_YET, "Es gibt noch keine Figuren");
         ko(THERE_ARE_NO_CHARACTERS_YET, "아직 캐릭터가 없습니다");
         it(THERE_ARE_NO_CHARACTERS_YET, "Non ci sono ancora personaggi");
+
+        ja(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "AIでロアからキャラクターをインポート");
+        zh(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "用 AI 从世界书导入角色");
+        fr(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "Importer les personnages du lore avec l'IA");
+        es(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "Importar personajes del lore con IA");
+        de(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "Figuren mit KI aus der Lore importieren");
+        ko(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "AI로 로어에서 캐릭터 가져오기");
+        it(IMPORT_CHARACTERS_FROM_LORE_WITH_AI, "Importa i personaggi dal lore con l'IA");
+
+        ja(ALSO_IMPORT_THE_RELATIONSHIPS, "キャラクター同士の関係もインポートする");
+        zh(ALSO_IMPORT_THE_RELATIONSHIPS, "同时导入角色之间的关系");
+        fr(ALSO_IMPORT_THE_RELATIONSHIPS, "Importer aussi les relations entre les personnages");
+        es(ALSO_IMPORT_THE_RELATIONSHIPS, "Importar también las relaciones entre los personajes");
+        de(ALSO_IMPORT_THE_RELATIONSHIPS, "Auch die Beziehungen zwischen den Figuren importieren");
+        ko(ALSO_IMPORT_THE_RELATIONSHIPS, "캐릭터 사이의 관계도 가져오기");
+        it(ALSO_IMPORT_THE_RELATIONSHIPS, "Importa anche le relazioni tra i personaggi");
+
+        ja(EXTRA_INSTRUCTIONS, "追加の指示");
+        zh(EXTRA_INSTRUCTIONS, "附加说明");
+        fr(EXTRA_INSTRUCTIONS, "Instructions supplémentaires");
+        es(EXTRA_INSTRUCTIONS, "Instrucciones adicionales");
+        de(EXTRA_INSTRUCTIONS, "Zusätzliche Anweisungen");
+        ko(EXTRA_INSTRUCTIONS, "추가 지시");
+        it(EXTRA_INSTRUCTIONS, "Istruzioni aggiuntive");
+
+        ja(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "今回のインポートだけプロンプトに追加されます（例：「主要キャラクターのみ」）");
+        zh(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "仅在本次导入时添加到提示词中，例如“只要主要角色”");
+        fr(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "Ajoutées au prompt pour cet import seulement, p. ex. « seulement les personnages principaux »");
+        es(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "Se añaden al prompt solo en esta importación, p. ej. «solo los personajes principales»");
+        de(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "Werden nur für diesen Import an den Prompt angehängt, z. B. „nur die Hauptfiguren“");
+        ko(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "이번 가져오기에서만 프롬프트에 추가됩니다(예: \"주요 캐릭터만\")");
+        it(ADDED_TO_THE_PROMPT_FOR_THIS_IMPORT, "Aggiunte al prompt solo per questa importazione, ad es. «solo i personaggi principali»");
+
+        ja(THE_LOREBOOK_HAS_D_ENTRIES, "この本のロアブックには%d件のエントリがあり、モデルはすべてを読みます。");
+        zh(THE_LOREBOOK_HAS_D_ENTRIES, "本书的世界书有 %d 个条目，模型会全部读取。");
+        fr(THE_LOREBOOK_HAS_D_ENTRIES, "Le lorebook du livre a %d entrées ; le modèle les lit toutes.");
+        es(THE_LOREBOOK_HAS_D_ENTRIES, "El lorebook del libro tiene %d entradas; el modelo las lee todas.");
+        de(THE_LOREBOOK_HAS_D_ENTRIES, "Das Lorebook des Buchs hat %d Einträge; das Modell liest alle.");
+        ko(THE_LOREBOOK_HAS_D_ENTRIES, "이 책의 로어북에는 항목이 %d개 있으며, 모델이 모두 읽습니다.");
+        it(THE_LOREBOOK_HAS_D_ENTRIES, "Il lorebook del libro ha %d voci; il modello le legge tutte.");
+
+        ja(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "プロンプトは 設定 → 拡張機能の設定 → Character Tracker で設定します。");
+        zh(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "提示词在 设置 → 扩展设置 → Character Tracker 中设置。");
+        fr(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "Le prompt se règle dans Paramètres → Paramètres des extensions → Character Tracker.");
+        es(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "El prompt se configura en Ajustes → Ajustes de extensiones → Character Tracker.");
+        de(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "Der Prompt wird unter Einstellungen → Erweiterungseinstellungen → Character Tracker festgelegt.");
+        ko(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "프롬프트는 설정 → 확장 설정 → Character Tracker에서 설정합니다.");
+        it(THE_PROMPT_IS_SET_IN_THE_SETTINGS, "Il prompt si imposta in Impostazioni → Impostazioni delle estensioni → Character Tracker.");
+
+        ja(STATUS, "状態");
+        zh(STATUS, "状态");
+        fr(STATUS, "Statut");
+        es(STATUS, "Estado");
+        de(STATUS, "Status");
+        ko(STATUS, "상태");
+        it(STATUS, "Stato");
+
+        ja(NEW_CHARACTER_STATUS, "新規");
+        zh(NEW_CHARACTER_STATUS, "新建");
+        fr(NEW_CHARACTER_STATUS, "Nouveau");
+        es(NEW_CHARACTER_STATUS, "Nuevo");
+        de(NEW_CHARACTER_STATUS, "Neu");
+        ko(NEW_CHARACTER_STATUS, "새 캐릭터");
+        it(NEW_CHARACTER_STATUS, "Nuovo");
+
+        ja(FILLS_EMPTY_FIELDS, "空の項目を埋める");
+        zh(FILLS_EMPTY_FIELDS, "填写空白字段");
+        fr(FILLS_EMPTY_FIELDS, "Complète les champs vides");
+        es(FILLS_EMPTY_FIELDS, "Rellena los campos vacíos");
+        de(FILLS_EMPTY_FIELDS, "Füllt leere Felder");
+        ko(FILLS_EMPTY_FIELDS, "빈 항목 채우기");
+        it(FILLS_EMPTY_FIELDS, "Completa i campi vuoti");
+
+        ja(STOP, "停止");
+        zh(STOP, "停止");
+        fr(STOP, "Arrêter");
+        es(STOP, "Detener");
+        de(STOP, "Stopp");
+        ko(STOP, "중지");
+        it(STOP, "Ferma");
+
+        ja(READ_THE_LORE, "ロアを読む");
+        zh(READ_THE_LORE, "读取世界书");
+        fr(READ_THE_LORE, "Lire le lore");
+        es(READ_THE_LORE, "Leer el lore");
+        de(READ_THE_LORE, "Lore lesen");
+        ko(READ_THE_LORE, "로어 읽기");
+        it(READ_THE_LORE, "Leggi il lore");
+
+        ja(CHOOSE_A_MODEL, "モデルを選択してください");
+        zh(CHOOSE_A_MODEL, "请选择模型");
+        fr(CHOOSE_A_MODEL, "Choisissez un modèle");
+        es(CHOOSE_A_MODEL, "Elige un modelo");
+        de(CHOOSE_A_MODEL, "Wähle ein Modell");
+        ko(CHOOSE_A_MODEL, "모델을 선택하세요");
+        it(CHOOSE_A_MODEL, "Scegli un modello");
+
+        ja(REQUEST_D_OF_D_ENTRIES, "リクエスト %d / %d（エントリ %d–%d / %d）");
+        zh(REQUEST_D_OF_D_ENTRIES, "第 %d / %d 个请求（条目 %d–%d / %d）");
+        fr(REQUEST_D_OF_D_ENTRIES, "Requête %d sur %d (entrées %d–%d sur %d)");
+        es(REQUEST_D_OF_D_ENTRIES, "Solicitud %d de %d (entradas %d–%d de %d)");
+        de(REQUEST_D_OF_D_ENTRIES, "Anfrage %d von %d (Einträge %d–%d von %d)");
+        ko(REQUEST_D_OF_D_ENTRIES, "요청 %d / %d (항목 %d–%d / %d)");
+        it(REQUEST_D_OF_D_ENTRIES, "Richiesta %d di %d (voci %d–%d di %d)");
+
+        ja(THINKING, "考え中…");
+        zh(THINKING, "思考中…");
+        fr(THINKING, "réflexion…");
+        es(THINKING, "pensando…");
+        de(THINKING, "denkt nach…");
+        ko(THINKING, "생각 중…");
+        it(THINKING, "sta pensando…");
+
+        ja(D_CHARACTERS_WRITTEN, "%d人のキャラクターを書き出し済み");
+        zh(D_CHARACTERS_WRITTEN, "已写出 %d 个角色");
+        fr(D_CHARACTERS_WRITTEN, "%d personnages écrits");
+        es(D_CHARACTERS_WRITTEN, "%d personajes escritos");
+        de(D_CHARACTERS_WRITTEN, "%d Figuren geschrieben");
+        ko(D_CHARACTERS_WRITTEN, "캐릭터 %d개 작성됨");
+        it(D_CHARACTERS_WRITTEN, "%d personaggi scritti");
+
+        ja(THE_REQUEST_FAILED, "リクエスト %d が失敗しました：%s");
+        zh(THE_REQUEST_FAILED, "第 %d 个请求失败：%s");
+        fr(THE_REQUEST_FAILED, "La requête %d a échoué : %s");
+        es(THE_REQUEST_FAILED, "La solicitud %d ha fallado: %s");
+        de(THE_REQUEST_FAILED, "Anfrage %d ist fehlgeschlagen: %s");
+        ko(THE_REQUEST_FAILED, "요청 %d 실패: %s");
+        it(THE_REQUEST_FAILED, "La richiesta %d non è riuscita: %s");
+
+        ja(THE_ANSWER_COULD_NOT_BE_READ, "リクエスト %d の回答を読み取れませんでした：%s");
+        zh(THE_ANSWER_COULD_NOT_BE_READ, "无法读取第 %d 个请求的回答：%s");
+        fr(THE_ANSWER_COULD_NOT_BE_READ, "La réponse à la requête %d n'a pas pu être lue : %s");
+        es(THE_ANSWER_COULD_NOT_BE_READ, "No se ha podido leer la respuesta a la solicitud %d: %s");
+        de(THE_ANSWER_COULD_NOT_BE_READ, "Die Antwort auf Anfrage %d konnte nicht gelesen werden: %s");
+        ko(THE_ANSWER_COULD_NOT_BE_READ, "요청 %d의 답변을 읽을 수 없습니다: %s");
+        it(THE_ANSWER_COULD_NOT_BE_READ, "Non è stato possibile leggere la risposta alla richiesta %d: %s");
+
+        ja(FOUND_D_CHARACTERS, "モデルは%d人のキャラクターを見つけました。");
+        zh(FOUND_D_CHARACTERS, "模型找到了 %d 个角色。");
+        fr(FOUND_D_CHARACTERS, "Le modèle a trouvé %d personnages.");
+        es(FOUND_D_CHARACTERS, "El modelo ha encontrado %d personajes.");
+        de(FOUND_D_CHARACTERS, "Das Modell hat %d Figuren gefunden.");
+        ko(FOUND_D_CHARACTERS, "모델이 캐릭터 %d개를 찾았습니다.");
+        it(FOUND_D_CHARACTERS, "Il modello ha trovato %d personaggi.");
+
+        ja(D_ARE_ALREADY_IN_THE_TRACKER, "そのうち%d人はすでにトラッカーにあり、追加する内容はありません。");
+        zh(D_ARE_ALREADY_IN_THE_TRACKER, "其中 %d 个已在追踪器中，没有可补充的内容。");
+        fr(D_ARE_ALREADY_IN_THE_TRACKER, "%d d'entre eux sont déjà dans le suivi, sans rien à ajouter.");
+        es(D_ARE_ALREADY_IN_THE_TRACKER, "%d de ellos ya están en el registro y no hay nada que añadir.");
+        de(D_ARE_ALREADY_IN_THE_TRACKER, "%d davon sind schon im Tracker, ohne etwas Neues.");
+        ko(D_ARE_ALREADY_IN_THE_TRACKER, "그중 %d개는 이미 트래커에 있어 추가할 내용이 없습니다.");
+        it(D_ARE_ALREADY_IN_THE_TRACKER, "%d di questi sono già nel tracker e non c'è nulla da aggiungere.");
+
+        ja(NOTHING_NEW_TO_IMPORT, "インポートする新しい内容はありません。");
+        zh(NOTHING_NEW_TO_IMPORT, "没有新的内容可导入。");
+        fr(NOTHING_NEW_TO_IMPORT, "Il n'y a rien de nouveau à importer.");
+        es(NOTHING_NEW_TO_IMPORT, "No hay nada nuevo que importar.");
+        de(NOTHING_NEW_TO_IMPORT, "Es gibt nichts Neues zu importieren.");
+        ko(NOTHING_NEW_TO_IMPORT, "가져올 새 항목이 없습니다.");
+        it(NOTHING_NEW_TO_IMPORT, "Non c'è nulla di nuovo da importare.");
+
+        ja(CHECK_WHAT_TO_IMPORT, "インポートするものにチェックを入れてください。");
+        zh(CHECK_WHAT_TO_IMPORT, "请勾选要导入的内容。");
+        fr(CHECK_WHAT_TO_IMPORT, "Cochez ce qu'il faut importer.");
+        es(CHECK_WHAT_TO_IMPORT, "Marca lo que quieres importar.");
+        de(CHECK_WHAT_TO_IMPORT, "Hake an, was importiert werden soll.");
+        ko(CHECK_WHAT_TO_IMPORT, "가져올 항목을 선택하세요.");
+        it(CHECK_WHAT_TO_IMPORT, "Seleziona cosa importare.");
+
+        ja(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "新しいキャラクター%d人をインポート、%d人を更新、関係を%d件追加しました");
+        zh(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "已导入 %d 个新角色，更新 %d 个，添加 %d 个关系");
+        fr(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "%d nouveaux personnages importés, %d mis à jour, %d relations ajoutées");
+        es(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "Se han importado %d personajes nuevos, actualizado %d y añadido %d relaciones");
+        de(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "%d neue Figuren importiert, %d aktualisiert, %d Beziehungen hinzugefügt");
+        ko(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "새 캐릭터 %d개를 가져오고 %d개를 업데이트했으며 관계 %d개를 추가했습니다");
+        it(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS, "Importati %d nuovi personaggi, aggiornati %d, aggiunte %d relazioni");
+
+        ja(CHARACTER_TRACKER, "Character Tracker");
+        zh(CHARACTER_TRACKER, "Character Tracker");
+        fr(CHARACTER_TRACKER, "Character Tracker");
+        es(CHARACTER_TRACKER, "Character Tracker");
+        de(CHARACTER_TRACKER, "Character Tracker");
+        ko(CHARACTER_TRACKER, "Character Tracker");
+        it(CHARACTER_TRACKER, "Character Tracker");
+
+        ja(LORE_IMPORT_PROMPT, "ロアからのインポートのプロンプト");
+        zh(LORE_IMPORT_PROMPT, "从世界书导入的提示词");
+        fr(LORE_IMPORT_PROMPT, "Prompt de l'import depuis le lore");
+        es(LORE_IMPORT_PROMPT, "Prompt de la importación desde el lore");
+        de(LORE_IMPORT_PROMPT, "Prompt des Imports aus der Lore");
+        ko(LORE_IMPORT_PROMPT, "로어에서 가져오기 프롬프트");
+        it(LORE_IMPORT_PROMPT, "Prompt dell'importazione dal lore");
+
+        ja(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "「AIでロアからキャラクターをインポート」で、ロアブックのエントリから何を読み取るかをモデルに伝えます。空の場合は組み込みのプロンプトを使います。回答の形式はプラグインがその後に追加します。");
+        zh(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "告诉模型在“用 AI 从世界书导入角色”中从世界书条目里读取什么；留空则使用内置提示词。插件会在其后添加回答格式。");
+        fr(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "Indique au modèle ce qu'il doit lire dans les entrées du lorebook pour Importer les personnages du lore avec l'IA ; vide, le prompt intégré est utilisé. Le plugin ajoute ensuite le format de la réponse.");
+        es(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "Indica al modelo qué leer de las entradas del lorebook en Importar personajes del lore con IA; si está vacío se usa el prompt integrado. El plugin añade después el formato de la respuesta.");
+        de(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "Sagt dem Modell, was es beim Import von Figuren mit KI aus den Lorebook-Einträgen lesen soll; leer nimmt den eingebauten Prompt. Das Plugin hängt das Format der Antwort an.");
+        ko(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "'AI로 로어에서 캐릭터 가져오기'에서 모델이 로어북 항목에서 무엇을 읽을지 알려 줍니다. 비워 두면 내장 프롬프트를 사용합니다. 답변 형식은 플러그인이 뒤에 덧붙입니다.");
+        it(THE_PROMPT_OF_IMPORT_CHARACTERS_WITH, "Dice al modello cosa leggere dalle voci del lorebook in Importa i personaggi dal lore con l'IA; se vuoto si usa il prompt integrato. Il plugin aggiunge poi il formato della risposta.");
     }
 }
