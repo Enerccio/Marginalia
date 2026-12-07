@@ -157,6 +157,11 @@ Reasoning models think before they answer. With **Enable Reasoning** checked, Ma
 better planned text, but slower and more expensive responses. Not every API supports the parameter; if requests
 fail with reasoning enabled, turn it off.
 
+Some models take other values: a local model's chat template may want `xhigh` or `off`, and refuse `medium`. Pick
+*Custom* and type the value into **Custom Reasoning Effort**; it is sent exactly as you write it (nothing is sent while
+the field is empty). The providers of extensions (Anthropic, Google Gen AI, Grok) do not use the text and let the model
+think at its default.
+
 When the model returns its reasoning (as `reasoning_content` or `reasoning`, depending on the server), it is shown
 above the generated part under **View Reasoning**. The reasoning is not part of the story and is not sent back to the
 model, unless you set **Send the thinking back** (below).

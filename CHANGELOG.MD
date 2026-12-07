@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Custom reasoning effort.** The AI dialog has a *Custom* reasoning effort with a text field: the text is sent as
+  `reasoning_effort` exactly as written, for models whose chat template takes other values (`xhigh`, `off`) or refuses
+  some of the four (platform). The providers of extensions do not use it (their model thinks at its default; Anthropic's
+  budget models get 8 192 tokens). Plugins: `ReasoningEffort.CUSTOM`, `AI.getCustomReasoningEffort()`.
 - **Maximizing a tab.** A double click on the name of a tab of the story editor (or of the full-screen lorebook editor) shows
   it alone in the whole window, another double click brings the panels back as they were. Not saved with the book (platform).
   Plugins: `TabDock.maximize(id)`, `unmaximize()`, `getMaximizedId()`; also `JavascriptLibrary.forwardPastedImages(element,
