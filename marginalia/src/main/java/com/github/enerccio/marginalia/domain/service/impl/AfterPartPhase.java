@@ -8,6 +8,8 @@ import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.GenerationListener;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.impl.generation.AfterPart;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
@@ -20,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestAttributes;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
@@ -67,6 +70,8 @@ final class AfterPartPhase {
     private final TurnInput input;
     private final Object page;
     private final Map<String, Object> properties;
+    private final SettingService settingService;
+    private final Runs.Run pausedWith;
     private final List<Runnable> stopActions = new CopyOnWriteArrayList<>();
     private final List<Step> steps = new ArrayList<>();
     private volatile boolean stopped;
@@ -75,7 +80,8 @@ final class AfterPartPhase {
 
     AfterPartPhase(Localization loc, ChatMessageService chatMessageService, ManuscriptService manuscriptService, ExecutorService executor,
                    RequestAttributes attributes, GenerationListener listener, Manuscript book, ChatMessage part, GenerationRequest request,
-                   AI ai, Protocol protocol, TurnInput input, Object page, Map<String, Object> properties) {
+                   AI ai, Protocol protocol, TurnInput input, Object page, Map<String, Object> properties, SettingService settingService,
+                   Runs.Run pausedWith) {
         this.loc = loc;
         this.chatMessageService = chatMessageService;
         this.manuscriptService = manuscriptService;
@@ -90,6 +96,21 @@ final class AfterPartPhase {
         this.input = input;
         this.page = page;
         this.properties = Collections.synchronizedMap(new HashMap<>(properties));
+        this.settingService = settingService;
+        this.pausedWith = pausedWith;
+    }
+
+    /**
+     * How long a paused run waits before its next step, the setting of the user ({@link UserSetting#pauseTimeout()}); read on a thread
+     * in the user's request scope.
+     */
+    static Duration pauseTimeout(SettingService settingService) {
+        try {
+            return settingService.getOrCreate(UserSetting.class).pauseTimeout();
+        } catch (Exception e) {
+            log.debug("The pause of the user could not be read: {}", e.getMessage(), e);
+            return Duration.ofMinutes(UserSetting.DEFAULT_PAUSE_MINUTES);
+        }
     }
 
     /**
@@ -136,7 +157,7 @@ final class AfterPartPhase {
         position = chatMessageService.getBranchFromLeaf(stored).size();
         // the part stays where and what it is until its text is final; the cards show the phase
         run = Runs.run(Runs.AFTER_PART, this::label).container(storedBook).hold(stored, Runs.Mode.STRUCTURE).page(page)
-                .onStop(this::stopped).start();
+                .onStop(this::stopped).pausable(() -> pauseTimeout(settingService)).pausedWith(pausedWith).start();
         run.setAdopts(true);
         Step failed = null;
         Throwable failure = null;
@@ -162,7 +183,7 @@ final class AfterPartPhase {
                     if (step.binding.mode() != AfterPart.Mode.SEQUENTIAL) {
                         continue;
                     }
-                    if (stopped) {
+                    if (stopped || held()) {
                         break;
                     }
                     Throwable error = runStep(step);
@@ -172,7 +193,7 @@ final class AfterPartPhase {
                     }
                 }
                 List<Step> parallel = ofStage.stream().filter(step -> step.binding.mode() == AfterPart.Mode.PARALLEL).toList();
-                if (!stopped && !parallel.isEmpty()) {
+                if (!stopped && !parallel.isEmpty() && !held()) {
                     Map<Step, Future<Throwable>> running = new LinkedHashMap<>();
                     for (Step step : parallel) {
                         running.put(step, executor.submit(() -> {
@@ -204,6 +225,21 @@ final class AfterPartPhase {
             run.end(outcome);
         }
         return outcome;
+    }
+
+    /**
+     * The pause between two steps: while the run is paused (or the run it is paused with) the next step waits.
+     *
+     * @return whether it was stopped meanwhile
+     */
+    private boolean held() {
+        try {
+            run.awaitResume();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            run.stop();
+        }
+        return stopped;
     }
 
     /** What the author is told when the phase was stopped or failed: where, and what did not run. */

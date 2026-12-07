@@ -861,6 +861,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "쓰는 동안 요약하기");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "요약 없는 텍스트가 이보다 길면 요약(토큰)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "최신 텍스트를 요약 없이 남기기(토큰)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "일시 정지된 실행이 기다리는 시간(분)");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1615,6 +1616,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "주의 문구 목록에 걸린 항목의 주석 내용입니다. 메모에서 {{match}}는 찾은 단어, {{phrase}}는 목록의 항목입니다. 템플릿이 없는 항목에는 기본 메모가 붙습니다.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "'확장 API에서만'을 켜면 책이 HTTP API의 책 목록에서 빠지고(모든 책을 요청한 프로그램에는 보입니다), 끄면 다시 목록에 나옵니다. 그다음 책을 체크하세요. 에이전트가 작업 중인 책은 회색으로 표시되며 바꿀 수 없습니다.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "완료되지 않은 다음 장면들을 차례로 쓰며, 각 장면마다 생성된 파트 다음의 처리를 모두 실행합니다");
+        setValue(M_L.HELP_PAUSE_MINUTES, "실행 패널의 일시 정지는 생성된 파트 뒤에 이어지는 작업(과 플래너의 자동으로 쓰기)이 진행 중인 단계를 끝낸 뒤 다음 단계 전에 기다리게 합니다. 이 시간(분)이 지나면 저절로 계속하며, 0이면 재개를 누를 때까지 기다립니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

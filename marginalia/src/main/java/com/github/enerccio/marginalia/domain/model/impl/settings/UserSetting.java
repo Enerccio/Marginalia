@@ -16,6 +16,7 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Transient;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -263,6 +264,17 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Integer statisticsKeepMonths;
 
+    /** The minutes a paused run waits before it goes on when no other value is set. */
+    public static final int DEFAULT_PAUSE_MINUTES = 15;
+
+    /**
+     * How many minutes a paused run (what follows a generated part, the planner's Write automatically) waits before its next step
+     * when the user does not resume it; null is {@link #DEFAULT_PAUSE_MINUTES}, zero waits until the user resumes it.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Integer pauseMinutes;
+
     public boolean isStatisticsRecording() {
         return statisticsRecording == null || statisticsRecording;
     }
@@ -277,6 +289,20 @@ public class UserSetting extends BaseUserSetting {
 
     public void setStatisticsKeepMonths(Integer statisticsKeepMonths) {
         this.statisticsKeepMonths = statisticsKeepMonths;
+    }
+
+    public Integer getPauseMinutes() {
+        return pauseMinutes;
+    }
+
+    public void setPauseMinutes(Integer pauseMinutes) {
+        this.pauseMinutes = pauseMinutes;
+    }
+
+    /** How long a paused run waits before it goes on by itself, {@link Duration#ZERO} until the user resumes it. */
+    public Duration pauseTimeout() {
+        int minutes = pauseMinutes == null ? DEFAULT_PAUSE_MINUTES : Math.max(0, pauseMinutes);
+        return Duration.ofMinutes(minutes);
     }
 
     public Integer getDailyGoalWords() {

@@ -862,6 +862,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Résumer pendant l'écriture");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Résumer quand le texte sans résumé dépasse (jetons)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Garder le texte le plus récent sans résumé (jetons)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "Minutes d'attente d'une exécution en pause");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1616,6 +1617,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Ce que dit l'annotation d'une occurrence de la liste de phrases à surveiller. Dans la note, {{match}} est le texte trouvé et {{phrase}} l'entrée de la liste. Une entrée sans modèle reçoit une note intégrée.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Cochez « Seulement dans l'API étendue » pour retirer les livres de la liste des livres de l'API HTTP (les programmes les voient quand ils demandent tous les livres), ou décochez-le pour les lister de nouveau, puis cochez les livres. Les livres sur lesquels travaille un agent sont grisés et ne peuvent pas être modifiés.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Écrit les prochaines scènes non faites, l'une après l'autre, chacune avec tout ce qui suit une partie générée");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pause, dans le panneau des exécutions, laisse ce qui suit une partie générée (et Écrire automatiquement du planificateur) terminer l'étape en cours, puis attendre avant la suivante. Après ce nombre de minutes, l'exécution reprend d'elle-même ; 0 attend que vous cliquiez sur Reprendre.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Résume tout jusqu'ici et remplace les tours précédents par le résumé, pour libérer le contexte. L'argument, s'il y en a un, indique sur quoi le résumé doit insister.");

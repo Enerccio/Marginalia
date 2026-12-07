@@ -861,6 +861,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Beim Schreiben zusammenfassen");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Zusammenfassen, wenn der Text ohne Zusammenfassung mehr hat als (Tokens)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Den neuesten Text ohne Zusammenfassung lassen (Tokens)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "Minuten, die ein pausierter Lauf wartet");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1615,6 +1616,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Was die Annotation eines Treffers der Phrasen-Beobachtungsliste sagt. In der Notiz ist {{match}} der gefundene Text und {{phrase}} der Eintrag der Liste. Ein Eintrag ohne Vorlage bekommt eine eingebaute Notiz.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Aktiviere „Nur in der erweiterten API“, damit die Bücher nicht in der Bücherliste der HTTP-API stehen (Programme sehen sie, wenn sie nach allen Büchern fragen), oder deaktiviere es, um sie wieder aufzulisten; dann hake die Bücher an. Bücher, an denen ein Agent arbeitet, sind ausgegraut und können nicht geändert werden.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Schreibt die nächsten nicht erledigten Szenen nacheinander, jede mit allem, was auf einen generierten Teil folgt");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pausieren im Bereich der Läufe lässt, was auf einen generierten Abschnitt folgt (und Automatisch schreiben des Planers), den laufenden Schritt beenden und vor dem nächsten warten. Nach so vielen Minuten geht es von selbst weiter; 0 wartet, bis Sie auf Fortsetzen klicken.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");

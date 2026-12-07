@@ -862,6 +862,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "写作时生成摘要");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "未摘要文本超过此值时生成摘要(令牌)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "保留最新文本不摘要(令牌)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "暂停的运行等待的分钟数");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1616,6 +1617,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "监视短语列表命中时批注的内容。备注中 {{match}} 是找到的文字，{{phrase}} 是列表中的条目。没有模板的条目会使用内置备注。");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "勾选“仅在扩展 API 中”可让这些书不出现在 HTTP API 的书籍列表中（请求全部书籍的程序仍能看到），取消勾选则重新列出；然后勾选书籍。代理正在处理的书显示为灰色，无法更改。");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "依次写作接下来未完成的场景,每个场景都运行生成部分之后的全部处理");
+        setValue(M_L.HELP_PAUSE_MINUTES, "运行面板中的“暂停”会让生成的部分之后的处理（以及规划器的“自动写作”）完成进行中的步骤，然后在下一步之前等待。超过这么多分钟后会自动继续；0 表示一直等到你点击“继续”。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

@@ -61,6 +61,9 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
     @Lazy
     private ManuscriptService manuscriptService;
 
+    @Autowired
+    private SettingService settingService;
+
     private List<GenerationStep> installedSteps;
     private final Map<GenerationStepType, GenerationStep> steps = new LinkedHashMap<>();
     private final Map<Events, List<GenerationEvent>> listeners = new ConcurrentHashMap<>();
@@ -153,6 +156,7 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         generationEngine.properties.put(GenerationProperties.RUN_ID, UUID.randomUUID().toString());
         generationEngine.requestAttributes = attributes;
         generationEngine.afterPart = options.afterPart();
+        generationEngine.pausedWith = options.pausedWith();
         try {
             generationEngine.executeNextStep();
         } catch (RuntimeException e) {
@@ -228,6 +232,7 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         private Runs.Run run;
         // whether what the book does after a part follows a completed generation
         private boolean afterPart;
+        private Runs.Run pausedWith;
 
         public GenerationEngine() {
 
@@ -443,7 +448,8 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                 return;
             }
             new AfterPartPhase(loc, chatMessageService, manuscriptService, taskExecutor, requestAttributes, uiListener, manuscript,
-                    chatMessage, generationRequest, ai, protocol, turnInput, run.getPage(), properties).start(afterPartBindings);
+                    chatMessage, generationRequest, ai, protocol, turnInput, run.getPage(), properties, settingService, pausedWith)
+                    .start(afterPartBindings);
         }
 
         /**

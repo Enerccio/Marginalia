@@ -152,6 +152,7 @@ public class UserPart implements WorkspaceComponent {
     private ComboBox<BackupStrategy> backupStrategyCombo;
     private IntegerField backupStrategyValueField;
     private IntegerField storyPartsLimitField;
+    private IntegerField pauseMinutesField;
     private IntegerField dailyGoalWordsField;
     private IntegerField dailyGoalMinutesField;
     private Checkbox statisticsRecordingBox;
@@ -250,6 +251,7 @@ public class UserPart implements WorkspaceComponent {
         defaultsFormLayout.add(defaultAnnotateModelCombo, defaultAnnotateProtocolCombo);
         defaultsFormLayout.add(new HorizontalLayout(backupStrategyCombo, backupStrategyValueField));
         defaultsFormLayout.add(storyPartsLimitField);
+        defaultsFormLayout.add(pauseMinutesField);
         defaultsFormLayout.add(historyLimitField);
         defaultsFormLayout.add(dailyGoalWordsField, dailyGoalMinutesField);
         defaultsFormLayout.add(statisticsRecordingBox, statisticsKeepMonthsField);
@@ -581,6 +583,13 @@ public class UserPart implements WorkspaceComponent {
         storyPartsLimitField.setClearButtonVisible(true);
         storyPartsLimitField.setHelperText(loc.getValue(M_L.HELP_STORY_PARTS_LIMIT));
 
+        pauseMinutesField = new IntegerField(loc.getValue(M_L.LABEL_PAUSE_MINUTES));
+        pauseMinutesField.setWidthFull();
+        pauseMinutesField.setMin(0);
+        pauseMinutesField.setStepButtonsVisible(true);
+        pauseMinutesField.setPlaceholder(String.valueOf(UserSetting.DEFAULT_PAUSE_MINUTES));
+        pauseMinutesField.setHelperText(loc.getValue(M_L.HELP_PAUSE_MINUTES));
+
         historyLimitField = new HistoryLimitField(loc.getValue(M_L.LABEL_HISTORY_MAX_VERSIONS));
 
         dailyGoalWordsField = goalField(M_L.LABEL_DAILY_GOAL_WORDS);
@@ -780,6 +789,11 @@ public class UserPart implements WorkspaceComponent {
     /**
      * Sends a message to the address as it stands in the field, saved or not, and tells what the service answered.
      */
+    /** The stored pause minutes: null for the default (empty or the default value), else at least zero. */
+    private static Integer storedPauseMinutes(Integer value) {
+        return value == null || value == UserSetting.DEFAULT_PAUSE_MINUTES ? null : Math.max(0, value);
+    }
+
     private static Integer positiveOrNull(Integer value) {
         return value != null && value > 0 ? value : null;
     }
@@ -943,6 +957,7 @@ public class UserPart implements WorkspaceComponent {
             updateBackupStrategyValueField(strategy);
 
             storyPartsLimitField.setValue(userSetting.getStoryPartsLimit());
+            pauseMinutesField.setValue(userSetting.getPauseMinutes() == null ? UserSetting.DEFAULT_PAUSE_MINUTES : userSetting.getPauseMinutes());
             historyLimitField.load(userSetting.getHistoryMaxVersions(), manuscriptService.resolvePermissionHistoryLimit());
             dailyGoalWordsField.setValue(userSetting.getDailyGoalWords());
             dailyGoalMinutesField.setValue(userSetting.getDailyGoalMinutes());
@@ -1219,6 +1234,7 @@ public class UserPart implements WorkspaceComponent {
             Integer storyPartsLimit = storyPartsLimitField.getValue();
             userSetting.setStoryPartsLimit(storyPartsLimit != null && storyPartsLimit > 0 ? storyPartsLimit : null);
             userSetting.setHistoryMaxVersions(historyLimitField.getValue());
+            userSetting.setPauseMinutes(storedPauseMinutes(pauseMinutesField.getValue()));
             userSetting.setDailyGoalWords(dailyGoalWordsField.getValue());
             userSetting.setDailyGoalMinutes(dailyGoalMinutesField.getValue());
             userSetting.setStatisticsRecording(statisticsRecordingBox.getValue() ? null : Boolean.FALSE);

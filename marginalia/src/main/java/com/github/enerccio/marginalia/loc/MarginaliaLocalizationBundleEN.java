@@ -861,6 +861,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Summarize while writing");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Summarize when the text without a summary is over (tokens)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Keep the newest text without a summary (tokens)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "Minutes a paused run waits");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1615,6 +1616,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "What the annotation of a hit of the phrase watch list says. In the note {{match}} is the words found and {{phrase}} the entry of the list. An entry without a template gets a built-in note.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Tick Only in the extended API to leave the books out of the book list of the HTTP API (programs see them when they ask for all books), or untick it to list them again, then check the books. Books an agent works on are grayed out and can't be changed.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Writes the next scenes that are not done, one after another, each with everything that follows a generated part");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pause in the panel of the runs lets what follows a generated part (and Write automatically of the planner) finish its step in progress, then wait before the next one. After this many minutes it goes on by itself; 0 waits until you press Resume.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

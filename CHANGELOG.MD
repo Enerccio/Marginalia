@@ -9,6 +9,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Pausing what follows a part.** The entry of what follows a generated part (annotation, redraft, translations,
+  trackers, audio) and the planner's **Write automatically** have **Pause** in the panel of the runs: the step in progress
+  finishes, the next one waits, for example to fix the notes before the redraft, until **Resume** or after **Minutes a paused
+  run waits** (a new setting, 15 by default, 0 waits until Resume) (platform). Plugins: `GenerationOptions.withPausedWith(run)`.
 - **Custom reasoning effort.** The AI dialog has a *Custom* reasoning effort with a text field: the text is sent as
   `reasoning_effort` exactly as written, for models whose chat template takes other values (`xhigh`, `off`) or refuses
   some of the four (platform). The providers of extensions do not use it (their model thinks at its default; Anthropic's

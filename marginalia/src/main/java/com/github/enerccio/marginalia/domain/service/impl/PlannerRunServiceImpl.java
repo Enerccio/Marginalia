@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.domain.service.impl;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.domain.components.SummaryPlanner;
@@ -57,6 +58,9 @@ public class PlannerRunServiceImpl implements PlannerRunService {
     @Autowired
     private SummaryService summaryService;
 
+    @Autowired
+    private SettingService settingService;
+
     /** The runs of the books, by the id of the book. */
     private final Map<Long, Runs.Run> running = new ConcurrentHashMap<>();
 
@@ -81,7 +85,8 @@ public class PlannerRunServiceImpl implements PlannerRunService {
             if (before != null && !before.isEnded()) {
                 throw new IllegalStateException(loc.getValue(M_L.MSG_PLANNER_RUN_BUSY));
             }
-            Runs.Builder builder = Runs.run(SOURCE, job::label).container(stored).quiet().onStop(job::stop);
+            Runs.Builder builder = Runs.run(SOURCE, job::label).container(stored).quiet().onStop(job::stop)
+                    .pausable(() -> AfterPartPhase.pauseTimeout(settingService));
             if (shownIn.page() != null) {
                 builder.page(shownIn.page());
             }
@@ -194,6 +199,7 @@ public class PlannerRunServiceImpl implements PlannerRunService {
             String failure = null;
             try (InRequestScope _ = new InRequestScope(attributes); Runs.Binding _ = run.bind()) {
                 for (String uuid : scenes) {
+                    hold();
                     if (stopped) {
                         throw new Stopped();
                     }
@@ -211,6 +217,7 @@ public class PlannerRunServiceImpl implements PlannerRunService {
                     plannerService.setDone(book, uuid, true);
                     tellWritten();
                     if (options.summarize()) {
+                        hold();
                         summarizing = true;
                         run.relabel();
                         summarize();
@@ -245,6 +252,19 @@ public class PlannerRunServiceImpl implements PlannerRunService {
             }
         }
 
+        /** The pause before the next step (a scene, the summaries): while the run is paused it waits. */
+        private void hold() throws Stopped {
+            try {
+                run.awaitResume();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new Stopped();
+            }
+            if (stopped) {
+                throw new Stopped();
+            }
+        }
+
         private void tellWritten() {
             try {
                 display.sceneWritten();
@@ -262,7 +282,8 @@ public class PlannerRunServiceImpl implements PlannerRunService {
             GenerationRequest request = GenerationRequest.newMessage();
             GenerationView view = display.view();
             GenerationListener shown = view == null ? null : view.show(fresh, request);
-            GenerationOptions generationOptions = GenerationOptions.defaults().withContext(attributes);
+            // a pause of this run holds what follows the part too: the user may look at the scene before its redraft
+            GenerationOptions generationOptions = GenerationOptions.defaults().withContext(attributes).withPausedWith(run);
             Object page = shown != null ? view.getPage() : display.page();
             if (page != null) {
                 generationOptions = generationOptions.withPage(page);

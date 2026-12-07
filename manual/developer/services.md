@@ -617,6 +617,10 @@ object is in (`containerOf`) and the title of a book come from a `RunScope`, set
   request; `RunsOnPage.listenText` throttles it for a page). A plain change of a run (`addListener`) is not a piece of text.
 - **Waiting for the user** (`setWaitingForUser`: a proposal of the Knowledge Tracker to review), **stopping** (`isStopping()` from
   `stop()` until the end), `setOnStop` for a run whose stop exists only after it started (a batch makes its token later).
+- **The pause** (`Builder.pausable(timeout)`, `pause()` / `resume()`, the gate `awaitResume()` the work calls between steps): the
+  phase after a part (`AfterPartPhase`) and the planner's run (`PlannerRunServiceImpl`) are pausable, with the user's
+  `UserSetting.pauseTimeout()`; the phase of a part the planner wrote is `pausedWith` the planner's run
+  (`GenerationOptions.withPausedWith`). See [After the part → The pause](plugins/after-part.md#the-pause).
 - **The notification at the end** (`Builder.notifies(source, automatic, detail)`): when the run ends and the page that started it
   is gone, the panel of one live page of the user (`claimNotice()` picks it) sends the notification of the source with the
   outcome; the page that started it sends its own as before. Used by the resummary (`NotificationService.RESUMMARIZE`).

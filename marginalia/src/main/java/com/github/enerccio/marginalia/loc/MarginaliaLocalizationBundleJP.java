@@ -861,6 +861,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "執筆中に要約する");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "要約のないテキストがこれを超えたら要約(トークン)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "最新のテキストを要約せずに残す(トークン)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "一時停止した実行が待つ時間（分）");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1615,6 +1616,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "要注意フレーズ一覧に一致したときの注釈の内容です。メモの中の {{match}} は見つかった語句、{{phrase}} は一覧のエントリーです。テンプレートのないエントリーには既定のメモが付きます。");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "「拡張APIのみ」をオンにすると、本はHTTP APIの本の一覧に載らなくなります（すべての本を求めたプログラムには見えます）。オフにすると再び一覧に載ります。そのうえで本にチェックを入れてください。エージェントが作業中の本はグレー表示され、変更できません。");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "未完了の次のシーンを、生成パートの後の処理も含めて順に執筆します");
+        setValue(M_L.HELP_PAUSE_MINUTES, "実行パネルの「一時停止」は、生成されたパートの後に続く処理（とプランナーの「自動で書く」）の実行中のステップを最後まで行い、次のステップの前で待たせます。この分数が過ぎると自動で続行します。0 にすると「再開」を押すまで待ちます。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

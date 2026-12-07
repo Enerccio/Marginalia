@@ -862,6 +862,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Riassumi durante la scrittura");
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Riassumi quando il testo senza riassunto supera (token)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Lascia senza riassunto il testo più recente (token)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "Minuti di attesa di un'esecuzione in pausa");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1616,6 +1617,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Ciò che dice l'annotazione di un'occorrenza dell'elenco di frasi da sorvegliare. Nella nota {{match}} è il testo trovato e {{phrase}} la voce dell'elenco. Una voce senza modello riceve una nota predefinita.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Spunta «Solo nell'API estesa» per togliere i libri dall'elenco dei libri dell'API HTTP (i programmi li vedono quando chiedono tutti i libri), oppure toglila per elencarli di nuovo, poi spunta i libri. I libri su cui lavora un agente sono in grigio e non si possono cambiare.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Scrive le prossime scene non fatte, una dopo l'altra, ognuna con tutto ciò che segue una parte generata");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pausa, nel pannello delle esecuzioni, lascia che ciò che segue una parte generata (e Scrivi automaticamente del pianificatore) finisca il passo in corso, poi attenda prima del successivo. Dopo questi minuti riprende da sola; 0 attende finché non premi Riprendi.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

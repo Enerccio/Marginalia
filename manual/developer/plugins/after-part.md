@@ -111,5 +111,18 @@ The phase is one run of the registry, `Runs.AFTER_PART` (*After part 14: Annotat
 stops it. The deprecated hook `AutoAnnotate.finished` is still called, in the page that generated, when the text-changing stages are
 over (the listener's `onPartFinal`), not when they were stopped or failed.
 
+## The pause
+
+The phase's run is **pausable** (`Runs.Builder.pausable`, the timeout is the user's `UserSetting.pauseTimeout()`: `pauseMinutes`,
+null is `DEFAULT_PAUSE_MINUTES` = 15, 0 waits until Resume, read when the phase holds). Before every sequential step and before the
+parallel steps of a stage the phase calls `Run.awaitResume()`: while the author paused it (**Pause** in the panel) the step in hand
+finishes and the next one waits there, until **Resume**, **Stop**, the end of the run or the timeout. A step needs nothing for it: it
+is never paused in the middle. The gate runs on the phase's worker, which stays bound to the run, so the sweeper leaves a held phase alone.
+
+The planner's run is pausable too: it calls `awaitResume()` before every scene and before the summaries, and it generates with
+`GenerationOptions.withPausedWith(run)`, so the phase of its part is `pausedWith` the planner's run: a pause of the planner also
+holds that phase before its next step (the author looks at the scene before its annotation, or at the notes before the redraft).
+**Resume** on either entry resumes both; the timeout of a gate ends the pause of both, as a Resume would.
+
 See [Generation pipeline → After the part](../generation-pipeline.md#after-the-part) and
 [the runs](../services.md#the-runs-and-what-they-hold).
