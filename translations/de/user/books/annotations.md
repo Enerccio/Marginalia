@@ -5,9 +5,9 @@ order: 95
 
 # Anmerkungen
 
-Eine **Anmerkung** ist eine Notiz für dich über eine Passage eines Teils, zum Beispiel *schwache Szene*, *Zeitablauf stimmt nicht*, *überarbeiten*. Sie funktioniert wie ein Kommentar in einer Textverarbeitung: Der Text der Geschichte bleibt unverändert, die Passage wird nur markiert, und die Notiz steht daneben. Notizen können auch von einem Modell oder von einer [Erweiterung](../extensions/index.md) stammen, die die Geschichte prüft.
+Eine **Anmerkung** ist eine Notiz für dich zu einer Textstelle in einem Teil: *schwache Szene*, *Zeitablauf stimmt nicht*, *nochmal ansehen*. Sie funktioniert wie ein Kommentar in einer Textverarbeitung: Der Text der Geschichte bleibt sauber, die Stelle wird nur markiert, und die Notiz steht daneben. Notizen können auch von einem Modell oder von einer [Erweiterung](../extensions/index.md) stammen, die die Geschichte prüft.
 
-Eine Anmerkung ist **für den Autor bestimmt**. Sie wird nicht an das Modell geschickt, außer du legst das für diese Notiz ausdrücklich fest, siehe [Eine Notiz an das Modell geben](#giving-a-note-to-the-model).
+Eine Anmerkung ist **für den Autor** bestimmt. Sie wird nicht an das Modell geschickt, es sei denn, du legst das für die jeweilige Notiz fest, siehe [Eine Notiz an das Modell geben](#giving-a-note-to-the-model).
 
 <a id="what-an-annotation-is"></a>
 
@@ -15,172 +15,174 @@ Eine Anmerkung ist **für den Autor bestimmt**. Sie wird nicht an das Modell ges
 
 | | |
 |---|---|
-| **Passage** | Die Wörter, auf die sich die Notiz bezieht, oder der **ganze Teil**. |
-| **Note** | Was du dir merken möchtest. |
-| **Type** | Ein optionales Wort, das du wählst (*Kontinuität*, *Stil*, *Tempo* ...). |
-| **Source** | Wer sie geschrieben hat: du, ein Modell (*AI*), ein *Agent* oder eine *Erweiterung*. Die Markierung im Text hat für jede Quelle eine andere Farbe. |
-| **Status** | *Open*, *Resolved*, *Dismissed* oder *Orphaned*. Im Text werden nur offene Notizen markiert. |
+| **Textstelle** | Die Wörter, um die es in der Notiz geht, oder der **ganze Teil**. |
+| **Notiz** | Was du dir merken möchtest. |
+| **Typ** | Ein optionales Wort, das du selbst wählst (*Kontinuität*, *Stil*, *Tempo*...). |
+| **Quelle** | Wer sie geschrieben hat: du, ein Modell (*AI*), ein *agent* oder eine *extension*. Die Markierung im Text hat für jede Quelle eine andere Farbe. |
+| **Status** | *Open*, *Resolved*, *Dismissed* oder *Orphaned*. Nur offene Notizen werden im Text markiert. |
 
-Ein Teil kann beliebig viele Anmerkungen haben, auch zu sich überlappenden Passagen.
+Ein Teil kann beliebig viele Anmerkungen haben, auch auf sich überschneidenden Textstellen.
 
 <a id="making-an-annotation"></a>
 
 ## Eine Anmerkung erstellen
 
-**Zu einer Passage.** Markiere die Wörter im Text des Teils (sie können Formatierungen enthalten, die Markierung muss nicht genau passen). Dann führe einen **Rechtsklick** aus (auf dem Telefon ein langes Drücken) und wähle **Annotate selection**, oder drücke die zugehörige [Taste](story-editor.md#keyboard-shortcuts) (`a`). Das Fenster zeigt die Passage. Schreibe die Notiz, optional einen Typ, und lege fest, ob das Modell die Notiz erhält. Dann klicke auf **Save**. Das Menü (☰) des Teils hat keinen solchen Eintrag: Beim Öffnen geht die Markierung verloren. Das Kontextmenü mit dem Rechtsklick enthält **Annotate selection**, [**Redraft selection**](story-editor.md#redrafting-only-a-passage) und **Copy**. Es ersetzt das des Browsers auf dem Text eines Teils, daher hat es auch **Copy**. Während der Teil bearbeitet wird, wird die Markierung im Editor verwendet; die Änderung wird vorher gespeichert.
+**Zu einer Textstelle.** Markiere die Wörter im Text des Teils (sie dürfen formatiert sein, und die Auswahl muss nicht exakt sein), mache dann einen **Rechtsklick** darauf (auf dem Telefon: lange drücken) und wähle **Annotate selection**, oder drücke die zugehörige [Taste](story-editor.md#keyboard-shortcuts) (`a`). Das Fenster zeigt die Textstelle; schreibe die Notiz, gib optional einen Typ an, lege fest, ob das Modell die Notiz bekommt, und klicke auf **Save**. Das Menü (☰) des Teils hat keinen solchen Eintrag: Wenn du es öffnest, geht die Auswahl verloren. Das Rechtsklick-Menü enthält **Annotate selection**, [**Redraft selection**](story-editor.md#redrafting-only-a-passage) und **Copy**. Es ersetzt beim Text eines Teils das Menü des Browsers, deshalb gibt es dort auch **Copy**. Während der Teil bearbeitet wird, gilt die Auswahl im Editor: Die Bearbeitung wird zuerst gespeichert.
 
 **Zum ganzen Teil.** Wähle **Annotate part** im Menü des Teils.
 
 **Mit einem Modell.** Wähle **Annotate with AI**, siehe [unten](#letting-a-model-annotate).
 
-**Über die Kommandozeile** (und für Erweiterungen): [`/create-annotation`](../commands/index.md#annotations).
+**Von der Kommandozeile aus** (und für Erweiterungen): [`/create-annotation`](../commands/index.md#annotations).
 
-![Das Kontextmenü beim Rechtsklick auf den Text eines Teils](../../images/story-text-menu.png)
+![Das Rechtsklick-Menü im Text eines Teils](../../images/story-text-menu.png)
 
-![Das Fenster einer neuen Anmerkung](../../images/annotation-dialog.png)
+![Das Fenster für eine neue Anmerkung](../../images/annotation-dialog.png)
 
 <a id="reading-the-annotations"></a>
 
-## Anmerkungen lesen
+## Die Anmerkungen lesen
 
-Eine Passage mit einer offenen Notiz ist mit einer **Wellenlinie** unterstrichen. Die Farbe zeigt, wer die Notiz geschrieben hat: blau für dich, orange für ein Modell, grün für einen Agenten, rot für eine Erweiterung. Eine Notiz innerhalb einer anderen wird tiefer unterstrichen, damit beide sichtbar sind.
+Eine Textstelle mit einer offenen Notiz ist mit einer **Wellenlinie** unterstrichen, deren Farbe zeigt, wer die Notiz geschrieben hat (blau du, orange ein Modell, grün ein Agent, rot eine Erweiterung). Eine Notiz innerhalb einer anderen wird tiefer unterstrichen, sodass beide sichtbar sind.
 
-![Die Notiz einer unterstrichenen Passage, geöffnet an der Markierung](../../images/annotation-popover.png)
+![Die Notiz zu einer unterstrichenen Textstelle, direkt an der Markierung geöffnet](../../images/annotation-popover.png)
 
-- **Klicke auf den unterstrichenen Text**, um die Notizen zu sehen, die diese Stelle abdecken (alle, wenn sich Passagen überlappen). Sie öffnen sich neben dem Text. Auf dem Telefon tippst du auf die Passage.
-- Eine **Sprechblase mit einer Zahl** im Kopf eines Teils zählt die Notizen des Teils, die eine Prüfung brauchen. Klicke darauf, um alle zu sehen, auch die, die sich auf den ganzen Teil beziehen, und die, deren Passage verloren ging.
-- Am **Rand** (das Zahnradmenü der Geschichte, **Annotations in the margin**; nur am Desktop, und deine Einstellung wird gespeichert) stehen die Notizen aller Teile in einer Spalte links neben dem Text, in der Reihenfolge ihrer Passagen, statt im Popover. Die Notiz unter dem Mauszeiger und ihre unterstrichene Passage werden gemeinsam hervorgehoben, und ein Klick auf eine Passage holt ihre Notiz ins Blickfeld. Es sind dieselben Notizen (auflösen, bearbeiten ...). Gelöste und verworfene Notizen werden dort nicht angezeigt, weil sie auch nicht unterstrichen sind.
-- Der Tab **Annotations** listet die Notizen des ganzen Buches auf, gruppiert nach Teil in der Reihenfolge der Geschichte, mit einem Filter (*Need a look*, *Closed*, *All*). **Show in story** (oder die Nummer des Teils) bringt dich zum Teil.
+- **Klicke auf den unterstrichenen Text**, um die Notizen zu sehen, die diese Stelle abdecken (alle, wo sich Textstellen überschneiden). Sie öffnen sich neben dem Text; auf dem Telefon tippst du auf die Textstelle.
+- Eine **Sprechblase mit einer Zahl** in der Kopfzeile eines Teils zählt die Notizen des Teils, die du dir ansehen solltest. Klicke darauf, um alle zu sehen, auch die zum ganzen Teil und die, die ihre Textstelle verloren haben.
+- Am **Rand** (Zahnradmenü der Geschichte, **Annotations in the margin**; nur am Desktop, und die Einstellung wird für dich gespeichert) stehen die Notizen jedes Teils in einer Spalte links vom Text, in der Reihenfolge ihrer Textstellen, statt im Popover. Die Notiz unter dem Mauszeiger und ihre unterstrichene Textstelle werden gemeinsam hervorgehoben, und ein Klick auf eine Textstelle holt ihre Notiz ins Blickfeld. Es sind dieselben Notizen (erledigen, bearbeiten...); erledigte und verworfene Notizen werden dort nicht angezeigt, so wie sie auch nicht unterstrichen sind.
+- Der Tab **Annotations** listet die Notizen des ganzen Buchs auf, nach Teilen gruppiert in der Reihenfolge der Geschichte, mit einem Filter (*Need a look*, *Closed*, *All*). **Show in story** (oder die Nummer des Teils) bringt dich zum Teil.
 
 ![Die Notizen am Rand eines Teils](../../images/annotations-margin.png)
 
 ![Der Tab Annotations](../../images/annotations-tab.png)
 
-Jede Notiz zeigt, wer sie geschrieben hat, ihren Typ, ihren Status, die Passage, die Notiz und diese Aktionen:
+Jede Notiz zeigt, wer sie geschrieben hat, ihren Typ, ihren Status, die Textstelle, die Notiz selbst und diese Aktionen:
 
 | | |
 |---|---|
 | ✓ **Resolve** | Das Problem ist erledigt. Die Notiz verschwindet aus dem Text und bleibt in der Liste. |
-| ✗ **Dismiss** | Die Notiz lohnt die Mühe nicht. Ansonsten wie bei **Resolve**. |
+| ✗ **Dismiss** | Es lohnt sich nicht, sich mit der Notiz zu befassen. Ansonsten wie oben. |
 | ↶ **Reopen** | Holt eine geschlossene Notiz zurück. |
 | ✎ **Edit** | Ändert die Notiz und den Typ. |
-| 🗑 **Delete** | Löscht die Notiz; sie kann aus dem [Papierkorb](../trash.md) wiederhergestellt werden. |
+| 🗑 **Delete** | Löscht die Notiz; sie lässt sich aus dem [Papierkorb](../trash.md) wiederherstellen. |
 | **Give to the model with the part** | Siehe unten. |
-| **Attach to selection** | Für eine Notiz ohne Passage: Markiere Text im Teil und klicke dann darauf. |
+| **Attach to selection** | Für eine Notiz ohne Textstelle: Markiere Text im Teil und klicke dann darauf. |
 
 <a id="annotations-follow-the-text"></a>
 
 ## Anmerkungen folgen dem Text
 
-Du musst beim Bearbeiten nicht darauf achten, wo eine Notiz steht. Marginalia behält die Passage jeder Notiz bei den Wörtern, auf die sie sich bezog:
+Beim Bearbeiten musst du dich nicht darum kümmern, wo eine Notiz sitzt. Marginalia hält die Textstelle jeder Notiz bei den Wörtern, um die es ging:
 
-- Text, der **vor** der Passage hinzugefügt oder entfernt wird, verschiebt sie;
-- eine Änderung **innerhalb** der Passage macht sie länger oder kürzer;
-- Wörter, die du **direkt am Anfang oder Ende** der Passage tippst, liegen außerhalb davon;
-- das Korrigieren eines Tippfehlers in einer Passage aus einem einzigen Wort behält die Notiz bei diesem Wort.
+- Text, der **vor** der Textstelle eingefügt oder gelöscht wird, verschiebt sie;
+- eine Änderung **innerhalb** der Textstelle macht sie länger oder kürzer;
+- Wörter, die du **direkt am Anfang oder Ende** der Textstelle tippst, liegen außerhalb davon;
+- wenn du einen Tippfehler in einer Textstelle aus nur einem Wort korrigierst, bleibt die Notiz bei diesem Wort.
 
-Wenn die Passage **gelöscht** wird oder so umgeschrieben wird, dass sie nicht mehr gefunden werden kann, wird die Notiz **Orphaned**. Sie bleibt erhalten: Hänge sie an eine andere Passage (**Attach to selection**), verwirf sie oder lösche sie. Wenn du die Wörter wiederherstellst (Rückgängig), findet die Notiz ihre Passage wieder.
+Wird die Textstelle **gelöscht** oder so umgeschrieben, dass sie nicht mehr gefunden werden kann, erhält die Notiz den Status **Orphaned** (verwaist). Sie bleibt erhalten: Hänge sie an eine andere Textstelle (**Attach to selection**), verwirf sie oder lösche sie. Wenn du die Wörter zurückholst (Rückgängig), findet die Notiz ihre Textstelle wieder.
 
-Wenn ein Teil **neu generiert** wird, ist der Text neu. Dann finden die Notizen ihre Passagen anhand der Wörter wieder, die sie zitiert haben. Die Notizen, deren Wörter nicht mehr vorkommen, werden verwaist. Wenn zwei Teile [zusammengeführt](story-editor.md#merging-a-part-into-the-previous-one) werden, wandern die Notizen des späteren Teils in den zusammengeführten Teil. Eine **Verzweigung** eines Teils kopiert seine Notizen. Notizen sind Teil der [Sicherungen](backups.md), der Kopien eines Buches und der Exporte einer Sicherung.
+Wird ein Teil **neu generiert**, ist der Text neu, deshalb suchen die Notizen ihre Textstellen anhand der zitierten Wörter wieder; Notizen, deren Wörter verschwunden sind, verwaisen. Werden zwei Teile [zusammengeführt](story-editor.md#merging-a-part-into-the-previous-one), wandern die Notizen des späteren Teils in den zusammengeführten Teil. Ein **Zweig** eines Teils kopiert dessen Notizen. Notizen sind in [Backups](backups.md), in Kopien eines Buchs und in Exporten eines Backups enthalten.
 <a id="letting-a-model-annotate"></a>
 
-## Ein Modell annotieren lassen
+## Ein Modell Anmerkungen machen lassen
 
-**Annotate with AI** im Menü eines Teils bittet ein Modell, ihn zu prüfen. Sie sagen, worauf es achten soll (*flag continuity errors*, *weak dialogue*, *contradicts the lore*). Leer lassen heißt: Es gilt, was das Buch, sein Ordner oder Ihre [einmal festgelegten](prompts.md#annotate-prompt) Einstellungen vorgeben, sonst die Aufgabe des Prompts. Dann wählen Sie das Modell und klicken auf **Annotate**.
+**Annotate with AI** im Menü eines Teils bittet ein Modell, den Teil zu prüfen. Du sagst, worauf es achten soll (*markiere Anschlussfehler*, *schwache Dialoge*, *widerspricht der Lore*; ein leeres Feld verwendet, was das Buch, sein Ordner oder deine Einstellungen [einmal festlegen](prompts.md#annotate-prompt), sonst die Aufgabe des Prompts), wählst das Modell und klickst auf **Annotate**.
 
-Das Modell liest den Teil so, wie es der [Neuentwurf](story-editor.md#redrafting-a-part) tut: den Teil, die Geschichte davor (ältere Geschichte als [Zusammenfassungen](summaries.md)), so viel von der Geschichte danach, wie hineinpasst, das Lorebook und den Stil des Buchs sowie die Notizen, die der Teil bereits hat, damit es sich nicht wiederholt. Es gibt keine Positionen an, sondern **zitiert** die Textstelle, und Marginalia findet das Zitat im Text. Ein Zitat, das nicht gefunden wird, geht nicht verloren: Die Notiz wird als Notiz zum ganzen Teil vorgeschlagen und als *not found in the text* markiert.
+Das Modell liest den Teil so wie bei der [Überarbeitung](story-editor.md#redrafting-a-part): den Teil selbst, die Geschichte davor (ältere Abschnitte als [Zusammenfassungen](summaries.md)), so viel von der Geschichte danach, wie hineinpasst, die Lore und den Stil des Buches sowie die Anmerkungen, die der Teil bereits hat, damit es sie nicht wiederholt. Es gibt nie Positionen an: Es **zitiert** die Stelle, und Marginalia sucht das Zitat im Text. Wird ein Zitat nicht gefunden, geht nichts verloren: Die Anmerkung wird als Anmerkung zum ganzen Teil vorgeschlagen und mit *not found in the text* gekennzeichnet.
 
-**Dem Buch wird nichts hinzugefügt, bevor Sie es annehmen.** Die vorgeschlagenen Notizen werden jeweils mit einem Kontrollkästchen aufgelistet (alle angehakt). Entfernen Sie den Haken bei denen, die Sie nicht wollen, und klicken Sie auf **Add the selected annotations**.
+**Nichts wird dem Buch hinzugefügt, bevor du es annimmst.** Die Anmerkungen, die das Modell vorschlägt, werden jeweils mit einem Kontrollkästchen aufgelistet (alle angehakt); entferne den Haken bei denen, die du nicht willst, und wähle **Add the selected annotations**.
 
-Das Fenster blockiert am Computer nicht die Geschichte. Während das Modell arbeitet, lässt es sich in die Ecke der Seite falten, siehe [Neben dem Fenster arbeiten](story-editor.md#working-beside-the-redraft-and-annotation-windows).
+Am Computer blockiert das Fenster die Geschichte nicht, und du kannst es in eine Ecke der Seite einklappen, während das Modell arbeitet, siehe [Neben dem Fenster arbeiten](story-editor.md#working-beside-the-redraft-and-annotation-windows).
 
 | Option | |
 |---|---|
-| **Model** | Das Modell, das prüft. Leer heißt: das **Default model for annotating** aus Ihren [Einstellungen](../account.md#general-settings), sonst das Modell des Buchs. Prüfen ist Analyse, deshalb ist es oft nicht das Modell, das den Text schreibt. |
-| **Answer format** | *Automatic* (strukturiert, wenn das Modell im JSON-Format antworten kann), *Structured (JSON)*, *Text blocks* (für Modelle, die sich nicht an ein Format halten) oder *Free critique, then extraction* (das Modell schreibt eine freie Kritik, und ein zweites Modell, meist ein günstigeres, macht daraus Notizen. Wählen Sie es unter **Model that extracts the notes**). |
+| **Model** | Das Modell, das prüft. Ein leeres Feld bedeutet das **Default model for annotating** aus deinen [Einstellungen](../account.md#general-settings), sonst das Modell des Buches. Prüfen ist Analyse, daher ist das oft nicht das Modell, das die Prosa schreibt. |
+| **Answer format** | *Automatic* (strukturiert, wenn das Modell in JSON antworten kann), *Structured (JSON)*, *Text blocks* (für Modelle, die sich nicht an ein Format halten) oder *Free critique, then extraction* (das Modell schreibt eine freie Kritik, ein zweites Modell, meist ein günstigeres, macht daraus Anmerkungen: Wähle es unter **Model that extracts the notes**). |
 
-![Die Notizen, die ein Modell für einen Teil vorschlägt](../../images/annotate-ai-proposals.png)
+![Die Anmerkungen, die ein Modell für einen Teil vorschlägt](../../images/annotate-ai-proposals.png)
 
-**Eine Reihe von Teilen (Stapel).** **Annotate with AI** im Menü eines Teils prüft nur diesen einen Teil. Um mehrere zu prüfen, öffnen Sie das Einstellungsmenü (⚙) der Geschichte und wählen **Annotate a range of parts with AI** (auch auf dem Telefon). Es ist dasselbe Fenster mit **From part** und **To part** als Auswahl (beide sind Pflichtfelder, **Annotate** wartet auf sie; es spielt keine Rolle, welcher der frühere ist; es werden nur Teile mit Text aufgelistet). **Annotate** prüft dann die Teile der Reihe nacheinander, mit denselben Anweisungen, demselben Antwortformat und Modell, und jeden Teil zusammen mit der Geschichte um ihn herum, als wäre es ein einzelner Teil. Die Vorschläge werden unter der Nummer ihres Teils aufgelistet, alle angehakt, und **Add the selected annotations** fügt jede Notiz dem eigenen Teil hinzu. **Stop** beendet den gerade laufenden Teil und startet keinen weiteren. Was bis dahin gefunden wurde, bleibt in der Liste. Ein Teil, dessen Antwort sich nicht lesen lässt oder der nicht in den Kontext des Modells passt, wird übersprungen (das Fenster sagt, welcher), und der Lauf geht weiter. Ein Fehler des Modells beendet den Lauf. Jeder Teil ist eine Anfrage an das Modell, eine lange Reihe kostet also genauso viele Anfragen (und Tokens).
+**Ein Bereich von Teilen (Stapelverarbeitung).** **Annotate with AI** im Menü eines Teils prüft nur diesen Teil. Um mehrere zu prüfen, öffne das Einstellungsmenü (⚙) der Geschichte und wähle **Annotate a range of parts with AI** (auch auf dem Telefon). Es ist dasselbe Fenster, in dem du zusätzlich **From part** und **To part** wählst (beide sind erforderlich, **Annotate** wartet darauf; welcher der frühere ist, spielt keine Rolle; nur Teile mit Text werden aufgelistet). **Annotate** prüft dann die Teile des Bereichs nacheinander, mit denselben Anweisungen, demselben Antwortformat und demselben Modell, und jeder wird wie ein einzelner Teil mit der Geschichte um ihn herum gelesen. Die Vorschläge werden unter der Nummer ihres Teils aufgelistet, alle angehakt, und **Add the selected annotations** fügt jeden seinem eigenen Teil hinzu. **Stop** bricht den laufenden Teil ab und beginnt keine weiteren; was bis dahin gefunden wurde, bleibt in der Liste. Ein Teil, dessen Antwort nicht gelesen werden kann oder der nicht in den Kontext des Modells passt, wird übersprungen (das Fenster sagt, welcher), und der Durchlauf geht weiter; ein Fehler des Modells beendet den Durchlauf. Jeder Teil ist eine Anfrage an das Modell, ein langer Bereich kostet also entsprechend viele Anfragen (und Tokens).
 
-![Annotieren einer Reihe von Teilen: Die Vorschläge sind unter der Nummer ihres Teils aufgelistet](../../images/annotate-ai-batch.png)
+![Anmerkungen für einen Bereich von Teilen: Die Vorschläge sind unter der Nummer ihres Teils aufgelistet](../../images/annotate-ai-batch.png)
 
-**Fakten aus Erweiterungen.** Eine [Erweiterung](../extensions/index.md), die mehr über die Geschichte weiß, als ihr Text sagt, kann dem Prüfer dieses Wissen geben. Der Prüfer markiert dann die Stellen, die dem widersprechen, als Kontinuitätsfehler. Der [Knowledge Tracker](../extensions/knowledge-tracker.md#annotating-with-what-the-characters-know) tut das: Er sagt dem Modell, was jede verfolgte Figur des Teils zu Beginn des Teils wusste. So wird eine Figur, die einen Namen benutzt, den sie nie gehört hat, notiert. Die Fakten stehen im eingebauten [Annotate-Prompt](prompts.md#annotate-prompt) (ein eigener Prompt muss `{%{{{facts}}}%}` verwenden). Ohne eine solche Erweiterung bleibt der Prompt unverändert.
+**Fakten aus Erweiterungen.** Eine [Erweiterung](../extensions/index.md), die mehr über die Geschichte weiß, als ihr Text sagt, kann dieses Wissen an den Prüfer weitergeben, der dann Stellen, die ihm widersprechen, als Anschlussfehler markiert. Der [Knowledge Tracker](../extensions/knowledge-tracker.md#annotating-with-what-the-characters-know) tut das: Er teilt dem Modell mit, was jede verfolgte Figur des Teils zu dessen Beginn wusste, sodass angemerkt wird, wenn eine Figur einen Namen verwendet, den sie nie gehört hat. Die Fakten stehen im eingebauten [Prompt für Anmerkungen](prompts.md#annotate-prompt) (ein eigener Prompt muss `{%{{{facts}}}%}` verwenden); ohne eine solche Erweiterung bleibt der Prompt unverändert.
 
-Lässt sich eine Antwort nicht lesen, fragt Marginalia noch einmal nach. Lässt sie sich auch dann nicht lesen, wird die Antwort des Modells angezeigt, damit die Arbeit nicht verloren geht. Der Prompt ist der [Annotate-Prompt](prompts.md#annotate-prompt).
+Wenn eine Antwort nicht gelesen werden kann, sagt Marginalia dem Modell, was daran nicht stimmt, und fragt erneut, so oft, wie unter **Retries** der KI angegeben ist (2, sofern du es nicht geändert hast, siehe [Modelle](../inference-providers.md)); kann sie dann immer noch nicht gelesen werden, wird die Antwort des Modells angezeigt, damit die Arbeit nicht verloren geht. Der Prompt ist der [Prompt für Anmerkungen](prompts.md#annotate-prompt).
 
 <a id="annotating-every-new-part-automatically"></a>
 
-### Jeden neuen Teil automatisch annotieren
+### Jeden neuen Teil automatisch mit Anmerkungen versehen
 
-Das Einstellungsmenü (⚙) der Geschichte enthält **Automatic annotation** (auch auf dem Telefon; ein Häkchen zeigt, dass es eingeschaltet ist). Damit prüft das Buch jeden Teil direkt nach seiner Erzeugung und optional mit einem Neuentwurf. Die Einstellungen werden mit dem Buch gespeichert:
+Das Einstellungsmenü (⚙) der Geschichte enthält **Automatic annotation** (auch auf dem Telefon; ein Häkchen zeigt, dass es eingeschaltet ist). Damit prüft das Buch jeden Teil direkt nach seiner Generierung und überarbeitet ihn auf Wunsch. Die Einstellungen werden mit dem Buch gespeichert:
 
 | Option | |
 |---|---|
-| **Model**, **Protocol** | Das Modell, das prüft. Leer heißt: das Modell des Buchs (nicht das **Default model for annotating** Ihrer Einstellungen, mit dem das Fenster startet, das Sie selbst öffnen). |
-| **What to look for** | Die Anweisungen, wie bei **Annotate with AI**. Leer heißt: Es gilt, was das Buch erbt (siehe [Annotate-Prompt](prompts.md#annotate-prompt)), sonst die Aufgabe des Prompts. Wenn Sie das Feld leer lassen, zeigt es danach den verwendeten Text. |
-| **Annotate every generated part automatically** | Schaltet es ein. Nachdem ein Teil erzeugt wurde (ein neuer Teil, ein Swipe oder eine Neugenerierung; nicht ein abgebrochener oder fehlgeschlagener), prüft das Modell ihn **sofort**, ohne Fenster. Das [Panel der Läufe](story-editor.md#the-panel-of-the-runs) zeigt es als Schritt von [dem, was dem Teil folgt](story-editor.md#what-follows-a-generated-part). |
-| **Add the annotations without asking** | Wenn das Modell fertig ist, werden die gefundenen Notizen hinzugefügt. Ohne diese Option öffnet sich das Annotierungsfenster mit den Vorschlägen (auf der Seite, auf der Sie erzeugt haben; über **Review** im Panel auf jeder Seite) und wartet, bis Sie auswählen, wie beim Start von Hand. |
-| **Then redraft the part to address the annotations** | Nur zusammen mit der oberen Option. Nachdem Notizen hinzugefügt wurden, [entwirft](story-editor.md#redrafting-a-part) das Modell den Teil neu, mit den offenen Notizen des Teils und ohne eigene Anweisungen. Es schreibt mit dem Modell des Buchs und fasst keine Zusammenfassungen an: Der Teil ist neu, und keine Zusammenfassung beschreibt ihn. Ein Modell, das nichts gefunden hat, hat nichts zum Neuentwerfen. |
-| **Apply the redraft without asking** | Nur mit dem Neuentwurf. Wenn das Modell fertig ist, ersetzt der Neuentwurf den Text des Teils, und die Notizen, um die es sich gekümmert hat, werden als erledigt markiert. Ohne diese Option oder wenn Sie den Teil geändert haben, während das Modell schrieb, öffnet sich das Neuentwurf-Fenster mit dem Ergebnis und wartet auf Sie. |
+| **Model**, **Protocol** | Das Modell, das prüft. Ein leeres Feld bedeutet das Modell des Buches (nicht das **Default model for annotating** deiner Einstellungen, mit dem das Fenster startet, das du selbst öffnest). |
+| **What to look for** | Die Anweisungen, wie bei **Annotate with AI**. Ein leeres Feld verwendet, was das Buch erbt (siehe [Prompt für Anmerkungen](prompts.md#annotate-prompt)), sonst die Aufgabe des Prompts; wenn du mit leerem Feld startest, zeigt das Feld anschließend den Text, der verwendet wurde. |
+| **Annotate every generated part automatically** | Schaltet die Funktion ein. Nachdem ein Teil generiert wurde (ein neuer Teil, ein Swipe oder eine Neugenerierung; nicht einer, der abgebrochen wurde oder fehlgeschlagen ist), prüft das Modell ihn **sofort**, ohne Fenster: Das [Panel der Durchläufe](story-editor.md#the-panel-of-the-runs) zeigt dies als einen Schritt dessen, [was auf den Teil folgt](story-editor.md#what-follows-a-generated-part). |
+| **Add the annotations without asking** | Wenn das Modell fertig ist, werden die gefundenen Anmerkungen hinzugefügt. Ohne diese Option öffnet sich das Anmerkungsfenster mit den Vorschlägen (auf der Seite, auf der du generiert hast; über **Review** im Panel auf jeder Seite) und wartet darauf, dass du auswählst, wie wenn du es selbst startest. |
+| **Then redraft the part to address the annotations** | Nur zusammen mit der Option darüber. Nachdem Anmerkungen hinzugefügt wurden, [überarbeitet](story-editor.md#redrafting-a-part) das Modell den Teil, mit den offenen Anmerkungen des Teils und ohne eigene Anweisungen. Es schreibt mit dem Modell des Buches und rührt die Zusammenfassungen nicht an: Der Teil ist neu, keine Zusammenfassung beschreibt ihn. Hat das Modell nichts gefunden, gibt es nichts zu überarbeiten. |
+| **Apply the redraft without asking** | Nur zusammen mit der Überarbeitung. Wenn das Modell fertig ist, ersetzt die Überarbeitung den Text des Teils, und die behandelten Anmerkungen werden als erledigt markiert. Ohne diese Option, oder wenn du den Teil geändert hast, während das Modell schrieb, öffnet sich das Überarbeitungsfenster mit dem Ergebnis und wartet auf dich. |
 
-Das wartende Neuentwurf-Fenster hat zwei Reiter: **Redrafted text** (den Text, seine Begründung und die Unterschiede zum Teil) und **Original text with annotations** (den Teil, wie er war, mit den Passagen der offenen Notizen markiert wie in der Geschichte, und darunter die Notizen. Klicken Sie auf eine Markierung, um zu ihrer Notiz zu springen, oder zeigen Sie auf eine von beiden, um beide hervorzuheben). Sehen Sie sich das Original an, um zu erkennen, womit das Modell sich befassen sollte, und ändern Sie dann den Text oder übernehmen Sie ihn.
+Das Überarbeitungsfenster, das auf dich wartet, hat zwei Tabs: **Redrafted text** (der Text, seine Begründung und die Unterschiede zum Teil) und **Original text with annotations** (der Teil, wie er war, mit den wie in der Geschichte markierten Stellen der offenen Anmerkungen und den Anmerkungen darunter; klicke auf eine Markierung, um zu ihrer Anmerkung zu springen, oder zeige auf eines von beiden, um beide hervorzuheben). Sieh dir das Original an, um zu erkennen, womit sich das Modell befassen sollte, und ändere dann den Text oder übernimm ihn.
 
-![Die Einstellungen der automatischen Annotierung](../../images/annotate-auto.png)
+![Die Einstellungen der automatischen Anmerkungen](../../images/annotate-auto.png)
 
-**Ein Fenster schließen, das auf Sie wartet, oder Stop im Panel beendet alles, was dem Teil folgt.** Es wird nichts mehr hinzugefügt oder übernommen, und die späteren Schritte (eine Übersetzung, das Audio) werden nicht ausgeführt. Die Meldung des Panels nennt sie, damit Sie sie von Hand erledigen können. Was schon hinzugefügt oder übernommen wurde, bleibt. Während der Neuentwurf läuft, kann kein neuer Teil erzeugt werden (er würde am alten Text anknüpfen). Während die Notizen entstehen, ist das möglich.
+**Ein wartendes Fenster zu schließen oder Stop im Panel zu wählen beendet, was auf den Teil folgt.** Es wird nichts weiter hinzugefügt oder übernommen, und die späteren Schritte (eine Übersetzung, das Audio) werden nicht ausgeführt; die Meldung des Panels nennt sie, sodass du sie von Hand erledigen kannst. Was bereits hinzugefügt oder übernommen wurde, bleibt erhalten. Während die Überarbeitung läuft, kann kein neuer Teil generiert werden (er würde an den alten Text anschließen); während die Anmerkungen erstellt werden, ist das möglich.
 
-Jeder erzeugte Teil kostet mindestens eine weitere Anfrage an das Modell (bei Neuentwurf zwei). Wenn Sie mit einem lokalen Server erzeugen, der nur einen Prompt in seinem Cache behält, ersetzt die Prüfung die Geschichte darin, und die nächste Erzeugung muss die Geschichte erneut lesen. Wählen Sie dann für die Prüfung ein anderes **Model** oder einen zweiten Server.
+Jeder generierte Teil kostet mindestens eine weitere Anfrage an das Modell (zwei mit der Überarbeitung). Wenn du mit einem lokalen Server generierst, der nur einen Prompt in seinem Cache behält, ersetzt die Prüfung darin die Geschichte, und die nächste Generierung muss die Geschichte erneut lesen: Wähle für die Prüfung ein anderes **Model** oder einen zweiten Server.
 <a id="watching-for-phrases"></a>
 
-## Auf Phrasen achten
+## Auf Formulierungen achten
 
-Eine **Phrasen-Watchlist** nennt Wörter, die im Text nicht vorkommen sollen: Klischees (*a shiver ran down her spine*, *tapestry*), die Eigenheiten eines Modells, ein Name, den du fallen gelassen hast. Ein Teil wird **ohne Modell** auf sie geprüft, und jede Fundstelle wird zu einer Annotation dieser Textstelle (ihre Quelle ist *Phrase watch list*, und der Eintrag, auf den sie passt, wird mit genannt). Von dort ist sie eine Notiz wie jede andere: Lass die [Überarbeitung](#redrafting-to-address-the-notes) sie behandeln, oder **Dismiss** einen Treffer, der in Ordnung ist (etwa in der wörtlichen Rede).
+Eine **Liste beobachteter Formulierungen** nennt die Wörter, die du nicht im Text haben willst: Klischees (*ein Schauer lief ihr über den Rücken*, *Geflecht*), die Marotten eines Modells, einen Namen, den du verworfen hast. Ein Abschnitt wird **ohne Modell** darauf geprüft, und jede Stelle, an der eine Formulierung gefunden wird, wird zu einer Anmerkung an dieser Passage (ihre Quelle ist *Phrase watch list*, und der passende Eintrag wird mitgenannt). Von da an ist sie eine Notiz wie jede andere: Überlass sie der [Überarbeitung](#redrafting-to-address-the-notes), oder verwirf mit **Dismiss** einen Treffer, der in Ordnung ist (etwa in wörtlicher Rede).
 
-![Die Phrasen-Watchlist eines Buches](../../images/phrase-watch-dialog.png)
+![Die Liste beobachteter Formulierungen eines Buchs](../../images/phrase-watch-dialog.png)
 
-Die Phrasen sind nicht aus der Ausgabe des Modells verbannt. Ein Verbot würde eine Phrase erst stoppen, nachdem sie schon begonnen hat, und das Modell zum nächstliegenden Synonym drängen; eine Notiz am fertigen Text lässt den Abschnitt als Ganzes umschreiben.
+Die Formulierungen werden dem Modell nicht in der Ausgabe verboten. Ein Verbot würde eine Formulierung erst stoppen, nachdem sie begonnen hat, und das Modell zum nächstliegenden Synonym drängen; eine Notiz am fertigen Text erlaubt es, die Passage als Ganzes neu zu schreiben.
 
-**Wo die Listen stehen.** Deine Einstellungen haben einen Reiter **Phrase watch list** mit deiner Liste, die jedes Buch verwendet; ein [Ordner](folders.md#folder-settings) fügt eine Liste für die Bücher darin und die Ordner darunter hinzu, ein Buch eine eigene im Menü **Phrase watch list** der Einstellungen (⚙) der Geschichte. Die Listen addieren sich. Ein Eintrag mit derselben Phrase wie ein geerbter ersetzt ihn (etwa um ihm eine andere Vorlage zu geben), und einer, der mit **Off here** markiert ist, entfernt sie für diesen Ordner oder dieses Buch; die geerbten Phrasen stehen unter deinen eigenen, jede mit **Switch off here**.
+**Wo die Listen sind.** Deine Einstellungen haben einen Reiter **Phrase watch list** mit deiner Liste, die jedes Buch verwendet; ein [Ordner](folders.md#folder-settings) ergänzt eine Liste für die Bücher darin und in den Ordnern darunter, und ein Buch seine eigene, unter **Phrase watch list** im Einstellungsmenü (⚙) der Geschichte. Die Listen addieren sich. Ein Eintrag mit derselben Formulierung wie ein geerbter ersetzt diesen (etwa um ihm eine andere Vorlage zu geben), und ein mit **Off here** markierter Eintrag nimmt ihn für diesen Ordner oder dieses Buch heraus; die geerbten Formulierungen sind unter deinen eigenen aufgeführt, jede mit **Switch off here**.
 
-**Wie eine Phrase gefunden wird.** Ohne Unterscheidung von Groß- und Kleinschreibung und nur als ganze Wörter (*tapestry* wird nicht in *tapestries* gefunden); jedes Leerzeichen oder jeder Zeilenumbruch passt auf jedes andere, und gerade und typografische Anführungszeichen und Apostrophe passen aufeinander. Markiere **Regular expression**, um stattdessen einen [regulären Ausdruck](../regular-expressions.md) zu schreiben, ebenfalls ohne Beachtung der Groß- und Kleinschreibung. Ein Ausdruck, der nicht verwendet werden kann, wird beim Speichern abgelehnt. In einem Teil werden höchstens 100 Notizen angelegt.
+**Wie eine Formulierung gefunden wird.** Ohne Rücksicht auf Groß- und Kleinschreibung und nur als ganze Wörter (*Geflecht* wird nicht in *Geflechte* gefunden); jedes Leerzeichen und jeder Zeilenumbruch passt zu jedem anderen, und gerade und typografische Anführungszeichen und Apostrophe passen zueinander. Setze den Haken bei **Regular expression**, um stattdessen einen [regulären Ausdruck](../regular-expressions.md) zu schreiben, ebenfalls ohne Rücksicht auf Groß- und Kleinschreibung. Ein Ausdruck, der nicht verwendet werden kann, wird beim Speichern abgelehnt. In einem Abschnitt werden höchstens 100 Notizen angelegt.
 
-**Annotationsvorlagen.** Was eine Notiz sagt, ist eine **Annotationsvorlage** deiner Einstellungen (derselbe Reiter): ein Name, die **Note**, wobei `{%{{{match}}}%}` die gefundenen Wörter und `{%{{{phrase}}}%}` der Eintrag der Liste ist, ein **Type** (die Farbe der Markierung) und **Give to the model with the part** (siehe [Eine Notiz an das Modell geben](#giving-a-note-to-the-model)). Jeder Eintrag einer Liste wählt eine aus; ein Eintrag ohne eine bekommt eine eingebaute Notiz (*Watched phrase: "…"*), ohne Typ und nicht an das Modell gegeben.
+**Anmerkungsvorlagen.** Was in einer Notiz steht, legt eine **annotation template** (Anmerkungsvorlage) in deinen Einstellungen fest (im selben Reiter): ein Name, die **Note**, in der `{%{{{match}}}%}` für die gefundenen Wörter und `{%{{{phrase}}}%}` für den Eintrag der Liste steht, ein **Type** (die Farbe der Markierung) und **Give to the model with the part** (siehe [Eine Notiz an das Modell geben](#giving-a-note-to-the-model)). Jeder Eintrag einer Liste wählt eine davon aus; ein Eintrag ohne Vorlage erhält eine eingebaute Notiz (*Watched phrase: "…"*), ohne Typ und nicht an das Modell weitergegeben.
 
-**Wann die Teile geprüft werden.** Im Reiter **Phrase watch list** des Buches:
+**Wann die Abschnitte geprüft werden.** Unter **Phrase watch list** des Buchs:
 
 | Option | |
 |---|---|
-| **Annotate the watched phrases in every generated part** | Nachdem ein Teil erzeugt wurde, wird er gleich nach der [automatischen Annotation](#annotating-every-new-part-automatically) geprüft (ein Schritt von [was auf den Teil folgt](story-editor.md#what-follows-a-generated-part), ob die automatische Annotation eingeschaltet ist oder nicht). Überarbeitet das Buch außerdem automatisch (**Add the annotations without asking** und **Then redraft the part…** der automatischen Annotation), kümmert sich die Überarbeitung auch um diese Notizen; eine ohne Nachfrage übernommene Überarbeitung wird erneut geprüft, und wenn sie eine Phrase wieder hineingeschrieben hat, wird sie erneut überarbeitet, höchstens dreimal (die Treffer der letzten bleiben als Notizen für dich). Die Teile, die ein [Agent](../agents.md) schreibt, werden ebenfalls geprüft. |
-| **Save and scan the story** | Speichert die Liste und prüft die Teile des aktiven Zweigs jetzt, für ein Buch, das schon geschrieben ist: alle, oder diejenigen von **From part** bis **To part** (die Nummern der Teile im Zweig). Der Befehl `/scan-phrases [from to]` tut dasselbe. |
+| **Annotate the watched phrases in every generated part** | Nachdem ein Abschnitt erzeugt wurde, wird er direkt nach der [automatischen Anmerkung](#annotating-every-new-part-automatically) geprüft (ein Schritt dessen, [was auf den Abschnitt folgt](story-editor.md#what-follows-a-generated-part), egal ob die automatische Anmerkung eingeschaltet ist oder nicht). Wenn das Buch auch automatisch überarbeitet (**Add the annotations without asking** und **Then redraft the part…** der automatischen Anmerkung), kümmert sich die Überarbeitung auch um diese Notizen; eine ohne Rückfrage übernommene Überarbeitung wird erneut geprüft, und wenn sie eine Formulierung wieder hineingeschrieben hat, wird noch einmal überarbeitet, höchstens dreimal (die Treffer der letzten Fassung bleiben als Notizen für dich stehen). Die Abschnitte, die ein [Agent](../agents.md) schreibt, werden ebenfalls geprüft. |
+| **Save and scan the story** | Speichert die Liste und prüft jetzt die Abschnitte des aktiven Zweigs, für ein Buch, das schon geschrieben ist: alle oder die von **From part** bis **To part** (die Nummern der Abschnitte im Zweig). Der Befehl `/scan-phrases [from to]` macht dasselbe. |
 
-Eine Stelle, die schon eine Notiz der Liste für dieselbe Phrase hat, bekommt keine zweite, auch wenn du sie verworfen hast, damit die Geschichte erneut geprüft werden kann, nachdem sie sich geändert hat. Eine gelöste Notiz zählt nicht: Ist die Phrase noch da (eine Überarbeitung hat sie wieder hineingeschrieben), bekommt sie eine neue Notiz. Die Annotationsvorlagen gehören zu deinen Einstellungen: Ein Buch, das mit dem exportiert wird, was es erbt, nimmt die Phrasen mit, und auf einer anderen Installation sind ihre Notizen die eingebaute.
+Eine Stelle, die bereits eine Notiz der Liste für dieselbe Formulierung hat, bekommt keine zweite, auch wenn du sie verworfen hast; so kann die Geschichte nach Änderungen erneut durchsucht werden. Eine erledigte Notiz zählt nicht: Wenn die Formulierung noch da ist (eine Überarbeitung hat sie wieder hineingeschrieben), bekommt sie eine neue Notiz. Die Anmerkungsvorlagen gehören zu deinen Einstellungen: Ein Buch, das mit allem Geerbten exportiert wird, nimmt die Formulierungen mit, und auf einer anderen Installation erhalten sie die eingebaute Notiz.
 
 <a id="giving-a-note-to-the-model"></a>
 
 ## Eine Notiz an das Modell geben
 
-Setzt du **Give to the model with the part** bei einer Notiz, wird sie auch eine Notiz an das Modell: Die Notizen der Teile, die im Prompt stehen, gehen als `{%{{{annotations}}}%}` in die Hauptvorlage (die eingebaute Vorlage hat einen Block *Author's notes on the story*; eine eigene Vorlage muss die Variable verwenden). Nur **offene** Notizen mit diesem Haken werden gegeben, und nur für die Teile, die in den Prompt passen. Verwende ihn für das, woran das Modell denken soll, während es weiterschreibt (*this character is hiding the letter*), nicht für Bemerkungen zum Überarbeiten.
+Setze bei einer Notiz den Haken bei **Give to the model with the part**, und sie wird auch zu einer Notiz an das Modell: Die Notizen der Abschnitte, die im Prompt stehen, gelangen als `{%{{{annotations}}}%}` in die Hauptvorlage (die eingebaute Vorlage hat einen Block *Author's notes on the story*; eine eigene Vorlage muss die Variable verwenden). Weitergegeben werden nur **offene** Notizen mit diesem Haken, und nur für die Abschnitte, die in den Prompt passen. Nutze das für Dinge, die das Modell beim Weiterschreiben im Kopf behalten soll (*diese Figur versteckt den Brief*), nicht für Lektoratsbemerkungen.
 
 <a id="redrafting-to-address-the-notes"></a>
 
-## Überarbeiten, um die Notizen zu behandeln
+## Überarbeiten, um die Notizen zu berücksichtigen
 
-Hat ein Teil offene Notizen, hat das Fenster der [Überarbeitung](story-editor.md#redrafting-a-part) ein Kontrollkästchen **Deal with the open annotations of the part**. Ist es markiert, bekommt das Modell die Notizen (die Textstelle und die Notiz) zusammen mit deinen Anweisungen und schreibt den Teil um, um sie zu behandeln; wenn du die Überarbeitung mit **Apply** übernimmst, werden diese Notizen als gelöst markiert. Bei der [Überarbeitung einer Auswahl](story-editor.md#redrafting-only-a-passage) werden nur die Notizen gegeben, deren Textstelle die Auswahl überschneidet.
+Wenn ein Abschnitt offene Notizen hat, gibt es im Fenster zur [Überarbeitung](story-editor.md#redrafting-a-part) ein Kontrollkästchen **Deal with the open annotations of the part**. Ist es angehakt, bekommt das Modell die Notizen (die Passage und die Notiz) zusammen mit deinen Anweisungen und schreibt den Abschnitt so um, dass sie berücksichtigt werden; wenn du die Überarbeitung mit **Apply** übernimmst, werden diese Notizen als erledigt markiert. Bei der [Überarbeitung einer Auswahl](story-editor.md#redrafting-only-a-passage) werden nur die Notizen weitergegeben, deren Passage sich mit der Auswahl überschneidet.
 
 <a id="commands"></a>
 
 ## Befehle
 
-[`/list-annotations`](../commands/index.md#annotations), `/get-annotation`, `/create-annotation`, `/update-annotation`, `/resolve-annotation`, `/reattach-annotation` und `/delete-annotation` arbeiten mit den Notizen über die Kommandozeile. Erweiterungen können dieselben Befehle verwenden. [`/generate-annotation <part>`](../commands/index.md#annotations) ist **Annotate with AI** als Befehl: Das Modell prüft den Teil mit dem Modell des Buches (ein Agent verwendet sein eigenes Modell, wenn *Write the book with the model of the agent* eingeschaltet ist; `profile` wählt ein anderes Modellprofil des Agenten), mit den Anweisungen, dem Antwortformat und dem Prompt des Buches, und jede Notiz, die es findet, wird sofort hinzugefügt, da niemand da ist, der sie auswählt. Es ist eine einzige Anfrage an das Modell, läuft also allein und kostet Tokens.
+[`/list-annotations`](../commands/index.md#annotations), `/get-annotation`, `/create-annotation`, `/update-annotation`,
+`/resolve-annotation`, `/reattach-annotation` und `/delete-annotation` arbeiten von der Befehlszeile aus mit den Notizen.
+Erweiterungen können dieselben Befehle verwenden. [`/generate-annotation <part>`](../commands/index.md#annotations) ist **Annotate with AI** als Befehl: Das Modell begutachtet den Abschnitt mit dem Modell des Buchs (ein Agent verwendet sein eigenes Modell, wenn *Write the book with the model of the agent* eingeschaltet ist; `profile` wählt ein anderes Modellprofil des Agenten), mit den Anweisungen, dem Antwortformat und dem Prompt des Buchs, und jede gefundene Notiz wird sofort hinzugefügt, da niemand da ist, der eine Auswahl trifft. Es ist eine Anfrage an das Modell, läuft also für sich allein und kostet Tokens.
 
 <a id="annotations-and-agents"></a>
 
-## Annotationen und Agenten
+## Anmerkungen und Agenten
 
-Ein [Agent](../agents.md) liest und schreibt Annotationen mit denselben Befehlen: Er kann ein ganzes Buch annotieren (*continuity*, *style*...), Notizen lösen, die er behandelt hat, sowie sie bearbeiten oder löschen. Er arbeitet an einer Kopie des Buches, sodass nichts zu deinen Notizen gelangt, bis du [das Ergebnis prüfst](../agents.md#reviewing-the-result):
+Ein [Agent](../agents.md) liest und schreibt Anmerkungen mit denselben Befehlen: Er kann ein ganzes Buch mit Anmerkungen versehen (*Kontinuität*, *Stil*...), Notizen, um die er sich gekümmert hat, als erledigt markieren, sie bearbeiten oder löschen. Er arbeitet an einer Kopie des Buchs, sodass nichts deine Notizen erreicht, bevor du [das Ergebnis geprüft](../agents.md#reviewing-the-result) hast:
 
-- Eine Notiz, die der Agent angelegt hat, ist eine Zeile **Annotation - Added**, eine, die er gelöst, verworfen oder umgeschrieben hat, ist **Changed** (mit Notiz, Typ, Status und *give to the model* als Felder, jedes mit eigenem Kästchen **Take this change**), eine, die er gelöscht hat, ist **Deleted**. Die Notizen eines Teils, den der Agent gelöscht hat, gehen mit dem Teil und haben keine Zeilen.
-- Die Zeile sagt, in welchem Teil die Notiz steht (`3: ` und der Anfang der Notiz); **Show in the copy** öffnet den Teil in der Kopie des Agenten. Eine Notiz zu einem Teil, den der Agent geschrieben hat, braucht diesen Teil: Wenn du die Notiz markierst, markierst du auch den Teil.
-- **Only annotations** oberhalb der Liste markiert nur die Notizen. Die Textstelle einer übernommenen Notiz bleibt dieselbe, wenn der Text des Teils gleich ist; wenn du den neuen Text des Teils des Agenten übernimmst oder dein eigener Text abweicht, findet die Notiz ihre Wörter im Text deines Buches erneut und wird, wenn das nicht gelingt, zu einer Notiz über den ganzen Teil.
-- Eine Notiz, die du geschrieben hast, während der Agent angehalten war, kommt beim Fortsetzen in seine Kopie (und eine Notiz, die du gelöst hast, ist dort gelöst), damit er davon weiß; eine Notiz, die du und der Agent beide geändert habt, ist ein Konflikt wie jeder andere.
+- Eine Notiz, die der Agent angelegt hat, ist eine Zeile **Annotation - Added**; eine, die er erledigt, verworfen oder umgeschrieben hat, ist **Changed** (mit Notiz, Typ, Status und *give to the model* als Feldern, jedes mit eigenem Kästchen **Take this change**); eine, die er gelöscht hat, ist **Deleted**. Die Notizen eines Abschnitts, den der Agent gelöscht hat, verschwinden mit dem Abschnitt und haben keine Zeilen.
+- Die Zeile sagt, in welchem Abschnitt die Notiz steht (`3: ` und der Anfang der Notiz); **Show in the copy** öffnet den Abschnitt in der Kopie des Agenten. Eine Notiz an einem Abschnitt, den der Agent geschrieben hat, braucht diesen Abschnitt: Wer die Notiz ankreuzt, kreuzt auch den Abschnitt an.
+- **Only annotations** über der Liste kreuzt nur die Notizen an. Die Passage einer übernommenen Notiz ist dieselbe, wenn der Text des Abschnitts derselbe ist; wenn du den neuen Text des Abschnitts vom Agenten übernimmst oder dein eigener Text abweicht, sucht die Notiz ihre Wörter im Text deines Buchs erneut und wird, wenn das nicht gelingt, zu einer Notiz über den ganzen Abschnitt.
+- Eine Notiz, die du geschrieben hast, während der Agent pausiert war, kommt beim Fortsetzen in seine Kopie (und eine Notiz, die du erledigt hast, ist dort erledigt), sodass er davon weiß; eine Notiz, die sowohl du als auch der Agent geändert haben, ist ein Konflikt wie jeder andere.
