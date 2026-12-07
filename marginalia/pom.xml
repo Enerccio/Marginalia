@@ -23,7 +23,7 @@
     <java.version>25</java.version>
     <maven.compiler.source>25</maven.compiler.source>
     <maven.compiler.target>25</maven.compiler.target>
-    <vaadin.version>25.2.3</vaadin.version>
+    <vaadin.version>25.3.7</vaadin.version>
     <spring.version>7.0.8</spring.version>
     <junit.version>6.0.3</junit.version>
     <test.forks>3</test.forks>
