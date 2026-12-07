@@ -26,7 +26,7 @@ Es gibt Versionen für Windows x64, macOS (Apple Silicon und Intel) und Linux (x
 **Einen Download prüfen (optional).** Jede Datei wird von GitHub bescheinigt: mit einem signierten Nachweis, dass der Build des Marginalia-Repositorys selbst sie erzeugt hat und aus welchem Commit. Mit dem [Befehlszeilenwerkzeug von GitHub](https://cli.github.com/):
 
 ```sh
-gh attestation verify marginalia-1.10.1-linux-x86_64.deb --repo Enerccio/Marginalia
+gh attestation verify marginalia-1.11.0-linux-x86_64.deb --repo Enerccio/Marginalia
 ```
 
 Es meldet *Verification succeeded* für eine Datei, die genau dem entspricht, was der Build erzeugt hat, und schlägt bei einer veränderten Datei fehl.
