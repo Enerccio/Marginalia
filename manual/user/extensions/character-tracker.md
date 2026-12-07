@@ -119,6 +119,8 @@ Then the dialog lists what it found, everything checked:
 - **Relationships** (when you asked for them): the relationships the book does not have yet, each with its characters
   (`→` from one to the other, `↔` both ways), its name and tagline.
 
+![The import from the lore: the characters the model found, new ones and ones it fills](../../images/plugin-charactertracker-lore-import.png)
+
 Uncheck what you don't want and press **Import**. A relationship of a new character you unchecked is not imported. Running
 the import again later adds only what is new.
 

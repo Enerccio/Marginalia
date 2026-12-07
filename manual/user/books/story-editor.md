@@ -117,6 +117,8 @@ fields as the new turn form.
   - The run is one entry of the [panel of the runs](#the-panel-of-the-runs), *Planned scene 2 of 5: …*, and its **Stop** stops it
     where it is: the scenes written so far stay ticked, the scene in hand is not ticked (its part stays in the story). Closing the
     page stops it too, and so does a step that fails; a message says how many scenes were written.
+
+  ![Write automatically: how many scenes, and the summaries on the way](../../images/planner-write-automatically.png)
 - The scenes are saved with the book, so they are in its backups and copies. A model can add scenes too: the [plot wizard](../extensions/arc-outline.md#developing-the-plot-in-a-conversation)
   of the Arc Outline extension and an [agent](../agents.md) can read and change the planner with [commands](../commands/index.md#the-planner); the list
   shows what they added at once.
@@ -498,6 +500,8 @@ The window of the Knowledge and State Trackers is an entry of the panel too: clo
 - **Pause** (on [what follows a generated part](#what-follows-a-generated-part) and on the planner's **Write automatically**) lets
   the step in progress finish, then holds the run before its next step: *Pauses after this step* while the step works, then
   *Paused, goes on at ...* (or *Paused until you resume it*). **Resume** lets it go on.
+
+  ![A paused run of Write automatically in the panel of the runs, with Resume and Stop](../../images/runs-panel-paused.png)
 - **Stop** stops the run, wherever it was started. **Open**, or a click on the entry, shows a folded window again (only on the
   page it was opened on) or the run itself; it is **Review** when the run waits for you. A run of the Knowledge Tracker opens its
   book on this page (when no other book is open here; otherwise you are asked to close that one first), switches to the Knowledge tab

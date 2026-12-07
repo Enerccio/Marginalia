@@ -34,6 +34,8 @@ narrower than 768 pixels) it is the tab **Admin** of the drawer. It opens the ad
 
 ![The Agents tab of the Admin page](../../images/admin-agents.png)
 
+![The API access tab of the Admin page with the device login turned on](../../images/admin-api-access.png)
+
 ## The data folder
 
 Everything Marginalia stores is in the `.marginalia` folder in the home directory of the user that runs it (`./data`

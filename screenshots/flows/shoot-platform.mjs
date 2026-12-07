@@ -1,7 +1,8 @@
 // New in 1.9.0 (run on a COPY of 13-db-backup, it changes the data): the GPUs tab of the Administration (a GPU, three steps, a lock),
 // the API keys tab of the settings (a key made and its one-time display), and the phrase watch list (the settings tab and the
 // story's window with a scan). Pictures: admin-gpus, gpu-step-dialog, gpu-lock-dialog, settings-api-keys, api-key-created,
-// settings-phrase-watch, phrase-watch-dialog.
+// settings-phrase-watch, phrase-watch-dialog, and (1.11.0) admin-api-access (the device login turned on), api-pair-device (the QR code of
+// Pair a device in the API keys tab).
 import {CONTENT, DESKTOP, dialog, fill, idle, login, main, menuItem, openBook, openTab, pick, press, section, sleep, snap, snapDialog} from '../lib/shot.mjs';
 import {openStoryMenu} from '../lib/story.mjs';
 
@@ -60,6 +61,19 @@ await main(async ({ page }) => {
     await page.setViewportSize(DESKTOP);
   });
 
+  await section(page, 'api-access', async () => {
+    await press(page, 'Admin');
+    await idle(page, 800);
+    await openTab(page, 'API access');
+    await idle(page, 800);
+    await page.getByText('Device login (OAuth)', { exact: true }).first().click();        // the label: the host is as wide as its column
+    await page.locator('vaadin-checkbox[checked]').filter({ hasText: 'Device login (OAuth)' }).first().waitFor({ timeout: 5000 });
+    await sleep(300);
+    await snap(page, 'admin-api-access', { clip: CONTENT });
+    await press(page, 'Save');
+    await idle(page, 900);
+  });
+
   await section(page, 'api-keys', async () => {
     await openTab(page, 'Settings');
     await page.getByText('API keys', { exact: true }).first().click();
@@ -76,6 +90,16 @@ await main(async ({ page }) => {
     await press(dialog(page), 'Close');
     await idle(page, 600);
     await snap(page, 'settings-api-keys', { clip: CONTENT });
+    // the device login is on (the section before): Pair a device shows a QR code to scan
+    await press(page, 'Pair a device');
+    await idle(page, 1200);
+    await fill(dialog(page), 'Address of this server for the device', 'http://192.168.1.20:8099');   // the one a phone on the network reaches
+    await dialog(page).getByLabel('Address of this server for the device').first().evaluate(e => e.blur());
+    await idle(page, 1200);
+    await sleep(500);
+    await snapDialog(page, 'api-pair-device');
+    await press(dialog(page), 'Close').catch(() => {});
+    await idle(page, 500);
   });
 
   await section(page, 'phrase-watch', async () => {

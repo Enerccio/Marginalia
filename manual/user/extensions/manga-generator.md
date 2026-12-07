@@ -78,6 +78,8 @@ The translation is a pass of its own: it reads the script of a section (as it is
 another language. The tags are not translated - image generators read English tags. **Translation** in the settings of the manga
 sets:
 
+![The translation of a manga: German, dialogue only, with requirements](../../images/plugin-manga-translation-settings.png)
+
 | Setting | What it does |
 |---|---|
 | Target language | The language the translation is written in, named as the model should read it: *English*, *Brazilian Portuguese*, *Japanese*... Nothing is translated while it is empty. |
@@ -89,6 +91,8 @@ sets:
 The request of the translation has the script of the section and the translation of the section before it, so that the names and
 terms are translated the same way all through the manga; it has no story text and no lore. A section is translated with the model
 and protocol of the manga. The translation can be edited, copied and stopped like the script, and the eye shows its request.
+
+![The Translation view of a section: its dialogue in German](../../images/plugin-manga-translation.png)
 
 ## Continuous mode
 

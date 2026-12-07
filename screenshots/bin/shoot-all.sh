@@ -89,6 +89,8 @@ run shoot-invalid-extensions.mjs                  # a copy, discarded
 # plugin screens
 on 21-chaptermarker
 run shoot-plugin-characters.mjs
+on 21-chaptermarker
+run shoot-plugin-reviewer-thread.mjs               # the thread is kept with the part: a copy, discarded
 on 21-chaptermarker                                # the sidebar width of the Characters flow is saved with the book: the other flows click on the menu below the story
 run plugin-instructionexporter.mjs
 run shoot-export.mjs

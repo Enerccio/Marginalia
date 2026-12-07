@@ -355,6 +355,8 @@ When the administrator offers the **device login** (**Admin → API access**), a
 window open until it says the device is connected. If the address in it is `localhost`, change it to the one the device reaches
 (this computer's address on your network, or the server's public one). The code works once, and only while the window is open.
 
+![Pair a device: the address the device reaches and the QR code to scan](../images/api-pair-device.png)
+
 A device reads and writes, never updates the installation or manages the extensions. It is listed with your keys and is revoked the
 same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator turns the device login off, or it
 is not used for as long as the administrator set.

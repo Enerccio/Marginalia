@@ -82,7 +82,6 @@ class PlannerRunDialog extends Dialog {
     private static IntegerField tokens(String label, long value) {
         IntegerField field = new IntegerField(label);
         field.setMin(1);
-        field.setStep(500);
         field.setValue((int) value);
         field.setWidthFull();
         return field;

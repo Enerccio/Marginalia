@@ -38,6 +38,8 @@ comments of the readers, replies nested under the comments they answer, with use
 writes only the names, scores, flairs and texts; the avatars, the times and the buttons are made up by the plugin (only
 the **−** button and the line left of a comment do something: they fold the comment and its replies).
 
+![A review thread: the author's post and the nested comments of the readers](../../images/plugin-reviewer-thread.png)
+
 A new thread is written in requests of a few comments (*Comments per request*) until it has *Comments in a new thread*;
 the dialog shows the comments as they are written. Then:
 
