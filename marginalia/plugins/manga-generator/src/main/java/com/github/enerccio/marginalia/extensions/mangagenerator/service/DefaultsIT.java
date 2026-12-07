@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts of the Manga Generator in Italian; the names of the blocks, the PAGE / PANEL headings and the image tags
  * stay English.
@@ -57,5 +59,33 @@ public class DefaultsIT extends Defaults {
             - **scene**: [ Masterpiece, best quality, descrizioni degli oggetti dello sfondo, angolazioni della camera e prospettiva, regole di illuminazione e condizioni atmosferiche, come tag in inglese. ad es. masterpiece, best quality, dark theme, wide shot, cinematic lighting, crumbling castle ruins, night, full moon ]
 
             Attieniti rigorosamente a questo formato di output strutturato. Non scrivere intestazioni introduttive, riassunti o commenti colloquiali.""".formatted(MANUSCRIPT, SCRIPT, LORE);
+    }
+
+    @Override
+    public String translationPrompt() {
+        return """
+            Sei un traduttore e adattatore di manga esperto. Traduci il %1$s in {{targetLanguage}}.
+
+            ### Che cosa tradurre
+            {{translationScope}}
+
+            ### Regole
+            1. Mantieni esattamente la struttura del copione: ogni pagina e ogni vignetta nello stesso ordine, i titoli, gli elenchi, le etichette in grassetto e i numeri delle pagine e delle vignette. Non aggiungere, togliere, unire o riassumere nulla.
+            2. Un testo da non tradurre resta esattamente com'è scritto, nella sua lingua originale.
+            3. Traduci in modo naturale, come un adattamento professionale di manga: mantieni il tono e la voce di ogni personaggio e fai funzionare le battute e le onomatopee per un lettore in {{targetLanguage}}.
+            4. Traduci i nomi e i termini come fa il %2$s, se c'è.
+
+            {{translationRules}}
+
+            Scrivi solo il copione tradotto, senza note o commenti prima o dopo.""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    @Override
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "Traduci solo le battute parlate: le parole che i personaggi dicono ad alta voce. Tutto il resto resta com'è: i titoli delle pagine, le indicazioni di impaginazione e di inquadratura, le descrizioni visive, i pensieri, le onomatopee, le etichette e i nomi di chi parla davanti alle battute.";
+            case LETTERING -> "Traduci ogni testo che il lettore vede sulla pagina: le battute parlate, i pensieri, le didascalie, le scritte e le onomatopee. I titoli delle pagine, le indicazioni di impaginazione e di inquadratura, le descrizioni visive, le etichette e i nomi di chi parla davanti alle battute restano come sono.";
+            case EVERYTHING -> "Traduci tutto il copione: i titoli delle pagine, le etichette, le indicazioni di impaginazione e di inquadratura, le descrizioni visive, le battute parlate, i pensieri, le didascalie e le onomatopee. Solo le parole PAGE e PANEL e i numeri restano come sono.";
+        };
     }
 }

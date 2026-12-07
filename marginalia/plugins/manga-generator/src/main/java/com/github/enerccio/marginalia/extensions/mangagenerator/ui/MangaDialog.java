@@ -7,8 +7,10 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorEx
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaData;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -18,6 +20,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -27,6 +30,7 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.tabs.Tab;
 import com.vaadin.flow.component.tabs.Tabs;
 import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,8 +69,8 @@ public class MangaDialog extends Dialog {
     private IntegerField contextRight;
     private Button addSectionButton;
     private Button continuousButton;
-    /** What the continuous mode generates: true the tags of the scripts that are there, false the scripts (and new sections). */
-    private Select<Boolean> continuousWhat;
+    /** What the continuous mode generates: the scripts (and new sections), the tags or the translations of the scripts that are there. */
+    private Select<MangaPass> continuousWhat;
     private Button copyAllButton;
     private Span emptyHint;
     /** The note that stands in the place of the sections while there are none, null otherwise. */
@@ -219,15 +223,21 @@ public class MangaDialog extends Dialog {
         Button rules = new Button(T.localized(ADDITIONAL_RULES), e -> editMangaText(T.localized(ADDITIONAL_RULES),
                 current().getAdditionalRules(), "", current()::setAdditionalRules));
         rules.setTooltipText(T.localized(PUT_IN_PLACE_OF_ADDITIONALRULES));
+        Button translation = new Button(T.localized(TRANSLATION), Solid.LANGUAGE.create(), e -> editTranslation());
+        translation.setTooltipText(T.localized(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO));
         copyAllButton = new Button(T.localized(COPY_ALL), Solid.COPY.create(), e -> copyAll());
         addSectionButton = new Button(T.localized(ADD_SECTION), Solid.PLUS.create(), e -> addSection());
         addSectionButton.setThemeName("primary");
         continuousWhat = new Select<>();
-        continuousWhat.setItems(false, true);
-        continuousWhat.setItemLabelGenerator(tags -> tags ? T.localized(TAGS_ONLY) : T.localized(SCRIPTS_ONLY));
-        continuousWhat.setValue(false);
+        continuousWhat.setItems(MangaPass.values());
+        continuousWhat.setItemLabelGenerator(pass -> switch (pass) {
+            case SCRIPT -> T.localized(SCRIPTS_ONLY);
+            case TAGS -> T.localized(TAGS_ONLY);
+            case TRANSLATION -> T.localized(TRANSLATIONS_ONLY);
+        });
+        continuousWhat.setValue(MangaPass.SCRIPT);
         continuousWhat.addValueChangeListener(e -> updateContinuousButton());
-        continuousWhat.setWidth("10em");
+        continuousWhat.setWidth("12em");
         continuousWhat.setTooltipText(T.localized(WHAT_THE_CONTINUOUS_MODE_GENERATES));
         continuousButton = new Button(Solid.FORWARD.create(), e -> toggleContinuous());
         continuousButton.setThemeName("primary");
@@ -237,7 +247,7 @@ public class MangaDialog extends Dialog {
         initModelPicker();
 
         settingsBar = new HorizontalLayout(modelPicker, tokenBudget, splitCount, contextLeft, contextRight, scriptPrompt, tagsPrompt, rules,
-                copyAllButton, addSectionButton, continuousWhat, continuousButton);
+                translation, copyAllButton, addSectionButton, continuousWhat, continuousButton);
         settingsBar.setWidthFull();
         settingsBar.setWrap(true);
         settingsBar.setAlignItems(FlexComponent.Alignment.END);
@@ -605,28 +615,30 @@ public class MangaDialog extends Dialog {
     private void updateContinuousButton() {
         continuousButton.setText(continuous ? T.localized(STOP_CONTINUOUS_MODE) : T.localized(CONTINUOUS_MODE));
         continuousButton.setIcon((continuous ? Solid.STOP : Solid.FORWARD).create());
-        continuousButton.setTooltipText(continuousWhat.getValue()
-                ? T.localized(GENERATE_THE_TAGS)
-                : T.localized(GENERATE_THE_SCRIPT));
+        continuousButton.setTooltipText(switch (continuousWhat.getValue()) {
+            case SCRIPT -> T.localized(GENERATE_THE_SCRIPT);
+            case TAGS -> T.localized(GENERATE_THE_TAGS);
+            case TRANSLATION -> T.localized(TRANSLATE_THE_SCRIPTS);
+        });
     }
 
     /**
      * The next step of the continuous mode. Scripts: the script of the first section that has none, else a new section for the next
-     * parts of the story, until there is no part of the story left. Tags: the tags of the first section that has a script but no tags,
-     * until there is none. Every step calls this again when its answer is over.
+     * parts of the story, until there is no part of the story left. Tags (translations): the tags (the translation) of the first
+     * section that has a script but no tags (translation), until there is none. Every step calls this again when its answer is over.
      */
     private void continueWork() {
-        boolean tags = continuousWhat.getValue();
+        MangaPass pass = continuousWhat.getValue();
         while (continuous) {
             for (MangaSectionCard card : cards) {
-                if (tags ? card.hasText(false) && !card.hasText(true) : !card.hasText(false)) {
-                    generateStep(card, tags);
+                if (pass == MangaPass.SCRIPT ? !card.hasText(MangaPass.SCRIPT) : card.hasText(MangaPass.SCRIPT) && !card.hasText(pass)) {
+                    generateStep(card, pass);
                     return;
                 }
             }
-            if (tags) {
+            if (pass != MangaPass.SCRIPT) {
                 continuousOver(false);
-                stopContinuous(T.localized(CONTINUOUS_MODE_IS_FINISHED));
+                stopContinuous(T.localized(pass == MangaPass.TAGS ? CONTINUOUS_MODE_IS_FINISHED : CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED));
                 return;
             }
             MangaSectionCard added = addNextSection(true);
@@ -644,7 +656,11 @@ public class MangaDialog extends Dialog {
      */
     private void continuousOver(boolean failed) {
         DesktopNotifier notifier = new DesktopNotifier(UI.getCurrent());
-        String source = continuousWhat.getValue() ? MangaGeneratorExtension.NOTIFY_TAGS : MangaGeneratorExtension.NOTIFY_SCRIPT;
+        String source = switch (continuousWhat.getValue()) {
+            case SCRIPT -> MangaGeneratorExtension.NOTIFY_SCRIPT;
+            case TAGS -> MangaGeneratorExtension.NOTIFY_TAGS;
+            case TRANSLATION -> MangaGeneratorExtension.NOTIFY_TRANSLATION;
+        };
         if (failed) {
             notifier.failed(source, true, manuscript.getName());
         } else {
@@ -652,15 +668,15 @@ public class MangaDialog extends Dialog {
         }
     }
 
-    private void generateStep(MangaSectionCard card, boolean tags) {
+    private void generateStep(MangaSectionCard card, MangaPass pass) {
         card.scrollIntoView();
-        boolean started = card.generate(tags, outcome -> {
+        boolean started = card.generate(pass, outcome -> {
             if (outcome != MangaService.Outcome.COMPLETED) {
                 if (outcome == MangaService.Outcome.FAILED) {
                     continuousOver(true);
                 }
                 stopContinuous(T.localized(CONTINUOUS_MODE_STOPPED));
-            } else if (!card.hasText(tags)) {
+            } else if (!card.hasText(pass)) {
                 // an empty answer would be asked for again and again
                 stopContinuous(T.localized(CONTINUOUS_MODE_STOPPED_THE_MODEL));
             } else {
@@ -686,14 +702,85 @@ public class MangaDialog extends Dialog {
         Manga manga = current();
         String scripts = manga.getSections().stream().map(MangaSection::getScript).filter(StringUtils::isNotBlank)
                 .collect(Collectors.joining("\n\n"));
+        String translations = manga.getSections().stream().map(MangaSection::getTranslation).filter(StringUtils::isNotBlank)
+                .collect(Collectors.joining("\n\n"));
         String tags = manga.getSections().stream().map(MangaSection::getTags).filter(StringUtils::isNotBlank)
                 .collect(Collectors.joining("\n\n"));
-        String all = scripts + (scripts.isEmpty() || tags.isEmpty() ? "" : "\n\n") + tags;
+        String all = java.util.stream.Stream.of(scripts, translations, tags).filter(text -> !text.isEmpty())
+                .collect(Collectors.joining("\n\n"));
         if (all.isBlank()) {
             Notification.warning(T.localized(THERE_IS_NO_SCRIPT));
             return;
         }
         UI.getCurrent().getPage().executeJs("navigator.clipboard.writeText($0)", all);
-        Notification.show(T.localized(ALL_SCRIPTS_AND_TAGS_COPIED));
+        Notification.show(T.localized(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED));
+    }
+
+    // --- the translation ---
+
+    /**
+     * The translation settings of the manga: the target language, what is translated, the requirements, auto-translate and the prompt.
+     */
+    private void editTranslation() {
+        Manga manga = current();
+        if (manga == null) {
+            return;
+        }
+        Dialog dialog = new Dialog();
+        dialog.setHeaderTitle(T.localized(TRANSLATION_OF_THE_MANGA));
+        dialog.setWidth("40em");
+        dialog.setMaxWidth("96vw");
+
+        TextField language = new TextField(T.localized(TARGET_LANGUAGE));
+        language.setWidthFull();
+        language.setHelperText(T.localized(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN));
+        language.setValue(manga.getTranslationLanguage());
+        Select<TranslationScope> scope = translationScopeSelect();
+        scope.setValue(manga.getTranslationScope());
+        TextArea requirements = new TextArea(T.localized(TRANSLATION_REQUIREMENTS));
+        requirements.setWidthFull();
+        requirements.setMinHeight("8em");
+        requirements.setHelperText(T.localized(PUT_IN_PLACE_OF_TRANSLATIONRULES));
+        requirements.setValue(manga.getTranslationRules());
+        Checkbox auto = new Checkbox(T.localized(AUTO_TRANSLATE), manga.isAutoTranslate());
+        auto.setTooltipText(T.localized(TRANSLATE_A_SCRIPT_AS_SOON));
+        String[] prompt = {manga.getTranslationPromptOverride()};
+        Button promptButton = new Button(T.localized(TRANSLATION_PROMPT), e -> new TextEditDialog(T.localized(TRANSLATION_PROMPT),
+                T.localized(EMPTY_OR_UNCHANGED_THE_BUILT), prompt[0], T.defaults().translationPrompt(), value -> prompt[0] = value).open());
+
+        Button save = new Button(T.localized(SAVE), e -> {
+            manga.setTranslationLanguage(StringUtils.strip(language.getValue()));
+            manga.setTranslationScope(scope.getValue());
+            manga.setTranslationRules(requirements.getValue());
+            manga.setAutoTranslate(auto.getValue());
+            manga.setTranslationPromptOverride(prompt[0]);
+            save();
+            dialog.close();
+        });
+        save.setThemeName("primary");
+
+        VerticalLayout content = new VerticalLayout(language, scope, requirements, auto, promptButton);
+        content.setPadding(false);
+        dialog.add(content);
+        dialog.getFooter().add(new Button(T.localized(CANCEL), e -> dialog.close()), save);
+        DialogFocus.onOpen(dialog, language);
+        DialogShortcuts.submitWith(save, language, requirements);
+        dialog.open();
+    }
+
+    /**
+     * The choice of what the translation pass translates, also used by the settings form.
+     */
+    static Select<TranslationScope> translationScopeSelect() {
+        Select<TranslationScope> scope = new Select<>();
+        scope.setLabel(T.localized(WHAT_TO_TRANSLATE));
+        scope.setWidthFull();
+        scope.setItems(TranslationScope.values());
+        scope.setItemLabelGenerator(value -> switch (value) {
+            case DIALOGUE -> T.localized(DIALOGUE_ONLY);
+            case LETTERING -> T.localized(EVERYTHING_ON_THE_PAGE);
+            case EVERYTHING -> T.localized(THE_WHOLE_SCRIPT);
+        });
+        return scope;
     }
 }

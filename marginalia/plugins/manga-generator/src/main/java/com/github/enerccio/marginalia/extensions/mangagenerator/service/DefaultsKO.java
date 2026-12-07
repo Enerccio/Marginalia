@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts of the Manga Generator in Korean; the names of the blocks, the PAGE / PANEL headings and the image tags
  * stay English.
@@ -57,5 +59,33 @@ public class DefaultsKO extends Defaults {
             - **scene**: [ Masterpiece, best quality, 배경 사물 묘사, 원근과 카메라 각도, 조명 규칙, 대기 상태를 영어 태그로. 예: masterpiece, best quality, dark theme, wide shot, cinematic lighting, crumbling castle ruins, night, full moon ]
 
             이 구조화된 출력 형식을 엄격히 지켜라. 구성용 머리글, 요약, 대화식 설명을 쓰지 마라.""".formatted(MANUSCRIPT, SCRIPT, LORE);
+    }
+
+    @Override
+    public String translationPrompt() {
+        return """
+            당신은 숙련된 만화 번역가이자 현지화 전문가입니다. %1$s 을(를) {{targetLanguage}}(으)로 번역하세요.
+
+            ### 번역할 범위
+            {{translationScope}}
+
+            ### 규칙
+            1. 스크립트의 구조를 정확히 유지할 것: 모든 페이지와 컷을 같은 순서로, 제목, 목록, 굵은 레이블, 페이지와 컷 번호도 그대로. 아무것도 추가, 삭제, 병합, 요약하지 말 것.
+            2. 번역하지 않는 텍스트는 원래 언어로, 쓰인 그대로 남길 것.
+            3. 전문적인 만화 현지화처럼 자연스럽게 번역할 것: 각 인물의 말투와 목소리를 살리고, 농담과 효과음이 {{targetLanguage}} 독자에게도 통하게 할 것.
+            4. 이름과 용어는 %2$s 이(가) 있다면 그것과 같은 방식으로 번역할 것.
+
+            {{translationRules}}
+
+            번역한 스크립트만 출력하고, 그 앞뒤에 메모나 논평을 쓰지 말 것.""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    @Override
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "인물이 소리 내어 말하는 대사만 번역할 것. 나머지는 그대로 둔다: 페이지 제목, 레이아웃과 카메라 지시, 시각 묘사, 속마음, 효과음, 레이블, 대사 앞의 화자 이름.";
+            case LETTERING -> "독자가 페이지에서 보는 모든 텍스트를 번역할 것: 대사, 속마음, 내레이션 캡션, 간판 등의 글자, 효과음. 페이지 제목, 레이아웃과 카메라 지시, 시각 묘사, 레이블, 대사 앞의 화자 이름은 그대로 둔다.";
+            case EVERYTHING -> "스크립트 전체를 번역할 것: 페이지 제목, 레이블, 레이아웃과 카메라 지시, 시각 묘사, 대사, 속마음, 캡션, 효과음. PAGE와 PANEL이라는 단어와 번호만 그대로 둔다.";
+        };
     }
 }

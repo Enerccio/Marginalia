@@ -12,6 +12,7 @@ public class MangaSettings {
     /** Story parts are long (a scene or more), a few of them already make a long section. */
     public static final int DEFAULT_SPLIT_COUNT = 3;
     public static final int DEFAULT_CONTEXT = 1;
+    public static final TranslationScope DEFAULT_TRANSLATION_SCOPE = TranslationScope.DIALOGUE;
 
     /** Put at the beginning of every request, before the lore. */
     private String initialQuery = "";
@@ -22,6 +23,11 @@ public class MangaSettings {
     private int defaultSplitCount = DEFAULT_SPLIT_COUNT;
     private int defaultContextLeft = DEFAULT_CONTEXT;
     private int defaultContextRight = DEFAULT_CONTEXT;
+    private String defaultTranslationLanguage;
+    private String defaultTranslationRules;
+    private TranslationScope defaultTranslationScope;
+    private boolean defaultAutoTranslate;
+    private String defaultTranslationPromptOverride;
     /** The model to use instead of the one of the book, null for the book's. */
     private Long selectedAiId;
     private Long selectedProtocolId;
@@ -104,5 +110,45 @@ public class MangaSettings {
 
     public void setSelectedProtocolId(Long selectedProtocolId) {
         this.selectedProtocolId = selectedProtocolId;
+    }
+
+    public String getDefaultTranslationLanguage() {
+        return defaultTranslationLanguage == null ? "" : defaultTranslationLanguage;
+    }
+
+    public void setDefaultTranslationLanguage(String defaultTranslationLanguage) {
+        this.defaultTranslationLanguage = defaultTranslationLanguage;
+    }
+
+    public String getDefaultTranslationRules() {
+        return defaultTranslationRules == null ? "" : defaultTranslationRules;
+    }
+
+    public void setDefaultTranslationRules(String defaultTranslationRules) {
+        this.defaultTranslationRules = defaultTranslationRules;
+    }
+
+    public TranslationScope getDefaultTranslationScope() {
+        return defaultTranslationScope == null ? DEFAULT_TRANSLATION_SCOPE : defaultTranslationScope;
+    }
+
+    public void setDefaultTranslationScope(TranslationScope defaultTranslationScope) {
+        this.defaultTranslationScope = defaultTranslationScope;
+    }
+
+    public boolean isDefaultAutoTranslate() {
+        return defaultAutoTranslate;
+    }
+
+    public void setDefaultAutoTranslate(boolean defaultAutoTranslate) {
+        this.defaultAutoTranslate = defaultAutoTranslate;
+    }
+
+    public String getDefaultTranslationPromptOverride() {
+        return defaultTranslationPromptOverride;
+    }
+
+    public void setDefaultTranslationPromptOverride(String defaultTranslationPromptOverride) {
+        this.defaultTranslationPromptOverride = defaultTranslationPromptOverride;
     }
 }

@@ -1,7 +1,7 @@
 # Manga Generator
 
 Turns the story into a manga: the model adapts parts of the book into a script of pages and panels, then writes image
-generation tags (Danbooru style) for every panel. A port of the SillyTavern extension
+generation tags (Danbooru style) for every panel, and can translate the script into another language. A port of the SillyTavern extension
 [MangaGenerator](https://github.com/Enerccio/SillyTavern-MangaGenerator).
 
 ## Usage
@@ -13,19 +13,38 @@ Choose **Manga Generator** in the settings (⚙) menu of the story. One large wi
 - the settings of the open manga: the **model** and protocol the requests go to (by default the book's; the last choice is
   remembered), the **token budget** (the length of script asked for), **parts per section** (how many parts of the story a
   new section adapts) and **context before / after** (how many more parts around them the model gets as the background).
-  **Script prompt**, **Tags prompt** and **Additional rules** edit the prompts of the manga; **Copy all** copies every script, then every
-  tags text. What a new manga starts with (these settings, the prompts, a text put before every request) is set in
+  **Script prompt**, **Tags prompt** and **Additional rules** edit the prompts of the manga; **Translation** sets the translation (below);
+  **Copy all** copies every script, then every translation, then every tags text. What a new manga starts with (these settings, the prompts, a text put before every request) is set in
   *Settings → Extension Settings → Manga Generator Settings*.
 - **Add section** adds a section for the next parts of the story, after the last section. A section has the parts it adapts, the
-  parts it gets as the context (all editable, numbered from 1 like in the outline) and two views: **Script** and **Tags**.
+  parts it gets as the context (all editable, numbered from 1 like in the outline) and three views: **Script**, **Tags** and
+  **Translation**.
   **Generate script** streams the script of the parts (the thinking of a reasoning model is shown, with the time it took);
-  **Generate tags** writes the tags of every panel of the script. Both can be edited by hand, copied, or stopped
+  **Generate tags** writes the tags of every panel of the script; **Translate** writes the script in the language of the manga. All three
+  can be edited by hand, copied, or stopped
   (**Abort** - what came in is kept). **Override** gives a section its own prompts and rules, or adds a rules addendum to the
   rules of the manga. The eye shows the exact request the model gets, with its size.
 
 **Continuous mode** generates one kind of text at a time (the box next to the button): *Scripts only* writes the script of the sections that
 have none, then keeps adding a section for the next parts of the story and writing its script, until the story has no part left; *Tags only*
-writes the tags of the sections that have a script but no tags. It runs until it is finished or stopped (the same button, **Stop continuous mode**).
+writes the tags of the sections that have a script but no tags; *Translations only* translates the scripts that have no translation. It runs until it is finished or stopped (the same button, **Stop continuous mode**).
+
+### Translation
+
+The translation is a pass of its own, run after the script. **Translation** in the settings of the manga (the defaults of a new manga are
+in the settings panel) has:
+
+- **Target language** - the language of the translation, named for the model (empty: nothing is translated),
+- **What to translate** - *Dialogue only* (the spoken lines), *Everything on the page* (the dialogue, the thoughts, the captions, the
+  signs and the sound effects) or *The whole script* (also the titles, the labels, the layout and camera notes and the descriptions);
+  the rest stays as the script has it. The tags are never translated,
+- **Translation requirements** - free text put in place of `{{translationRules}}`: how to translate the names, honorifics, terms,
+- **Auto-translate** - the translation runs by itself after a script is generated (by the button or the continuous mode); when it is
+  off, **Translate** in the *Translation* view of a section runs it,
+- **Translation prompt** - the prompt of the manga's translation (`{{targetLanguage}}`, `{{translationScope}}`, `{{translationRules}}`).
+
+The request has the script of the section and the translation of the section before it (so names are translated the same way), no story
+text and no lore.
 
 Sections of one manga can generate side by side. While a model writes, mangas and sections cannot be changed.
 
@@ -38,6 +57,9 @@ Sections of one manga can generate side by side. While a model writes, mangas an
 - the script of the previous section, for the script of the next one (so the page numbers go on and nothing is adapted twice),
 - the prompt. `{{tokenBudget}}` and `{{additionalRules}}` in it are replaced; the built-in prompts are in
   `service/Defaults.java`.
+
+Each pass is its own kind of work for a server's prompt cache: the requests send the `X-Session-ID` of the scope
+`manga-generator/script`, `manga-generator/tags` or `manga-generator/translation` (`MangaPass`, `MangaService.openSession`).
 
 ### Differences from the SillyTavern extension
 

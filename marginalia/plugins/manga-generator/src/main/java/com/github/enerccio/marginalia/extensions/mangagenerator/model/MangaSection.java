@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.model;
 
 /**
- * One slice of the story and what the model made of it: the script (pages and panels) and the image tags of it. The
+ * One slice of the story and what the model made of it: the script (pages and panels), the image tags of it and its translation. The
  * parts are numbered from 1 like in the outline of the story. Everything the manga has as a default (prompts, rules) is
  * overridden here when set.
  */
@@ -29,6 +29,12 @@ public class MangaSection {
     private String tagsReasoning = "";
     private long tagsReasoningMillis;
     private boolean tagsReasoningFinished;
+
+    /** The script in the target language of the manga. */
+    private String translation = "";
+    private String translationReasoning = "";
+    private long translationReasoningMillis;
+    private boolean translationReasoningFinished;
 
     public int getContextStart() {
         return contextStart;
@@ -156,5 +162,104 @@ public class MangaSection {
 
     public void setTagsReasoningFinished(boolean tagsReasoningFinished) {
         this.tagsReasoningFinished = tagsReasoningFinished;
+    }
+
+    public String getTranslation() {
+        return translation == null ? "" : translation;
+    }
+
+    public void setTranslation(String translation) {
+        this.translation = translation;
+    }
+
+    public String getTranslationReasoning() {
+        return translationReasoning == null ? "" : translationReasoning;
+    }
+
+    public void setTranslationReasoning(String translationReasoning) {
+        this.translationReasoning = translationReasoning;
+    }
+
+    public long getTranslationReasoningMillis() {
+        return translationReasoningMillis;
+    }
+
+    public void setTranslationReasoningMillis(long translationReasoningMillis) {
+        this.translationReasoningMillis = translationReasoningMillis;
+    }
+
+    public boolean isTranslationReasoningFinished() {
+        return translationReasoningFinished;
+    }
+
+    public void setTranslationReasoningFinished(boolean translationReasoningFinished) {
+        this.translationReasoningFinished = translationReasoningFinished;
+    }
+
+    // --- by pass ---
+
+    /** The text the pass wrote. */
+    public String getText(MangaPass pass) {
+        return switch (pass) {
+            case SCRIPT -> getScript();
+            case TAGS -> getTags();
+            case TRANSLATION -> getTranslation();
+        };
+    }
+
+    public void setText(MangaPass pass, String text) {
+        switch (pass) {
+            case SCRIPT -> setScript(text);
+            case TAGS -> setTags(text);
+            case TRANSLATION -> setTranslation(text);
+        }
+    }
+
+    public String getReasoning(MangaPass pass) {
+        return switch (pass) {
+            case SCRIPT -> getReasoning();
+            case TAGS -> getTagsReasoning();
+            case TRANSLATION -> getTranslationReasoning();
+        };
+    }
+
+    public long getReasoningMillis(MangaPass pass) {
+        return switch (pass) {
+            case SCRIPT -> getReasoningMillis();
+            case TAGS -> getTagsReasoningMillis();
+            case TRANSLATION -> getTranslationReasoningMillis();
+        };
+    }
+
+    public boolean isReasoningFinished(MangaPass pass) {
+        return switch (pass) {
+            case SCRIPT -> isReasoningFinished();
+            case TAGS -> isTagsReasoningFinished();
+            case TRANSLATION -> isTranslationReasoningFinished();
+        };
+    }
+
+    /** Sets what the pass wrote: the text and the thinking of the model, with its time. */
+    public void setOutput(MangaPass pass, String text, String reasoning, long reasoningMillis, boolean reasoningFinished) {
+        switch (pass) {
+            case SCRIPT -> {
+                setScript(text);
+                setReasoning(reasoning);
+                setReasoningMillis(reasoningMillis);
+                setReasoningFinished(reasoningFinished);
+            }
+            case TAGS -> {
+                setTags(text);
+                setTagsReasoning(reasoning);
+                setTagsReasoningMillis(reasoningMillis);
+                setTagsReasoningFinished(reasoningFinished);
+            }
+            case TRANSLATION -> {
+                setTranslation(text);
+                setTranslationReasoning(reasoning);
+                setTranslationReasoningMillis(reasoningMillis);
+                setTranslationReasoningFinished(reasoningFinished);
+            }
+        }
     }
 }

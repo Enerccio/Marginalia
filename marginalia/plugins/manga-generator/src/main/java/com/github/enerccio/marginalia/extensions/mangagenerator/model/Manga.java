@@ -24,6 +24,15 @@ public class Manga {
     private int contextLeft = MangaSettings.DEFAULT_CONTEXT;
     private int contextRight = MangaSettings.DEFAULT_CONTEXT;
 
+    /** The language the translation pass writes into, empty when the manga is not translated. */
+    private String translationLanguage;
+    /** What the translation must keep to (how to translate the names, honorifics...), put into the translation prompt. */
+    private String translationRules;
+    private TranslationScope translationScope;
+    /** The translation pass runs by itself after a script is generated. */
+    private boolean autoTranslate;
+    private String translationPromptOverride;
+
     public Manga() {
     }
 
@@ -39,6 +48,11 @@ public class Manga {
         this.splitCount = defaults.getDefaultSplitCount();
         this.contextLeft = defaults.getDefaultContextLeft();
         this.contextRight = defaults.getDefaultContextRight();
+        this.translationLanguage = defaults.getDefaultTranslationLanguage();
+        this.translationRules = defaults.getDefaultTranslationRules();
+        this.translationScope = defaults.getDefaultTranslationScope();
+        this.autoTranslate = defaults.isDefaultAutoTranslate();
+        this.translationPromptOverride = defaults.getDefaultTranslationPromptOverride();
     }
 
     public String getTitle() {
@@ -110,5 +124,45 @@ public class Manga {
 
     public void setContextRight(int contextRight) {
         this.contextRight = contextRight;
+    }
+
+    public String getTranslationLanguage() {
+        return translationLanguage == null ? "" : translationLanguage;
+    }
+
+    public void setTranslationLanguage(String translationLanguage) {
+        this.translationLanguage = translationLanguage;
+    }
+
+    public String getTranslationRules() {
+        return translationRules == null ? "" : translationRules;
+    }
+
+    public void setTranslationRules(String translationRules) {
+        this.translationRules = translationRules;
+    }
+
+    public TranslationScope getTranslationScope() {
+        return translationScope == null ? MangaSettings.DEFAULT_TRANSLATION_SCOPE : translationScope;
+    }
+
+    public void setTranslationScope(TranslationScope translationScope) {
+        this.translationScope = translationScope;
+    }
+
+    public boolean isAutoTranslate() {
+        return autoTranslate;
+    }
+
+    public void setAutoTranslate(boolean autoTranslate) {
+        this.autoTranslate = autoTranslate;
+    }
+
+    public String getTranslationPromptOverride() {
+        return translationPromptOverride;
+    }
+
+    public void setTranslationPromptOverride(String translationPromptOverride) {
+        this.translationPromptOverride = translationPromptOverride;
     }
 }

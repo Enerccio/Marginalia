@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts of the Manga Generator in French; the names of the blocks, the PAGE / PANEL headings and the image tags
  * stay English.
@@ -59,4 +61,31 @@ public class DefaultsFR extends Defaults {
             Respecte strictement ce format de sortie structuré. N'écris aucun en-tête de mise en place, aucun résumé ni aucun commentaire conversationnel.""".formatted(MANUSCRIPT, SCRIPT, LORE);
     }
 
+    @Override
+    public String translationPrompt() {
+        return """
+            Tu es un traducteur et adaptateur de manga expérimenté. Traduis le %1$s en {{targetLanguage}}.
+
+            ### Ce qu'il faut traduire
+            {{translationScope}}
+
+            ### Règles
+            1. Garde exactement la structure du script : chaque page et chaque case dans le même ordre, les titres, les listes, les libellés en gras et les numéros des pages et des cases. N'ajoute, ne supprime, ne fusionne et ne résume rien.
+            2. Un texte qui ne doit pas être traduit reste exactement tel qu'il est écrit, dans sa langue d'origine.
+            3. Traduis avec naturel, comme une adaptation professionnelle de manga : garde le ton et la voix de chaque personnage, et fais fonctionner les blagues et les onomatopées pour un lecteur en {{targetLanguage}}.
+            4. Traduis les noms et les termes comme le fait le %2$s, s'il y en a un.
+
+            {{translationRules}}
+
+            Ne produis que le script traduit, sans note ni commentaire avant ou après.""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    @Override
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "Traduis seulement les répliques : les mots que les personnages disent à voix haute. Tout le reste reste tel quel : les titres des pages, les indications de mise en page et de caméra, les descriptions visuelles, les pensées, les onomatopées, les libellés et les noms des personnages devant les répliques.";
+            case LETTERING -> "Traduis tout texte qu'un lecteur voit sur la page : les répliques, les pensées, les récitatifs, les panneaux et les onomatopées. Les titres des pages, les indications de mise en page et de caméra, les descriptions visuelles, les libellés et les noms des personnages devant les répliques restent tels quels.";
+            case EVERYTHING -> "Traduis tout le script : les titres des pages, les libellés, les indications de mise en page et de caméra, les descriptions visuelles, les répliques, les pensées, les récitatifs et les onomatopées. Seuls les mots PAGE et PANEL et les numéros restent tels quels.";
+        };
+    }
 }

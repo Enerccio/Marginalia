@@ -5,17 +5,21 @@ import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
 import org.apache.commons.lang3.StringUtils;
 
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
 
 /**
- * The defaults a new manga starts with, and the text put before every request: a panel of <i>Settings → Extension Settings</i>.
+ * The defaults a new manga starts with (also its translation settings), and the text put before every request: a panel of <i>Settings → Extension Settings</i>.
  * Saved with the settings of the user. A prompt that is empty or the built-in one is not stored: the built-in one is used.
  */
 public class MangaSettingsForm extends VerticalLayout implements UserSettingsForm {
@@ -30,6 +34,11 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
     private TextArea prompt;
     private TextArea tagsPrompt;
     private TextArea rules;
+    private TextField translationLanguage;
+    private Select<TranslationScope> translationScope;
+    private TextArea translationRules;
+    private Checkbox autoTranslate;
+    private TextArea translationPrompt;
 
     public MangaSettingsForm(MangaService service) {
         this.service = service;
@@ -55,7 +64,17 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         tagsPrompt = area(T.localized(DEFAULT_TAGS_PROMPT), T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), "12em");
         rules = area(T.localized(DEFAULT_ADDITIONAL_RULES), T.localized(PUT_IN_PLACE_OF_ADDITIONALRULES), "6em");
 
-        add(hint, initialQuery, numbers, prompt, tagsPrompt, rules);
+        translationLanguage = new TextField(T.localized(TARGET_LANGUAGE));
+        translationLanguage.setWidthFull();
+        translationLanguage.setHelperText(T.localized(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN));
+        translationScope = MangaDialog.translationScopeSelect();
+        translationRules = area(T.localized(TRANSLATION_REQUIREMENTS), T.localized(PUT_IN_PLACE_OF_TRANSLATIONRULES), "6em");
+        autoTranslate = new Checkbox(T.localized(AUTO_TRANSLATE));
+        autoTranslate.setTooltipText(T.localized(TRANSLATE_A_SCRIPT_AS_SOON));
+        translationPrompt = area(T.localized(DEFAULT_TRANSLATION_PROMPT), T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), "12em");
+
+        add(hint, initialQuery, numbers, prompt, tagsPrompt, rules, translationLanguage, translationScope, translationRules, autoTranslate,
+                translationPrompt);
         refresh();
     }
 
@@ -88,6 +107,11 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         prompt.setValue(StringUtils.defaultIfBlank(settings.getDefaultPromptOverride(), T.defaults().prompt()));
         tagsPrompt.setValue(StringUtils.defaultIfBlank(settings.getDefaultTagsPromptOverride(), T.defaults().tagsPrompt()));
         rules.setValue(StringUtils.defaultString(settings.getDefaultAdditionalRules()));
+        translationLanguage.setValue(settings.getDefaultTranslationLanguage());
+        translationScope.setValue(settings.getDefaultTranslationScope());
+        translationRules.setValue(settings.getDefaultTranslationRules());
+        autoTranslate.setValue(settings.isDefaultAutoTranslate());
+        translationPrompt.setValue(StringUtils.defaultIfBlank(settings.getDefaultTranslationPromptOverride(), T.defaults().translationPrompt()));
     }
 
     /** Stores the values of the form into the user's settings, as the settings page saves. */
@@ -110,6 +134,11 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         settings.setDefaultPromptOverride(override(prompt, T.defaults().prompt()));
         settings.setDefaultTagsPromptOverride(override(tagsPrompt, T.defaults().tagsPrompt()));
         settings.setDefaultAdditionalRules(StringUtils.defaultIfBlank(rules.getValue(), null));
+        settings.setDefaultTranslationLanguage(StringUtils.strip(translationLanguage.getValue()));
+        settings.setDefaultTranslationScope(translationScope.getValue());
+        settings.setDefaultTranslationRules(StringUtils.defaultIfBlank(translationRules.getValue(), null));
+        settings.setDefaultAutoTranslate(autoTranslate.getValue());
+        settings.setDefaultTranslationPromptOverride(override(translationPrompt, T.defaults().translationPrompt()));
         return settings;
     }
 

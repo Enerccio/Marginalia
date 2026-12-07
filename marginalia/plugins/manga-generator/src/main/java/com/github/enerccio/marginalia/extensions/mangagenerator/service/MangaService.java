@@ -14,8 +14,10 @@ import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaData;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;
@@ -31,8 +33,9 @@ import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGene
 import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
 
 /**
- * What the manga generator does with the book: keeps its data and the defaults of the user, builds the requests (the
- * story text of the section, the lore its text activates, the previous script) and streams the answer.
+ * What the manga generator does with the book: keeps its data and the defaults of the user, builds the requests of the three
+ * passes (the script: the story text of the section, the lore its text activates, the previous script; the tags: the same with the
+ * script; the translation: the script and the previous translation) and streams the answer.
  * <p>
  * Parts of the story are numbered from 1 like in the outline, the parts of the active branch.
  */
@@ -72,6 +75,9 @@ public class MangaService {
     @Autowired
     private InferenceServices inferenceServices;
 
+    /** The kind of the inference session of the plugin; each pass is a scope of it, see {@link MangaPass#sessionScope()}. */
+    public static final String SESSION_KIND = "manga-generator";
+
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{\\s*([a-zA-Z0-9_]+)\\s*}}");
 
     private final Gson gson = new Gson();
@@ -79,11 +85,12 @@ public class MangaService {
     /**
      * A request ready to be sent, with the model it goes to and how it fits the context of the model.
      *
+     * @param pass         what the answer is: the script, the tags or the translation of the section
      * @param promptTokens approximate size of the payload
      * @param promptLimit  the room the model has for the prompt (its context minus the room for the reply), 0 when it is not known
      * @param loreEntries  how many lorebook entries went in, {@code skippedLore} how many did not fit
      */
-    public record Request(List<LLMChatMessage> payload, AI ai, Protocol protocol, InferenceService service,
+    public record Request(MangaPass pass, List<LLMChatMessage> payload, AI ai, Protocol protocol, InferenceService service,
                           long promptTokens, int promptLimit, int loreEntries, int skippedLore) {
 
         public boolean exceedsContext() {
@@ -273,7 +280,7 @@ public class MangaService {
         if (previous != null && StringUtils.isNotBlank(previous.getScript())) {
             after.append("\n\n").append(block(Defaults.PREVIOUS_SCRIPT, previous.getScript().strip()));
         }
-        return assemble(manuscript, branch, settings, source, after.toString(), userPrompt);
+        return assemble(MangaPass.SCRIPT, manuscript, branch, settings, source, after.toString(), userPrompt);
     }
 
     /**
@@ -291,14 +298,88 @@ public class MangaService {
                         StringUtils.defaultIfBlank(section.getTagsPromptOverride(), manga.getTagsPromptOverride()), T.defaults().tagsPrompt()),
                 manga, rules(manga, section, false));
         String after = block(Defaults.MANUSCRIPT, source) + "\n\n" + block(Defaults.SCRIPT, section.getScript().strip());
-        return assemble(manuscript, branch, settings, source, after, userPrompt);
+        return assemble(MangaPass.TAGS, manuscript, branch, settings, source, after, userPrompt);
+    }
+
+    /**
+     * The request that translates the script of a section into the target language of the manga. It has no story text and no lore:
+     * the script and the translation of the section before it (so names and terms are translated the same way) are all it needs.
+     *
+     * @param previous the section before it; may be null
+     */
+    public Request buildTranslationRequest(Manuscript manuscript, Manga manga, MangaSection section, MangaSection previous) throws Exception {
+        if (StringUtils.isBlank(section.getScript())) {
+            throw new IllegalStateException(T.localized(GENERATE_OR_WRITE_THE_SCRIPT));
+        }
+        if (StringUtils.isBlank(manga.getTranslationLanguage())) {
+            throw new IllegalStateException(T.localized(SET_THE_TARGET_LANGUAGE_FIRST));
+        }
+        MangaSettings settings = getSettings();
+        String userPrompt = compileTranslation(StringUtils.defaultIfBlank(manga.getTranslationPromptOverride(), T.defaults().translationPrompt()),
+                manga, T.defaults());
+        String after = translationSource(section, previous);
+
+        AI ai = resolveAI(settings, manuscript);
+        Protocol protocol = resolveProtocol(settings, manuscript);
+        InferenceService service = inferenceServices.forAI(ai);
+        String head = settings.getInitialQuery().strip();
+        List<LLMChatMessage> payload = List.of(
+                LLMChatMessage.of(LLMRole.SYSTEM, (head.isEmpty() ? "" : head + "\n\n") + after),
+                LLMChatMessage.of(LLMRole.USER, userPrompt));
+        long tokens = 0;
+        for (LLMChatMessage message : payload) {
+            tokens += service.countTokensApprox(message.getContent());
+        }
+        return new Request(MangaPass.TRANSLATION, payload, ai, protocol, service, tokens, TokenLimits.promptTokens(ai, protocol), 0, 0);
+    }
+
+    /**
+     * The script to translate and, when the section before it has one, its translation.
+     */
+    static String translationSource(MangaSection section, MangaSection previous) {
+        String source = block(Defaults.SCRIPT, section.getScript().strip());
+        if (previous != null && StringUtils.isNotBlank(previous.getTranslation())) {
+            source += "\n\n" + block(Defaults.PREVIOUS_TRANSLATION, previous.getTranslation().strip());
+        }
+        return source;
+    }
+
+    private static final Pattern BLOCK_LINE = Pattern.compile("(?m)^=====\\s.*\\s(START|END)\\s=====[ \\t]*\\R?");
+
+    /**
+     * The answer without the lines that open and close a block of the request: a model often repeats them around the
+     * translated script.
+     */
+    public static String withoutBlockLines(String text) {
+        return BLOCK_LINE.matcher(text).replaceAll("").strip();
+    }
+
+    /**
+     * Replaces {@code {{targetLanguage}}}, {@code {{translationScope}}} (the instructions of the scope of the manga) and
+     * {@code {{translationRules}}}; any other text in double braces stays as it is.
+     */
+    static String compileTranslation(String prompt, Manga manga, Defaults defaults) {
+        TranslationScope scope = manga.getTranslationScope();
+        Matcher matcher = PLACEHOLDER.matcher(prompt);
+        StringBuilder result = new StringBuilder();
+        while (matcher.find()) {
+            String value = switch (matcher.group(1)) {
+                case "targetLanguage" -> manga.getTranslationLanguage().strip();
+                case "translationScope" -> defaults.translationScope(scope);
+                case "translationRules" -> manga.getTranslationRules().strip();
+                default -> matcher.group();
+            };
+            matcher.appendReplacement(result, Matcher.quoteReplacement(value));
+        }
+        matcher.appendTail(result);
+        return result.toString();
     }
 
     /**
      * System message (initial query, lore, {@code after}) and the prompt as the user message. The lore is what the story
      * text activates, as many entries as fit into the context of the model next to the rest of the request.
      */
-    private Request assemble(Manuscript manuscript, List<ChatMessage> branch, MangaSettings settings, String matchedText,
+    private Request assemble(MangaPass pass, Manuscript manuscript, List<ChatMessage> branch, MangaSettings settings, String matchedText,
                              String after, String userPrompt) throws Exception {
         AI ai = resolveAI(settings, manuscript);
         Protocol protocol = resolveProtocol(settings, manuscript);
@@ -329,7 +410,7 @@ public class MangaService {
         for (LLMChatMessage message : payload) {
             tokens += service.countTokensApprox(message.getContent());
         }
-        return new Request(payload, ai, protocol, service, tokens, limit, lore.used(), lore.skipped());
+        return new Request(pass, payload, ai, protocol, service, tokens, limit, lore.used(), lore.skipped());
     }
 
     private static String block(String name, String content) {
@@ -544,9 +625,17 @@ public class MangaService {
                 return token[0] != null && token[0].isCancelled();
             }
         };
-        try (InferenceSession _ = InferenceSession.open("manga-generator")) {
+        try (InferenceSession _ = openSession(request.pass())) {
             token[0] = request.service().stream(request.payload(), request.protocol(), callback);
         }
         return token[0];
+    }
+
+    /**
+     * The inference session of a pass: one per pass, so the script, the tags and the translation (their prompts differ) each keep
+     * their own prompt cache on the server.
+     */
+    static InferenceSession openSession(MangaPass pass) {
+        return InferenceSession.open(SESSION_KIND, pass.sessionScope());
     }
 }

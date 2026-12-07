@@ -37,9 +37,13 @@ public class MangaGeneratorExtension implements ApplicationExtension, ExtensionH
     private UserExtensionContainer userExtensions;
 
     private static final String MENU_ITEM_KEY = "mangagenerator.open";
-    /** The sources of the notifications that a script or the tags of a section are written; the continuous mode is their automatic run. */
+    /**
+     * The sources of the notifications that a script, the tags or the translation of a section are written; the continuous mode is their
+     * automatic run.
+     */
     public static final String NOTIFY_SCRIPT = MangaSettings.KEY + ".script";
     public static final String NOTIFY_TAGS = MangaSettings.KEY + ".tags";
+    public static final String NOTIFY_TRANSLATION = MangaSettings.KEY + ".translation";
 
     @Autowired
     private StoryMenuRegistry menuRegistry;
@@ -56,6 +60,7 @@ public class MangaGeneratorExtension implements ApplicationExtension, ExtensionH
         MangaGeneratorLog.install(parentService.createLogger(bundle));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_SCRIPT, () -> T.localized(MANGA_GENERATOR_WRITE_A_SCRIPT), true));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_TAGS, () -> T.localized(MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS), true));
+        notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_TRANSLATION, () -> T.localized(MANGA_GENERATOR_TRANSLATE_A_SCRIPT), true));
         // the story editor loads other books into the same instance, so the book is read when the item is chosen
         menuRegistry.register(bundle.getSymbolicName(),
                 StoryMenuItem.tools(MENU_ITEM_KEY, l -> T.localized(MANGA_GENERATOR), story -> open(story.getCurrentManuscript()))
