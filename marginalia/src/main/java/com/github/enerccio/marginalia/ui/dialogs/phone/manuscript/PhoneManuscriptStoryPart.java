@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.dialogs.phone.manuscript;
 
+import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
@@ -886,15 +887,24 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
         });
         leftBar.add(ManuscriptStoryPart.ANNOTATIONS_TAB, loc.getValue(M_L.LABEL_ANNOTATIONS), annotationsPanel);
 
-        plannerPanel = new PlannerPanel(() -> currentManuscript, scene -> {
-            if (newTurnForm == null || newTurnPopover == null) {
-                return false;
+        plannerPanel = new PlannerPanel(() -> currentManuscript, new PlannerPanel.Host() {
+            @Override
+            public boolean open(PlannedScene scene) {
+                if (newTurnForm == null || newTurnPopover == null) {
+                    return false;
+                }
+                newTurnForm.restoreState(PlannerPanel.toFormState(scene));
+                // the drawer covers the story and the button the form opens from
+                layout.setDrawerOpened(false);
+                newTurnPopover.setOpened(true);
+                return true;
             }
-            newTurnForm.restoreState(PlannerPanel.toFormState(scene));
-            // the drawer covers the story and the button the form opens from
-            layout.setDrawerOpened(false);
-            newTurnPopover.setOpened(true);
-            return true;
+
+            @Override
+            public void reload() {
+                // the phone story does not show a generation it did not start: it reads the story again after each scene
+                reloadStory();
+            }
         });
         leftBar.add(ManuscriptStoryPart.PLANNER_TAB, loc.getValue(M_L.LABEL_PLANNER), plannerPanel);
 

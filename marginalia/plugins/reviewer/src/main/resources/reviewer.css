@@ -1,0 +1,207 @@
+/* Styles of the Reviewer plugin only: the thread view. Put into the page by the application while the extension is
+   loaded (ReviewerExtension.getCss); the application's shared-styles.css is not used for them. */
+
+.reviewer-thread {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-body-text-color);
+}
+
+/* The post */
+.reviewer-thread-post {
+    padding-bottom: var(--lumo-space-m);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+    margin-bottom: var(--lumo-space-m);
+}
+
+.reviewer-thread-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs) var(--lumo-space-s);
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+    min-width: 0;
+}
+
+.reviewer-thread-subreddit {
+    font-weight: 600;
+    color: var(--lumo-body-text-color);
+}
+
+.reviewer-thread-title {
+    font-size: var(--lumo-font-size-xl);
+    font-weight: 700;
+    line-height: var(--lumo-line-height-xs);
+    margin: var(--lumo-space-s) 0;
+    overflow-wrap: anywhere;
+}
+
+.reviewer-thread-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex: none;
+}
+
+.reviewer-thread-avatar-large {
+    width: 36px;
+    height: 36px;
+}
+
+.reviewer-thread-user {
+    font-weight: 600;
+    color: var(--lumo-body-text-color);
+    overflow-wrap: anywhere;
+}
+
+.reviewer-thread-op {
+    color: var(--lumo-primary-text-color);
+    font-weight: 700;
+}
+
+.reviewer-thread-flair {
+    display: inline-block;
+    padding: 0 var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-l);
+    background: var(--lumo-contrast-10pct);
+    color: var(--lumo-body-text-color);
+    font-size: var(--lumo-font-size-xxs);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* The row of buttons under a post or a comment: only the collapse button does something */
+.reviewer-thread-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+    font-weight: 600;
+    margin-top: var(--lumo-space-xs);
+}
+
+.reviewer-thread-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    padding: 2px var(--lumo-space-s);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.reviewer-thread-pill-filled {
+    background: var(--lumo-contrast-5pct);
+}
+
+.reviewer-thread-pill svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.reviewer-thread-score-negative {
+    color: var(--lumo-error-text-color);
+}
+
+/* A comment: the avatar and the line of its thread on the left, the rest on the right */
+.reviewer-thread-comment {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: var(--lumo-space-s);
+    margin-top: var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.reviewer-thread-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.reviewer-thread-line {
+    flex: 1;
+    width: 0;
+    margin-top: var(--lumo-space-xs);
+    border-left: 1px solid var(--lumo-contrast-20pct);
+    cursor: pointer;
+    padding: 0 6px;
+    background-clip: content-box;
+}
+
+.reviewer-thread-line:hover {
+    border-left-color: var(--lumo-primary-color);
+}
+
+.reviewer-thread-body {
+    overflow-wrap: anywhere;
+    margin-top: var(--lumo-space-xs);
+}
+
+.reviewer-thread-body > :first-child {
+    margin-top: 0;
+}
+
+.reviewer-thread-body > :last-child {
+    margin-bottom: 0;
+}
+
+.reviewer-thread-collapse {
+    cursor: pointer;
+    padding: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1px solid var(--lumo-contrast-40pct);
+    background: transparent;
+    color: var(--lumo-secondary-text-color);
+    font-size: 14px;
+    line-height: 15px;
+    text-align: center;
+    flex: none;
+}
+
+.reviewer-thread-collapsed > .reviewer-thread-main > .reviewer-thread-body,
+.reviewer-thread-collapsed > .reviewer-thread-main > .reviewer-thread-children,
+.reviewer-thread-collapsed > .reviewer-thread-main > .reviewer-thread-actions > .reviewer-thread-pill,
+.reviewer-thread-collapsed > .reviewer-thread-rail > .reviewer-thread-line {
+    display: none;
+}
+
+.reviewer-thread-collapsed .reviewer-thread-avatar {
+    opacity: 0.6;
+}
+
+/* A comment the last "more" request wrote */
+.reviewer-thread-new {
+    background: var(--lumo-primary-color-10pct);
+    box-shadow: 0 0 0 var(--lumo-space-xs) var(--lumo-primary-color-10pct);
+}
+
+.reviewer-thread-new-badge {
+    color: var(--lumo-primary-contrast-color);
+    background: var(--lumo-primary-color);
+    border-radius: var(--lumo-border-radius-s);
+    padding: 0 var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-xxs);
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.reviewer-thread-status {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.reviewer-thread-error {
+    color: var(--lumo-error-text-color);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

@@ -14,6 +14,11 @@ import com.github.enerccio.marginalia.test.GenerationTestBase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
+
+import java.time.Duration;
+import java.time.Instant;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +39,9 @@ class AfterPartTest extends GenerationTestBase {
 
     @Autowired
     private ChatMessageService chatMessageService;
+
+    @Autowired
+    private SettingService settingService;
 
     private final List<Registration> bindings = new ArrayList<>();
     private final List<String> done = new CopyOnWriteArrayList<>();
@@ -152,6 +160,87 @@ class AfterPartTest extends GenerationTestBase {
         release.complete(null);
         ended.get(30, TimeUnit.SECONDS);
         Runs.check(stored, Runs.Operation.GENERATE);
+    }
+
+    /** The run of what follows the part of the book, once it started. */
+    private static Runs.Run phase(Manuscript book) throws InterruptedException {
+        long until = System.currentTimeMillis() + 10_000;
+        while (System.currentTimeMillis() < until) {
+            Runs.Run found = Runs.ofContainer(book.getId()).stream().filter(run -> Runs.AFTER_PART.equals(run.getSource()))
+                    .findFirst().orElse(null);
+            if (found != null) {
+                return found;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("what follows the part did not start");
+    }
+
+    private static void waitUntilHolding(Runs.Run run) throws InterruptedException {
+        long until = System.currentTimeMillis() + 10_000;
+        while (!run.isHolding() && System.currentTimeMillis() < until) {
+            Thread.sleep(20);
+        }
+        assertThat(run.isHolding()).as("the phase holds before its next step").isTrue();
+    }
+
+    private void setPauseMinutes(Integer minutes) throws Exception {
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setPauseMinutes(minutes);
+        settingService.save(setting);
+    }
+
+    @Test
+    void aPauseLetsTheStepInHandFinishAndHoldsTheNextOneUntilResume() throws Exception {
+        setPauseMinutes(0);
+        Manuscript book = manuscriptService.save(newManuscript());
+        bind(book, "annotate", AfterPart.Stage.REVIEW, AfterPart.Mode.SEQUENTIAL, context -> {
+            // the author presses Pause while the notes are written
+            context.getRun().pause();
+        });
+        bind(book, "redraft", AfterPart.Stage.REWRITE, AfterPart.Mode.SEQUENTIAL, context -> {
+        });
+        CompletableFuture<Runs.Run> ended = phaseEnd(book);
+        start(book, GenerationOptions.defaults());
+
+        Runs.Run phase = phase(book);
+        waitUntilHolding(phase);
+
+        assertThat(done).as("the step in hand finished, the next waits").containsExactly("annotate");
+        assertThat(phase.getResumesAt()).as("0 waits until Resume").isNull();
+        Thread.sleep(300);
+        assertThat(done).containsExactly("annotate");
+
+        phase.resume();
+        ended.get(30, TimeUnit.SECONDS);
+
+        assertThat(done).containsExactly("annotate", "redraft");
+        assertThat(phase.getOutcome()).isEqualTo(Runs.Outcome.FINISHED);
+    }
+
+    @Test
+    void aPausedPhaseWaitsAsLongAsTheUserSaysAndStopStillEndsIt() throws Exception {
+        setPauseMinutes(null);
+        Manuscript book = manuscriptService.save(newManuscript());
+        bind(book, "annotate", AfterPart.Stage.REVIEW, AfterPart.Mode.SEQUENTIAL, context -> context.getRun().pause());
+        bind(book, "translate", AfterPart.Stage.TRANSFORM, AfterPart.Mode.SEQUENTIAL, context -> {
+        });
+        CompletableFuture<Runs.Run> ended = phaseEnd(book);
+        Instant before = Instant.now();
+        Watched generation = start(book, GenerationOptions.defaults());
+
+        Runs.Run phase = phase(book);
+        waitUntilHolding(phase);
+
+        assertThat(phase.getResumesAt()).as("the default pause of the user")
+                .isAfterOrEqualTo(before.plus(Duration.ofMinutes(UserSetting.DEFAULT_PAUSE_MINUTES)).minusSeconds(1))
+                .isBefore(Instant.now().plus(Duration.ofMinutes(UserSetting.DEFAULT_PAUSE_MINUTES)).plusSeconds(1));
+        phase.stop();
+        ended.get(30, TimeUnit.SECONDS);
+
+        assertThat(phase.getOutcome()).isEqualTo(Runs.Outcome.STOPPED);
+        assertThat(done).containsExactly("annotate");
+        assertThat(generation.getWarnings()).anyMatch(warning -> warning.contains("translate"));
     }
 
     @Test

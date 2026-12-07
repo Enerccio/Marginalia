@@ -856,6 +856,12 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Open the new turn form");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Generate from the new turn form");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "Save the part being edited");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "Write automatically");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "Scenes to write");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Summarize while writing");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Summarize when the text without a summary is over (tokens)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Keep the newest text without a summary (tokens)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "Minutes a paused run waits");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1099,6 +1105,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "The range is empty: it starts at part %d and ends at part %d.");
         setValue(M_L.ERROR_PHRASE_INVALID, "This phrase can't be used: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "Every annotation template needs a name and a note.");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "The scenes can't be written: the book has no model.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Cannot select sub lorebook: cycle detected.");
@@ -1486,6 +1493,17 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "Only in the extended API was changed on %d book(s).");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Removes the selected story parts and lorebook entries from the database for good. Other objects can only be restored; the cleanup removes them.");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "Permanently delete %s selected objects? This cannot be undone. Story parts below a deleted part move to its parent.");
+        setValue(M_L.MSG_PLANNER_RUN, "Planned scene %d of %d: %s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "Planned scene %d of %d: summaries");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "The scenes can't be written automatically, these steps after a part wait for you: %s. In the automatic annotation, let the book add the notes and apply the redraft without asking, or turn them off.");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "Every scene of the planner is done.");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "The planned scenes of this book are being written already.");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "Planned scenes written: %d.");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "Writing the planned scenes stopped: %d of %d written.");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "Writing the planned scene \"%s\" failed: %s (%d of %d written).");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "What follows the part failed.");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "Writing %d planned scenes; the panel of the runs shows the progress.");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "The scenes that are not done are written in their order. Each one is generated from its details, then what follows a generated part runs (annotation, redraft, translations, trackers, audio, as the book has them), the scene is ticked done and the next one starts. With summaries, once the text without a summary is over the limit, it is summarized up to the end of a part, keeping at least the newest text as it is. Stop it in the panel of the runs; closing the page stops it too.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1597,6 +1615,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "A phrase is found regardless of case and as whole words, any white space matches any white space and straight and curly quotes match each other; a regular expression is used as written (also regardless of case). An entry with the same phrase as an inherited one replaces it, and one that is off takes it out.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "What the annotation of a hit of the phrase watch list says. In the note {{match}} is the words found and {{phrase}} the entry of the list. An entry without a template gets a built-in note.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Tick Only in the extended API to leave the books out of the book list of the HTTP API (programs see them when they ask for all books), or untick it to list them again, then check the books. Books an agent works on are grayed out and can't be changed.");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Writes the next scenes that are not done, one after another, each with everything that follows a generated part");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pause in the panel of the runs lets what follows a generated part (and Write automatically of the planner) finish its step in progress, then wait before the next one. After this many minutes it goes on by itself; 0 waits until you press Resume.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

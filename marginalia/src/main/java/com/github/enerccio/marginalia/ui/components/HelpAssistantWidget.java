@@ -191,7 +191,12 @@ public class HelpAssistantWidget extends Div {
         input.setPlaceholder(loc.getValue(M_L.LABEL_ASK_ABOUT_MARGINALIA));
         input.setClearButtonVisible(true);
         input.setWidthFull();
-        input.addKeyDownListener(Key.ENTER, e -> send());
+        // Enter only asks: while the answer is written the button is Stop, and a second Enter must not stop it
+        input.addKeyDownListener(Key.ENTER, e -> {
+            if (!generating) {
+                send();
+            }
+        });
 
         sendButton = new Button(Solid.PAPER_PLANE.create(), e -> send());
         sendButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

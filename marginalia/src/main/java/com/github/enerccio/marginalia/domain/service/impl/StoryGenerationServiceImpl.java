@@ -61,6 +61,9 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
     @Lazy
     private ManuscriptService manuscriptService;
 
+    @Autowired
+    private SettingService settingService;
+
     private List<GenerationStep> installedSteps;
     private final Map<GenerationStepType, GenerationStep> steps = new LinkedHashMap<>();
     private final Map<Events, List<GenerationEvent>> listeners = new ConcurrentHashMap<>();
@@ -89,6 +92,21 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         Objects.requireNonNull(binding, "binding");
         afterPartBindings.add(binding);
         return () -> afterPartBindings.remove(binding);
+    }
+
+    @Override
+    public List<String> afterPartStepsWaitingForAuthor(Manuscript book) {
+        List<String> names = new ArrayList<>();
+        for (AfterPart.Binding binding : afterPartBindings) {
+            try {
+                if (binding.handler().appliesTo(book) && binding.handler().waitsForAuthor(book)) {
+                    names.add(StringUtils.defaultIfBlank(binding.name().get(), binding.id()));
+                }
+            } catch (Exception e) {
+                log.warn("The step {} could not say whether it waits for the author: {}", binding.id(), e.getMessage(), e);
+            }
+        }
+        return names;
     }
 
     // Accessible to GenerationEngine
@@ -138,6 +156,7 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         generationEngine.properties.put(GenerationProperties.RUN_ID, UUID.randomUUID().toString());
         generationEngine.requestAttributes = attributes;
         generationEngine.afterPart = options.afterPart();
+        generationEngine.pausedWith = options.pausedWith();
         try {
             generationEngine.executeNextStep();
         } catch (RuntimeException e) {
@@ -213,6 +232,7 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
         private Runs.Run run;
         // whether what the book does after a part follows a completed generation
         private boolean afterPart;
+        private Runs.Run pausedWith;
 
         public GenerationEngine() {
 
@@ -373,9 +393,10 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
 
                 GenerationStep step = steps.get(currentStep);
                 try {
-                    // the requests of the step report to the run (the panel shows what the model writes)
+                    // the requests of the step report to the run (the panel shows what the model writes); a stop ends the
+                    // counts of tokens it waits for (a server that loads the model to count would hold it until it is loaded)
                     wrapper.run(() -> {
-                        try (Runs.Binding _ = run.bind()) {
+                        try (Runs.Binding _ = run.bind(); CancellationToken.Binding _ = cancellationToken.bind()) {
                             runStep(step);
                         }
                     });
@@ -418,11 +439,17 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                     } catch (RuntimeException e) {
                         log.debug("The page of the generation is gone: {}", e.getMessage());
                     }
+                    try {
+                        uiListener.onAfterPartEnded(chatMessage, Runs.Outcome.FINISHED);
+                    } catch (RuntimeException e) {
+                        log.debug("The end of what follows the part could not be told: {}", e.getMessage(), e);
+                    }
                 }
                 return;
             }
             new AfterPartPhase(loc, chatMessageService, manuscriptService, taskExecutor, requestAttributes, uiListener, manuscript,
-                    chatMessage, generationRequest, ai, protocol, turnInput, run.getPage(), properties).start(afterPartBindings);
+                    chatMessage, generationRequest, ai, protocol, turnInput, run.getPage(), properties, settingService, pausedWith)
+                    .start(afterPartBindings);
         }
 
         /**
@@ -462,7 +489,8 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                     AsyncRunnableWrapper wrapper = new AsyncRunnableWrapper(configuration);
                     taskExecutor.submit(() -> {
                         // the listeners of an event work for the generation (an extension that changes the part on an event)
-                        try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind()) {
+                        try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind();
+                         CancellationToken.Binding _ = cancellationToken.bind()) {
                             if (cancellationToken.isCancelled() && !event.isTerminal()) {
                                 invokeContinuation(continueAfterEventHandling);
                                 return;
@@ -533,7 +561,8 @@ public class StoryGenerationServiceImpl implements StoryGenerationService, Initi
                 AsyncRunnableWrapper wrapper = new AsyncRunnableWrapper(configuration);
                 taskExecutor.submit(() -> {
                     // the work after an event is the generation's own: its saves of the part and its requests are the run's
-                    try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind()) {
+                    try (InRequestScope _ = new InRequestScope(getRequestAttributes()); Runs.Binding _ = run == null ? null : run.bind();
+                         CancellationToken.Binding _ = cancellationToken.bind()) {
                         wrapper.run(continuation::returnFromEvent);
                     } catch (Throwable e) {
                         log.error("Failed continuation after event emission", e);

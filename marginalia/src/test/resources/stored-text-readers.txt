@@ -75,3 +75,6 @@ com/github/enerccio/marginalia/ui/dialogs/story/StoryBranchSearch.java
 com/github/enerccio/marginalia/ui/dialogs/story/StoryGenerationListener.java
 com/github/enerccio/marginalia/ui/main/Viewer.java
 com/github/enerccio/marginalia/ui/menu/StoryMenuRegistry.java
+
+# --- not the text of a part: getResponse() of another class (the HTTP response of a WebSocket handshake)
+com/github/enerccio/llm/commons/domain/service/gpu/WebSocketCardLeaseClient.java

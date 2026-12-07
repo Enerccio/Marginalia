@@ -7,6 +7,8 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 
+import java.util.List;
+
 public interface StoryGenerationService {
 
     Registration addEventListener(Events event, GenerationEvent listener);
@@ -23,6 +25,12 @@ public interface StoryGenerationService {
      * in its stage, after the bindings made before it in the same stage. Remove it when the extension unloads.
      */
     Registration addAfterPartBinding(AfterPart.Binding binding);
+
+    /**
+     * The steps that follow a part of the book and may stop to wait for the author ({@link AfterPart.Handler#waitsForAuthor}), by
+     * name: what keeps the automatic run of the planner from going on by itself. Empty when every step of the book applies its result.
+     */
+    List<String> afterPartStepsWaitingForAuthor(Manuscript book);
 
     /**
      * Spawns an asynchronous generation task.

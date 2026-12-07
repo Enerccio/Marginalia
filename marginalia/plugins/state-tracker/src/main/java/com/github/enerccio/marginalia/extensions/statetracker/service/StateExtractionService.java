@@ -160,13 +160,11 @@ public class StateExtractionService {
         String lore = storyLore.lore(manuscript, settings.getLoreMode(), run, budget - tokens(service, request), service, note);
         request = StatePrompt.build(state, lore, run, separators, system);
 
-        ModelCall.Answered answered = modelCall.ask(model, manuscript, SOURCE, request.system(), request.user(), live, null);
-        StateAnswer answer;
-        try {
-            answer = StructuredOutputs.parse(answered.text(), StateAnswer.class);
-        } catch (Exception e) {
-            throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
-        }
+        // an answer that can not be read is asked for again (the retries of the AI)
+        ModelCall.Read<StateAnswer> read = modelCall.askAndRead(model, manuscript, SOURCE, request.system(), request.user(), live, null,
+                given -> parse(given, StateAnswer.class));
+        ModelCall.Answered answered = read.answered();
+        StateAnswer answer = read.value();
         StateChangeBuilder.Result checked = StateChangeBuilder.build(state, request, answer);
         for (StateChange change : checked.changes()) {
             change.setPartNumber(indexOf(branch, change.getPart()) + 1);
@@ -267,13 +265,10 @@ public class StateExtractionService {
             throw new IllegalStateException("The last part does not fit the context of the model together with the state of the characters");
         }
 
-        ModelCall.Answered answered = modelCall.ask(model, manuscript, SOURCE, request.system(), request.user(), live, null);
-        TidyAnswer answer;
-        try {
-            answer = StructuredOutputs.parse(answered.text(), TidyAnswer.class);
-        } catch (Exception e) {
-            throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
-        }
+        ModelCall.Read<TidyAnswer> read = modelCall.askAndRead(model, manuscript, SOURCE, request.system(), request.user(), live, null,
+                given -> parse(given, TidyAnswer.class));
+        ModelCall.Answered answered = read.answered();
+        TidyAnswer answer = read.value();
         StateChangeBuilder.Result checked = TidyChangeBuilder.build(state, request, answer, part);
         return new Proposal(List.of(), checked.changes(), List.of(), checked.dropped(), true, note.toString(), answered.text(), 0,
                 answered.reasoning(), true);
@@ -339,5 +334,14 @@ public class StateExtractionService {
 
     private static long tokens(InferenceService service, StatePrompt.Request request) throws Exception {
         return TrackerModels.tokens(service, request.system(), request.user());
+    }
+
+    /** The answer in the shape of the class; throws when the model did not answer in the expected form. */
+    private static <T> T parse(ModelCall.Answered answered, Class<T> type) {
+        try {
+            return StructuredOutputs.parse(answered.text(), type);
+        } catch (Exception e) {
+            throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
+        }
     }
 }

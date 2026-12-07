@@ -1,8 +1,11 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts. {@code {{tokenBudget}}} and {@code {{additionalRules}}} are replaced by the settings of the
- * manga, the rest of the text is sent as it is. The names of the blocks of the request are in the prompts, so a changed
+ * manga ({@code {{targetLanguage}}}, {@code {{translationScope}}} and {@code {{translationRules}}} in the translation prompt),
+ * the rest of the text is sent as it is. The names of the blocks of the request are in the prompts, so a changed
  * prompt should keep them: they stay English in every language (a prompt the user wrote names them).
  * <p>
  * An object per prompt language ({@code MangaGeneratorLocalization.T.defaults()}), a translation overrides the prompts.
@@ -13,6 +16,7 @@ public class Defaults {
     public static final String LORE = "BACKGROUND LORE";
     public static final String PREVIOUS_SCRIPT = "PREVIOUS MANGA SCRIPT";
     public static final String SCRIPT = "GENERATED MANGA SCRIPT";
+    public static final String PREVIOUS_TRANSLATION = "PREVIOUS TRANSLATED SCRIPT";
 
     public String prompt() {
         return """
@@ -65,4 +69,32 @@ public class Defaults {
             Strictly stick to this structural output format. Do not write any structural setup headers, summaries, or conversational dialogue commentary.""".formatted(MANUSCRIPT, SCRIPT, LORE);
     }
 
+    /**
+     * The prompt of the translation pass; {@code {{translationScope}}} is replaced by {@link #translationScope(TranslationScope)}.
+     */
+    public String translationPrompt() {
+        return """
+            You are an expert manga translator and localizer. Translate the %1$s into {{targetLanguage}}.
+
+            ### What to translate
+            {{translationScope}}
+
+            ### Rules
+            1. Keep the structure of the script exactly: every page and panel in the same order, the headings, the lists, the bold labels and the page and panel numbers. Do not add, drop, merge or summarize anything.
+            2. A text that is not to be translated stays exactly as it is written, in its original language.
+            3. Translate naturally, as a professional manga localization reads: keep the tone and the voice of every character, and make jokes and sound effects work for a reader of {{targetLanguage}}.
+            4. Translate names and terms the same way as the %2$s does, if there is one.
+
+            {{translationRules}}
+
+            Output only the translated script, with no notes or commentary before or after it.""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "Translate only the spoken lines: the words the characters say aloud. Everything else stays as it is: the page titles, the layout and camera notes, the visual descriptions, the thoughts, the sound effects, the labels and the names of the speakers in front of the lines.";
+            case LETTERING -> "Translate every text a reader sees on the page: the spoken lines, the thoughts, the narration captions, the signs and the sound effects. The page titles, the layout and camera notes, the visual descriptions, the labels and the names of the speakers in front of the lines stay as they are.";
+            case EVERYTHING -> "Translate the whole script: the page titles, the labels, the layout and camera notes, the visual descriptions, the spoken lines, the thoughts, the captions and the sound effects. Only the words PAGE and PANEL and the numbers stay as they are.";
+        };
+    }
 }

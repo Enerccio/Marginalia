@@ -6,7 +6,7 @@
   <parent>
     <groupId>io.github.enerccio</groupId>
     <artifactId>marginalia-parent</artifactId>
-    <version>1.10.0</version>
+    <version>1.11.0</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
@@ -16,7 +16,7 @@
 
   <properties>
     <!-- the version of LLM Vaadin Commons (the submodule marginalia/platform) -->
-    <llm-vaadin-commons.version>1.0.0</llm-vaadin-commons.version>
+    <llm-vaadin-commons.version>1.1.0</llm-vaadin-commons.version>
     <marginalia.build.timestamp>${maven.build.timestamp}</marginalia.build.timestamp>
     <maven.build.timestamp.format>dd.MM.yyyy HH:mm</maven.build.timestamp.format>
 
@@ -482,6 +482,10 @@
              does not install the agent; the modules stay for -Dmarginalia.extendable.agent=true -->
         <desktop.modules>java.base,java.compiler,java.datatransfer,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.security.sasl,java.sql,java.sql.rowset,java.transaction.xa,java.xml,java.xml.crypto,jdk.attach,jdk.charsets,jdk.crypto.ec,jdk.localedata,jdk.management,jdk.naming.dns,jdk.net,jdk.unsupported,jdk.zipfs</desktop.modules>
         <desktop.javaOptions>--enable-native-access=ALL-UNNAMED</desktop.javaOptions>
+        <!-- macOS signing: -Ddesktop.macSignIdentity="Developer ID Application: ..." signs the app images (hardened
+             runtime, src/desktop/macos/entitlements.plist), the native libraries in their JARs and the dmg;
+             -Ddesktop.macKeychain=<path> when the identity is not in the default keychains (CI). Not set or empty:
+             unsigned, as before. Notarizing is a step of its own (src/desktop/macos/notarize.sh) -->
       </properties>
 
       <build>
@@ -516,6 +520,25 @@
                       <equals arg1="${desktop.os}" arg2="windows"/>
                     </condition>
                     <property name="desktop.icon" value="src/desktop/icons/marginalia.png"/>
+                    <!-- macOS signing (keep in sync with the init target of src/desktop/installer.xml) -->
+                    <condition property="desktop.macSigning">
+                      <and>
+                        <os family="mac"/>
+                        <isset property="desktop.macSignIdentity"/>
+                        <not><equals arg1="${desktop.macSignIdentity}" arg2=""/></not>
+                      </and>
+                    </condition>
+                    <condition property="desktop.macKeychainArg" value="--mac-signing-keychain &quot;${desktop.macKeychain}&quot;" else="">
+                      <and>
+                        <isset property="desktop.macSigning"/>
+                        <isset property="desktop.macKeychain"/>
+                        <not><equals arg1="${desktop.macKeychain}" arg2=""/></not>
+                      </and>
+                    </condition>
+                    <condition property="desktop.macSignArgs" else=""
+                               value="--mac-sign --mac-app-image-sign-identity &quot;${desktop.macSignIdentity}&quot; --mac-entitlements src/desktop/macos/entitlements.plist ${desktop.macKeychainArg}">
+                      <isset property="desktop.macSigning"/>
+                    </condition>
 
                     <delete dir="${desktop.dist}"/>
                     <delete dir="${desktop.dir}/package"/>
@@ -536,6 +559,10 @@
                     </jar>
 
                     <copy file="${project.build.directory}/${project.build.finalName}.war" tofile="${server}/marginalia.war"/>
+                    <!-- the notary refuses unsigned native libraries, also inside the JARs of the WAR -->
+                    <ant antfile="src/desktop/installer.xml" target="sign-natives">
+                      <property name="desktop.signNatives" value="${server}"/>
+                    </ant>
                     <unzip src="${desktop.dir}/download/jetty-home-${desktop.jetty.version}.zip" dest="${server}/jetty-home">
                       <cutdirsmapper dirs="1"/>
                     </unzip>
@@ -579,6 +606,7 @@
                       <arg value="${desktop.dist}/runtime"/>
                       <arg value="--java-options"/>
                       <arg value="${desktop.javaOptions} -Dapple.awt.UIElement=true"/>
+                      <arg line="${desktop.macSignArgs}"/>
                       <arg value="--dest"/>
                       <arg value="${desktop.dir}/package"/>
                     </exec>

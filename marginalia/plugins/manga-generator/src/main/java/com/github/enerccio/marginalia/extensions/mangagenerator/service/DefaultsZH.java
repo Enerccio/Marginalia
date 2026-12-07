@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts of the Manga Generator in Chinese (simplified); the names of the blocks stay English.
  */
@@ -56,5 +58,33 @@ public class DefaultsZH extends Defaults {
             - **scene**：[ masterpiece、best quality、背景物体描述、透视镜头角度、光照规则和氛围条件，使用英文标签。例如：masterpiece, best quality, dark theme, wide shot, cinematic lighting, crumbling castle ruins, night, full moon ]
 
             严格遵守这一结构化输出格式。不要写任何结构性的开头标题、总结或对话式评论。""".formatted(MANUSCRIPT, SCRIPT, LORE);
+    }
+
+    @Override
+    public String translationPrompt() {
+        return """
+            你是一名资深的漫画译者和本地化专家。请把 %1$s 翻译成 {{targetLanguage}}。
+
+            ### 翻译范围
+            {{translationScope}}
+
+            ### 规则
+            1. 严格保持脚本的结构：每一页和每一格按原顺序保留，标题、列表、加粗的标签以及页码和格号都不变。不要添加、删除、合并或概括任何内容。
+            2. 不需要翻译的文字按原样保留，保持其原来的语言。
+            3. 像专业的漫画本地化那样自然地翻译：保留每个角色的语气和声音，让笑点和拟声词对 {{targetLanguage}} 的读者同样有效。
+            4. 如果有 %2$s，名字和术语的译法与它保持一致。
+
+            {{translationRules}}
+
+            只输出翻译后的脚本，前后不要写任何说明或评论。""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    @Override
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "只翻译角色说出口的台词。其余一律保持原样：页面标题、版式和镜头说明、画面描述、内心独白、拟声词、标签，以及台词前面的说话人名字。";
+            case LETTERING -> "翻译读者在页面上能看到的所有文字：台词、内心独白、旁白框、招牌等文字和拟声词。页面标题、版式和镜头说明、画面描述、标签以及台词前面的说话人名字保持原样。";
+            case EVERYTHING -> "翻译整个脚本：页面标题、标签、版式和镜头说明、画面描述、台词、内心独白、旁白框和拟声词。只有 PAGE 和 PANEL 这两个词以及数字保持原样。";
+        };
     }
 }

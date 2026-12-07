@@ -1,4 +1,4 @@
-// Character Tracker screenshots (nothing is changed).
+// Character Tracker screenshots (nothing is changed). lore-import needs the fake model.
 import {
     bookTab,
     closeDialog,
@@ -102,6 +102,24 @@ await main(async ({ page }) => {
     await page.getByText('Import lore entries as characters', { exact: true }).click();
     await idle(page, 900);
     await snapDialog(page, 'plugin-charactertracker-import');
+    await closeDialog(page);
+  });
+
+  await section(page, 'lore-import', async () => {
+    // Import characters from lore with AI (1.11.0): the fake model reads the lorebook (rule character-lore-import); nothing is imported
+    await fresh();
+    await page.locator('vaadin-menu-bar-button:has(vaadin-icon[icon$=":wand-magic-sparkles"])').first().click();   // the wand
+    await sleep(500);
+    await page.getByText('Import characters from lore with AI', { exact: true }).click();
+    await idle(page, 900);
+    const d = page.locator('vaadin-dialog[opened]').last();
+    await d.locator('vaadin-checkbox').filter({ hasText: 'Also import the relationships' }).first().click();
+    await d.locator('textarea').first().fill('Only the people of the fort and the capital');
+    await d.getByRole('button', { name: 'Read the lore', exact: true }).click();
+    await d.getByText('Inspector Kestim', { exact: true }).first().waitFor({ timeout: 60000 });
+    await d.getByRole('button', { name: 'Read the lore', exact: true }).waitFor({ timeout: 60000 });
+    await sleep(1000);
+    await snapDialog(page, 'plugin-charactertracker-lore-import');
     await closeDialog(page);
   });
 });

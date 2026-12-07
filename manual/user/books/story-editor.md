@@ -98,6 +98,27 @@ fields as the new turn form.
   when you have written the scene. The line above the list counts how many are done.
 - **Click a scene** to put its details into the **new turn form** (the form opens, with the scene setting, POV, present characters and instructions of the
   scene in it; what was there is replaced) and press **Generate** when you are happy with it. On the phone the drawer closes first.
+- **Write automatically** writes the next scenes that are not done, one after another, in their order, with nothing for you to
+  click. Choose how many (all of them by default). Each scene goes through the whole cycle of a part you generate: the part is
+  generated from the scene's details, then [what follows a generated part](#what-follows-a-generated-part) runs (the automatic
+  annotation and redraft, the translators, the trackers, the audio, as the book has them), the scene is ticked done, and the next
+  one starts.
+  - **Summarize while writing** (on by default) keeps the prompt from losing the older scenes: after a scene, when the parts
+    without a [summary](summaries.md) add up to more than **Summarize when the text without a summary is over**, they are
+    summarized, but at least **Keep the newest text without a summary** stays as it is. The summaries always end at the end of a
+    part. Merging old summaries into [meta summaries](summaries.md#meta-summaries) is still up to you.
+  - **Pause** on its entry in the [panel of the runs](#the-panel-of-the-runs) lets the work in hand finish (the scene, or the step
+    after its part), then holds before the next step or scene; **Resume** goes on. It holds what follows the scene's part too: pause
+    while a scene is written to look at it before its annotation, or during the annotation to fix the notes before the redraft.
+    A **Resume** on either entry lets both go on.
+  - It does not start while a step after a part would wait for you: the automatic annotation that asks before adding its notes,
+    or a redraft that asks before it is applied. Let the book take them without asking (or turn them off) first; the message names
+    the steps.
+  - The run is one entry of the [panel of the runs](#the-panel-of-the-runs), *Planned scene 2 of 5: …*, and its **Stop** stops it
+    where it is: the scenes written so far stay ticked, the scene in hand is not ticked (its part stays in the story). Closing the
+    page stops it too, and so does a step that fails; a message says how many scenes were written.
+
+  ![Write automatically: how many scenes, and the summaries on the way](../../images/planner-write-automatically.png)
 - The scenes are saved with the book, so they are in its backups and copies. A model can add scenes too: the [plot wizard](../extensions/arc-outline.md#developing-the-plot-in-a-conversation)
   of the Arc Outline extension and an [agent](../agents.md) can read and change the planner with [commands](../commands/index.md#the-planner); the list
   shows what they added at once.
@@ -155,6 +176,13 @@ the editor, clockwise: left, top, right, bottom. The story can't be minimized, s
 
 The icons are in the alphabetical order of the names of the tabs until you change it: drag an icon onto another one and it takes
 the place of that one. Which tabs are minimized, where the bar is and the order of the icons are saved with the book, together with the arrangement and the sizes.
+
+### Maximizing a tab
+
+**Double-click** the name of a tab and it fills the whole editor alone: the other tabs, the other panels and the bar of minimized
+tabs are hidden for the time being. Double-click it again and everything comes back as it was, with the same panels, sizes and
+tabs shown. Opening another tab (from the menu, or with a keyboard shortcut) brings everything back too. Maximizing is not saved
+with the book: a book opened again shows all its panels.
 
 ### The default arrangement
 
@@ -469,6 +497,11 @@ The window of the Knowledge and State Trackers is an entry of the panel too: clo
   - *The model is thinking...* or *The model is writing...*, with the end of its thinking or of its answer below;
   - *Waits for you* when the run waits for a decision of yours (a redraft to apply, a proposal of the Knowledge Tracker to review,
     the Prompt Inspector's question before a generation, a command of the plot wizard to allow).
+- **Pause** (on [what follows a generated part](#what-follows-a-generated-part) and on the planner's **Write automatically**) lets
+  the step in progress finish, then holds the run before its next step: *Pauses after this step* while the step works, then
+  *Paused, goes on at ...* (or *Paused until you resume it*). **Resume** lets it go on.
+
+  ![A paused run of Write automatically in the panel of the runs, with Resume and Stop](../../images/runs-panel-paused.png)
 - **Stop** stops the run, wherever it was started. **Open**, or a click on the entry, shows a folded window again (only on the
   page it was opened on) or the run itself; it is **Review** when the run waits for you. A run of the Knowledge Tracker opens its
   book on this page (when no other book is open here; otherwise you are asked to close that one first), switches to the Knowledge tab
@@ -511,7 +544,7 @@ When a part you generated (from the page or the command bar) is complete, the bo
 2. **Mark phrases**: the [phrase watch list](annotations.md#watching-for-phrases) annotates the phrases it finds (no model).
 3. **Redraft**: the part is written again to address the notes.
 4. **Translate**: the [Real language](../extensions/real-language-translator.md) and [Conlang](../extensions/conlang-translator.md) translators translate its speeches.
-5. **Knowledge**: the [Knowledge Tracker](../extensions/knowledge-tracker.md) reads it.
+5. **Knowledge** and **State**: the [Knowledge Tracker](../extensions/knowledge-tracker.md) and the [State Tracker](../extensions/state-tracker.md) read it, both at the same time.
 6. **Audio**: the [Audiobook](../extensions/audiobook.md) makes it into audio.
 
 Only the steps the book has switched on run. They run on the server, so the page can be closed, and they are one entry in the
@@ -519,6 +552,11 @@ Only the steps the book has switched on run. They run on the server, so the page
 **Stop**. What changes the text comes first, so the tracker and the audio get the final text. A step that waits for you (notes or a redraft
 to choose) opens its window, and the entry has **Review** to open it in another page.
 
+- **Pause** on the entry lets the step in progress finish and holds the next one, for example to fix or add notes after the
+  annotation before the redraft runs. The entry says *Paused, goes on at ...*; **Resume** lets it go on at once. After the
+  minutes of **Minutes a paused run waits** in [your settings](../account.md#general-settings) (15 unless you change it) it goes on by
+  itself; with 0 it waits until you press **Resume**. **Stop** works while it is paused, and it holds on the server like the rest:
+  closing the page changes nothing.
 - **Stop**, closing a window that waits for you, or a step that fails ends it there: what was done stays, the rest is not run, and a
   message names what is left, to do by hand (each step has its own action on the part).
 - While the **redraft** runs, the next part can't be generated (you'd be told by which run); while the other steps run, it can.

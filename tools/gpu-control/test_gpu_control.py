@@ -143,7 +143,9 @@ class FakeRouterHandler(BaseHTTPRequestHandler):
         self.answer(200, {"success": True})
 
 
-class GpuControlTest(unittest.TestCase):
+class Servers(unittest.TestCase):
+    """The stand-ins and the controller, shared by the test classes."""
+
     @classmethod
     def setUpClass(cls):
         cls.dir = tempfile.mkdtemp()
@@ -187,6 +189,9 @@ class GpuControlTest(unittest.TestCase):
         self.router.refuse = False
         os.environ.pop("GPU_CONTROL_LLAMA_KEY", None)
 
+
+
+class GpuControlTest(Servers):
     def test_start_waits_until_the_service_answers(self):
         started = time.monotonic()
         code, body = self.call("POST", "/chatterbox/start")
@@ -449,3 +454,276 @@ class GpuControlTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WsClient:
+    """A minimal WebSocket client (masked frames) for the tests of /gpu/lease."""
+
+    def __init__(self, port, token="secret"):
+        import socket as socket_
+        self.sock = socket_.create_connection(("127.0.0.1", port), timeout=10)
+        lines = ["GET /gpu/lease HTTP/1.1", f"Host: 127.0.0.1:{port}", "Upgrade: websocket", "Connection: Upgrade",
+                 "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==", "Sec-WebSocket-Version: 13"]
+        if token:
+            lines.append(f"X-Control-Token: {token}")
+        self.sock.sendall(("\r\n".join(lines) + "\r\n\r\n").encode())
+        self.file = self.sock.makefile("rb")
+        self.status = int(self.file.readline().split()[1])
+        self.headers = {}
+        while True:
+            line = self.file.readline().decode().strip()
+            if not line:
+                break
+            name, _, value = line.partition(":")
+            self.headers[name.strip().lower()] = value.strip()
+
+    def send(self, message, opcode=0x1):
+        payload = json.dumps(message).encode() if opcode == 0x1 else message
+        mask = b"\x01\x02\x03\x04"
+        header = bytes([0x80 | opcode, 0x80 | len(payload)]) if len(payload) < 126 else \
+            bytes([0x80 | opcode, 0x80 | 126]) + len(payload).to_bytes(2, "big")
+        self.sock.sendall(header + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(payload)))
+
+    def receive(self, timeout=10):
+        """The next text message as a dict (pings are answered and skipped); None when the server closed."""
+        self.sock.settimeout(timeout)
+        while True:
+            head = self.file.read(2)
+            if len(head) < 2:
+                return None
+            opcode, length = head[0] & 0x0F, head[1] & 0x7F
+            if length == 126:
+                length = int.from_bytes(self.file.read(2), "big")
+            payload = self.file.read(length)
+            if opcode == 0x8:
+                return None
+            if opcode == 0x9:
+                self.send(payload, 0xA)
+                continue
+            return json.loads(payload)
+
+    def close(self):
+        self.file.close()       # the file holds the socket open too
+        self.sock.close()
+
+
+class FakeLease:
+    def __init__(self, name):
+        self.owner = name
+        self.sent = []
+
+    # the arbiter sends through lease.send; a gpu_control.Lease wraps a socket, here the messages are kept
+    def send_json(self, message):
+        self.sent.append(message)
+
+
+def fake_lease(name):
+    return gpu_control.Lease(FakeLease(name), name)
+
+
+class CardArbiterTest(unittest.TestCase):
+    """The queue of the card without a server: the switch is a stand-in that records what it was asked."""
+
+    def setUp(self):
+        self.switches = []
+        self.gate = threading.Event()
+        self.gate.set()
+        self.fail = None
+
+        def switch(need, previous):
+            self.gate.wait(5)
+            self.switches.append((need.models, need.containers, previous == need))
+            if self.fail and need.containers:
+                raise RuntimeError(self.fail)
+            return {"unloaded": [], "stopped": [], "started": [], "loaded": need.models, "switched": previous != need}
+
+        self.arbiter = gpu_control.CardArbiter(switch)
+
+    def wait_for(self, lease, kind, timeout=5):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for message in lease.ws.sent:
+                if message["type"] == kind:
+                    return message
+            time.sleep(0.01)
+        self.fail_test(f"{lease.owner} got no {kind}: {lease.ws.sent}")
+
+    def fail_test(self, text):
+        raise AssertionError(text)
+
+    def types(self, lease):
+        return [m["type"] for m in lease.ws.sent]
+
+    def test_the_first_asker_gets_the_card_after_the_switch(self):
+        joi = fake_lease("joi")
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"], ["chatterbox"]))
+        granted = self.wait_for(joi, "granted")
+        self.assertEqual(["joi-4b"], granted["loaded"])
+        self.assertEqual([(["joi-4b"], ["chatterbox"], False)], self.switches)
+        self.assertIs(joi, self.arbiter.holder)
+
+    def test_a_second_asker_waits_and_the_holder_is_asked_once_to_release(self):
+        joi, marginalia, third = fake_lease("joi"), fake_lease("marginalia"), fake_lease("third")
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"]))
+        self.wait_for(joi, "granted")
+        self.arbiter.ask(marginalia, "marginalia", "Text", gpu_control.Need(["big-32b"]))
+        self.arbiter.ask(third, "third", "Images", gpu_control.Need([], ["comfyui"]))
+        self.assertEqual({"type": "release_requested", "by": "marginalia"}, self.wait_for(joi, "release_requested"))
+        self.assertEqual(1, self.types(joi).count("release_requested"))
+        self.assertEqual({"type": "queued", "position": 1, "holder": "joi"}, marginalia.ws.sent[0])
+        self.assertEqual({"type": "queued", "position": 2, "holder": "joi"}, third.ws.sent[0])
+        self.assertNotIn("granted", self.types(marginalia))
+
+        self.arbiter.release(joi)
+        self.wait_for(marginalia, "granted")
+        self.assertIs(marginalia, self.arbiter.holder)
+        # the third one moved up, and the new holder is asked to let go at once (someone waits)
+        self.assertIn({"type": "queued", "position": 1, "holder": "marginalia"}, third.ws.sent)
+        self.assertEqual("third", self.wait_for(marginalia, "release_requested")["by"])
+
+    def test_the_holder_that_asks_again_goes_to_the_end_of_the_queue(self):
+        joi, marginalia = fake_lease("joi"), fake_lease("marginalia")
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"]))
+        self.wait_for(joi, "granted")
+        self.arbiter.ask(marginalia, "marginalia", "Text", gpu_control.Need(["big-32b"]))
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"]))
+        self.wait_for(marginalia, "granted")
+        self.assertIn({"type": "queued", "position": 1, "holder": "marginalia"}, joi.ws.sent)
+
+    def test_the_same_need_again_is_passed_as_the_card_it_holds(self):
+        joi = fake_lease("joi")
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"], ["chatterbox"]))
+        self.wait_for(joi, "granted")
+        self.arbiter.release(joi)
+        joi.ws.sent.clear()
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"], ["chatterbox"]))
+        self.assertFalse(self.wait_for(joi, "granted")["switched"])
+        self.assertEqual(True, self.switches[-1][2])
+
+    def test_a_failed_switch_fails_the_asker_and_the_queue_goes_on(self):
+        joi, marginalia = fake_lease("joi"), fake_lease("marginalia")
+        self.fail = "chatterbox is not ready"
+        self.gate.clear()
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need([], ["chatterbox"]))
+        self.arbiter.ask(marginalia, "marginalia", "Text", gpu_control.Need(["big-32b"]))
+        self.gate.set()
+        self.assertEqual("chatterbox is not ready", self.wait_for(joi, "failed")["error"])
+        self.wait_for(marginalia, "granted")
+        self.assertIsNone(self.arbiter.overview()["waiting"] or None)
+
+    def test_leaving_the_queue_and_leaving_during_the_switch(self):
+        joi, marginalia, third = fake_lease("joi"), fake_lease("marginalia"), fake_lease("third")
+        self.gate.clear()
+        self.arbiter.ask(joi, "joi", "Voice", gpu_control.Need(["joi-4b"]))
+        self.arbiter.ask(marginalia, "marginalia", "Text", gpu_control.Need(["big-32b"]))
+        self.arbiter.ask(third, "third", "Images", gpu_control.Need(["x"]))
+        self.arbiter.release(marginalia)          # leaves the queue
+        self.arbiter.release(joi)                 # leaves while its switch runs: not granted
+        self.gate.set()
+        self.wait_for(third, "granted")
+        self.assertNotIn("granted", self.types(joi))
+        self.assertNotIn("granted", self.types(marginalia))
+        self.assertEqual([["joi-4b"], ["x"]], [s[0] for s in self.switches])
+        self.assertEqual("third", self.arbiter.overview()["holder"]["owner"])
+
+
+class LeaseSocketTest(Servers):
+    """/gpu/lease over a real WebSocket, the switch against the stand-in router and Docker daemon."""
+
+    def setUp(self):
+        super().setUp()
+        gpu_control.ARBITER = gpu_control.CardArbiter()
+        os.environ.pop("GPU_CONTROL_KEEP_RUNNING", None)
+        self.clients = []
+
+    def tearDown(self):
+        for client in self.clients:
+            client.close()
+
+    def connect(self, token="secret"):
+        client = WsClient(self.control.server_port, token)
+        self.clients.append(client)
+        return client
+
+    def test_the_upgrade_needs_the_token(self):
+        self.assertEqual(401, self.connect(token=None).status)
+        self.assertEqual(401, self.connect(token="wrong").status)
+        client = self.connect()
+        self.assertEqual(101, client.status)
+        self.assertEqual(gpu_control.accept_key("dGhlIHNhbXBsZSBub25jZQ=="), client.headers["sec-websocket-accept"])
+        self.assertEqual("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", client.headers["sec-websocket-accept"])   # the example of RFC 6455
+
+    def test_granted_after_the_card_was_switched(self):
+        self.docker.containers["chatterbox"].update(status="running", ready_at=0.0)
+        client = self.connect()
+        client.send({"type": "acquire", "owner": "marginalia", "lock": "Text", "models": ["embed"], "containers": []})
+        granted = client.receive(timeout=20)
+        self.assertEqual("granted", granted["type"])
+        self.assertEqual(["big-32b", "joi-4b", "other"], sorted(granted["unloaded"]))
+        self.assertEqual(["chatterbox"], granted["stopped"])
+        self.assertEqual(["embed"], granted["loaded"])
+        self.assertEqual("exited", self.docker.containers["chatterbox"]["status"])
+        self.assertEqual("loaded", self.router.state("embed"))
+        self.assertEqual("marginalia", self.call("GET", "/overview")[1]["lease"]["holder"]["owner"])
+
+    def test_a_container_that_should_keep_running_is_not_stopped(self):
+        os.environ["GPU_CONTROL_KEEP_RUNNING"] = "chatterbox"
+        self.docker.containers["chatterbox"].update(status="running", ready_at=0.0)
+        client = self.connect()
+        client.send({"type": "acquire", "owner": "joi", "models": ["joi-4b"]})
+        self.assertEqual([], client.receive(timeout=20)["stopped"])
+        self.assertEqual("running", self.docker.containers["chatterbox"]["status"])
+
+    def test_the_second_program_waits_and_gets_the_card_when_the_first_disconnects(self):
+        joi = self.connect()
+        joi.send({"type": "acquire", "owner": "joi", "lock": "Voice", "models": ["joi-4b"], "containers": ["chatterbox"]})
+        granted = joi.receive(timeout=20)
+        self.assertEqual(["chatterbox"], granted["started"])
+        marginalia = self.connect()
+        marginalia.send({"type": "acquire", "owner": "marginalia", "lock": "Text", "models": ["big-32b"]})
+        self.assertEqual({"type": "queued", "position": 1, "holder": "joi"}, marginalia.receive())
+        self.assertEqual({"type": "release_requested", "by": "marginalia"}, joi.receive())
+        joi.close()                                      # a crash: the closed connection is the release
+        granted = marginalia.receive(timeout=20)
+        self.assertEqual("granted", granted["type"])
+        self.assertIn("joi-4b", granted["unloaded"])
+        self.assertEqual(["chatterbox"], granted["stopped"])
+
+    def test_an_unknown_container_fails_and_bad_messages_are_errors(self):
+        client = self.connect()
+        client.send({"type": "acquire", "owner": "x", "containers": ["not-listed"]})
+        failed = client.receive(timeout=20)
+        self.assertEqual("failed", failed["type"])
+        self.assertIn("not-listed", failed["error"])
+        client.send({"type": "dance"})
+        self.assertEqual("error", client.receive()["type"])
+        client.send({"type": "acquire", "models": "big-32b"})
+        self.assertEqual("error", client.receive()["type"])
+
+    def test_release_keeps_the_connection_for_the_next_acquire(self):
+        client = self.connect()
+        client.send({"type": "acquire", "owner": "x", "models": ["joi-4b"]})
+        self.assertEqual("granted", client.receive(timeout=20)["type"])
+        client.send({"type": "release"})
+        deadline = time.monotonic() + 5
+        while gpu_control.ARBITER.overview()["holder"] and time.monotonic() < deadline:
+            time.sleep(0.02)
+        self.assertIsNone(gpu_control.ARBITER.overview()["holder"])
+        client.send({"type": "acquire", "owner": "x", "models": ["joi-4b"]})
+        self.assertFalse(client.receive(timeout=20)["switched"])
+
+    def test_a_silent_connection_is_dropped(self):
+        old = gpu_control.LEASE_PING
+        gpu_control.LEASE_PING = 0.1
+        try:
+            client = self.connect()
+            client.send({"type": "acquire", "owner": "x", "models": ["joi-4b"]})
+            client.sock.settimeout(10)
+            self.assertEqual("granted", client.receive(timeout=20)["type"])
+            # does not answer the pings: read raw frames without answering
+            deadline = time.monotonic() + 5
+            while gpu_control.ARBITER.overview()["holder"] and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertIsNone(gpu_control.ARBITER.overview()["holder"])
+        finally:
+            gpu_control.LEASE_PING = old

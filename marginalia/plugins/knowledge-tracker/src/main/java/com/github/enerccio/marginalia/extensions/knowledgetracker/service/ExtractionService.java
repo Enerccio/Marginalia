@@ -193,14 +193,11 @@ public class ExtractionService {
                 reader = new PartReader(branch, readable.readable(), maxChars, null);
             }
         }
-        ModelCall.Answered answered = ask(model, manuscript, request, live, reader);
+        // an answer that can not be read is asked for again (the retries of the AI)
+        ModelCall.Read<ExtractionAnswer> read = ask(model, manuscript, request, live, reader, ExtractionAnswer.class);
+        ModelCall.Answered answered = read.answered();
         String raw = answered.text();
-        ExtractionAnswer answer;
-        try {
-            answer = com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs.parse(raw, ExtractionAnswer.class);
-        } catch (Exception e) {
-            throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
-        }
+        ExtractionAnswer answer = read.value();
         ChangeSet changes = ChangeSetBuilder.build(state, request, answer);
         return new Proposal(List.copyOf(run), changes, true, note.toString().strip(), raw, left, answered.reasoning());
     }
@@ -280,13 +277,9 @@ public class ExtractionService {
             note.append("Only the last ").append(recent.size()).append(" part(s) fit as context.");
         }
 
-        ModelCall.Answered answered = ask(model, manuscript, request, live, null);
-        TidyAnswer answer;
-        try {
-            answer = com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs.parse(answered.text(), TidyAnswer.class);
-        } catch (Exception e) {
-            throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
-        }
+        ModelCall.Read<TidyAnswer> read = ask(model, manuscript, request, live, null, TidyAnswer.class);
+        ModelCall.Answered answered = read.answered();
+        TidyAnswer answer = read.value();
         ChangeSet changes = TidyChangeSetBuilder.build(state, request.numbering(), answer);
         return new Proposal(List.of(), changes, true, note.toString(), answered.text(), 0, answered.reasoning(), true);
     }
@@ -329,9 +322,15 @@ public class ExtractionService {
     }
 
     /** Asks the model (streamed, the reasoning kept); the model may read earlier parts through {@code reader} when it is given. */
-    private ModelCall.Answered ask(ModelSelection model, Manuscript book, ExtractionPrompt.Request request, Live live, PartReader reader)
-            throws Exception {
-        return modelCall.ask(model, book, KnowledgeSteps.SOURCE, request.system(), request.user(), live,
-                reader == null ? null : new ModelCall.Reading<>(reader, StoryFunctions.class, StoryFunctionsImpl::new));
+    private <T> ModelCall.Read<T> ask(ModelSelection model, Manuscript book, ExtractionPrompt.Request request, Live live, PartReader reader,
+                                      Class<T> type) throws Exception {
+        return modelCall.askAndRead(model, book, KnowledgeSteps.SOURCE, request.system(), request.user(), live,
+                reader == null ? null : new ModelCall.Reading<>(reader, StoryFunctions.class, StoryFunctionsImpl::new), given -> {
+                    try {
+                        return com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs.parse(given.text(), type);
+                    } catch (Exception e) {
+                        throw new IllegalStateException("The model did not answer in the expected form: " + e.getMessage(), e);
+                    }
+                });
     }
 }

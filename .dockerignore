@@ -1,5 +1,6 @@
 marginalia/target/
 marginalia/platform/target/
+marginalia/platform/protocol/target/
 .idea/
 /data/
 /marginalia/node_modules/

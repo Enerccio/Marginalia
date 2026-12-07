@@ -385,7 +385,7 @@ on the content), `current(boolean)` (marks the row the *next unchecked* button w
 and `delete`, each a `TurnRow.Action(tooltip, enabled, run)`; a button without an action is left out; `build()` returns the row, a `HorizontalLayout`.
 
 A dialog with an input follows the keyboard conventions of the application: `DialogFocus.onOpen(dialog, firstField)` puts the cursor into the first field, and
-`DialogShortcuts.submitWith(mainButton, fields...)` (`ui.widgets`) sends with <kbd>Enter</kbd> in a single line field and <kbd>Ctrl/Cmd+Enter</kbd> in a text area; list
+`DialogShortcuts.submitWith(mainButton, fields...)` (`ui.widgets`) sends with <kbd>Enter</kbd> in a single line field and <kbd>Ctrl/Cmd+Enter</kbd> in a text area (never twice: the key does nothing once the dialog is closed; a button that turns into Stop passes its running state, `submitWith(button, () -> running, fields...)`, so a second Enter does not stop it); list
 every input field, call it after the fields and the button exist (a null field is skipped) and never write an `addKeyDownListener(Key.ENTER)` yourself. A dialog
 that asks the model for something (a prompt, instructions) always gets the Ctrl+Enter send.
 

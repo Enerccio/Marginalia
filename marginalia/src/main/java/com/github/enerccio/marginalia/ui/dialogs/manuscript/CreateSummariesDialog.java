@@ -176,7 +176,7 @@ public class CreateSummariesDialog extends Dialog {
         startButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         startButton.addClickListener(_ -> start());
         getFooter().add(cancel, startButton);
-        DialogShortcuts.submitWith(startButton, amountField, minTokensField);
+        DialogShortcuts.submitWith(startButton, () -> running, amountField, minTokensField);
         DialogFocus.onOpen(this, amountField);
 
         // not when it is only folded into the corner

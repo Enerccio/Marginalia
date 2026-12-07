@@ -211,3 +211,44 @@ export const betaReaders = [
     },
   },
 ];
+
+// Character Tracker: the answer of Import characters from lore with AI (with the relationships). Mangel, Frecht and Kestim are new, the others exist.
+export const loreCast = {
+  characters: [
+    { name: 'Mangel', tagline: 'Lieutenant of Fort Stein-krog', note: 'Twenty-five, straight-backed, ambitious, honest in a way that hurts her career. Speaks Gna to her commander and Bef to everyone else.', color: '#5b7fa6' },
+    { name: 'Frecht', tagline: 'Commander of Fort Stein-krog', note: 'Fifty-eight, tired, fat, clever; wants nothing to change before his pension.', color: '#7a6a52' },
+    { name: 'Inspector Kestim', tagline: 'Auditor of the capital', note: 'Forty-seven, dry and polite, never raises her voice, reads a ledger like a face. Arrives after the autumn count.', color: '#6b4f6e' },
+    { name: 'Paskal', tagline: 'Vrakht conscript from the steppe', note: 'Nineteen, homesick, cheerful. Teaches Tomáš army words as a game.', color: '#b59a35' },
+  ],
+  relationships: [
+    { source: 'Frecht', target: 'Mangel', mutual: false, name: 'commands', tagline: 'She reports to him in Gna' },
+    { source: 'Paskal', target: 'Tomáš Hájek', mutual: true, name: 'friends', tagline: 'Army words as a game' },
+    { source: 'Inspector Kestim', target: 'Steing', mutual: false, name: 'audits', tagline: 'Reads his ledger after the autumn count' },
+  ],
+};
+
+// Reviewer: the review written as a forum thread (View / Generate Thread), the first request and Generate more.
+export const reviewThread = {
+  subreddit: 'PortalFantasy',
+  title: '[WIP] Unregistered - a Czech guide and a Japanese nurse fall through a cellar wall. Chapter 1, be brutal',
+  author: 'ledger_and_reeds',
+  flair: 'Feedback wanted',
+  karma: 412,
+  body: 'First chapter of my portal fantasy. No chosen one, no magic system, just two adults who don\'t share a language and a valley that taxes you for being alive. I\'m mostly worried about the pacing of the first scene and whether the Japanese reads naturally.',
+  comments: [
+    { id: 1, parent: 0, username: 'reedwalker', karma: 214, flair: 'Reader', body: 'Counting the tourists out like heads, then coats, then the iron ring - such a small, true detail about a guide. I trusted the story from there.' },
+    { id: 2, parent: 1, username: 'ledger_and_reeds', karma: 88, flair: 'OP', body: 'That one is from a real tour I took in Prague. Glad it lands!' },
+    { id: 3, parent: 0, username: 'kanji_or_bust', karma: 131, flair: 'N3 and suffering', body: 'Mizuki\'s Japanese is casual and teasing, Tomáš\'s is stiff textbook. That contrast does a lot of character work without a single line of narration.' },
+    { id: 4, parent: 3, username: 'stiffbookish', karma: 47, flair: '', body: '"Learned it from novels and subtitles" is SO real. He probably says "watakushi" to a cat.' },
+    { id: 5, parent: 0, username: 'actually_its_isekai', karma: -12, flair: '', body: 'Fell through a wall. Groundbreaking. Where is the truck?' },
+    { id: 6, parent: 5, username: 'reedwalker', karma: 33, flair: 'Reader', body: 'The truck is the tax assessor. Give it two chapters.' },
+    { id: 7, parent: 0, username: 'pun_intended', karma: 58, flair: 'Pun specialist', body: 'Fifty-eight minutes and no signal. At least the story has good reception.' },
+  ],
+};
+export const reviewThreadMore = {
+  comments: [
+    { id: 8, parent: 0, username: 'slowburn_enjoyer', karma: 64, flair: '', body: 'The moon on the water is beautiful but you describe it three times before anyone speaks. Cut one and the opening breathes.' },
+    { id: 9, parent: 8, username: 'ledger_and_reeds', karma: 21, flair: 'OP', body: 'Fair. The second one goes.' },
+    { id: 10, parent: 3, username: 'kanji_or_bust', karma: 15, flair: 'N3 and suffering', body: 'Also: keep the Japanese in romaji or in kana, not both. It switches in the middle of the chapter.' },
+  ],
+};

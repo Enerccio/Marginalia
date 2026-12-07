@@ -330,7 +330,7 @@ public class AnnotateDialog extends Dialog {
         add.addClickListener(_ -> accept());
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), _ -> close());
         getFooter().add(close, add);
-        DialogShortcuts.submitWith(run, instructions);
+        DialogShortcuts.submitWith(run, () -> running, instructions);
         DialogFocus.onOpen(this, instructions);
     }
 

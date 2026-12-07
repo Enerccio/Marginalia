@@ -8,6 +8,8 @@ import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.GenerationListener;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.impl.generation.AfterPart;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationRequest;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
@@ -20,6 +22,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.context.request.RequestAttributes;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
@@ -67,6 +70,8 @@ final class AfterPartPhase {
     private final TurnInput input;
     private final Object page;
     private final Map<String, Object> properties;
+    private final SettingService settingService;
+    private final Runs.Run pausedWith;
     private final List<Runnable> stopActions = new CopyOnWriteArrayList<>();
     private final List<Step> steps = new ArrayList<>();
     private volatile boolean stopped;
@@ -75,7 +80,8 @@ final class AfterPartPhase {
 
     AfterPartPhase(Localization loc, ChatMessageService chatMessageService, ManuscriptService manuscriptService, ExecutorService executor,
                    RequestAttributes attributes, GenerationListener listener, Manuscript book, ChatMessage part, GenerationRequest request,
-                   AI ai, Protocol protocol, TurnInput input, Object page, Map<String, Object> properties) {
+                   AI ai, Protocol protocol, TurnInput input, Object page, Map<String, Object> properties, SettingService settingService,
+                   Runs.Run pausedWith) {
         this.loc = loc;
         this.chatMessageService = chatMessageService;
         this.manuscriptService = manuscriptService;
@@ -90,6 +96,21 @@ final class AfterPartPhase {
         this.input = input;
         this.page = page;
         this.properties = Collections.synchronizedMap(new HashMap<>(properties));
+        this.settingService = settingService;
+        this.pausedWith = pausedWith;
+    }
+
+    /**
+     * How long a paused run waits before its next step, the setting of the user ({@link UserSetting#pauseTimeout()}); read on a thread
+     * in the user's request scope.
+     */
+    static Duration pauseTimeout(SettingService settingService) {
+        try {
+            return settingService.getOrCreate(UserSetting.class).pauseTimeout();
+        } catch (Exception e) {
+            log.debug("The pause of the user could not be read: {}", e.getMessage(), e);
+            return Duration.ofMinutes(UserSetting.DEFAULT_PAUSE_MINUTES);
+        }
     }
 
     /**
@@ -102,19 +123,23 @@ final class AfterPartPhase {
         // by stage; inside a stage in the order of the bindings (the sort is stable)
         ordered.sort(Comparator.comparing(AfterPart.Binding::stage));
         executor.submit(() -> {
+            Runs.Outcome outcome = Runs.Outcome.FAILED;
             try (InRequestScope _ = new InRequestScope(attributes)) {
-                run(ordered);
+                outcome = run(ordered);
             } catch (Throwable e) {
                 log.error("What follows the generated part failed: {}", e.getMessage(), e);
+            } finally {
+                ended(outcome);
             }
         });
     }
 
-    private void run(List<AfterPart.Binding> bindings) throws Exception {
+    /** @return how the phase ended */
+    private Runs.Outcome run(List<AfterPart.Binding> bindings) throws Exception {
         Manuscript storedBook = manuscriptService.find(book);
         ChatMessage stored = chatMessageService.find(part);
         if (storedBook == null || stored == null || stored.isDeleted()) {
-            return;
+            return Runs.Outcome.STOPPED;
         }
         for (AfterPart.Binding binding : bindings) {
             try {
@@ -127,16 +152,17 @@ final class AfterPartPhase {
         }
         if (steps.isEmpty()) {
             final_(stored);
-            return;
+            return Runs.Outcome.FINISHED;
         }
         position = chatMessageService.getBranchFromLeaf(stored).size();
         // the part stays where and what it is until its text is final; the cards show the phase
         run = Runs.run(Runs.AFTER_PART, this::label).container(storedBook).hold(stored, Runs.Mode.STRUCTURE).page(page)
-                .onStop(this::stopped).start();
+                .onStop(this::stopped).pausable(() -> pauseTimeout(settingService)).pausedWith(pausedWith).start();
         run.setAdopts(true);
         Step failed = null;
         Throwable failure = null;
         boolean finalSent = false;
+        Runs.Outcome outcome = Runs.Outcome.FAILED;
         try (Runs.Binding _ = run.bind()) {
             for (AfterPart.Stage stage : AfterPart.Stage.values()) {
                 if (stopped) {
@@ -157,7 +183,7 @@ final class AfterPartPhase {
                     if (step.binding.mode() != AfterPart.Mode.SEQUENTIAL) {
                         continue;
                     }
-                    if (stopped) {
+                    if (stopped || held()) {
                         break;
                     }
                     Throwable error = runStep(step);
@@ -167,7 +193,7 @@ final class AfterPartPhase {
                     }
                 }
                 List<Step> parallel = ofStage.stream().filter(step -> step.binding.mode() == AfterPart.Mode.PARALLEL).toList();
-                if (!stopped && !parallel.isEmpty()) {
+                if (!stopped && !parallel.isEmpty() && !held()) {
                     Map<Step, Future<Throwable>> running = new LinkedHashMap<>();
                     for (Step step : parallel) {
                         running.put(step, executor.submit(() -> {
@@ -195,8 +221,25 @@ final class AfterPartPhase {
             run.setBlocksGeneration(false);
             // told before the end: what ends it is over then
             report(failed, failure);
-            run.end(failure != null ? Runs.Outcome.FAILED : stopped ? Runs.Outcome.STOPPED : Runs.Outcome.FINISHED);
+            outcome = failure != null ? Runs.Outcome.FAILED : stopped ? Runs.Outcome.STOPPED : Runs.Outcome.FINISHED;
+            run.end(outcome);
         }
+        return outcome;
+    }
+
+    /**
+     * The pause between two steps: while the run is paused (or the run it is paused with) the next step waits.
+     *
+     * @return whether it was stopped meanwhile
+     */
+    private boolean held() {
+        try {
+            run.awaitResume();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            run.stop();
+        }
+        return stopped;
     }
 
     /** What the author is told when the phase was stopped or failed: where, and what did not run. */
@@ -302,6 +345,15 @@ final class AfterPartPhase {
             listener.onPartFinal(stored);
         } catch (RuntimeException e) {
             log.debug("The page of the generation is gone: {}", e.getMessage());
+        }
+    }
+
+    /** What follows the part is over: whoever waits for it (the automatic run of the planner) may go on. */
+    private void ended(Runs.Outcome outcome) {
+        try {
+            listener.onAfterPartEnded(part, outcome);
+        } catch (RuntimeException e) {
+            log.debug("The end of what follows the part could not be told: {}", e.getMessage(), e);
         }
     }
 

@@ -8,7 +8,10 @@ import {
     betaReaders,
     loreCompaction,
     loreGeneration,
+    loreCast,
     review,
+    reviewThread,
+    reviewThreadMore,
     sideQuery
 } from '../dataset/plugins.mjs';
 import {metaSummary, readerTurn, readerTurn2, summaryReasoning, turns} from '../dataset/story.mjs';
@@ -44,6 +47,26 @@ const sideQueryRule = {
   name: 'side-query',
   when: ctx => ctx.system.startsWith('[System Instruction: You are a precise context-parsing AI assistant.]'),
   reply: ctx => (sideQuery.find(q => ctx.last.includes(q.question)) ?? sideQuery[0]).answer,
+};
+
+// Reviewer threads: the first request asks for the post and its first comments, Generate more for more comments (JSON with a schema).
+const reviewThreadRule = {
+  name: 'review-thread',
+  when: ctx => ctx.text.includes('Write the post and its first'),
+  reply: () => ({ reply: JSON.stringify(reviewThread), reasoning: 'A thread: the author asks for feedback, readers on the details, a troll, a pun.' }),
+};
+const reviewThreadMoreRule = {
+  name: 'review-thread-more',
+  when: ctx => ctx.text.includes('Continue the thread: write'),
+  // the comments 8 to 10 once (the thread is written in requests until one adds nothing), nothing after them
+  reply: ctx => JSON.stringify(/with the ids 8 to/.test(ctx.last) ? reviewThreadMore : { comments: [] }),
+};
+
+// Character Tracker: Import characters from lore with AI (every request of the import gets the same cast; the plugin merges by name).
+const loreCastRule = {
+  name: 'character-lore-import',
+  when: ctx => ctx.text.includes('You read the lorebook of a story'),
+  reply: ctx => JSON.stringify(ctx.text.includes('"relationships" is the list') ? loreCast : { characters: loreCast.characters }),
 };
 
 const reviewRule = {
@@ -141,6 +164,9 @@ export default [
   arcChaptersRule,
   loreCompactionRule,
   loreRule,
+  loreCastRule,
+  reviewThreadMoreRule,
+  reviewThreadRule,
   reviewRule,
   sideQueryRule,
   readerRule,

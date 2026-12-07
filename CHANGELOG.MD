@@ -7,9 +7,134 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-08
+
+### Added
+
+- **Pausing what follows a part.** The entry of what follows a generated part (annotation, redraft, translations,
+  trackers, audio) and the planner's **Write automatically** have **Pause** in the panel of the runs: the step in progress
+  finishes, the next one waits, for example to fix the notes before the redraft, until **Resume** or after **Minutes a paused
+  run waits** (a new setting, 15 by default, 0 waits until Resume) (platform). Plugins: `GenerationOptions.withPausedWith(run)`.
+- **Custom reasoning effort.** The AI dialog has a *Custom* reasoning effort with a text field: the text is sent as
+  `reasoning_effort` exactly as written, for models whose chat template takes other values (`xhigh`, `off`) or refuses
+  some of the four (platform). The providers of extensions do not use it (their model thinks at its default; Anthropic's
+  budget models get 8 192 tokens). Plugins: `ReasoningEffort.CUSTOM`, `AI.getCustomReasoningEffort()`.
+- **Maximizing a tab.** A double click on the name of a tab of the story editor (or of the full-screen lorebook editor) shows
+  it alone in the whole window, another double click brings the panels back as they were. Not saved with the book (platform).
+  Plugins: `TabDock.maximize(id)`, `unmaximize()`, `getMaximizedId()`; also `JavascriptLibrary.forwardPastedImages(element,
+  upload, replace)`.
+- **Checking a desktop download.** Every file of the desktop build (archives and installers of all platforms) has a
+  build provenance attestation: `gh attestation verify <file> --repo Enerccio/Marginalia` shows that the project's
+  own build made it, from which commit.
+- **Sharing a GPU with other programs (migration V34).** A GPU in *Admin → GPUs* can name a **card arbiter**, the new lease
+  of `tools/gpu-control`: programs that share the card take turns, and gpu-control switches it to what the holder's lock
+  needs (**Models on the card**, **Containers on the card**). Marginalia keeps the card between its jobs and gives it back
+  when another program waits, so one program no longer unloads the other's model in the middle of a reply.
+- **Anthropic: prompt caching.** A new setting of a Claude provider, **Prompt caching** (5 minutes, the default also for
+  existing providers; 1 hour; off), asks Anthropic to keep the prompt, so the next part reads the unchanged start of the
+  story from the cache: cheaper and quicker to start.
+- **Signing in devices to the HTTP API.** Besides API keys, a program can now sign in with the **device login (OAuth)**: it
+  shows a code, you approve it under **Settings → API keys → Connect a device** (or by its link), or pair it by a QR code
+  (**Pair a device**). The new **Admin → API access** turns API keys and the device login on or off, can open the API to every
+  user, and sets how long the device tokens live. The device login is off until the administrator turns it on. A key can
+  now be edited (its name, access and expiry).
+
+- **Reviewer: review threads.** **View / Generate Thread** in the *Review* menu of a part writes the review as a forum thread
+  drawn like one: the post, nested comments with avatars, scores and flairs, the poster answering. The model answers in a
+  JSON format the plugin adds after the profile's new *Thread Prompt*; a thread is written in requests of a few comments
+  (*Comments in a new thread*, *Comments per request*, also in *Thread: Advanced Options*), and **Generate more** asks for
+  more, new comments or replies anywhere in the thread, marked as new.
+- **Planner: write the scenes automatically.** **Write automatically** in the Planner tab writes the next N scenes that are not
+  done (all of them by default), each with the whole cycle of a generated part (the automatic annotation and redraft, the
+  translators, the trackers, the audio, as the book has them), ticks each one done and goes on. It can summarize the book on the
+  way: once the text without a summary is over a limit, it is summarized up to the end of a part, keeping at least the newest
+  tokens as they are. It does not start while a step after a part would wait for the author. One entry in the panel of the
+  runs, with Stop. Plugin API: `AfterPart.Handler.waitsForAuthor(book)` (a step that may wait for the author says so),
+  `GenerationListener.onAfterPartEnded(part, outcome)`, `StoryGenerationService.afterPartStepsWaitingForAuthor(book)`,
+  `PlannerRunService`.
+- **Manga Generator: translation.** A section has a third view, **Translation**: the script written again in the manga's
+  **Target language**, as a pass of its own after the script (**Translate**). **Translation** in the settings of the manga
+  (the defaults of a new manga in the settings panel) sets what is translated (*Dialogue only*, *Everything on the page*:
+  also the thoughts, captions, signs and sound effects, or *The whole script*), free **Translation requirements** (how to
+  translate the names, honorifics, terms), **Auto-translate** (translate every script right after it is generated, also in
+  the continuous mode) and the translation prompt. The request has the script and the previous section's translation, so
+  names stay the same; the tags are not translated. The continuous mode has *Translations only*, *Copy all* copies the
+  translations too. The script, the tags and the translation each send a session id of their own
+  (`manga-generator/script`, `/tags`, `/translation`), so one pass no longer takes the prompt cache of another.
+- **Character Tracker: import characters from the lore with a model.** **Import characters from lore with AI** in the wand
+  menu of the Characters tab lets a model read the book's lorebook (and its sub lorebooks) and write the characters: name,
+  tagline, note and a color, and with **Also import the relationships** the relationships between them. A large lorebook goes
+  in several requests that fit the model; the answers are JSON with a schema. What it found is listed for review before
+  anything is saved: new characters, existing ones (matched by name) whose empty fields it fills, and new relationships, each
+  with a checkbox; your own taglines and notes are never overwritten, and running it again adds only what is new. Extra
+  instructions for one import; the prompt is **Prompt of the import from lore** in *Settings → Extension Settings →
+  Character Tracker* (the plugin adds the format of the answer after it), and **Tokens of lore per request** next to it caps
+  how much of the lorebook one request takes (empty: as much as the model's context takes). The plain *Import lore entries as characters*
+  stays.
+
+### Changed
+
+- The platform is llm-vaadin-commons 1.1.0: plugins can add Czech and Slovak texts with `PluginLocalizationBundle.cs(...)` /
+  `sk(...)` (Marginalia itself does not offer the two languages yet). For development, the platform's
+  `tools/ClaudeProxy.java` runs the application on Claude through the `claude` command line tool.
+  Plugin API: `DialogShortcuts.submitWith(button, busy, fields...)`, the keys do nothing while `busy` says the work runs.
+  The login of clients is the platform's too (its module `marginalia/platform/protocol`, built before the platform: from
+  the root `-pl marginalia -am` does it). Plugin API: `ApiScope` is an interface with the same constants (`READ`, `WRITE`,
+  `UPDATE`, `EXTENSIONS`; `ApiScopes` registers more), `AdminPart.create` has the local `apiAccessTab`.
+- The macOS desktop app is signed with a Developer ID (the app, the native libraries in its JARs and the `.dmg`, with
+  the hardened runtime), and the release `.dmg`s are notarized by Apple once the notarization key is set up in CI
+  (`src/desktop/macos`, `-Ddesktop.macSignIdentity`, see Packaging & releases). Until a release is notarized, macOS still
+  asks once (*Open Anyway* in *Privacy & Security*).
+
 ### Fixed
 
-- **A change could be reported as failed although it was saved** ("database is locked") when another write ran at the same time, for example while an agent worked: the handles an agent gives the items of its copy (`AgentRunPairRepository`) left a database cursor open over the commit. The data migrations at start write each batch in a transaction that takes the write lock when it begins (`WriteTransaction` of the platform), so another write can't make them fail with `SQLITE_BUSY_SNAPSHOT`.
+- **A change could be reported as failed although it was saved** ("database is locked") when another write ran at the same time, for example while an agent worked: the handles an agent gives the items of its copy left a database cursor open over the commit. The data migrations at start write each batch in a transaction that takes the write lock when it begins, so another write can't make them fail.
+- **Settings: a change in Extension Settings did not lock the page.** A field of a plugin's settings panel (Reviewer, Side
+  Query...) changed without the *Unsaved changes* hint, so leaving the tab lost it.
+- **Books: the columns were clipped on a narrow screen** (an iPad): the names, tags and dates were cut off and no column
+  could be widened. Every column now keeps a width that fits it and can be resized; on a narrow screen the list scrolls
+  sideways.
+- **Lorebooks: the entry table did not scroll sideways on a narrow screen** (an iPad): the row of the lorebook's name, sub
+  lorebooks, tags and scan depth did not wrap, so the whole section grew past the window and the right side of the table was
+  cut off. The row wraps now, the name and tags columns keep a width that fits them and can be resized, and the table
+  scrolls sideways. The delete button of an entry, which did not fit in its column, shows again. The list of the
+  full-screen lorebook editor keeps a width for the names too.
+- **Lorebooks: no room for the entries on a short screen** (an iPad): the buttons and the lorebook's fields above the table
+  took the window's height and left the table a line, so an entry opened in it could not be edited. On a window up to
+  900 pixels high the page scrolls now and the table keeps nearly the whole window.
+- **The browser's memory grew with every book opened** (about 4,000 page elements and 2 MB per opening and closing): a
+  closed book window stayed in the page's memory, held by the listeners of its keyboard shortcuts, its scroll and the
+  visibility of the page, until the page was reloaded. Closed windows are now freed (platform).
+- **Knowledge Tracker, State Tracker:** an answer of the model that can't be read (a broken JSON) is asked for again, as many
+  times as the AI's **Retries**, instead of failing the run (and with it the automatic run of the planner). Plugin API:
+  `ModelCall.askAndRead` of `story-tracker-common`.
+- **Logged out after an update.** With several tabs open, an update (a restart of the server) could end the saved login:
+  the tabs came back together with the same remember-me cookie, the first renewed its secret and the others deleted the
+  cookies. Late requests now get in with the secret before the renewal, and a saved login expires when it was not used
+  for 30 days, not 30 days after the login (platform 6c43e42).
+- **Knowledge Tracker: Mass changes no longer jumps to the top after every change.** Retract, restore, delete, copy, paste,
+  select all and an import update the grids in place, so the dialog and each grid stay where they were scrolled.
+- Annotating with a model (also the automatic annotation after a part): an answer that can't be read is asked for again as
+  many times as the AI's **Retries**, not just once, before the run gives up (and with it the automatic run of the planner).
+- Prompt cache (`slot_cache.py` of the manual): the idle check of a slot asks with `autoload=false`, so saving the cache of
+  a model the router had already unloaded (after a GPU switch by another program) no longer loads that model again over the
+  model in use. Replace the hook with the one from the manual.
+- A model with a GPU lock was loaded outside the lock to count the tokens of the prompt (a server tokenizer, for example
+  through LiteLLM): with the card given to another program it ran out of memory and the generation never started. While
+  the GPU does not hold the model's lock, its tokens are counted with the local estimate (platform 86a6da3). A request of
+  an AI with a lock that runs without it is now logged as a warning.
+- **Stop did not stop a generation while the model was loading.** With a server that loads the model on demand (llama-server
+  in router mode, llama-swap), counting the tokens of the prompt waited until the model was loaded, and Stop worked only
+  after that. A stop now ends the wait at once: the counts use the local estimate and the server is not asked again
+  (platform c5896ec).
+- `rebuild.sh` / `rebuild.bat` start again when the pull changes them, so the update that brings a new script runs it
+  (the update that made the platform a submodule ran the old script and failed on the missing `marginalia/platform`).
+- **Anthropic: structured output with any JSON schema.** A request whose schema has something Claude's structured output
+  does not take (`maxItems`, `minLength`, `minimum`, `oneOf`...) failed with an error 400; the plugin now sends a schema
+  Claude accepts and still checks the answer against the full one.
+- **Enter pressed twice in a dialog** no longer saves or creates twice, and no longer stops the generation it just started
+  (Impersonate, Redraft, Annotate, Create summaries, the help assistant and the generators of the plugins Arc Outline,
+  Lore Generator, Image Generator, Book Description, Side Query and Beta Readers); the button still stops it.
 
 ## [1.10.0] - 2026-11-30
 
@@ -847,7 +972,8 @@ Initial release.
   Side Query plugins.
 - Docker image (amd64, arm64), WAR and desktop archives for five targets.
 
-[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/Enerccio/Marginalia/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Enerccio/Marginalia/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Enerccio/Marginalia/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Enerccio/Marginalia/compare/v1.7.0...v1.8.0

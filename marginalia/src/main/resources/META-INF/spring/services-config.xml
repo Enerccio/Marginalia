@@ -31,6 +31,11 @@
 
     <bean class="com.github.enerccio.llm.commons.api.ApiDispatcher" />
 
+    <!-- the login of clients: what the administrator offers (Administration → API access; by default keys only, for the users with
+         the permission API: the device login is off) and the codes of the OAuth device login -->
+    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.ApiAccessServiceImpl" />
+    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.DeviceAuthorizationServiceImpl" />
+
     <bean class="com.github.enerccio.marginalia.api.BookApiTargets" />
 
     <!-- GET /api/v1/folders, the folders of the books -->
@@ -249,6 +254,7 @@
     <!-- the automatic annotation and redraft of a generated part: steps of what follows a generation -->
     <bean class="com.github.enerccio.marginalia.ui.dialogs.story.AutoAnnotateSteps" />
     <bean class="com.github.enerccio.marginalia.domain.service.impl.PlannerServiceImpl" />
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.PlannerRunServiceImpl" />
 
     <bean id="agentRepository" class="com.github.enerccio.marginalia.domain.repository.impl.JpaAgentRepository">
         <property name="entityManager" ref="em"/>

@@ -32,7 +32,7 @@ users and between kinds:
 | summary | Summaries. |
 | agent | The requests of an [agent](agents.md); every run has a value of its own, as it grows its own conversation. |
 | help | The help assistant. |
-| plugins | Each plugin has its own: *Reviewer*, *Side Query* (its tab titles have another), *Lore Generator*, *Arc Outline*, *Converter* and *Manga Generator*. |
+| plugins | Each plugin has its own: *Reviewer*, *Side Query* (its tab titles have another), *Lore Generator*, *Arc Outline*, *Converter* and *Manga Generator* (one each for the script, the tags and the translation). |
 
 Requests that belong to no kind (listing the models, testing the connection, counting tokens) send no header.
 
@@ -180,7 +180,9 @@ When a limit is passed, the caches that were used the longest ago are deleted fi
 
 A save, restore or erase is only sent when the slot is idle (GET /slots, is_processing): llama-server parks such a call
 while a request runs, and only one parked call is released each time a request ends, so a request of another client that
-arrived behind it could wait there indefinitely. Without /slots the calls are sent at once.
+arrived behind it could wait there indefinitely. Without /slots the calls are sent at once. The question and the save carry
+autoload=false: the list of loaded models the hook keeps may be out of date (a GPU switch by another program unloads them
+without the hook seeing it), and asking about or saving a model the router has unloaded must not load it again.
 """
 import asyncio
 import collections
@@ -291,10 +293,11 @@ class SlotSwitcher:
         self._lock = asyncio.Lock()
 
     async def _busy(self):
-        """Whether the slot is processing a request. False when the server does not tell."""
+        """Whether the slot is processing a request. False when the server does not tell (or the model is not loaded)."""
         try:
+            # autoload=false: asking about a model the router has unloaded must not load it (over the model in use)
             response = await self.client.get(f"{self.base_url}/slots", headers=self.headers, timeout=15,
-                                             params={"model": self.model} if self.model else None)
+                                             params={"model": self.model, "autoload": "false"} if self.model else None)
             slots = response.json() if response.is_success else None
             return isinstance(slots, list) and any(
                 slot.get("is_processing") for slot in slots

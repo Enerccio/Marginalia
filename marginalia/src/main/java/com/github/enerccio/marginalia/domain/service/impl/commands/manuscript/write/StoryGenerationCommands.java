@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.write;
 
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.components.TurnInput;
@@ -666,6 +667,13 @@ public class StoryGenerationCommands extends ManuscriptWriteSupport {
             public void onPartFinal(ChatMessage part) {
                 if (shown != null) {
                     shown.onPartFinal(part);
+                }
+            }
+
+            @Override
+            public void onAfterPartEnded(ChatMessage part, Runs.Outcome outcome) {
+                if (shown != null) {
+                    shown.onAfterPartEnded(part, outcome);
                 }
             }
 

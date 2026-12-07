@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts of the Manga Generator in Japanese; the names of the blocks stay English.
  */
@@ -56,5 +58,33 @@ public class DefaultsJA extends Defaults {
             - **scene**: [ masterpiece、best quality、背景の物の記述、遠近法のカメラアングル、照明のルール、空気感の条件。タグは英語で。例: masterpiece, best quality, dark theme, wide shot, cinematic lighting, crumbling castle ruins, night, full moon ]
 
             この構造の出力書式を厳守すること。構造の前置きの見出し、要約、会話的な論評は一切書かないこと。""".formatted(MANUSCRIPT, SCRIPT, LORE);
+    }
+
+    @Override
+    public String translationPrompt() {
+        return """
+            あなたは熟練の漫画翻訳者であり、ローカライズの専門家です。%1$s を {{targetLanguage}} に翻訳してください。
+
+            ### 翻訳する範囲
+            {{translationScope}}
+
+            ### ルール
+            1. 脚本の構造を正確に保つこと: すべてのページとコマを同じ順序で、見出し、リスト、太字のラベル、ページとコマの番号もそのまま。何も追加、削除、統合、要約しないこと。
+            2. 翻訳しないテキストは、元の言語のまま、書かれているとおりに残すこと。
+            3. プロの漫画のローカライズのように自然に翻訳すること: 各人物の口調と声を保ち、冗談や効果音が {{targetLanguage}} の読者に伝わるようにする。
+            4. 名前と用語は、%2$s があれば、それと同じように訳すこと。
+
+            {{translationRules}}
+
+            翻訳した脚本だけを出力し、その前後に注記や論評を書かないこと。""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    @Override
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "人物が声に出して話す台詞だけを翻訳すること。それ以外はそのまま残す: ページのタイトル、レイアウトとカメラの指示、ビジュアルの描写、心の声、効果音、ラベル、台詞の前の話し手の名前。";
+            case LETTERING -> "読者がページ上で目にするテキストをすべて翻訳すること: 台詞、心の声、ナレーションのキャプション、看板などの文字、効果音。ページのタイトル、レイアウトとカメラの指示、ビジュアルの描写、ラベル、台詞の前の話し手の名前はそのまま残す。";
+            case EVERYTHING -> "脚本全体を翻訳すること: ページのタイトル、ラベル、レイアウトとカメラの指示、ビジュアルの描写、台詞、心の声、キャプション、効果音。PAGE と PANEL という語と番号だけはそのまま残す。";
+        };
     }
 }

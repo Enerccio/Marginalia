@@ -108,3 +108,13 @@
     color: var(--lumo-secondary-text-color);
     padding: var(--lumo-space-m);
 }
+
+/* Name of a found character in the import from the lore, on the color the model chose */
+.character-tracker-import-name {
+    display: inline-block;
+    padding: 0 var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    background-color: var(--character-color);
+    color: var(--character-text);
+    font-weight: 600;
+}

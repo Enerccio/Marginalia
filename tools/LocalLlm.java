@@ -66,7 +66,7 @@ public class LocalLlm {
 
     public static void main(String[] args) throws Exception {
         Path home = Path.of(System.getProperty("user.home"), ".marginalia");
-        String aiName = null, extra = null, modelOverride = null, system = null, user = null, schemaFile = null;
+        String aiName = null, extra = null, modelOverride = null, baseOverride = null, system = null, user = null, schemaFile = null;
         int maxTokens = 16000, samples = 1, timeoutMinutes = 20;
         Double temperature = null;
         boolean list = false, listModels = false, showReasoning = false, raw = false;
@@ -93,6 +93,7 @@ public class LocalLlm {
                     extraHeaders.add(new String[]{line.substring(0, colon).strip(), line.substring(colon + 1).strip()});
                 }
                 case "--model" -> modelOverride = args[++i];
+                case "--base" -> baseOverride = args[++i];
                 case "--ai" -> aiName = args[++i];
                 case "--home" -> home = Path.of(args[++i]);
                 case "--max-tokens" -> maxTokens = Integer.parseInt(args[++i]);
@@ -107,7 +108,7 @@ public class LocalLlm {
                 case "--reasoning" -> showReasoning = true;
                 case "--raw" -> raw = true;
                 default -> die("Unknown option " + args[i] + "\nOptions: --list --models --model ID --ai NAME --home DIR --max-tokens N --temperature T "
-                        + "--system TEXT|--system-file F --user TEXT|--user-file F (default stdin) --json-schema F --extra JSON-MEMBERS --samples N "
+                        + "--base URI (instead of the AI's) --system TEXT|--system-file F --user TEXT|--user-file F (default stdin) --json-schema F --extra JSON-MEMBERS --samples N "
                         + "--timeout-minutes N --header \"Name: value\" --request METHOD PATH [--body-file F] [--out F] --reasoning (thinking to stderr) --raw (whole JSON answer)");
             }
         }
@@ -118,6 +119,10 @@ public class LocalLlm {
             return;
         }
         Ai ai = pick(ais, aiName);
+        if (baseOverride != null) {
+            // the server moved and the AI still names the old address: its key and model, another base URI
+            ai = new Ai(ai.name, baseOverride, ai.model, ai.key);
+        }
         if (listModels) {
             String base = ai.uri.replaceAll("/+$", "");
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create((base.endsWith("/v1") ? base : base + "/v1") + "/models"))

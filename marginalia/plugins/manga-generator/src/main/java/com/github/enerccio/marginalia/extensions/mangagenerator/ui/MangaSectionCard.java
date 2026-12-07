@@ -10,6 +10,7 @@ import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorExtension;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -45,8 +46,9 @@ import java.util.function.Supplier;
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
 
 /**
- * One section of a manga: the parts of the story it adapts, and its script and image tags, which can be generated, edited
- * and copied. The card runs one generation at a time; sections run side by side.
+ * One section of a manga: the parts of the story it adapts, and its script, image tags and translation, which can be generated,
+ * edited and copied. The card runs one generation at a time; sections run side by side. With auto-translate on, a script that was
+ * generated is translated right after.
  */
 @Configurable(preConstruction = true)
 public class MangaSectionCard extends VerticalLayout {
@@ -74,6 +76,7 @@ public class MangaSectionCard extends VerticalLayout {
     private Tabs modeTabs;
     private Tab scriptTab;
     private Tab tagsTab;
+    private Tab translationTab;
     private Details reasoningDetails;
     private Markdown reasoningMarkdown;
     private Markdown outputMarkdown;
@@ -88,11 +91,13 @@ public class MangaSectionCard extends VerticalLayout {
     private Button requestButton;
     private Button deleteButton;
 
-    private boolean tagsMode;
+    /** What the card shows. */
+    private MangaPass mode = MangaPass.SCRIPT;
     private boolean editing;
     private boolean locked;
     private boolean frozen;
-    private boolean generatingTags;
+    /** What the running request writes. */
+    private MangaPass generating;
     private CancellationToken activeToken;
     private FloatingWindow window;
 
@@ -141,9 +146,11 @@ public class MangaSectionCard extends VerticalLayout {
 
         scriptTab = new Tab(T.localized(SCRIPT));
         tagsTab = new Tab(T.localized(TAGS));
-        modeTabs = new Tabs(scriptTab, tagsTab);
+        translationTab = new Tab(T.localized(TRANSLATION));
+        modeTabs = new Tabs(scriptTab, tagsTab, translationTab);
         modeTabs.addSelectedChangeListener(e -> {
-            tagsMode = e.getSelectedTab() == tagsTab;
+            mode = e.getSelectedTab() == tagsTab ? MangaPass.TAGS
+                    : e.getSelectedTab() == translationTab ? MangaPass.TRANSLATION : MangaPass.SCRIPT;
             if (editing) {
                 setEditing(false, false);
             }
@@ -252,16 +259,24 @@ public class MangaSectionCard extends VerticalLayout {
     // --- the view ---
 
     private String text() {
-        return tagsMode ? section.getTags() : section.getScript();
+        return section.getText(mode);
+    }
+
+    private Tab tabOf(MangaPass pass) {
+        return switch (pass) {
+            case SCRIPT -> scriptTab;
+            case TAGS -> tagsTab;
+            case TRANSLATION -> translationTab;
+        };
     }
 
     private void refreshView() {
         boolean busy = activeToken != null;
 
-        String reasoning = tagsMode ? section.getTagsReasoning() : section.getReasoning();
+        String reasoning = section.getReasoning(mode);
         if (StringUtils.isNotBlank(reasoning)) {
-            long millis = tagsMode ? section.getTagsReasoningMillis() : section.getReasoningMillis();
-            boolean finished = tagsMode ? section.isTagsReasoningFinished() : section.isReasoningFinished();
+            long millis = section.getReasoningMillis(mode);
+            boolean finished = section.isReasoningFinished(mode);
             String seconds = String.format(Locale.ROOT, "%.1f", millis / 1000.0);
             reasoningDetails.setSummaryText(finished ? T.localized(THOUGHT).formatted(seconds)
                     : T.localized(THINKING).formatted(seconds));
@@ -275,14 +290,19 @@ public class MangaSectionCard extends VerticalLayout {
         outputMarkdown.setVisible(!editing && StringUtils.isNotBlank(text));
         outputMarkdown.setContent(text);
         emptyHint.setVisible(!editing && StringUtils.isBlank(text));
-        emptyHint.setText(busy && generatingTags == tagsMode
-                ? T.localized(WAITING_FOR_THE_MODEL)
-                : tagsMode ? T.localized(NO_TAGS_YET_GENERATE_THEM)
-                : T.localized(NO_SCRIPT_YET_GENERATE));
+        boolean here = busy && generating == mode;
+        emptyHint.setText(here ? T.localized(WAITING_FOR_THE_MODEL) : switch (mode) {
+            case SCRIPT -> T.localized(NO_SCRIPT_YET_GENERATE);
+            case TAGS -> T.localized(NO_TAGS_YET_GENERATE_THEM);
+            case TRANSLATION -> T.localized(NO_TRANSLATION_YET);
+        });
 
-        boolean here = busy && generatingTags == tagsMode;
-        generateButton.setText(here ? T.localized(ABORT) : tagsMode ? T.localized(GENERATE_TAGS) : T.localized(GENERATE_SCRIPT));
-        generateButton.setIcon((here ? Solid.BAN : Solid.WAND_MAGIC_SPARKLES).create());
+        generateButton.setText(here ? T.localized(ABORT) : switch (mode) {
+            case SCRIPT -> T.localized(GENERATE_SCRIPT);
+            case TAGS -> T.localized(GENERATE_TAGS);
+            case TRANSLATION -> T.localized(TRANSLATE);
+        });
+        generateButton.setIcon((here ? Solid.BAN : mode == MangaPass.TRANSLATION ? Solid.LANGUAGE : Solid.WAND_MAGIC_SPARKLES).create());
         generateButton.setEnabled(!editing && (here || (!busy && !frozen)));
 
         editButton.setVisible(!editing);
@@ -320,11 +340,7 @@ public class MangaSectionCard extends VerticalLayout {
         if (editing) {
             editArea.setValue(text());
         } else if (save) {
-            if (tagsMode) {
-                section.setTags(editArea.getValue());
-            } else {
-                section.setScript(editArea.getValue());
-            }
+            section.setText(mode, editArea.getValue());
             onChange.run();
         }
         this.editing = editing;
@@ -334,7 +350,11 @@ public class MangaSectionCard extends VerticalLayout {
 
     private void copy() {
         UI.getCurrent().getPage().executeJs("navigator.clipboard.writeText($0)", text());
-        Notification.show(tagsMode ? T.localized(TAGS_COPIED) : T.localized(SCRIPT_COPIED));
+        Notification.show(switch (mode) {
+            case SCRIPT -> T.localized(SCRIPT_COPIED);
+            case TAGS -> T.localized(TAGS_COPIED);
+            case TRANSLATION -> T.localized(TRANSLATION_COPIED);
+        });
     }
 
     // --- overrides ---
@@ -356,14 +376,17 @@ public class MangaSectionCard extends VerticalLayout {
 
     // --- the request ---
 
-    private MangaService.Request buildRequest(boolean tags) throws Exception {
-        return tags ? service.buildTagsRequest(manuscript, manga, section)
-                : service.buildScriptRequest(manuscript, manga, section, previous.get());
+    private MangaService.Request buildRequest(MangaPass pass) throws Exception {
+        return switch (pass) {
+            case SCRIPT -> service.buildScriptRequest(manuscript, manga, section, previous.get());
+            case TAGS -> service.buildTagsRequest(manuscript, manga, section);
+            case TRANSLATION -> service.buildTranslationRequest(manuscript, manga, section, previous.get());
+        };
     }
 
     private void showRequest() {
         try {
-            MangaService.Request request = buildRequest(tagsMode);
+            MangaService.Request request = buildRequest(mode);
             Dialog dialog = new Dialog();
             dialog.setHeaderTitle(T.localized(REQUEST));
             dialog.setWidth("70vw");
@@ -394,6 +417,10 @@ public class MangaSectionCard extends VerticalLayout {
         if (request.promptLimit() > 0) {
             stats.append(" ").append(T.localized(OF_THE_MODEL_HAS_ROOM).formatted(request.promptLimit()));
         }
+        if (request.pass() == MangaPass.TRANSLATION) {
+            // the translation gets no lore
+            return stats.toString();
+        }
         stats.append(". ").append(T.localized(LORE_ENTRIES).formatted(request.loreEntries()));
         if (request.skippedLore() > 0) {
             stats.append(" ").append(T.localized(MORE_DID_NOT_FIT).formatted(request.skippedLore()));
@@ -412,14 +439,14 @@ public class MangaSectionCard extends VerticalLayout {
             activeToken.cancel();
             return;
         }
-        start(tagsMode, null);
+        start(mode, null);
     }
 
     /**
-     * Whether the script (or the tags) of the section has any text.
+     * Whether what the pass writes (the script, the tags or the translation) of the section has any text.
      */
-    public boolean hasText(boolean tags) {
-        return StringUtils.isNotBlank(tags ? section.getTags() : section.getScript());
+    public boolean hasText(MangaPass pass) {
+        return StringUtils.isNotBlank(section.getText(pass));
     }
 
     /**
@@ -430,18 +457,19 @@ public class MangaSectionCard extends VerticalLayout {
     }
 
     /**
-     * Generates the script (or the tags) like the button does, for the continuous mode of the window: the view is switched to it.
+     * Generates the script, the tags or the translation like the button does, for the continuous mode of the window: the view is
+     * switched to it. A script followed by the automatic translation is over when the translation is.
      *
      * @param whenDone called when the answer is over (completed, aborted or failed), on the thread of the window
      * @return false when the generation did not start (the section is edited or generating, or the request cannot be made); the
      * reason is shown, and {@code whenDone} is not called
      */
-    public boolean generate(boolean tags, Consumer<MangaService.Outcome> whenDone) {
+    public boolean generate(MangaPass pass, Consumer<MangaService.Outcome> whenDone) {
         if (activeToken != null || editing) {
             return false;
         }
-        modeTabs.setSelectedTab(tags ? tagsTab : scriptTab);
-        return start(tags, whenDone);
+        modeTabs.setSelectedTab(tabOf(pass));
+        return start(pass, whenDone);
     }
 
     /**
@@ -453,10 +481,10 @@ public class MangaSectionCard extends VerticalLayout {
         }
     }
 
-    private boolean start(boolean tags, Consumer<MangaService.Outcome> whenDone) {
+    private boolean start(MangaPass pass, Consumer<MangaService.Outcome> whenDone) {
         UI ui = UI.getCurrent();
         try {
-            MangaService.Request request = buildRequest(tags);
+            MangaService.Request request = buildRequest(pass);
             if (request.exceedsContext()) {
                 Notification.warning(T.localized(THE_REQUEST_ABOUT_TOKENS).formatted(
                         request.promptTokens(), request.promptLimit()));
@@ -464,21 +492,11 @@ public class MangaSectionCard extends VerticalLayout {
                 Notification.show(T.localized(LORE_ENTRIES_WERE_LEFT_OUT).formatted(request.skippedLore()));
             }
 
-            if (tags) {
-                section.setTags("");
-                section.setTagsReasoning("");
-                section.setTagsReasoningMillis(0);
-                section.setTagsReasoningFinished(false);
-            } else {
-                section.setScript("");
-                section.setReasoning("");
-                section.setReasoningMillis(0);
-                section.setReasoningFinished(false);
-            }
-            generatingTags = tags;
+            section.setOutput(pass, "", "", 0, false);
+            generating = pass;
             // the tokens and the time of the request are the book's
             try (UsageContext _ = UsageContext.open(manuscript); Runs.Binding _ = window == null ? null : window.bind()) {
-                activeToken = service.stream(request, new Streaming(ui, tags, whenDone));
+                activeToken = service.stream(request, new Streaming(ui, pass, whenDone));
             }
             onRun.accept(true);
             refreshView();
@@ -501,15 +519,15 @@ public class MangaSectionCard extends VerticalLayout {
         }
 
         private final UI ui;
-        private final boolean tags;
+        private final MangaPass pass;
         private final Consumer<MangaService.Outcome> whenDone;
         private volatile Snapshot snapshot = new Snapshot("", "", 0, false);
         private volatile boolean scheduled;
         private volatile long lastRefresh;
 
-        private Streaming(UI ui, boolean tags, Consumer<MangaService.Outcome> whenDone) {
+        private Streaming(UI ui, MangaPass pass, Consumer<MangaService.Outcome> whenDone) {
             this.ui = ui;
-            this.tags = tags;
+            this.pass = pass;
             this.whenDone = whenDone;
         }
 
@@ -543,35 +561,55 @@ public class MangaSectionCard extends VerticalLayout {
                     Notification.error(InferenceErrors.messageOf(loc, error));
                 }
                 refreshView();
-                if (whenDone != null) {
-                    whenDone.accept(outcome);
-                } else if (outcome != MangaService.Outcome.CANCELLED) {
-                    // a step of the continuous mode does not tell, the dialog tells when the mode is over
-                    DesktopNotifier notifier = new DesktopNotifier(ui);
-                    String source = tags ? MangaGeneratorExtension.NOTIFY_TAGS : MangaGeneratorExtension.NOTIFY_SCRIPT;
-                    if (outcome == MangaService.Outcome.FAILED) {
-                        notifier.failed(source, false, manuscript.getName());
-                    } else {
-                        notifier.finished(source, false, manuscript.getName());
+                if (autoTranslates(outcome)) {
+                    // the translation pass follows the script; the continuous mode goes on when it is over
+                    if (whenDone == null) {
+                        notifyDone(outcome);
                     }
+                    if (start(MangaPass.TRANSLATION, whenDone)) {
+                        if (whenDone != null) {
+                            modeTabs.setSelectedTab(translationTab);
+                        }
+                    } else if (whenDone != null) {
+                        whenDone.accept(MangaService.Outcome.FAILED);
+                    }
+                } else if (whenDone != null) {
+                    whenDone.accept(outcome);
+                } else {
+                    // a step of the continuous mode does not tell, the dialog tells when the mode is over
+                    notifyDone(outcome);
                 }
                 UIPushGuard.push(ui);
             });
         }
 
+        /** A script was written, and the manga translates every new script. */
+        private boolean autoTranslates(MangaService.Outcome outcome) {
+            return pass == MangaPass.SCRIPT && outcome == MangaService.Outcome.COMPLETED && manga.isAutoTranslate()
+                    && StringUtils.isNotBlank(section.getScript()) && StringUtils.isNotBlank(manga.getTranslationLanguage());
+        }
+
+        private void notifyDone(MangaService.Outcome outcome) {
+            if (outcome == MangaService.Outcome.CANCELLED) {
+                return;
+            }
+            DesktopNotifier notifier = new DesktopNotifier(ui);
+            String source = switch (pass) {
+                case SCRIPT -> MangaGeneratorExtension.NOTIFY_SCRIPT;
+                case TAGS -> MangaGeneratorExtension.NOTIFY_TAGS;
+                case TRANSLATION -> MangaGeneratorExtension.NOTIFY_TRANSLATION;
+            };
+            if (outcome == MangaService.Outcome.FAILED) {
+                notifier.failed(source, false, manuscript.getName());
+            } else {
+                notifier.finished(source, false, manuscript.getName());
+            }
+        }
+
         private void apply() {
             Snapshot s = snapshot;
-            if (tags) {
-                section.setTags(s.text());
-                section.setTagsReasoning(s.reasoning());
-                section.setTagsReasoningMillis(s.millis());
-                section.setTagsReasoningFinished(s.finished());
-            } else {
-                section.setScript(s.text());
-                section.setReasoning(s.reasoning());
-                section.setReasoningMillis(s.millis());
-                section.setReasoningFinished(s.finished());
-            }
+            String text = pass == MangaPass.TRANSLATION ? MangaService.withoutBlockLines(s.text()) : s.text();
+            section.setOutput(pass, text, s.reasoning(), s.millis(), s.finished());
             refreshView();
         }
     }

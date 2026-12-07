@@ -67,7 +67,7 @@ public class GenerationPane extends VerticalLayout {
 
     /** Makes Ctrl+Enter in the fields press the run button, see {@link com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts}. */
     public void runOnShortcut(com.vaadin.flow.component.Component... fields) {
-        com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts.submitWith(runButton, fields);
+        com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts.submitWith(runButton, () -> running, fields);
     }
 
     public boolean isRunning() {

@@ -112,6 +112,7 @@ unlock them.
 | **Backup Strategy** | Automatic [book backups](books/backups.md#automatic-backups) for books without their own strategy: *No Backups*, *After N Messages* or *After N Minutes*, with the number next to it. |
 | **Versions kept per part** | How many earlier versions of the text of a part the [history](books/version-history.md#how-many-versions-are-kept) keeps for all your books, unless a folder, a book or the administrator limits it more. Empty sets no limit here; **0** keeps no history. |
 | **Parts loaded at once in the story** | How many parts of a book the [story](books/story-editor.md) and the [viewer](books/publishing.md) keep loaded. The story starts with the last parts, the viewer where you stopped reading (or the first parts); the parts before and after are loaded as you scroll and the ones far from you are dropped again. Empty loads all the parts at once. |
+| **Minutes a paused run waits** | How long a run you paused in the [panel of the runs](books/story-editor.md#the-panel-of-the-runs) ([what follows a generated part](books/story-editor.md#what-follows-a-generated-part), the planner's **Write automatically**) waits before its next step when you do not press **Resume**. 15 by default; **0** waits until you resume it. |
 | **Daily goal: words written**, **Daily goal: minutes of editing** | The goal of a day for the calendar of the [writing statistics](books/statistics.md#the-daily-goal): the words you write yourself and the minutes you edit, over all your books. Empty is no goal. |
 | **Record writing statistics**, **Keep statistics for (months)** | Whether your [writing statistics](books/statistics.md#privacy-clearing-not-recording-keeping-less) are counted, and how many months of them are kept (empty or 0: all). An administrator can turn the recording off for everybody and set a shorter time. |
 
@@ -313,7 +314,8 @@ its type and whether it is given to the model. Saved with the **Save** of the se
 
 Keys for programs and scripts that use Marginalia over its HTTP API (`/api/v1`): a program sends the key in the header
 `Authorization: Bearer <key>` and does what you could do, in your books. Only for administrators and users with the permission
-[*API access*](administration/permissions.md); without it the tab says so.
+[*API access*](administration/permissions.md), or everybody when the administrator opened the API to every user; without it the tab
+says so. The administrator can also turn API keys off (**Admin → API access**); the tab then says so.
 
 ![The API keys tab](../images/settings-api-keys.png)
 
@@ -340,6 +342,24 @@ the days until it expires (empty: never; the days left are filled in, and a key 
 new days). The key itself stays the same, so the programs that use it go on with the new access. A key also stops working when it
 expires and when an administrator takes the permission away. The keys are saved when you make, edit or revoke them, not by the
 **Save** of the settings.
+
+#### Devices
+
+When the administrator offers the **device login** (**Admin → API access**), a program or a device can sign in without a key:
+
+1. It shows a code like `WDJB-MJHT` and a link to this Marginalia.
+2. Open the link (sign in first if asked), or press **Connect a device** in this tab and type the code.
+3. Check the name of the device, then press **Approve** (or **Deny**).
+
+**Pair a device** shows a QR code instead: a device with a camera scans it and is approved by itself, with no code to type. Keep the
+window open until it says the device is connected. If the address in it is `localhost`, change it to the one the device reaches
+(this computer's address on your network, or the server's public one). The code works once, and only while the window is open.
+
+![Pair a device: the address the device reaches and the QR code to scan](../images/api-pair-device.png)
+
+A device reads and writes, never updates the installation or manages the extensions. It is listed with your keys and is revoked the
+same way; it stays signed in (it renews its tokens by itself) until you revoke it, the administrator turns the device login off, or it
+is not used for as long as the administrator set.
 
 **The API page**: open `/api/v1/` of your Marginalia in a browser (for example `https://marginalia.example.org/api/v1/`) to see every
 call, its arguments and its answers. Paste a key into **API key** at the top: the page then also lists every command that key may

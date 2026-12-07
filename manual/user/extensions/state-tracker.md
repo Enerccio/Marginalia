@@ -199,7 +199,8 @@ starts a tidy, so that a second review is not forced on you.
 
 In the settings (the gear):
 
-- **Process new parts automatically**: when a part is final, the model reads it (at the latest before the next generation).
+- **Process new parts automatically**: when a part is final, the model reads it (at the latest before the next generation), as
+  a step of [what follows the part](../books/story-editor.md#what-follows-a-generated-part), beside the Knowledge Tracker.
   With **Ask before applying** on, it is read only when you press **Process now**: a review is never forced on you in the middle
   of writing.
 - **Ask before applying**: off, the changes are applied at once and written to the log (see below).

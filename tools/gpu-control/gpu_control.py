@@ -16,6 +16,23 @@
     POST /llama/unload     also takes {"only": ["a"]} (or ?only=a): unloads just those models, everything else stays as it is
     GET  /overview         containers, llama models and the video memory of the card in one answer (what the web page shows)
     GET  /                 the web page (ui.html: no data in it, it asks for the token and calls the routes above with it)
+    GET  /gpu/lease        a WebSocket: the lease of the card (see LEASES below); programs that share the card take turns through it
+
+LEASES. The open WebSocket connection is the lease: a program that crashes or loses the network closes it and the card is free (the
+server pings every LEASE_PING seconds and drops a connection that sent nothing for three of them). Messages are JSON text frames:
+    client -> {"type": "acquire", "owner": "marginalia", "lock": "Text", "models": ["gemma-12b"], "containers": ["chatterbox"]}
+              asks for the card with what it needs (the ids of the llama-server routers' models, the containers of GPU_CONTROL_CONTAINERS);
+              sent by the holder it gives the card back and asks again (at the end of the queue)
+    client -> {"type": "release"}   gives the card back, or leaves the queue (the connection stays open for the next acquire)
+    server -> {"type": "queued", "position": 1, "holder": "joi"}           waiting; position 1 is next
+    server -> {"type": "granted", "unloaded": [...], "stopped": [...], "started": [...], "loaded": [...], "switched": true}
+              the card holds what was asked: the other models were unloaded, the other containers stopped (except GPU_CONTROL_KEEP_RUNNING),
+              the asked containers ensured and the asked models loaded; nothing changed when the card already held exactly this
+    server -> {"type": "failed", "error": "..."}                         the switch failed: not granted, the card is unknown
+    server -> {"type": "release_requested", "by": "joi"}                 someone waits: finish the running jobs, start no new one, release
+    server -> {"type": "error", "error": "..."}                          a message that could not be understood
+The askers are served in the order they came (FIFO), one holder at a time; the jobs of the holder may run side by side. Only gpu-control
+changes the card while leases are used, so the holders do not call /llama/unload or /<name>/stop themselves.
 
 Only the containers named in GPU_CONTROL_CONTAINERS are touched, and every call needs the header `X-Control-Token`.
 `unload` and `models` are not container actions, so a container may still be called `llama`.
@@ -37,7 +54,15 @@ Environment:
   STOP_TIMEOUT            seconds Docker waits before it kills the container, default 30
   ENSURE_GRACE            seconds an ensure waits for a running container whose service does not answer before it restarts it, default 30
                           (the socket proxy then needs ALLOW_RESTARTS=1)
+  GPU_CONTROL_KEEP_RUNNING  comma separated containers of GPU_CONTROL_CONTAINERS that a lease never stops (the llama-server router's own
+                          container, if it is listed)
+  LEASE_PING              seconds between the pings of a lease connection, default 20
+  GPU_CONTROL_TLS_CERT, GPU_CONTROL_TLS_KEY  PEM files: the service speaks HTTPS (and wss:// for the lease) instead of plain HTTP
 """
+import base64
+import hashlib
+import ssl
+import struct
 import hmac
 import http.client
 import json
@@ -70,6 +95,9 @@ LLAMA_LOCK = threading.Lock()         # one unload at a time: two callers keepin
 SYSFS_DRM = os.environ.get("SYSFS_DRM", "/sys/class/drm")      # where the amdgpu driver shows the video memory of the cards
 UI_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+LEASE_PING = float(os.environ.get("LEASE_PING", "20"))
+WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+MAX_MESSAGE = 64 * 1024                 # a lease message is small; a longer one closes the connection
 
 
 def containers():
@@ -362,6 +390,349 @@ def stop(name):
         raise RuntimeError(f"docker answered {status} to the stop of {name}")
 
 
+# --- the lease of the card (GET /gpu/lease, a WebSocket) ---
+
+def keep_running():
+    return {n.strip() for n in os.environ.get("GPU_CONTROL_KEEP_RUNNING", "").split(",") if n.strip()}
+
+
+class Need:
+    """What a holder asks the card to hold: models of the routers and containers."""
+
+    def __init__(self, models=(), containers=()):
+        self.models = sorted({m.strip() for m in models if isinstance(m, str) and m.strip()})
+        self.containers = sorted({c.strip() for c in containers if isinstance(c, str) and c.strip()})
+
+    def __eq__(self, other):
+        return isinstance(other, Need) and self.models == other.models and self.containers == other.containers
+
+    def __hash__(self):
+        return hash((tuple(self.models), tuple(self.containers)))
+
+    def as_dict(self):
+        return {"models": self.models, "containers": self.containers}
+
+
+def switch_card(need, previous):
+    """Makes the card hold `need`: unloads the other models of the routers, stops the other containers (not GPU_CONTROL_KEEP_RUNNING),
+    ensures the asked containers and loads the asked models. With `previous` equal to `need` (the card already holds it) nothing is
+    unloaded or stopped, the containers are only checked. Returns what was done; raises on a failure (the card is then unknown)."""
+    allowed = containers()
+    unknown = [c for c in need.containers if c not in allowed]
+    if unknown:
+        raise ValueError(", ".join(unknown) + " not in GPU_CONTROL_CONTAINERS")
+    if need.models and not llama_servers():
+        raise ValueError("models asked but GPU_CONTROL_LLAMA is empty")
+    same = previous is not None and previous == need
+    done = {"unloaded": [], "stopped": [], "started": [], "loaded": [], "switched": not same}
+    with LLAMA_LOCK:
+        if not same:
+            if llama_servers():
+                done["unloaded"], _ = llama_unload(set(need.models))
+            for name in sorted(allowed):
+                if name not in need.containers and name not in keep_running():
+                    stop(name)
+                    done["stopped"].append(name)
+        for name in need.containers:
+            action = ensure(name, allowed[name])
+            if action is None:
+                raise StillLoading(f"{name} is not ready after {START_TIMEOUT:.0f} s")
+            if action != "none":
+                done["started"].append(name)
+        if need.models:
+            done["loaded"] = llama_load(set(need.models))
+    return done
+
+
+class Lease:
+    """One connection of /gpu/lease: who it is and what it asked for."""
+
+    def __init__(self, socket_, owner="?"):
+        self.ws = socket_
+        self.owner = owner
+        self.lock = ""
+        self.need = Need()
+        self.asked_to_release = False
+        self.cancelled = False
+        self.position = None
+        self.since = None
+
+    def send(self, message):
+        try:
+            self.ws.send_json(message)
+        except OSError as e:
+            log.info("lease of %s: sending failed: %s", self.owner, e)
+
+    def describe(self):
+        return {"owner": self.owner, "lock": self.lock, **self.need.as_dict()}
+
+
+class CardArbiter:
+    """The queue of the card: one holder at a time, the askers in the order they came. `switch` makes the card hold a need (switch_card)."""
+
+    def __init__(self, switch=None):
+        self.switch = switch or switch_card
+        self.lock = threading.Lock()
+        self.holder = None
+        self.queue = []
+        self.switching = None
+        self.card = None            # the Need the card holds, None when unknown
+
+    def ask(self, lease, owner, lock_name, need):
+        actions = []
+        with self.lock:
+            if self.holder is lease:
+                self.holder = None
+                log.info("lease: %s (%s) gives the card back and asks again", lease.owner, lease.lock)
+            if lease in self.queue:
+                self.queue.remove(lease)
+            if self.switching is lease:
+                lease.cancelled = True          # the switch that runs for its earlier ask is not granted; it waits again
+            lease.owner, lease.lock, lease.need = owner, lock_name, need
+            lease.position = None
+            self.queue.append(lease)
+            self._advance(actions)
+        self._run(actions)
+
+    def release(self, lease):
+        """The holder gives the card back, or an asker leaves the queue (or the switch that runs for it is not granted)."""
+        actions = []
+        with self.lock:
+            if self.holder is lease:
+                self.holder = None
+                log.info("lease: %s (%s) released the card", lease.owner, lease.lock)
+            if lease in self.queue:
+                self.queue.remove(lease)
+            if self.switching is lease:
+                lease.cancelled = True
+            self._advance(actions)
+        self._run(actions)
+
+    def overview(self):
+        with self.lock:
+            return {"holder": self.holder.describe() if self.holder else None,
+                    "since": self.holder.since if self.holder else None,
+                    "switching": self.switching.describe() if self.switching else None,
+                    "waiting": [lease.describe() for lease in self.queue],
+                    "card": self.card.as_dict() if self.card else None}
+
+    def _advance(self, actions):
+        """Called with self.lock; what is sent goes to `actions` (sent outside the lock)."""
+        if self.switching is not None:
+            self._positions(actions, 1)
+            return
+        if self.holder is not None:
+            if self.queue and not self.holder.asked_to_release:
+                holder, by = self.holder, self.queue[0].owner
+                holder.asked_to_release = True
+                actions.append(lambda: holder.send({"type": "release_requested", "by": by}))
+            self._positions(actions, 1)
+            return
+        if not self.queue:
+            return
+        lease = self.queue.pop(0)
+        lease.cancelled = False
+        self.switching = lease
+        previous = self.card
+        self._positions(actions, 1)
+        need = lease.need
+        actions.append(lambda: threading.Thread(target=self._switch, args=(lease, need, previous), daemon=True,
+                                                name="lease-switch").start())
+
+    def _positions(self, actions, ahead):
+        holder = (self.holder or self.switching)
+        holder_name = holder.owner if holder else None
+        for i, lease in enumerate(self.queue):
+            position = ahead + i
+            if lease.position != position:
+                lease.position = position
+                actions.append(lambda l=lease, p=position: l.send({"type": "queued", "position": p, "holder": holder_name}))
+
+    def _switch(self, lease, need, previous):
+        log.info("lease: switching the card to %s (%s): models %s, containers %s", lease.owner, lease.lock,
+                 ", ".join(need.models) or "none", ", ".join(need.containers) or "none")
+        done, error = None, None
+        try:
+            done = self.switch(need, previous)
+        except Exception as e:      # noqa: BLE001 - any failure of the switch fails the asker, the queue goes on
+            error = str(e) or e.__class__.__name__
+            log.warning("lease: the switch for %s failed: %s", lease.owner, error)
+        actions = []
+        with self.lock:
+            self.switching = None
+            self.card = None if error else need
+            if error:
+                actions.append(lambda: lease.send({"type": "failed", "error": error}))
+            elif lease.cancelled:
+                log.info("lease: %s left before the switch was done", lease.owner)
+            else:
+                self.holder = lease
+                lease.asked_to_release = False
+                lease.since = time.time()
+                actions.append(lambda: lease.send({"type": "granted", **done}))
+            self._advance(actions)
+        self._run(actions)
+
+    @staticmethod
+    def _run(actions):
+        for action in actions:
+            action()
+
+
+ARBITER = CardArbiter()
+
+
+class WebSocket:
+    """The server side of a WebSocket (RFC 6455) on the connection of a request handler: text frames, ping, pong, close."""
+
+    def __init__(self, rfile, wfile, connection):
+        self.rfile, self.wfile, self.connection = rfile, wfile, connection
+        self.write_lock = threading.Lock()
+        self.last_seen = time.monotonic()
+        self.closed = False
+
+    def _send(self, opcode, payload):
+        header = bytearray([0x80 | opcode])
+        if len(payload) < 126:
+            header.append(len(payload))
+        elif len(payload) < 65536:
+            header.append(126)
+            header += struct.pack(">H", len(payload))
+        else:
+            header.append(127)
+            header += struct.pack(">Q", len(payload))
+        with self.write_lock:
+            if self.closed:
+                raise OSError("closed")
+            self.wfile.write(bytes(header) + payload)
+            self.wfile.flush()
+
+    def send_json(self, message):
+        self._send(0x1, json.dumps(message).encode())
+
+    def ping(self):
+        self._send(0x9, b"")
+
+    def close(self, code=1000):
+        try:
+            self._send(0x8, struct.pack(">H", code))
+        except OSError:
+            pass
+        with self.write_lock:
+            self.closed = True
+        self.abort()
+
+    def abort(self):
+        try:
+            self.connection.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+
+    def _read(self, n):
+        data = self.rfile.read(n)
+        if data is None or len(data) < n:
+            raise EOFError
+        return data
+
+    def receive(self):
+        """The next text message; None when the connection closed. Answers pings, ignores pongs."""
+        message, kind = bytearray(), None
+        while True:
+            first, second = self._read(2)
+            self.last_seen = time.monotonic()
+            fin, opcode, masked, length = first & 0x80, first & 0x0F, second & 0x80, second & 0x7F
+            if length == 126:
+                length = struct.unpack(">H", self._read(2))[0]
+            elif length == 127:
+                length = struct.unpack(">Q", self._read(8))[0]
+            if not masked or length > MAX_MESSAGE:
+                self.close(1002 if not masked else 1009)
+                return None
+            mask = self._read(4)
+            payload = bytes(b ^ mask[i % 4] for i, b in enumerate(self._read(length)))
+            if opcode == 0x8:
+                self.close()
+                return None
+            if opcode == 0x9:
+                self._send(0xA, payload)
+                continue
+            if opcode == 0xA:
+                continue
+            if opcode in (0x1, 0x2):
+                message, kind = bytearray(payload), opcode
+            elif opcode == 0x0 and kind is not None:
+                message += payload
+            else:
+                self.close(1002)
+                return None
+            if len(message) > MAX_MESSAGE:
+                self.close(1009)
+                return None
+            if fin:
+                if kind != 0x1:
+                    message, kind = bytearray(), None
+                    continue
+                return message.decode("utf-8", "replace")
+
+
+def accept_key(key):
+    return base64.b64encode(hashlib.sha1((key + WS_GUID).encode()).digest()).decode()
+
+
+def serve_lease(handler):
+    """Runs one lease connection on the thread of the request until it closes."""
+    ws = WebSocket(handler.rfile, handler.wfile, handler.connection)
+    lease = Lease(ws)
+    stop_pinging = threading.Event()
+
+    def pinger():
+        while not stop_pinging.wait(LEASE_PING):
+            if time.monotonic() - ws.last_seen > 3 * LEASE_PING:
+                log.info("lease of %s: nothing heard for %.0f s, dropping it", lease.owner, 3 * LEASE_PING)
+                ws.abort()
+                return
+            try:
+                ws.ping()
+            except OSError:
+                return
+
+    threading.Thread(target=pinger, daemon=True, name="lease-ping").start()
+    log.info("lease: %s connected", handler.address_string())
+    try:
+        while True:
+            try:
+                text = ws.receive()
+            except (EOFError, OSError, ValueError):
+                break
+            if text is None:
+                break
+            try:
+                message = json.loads(text)
+                if not isinstance(message, dict):
+                    raise ValueError("not an object")
+            except ValueError:
+                lease.send({"type": "error", "error": "send a JSON object"})
+                continue
+            kind = message.get("type")
+            if kind == "acquire":
+                models, wanted = message.get("models") or [], message.get("containers") or []
+                if not isinstance(models, list) or not isinstance(wanted, list):
+                    lease.send({"type": "error", "error": "models and containers are lists of names"})
+                    continue
+                owner = str(message.get("owner") or "?")[:100]
+                ARBITER.ask(lease, owner, str(message.get("lock") or "")[:200], Need(models, wanted))
+            elif kind == "release":
+                ARBITER.release(lease)
+            else:
+                lease.send({"type": "error", "error": "unknown type, use acquire or release"})
+    finally:
+        stop_pinging.set()
+        ARBITER.release(lease)
+        log.info("lease: %s (%s) disconnected", lease.owner, handler.address_string())
+        with ws.write_lock:
+            ws.closed = True
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         log.info("%s %s", self.address_string(), fmt % args)
@@ -408,7 +779,22 @@ class Handler(BaseHTTPRequestHandler):
                 models += [{"server": root, "id": m["id"], "status": status_of(m)} for m in llama_models(root)]
             except (OSError, RuntimeError) as e:
                 errors.append(f"{root}: {e}")
-        return {"containers": found, "llama": {"configured": bool(llama_servers()), "models": models, "errors": errors}, "vram": vram()}
+        return {"containers": found, "llama": {"configured": bool(llama_servers()), "models": models, "errors": errors}, "vram": vram(),
+                "lease": ARBITER.overview()}
+
+    def upgrade(self):
+        """GET /gpu/lease: the WebSocket handshake, then the lease runs on this thread until the connection closes."""
+        key = self.headers.get("Sec-WebSocket-Key", "")
+        if "websocket" not in self.headers.get("Upgrade", "").lower() or not key:
+            return self.reply(400, {"error": "a WebSocket upgrade is needed"})
+        self.send_response(101)
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", accept_key(key))
+        self.end_headers()
+        self.wfile.flush()
+        self.close_connection = True
+        serve_lease(self)
 
     def handle_any(self, method):
         if method == "GET" and urlparse(self.path).path in ("/", "/ui"):
@@ -419,6 +805,8 @@ class Handler(BaseHTTPRequestHandler):
         parts = url.path.strip("/").split("/")
         if method == "GET" and parts == ["overview"]:
             return self.reply(200, self.overview())
+        if method == "GET" and parts == ["gpu", "lease"]:
+            return self.upgrade()
         if parts[0] == "llama" and len(parts) == 2 and parts[1] in ("unload", "load", "models"):
             return self.handle_llama(method, parts[1], url.query)
         if len(parts) != 2 or not NAME.match(parts[0]):
@@ -510,4 +898,12 @@ if __name__ == "__main__":
         raise SystemExit("GPU_CONTROL_CONTAINERS and GPU_CONTROL_LLAMA are empty: nothing to control")
     port = int(os.environ.get("GPU_CONTROL_PORT", "8000"))
     log.info("controls %s on port %d", ", ".join(list(containers()) + llama_servers()), port)
-    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    server.daemon_threads = True
+    cert, key = os.environ.get("GPU_CONTROL_TLS_CERT", ""), os.environ.get("GPU_CONTROL_TLS_KEY", "")
+    if cert:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(cert, key or None)
+        server.socket = context.wrap_socket(server.socket, server_side=True)
+        log.info("HTTPS with %s", cert)
+    server.serve_forever()

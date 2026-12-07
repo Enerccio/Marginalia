@@ -47,6 +47,7 @@ Without a loaded extension that provides AIs, **Extension** is not offered.
 | **URL** | Optional. Empty uses Anthropic's API (`api.anthropic.com`), set it to send the requests through a proxy. |
 | **Timeout (seconds)** | How long to wait for Anthropic to answer, and for more text once it started writing. The default is 300. |
 | **Retries** | How often a request is repeated when Anthropic answers with a rate limit (429) or a server error (5xx, also 529 *overloaded*), or cannot be reached. The default is 2, 0 turns retrying off. |
+| **Prompt caching** | How long Anthropic keeps the prompt it read, so that the next request that starts the same way reads that part from the cache: **5 minutes** (the default), **1 hour** or **Off**. See [Prompt caching](#prompt-caching). |
 
 **Test Connection** lists the models and asks the chosen one for a few tokens, with the values in the dialog (before you
 save them).
@@ -64,7 +65,8 @@ The reasoning settings are those of the general settings of the provider, like f
 - With it on, the model sends summaries of its thinking and they are shown as the reasoning of the story part. For Claude 4.6
   and later the **Reasoning Effort** is the effort of the model (low, medium, high) with adaptive thinking: the model decides
   how much to think. For the earlier models (Claude 4.5 and before, Haiku 4.5 among them) it is a budget of 1 024, 8 192 or
-  24 576 thinking tokens. **None** is the same as off.
+  24 576 thinking tokens. **None** is the same as off; **Custom** gives the earlier models 8 192 tokens and leaves the
+  effort of the newer ones to the model.
 
 Thinking tokens count as generated tokens, and they are taken from the response size you set: if the model uses it all for
 thinking, the story part comes back empty and the error says the response size was used up. Raise **Max Response Tokens**
@@ -92,6 +94,19 @@ Two things differ from other providers:
 - A conversation has to start and end with a message of the user, and Claude does not continue an answer. The prompt of a
   book always does; a request from an extension that does not is refused with a "bad request" error.
 
+## Prompt caching
+
+Each new part sends the whole prompt again: the instructions, the lorebook entries, the summaries and the story so far.
+With **Prompt caching** on, Anthropic keeps what it read, and the next request reads the part that starts the same way from
+the cache instead. Reading from the cache costs much less than reading the prompt and makes the answer start sooner; writing
+to it costs a little more than normal input (more for **1 hour** than for **5 minutes**). The time starts again with every
+request that uses the cache, so **5 minutes** suits writing at a steady pace and **1 hour** long pauses between parts.
+
+The cache helps only as far as the new prompt starts like the old one (see
+[Why a cache may not help](../prompt-cache.md#why-a-cache-may-not-help)): a lorebook entry that comes or goes near the start
+of the prompt makes the rest of it new. A short prompt is not cached at all (the minimum depends on the model). How many
+tokens came from the cache is part of the usage Anthropic reports. Set it to **Off** for a proxy that refuses the setting.
+
 ## When the extension is not loaded
 
 The providers you created stay in the list when the extension is unloaded, with the type *Extension: anthropic*, and
@@ -102,4 +117,4 @@ changed; the Claude settings are only shown when the extension is loaded, and th
 ## Not supported
 
 - **Amazon Bedrock, Google Vertex AI and Microsoft Foundry.** Only API keys of the Claude API are supported.
-- Prompt caching and the tools that run on Anthropic's servers (web search, code execution).
+- The tools that run on Anthropic's servers (web search, code execution).

@@ -2,7 +2,8 @@
 // the usage report of the lorebook, and the summaries that became outdated (Revalidate / Resummarize all).
 // Pictures: plugin-book-description, plugin-prompt-inspector, plugin-prompt-history, lore-usage, summaries-outdated, summaries-menu-outdated,
 // lorebook-description, lorebook-share, and (the second round of 1.7.0) planner-tab, planner-scene-dialog, planner-new-turn, lmstudio-import,
-// lorebook-condition, lorebook-condition-preview, summaries-resummarize-confirm, summaries-resummarize.
+// lorebook-condition, lorebook-condition-preview, summaries-resummarize-confirm, summaries-resummarize, and (1.11.0) planner-write-automatically,
+// runs-panel-paused.
 // State: a COPY of 13-db-backup (plugins are installed, a part is edited, a generation is sent), discarded. The fake model must run.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -242,6 +243,43 @@ await main(async ({ page }) => {
     await page.mouse.move(1500, 600);
     await sleep(400);
     await snap(page, 'planner-new-turn');
+  });
+
+  // ------------------------------------------------------------ the planner writes the next scenes by itself; Pause in the panel of the runs (1.11.0)
+  await section(page, 'planner-auto', async () => {
+    if (!(await page.locator('.planner-scene').count())) {        // run alone (SHOT_ONLY): open the planner as the section before does
+      await closeRestoredBook(page);
+      await openBook(page);
+      await bookTab(page, 'Story');
+      await widenSidebar(page, 700);
+      await sideTab(page, 'Planner');
+      for (const scene of PLANNED.slice(0, 3)) {
+        await press(page, 'Add scene', { wait: 700 });
+        const d = dialog(page);
+        await fill(d, 'Title', scene.title);
+        await fill(d, 'Instructions', scene.instructions);
+        await press(d, 'Save', { wait: 900 });
+      }
+    }
+    await press(page, 'Write automatically', { wait: 900 });
+    const d = dialog(page);
+    await d.getByLabel('Scenes to write', { exact: false }).first().fill('2');
+    await sleep(400);
+    await snapDialog(page, 'planner-write-automatically');
+    // the model answers slowly, so the run is caught in its first scene
+    await llm('/_pace', { delayMs: 3000, chunkDelayMs: 150 });
+    await press(d, 'Start', { wait: 1500 });
+    const corner = page.locator('.run-corner');
+    await corner.locator('vaadin-button:has(vaadin-icon[icon$=":chevron-up"])').first().click().catch(() => {});
+    await idle(page, 800);
+    await corner.getByRole('button', { name: 'Pause', exact: true }).first().click();
+    await corner.getByText(/Paused, goes on at|Paused until you resume it/).first().waitFor({ timeout: 90000 });
+    await sleep(800);
+    await page.mouse.move(1500, 400);
+    await snap(page, 'runs-panel-paused');
+    await llm('/_pace', {});
+    await corner.getByRole('button', { name: 'Stop', exact: true }).first().click().catch(() => {});
+    await idle(page, 1500);
   });
 
   // ------------------------------------------------------------ import from LM Studio

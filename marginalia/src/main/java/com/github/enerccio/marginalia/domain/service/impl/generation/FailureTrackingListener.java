@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation;
 
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.GenerationListener;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationFailure;
@@ -91,6 +92,11 @@ public class FailureTrackingListener implements GenerationListener {
     @Override
     public void onPartFinal(ChatMessage part) {
         delegate.onPartFinal(part);
+    }
+
+    @Override
+    public void onAfterPartEnded(ChatMessage part, Runs.Outcome outcome) {
+        delegate.onAfterPartEnded(part, outcome);
     }
 
     @Override

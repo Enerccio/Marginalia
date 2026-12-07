@@ -190,7 +190,7 @@ public class BookDescriptionDialog extends Dialog {
             }
         });
         generateButton.setWidthFull();
-        DialogShortcuts.submitWith(generateButton, fromField, toField);
+        DialogShortcuts.submitWith(generateButton, () -> generating, fromField, toField);
 
         VerticalLayout left = new VerticalLayout(modelPicker, range, rangeHint, useSummaries, formatSelect, tokenInfo, promptsHint, generateButton);
         left.setPadding(true);

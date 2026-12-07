@@ -78,7 +78,13 @@ fi
 write_deployed "$DEPLOYED"
 
 # Pull the new code
+# The pull may change this script; bash would go on reading the old one, so a changed script starts again
+OLD_SCRIPT=$(git rev-parse HEAD:rebuild.sh)
 git pull || fail "Git pull failed"
+if [ "$(git rev-parse HEAD:rebuild.sh)" != "$OLD_SCRIPT" ]; then
+    echo "rebuild.sh changed, restarting it"
+    exec bash ./rebuild.sh "$@"
+fi
 # the platform (marginalia/platform) is the submodule llm-vaadin-commons, at the commit the pull brought
 git submodule sync -q && git submodule update --init --recursive || fail "Git submodule update failed"
 

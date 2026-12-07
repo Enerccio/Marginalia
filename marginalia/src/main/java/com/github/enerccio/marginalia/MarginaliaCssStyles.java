@@ -194,6 +194,10 @@ public final class MarginaliaCssStyles {
     // the corner of the page where the windows of model runs are folded (RunCorner), and the mark of a part a window works on
     public static final String PART_BUSY = "part-busy";
 
+    // a lorebook's page on a short window (an iPad): it scrolls, and the entries keep nearly the whole height
+    public static final String LOREBOOK_VIEW = "lorebook-view";
+    public static final String LOREBOOK_ENTRIES = "lorebook-entries";
+
     private MarginaliaCssStyles() {
     }
 

@@ -5,7 +5,13 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.domain.service.GenerationView;
+import com.github.enerccio.marginalia.domain.service.PlannerRunService;
 import com.github.enerccio.marginalia.domain.service.PlannerService;
+import com.github.enerccio.llm.commons.domain.service.run.Runs;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.UIDetachedException;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.LocalizationKey;
@@ -53,6 +59,18 @@ public class PlannerPanel extends VerticalLayout {
          * @return false when the story has no form to put it into
          */
         boolean open(PlannedScene scene);
+
+        /**
+         * The story that shows the generations of the automatic run as its own (the part streams in), null when it can't: then the
+         * run calls {@link #reload()} after each scene.
+         */
+        default GenerationView generationView() {
+            return null;
+        }
+
+        /** Draws the story again from the database, after a scene of the automatic run; on the thread of the page. */
+        default void reload() {
+        }
     }
 
     @Autowired
@@ -60,6 +78,9 @@ public class PlannerPanel extends VerticalLayout {
 
     @Autowired
     private PlannerService plannerService;
+
+    @Autowired
+    private PlannerRunService plannerRunService;
 
     private final Supplier<Manuscript> book;
     private final Host host;
@@ -92,7 +113,11 @@ public class PlannerPanel extends VerticalLayout {
         Button importBranch = new Button(loc.getValue(M_L.LABEL_IMPORT_FROM_BRANCH), Solid.FILE_IMPORT.create(), _ -> confirmImport());
         importBranch.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         importBranch.setTooltipText(loc.getValue(M_L.HELP_PLANNER_IMPORT_FROM_BRANCH));
-        HorizontalLayout bar = new HorizontalLayout(add, importBranch, summary);
+        Button writeAutomatically = new Button(loc.getValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY), Solid.FORWARD.create(),
+                _ -> writeAutomatically());
+        writeAutomatically.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        writeAutomatically.setTooltipText(loc.getValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY));
+        HorizontalLayout bar = new HorizontalLayout(add, importBranch, writeAutomatically, summary);
         bar.setWrap(true);
         bar.setAlignItems(FlexComponent.Alignment.CENTER);
         bar.setPadding(true);
@@ -195,6 +220,90 @@ public class PlannerPanel extends VerticalLayout {
     private static MergeTurnsDialog.Turn toTurn(PlannedScene scene) {
         return new MergeTurnsDialog.Turn(StringUtils.defaultString(scene.getTitle()), scene.getSceneSetting(), scene.getPovCharacter(),
                 scene.getPresentCharacters(), scene.getInstructions());
+    }
+
+    /**
+     * The automatic run: the dialog asks how many of the scenes that are not done and the summaries, the run writes them on the server
+     * ({@link PlannerRunService}) and the panel of the runs shows it.
+     */
+    private void writeAutomatically() {
+        Manuscript current = book.get();
+        if (current == null) {
+            return;
+        }
+        int open;
+        try {
+            plannerRunService.checkCanStart(current);
+            open = (int) plannerService.list(current).stream().filter(scene -> !scene.isDone()).count();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            Notification.warning(e.getMessage());
+            return;
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return;
+        }
+        new PlannerRunDialog(loc, open, options -> {
+            UI ui = UI.getCurrent();
+            try {
+                plannerRunService.start(current, options, display(ui));
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                Notification.warning(e.getMessage());
+                return false;
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+                return false;
+            }
+            Notification.success(loc.getValue(M_L.MSG_PLANNER_RUN_STARTED).formatted(Math.min(options.scenes(), open)));
+            return true;
+        }).open();
+    }
+
+    /** Where the automatic run shows itself: the story of the host, the page of the click. */
+    private PlannerRunService.Display display(UI ui) {
+        return new PlannerRunService.Display() {
+            @Override
+            public GenerationView view() {
+                return host.generationView();
+            }
+
+            @Override
+            public Object page() {
+                return ui;
+            }
+
+            @Override
+            public void sceneWritten() {
+                if (host.generationView() == null) {
+                    inPage(ui, host::reload);
+                }
+            }
+
+            @Override
+            public void ended(Runs.Outcome outcome, String message) {
+                inPage(ui, () -> {
+                    switch (outcome) {
+                        case FINISHED -> Notification.success(message);
+                        case STOPPED -> Notification.warning(message);
+                        case FAILED -> Notification.error(message);
+                    }
+                });
+            }
+        };
+    }
+
+    /** Runs the change in the page, when it is still there. */
+    private static void inPage(UI ui, Runnable change) {
+        if (ui == null) {
+            return;
+        }
+        try {
+            ui.access(() -> {
+                change.run();
+                UIPushGuard.push(ui);
+            });
+        } catch (UIDetachedException e) {
+            // the page is gone
+        }
     }
 
     private void confirmImport() {

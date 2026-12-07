@@ -68,7 +68,8 @@ The reasoning settings are those of the general settings of the provider, like f
 - With **Enabled Reasoning** off the model thinks as it does by default and its thinking is not shown.
 - With it on, the model sends the summaries of its thinking and they are shown as the reasoning of the story part. The
   **Reasoning Effort** sets how much it thinks: for Gemini 3 models it is the thinking level (low, medium, high), for the
-  earlier models a budget of 1 024, 8 192 or 24 576 thinking tokens. **None** is the same as off.
+  earlier models a budget of 1 024, 8 192 or 24 576 thinking tokens. **None** is the same as off; with **Custom** the
+  model thinks as much as it does by default.
 
 Thinking tokens count as generated tokens, and they are taken from the response size you set: if the model uses it all for
 thinking, the story part comes back empty and the error says the response size was used up. Raise **Max Response Tokens**

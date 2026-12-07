@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.workspace.parts;
 
+import com.github.enerccio.llm.commons.ui.components.ApiAccessView;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
@@ -105,7 +106,7 @@ public class AdminPart implements WorkspaceComponent {
         this.resourceGarbagePanel = new ResourceGarbagePanel(phone);
     }
 
-    @PublicAPI(from = "1.9.0",
+    @PublicAPI(from = "1.11.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "tabSheet", type = TabSheet.class),
                     @APILocals(name = "usersTab", type = Tab.class),
@@ -119,6 +120,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "jobsTab", type = Tab.class),
                     @APILocals(name = "gpusTab", type = Tab.class),
                     @APILocals(name = "updateTab", type = Tab.class),
+                    @APILocals(name = "apiAccessTab", type = Tab.class),
                     @APILocals(name = "extensionsTab", type = Tab.class),
                     @APILocals(name = "extensionsContent", type = Component.class),
                     @APILocals(name = "container", type = Div.class)})
@@ -157,6 +159,10 @@ public class AdminPart implements WorkspaceComponent {
 
         Tab updateTab = new Tab(loc.getValue(M_L.LABEL_UPDATE));
         tabSheet.add(updateTab, updatePanel.create());
+
+        // the login of clients of the HTTP API: keys, the OAuth device login, who may use it
+        Tab apiAccessTab = new Tab(loc.getValue(L.ENUM_PERMISSION_API));
+        tabSheet.add(apiAccessTab, new ApiAccessView());
 
         adminTabs = tabSheet;
         adminPanels.put(databaseTab, databaseBackupPanel);

@@ -550,7 +550,7 @@ public class PlotWizardDialog extends Dialog {
             }
         });
         sendButton.setThemeName("primary");
-        DialogShortcuts.submitWith(sendButton, input);
+        DialogShortcuts.submitWith(sendButton, () -> running, input);
 
         HorizontalLayout inputRow = new HorizontalLayout(input, sendButton);
         inputRow.setWidthFull();

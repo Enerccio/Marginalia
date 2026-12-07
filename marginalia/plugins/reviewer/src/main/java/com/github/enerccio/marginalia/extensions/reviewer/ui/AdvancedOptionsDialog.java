@@ -9,6 +9,7 @@ import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerProfile;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSetting;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSettings;
 import com.github.enerccio.marginalia.extensions.reviewer.service.ReviewerService;
+import com.github.enerccio.marginalia.extensions.reviewer.service.ThreadService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
@@ -55,22 +56,28 @@ public class AdvancedOptionsDialog extends Dialog {
     private Checkbox summariesBox;
     private Checkbox originalTextBox;
     private IntegerField tokenLimitField;
+    /** Options of a thread instead of a review: the thread prompt, the number of comments. */
+    private final boolean thread;
+    private IntegerField commentsField;
+    private IntegerField batchField;
     private Span counter;
 
     public AdvancedOptionsDialog(ReviewerService reviewerService, InferenceService inferenceService, Manuscript manuscript,
-                                 ReviewerSetting setting, ChatMessage targetMessage, AdvancedOptions existingOptions, Consumer<AdvancedOptions> onConfirm) throws Exception {
+                                 ReviewerSetting setting, ChatMessage targetMessage, AdvancedOptions existingOptions, boolean thread,
+                                 Consumer<AdvancedOptions> onConfirm) throws Exception {
         this.reviewerService = reviewerService;
         this.setting = setting;
         this.manuscript = manuscript;
         this.inferenceService = inferenceService;
         this.targetMessage = targetMessage;
+        this.thread = thread;
         this.options = existingOptions != null ? existingOptions : new AdvancedOptions();
 
         if (existingOptions == null) {
-            options.setPrompt(setting.getReviewPrompt());
+            options.setPrompt(thread ? ThreadService.prompt(setting, null) : setting.getReviewPrompt());
         }
 
-        setHeaderTitle(T.localized(ADVANCED_REVIEW_OPTIONS));
+        setHeaderTitle(T.localized(thread ? ADVANCED_THREAD_OPTIONS : ADVANCED_REVIEW_OPTIONS));
         setWidth("900px");
 
         VerticalLayout layout = new VerticalLayout();
@@ -85,6 +92,9 @@ public class AdvancedOptionsDialog extends Dialog {
 
         promptArea = new TextArea(T.localized(PROMPT_OVERRIDE));
         promptArea.setWidthFull();
+        if (thread) {
+            promptArea.setHelperText(T.localized(THE_FORMAT_IS_ADDED));
+        }
         DialogFocus.onOpen(this, promptArea);
         ResizableTextArea.install(loc, promptArea, "160px");
         promptArea.setValue(options.getPrompt() != null ? options.getPrompt() : "");
@@ -99,7 +109,7 @@ public class AdvancedOptionsDialog extends Dialog {
             if (e.isFromClient() && e.getValue() != null) {
                 ReviewerSetting profile = settings.getSettings().get(e.getValue().name());
                 if (profile != null) {
-                    promptArea.setValue(StringUtils.defaultString(profile.getReviewPrompt()));
+                    promptArea.setValue(thread ? ThreadService.prompt(profile, null) : StringUtils.defaultString(profile.getReviewPrompt()));
                     refreshCount();
                 }
             }
@@ -156,6 +166,22 @@ public class AdvancedOptionsDialog extends Dialog {
         optionsRow.add(lorebookBox, summariesBox, originalTextBox, tokenLimitField);
 
         layout.add(promptProfileCombo, promptArea, usePromptInfo, counter, optionsRow);
+        if (thread) {
+            commentsField = new IntegerField(T.localized(COMMENTS_IN_A_THREAD));
+            commentsField.setMin(1);
+            commentsField.setMax(ThreadService.MAX_COMMENTS);
+            commentsField.setStepButtonsVisible(true);
+            commentsField.setValue(ThreadService.comments(setting, options));
+            batchField = new IntegerField(T.localized(COMMENTS_PER_REQUEST));
+            batchField.setMin(1);
+            batchField.setMax(ThreadService.MAX_BATCH);
+            batchField.setStepButtonsVisible(true);
+            batchField.setValue(ThreadService.batch(setting, options));
+            batchField.setTooltipText(T.localized(GENERATE_MORE_ASKS_FOR));
+            HorizontalLayout threadRow = new HorizontalLayout(commentsField, batchField);
+            threadRow.setWidthFull();
+            layout.add(threadRow);
+        }
         add(layout);
 
         toggleFields(!usePromptInfo.getValue());
@@ -170,7 +196,7 @@ public class AdvancedOptionsDialog extends Dialog {
         Button cancelBtn = new Button(T.localized(CANCEL), e -> close());
 
         getFooter().add(cancelBtn, generateBtn);
-        DialogShortcuts.submitWith(generateBtn, promptArea, tokenLimitField);
+        DialogShortcuts.submitWith(generateBtn, promptArea, tokenLimitField, commentsField, batchField);
     }
 
     private void refreshCount() {
@@ -178,7 +204,10 @@ public class AdvancedOptionsDialog extends Dialog {
         if (!usePromptInfo.getValue()) {
             try {
                 saveState();
-                List<LLMChatMessage> prompt = reviewerService.buildChatCompletePrompts(inferenceService, targetMessage, setting, options);
+                List<LLMChatMessage> prompt = thread
+                        ? reviewerService.buildChatCompletePrompts(inferenceService, targetMessage, setting, options,
+                                ThreadService.firstPrompt(setting, options, ThreadService.batch(setting, options)))
+                        : reviewerService.buildChatCompletePrompts(inferenceService, targetMessage, setting, options);
                 String text = gson.toJson(prompt);
                 counter.setText(T.localized(TOTAL_TOKENS).formatted(inferenceService.countTokensApprox(text)));
             } catch (Exception e) {
@@ -202,6 +231,10 @@ public class AdvancedOptionsDialog extends Dialog {
             options.setOriginalText(originalTextBox.getValue());
             options.setTokenLimit(tokenLimitField.getValue() != null ? tokenLimitField.getValue() :
                     reviewerService.getTokenLimit(setting, manuscript));
+            if (thread) {
+                options.setThreadComments(commentsField.getValue());
+                options.setThreadBatch(batchField.getValue());
+            }
 
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);

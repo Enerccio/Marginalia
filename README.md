@@ -150,8 +150,10 @@ A self-contained version for one computer: no Java or server to install, it list
    [releases page](https://github.com/Enerccio/Marginalia/releases):
    `marginalia-<version>-<os>-<arch>-app` is the app, `marginalia-<version>-<os>-<arch>` a portable folder.
 2. Extract it and start Marginalia:
-   - **macOS** - move `Marginalia.app` to Applications and open it. The app is not signed yet: the first time,
-     right-click it and choose *Open*, or run `xattr -dr com.apple.quarantine /Applications/Marginalia.app`.
+   - **macOS** - open the `.dmg` (or extract the archive) and move `Marginalia.app` to Applications. The app is
+     signed with a Developer ID; a notarized release opens at once. If macOS refuses it the first time (a release
+     that is not notarized), click *Open Anyway* in *System Settings → Privacy & Security*, or run
+     `xattr -dr com.apple.quarantine /Applications/Marginalia.app`.
    - **Windows** - run `Marginalia\Marginalia.exe`. SmartScreen may warn about an unknown publisher: *More info* →
      *Run anyway*.
    - **Linux** - run `Marginalia/bin/Marginalia`.

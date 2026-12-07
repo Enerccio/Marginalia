@@ -2,19 +2,25 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
+import com.github.enerccio.llm.commons.domain.service.InferenceSession;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaData;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
 import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The text a request is made of: the placeholders of the prompts, the numbered parts of the story, the boundary rules of a section.
+ * The text a request is made of: the placeholders of the prompts, the numbered parts of the story, the boundary rules of a section,
+ * the translation; the session of each pass.
  */
 class MangaServiceTest {
 
@@ -143,5 +149,134 @@ class MangaServiceTest {
 
         assertNull(read.getCurrent());
         assertEquals(new ArrayList<>(), read.getMangas());
+    }
+
+    @Test
+    void everyPassHasASessionOfItsOwn() {
+        Set<String> keys = new HashSet<>();
+        for (MangaPass pass : MangaPass.values()) {
+            try (InferenceSession _ = MangaService.openSession(pass)) {
+                InferenceSession.Scope scope = InferenceSession.current();
+                assertEquals(MangaService.SESSION_KIND, scope.kind());
+                keys.add(scope.key());
+            }
+            assertNull(InferenceSession.current(), "the scope ends with the request");
+        }
+        assertEquals(MangaPass.values().length, keys.size(), "the script, the tags and the translation must not share a prompt cache");
+    }
+
+    @Test
+    void compileTranslationPutsTheLanguageTheScopeAndTheRules() {
+        Manga manga = new Manga();
+        manga.setTranslationLanguage(" English ");
+        manga.setTranslationScope(TranslationScope.LETTERING);
+        manga.setTranslationRules("Keep -san and -kun.");
+        Defaults defaults = new Defaults();
+
+        String text = MangaService.compileTranslation("Into {{targetLanguage}}: {{translationScope}}\n{{ translationRules }}\n{{other}}",
+                manga, defaults);
+
+        assertEquals("Into English: " + defaults.translationScope(TranslationScope.LETTERING) + "\nKeep -san and -kun.\n{{other}}", text);
+    }
+
+    @Test
+    void theScopesAskForDifferentTexts() {
+        Defaults defaults = new Defaults();
+        Set<String> texts = new HashSet<>();
+        for (TranslationScope scope : TranslationScope.values()) {
+            texts.add(defaults.translationScope(scope));
+        }
+        assertEquals(TranslationScope.values().length, texts.size());
+        assertTrue(defaults.translationScope(TranslationScope.DIALOGUE).contains("only the spoken lines"));
+    }
+
+    @Test
+    void builtInTranslationPromptHasNoPlaceholderLeft() {
+        Manga manga = new Manga();
+        manga.setTranslationLanguage("German");
+
+        String text = MangaService.compileTranslation(new Defaults().translationPrompt(), manga, new Defaults());
+
+        assertFalse(text.contains("{{"));
+        assertTrue(text.contains("German"));
+        assertTrue(text.contains(Defaults.SCRIPT));
+    }
+
+    @Test
+    void theTranslationGetsThePreviousTranslationWhenThereIsOne() {
+        MangaSection section = new MangaSection();
+        section.setScript("# PAGE 3");
+        MangaSection previous = new MangaSection();
+        previous.setScript("# PAGE 1");
+
+        String alone = MangaService.translationSource(section, previous);
+        previous.setTranslation("# SEITE 1");
+        String continued = MangaService.translationSource(section, previous);
+
+        assertTrue(alone.contains("# PAGE 3"));
+        assertFalse(alone.contains(Defaults.PREVIOUS_TRANSLATION));
+        assertFalse(alone.contains("# PAGE 1"), "the previous script is not translated again");
+        assertTrue(continued.contains(Defaults.PREVIOUS_TRANSLATION));
+        assertTrue(continued.contains("# SEITE 1"));
+        assertEquals(continued, MangaService.translationSource(section, previous));
+        assertFalse(MangaService.translationSource(section, null).contains(Defaults.PREVIOUS_TRANSLATION));
+    }
+
+    @Test
+    void aNewMangaStartsWithTheTranslationDefaultsOfTheUser() {
+        MangaSettings settings = new MangaSettings();
+        settings.setDefaultTranslationLanguage("French");
+        settings.setDefaultTranslationScope(TranslationScope.EVERYTHING);
+        settings.setDefaultTranslationRules("Names stay as they are.");
+        settings.setDefaultAutoTranslate(true);
+
+        Manga manga = new Manga("Title", settings);
+
+        assertEquals("French", manga.getTranslationLanguage());
+        assertEquals(TranslationScope.EVERYTHING, manga.getTranslationScope());
+        assertEquals("Names stay as they are.", manga.getTranslationRules());
+        assertTrue(manga.isAutoTranslate());
+        assertNull(manga.getTranslationPromptOverride());
+    }
+
+    @Test
+    void aMangaStoredBeforeTheTranslationTranslatesTheDialogueIntoNothing() {
+        Manga manga = new Gson().fromJson("{\"title\":\"Old\",\"sections\":[{\"script\":\"# PAGE 1\"}]}", Manga.class);
+
+        assertEquals("", manga.getTranslationLanguage());
+        assertEquals(TranslationScope.DIALOGUE, manga.getTranslationScope());
+        assertFalse(manga.isAutoTranslate());
+        assertEquals("", manga.getSections().getFirst().getTranslation());
+    }
+
+    @Test
+    void eachPassWritesItsOwnText() {
+        MangaSection section = new MangaSection();
+        for (MangaPass pass : MangaPass.values()) {
+            section.setOutput(pass, "text " + pass, "thought " + pass, pass.ordinal() + 1, true);
+        }
+        section.setText(MangaPass.TAGS, "edited");
+
+        assertEquals("text SCRIPT", section.getScript());
+        assertEquals("edited", section.getTags());
+        assertEquals("text TRANSLATION", section.getTranslation());
+        assertEquals("thought TRANSLATION", section.getTranslationReasoning());
+        assertEquals(3, section.getReasoningMillis(MangaPass.TRANSLATION));
+        assertEquals("thought SCRIPT", section.getReasoning(MangaPass.SCRIPT));
+        assertTrue(section.isReasoningFinished(MangaPass.TAGS));
+
+        Gson gson = new Gson();
+        MangaSection read = gson.fromJson(gson.toJson(section), MangaSection.class);
+        assertEquals("text TRANSLATION", read.getTranslation());
+        assertEquals(3, read.getTranslationReasoningMillis());
+    }
+
+    @Test
+    void theBlockLinesTheModelRepeatsAreTakenOutOfTheTranslation() {
+        String answer = "===== GENERATED MANGA SCRIPT START =====\n\n# PAGE 1 El sello roto\n- **Diálogo**: \"===== no\"\n\n"
+                + "===== GENERATED MANGA SCRIPT END =====\n";
+
+        assertEquals("# PAGE 1 El sello roto\n- **Diálogo**: \"===== no\"", MangaService.withoutBlockLines(answer));
+        assertEquals("# PAGE 1", MangaService.withoutBlockLines("# PAGE 1"));
     }
 }

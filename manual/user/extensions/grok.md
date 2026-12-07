@@ -44,7 +44,7 @@ the *Per Type Settings* tab offers **xAI Grok**.
 | **URL** | Optional. Empty uses xAI's API (`https://api.x.ai/v1`), set it to send the requests through a proxy. |
 | **Timeout (seconds)** | How long to wait for xAI to answer, and for more text once it started writing. The default is 300. |
 | **Retries** | How often a request is repeated when xAI answers with a rate limit (429) or a server error (5xx), or cannot be reached. The default is 2, 0 turns retrying off. |
-| **Send the reasoning effort** | *Automatic* sends the effort to `grok-3-mini` only, *Always* to every model, *Never* to none. |
+| **Send the reasoning effort** | *Automatic* sends the effort to `grok-3-mini` only, *Always* to every model, *Never* to none. A *Custom* effort is never sent. |
 
 **Test Connection** lists the models and asks the chosen one for a few tokens, with the values in the dialog (before you save them).
 

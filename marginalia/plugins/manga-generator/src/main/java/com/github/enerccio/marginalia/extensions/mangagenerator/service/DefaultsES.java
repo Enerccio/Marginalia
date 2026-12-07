@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+
 /**
  * The built-in prompts of the Manga Generator in Spanish; the names of the blocks, the PAGE / PANEL headings and the image tags
  * stay English.
@@ -57,5 +59,33 @@ public class DefaultsES extends Defaults {
             - **scene**: [ Masterpiece, best quality, descripciones de los objetos del fondo, ángulos de cámara y perspectiva, reglas de iluminación y condiciones atmosféricas, en etiquetas en inglés. p. ej. masterpiece, best quality, dark theme, wide shot, cinematic lighting, crumbling castle ruins, night, full moon ]
 
             Cíñete estrictamente a este formato de salida estructurado. No escribas encabezados de preparación, resúmenes ni comentarios conversacionales.""".formatted(MANUSCRIPT, SCRIPT, LORE);
+    }
+
+    @Override
+    public String translationPrompt() {
+        return """
+            Eres un traductor y localizador de manga experto. Traduce el %1$s al {{targetLanguage}}.
+
+            ### Qué traducir
+            {{translationScope}}
+
+            ### Reglas
+            1. Conserva exactamente la estructura del guion: cada página y cada viñeta en el mismo orden, los títulos, las listas, las etiquetas en negrita y los números de página y de viñeta. No añadas, quites, juntes ni resumas nada.
+            2. El texto que no se traduce queda exactamente como está escrito, en su idioma original.
+            3. Traduce con naturalidad, como una localización profesional de manga: conserva el tono y la voz de cada personaje, y haz que los chistes y las onomatopeyas funcionen para un lector en {{targetLanguage}}.
+            4. Traduce los nombres y los términos como lo hace el %2$s, si lo hay.
+
+            {{translationRules}}
+
+            Escribe solo el guion traducido, sin notas ni comentarios antes o después.""".formatted(SCRIPT, PREVIOUS_TRANSLATION);
+    }
+
+    @Override
+    public String translationScope(TranslationScope scope) {
+        return switch (scope) {
+            case DIALOGUE -> "Traduce solo las líneas habladas: las palabras que los personajes dicen en voz alta. Todo lo demás queda como está: los títulos de las páginas, las notas de composición y de cámara, las descripciones visuales, los pensamientos, las onomatopeyas, las etiquetas y los nombres de quienes hablan delante de las líneas.";
+            case LETTERING -> "Traduce todo texto que el lector ve en la página: las líneas habladas, los pensamientos, los cartuchos de narración, los letreros y las onomatopeyas. Los títulos de las páginas, las notas de composición y de cámara, las descripciones visuales, las etiquetas y los nombres de quienes hablan delante de las líneas quedan como están.";
+            case EVERYTHING -> "Traduce todo el guion: los títulos de las páginas, las etiquetas, las notas de composición y de cámara, las descripciones visuales, las líneas habladas, los pensamientos, los cartuchos y las onomatopeyas. Solo las palabras PAGE y PANEL y los números quedan como están.";
+        };
     }
 }

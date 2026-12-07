@@ -8,11 +8,12 @@
        To release, run `mvn versions:set -DnewVersion=<version> -DgenerateBackupPoms=false` in this folder. -->
   <groupId>io.github.enerccio</groupId>
   <artifactId>marginalia-parent</artifactId>
-  <version>1.10.0</version>
+  <version>1.11.0</version>
   <packaging>pom</packaging>
   <name>marginalia-parent</name>
 
   <modules>
+    <module>marginalia/platform/protocol</module>
     <module>marginalia/platform</module>
     <module>marginalia</module>
     <!-- the submodule llm-vaadin-commons-extensions: the extensions that need only the platform (own parent POM and version) -->

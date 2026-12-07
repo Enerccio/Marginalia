@@ -51,7 +51,9 @@ CancellationToken token = storyGenerationService.generateNextTurn(
 ```
 
 `generateNextTurn` is `@NoTx` and returns immediately with a `CancellationToken`; `token.cancel()` stops the
-generation. It is a run of the book in the `Runs` (one generation of a book at a time: a second one throws `Runs.HeldException`).
+generation. The engine binds the token to the thread of every step, event listener and continuation (`token.bind()`, with the
+run), so the counts of tokens of the steps do not keep a stopped generation waiting for the model's server (a server that loads
+the model on demand answers a count only once it is loaded): see *Tokenizers* in the platform's models page. It is a run of the book in the `Runs` (one generation of a book at a time: a second one throws `Runs.HeldException`).
 The run is in the stage `PREPARE` until the `INFERENCE` step starts; then it holds the new part (`WRITE`) and the branch above it
 (`STRUCTURE`) and moves to `INFERENCE`, which frees the rest of the book in its window and on the server (edits of the earlier parts,
 the lore, the settings); it is given back when `CLEANUP` starts. See *The runs and what they hold* in [services](services.md). By default it must be called on a thread with a request (the UI thread): it captures the session in

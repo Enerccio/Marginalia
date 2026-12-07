@@ -125,6 +125,7 @@ public class CharacterTrackerView extends VerticalLayout {
         MenuItem toolsItem = tools.addItem(Solid.WAND_MAGIC_SPARKLES.create());
         toolsItem.getElement().setAttribute("aria-label", T.localized(MORE_ACTIONS));
         toolsItem.getSubMenu().addItem(T.localized(IMPORT_LORE_ENTRIES_AS_CHARACTERS), _ -> openImportDialog());
+        toolsItem.getSubMenu().addItem(T.localized(IMPORT_CHARACTERS_FROM_LORE_WITH_AI), _ -> openLoreImportDialog());
 
         HorizontalLayout buttons = new HorizontalLayout(add, tools, map, prompt);
         buttons.setAlignItems(Alignment.CENTER);
@@ -230,6 +231,17 @@ public class CharacterTrackerView extends VerticalLayout {
     private void openImportDialog() {
         try {
             new ImportLoreDialog(service.collectLoreEntries(manuscript), this::importCharacters).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /**
+     * The import with a model: it changes the characters of this view and stores them.
+     */
+    private void openLoreImportDialog() {
+        try {
+            new LoreImportDialog(service, manuscript, service.collectLoreTexts(manuscript), () -> book, this::persist).open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

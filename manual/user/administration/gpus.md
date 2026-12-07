@@ -15,8 +15,8 @@ You set it up once, as the administrator; every user then picks a lock for their
 
 | | |
 |---|---|
-| **GPU** | One card (or any machine that holds one model at a time): its name, and **Also used outside Marginalia** (see [below](#a-gpu-that-others-use-too)). |
-| **GPU lock** | One way to use a GPU: what is loaded on it. For example *Language model*, *ComfyUI* and *Speech* on the same GPU. A lock has two ordered lists of steps: the **acquire steps** load it (start a container, load a model, unload whatever must go first), the **release steps** free the card of it (stop the container, unload the model). A third list, the **steps before every job**, runs before each job of the lock whether the GPU holds it or not (before the acquire steps when it does not): for what must be made sure of every time, because something else may have used the card. **Jobs at once** limits how many jobs of the lock run together (an image server that makes one image at a time: 1; 0 for no limit). |
+| **GPU** | One card (or any machine that holds one model at a time): its name, **Also used outside Marginalia** (see [below](#a-gpu-that-others-use-too)), and the **card arbiter** with its token, when other programs share the card through gpu-control (see [Sharing the card with other programs](#sharing-the-card-with-other-programs)). |
+| **GPU lock** | One way to use a GPU: what is loaded on it. For example *Language model*, *ComfyUI* and *Speech* on the same GPU. A lock has two ordered lists of steps: the **acquire steps** load it (start a container, load a model, unload whatever must go first), the **release steps** free the card of it (stop the container, unload the model). A third list, the **steps before every job**, runs before each job of the lock whether the GPU holds it or not (before the acquire steps when it does not): for what must be made sure of every time, because something else may have used the card. **Jobs at once** limits how many jobs of the lock run together (an image server that makes one image at a time: 1; 0 for no limit). On a GPU with a card arbiter, **Models on the card** and **Containers on the card** say what the card must hold for the lock. |
 | **GPU step** | One HTTP request: an address, a method, headers (`Name: value`, one per line, stored encrypted, so a bearer key can be written there), a body, a timeout (empty: 60 seconds) and a wait after the answer. A step can be used by several locks, for example one *unload the language model* step that both the image and the speech lock run first. **Test** makes the request at once. |
 
 ![The window of a lock](../../images/gpu-lock-dialog.png)
@@ -79,6 +79,46 @@ page), what Marginalia thinks is loaded is wrong, and a job may start on a full 
   program's models, make sure a server answers) run before every job, the rest only on a change.
 - The safe place for this is the GPU machine itself, which every user goes through: a proxy whose *start ComfyUI* unloads the language model first,
   a router hook that stops ComfyUI before it loads the language model. Then nobody can fill the card twice, whatever program asks.
+
+## Sharing the card with other programs
+
+The steps above let Marginalia's own jobs take turns, and *Also used outside Marginalia* makes it check the card before every job. That is not
+enough when another program that also takes turns on the card runs at the same time (an assistant with its own model and speech server on the
+same `llama-server` router): each program checks the card only when its job starts, nothing holds it while the job runs, so one program's unload
+can throw out the other's model **in the middle of a reply**.
+
+[`tools/gpu-control`](https://github.com/Enerccio/Marginalia/tree/master/tools/gpu-control) can be the **card arbiter**: the one that decides who
+has the card. A program connects to it and holds a **lease** while it uses the card; the others wait in the order they asked. gpu-control
+switches the card itself: it unloads the models and stops the containers the next holder does not need, starts and loads the ones it asked
+for, and only then gives it the card. As it alone changes the card, it always knows what the card holds.
+
+To use it:
+
+1. On the GPU, set **Card arbiter** to the address of gpu-control's lease (`wss://gpu-server:8000/gpu/lease`, or just the root of gpu-control,
+   `http://gpu-control:8000`) and its **token** (`GPU_CONTROL_TOKEN`). gpu-control must be reached directly, not through LiteLLM, which does
+   not pass the connection on.
+2. On each lock of the GPU, write what the card must hold for it: **Models on the card** (the model ids of the router, separated by commas,
+   variables allowed: `{{model | strip:openai/}}` for whatever model the AI uses) and **Containers on the card** (`chatterbox`, `comfyui-amd`,
+   the names gpu-control knows). A lock that runs a speech model next to the language model lists both.
+3. Remove the steps that unload or stop things (*Unload the language model*, *Stop ComfyUI*, `/llama/unload` with `keep`): gpu-control does it
+   now, and an unload of Marginalia's own would throw out the model of the program that holds the card. Steps that do something else (a warm-up,
+   clearing a cache) can stay; they run as before.
+
+How it behaves:
+
+- Marginalia keeps the lease **between its jobs** (the model stays warm, as a loaded lock does without an arbiter). When another program asks for
+  the card, the running jobs finish, no new job starts, and Marginalia gives the card back. Its next job waits in line and gets the card back
+  when it is its turn.
+- A job of a lock that needs other models than the card was given (another AI on the same lock) asks for the card again.
+- When Marginalia stops or loses the network, the connection closes and the card is free at once; when gpu-control restarts, Marginalia
+  connects again with the next job.
+- A job that waits for the card can be stopped as usual. While it waits, the tab shows who holds the card (*Waiting for the card (joi holds
+  it)*).
+- **The cost:** when two programs take turns quickly, each reply waits for the other's running job and for the switch (about 20 seconds to load
+  a 12B model again). An agent that calls functions gives the card back between its calls when someone waits.
+- With a card arbiter, *Also used outside Marginalia* is not needed: the lease says what the card holds.
+
+The other program must use the lease too (Joi does); one that loads models on its own still fills the card under the holder's feet.
 
 ## The tab
 

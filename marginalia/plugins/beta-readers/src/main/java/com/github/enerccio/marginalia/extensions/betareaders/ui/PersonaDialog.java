@@ -112,7 +112,7 @@ public class PersonaDialog extends Dialog {
         save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         getFooter().add(cancel, save);
         DialogShortcuts.submitWith(save, name, description);
-        DialogShortcuts.submitWith(write, brief);
+        DialogShortcuts.submitWith(write, () -> running != null, brief);
     }
 
     /**

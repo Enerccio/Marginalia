@@ -143,7 +143,7 @@ public class ImpersonateDialog extends Dialog {
         use.addClickListener(_ -> use());
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), _ -> close());
         getFooter().add(close, use);
-        DialogShortcuts.submitWith(start, guidance);
+        DialogShortcuts.submitWith(start, () -> generating, guidance);
         DialogFocus.onOpen(this, guidance);
 
         addOpenedChangeListener(e -> {

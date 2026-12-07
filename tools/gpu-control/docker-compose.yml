@@ -42,6 +42,9 @@ services:
       START_TIMEOUT: ${START_TIMEOUT:-180}
       STOP_TIMEOUT: ${STOP_TIMEOUT:-30}
       ENSURE_GRACE: ${ENSURE_GRACE:-30}
+      # the lease (GET /gpu/lease): containers a switch never stops, and the seconds between the pings of a lease connection
+      GPU_CONTROL_KEEP_RUNNING: ${GPU_CONTROL_KEEP_RUNNING:-}
+      LEASE_PING: ${LEASE_PING:-20}
     networks: [control, ai]
     # the web page (GET /): published only on this address, by default on the host itself (use an SSH tunnel), GPU_CONTROL_BIND=0.0.0.0 or
     # a LAN address for the network (plain HTTP: the token travels in the clear, see README.md)

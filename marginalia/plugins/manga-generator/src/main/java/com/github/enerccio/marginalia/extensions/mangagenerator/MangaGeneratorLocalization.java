@@ -70,7 +70,6 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String THE_STORY_HAS_NO_PARTS = "The story has no parts yet";
     public static final String NO_NEW_PARTS = "No new parts of the story for another section (the story has %d parts)";
     public static final String THERE_IS_NO_SCRIPT = "There is no script or tags to copy";
-    public static final String ALL_SCRIPTS_AND_TAGS_COPIED = "All scripts and tags copied";
     public static final String SECTION = "Section %d";
     public static final String SCRIPT = "Script";
     public static final String TAGS = "Tags";
@@ -121,6 +120,30 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String MANGA_GENERATOR_SETTINGS = "Manga Generator Settings";
     public static final String MANGA_GENERATOR_WRITE_A_SCRIPT = "Manga Generator: write a script";
     public static final String MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS = "Manga Generator: write the image tags";
+    public static final String TRANSLATION = "Translation";
+    public static final String TRANSLATE = "Translate";
+    public static final String NO_TRANSLATION_YET = "No translation yet. Translate the script, or write it.";
+    public static final String TRANSLATION_COPIED = "Translation copied";
+    public static final String SET_THE_TARGET_LANGUAGE_FIRST = "Set the target language first (Translation, in the settings of the manga)";
+    public static final String THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO = "The language the scripts are translated into, which texts, and how";
+    public static final String TRANSLATION_OF_THE_MANGA = "Translation of the manga";
+    public static final String TARGET_LANGUAGE = "Target language";
+    public static final String THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN = "The language the translation is written in, named for the model (English, Brazilian Portuguese...)";
+    public static final String WHAT_TO_TRANSLATE = "What to translate";
+    public static final String DIALOGUE_ONLY = "Dialogue only";
+    public static final String EVERYTHING_ON_THE_PAGE = "Everything on the page (dialogue, thoughts, captions, sound effects)";
+    public static final String THE_WHOLE_SCRIPT = "The whole script";
+    public static final String TRANSLATION_REQUIREMENTS = "Translation requirements";
+    public static final String PUT_IN_PLACE_OF_TRANSLATIONRULES = "Put in place of {{translationRules}} in the translation prompt: how to translate names, honorifics, terms...";
+    public static final String AUTO_TRANSLATE = "Auto-translate";
+    public static final String TRANSLATE_A_SCRIPT_AS_SOON = "Translate the script of a section as soon as it is generated";
+    public static final String TRANSLATION_PROMPT = "Translation prompt";
+    public static final String DEFAULT_TRANSLATION_PROMPT = "Default translation prompt";
+    public static final String TRANSLATIONS_ONLY = "Translations only";
+    public static final String TRANSLATE_THE_SCRIPTS = "Translate the scripts of the sections that have no translation, until there are none or you stop it";
+    public static final String CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED = "Continuous mode is finished: every script has its translation";
+    public static final String ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED = "All scripts, translations and tags copied";
+    public static final String MANGA_GENERATOR_TRANSLATE_A_SCRIPT = "Manga Generator: translate a script";
 
     @Override
     protected void loadKeys() {
@@ -476,13 +499,6 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(THERE_IS_NO_SCRIPT, "복사할 스크립트나 태그가 없습니다");
         it(THERE_IS_NO_SCRIPT, "Non c'è un copione né tag da copiare");
 
-        ja(ALL_SCRIPTS_AND_TAGS_COPIED, "すべてのスクリプトとタグをコピーしました");
-        zh(ALL_SCRIPTS_AND_TAGS_COPIED, "已复制全部脚本和标签");
-        fr(ALL_SCRIPTS_AND_TAGS_COPIED, "Tous les scripts et tags copiés");
-        es(ALL_SCRIPTS_AND_TAGS_COPIED, "Todos los guiones y etiquetas copiados");
-        de(ALL_SCRIPTS_AND_TAGS_COPIED, "Alle Skripte und Tags kopiert");
-        ko(ALL_SCRIPTS_AND_TAGS_COPIED, "모든 스크립트와 태그를 복사했습니다");
-        it(ALL_SCRIPTS_AND_TAGS_COPIED, "Tutti i copioni e i tag copiati");
 
         ja(SECTION, "セクション %d");
         zh(SECTION, "第 %d 节");
@@ -883,5 +899,197 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS, "Manga-Generator: die Bild-Tags schreiben");
         ko(MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS, "만화 생성기: 이미지 태그 쓰기");
         it(MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS, "Generatore di manga: scrivi i tag delle immagini");
+
+        ja(TRANSLATION, "翻訳");
+        zh(TRANSLATION, "翻译");
+        fr(TRANSLATION, "Traduction");
+        es(TRANSLATION, "Traducción");
+        de(TRANSLATION, "Übersetzung");
+        ko(TRANSLATION, "번역");
+        it(TRANSLATION, "Traduzione");
+
+        ja(TRANSLATE, "翻訳する");
+        zh(TRANSLATE, "翻译");
+        fr(TRANSLATE, "Traduire");
+        es(TRANSLATE, "Traducir");
+        de(TRANSLATE, "Übersetzen");
+        ko(TRANSLATE, "번역하기");
+        it(TRANSLATE, "Traduci");
+
+        ja(NO_TRANSLATION_YET, "まだ翻訳がありません。スクリプトを翻訳するか、書いてください。");
+        zh(NO_TRANSLATION_YET, "还没有译文。翻译脚本，或自己写。");
+        fr(NO_TRANSLATION_YET, "Pas encore de traduction. Traduisez le script, ou écrivez-la.");
+        es(NO_TRANSLATION_YET, "Aún no hay traducción. Traduce el guion, o escríbela.");
+        de(NO_TRANSLATION_YET, "Noch keine Übersetzung. Übersetze das Skript oder schreibe sie selbst.");
+        ko(NO_TRANSLATION_YET, "아직 번역이 없습니다. 스크립트를 번역하거나 직접 쓰세요.");
+        it(NO_TRANSLATION_YET, "Nessuna traduzione ancora. Traduci il copione, o scrivila.");
+
+        ja(TRANSLATION_COPIED, "翻訳をコピーしました");
+        zh(TRANSLATION_COPIED, "译文已复制");
+        fr(TRANSLATION_COPIED, "Traduction copiée");
+        es(TRANSLATION_COPIED, "Traducción copiada");
+        de(TRANSLATION_COPIED, "Übersetzung kopiert");
+        ko(TRANSLATION_COPIED, "번역을 복사했습니다");
+        it(TRANSLATION_COPIED, "Traduzione copiata");
+
+        ja(SET_THE_TARGET_LANGUAGE_FIRST, "先に翻訳先の言語を設定してください（マンガの設定の「翻訳」）");
+        zh(SET_THE_TARGET_LANGUAGE_FIRST, "请先设置目标语言（漫画设置中的“翻译”）");
+        fr(SET_THE_TARGET_LANGUAGE_FIRST, "Choisissez d'abord la langue cible (Traduction, dans les réglages du manga)");
+        es(SET_THE_TARGET_LANGUAGE_FIRST, "Elige primero el idioma de destino (Traducción, en los ajustes del manga)");
+        de(SET_THE_TARGET_LANGUAGE_FIRST, "Lege zuerst die Zielsprache fest (Übersetzung, in den Einstellungen des Mangas)");
+        ko(SET_THE_TARGET_LANGUAGE_FIRST, "먼저 대상 언어를 정하세요(만화 설정의 \"번역\")");
+        it(SET_THE_TARGET_LANGUAGE_FIRST, "Imposta prima la lingua di destinazione (Traduzione, nelle impostazioni del manga)");
+
+        ja(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "スクリプトを翻訳する言語、翻訳するテキスト、その訳し方");
+        zh(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "脚本译成的语言、翻译哪些文字以及如何翻译");
+        fr(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "La langue dans laquelle les scripts sont traduits, quels textes, et comment");
+        es(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "El idioma al que se traducen los guiones, qué textos y cómo");
+        de(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "Die Sprache, in die die Skripte übersetzt werden, welche Texte und wie");
+        ko(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "스크립트를 번역할 언어, 번역할 텍스트와 그 방법");
+        it(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO, "La lingua in cui si traducono i copioni, quali testi e come");
+
+        ja(TRANSLATION_OF_THE_MANGA, "マンガの翻訳");
+        zh(TRANSLATION_OF_THE_MANGA, "漫画的翻译");
+        fr(TRANSLATION_OF_THE_MANGA, "Traduction du manga");
+        es(TRANSLATION_OF_THE_MANGA, "Traducción del manga");
+        de(TRANSLATION_OF_THE_MANGA, "Übersetzung des Mangas");
+        ko(TRANSLATION_OF_THE_MANGA, "만화 번역");
+        it(TRANSLATION_OF_THE_MANGA, "Traduzione del manga");
+
+        ja(TARGET_LANGUAGE, "翻訳先の言語");
+        zh(TARGET_LANGUAGE, "目标语言");
+        fr(TARGET_LANGUAGE, "Langue cible");
+        es(TARGET_LANGUAGE, "Idioma de destino");
+        de(TARGET_LANGUAGE, "Zielsprache");
+        ko(TARGET_LANGUAGE, "대상 언어");
+        it(TARGET_LANGUAGE, "Lingua di destinazione");
+
+        ja(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "翻訳を書く言語。モデルに伝わる名前で（英語、ブラジルポルトガル語など）");
+        zh(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "译文所用的语言，用模型能理解的名称（英语、巴西葡萄牙语……）");
+        fr(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "La langue de la traduction, nommée pour le modèle (anglais, portugais du Brésil...)");
+        es(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "El idioma de la traducción, nombrado para el modelo (inglés, portugués de Brasil...)");
+        de(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "Die Sprache der Übersetzung, so benannt, dass das Modell sie versteht (Englisch, brasilianisches Portugiesisch...)");
+        ko(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "번역을 쓸 언어. 모델이 알아듣는 이름으로(영어, 브라질 포르투갈어...)");
+        it(THE_LANGUAGE_THE_TRANSLATION_IS_WRITTEN_IN, "La lingua della traduzione, indicata per il modello (inglese, portoghese brasiliano...)");
+
+        ja(WHAT_TO_TRANSLATE, "翻訳する範囲");
+        zh(WHAT_TO_TRANSLATE, "翻译范围");
+        fr(WHAT_TO_TRANSLATE, "Ce qu'il faut traduire");
+        es(WHAT_TO_TRANSLATE, "Qué traducir");
+        de(WHAT_TO_TRANSLATE, "Was übersetzt wird");
+        ko(WHAT_TO_TRANSLATE, "번역할 범위");
+        it(WHAT_TO_TRANSLATE, "Che cosa tradurre");
+
+        ja(DIALOGUE_ONLY, "台詞のみ");
+        zh(DIALOGUE_ONLY, "仅台词");
+        fr(DIALOGUE_ONLY, "Dialogues seulement");
+        es(DIALOGUE_ONLY, "Solo diálogos");
+        de(DIALOGUE_ONLY, "Nur Dialoge");
+        ko(DIALOGUE_ONLY, "대사만");
+        it(DIALOGUE_ONLY, "Solo dialoghi");
+
+        ja(EVERYTHING_ON_THE_PAGE, "ページ上の文字すべて（台詞、心の声、キャプション、効果音）");
+        zh(EVERYTHING_ON_THE_PAGE, "页面上的所有文字（台词、内心独白、旁白框、拟声词）");
+        fr(EVERYTHING_ON_THE_PAGE, "Tout ce qui est sur la page (dialogues, pensées, récitatifs, onomatopées)");
+        es(EVERYTHING_ON_THE_PAGE, "Todo lo que hay en la página (diálogos, pensamientos, cartuchos, onomatopeyas)");
+        de(EVERYTHING_ON_THE_PAGE, "Alles auf der Seite (Dialoge, Gedanken, Erzählkästen, Soundeffekte)");
+        ko(EVERYTHING_ON_THE_PAGE, "페이지의 모든 글자(대사, 속마음, 캡션, 효과음)");
+        it(EVERYTHING_ON_THE_PAGE, "Tutto ciò che è sulla pagina (dialoghi, pensieri, didascalie, onomatopee)");
+
+        ja(THE_WHOLE_SCRIPT, "スクリプト全体");
+        zh(THE_WHOLE_SCRIPT, "整个脚本");
+        fr(THE_WHOLE_SCRIPT, "Tout le script");
+        es(THE_WHOLE_SCRIPT, "Todo el guion");
+        de(THE_WHOLE_SCRIPT, "Das ganze Skript");
+        ko(THE_WHOLE_SCRIPT, "스크립트 전체");
+        it(THE_WHOLE_SCRIPT, "Tutto il copione");
+
+        ja(TRANSLATION_REQUIREMENTS, "翻訳の要件");
+        zh(TRANSLATION_REQUIREMENTS, "翻译要求");
+        fr(TRANSLATION_REQUIREMENTS, "Exigences de traduction");
+        es(TRANSLATION_REQUIREMENTS, "Requisitos de la traducción");
+        de(TRANSLATION_REQUIREMENTS, "Vorgaben für die Übersetzung");
+        ko(TRANSLATION_REQUIREMENTS, "번역 요구 사항");
+        it(TRANSLATION_REQUIREMENTS, "Requisiti della traduzione");
+
+        ja(PUT_IN_PLACE_OF_TRANSLATIONRULES, "翻訳プロンプトの {{translationRules}} の位置に入ります: 名前、敬称、用語などの訳し方");
+        zh(PUT_IN_PLACE_OF_TRANSLATIONRULES, "放在翻译提示词的 {{translationRules}} 处：名字、敬称、术语等如何翻译");
+        fr(PUT_IN_PLACE_OF_TRANSLATIONRULES, "Mis à la place de {{translationRules}} dans le prompt de traduction : comment traduire les noms, les titres honorifiques, les termes...");
+        es(PUT_IN_PLACE_OF_TRANSLATIONRULES, "Se pone en lugar de {{translationRules}} en el prompt de traducción: cómo traducir nombres, honoríficos, términos...");
+        de(PUT_IN_PLACE_OF_TRANSLATIONRULES, "Steht an der Stelle von {{translationRules}} im Übersetzungsprompt: wie Namen, Anreden, Begriffe übersetzt werden...");
+        ko(PUT_IN_PLACE_OF_TRANSLATIONRULES, "번역 프롬프트의 {{translationRules}} 자리에 들어갑니다: 이름, 경칭, 용어 등을 번역하는 방법");
+        it(PUT_IN_PLACE_OF_TRANSLATIONRULES, "Messo al posto di {{translationRules}} nel prompt di traduzione: come tradurre nomi, onorifici, termini...");
+
+        ja(AUTO_TRANSLATE, "自動翻訳");
+        zh(AUTO_TRANSLATE, "自动翻译");
+        fr(AUTO_TRANSLATE, "Traduction automatique");
+        es(AUTO_TRANSLATE, "Traducción automática");
+        de(AUTO_TRANSLATE, "Automatisch übersetzen");
+        ko(AUTO_TRANSLATE, "자동 번역");
+        it(AUTO_TRANSLATE, "Traduzione automatica");
+
+        ja(TRANSLATE_A_SCRIPT_AS_SOON, "セクションのスクリプトが生成されたらすぐに翻訳する");
+        zh(TRANSLATE_A_SCRIPT_AS_SOON, "某节的脚本生成后立即翻译");
+        fr(TRANSLATE_A_SCRIPT_AS_SOON, "Traduire le script d'une section dès qu'il est généré");
+        es(TRANSLATE_A_SCRIPT_AS_SOON, "Traducir el guion de una sección en cuanto se genera");
+        de(TRANSLATE_A_SCRIPT_AS_SOON, "Das Skript eines Abschnitts übersetzen, sobald es erzeugt ist");
+        ko(TRANSLATE_A_SCRIPT_AS_SOON, "섹션의 스크립트가 생성되면 바로 번역합니다");
+        it(TRANSLATE_A_SCRIPT_AS_SOON, "Traduci il copione di una sezione appena viene generato");
+
+        ja(TRANSLATION_PROMPT, "翻訳プロンプト");
+        zh(TRANSLATION_PROMPT, "翻译提示词");
+        fr(TRANSLATION_PROMPT, "Prompt de traduction");
+        es(TRANSLATION_PROMPT, "Prompt de traducción");
+        de(TRANSLATION_PROMPT, "Übersetzungsprompt");
+        ko(TRANSLATION_PROMPT, "번역 프롬프트");
+        it(TRANSLATION_PROMPT, "Prompt di traduzione");
+
+        ja(DEFAULT_TRANSLATION_PROMPT, "デフォルトの翻訳プロンプト");
+        zh(DEFAULT_TRANSLATION_PROMPT, "默认翻译提示词");
+        fr(DEFAULT_TRANSLATION_PROMPT, "Prompt de traduction par défaut");
+        es(DEFAULT_TRANSLATION_PROMPT, "Prompt de traducción predeterminado");
+        de(DEFAULT_TRANSLATION_PROMPT, "Standard-Übersetzungsprompt");
+        ko(DEFAULT_TRANSLATION_PROMPT, "기본 번역 프롬프트");
+        it(DEFAULT_TRANSLATION_PROMPT, "Prompt di traduzione predefinito");
+
+        ja(TRANSLATIONS_ONLY, "翻訳のみ");
+        zh(TRANSLATIONS_ONLY, "仅译文");
+        fr(TRANSLATIONS_ONLY, "Traductions seulement");
+        es(TRANSLATIONS_ONLY, "Solo traducciones");
+        de(TRANSLATIONS_ONLY, "Nur Übersetzungen");
+        ko(TRANSLATIONS_ONLY, "번역만");
+        it(TRANSLATIONS_ONLY, "Solo traduzioni");
+
+        ja(TRANSLATE_THE_SCRIPTS, "翻訳のないセクションのスクリプトを、なくなるか停止するまで翻訳します");
+        zh(TRANSLATE_THE_SCRIPTS, "翻译还没有译文的各节脚本，直到没有为止或你停止它");
+        fr(TRANSLATE_THE_SCRIPTS, "Traduire les scripts des sections qui n'ont pas de traduction, jusqu'à ce qu'il n'y en ait plus ou que vous l'arrêtiez");
+        es(TRANSLATE_THE_SCRIPTS, "Traducir los guiones de las secciones sin traducción, hasta que no quede ninguna o lo detengas");
+        de(TRANSLATE_THE_SCRIPTS, "Die Skripte der Abschnitte ohne Übersetzung übersetzen, bis keine mehr übrig ist oder du es stoppst");
+        ko(TRANSLATE_THE_SCRIPTS, "번역이 없는 섹션의 스크립트를, 더 없거나 멈출 때까지 번역합니다");
+        it(TRANSLATE_THE_SCRIPTS, "Traduci i copioni delle sezioni senza traduzione, finché non ce ne sono più o lo fermi");
+
+        ja(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "連続モードが完了しました：すべてのスクリプトに翻訳があります");
+        zh(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "连续模式已完成：每个脚本都有译文");
+        fr(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "Le mode continu est terminé : chaque script a sa traduction");
+        es(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "El modo continuo ha terminado: cada guion tiene su traducción");
+        de(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "Der Dauermodus ist beendet: Jedes Skript hat seine Übersetzung");
+        ko(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "연속 모드가 끝났습니다: 모든 스크립트에 번역이 있습니다");
+        it(CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED, "La modalità continua è terminata: ogni copione ha la sua traduzione");
+
+        ja(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "すべてのスクリプト、翻訳、タグをコピーしました");
+        zh(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "已复制所有脚本、译文和标签");
+        fr(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "Tous les scripts, traductions et tags copiés");
+        es(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "Todos los guiones, traducciones y etiquetas copiados");
+        de(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "Alle Skripte, Übersetzungen und Tags kopiert");
+        ko(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "모든 스크립트, 번역, 태그를 복사했습니다");
+        it(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED, "Tutti i copioni, le traduzioni e i tag copiati");
+
+        ja(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "マンガジェネレーター: スクリプトを翻訳");
+        zh(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "漫画生成器：翻译脚本");
+        fr(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "Générateur de manga : traduire un script");
+        es(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "Generador de manga: traducir un guion");
+        de(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "Manga-Generator: ein Skript übersetzen");
+        ko(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "만화 생성기: 스크립트 번역");
+        it(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "Generatore di manga: traduci un copione");
     }
 }

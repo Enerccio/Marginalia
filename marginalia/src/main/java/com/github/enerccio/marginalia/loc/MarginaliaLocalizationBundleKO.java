@@ -856,6 +856,12 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "새 턴 입력 창 열기");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "새 턴 입력 창에서 생성");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "편집 중인 파트 저장");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "자동으로 쓰기");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "쓸 장면 수");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "쓰는 동안 요약하기");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "요약 없는 텍스트가 이보다 길면 요약(토큰)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "최신 텍스트를 요약 없이 남기기(토큰)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "일시 정지된 실행이 기다리는 시간(분)");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1099,6 +1105,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "범위가 비어 있습니다: 파트 %d에서 시작해 파트 %d에서 끝납니다.");
         setValue(M_L.ERROR_PHRASE_INVALID, "이 문구는 사용할 수 없습니다: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "모든 주석 템플릿에는 이름과 메모가 필요합니다.");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "장면을 쓸 수 없습니다. 이 책에는 모델이 없습니다.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "하위 로어북을 선택할 수 없습니다: 순환이 감지되었습니다.");
@@ -1486,6 +1493,17 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "책 %d권의 '확장 API에서만'을 변경했습니다.");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "선택한 이야기 파트와 로어북 항목을 데이터베이스에서 완전히 제거합니다. 다른 객체는 복원만 할 수 있으며, 정리가 제거합니다.");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "선택한 객체 %s개를 영구 삭제하시겠습니까? 되돌릴 수 없습니다. 삭제된 파트 아래의 이야기 파트는 그 부모로 이동합니다.");
+        setValue(M_L.MSG_PLANNER_RUN, "계획된 장면 %d / %d: %s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "계획된 장면 %d / %d: 요약");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "장면을 자동으로 쓸 수 없습니다. 파트 다음의 이 단계들이 당신을 기다립니다: %s. 자동 주석에서 묻지 않고 메모를 추가하고 다시 쓰기를 적용하도록 하거나 끄십시오.");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "플래너의 모든 장면이 완료되었습니다.");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "이 책의 계획된 장면을 이미 쓰고 있습니다.");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "계획된 장면을 썼습니다: %d");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "계획된 장면 쓰기를 중지했습니다: %d / %d 작성.");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "계획된 장면 \"%s\" 쓰기에 실패했습니다: %s (%d / %d 작성)");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "파트 다음 처리에 실패했습니다.");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "계획된 장면 %d개를 쓰는 중입니다. 실행 패널에 진행 상황이 표시됩니다.");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "완료되지 않은 장면을 순서대로 씁니다. 각 장면은 세부 정보로 생성되고, 생성된 파트 다음의 처리(주석, 다시 쓰기, 번역, 트래커, 오디오 등 책 설정대로)가 실행된 뒤 장면이 완료로 표시되고 다음 장면이 시작됩니다. 요약을 켜면 요약 없는 텍스트가 한도를 넘을 때 파트 끝까지 요약하며, 최소한 최신 텍스트는 그대로 남깁니다. 실행 패널에서 중지하십시오. 페이지를 닫아도 중지됩니다.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1597,6 +1615,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "문구는 대소문자를 구분하지 않고 단어 단위로 찾으며, 모든 공백은 어떤 공백과도 일치하고 곧은 따옴표와 둥근 따옴표는 서로 일치합니다. 정규식은 작성된 그대로 사용됩니다(역시 대소문자 구분 없음). 상속된 항목과 같은 문구의 항목은 그것을 대체하고, 꺼진 항목은 그것을 제외합니다.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "주의 문구 목록에 걸린 항목의 주석 내용입니다. 메모에서 {{match}}는 찾은 단어, {{phrase}}는 목록의 항목입니다. 템플릿이 없는 항목에는 기본 메모가 붙습니다.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "'확장 API에서만'을 켜면 책이 HTTP API의 책 목록에서 빠지고(모든 책을 요청한 프로그램에는 보입니다), 끄면 다시 목록에 나옵니다. 그다음 책을 체크하세요. 에이전트가 작업 중인 책은 회색으로 표시되며 바꿀 수 없습니다.");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "완료되지 않은 다음 장면들을 차례로 쓰며, 각 장면마다 생성된 파트 다음의 처리를 모두 실행합니다");
+        setValue(M_L.HELP_PAUSE_MINUTES, "실행 패널의 일시 정지는 생성된 파트 뒤에 이어지는 작업(과 플래너의 자동으로 쓰기)이 진행 중인 단계를 끝낸 뒤 다음 단계 전에 기다리게 합니다. 이 시간(분)이 지나면 저절로 계속하며, 0이면 재개를 누를 때까지 기다립니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

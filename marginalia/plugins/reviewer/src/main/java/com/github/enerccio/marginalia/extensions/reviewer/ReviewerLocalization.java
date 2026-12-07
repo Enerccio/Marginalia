@@ -54,6 +54,29 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
     public static final String GENERATE = "Generate";
     public static final String TOTAL_TOKENS = "Total tokens: %s";
     public static final String REVIEWER_GENERATE_A_REVIEW = "Reviewer: generate a review";
+    public static final String VIEW_GENERATE_THREAD = "View / Generate Thread";
+    public static final String THREAD_ADVANCED_OPTIONS = "Thread: Advanced Options";
+    public static final String THREAD_OPTIONS = "Thread Options";
+    public static final String DELETE_THREADS = "Delete Threads";
+    public static final String REVIEW_THREAD = "Review Thread";
+    public static final String ADVANCED_THREAD_OPTIONS = "Advanced Thread Options";
+    public static final String THREAD_PROMPT_USER = "Thread Prompt (User)";
+    public static final String THE_FORMAT_IS_ADDED = "The format of the answer (JSON of the post and the comments) is added after the prompt";
+    public static final String COMMENTS_IN_A_THREAD = "Comments in a new thread";
+    public static final String COMMENTS_PER_REQUEST = "Comments per request";
+    public static final String GENERATE_MORE_ASKS_FOR = "A new thread is written in requests of this many comments; Generate more asks for one more request";
+    public static final String GENERATE_MORE = "Generate more";
+    public static final String WRITING_THE_THREAD = "Writing the thread...";
+    public static final String WRITING_COMMENTS = "Writing comments: %d of %d";
+    public static final String ERROR_GENERATING_THREAD = "Error generating the thread: %s";
+    public static final String NEW_COMMENT = "new";
+    public static final String REPLY_ACTION = "Reply";
+    public static final String AWARD_ACTION = "Award";
+    public static final String SHARE_ACTION = "Share";
+    public static final String JUST_NOW = "just now";
+    public static final String MINUTES_AGO = "%dm ago";
+    public static final String HOURS_AGO = "%dh ago";
+    public static final String DAYS_AGO = "%dd ago";
 
     @Override
     protected void loadKeys() {
@@ -416,5 +439,190 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
         de(REVIEWER_GENERATE_A_REVIEW, "Rezensent: eine Rezension generieren");
         ko(REVIEWER_GENERATE_A_REVIEW, "리뷰어: 리뷰 생성");
         it(REVIEWER_GENERATE_A_REVIEW, "Recensore: genera una recensione");
+    
+
+        ja(VIEW_GENERATE_THREAD, "スレッドの表示 / 生成");
+        zh(VIEW_GENERATE_THREAD, "查看 / 生成讨论帖");
+        fr(VIEW_GENERATE_THREAD, "Voir / générer le fil");
+        es(VIEW_GENERATE_THREAD, "Ver / generar hilo");
+        de(VIEW_GENERATE_THREAD, "Thread anzeigen / generieren");
+        ko(VIEW_GENERATE_THREAD, "스레드 보기 / 생성");
+        it(VIEW_GENERATE_THREAD, "Visualizza / genera il thread");
+
+        ja(THREAD_ADVANCED_OPTIONS, "スレッド: 詳細オプション");
+        zh(THREAD_ADVANCED_OPTIONS, "讨论帖：高级选项");
+        fr(THREAD_ADVANCED_OPTIONS, "Fil : options avancées");
+        es(THREAD_ADVANCED_OPTIONS, "Hilo: opciones avanzadas");
+        de(THREAD_ADVANCED_OPTIONS, "Thread: Erweiterte Optionen");
+        ko(THREAD_ADVANCED_OPTIONS, "스레드: 고급 옵션");
+        it(THREAD_ADVANCED_OPTIONS, "Thread: opzioni avanzate");
+
+        ja(THREAD_OPTIONS, "スレッドのオプション");
+        zh(THREAD_OPTIONS, "讨论帖选项");
+        fr(THREAD_OPTIONS, "Options du fil");
+        es(THREAD_OPTIONS, "Opciones del hilo");
+        de(THREAD_OPTIONS, "Thread-Optionen");
+        ko(THREAD_OPTIONS, "스레드 옵션");
+        it(THREAD_OPTIONS, "Opzioni del thread");
+
+        ja(DELETE_THREADS, "スレッドを削除");
+        zh(DELETE_THREADS, "删除讨论帖");
+        fr(DELETE_THREADS, "Supprimer les fils");
+        es(DELETE_THREADS, "Eliminar los hilos");
+        de(DELETE_THREADS, "Threads löschen");
+        ko(DELETE_THREADS, "스레드 삭제");
+        it(DELETE_THREADS, "Elimina i thread");
+
+        ja(REVIEW_THREAD, "レビュースレッド");
+        zh(REVIEW_THREAD, "评论讨论帖");
+        fr(REVIEW_THREAD, "Fil de critiques");
+        es(REVIEW_THREAD, "Hilo de reseñas");
+        de(REVIEW_THREAD, "Rezensions-Thread");
+        ko(REVIEW_THREAD, "리뷰 스레드");
+        it(REVIEW_THREAD, "Thread di recensioni");
+
+        ja(ADVANCED_THREAD_OPTIONS, "スレッドの詳細オプション");
+        zh(ADVANCED_THREAD_OPTIONS, "讨论帖高级选项");
+        fr(ADVANCED_THREAD_OPTIONS, "Options avancées du fil");
+        es(ADVANCED_THREAD_OPTIONS, "Opciones avanzadas del hilo");
+        de(ADVANCED_THREAD_OPTIONS, "Erweiterte Thread-Optionen");
+        ko(ADVANCED_THREAD_OPTIONS, "스레드 고급 옵션");
+        it(ADVANCED_THREAD_OPTIONS, "Opzioni avanzate del thread");
+
+        ja(THREAD_PROMPT_USER, "スレッドのプロンプト（ユーザー）");
+        zh(THREAD_PROMPT_USER, "讨论帖提示词（用户）");
+        fr(THREAD_PROMPT_USER, "Prompt du fil (utilisateur)");
+        es(THREAD_PROMPT_USER, "Prompt del hilo (usuario)");
+        de(THREAD_PROMPT_USER, "Thread-Prompt (Benutzer)");
+        ko(THREAD_PROMPT_USER, "스레드 프롬프트 (사용자)");
+        it(THREAD_PROMPT_USER, "Prompt del thread (utente)");
+
+        ja(THE_FORMAT_IS_ADDED, "回答の形式（投稿とコメントのJSON）はプロンプトの後に追加されます");
+        zh(THE_FORMAT_IS_ADDED, "回答格式（帖子和评论的 JSON）会附加在提示词之后");
+        fr(THE_FORMAT_IS_ADDED, "Le format de la réponse (JSON du message et des commentaires) est ajouté après le prompt");
+        es(THE_FORMAT_IS_ADDED, "El formato de la respuesta (JSON de la publicación y los comentarios) se añade después del prompt");
+        de(THE_FORMAT_IS_ADDED, "Das Format der Antwort (JSON des Beitrags und der Kommentare) wird nach dem Prompt angefügt");
+        ko(THE_FORMAT_IS_ADDED, "답변 형식(게시물과 댓글의 JSON)은 프롬프트 뒤에 추가됩니다");
+        it(THE_FORMAT_IS_ADDED, "Il formato della risposta (JSON del post e dei commenti) viene aggiunto dopo il prompt");
+
+        ja(COMMENTS_IN_A_THREAD, "新しいスレッドのコメント数");
+        zh(COMMENTS_IN_A_THREAD, "新讨论帖的评论数");
+        fr(COMMENTS_IN_A_THREAD, "Commentaires d'un nouveau fil");
+        es(COMMENTS_IN_A_THREAD, "Comentarios de un hilo nuevo");
+        de(COMMENTS_IN_A_THREAD, "Kommentare eines neuen Threads");
+        ko(COMMENTS_IN_A_THREAD, "새 스레드의 댓글 수");
+        it(COMMENTS_IN_A_THREAD, "Commenti di un nuovo thread");
+
+        ja(COMMENTS_PER_REQUEST, "1回のリクエストのコメント数");
+        zh(COMMENTS_PER_REQUEST, "每次请求的评论数");
+        fr(COMMENTS_PER_REQUEST, "Commentaires par requête");
+        es(COMMENTS_PER_REQUEST, "Comentarios por solicitud");
+        de(COMMENTS_PER_REQUEST, "Kommentare pro Anfrage");
+        ko(COMMENTS_PER_REQUEST, "요청당 댓글 수");
+        it(COMMENTS_PER_REQUEST, "Commenti per richiesta");
+
+        ja(GENERATE_MORE_ASKS_FOR, "新しいスレッドはこの数のコメントずつリクエストして書かれます。「さらに生成」はもう1回リクエストします");
+        zh(GENERATE_MORE_ASKS_FOR, "新讨论帖按每次请求这么多条评论来生成；“生成更多”会再请求一次");
+        fr(GENERATE_MORE_ASKS_FOR, "Un nouveau fil est écrit par requêtes de ce nombre de commentaires ; Générer plus demande une requête de plus");
+        es(GENERATE_MORE_ASKS_FOR, "Un hilo nuevo se escribe en solicitudes de este número de comentarios; Generar más pide una solicitud más");
+        de(GENERATE_MORE_ASKS_FOR, "Ein neuer Thread wird in Anfragen mit so vielen Kommentaren geschrieben; Mehr generieren stellt eine weitere Anfrage");
+        ko(GENERATE_MORE_ASKS_FOR, "새 스레드는 이 수만큼의 댓글씩 요청하여 작성됩니다. '더 생성'은 요청을 한 번 더 보냅니다");
+        it(GENERATE_MORE_ASKS_FOR, "Un nuovo thread viene scritto in richieste di questo numero di commenti; Genera altro chiede una richiesta in più");
+
+        ja(GENERATE_MORE, "さらに生成");
+        zh(GENERATE_MORE, "生成更多");
+        fr(GENERATE_MORE, "Générer plus");
+        es(GENERATE_MORE, "Generar más");
+        de(GENERATE_MORE, "Mehr generieren");
+        ko(GENERATE_MORE, "더 생성");
+        it(GENERATE_MORE, "Genera altro");
+
+        ja(WRITING_THE_THREAD, "スレッドを作成中...");
+        zh(WRITING_THE_THREAD, "正在撰写讨论帖...");
+        fr(WRITING_THE_THREAD, "Écriture du fil...");
+        es(WRITING_THE_THREAD, "Escribiendo el hilo...");
+        de(WRITING_THE_THREAD, "Thread wird geschrieben...");
+        ko(WRITING_THE_THREAD, "스레드 작성 중...");
+        it(WRITING_THE_THREAD, "Scrittura del thread...");
+
+        ja(WRITING_COMMENTS, "コメントを作成中: %d / %d");
+        zh(WRITING_COMMENTS, "正在撰写评论：%d / %d");
+        fr(WRITING_COMMENTS, "Écriture des commentaires : %d sur %d");
+        es(WRITING_COMMENTS, "Escribiendo comentarios: %d de %d");
+        de(WRITING_COMMENTS, "Kommentare werden geschrieben: %d von %d");
+        ko(WRITING_COMMENTS, "댓글 작성 중: %d / %d");
+        it(WRITING_COMMENTS, "Scrittura dei commenti: %d di %d");
+
+        ja(ERROR_GENERATING_THREAD, "スレッドの生成エラー: %s");
+        zh(ERROR_GENERATING_THREAD, "生成讨论帖时出错：%s");
+        fr(ERROR_GENERATING_THREAD, "Erreur lors de la génération du fil : %s");
+        es(ERROR_GENERATING_THREAD, "Error al generar el hilo: %s");
+        de(ERROR_GENERATING_THREAD, "Fehler beim Generieren des Threads: %s");
+        ko(ERROR_GENERATING_THREAD, "스레드 생성 오류: %s");
+        it(ERROR_GENERATING_THREAD, "Errore nella generazione del thread: %s");
+
+        ja(NEW_COMMENT, "新着");
+        zh(NEW_COMMENT, "新");
+        fr(NEW_COMMENT, "nouveau");
+        es(NEW_COMMENT, "nuevo");
+        de(NEW_COMMENT, "neu");
+        ko(NEW_COMMENT, "새 댓글");
+        it(NEW_COMMENT, "nuovo");
+
+        ja(REPLY_ACTION, "返信");
+        zh(REPLY_ACTION, "回复");
+        fr(REPLY_ACTION, "Répondre");
+        es(REPLY_ACTION, "Responder");
+        de(REPLY_ACTION, "Antworten");
+        ko(REPLY_ACTION, "답글");
+        it(REPLY_ACTION, "Rispondi");
+
+        ja(AWARD_ACTION, "アワード");
+        zh(AWARD_ACTION, "奖励");
+        fr(AWARD_ACTION, "Récompenser");
+        es(AWARD_ACTION, "Premiar");
+        de(AWARD_ACTION, "Auszeichnen");
+        ko(AWARD_ACTION, "어워드");
+        it(AWARD_ACTION, "Premia");
+
+        ja(SHARE_ACTION, "共有");
+        zh(SHARE_ACTION, "分享");
+        fr(SHARE_ACTION, "Partager");
+        es(SHARE_ACTION, "Compartir");
+        de(SHARE_ACTION, "Teilen");
+        ko(SHARE_ACTION, "공유");
+        it(SHARE_ACTION, "Condividi");
+
+        ja(JUST_NOW, "たった今");
+        zh(JUST_NOW, "刚刚");
+        fr(JUST_NOW, "à l'instant");
+        es(JUST_NOW, "ahora mismo");
+        de(JUST_NOW, "gerade eben");
+        ko(JUST_NOW, "방금");
+        it(JUST_NOW, "proprio ora");
+
+        ja(MINUTES_AGO, "%d分前");
+        zh(MINUTES_AGO, "%d分钟前");
+        fr(MINUTES_AGO, "il y a %d min");
+        es(MINUTES_AGO, "hace %d min");
+        de(MINUTES_AGO, "vor %d Min.");
+        ko(MINUTES_AGO, "%d분 전");
+        it(MINUTES_AGO, "%d min fa");
+
+        ja(HOURS_AGO, "%d時間前");
+        zh(HOURS_AGO, "%d小时前");
+        fr(HOURS_AGO, "il y a %d h");
+        es(HOURS_AGO, "hace %d h");
+        de(HOURS_AGO, "vor %d Std.");
+        ko(HOURS_AGO, "%d시간 전");
+        it(HOURS_AGO, "%d h fa");
+
+        ja(DAYS_AGO, "%d日前");
+        zh(DAYS_AGO, "%d天前");
+        fr(DAYS_AGO, "il y a %d j");
+        es(DAYS_AGO, "hace %d d");
+        de(DAYS_AGO, "vor %d T.");
+        ko(DAYS_AGO, "%d일 전");
+        it(DAYS_AGO, "%d g fa");
     }
 }

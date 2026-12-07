@@ -9,6 +9,9 @@ public class AdvancedOptions {
     /** Send the text of the parts as it is stored (with the translated speech) instead of the source a model reads. */
     private boolean originalText = false;
     private Integer tokenLimit = null;
+    /** Comments of a new thread and comments per request, null for the profile's. */
+    private Integer threadComments = null;
+    private Integer threadBatch = null;
 
     public String getPrompt() { return prompt; }
     public void setPrompt(String prompt) { this.prompt = prompt; }
@@ -27,4 +30,10 @@ public class AdvancedOptions {
 
     public Integer getTokenLimit() { return tokenLimit; }
     public void setTokenLimit(Integer tokenLimit) { this.tokenLimit = tokenLimit; }
+
+    public Integer getThreadComments() { return threadComments; }
+    public void setThreadComments(Integer threadComments) { this.threadComments = threadComments; }
+
+    public Integer getThreadBatch() { return threadBatch; }
+    public void setThreadBatch(Integer threadBatch) { this.threadBatch = threadBatch; }
 }

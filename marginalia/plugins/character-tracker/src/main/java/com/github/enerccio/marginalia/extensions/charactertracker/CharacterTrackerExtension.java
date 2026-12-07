@@ -13,6 +13,8 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
+import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
+import com.github.enerccio.marginalia.extensions.charactertracker.ui.CharacterTrackerSettingsForm;
 import com.github.enerccio.marginalia.extensions.charactertracker.commands.CharacterTrackerCommands;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterTrackerData;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
@@ -39,6 +41,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.CHARACTERS;
+import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.CHARACTER_TRACKER;
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.T;
 
 /**
@@ -52,12 +55,16 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
             "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/>");
 
     private static final String VIEW_KEY = CharacterTrackerData.KEY + ".view";
+    private static final String SETTINGS_PANEL_KEY = CharacterTrackerData.KEY + ".settingsPanel";
 
     /** The logger of this extension, its lines go to the extension log (Admin → Extensions → Log). */
     private Logger log;
 
     @Autowired
     private CommandService commandService;
+
+    @Autowired
+    private UserExtensionContainer userExtensions;
 
     @Autowired
     private StoryGenerationService storyGenerationService;
@@ -126,6 +133,10 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
                     "renderStoryContent"
             );
 
+            // the prompt of the import from the lore with a model is a panel of Settings → Extension Settings
+            userExtensions.register(bundle.getSymbolicName(), new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY,
+                    _ -> T.localized(CHARACTER_TRACKER), () -> new CharacterTrackerSettingsForm(service)));
+
             // the characters for the command bar and for agents
             commands = new CharacterTrackerCommands(service);
             commandService.registerCommands(commands);
@@ -187,6 +198,7 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService osgiService, ExtensionService extensionService) {
+        userExtensions.unregister(SETTINGS_PANEL_KEY);
         if (commands != null) {
             commandService.unregisterCommands(commands);
             commands = null;

@@ -856,6 +856,12 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_OPEN_NEW_TURN_FORM, "Abrir el formulario del nuevo turno");
         setValue(M_L.LABEL_GENERATE_FROM_NEW_TURN_FORM, "Generar desde el formulario del nuevo turno");
         setValue(M_L.LABEL_SAVE_EDITED_PART, "Guardar la parte que se está editando");
+        setValue(M_L.LABEL_PLANNER_WRITE_AUTOMATICALLY, "Escribir automáticamente");
+        setValue(M_L.LABEL_PLANNER_SCENES_TO_WRITE, "Escenas que escribir");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE, "Resumir mientras se escribe");
+        setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Resumir cuando el texto sin resumen supera (tokens)");
+        setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Dejar sin resumir el texto más reciente (tokens)");
+        setValue(M_L.LABEL_PAUSE_MINUTES, "Minutos que espera una ejecución en pausa");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1099,6 +1105,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_LORE_RANGE_EMPTY, "El intervalo está vacío: empieza en la parte %d y termina en la parte %d.");
         setValue(M_L.ERROR_PHRASE_INVALID, "Esta frase no se puede usar: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "Cada plantilla de anotación necesita un nombre y una nota.");
+        setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "No se pueden escribir las escenas: el libro no tiene modelo.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "No se puede seleccionar el sublorebook: se ha detectado un ciclo.");
@@ -1486,6 +1493,17 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MASS_EXTENDED_API_ONLY_DONE, "«Solo en la API extendida» se cambió en %d libro(s).");
         setValue(M_L.MSG_DELETE_PARTS_AND_ENTRIES_PERMANENTLY_HINT, "Elimina definitivamente de la base de datos las partes de la historia y las entradas de lorebook seleccionadas. Los demás objetos solo se pueden restaurar; la limpieza los elimina.");
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "¿Eliminar definitivamente %s objetos seleccionados? No se puede deshacer. Las partes de la historia que están debajo de una parte eliminada pasan a su padre.");
+        setValue(M_L.MSG_PLANNER_RUN, "Escena planificada %d de %d: %s");
+        setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "Escena planificada %d de %d: resúmenes");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "No se pueden escribir las escenas automáticamente, estos pasos tras una parte te esperan: %s. En la anotación automática, deja que el libro añada las notas y aplique la reescritura sin preguntar, o desactívalos.");
+        setValue(M_L.MSG_PLANNER_RUN_NOTHING, "Todas las escenas del planificador están hechas.");
+        setValue(M_L.MSG_PLANNER_RUN_BUSY, "Las escenas planificadas de este libro ya se están escribiendo.");
+        setValue(M_L.MSG_PLANNER_RUN_FINISHED, "Escenas planificadas escritas: %d.");
+        setValue(M_L.MSG_PLANNER_RUN_STOPPED, "Se detuvo la escritura de las escenas planificadas: %d de %d escritas.");
+        setValue(M_L.MSG_PLANNER_RUN_FAILED, "Falló la escritura de la escena planificada «%s»: %s (%d de %d escritas).");
+        setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "Falló lo que sigue a la parte.");
+        setValue(M_L.MSG_PLANNER_RUN_STARTED, "Escribiendo %d escenas planificadas; el panel de ejecuciones muestra el progreso.");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "Las escenas no hechas se escriben en su orden. Cada una se genera a partir de sus detalles, luego se ejecuta lo que sigue a una parte generada (anotación, reescritura, traducciones, seguimientos, audio, según el libro), la escena se marca como hecha y empieza la siguiente. Con resúmenes, cuando el texto sin resumen supera el límite, se resume hasta el final de una parte, dejando al menos el texto más reciente tal cual. Detenla en el panel de ejecuciones; cerrar la página también la detiene.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");
@@ -1597,6 +1615,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PHRASE_WATCH_LIST, "Una frase se encuentra sin distinguir mayúsculas y como palabras completas, cualquier espacio coincide con cualquier espacio y las comillas rectas y tipográficas coinciden entre sí; una expresión regular se usa tal cual (también sin distinguir mayúsculas). Una entrada con la misma frase que una heredada la sustituye, y una desactivada la quita.");
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Lo que dice la anotación de una coincidencia de la lista de frases vigiladas. En la nota, {{match}} es el texto encontrado y {{phrase}} la entrada de la lista. Una entrada sin plantilla recibe una nota predeterminada.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Marca «Solo en la API extendida» para dejar los libros fuera de la lista de libros de la API HTTP (los programas los ven cuando piden todos los libros), o desmárcalo para listarlos de nuevo; luego marca los libros. Los libros en los que trabaja un agente aparecen en gris y no se pueden cambiar.");
+        setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Escribe las siguientes escenas no hechas, una tras otra, cada una con todo lo que sigue a una parte generada");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pausar, en el panel de ejecuciones, deja que lo que sigue a una parte generada (y Escribir automáticamente del planificador) termine el paso en curso y espere antes del siguiente. Pasados estos minutos sigue sola; 0 espera hasta que pulses Reanudar.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");

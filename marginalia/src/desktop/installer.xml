@@ -5,7 +5,8 @@
   (target "full"). jpackage needs dpkg-deb + fakeroot (Linux), hdiutil (macOS) or WiX Toolset 3 (Windows).
 
   Inputs (properties of the pom): project.version, desktop.dir, desktop.dist, desktop.appVersion, desktop.javaOptions,
-  desktop.installerRequired (a failed jpackage fails the build), desktop.pluginsDir (the plugin JARs of the full build).
+  desktop.installerRequired (a failed jpackage fails the build), desktop.pluginsDir (the plugin JARs of the full build),
+  desktop.macSignIdentity and desktop.macKeychain (macOS signing, optional: see the desktop profile of the pom).
 
   Outputs in ${desktop.dir}: marginalia-<version>-<os>-<arch>[-full].deb|dmg|msi
 -->
@@ -57,6 +58,65 @@
       <equals arg1="${desktop.os}" arg2="windows"/>
     </condition>
     <property name="desktop.icon" value="src/desktop/icons/marginalia.png"/>
+
+    <!-- macOS signing (keep in sync with the desktop-distribution execution of pom.xml): with an identity the app images
+         are signed by jpackage (hardened runtime, entitlements), the native libraries in the JARs and the dmg by codesign -->
+    <condition property="desktop.macSigning">
+      <and>
+        <os family="mac"/>
+        <isset property="desktop.macSignIdentity"/>
+        <not><equals arg1="${desktop.macSignIdentity}" arg2=""/></not>
+      </and>
+    </condition>
+    <condition property="desktop.macKeychainArg" value="--mac-signing-keychain &quot;${desktop.macKeychain}&quot;" else="">
+      <and>
+        <isset property="desktop.macSigning"/>
+        <isset property="desktop.macKeychain"/>
+        <not><equals arg1="${desktop.macKeychain}" arg2=""/></not>
+      </and>
+    </condition>
+    <condition property="desktop.macSignArgs" else=""
+               value="--mac-sign --mac-app-image-sign-identity &quot;${desktop.macSignIdentity}&quot; --mac-entitlements src/desktop/macos/entitlements.plist ${desktop.macKeychainArg}">
+      <isset property="desktop.macSigning"/>
+    </condition>
+    <condition property="desktop.codesignKeychainArg" value="--keychain &quot;${desktop.macKeychain}&quot;" else="">
+      <not><equals arg1="${desktop.macKeychainArg}" arg2=""/></not>
+    </condition>
+  </target>
+
+  <!-- signs the native libraries in the JARs and WARs of ${desktop.signNatives} (a folder) when the build signs for macOS;
+       the notary refuses an unsigned one, also inside an archive -->
+  <target name="sign-natives" depends="init" if="desktop.macSigning">
+    <condition property="desktop.macKeychainPath" value="${desktop.macKeychain}" else="">
+      <isset property="desktop.macKeychain"/>
+    </condition>
+    <exec executable="bash" failonerror="true">
+      <arg value="src/desktop/macos/sign-natives.sh"/>
+      <arg value="${desktop.macSignIdentity}"/>
+      <arg value="${desktop.macKeychainPath}"/>
+      <arg value="${desktop.signNatives}"/>
+    </exec>
+  </target>
+
+  <!-- signs the dmg of the installer macro when the build signs for macOS (and jpackage made one) -->
+  <target name="sign-dmg-check">
+    <condition property="desktop.dmgToSign">
+      <and>
+        <isset property="desktop.macSigning"/>
+        <available file="${desktop.signDmg}"/>
+      </and>
+    </condition>
+  </target>
+
+  <target name="sign-dmg" depends="sign-dmg-check" if="desktop.dmgToSign">
+    <exec executable="codesign" failonerror="true">
+      <arg value="--force"/>
+      <arg value="--timestamp"/>
+      <arg value="--sign"/>
+      <arg value="${desktop.macSignIdentity}"/>
+      <arg line="${desktop.codesignKeychainArg}"/>
+      <arg value="${desktop.signDmg}"/>
+    </exec>
   </target>
 
   <!-- jpackage of an app image into a deb, dmg or msi, the result is moved to ${desktop.dir} under the archive name -->
@@ -81,6 +141,8 @@
         <arg value="--description"/>
         <arg value="Co-writing long fiction with language models"/>
         <arg line="${desktop.installerArgs}"/>
+        <!-- the app image is signed already: the same identity for the dmg (empty when not signing) -->
+        <arg line="${desktop.macSignArgs}"/>
         <arg value="--dest"/>
         <arg value="${desktop.dir}/installers"/>
       </exec>
@@ -93,6 +155,9 @@
         <fileset dir="${desktop.dir}/installers" includes="*.dmg"/>
         <globmapper from="*.dmg" to="${desktop.archiveBase}@{suffix}.dmg"/>
       </move>
+      <antcall target="sign-dmg">
+        <param name="desktop.signDmg" value="${desktop.dir}/${desktop.archiveBase}@{suffix}.dmg"/>
+      </antcall>
       <move todir="${desktop.dir}">
         <fileset dir="${desktop.dir}/installers" includes="*.msi"/>
         <globmapper from="*.msi" to="${desktop.archiveBase}@{suffix}.msi"/>
@@ -129,6 +194,9 @@
     <copy todir="${desktop.dir}/full/plugins">
       <fileset dir="${desktop.pluginsDir}" includes="*.jar"/>
     </copy>
+    <antcall target="sign-natives">
+      <param name="desktop.signNatives" value="${desktop.dir}/full/plugins"/>
+    </antcall>
     <exec executable="${java.home}/bin/jpackage" failonerror="true">
       <arg value="--type"/>
       <arg value="app-image"/>
@@ -150,6 +218,7 @@
       <arg value="${desktop.dist}/runtime"/>
       <arg value="--java-options"/>
       <arg value="${desktop.javaOptions} -Dapple.awt.UIElement=true"/>
+      <arg line="${desktop.macSignArgs}"/>
       <arg value="--dest"/>
       <arg value="${desktop.dir}/package-full"/>
     </exec>

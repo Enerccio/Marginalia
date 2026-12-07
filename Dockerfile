@@ -13,8 +13,12 @@ WORKDIR /build/marginalia
 COPY pom.xml /build/pom.xml
 # marginalia/platform is the git submodule llm-vaadin-commons: an empty folder means it was not checked out
 COPY marginalia/platform/pom.xml ./platform/pom.xml
+# the platform's protocol (the wire format of the login of clients, plain Java and Gson, small): the platform depends on it, so it is
+# installed whole before the platform's dependencies are fetched
+COPY marginalia/platform/protocol ./platform/protocol
 COPY marginalia/pom.xml .
 RUN mvn install -N -B -f /build/pom.xml \
+    && mvn install -DskipTests -B -f platform/protocol/pom.xml \
     && mvn dependency:go-offline -B -f platform/pom.xml
 
 # Copy source code and build the platform, then the application
@@ -32,7 +36,7 @@ COPY .git /build/.git
 # classic builder would otherwise write into the layer after the build, a long pause before the next step.
 RUN mvn clean install -DskipTests -B -f platform/pom.xml \
     && mvn clean install -DskipTests -B \
-    && rm -rf node_modules "$HOME/.vaadin" "$HOME/.npm" "$HOME/.cache" platform/target \
+    && rm -rf node_modules "$HOME/.vaadin" "$HOME/.npm" "$HOME/.cache" platform/target platform/protocol/target \
     && find target -mindepth 1 -maxdepth 1 ! -name '*.war' -exec rm -rf {} + \
     && find "$HOME/.m2/repository/io/github/enerccio/marginalia" -name '*.war' -delete
 
