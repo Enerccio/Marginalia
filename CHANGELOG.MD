@@ -33,6 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   user, and sets how long the device tokens live. The device login is off until the administrator turns it on. A key can
   now be edited (its name, access and expiry).
 
+- **Reviewer: review threads.** **View / Generate Thread** in the *Review* menu of a part writes the review as a forum thread
+  drawn like one: the post, nested comments with avatars, scores and flairs, the poster answering. The model answers in a
+  JSON format the plugin adds after the profile's new *Thread Prompt*; a thread is written in requests of a few comments
+  (*Comments in a new thread*, *Comments per request*, also in *Thread: Advanced Options*), and **Generate more** asks for
+  more, new comments or replies anywhere in the thread, marked as new.
 - **Planner: write the scenes automatically.** **Write automatically** in the Planner tab writes the next N scenes that are not
   done (all of them by default), each with the whole cycle of a generated part (the automatic annotation and redraft, the
   translators, the trackers, the audio, as the book has them), ticks each one done and goes on. It can summarize the book on the

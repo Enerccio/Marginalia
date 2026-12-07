@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSetting;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSettings;
 import com.github.enerccio.marginalia.extensions.reviewer.service.ReviewerService;
+import com.github.enerccio.marginalia.extensions.reviewer.service.ThreadService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
@@ -19,6 +20,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,9 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
     private ComboBox<Protocol> overrideProtocolCombo;
     private TextArea reviewPromptPreArea;
     private TextArea reviewPromptArea;
+    private TextArea threadPromptArea;
+    private IntegerField threadCommentsField;
+    private IntegerField threadBatchField;
 
     private ReviewerSettings settings;
     private String currentProfileName;
@@ -111,11 +116,24 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
         reviewPromptArea.setWidthFull();
         ResizableTextArea.install(loc, reviewPromptArea, "160px");
 
-        HorizontalLayout checkboxesLayout = new HorizontalLayout();
-        checkboxesLayout.setWidthFull();
-        checkboxesLayout.setSpacing(true);
+        threadPromptArea = new TextArea(T.localized(THREAD_PROMPT_USER));
+        threadPromptArea.setWidthFull();
+        threadPromptArea.setHelperText(T.localized(THE_FORMAT_IS_ADDED));
+        ResizableTextArea.install(loc, threadPromptArea, "120px");
 
-        add(profileLayout, formLayout, reviewPromptPreArea, reviewPromptArea, checkboxesLayout);
+        threadCommentsField = new IntegerField(T.localized(COMMENTS_IN_A_THREAD));
+        threadCommentsField.setMin(1);
+        threadCommentsField.setMax(ThreadService.MAX_COMMENTS);
+        threadCommentsField.setStepButtonsVisible(true);
+        threadBatchField = new IntegerField(T.localized(COMMENTS_PER_REQUEST));
+        threadBatchField.setMin(1);
+        threadBatchField.setMax(ThreadService.MAX_BATCH);
+        threadBatchField.setStepButtonsVisible(true);
+        threadBatchField.setTooltipText(T.localized(GENERATE_MORE_ASKS_FOR));
+        HorizontalLayout threadCounts = new HorizontalLayout(threadCommentsField, threadBatchField);
+        threadCounts.setWidthFull();
+
+        add(profileLayout, formLayout, reviewPromptPreArea, reviewPromptArea, threadPromptArea, threadCounts);
     }
 
     @Override
@@ -181,6 +199,9 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
 
         reviewPromptPreArea.setValue(profileSetting.getReviewPromptPre() != null ? profileSetting.getReviewPromptPre() : "");
         reviewPromptArea.setValue(profileSetting.getReviewPrompt() != null ? profileSetting.getReviewPrompt() : "");
+        threadPromptArea.setValue(ThreadService.prompt(profileSetting, null));
+        threadCommentsField.setValue(ThreadService.comments(profileSetting, null));
+        threadBatchField.setValue(ThreadService.batch(profileSetting, null));
     }
 
     private void saveCurrentFieldsToProfile() {
@@ -199,6 +220,13 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
 
         profileSetting.setReviewPromptPre(reviewPromptPreArea.getValue());
         profileSetting.setReviewPrompt(reviewPromptArea.getValue());
+        profileSetting.setThreadPrompt(threadPromptArea.getValue());
+        if (threadCommentsField.getValue() != null) {
+            profileSetting.setThreadComments(Math.clamp(threadCommentsField.getValue(), 1, ThreadService.MAX_COMMENTS));
+        }
+        if (threadBatchField.getValue() != null) {
+            profileSetting.setThreadBatch(Math.clamp(threadBatchField.getValue(), 1, ThreadService.MAX_BATCH));
+        }
     }
 
     private void updateProfileButtonsState() {

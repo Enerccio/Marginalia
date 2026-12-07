@@ -9,9 +9,14 @@ import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
 import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
+import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
+import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSetting;
 import com.github.enerccio.marginalia.extensions.reviewer.model.ReviewerSettings;
 import com.github.enerccio.marginalia.extensions.reviewer.service.ReviewerService;
+import com.github.enerccio.marginalia.extensions.reviewer.service.ThreadService;
+import com.github.enerccio.marginalia.extensions.reviewer.ui.thread.ThreadDialog;
+import com.github.enerccio.marginalia.extensions.reviewer.ui.thread.ThreadStyles;
 import com.github.enerccio.marginalia.extensions.reviewer.ui.AdvancedOptionsDialog;
 import com.github.enerccio.marginalia.extensions.reviewer.ui.ManuscriptProfileSelect;
 import com.github.enerccio.marginalia.extensions.reviewer.ui.ReviewDialog;
@@ -35,7 +40,7 @@ import static com.github.enerccio.marginalia.extensions.reviewer.ReviewerLocaliz
 import com.github.enerccio.llm.commons.extensions.ExtensionService;
 
 @Configurable
-public class ReviewerExtension implements ApplicationExtension {
+public class ReviewerExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Autowired
     private UserExtensionContainer userExtensions;
@@ -46,6 +51,9 @@ public class ReviewerExtension implements ApplicationExtension {
     private static final String MENU_VIEW = MENU_REVIEW + ".view";
     private static final String MENU_ADVANCED = MENU_REVIEW + ".advanced";
     private static final String MENU_DELETE = MENU_REVIEW + ".delete";
+    private static final String MENU_THREAD = MENU_REVIEW + ".thread";
+    private static final String MENU_THREAD_ADVANCED = MENU_REVIEW + ".threadAdvanced";
+    private static final String MENU_THREAD_DELETE = MENU_REVIEW + ".threadDelete";
     private static final String SETTINGS_PANEL_KEY = ReviewerSettings.KEY + ".settingsPanel";
     /** The source of the notification that a review is generated, see {@code NotificationService}. */
     public static final String NOTIFY_REVIEW = ReviewerSettings.KEY + ".review";
@@ -66,6 +74,7 @@ public class ReviewerExtension implements ApplicationExtension {
     private NotificationService notificationService;
 
     private final ReviewerService reviewerService = new ReviewerService();
+    private final ThreadService threadService = new ThreadService(reviewerService);
     private ExtensionDecorator infoPartCreateDecorator;
     private ExtensionDecorator infoPartLoadDecorator;
 
@@ -101,7 +110,7 @@ public class ReviewerExtension implements ApplicationExtension {
                             InferenceService service = inferenceServices.forAI(targetAi);
                             AdvancedOptionsDialog dialog = new AdvancedOptionsDialog(
                                     reviewerService, service, manuscript, setting,
-                                    freshMessage, null, opts -> {
+                                    freshMessage, null, false, opts -> {
                                 ReviewDialog rDialog = new ReviewDialog(reviewerService, freshMessage, manuscript, opts);
                                 rDialog.open();
                             });
@@ -122,6 +131,41 @@ public class ReviewerExtension implements ApplicationExtension {
                     })
                     // the part menu reloads the message before it works the state of its items out
                     .enabledWhen((story, card) -> card != null && reviewerService.getReviewData(card.getMessage()) != null)
+                    .path(MENU_GROUP));
+
+            // the review as a forum thread: the post and the nested comments, written in requests of a few comments
+            menuRegistry.register(owner, StoryMenuItem.card(MENU_THREAD, l -> T.localized(VIEW_GENERATE_THREAD), (story, card) -> {
+                        try {
+                            ChatMessage freshMessage = reviewerService.refreshMessage(card.getMessage());
+                            Manuscript manuscript = manuscriptService.find(freshMessage.getParentScript());
+                            new ThreadDialog(reviewerService, threadService, freshMessage, manuscript, null).open();
+                        } catch (Exception ex) {
+                            UIUtils.internalServerError(loc, ex);
+                        }
+                    })
+                    .path(MENU_GROUP));
+            menuRegistry.register(owner, StoryMenuItem.card(MENU_THREAD_ADVANCED, l -> T.localized(THREAD_ADVANCED_OPTIONS), (story, card) -> {
+                        try {
+                            ChatMessage freshMessage = reviewerService.refreshMessage(card.getMessage());
+                            Manuscript manuscript = manuscriptService.find(freshMessage.getParentScript());
+                            ReviewerSetting setting = reviewerService.resolveSetting(reviewerService.getSettings(), manuscript);
+                            InferenceService service = inferenceServices.forAI(reviewerService.resolveAI(setting, manuscript));
+                            new AdvancedOptionsDialog(reviewerService, service, manuscript, setting, freshMessage, null, true,
+                                    opts -> new ThreadDialog(reviewerService, threadService, freshMessage, manuscript, opts).open()).open();
+                        } catch (Exception ex) {
+                            UIUtils.internalServerError(loc, ex);
+                        }
+                    })
+                    .contextLabel((l, story, card) -> T.localized(THREAD_OPTIONS))
+                    .path(MENU_GROUP));
+            menuRegistry.register(owner, StoryMenuItem.card(MENU_THREAD_DELETE, l -> T.localized(DELETE_THREADS), (story, card) -> {
+                        try {
+                            threadService.deleteThreadData(reviewerService.refreshMessage(card.getMessage()));
+                        } catch (Exception ex) {
+                            UIUtils.internalServerError(loc, ex);
+                        }
+                    })
+                    .enabledWhen((story, card) -> card != null && threadService.getThreadData(card.getMessage()) != null)
                     .path(MENU_GROUP));
 
             // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
@@ -191,6 +235,12 @@ public class ReviewerExtension implements ApplicationExtension {
                 .filter(ManuscriptProfileSelect.class::isInstance)
                 .map(ManuscriptProfileSelect.class::cast)
                 .findFirst().orElse(null);
+    }
+
+    @Override
+    public String getCss(ApplicationEntryPoint entryPoint) {
+        // the thread view is a dialog of the story, which the workspace and the phone page open
+        return ThreadStyles.css();
     }
 
     @Override

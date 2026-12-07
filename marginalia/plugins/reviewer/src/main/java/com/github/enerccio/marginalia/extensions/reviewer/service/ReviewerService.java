@@ -240,12 +240,26 @@ public class ReviewerService {
             ChatMessage targetMessage,
             ReviewerSetting setting,
             AdvancedOptions advancedOptions) throws Exception {
-        List<LLMChatMessage> payload = new ArrayList<>();
-
-        String prePrompt = setting.getReviewPromptPre();
         String reviewPrompt = (advancedOptions != null && StringUtils.isNotBlank(advancedOptions.getPrompt()))
                 ? advancedOptions.getPrompt()
                 : setting.getReviewPrompt();
+        return buildChatCompletePrompts(inferenceService, targetMessage, setting, advancedOptions, reviewPrompt);
+    }
+
+    /**
+     * The story and what goes with it, as the options say, and the prompt as the last user message.
+     *
+     * @param reviewPrompt the last user message (what is asked for)
+     */
+    public List<LLMChatMessage> buildChatCompletePrompts(
+            InferenceService inferenceService,
+            ChatMessage targetMessage,
+            ReviewerSetting setting,
+            AdvancedOptions advancedOptions,
+            String reviewPrompt) throws Exception {
+        List<LLMChatMessage> payload = new ArrayList<>();
+
+        String prePrompt = setting.getReviewPromptPre();
 
         List<ChatMessage> branch = chatMessageService.getBranchFromLeaf(targetMessage);
 

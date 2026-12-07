@@ -24,6 +24,11 @@ Every story part gets a **Review** item in its menu:
     translated or constructed language, instead of the English a model reads,
   - *Token Limit* - how many tokens of the story (parts up to the reviewed one) are sent along.
 - **Delete Review** removes the reviews of the part.
+- **View / Generate Thread** shows the review as a forum thread: the post and nested comments (username, score, flair,
+  text from the model; avatars, times and buttons drawn by the plugin). A new thread is written in requests of a few
+  comments, shown as they arrive; **Generate more** sends the thread so far back to the model and asks for more comments
+  or replies anywhere in it, marked as new. **Thread: Advanced Options** are the advanced options for a new thread (and
+  its counts), **Delete Threads** removes the threads of the part.
 
 ### Screenshots
 
@@ -37,6 +42,8 @@ Reviewer profiles are configured on the *Settings* page. A profile has:
 
 - *Review Pre-Prompt (System)* - the system prompt,
 - *Review Post-Prompt (User)* - what to ask for; the default simulates readers' comments on a story forum,
+- *Thread Prompt (User)* - what to ask for in a thread; the plugin adds the JSON format of the answer after it,
+- *Comments in a new thread* and *Comments per request*,
 - the model and protocol to use - by default the book's own.
 
 Create several profiles (a strict editor, enthusiastic readers...) and pick the default one.
@@ -47,6 +54,7 @@ one is used.
 
 ## Storage
 
-Reviews are stored with the story part, so they are included in book backups and copies. Profiles are stored in
+Reviews and threads are stored with the story part (threads under the key
+`com.github.enerccio.marginalia.extensions.reviewer.threads`), so they are included in book backups and copies. Profiles are stored in
 your user settings (included in database backups). The profile chosen for a book is stored with the book (by the id
 of the profile, so renaming it keeps the choice).
