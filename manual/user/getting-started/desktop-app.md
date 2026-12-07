@@ -28,7 +28,7 @@ file name is `x86_64` for 64-bit Intel and AMD processors (Windows, macOS Intel,
 own build made it, from which commit. With the [GitHub command line tool](https://cli.github.com/):
 
 ```sh
-gh attestation verify marginalia-1.10.1-linux-x86_64.deb --repo Enerccio/Marginalia
+gh attestation verify marginalia-1.11.0-linux-x86_64.deb --repo Enerccio/Marginalia
 ```
 
 It says *Verification succeeded* for a file that is exactly what the build made, and fails for one that was changed.

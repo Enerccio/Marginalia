@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-08
+
 ### Added
 
 - **Pausing what follows a part.** The entry of what follows a generated part (annotation, redraft, translations,
@@ -969,7 +971,8 @@ Initial release.
   Side Query plugins.
 - Docker image (amd64, arm64), WAR and desktop archives for five targets.
 
-[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/Enerccio/Marginalia/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Enerccio/Marginalia/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Enerccio/Marginalia/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Enerccio/Marginalia/compare/v1.7.0...v1.8.0
