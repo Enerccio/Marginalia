@@ -10,14 +10,24 @@ import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.loregenerator.LoreGeneratorLocalization.*;
 
-/** Asks for the name of a prompt to save. */
+/** Asks for the name of a prompt: to save it as, for a new one, for a rename. */
 public class SavePromptAsDialog extends Dialog {
 
     /** @param onName gets the name, not empty, after the dialog closed */
     public SavePromptAsDialog(Consumer<String> onName) {
-        setHeaderTitle(T.localized(SAVE_PROMPT_AS));
+        this(T.localized(SAVE_PROMPT_AS), "", onName);
+    }
+
+    /**
+     * @param title   the header of the dialog
+     * @param initial the name the field starts with
+     * @param onName  gets the name, not empty, after the dialog closed
+     */
+    public SavePromptAsDialog(String title, String initial, Consumer<String> onName) {
+        setHeaderTitle(title);
         TextField name = new TextField(T.localized(NAME));
         name.setWidthFull();
+        name.setValue(StringUtils.defaultString(initial));
         add(name);
         Button save = new Button(T.localized(SAVE), e -> {
             String newName = StringUtils.trimToNull(name.getValue());

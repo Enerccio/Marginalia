@@ -64,6 +64,14 @@ The built-in prompt has placeholders in brackets (the subject, the details to in
 fill them in before you run it. Prompts belong to your account, and the one you used last is selected again the next time
 the dialog opens.
 
+### Managing the prompts in the settings
+
+*Settings → Extension Settings → Lore Generator* lists all your generation prompts with the first line of each. Select one
+to edit its text below the list. **New** adds an empty prompt under a name you give, **Rename** changes the name (the
+prompt keeps its place and stays the one used last if it was), **Duplicate** copies the selected prompt right below it as
+*name (copy)*, and **Delete** removes it after asking; when the last one is deleted, the built-in `DEFAULT` prompt comes
+back. Like the other settings, the changes are stored when you click **Save** on the settings page.
+
 ## Generation and compaction
 
 The right side has two tabs.

@@ -284,6 +284,10 @@ public class LoreGeneratorDialog extends Dialog {
 
         main.add(header, modelPicker, panels);
         main.setFlexGrow(1, panels);
+        // the panels take the height that is left: the header and the model keep theirs, a wrapped header (Save as, Delete on a
+        // second line of a narrow window) is not squeezed and cut off
+        header.addClassName(CssStyles.FLEX_SHRINK_0);
+        modelPicker.addClassName(CssStyles.FLEX_SHRINK_0);
         // only the texts scroll (prompt, reasoning, content), the controls stay where they are
         main.addClassNames(CssStyles.MIN_HEIGHT_0, CssStyles.OVERFLOW_HIDDEN);
         add(main);

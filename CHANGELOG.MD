@@ -17,6 +17,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   (`TemplatePropertyRegistry.register(owner, name, description, provider)`, computed once per render for the book of the
   `StoryTemplateContext`, which now has `getManuscript()`); the template editors know the name and list it in their hints
   (platform: `TemplateContext.extraPropertyHints()`).
+- **Lore Generator: the generation prompts in the settings.** *Settings → Extension Settings → Lore Generator* lists
+  your generation prompts, edits their text and has **New**, **Rename**, **Duplicate** and **Delete**.
+
+### Fixed
+
+- **Lore Generator: *Save as* and *Delete* of the generation prompt were cut off** in a narrow window, where the row of
+  the prompt wraps onto a second line: the prompts below took the height and squeezed the row. The row and the model
+  choice keep their height now.
 
 ## [1.11.0] - 2026-12-08
 

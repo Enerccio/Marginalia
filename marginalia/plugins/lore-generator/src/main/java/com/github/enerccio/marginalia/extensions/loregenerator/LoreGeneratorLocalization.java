@@ -69,6 +69,15 @@ public class LoreGeneratorLocalization extends PluginLocalizationBundle {
     public static final String COMPACTING_THE_TEXT = "Compacting the text of a lore entry";
     public static final String LORE_GENERATOR_GENERATE_LORE = "Lore Generator: generate lore";
     public static final String LORE_GENERATOR_COMPACT_LORE = "Lore Generator: compact lore";
+    public static final String GENERATION_PROMPTS = "Generation prompts";
+    public static final String GENERATION_PROMPTS_HINT = "The prompts the Lore Generator window offers. Changes are stored when you save the settings.";
+    public static final String NEW = "New";
+    public static final String NEW_PROMPT = "New prompt";
+    public static final String RENAME = "Rename";
+    public static final String RENAME_PROMPT = "Rename prompt";
+    public static final String DUPLICATE = "Duplicate";
+    public static final String COPY = "copy";
+    public static final String A_PROMPT_NAMED_S_ALREADY_EXISTS = "A prompt named '%s' already exists";
 
     @Override
     protected void loadKeys() {
@@ -423,5 +432,77 @@ public class LoreGeneratorLocalization extends PluginLocalizationBundle {
         de(LORE_GENERATOR_COMPACT_LORE, "Lore Generator: Lore verdichten");
         ko(LORE_GENERATOR_COMPACT_LORE, "로어 생성기: 로어 압축");
         it(LORE_GENERATOR_COMPACT_LORE, "Generatore di lore: compatta il lore");
+
+        ja(GENERATION_PROMPTS, "生成プロンプト");
+        zh(GENERATION_PROMPTS, "生成提示词");
+        fr(GENERATION_PROMPTS, "Prompts de génération");
+        es(GENERATION_PROMPTS, "Prompts de generación");
+        de(GENERATION_PROMPTS, "Generierungs-Prompts");
+        ko(GENERATION_PROMPTS, "생성 프롬프트");
+        it(GENERATION_PROMPTS, "Prompt di generazione");
+
+        ja(GENERATION_PROMPTS_HINT, "ロアジェネレーターのウィンドウに表示されるプロンプトです。変更は設定を保存したときに保存されます。");
+        zh(GENERATION_PROMPTS_HINT, "设定生成器窗口提供的提示词。更改会在保存设置时保存。");
+        fr(GENERATION_PROMPTS_HINT, "Les prompts proposés par la fenêtre du générateur de lore. Les modifications sont enregistrées quand vous enregistrez les paramètres.");
+        es(GENERATION_PROMPTS_HINT, "Los prompts que ofrece la ventana del generador de lore. Los cambios se guardan al guardar los ajustes.");
+        de(GENERATION_PROMPTS_HINT, "Die Prompts, die das Fenster des Lore-Generators anbietet. Änderungen werden gespeichert, wenn Sie die Einstellungen speichern.");
+        ko(GENERATION_PROMPTS_HINT, "로어 생성기 창에서 제공하는 프롬프트입니다. 변경 내용은 설정을 저장할 때 저장됩니다.");
+        it(GENERATION_PROMPTS_HINT, "I prompt offerti dalla finestra del generatore di lore. Le modifiche vengono salvate quando salvi le impostazioni.");
+
+        ja(NEW, "新規");
+        zh(NEW, "新建");
+        fr(NEW, "Nouveau");
+        es(NEW, "Nuevo");
+        de(NEW, "Neu");
+        ko(NEW, "새로 만들기");
+        it(NEW, "Nuovo");
+
+        ja(NEW_PROMPT, "新しいプロンプト");
+        zh(NEW_PROMPT, "新建提示词");
+        fr(NEW_PROMPT, "Nouveau prompt");
+        es(NEW_PROMPT, "Nuevo prompt");
+        de(NEW_PROMPT, "Neuer Prompt");
+        ko(NEW_PROMPT, "새 프롬프트");
+        it(NEW_PROMPT, "Nuovo prompt");
+
+        ja(RENAME, "名前を変更");
+        zh(RENAME, "重命名");
+        fr(RENAME, "Renommer");
+        es(RENAME, "Cambiar nombre");
+        de(RENAME, "Umbenennen");
+        ko(RENAME, "이름 바꾸기");
+        it(RENAME, "Rinomina");
+
+        ja(RENAME_PROMPT, "プロンプトの名前を変更");
+        zh(RENAME_PROMPT, "重命名提示词");
+        fr(RENAME_PROMPT, "Renommer le prompt");
+        es(RENAME_PROMPT, "Cambiar el nombre del prompt");
+        de(RENAME_PROMPT, "Prompt umbenennen");
+        ko(RENAME_PROMPT, "프롬프트 이름 바꾸기");
+        it(RENAME_PROMPT, "Rinomina prompt");
+
+        ja(DUPLICATE, "複製");
+        zh(DUPLICATE, "复制");
+        fr(DUPLICATE, "Dupliquer");
+        es(DUPLICATE, "Duplicar");
+        de(DUPLICATE, "Duplizieren");
+        ko(DUPLICATE, "복제");
+        it(DUPLICATE, "Duplica");
+
+        ja(COPY, "コピー");
+        zh(COPY, "副本");
+        fr(COPY, "copie");
+        es(COPY, "copia");
+        de(COPY, "Kopie");
+        ko(COPY, "사본");
+        it(COPY, "copia");
+
+        ja(A_PROMPT_NAMED_S_ALREADY_EXISTS, "'%s' という名前のプロンプトは既にあります");
+        zh(A_PROMPT_NAMED_S_ALREADY_EXISTS, "已存在名为 '%s' 的提示词");
+        fr(A_PROMPT_NAMED_S_ALREADY_EXISTS, "Un prompt nommé '%s' existe déjà");
+        es(A_PROMPT_NAMED_S_ALREADY_EXISTS, "Ya existe un prompt llamado '%s'");
+        de(A_PROMPT_NAMED_S_ALREADY_EXISTS, "Ein Prompt namens '%s' existiert bereits");
+        ko(A_PROMPT_NAMED_S_ALREADY_EXISTS, "'%s'(이)라는 프롬프트가 이미 있습니다");
+        it(A_PROMPT_NAMED_S_ALREADY_EXISTS, "Esiste già un prompt chiamato '%s'");
     }
 }
