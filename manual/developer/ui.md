@@ -1,7 +1,7 @@
 ---
 label: User interface
 order: 910
-verified: 27bd28097
+verified: a3783c6ae
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui
 ---
