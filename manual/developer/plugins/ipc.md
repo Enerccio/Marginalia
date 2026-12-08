@@ -24,7 +24,7 @@ covers:
   - marginalia/commons-extensions/place-provider/src/main/java/com/github/enerccio/llmc/extensions/placeprovider/PlaceProviderExtension.java
   - marginalia/plugins/conlang-translator/src/main/java/com/github/enerccio/marginalia/extensions/conlangtranslator/service/NameGeneratorBridge.java
   - marginalia/plugins/temporary-npcs/src/main/java/com/github/enerccio/marginalia/extensions/temporarynpcs/service/LoreGeneratorBridge.java
-verified: a3783c6ae
+verified: bb65a998c
 ---
 
 # Sharing data between extensions
