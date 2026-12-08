@@ -13,7 +13,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/utils/AITypes.java
   - marginalia/src/main/resources/migration/V14__extension_ai.sql
   - marginalia/commons-extensions
-verified: f3b2ecb3b
+verified: 27bd28097
 ---
 
 # Inference providers from a plugin

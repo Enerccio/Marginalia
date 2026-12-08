@@ -3,7 +3,7 @@ label: story-tracker-common
 order: 45
 covers:
   - marginalia/libs/story-tracker-common
-verified: f3b2ecb3b
+verified: 27bd28097
 ---
 
 # story-tracker-common

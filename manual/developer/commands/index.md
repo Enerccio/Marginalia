@@ -21,7 +21,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/commands/lorebook/write
   - marginalia/src/main/java/com/github/enerccio/marginalia/bound/AgenticSessionPoint.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/utils/TextDiff.java
-verified: f3b2ecb3b
+verified: 27bd28097
 ---
 
 # Commands

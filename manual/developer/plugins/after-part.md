@@ -1,7 +1,7 @@
 ---
 label: After the part
 order: 65
-verified: f3b2ecb3b
+verified: 27bd28097
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/generation/AfterPart.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/AfterPartPhase.java
