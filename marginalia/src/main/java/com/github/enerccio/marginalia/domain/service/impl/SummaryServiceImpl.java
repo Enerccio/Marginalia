@@ -1344,6 +1344,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
         context.setLastInstructions(from.getInstructions());
         context.setLastMessageTime(from.getRequest());
         context.setManuscriptName(manuscript.getName());
+        context.setManuscript(manuscript);
         context.setManuscriptDescription(manuscript.getDescription());
         context.setPickSeed(String.valueOf(manuscript.getId()));
         context.setModelName(ai.getName());

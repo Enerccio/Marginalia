@@ -469,7 +469,8 @@ token limits, the generation type (`normal`, `regenerate`, `swipe`), the story s
 instructions and time, the latest summary, and the variables - local ones loaded from the last part of the branch,
 global ones from the book. Because it is shared, a variable set in the user prompt is visible in lore entries and the
 master template. It also holds the `CommandMacros` that run the {%{`{{command::...}}`}%} macros and keep their answers with the part
-the generation continues from, see [Macros that run commands](templating.md#macros-that-run-commands). See
+the generation continues from, see [Macros that run commands](templating.md#macros-that-run-commands), and the book
+(`setManuscript`) that the [template values of extensions](templating.md#template-values-of-extensions) are computed for. See
 [Templating & macros](templating.md).
 
 ## Events for extensions

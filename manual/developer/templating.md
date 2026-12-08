@@ -118,6 +118,20 @@ characters, the scene, the narrative settings, the book, the latest summary and 
 `StoryTemplateContext.of(context)`) gives the story context; code that builds a context creates a `StoryTemplateContext`.
 `StoryMacros` (a bean, `install`) gives the hints of the macros the descriptions of a book (`Macros.describe`).
 
+## Template values of extensions
+
+An extension adds a variable to every template of a book with `TemplatePropertyRegistry.register(owner, name, description,
+provider)` (`extensions` package; static, like the macros, since contexts are created with `new`) and removes its names with
+`unregister(owner)` when it unloads. The name is a letter followed by letters, digits, `-` and `_`
+({%{`{{temporary-npcs}}`}%} of the Temporary NPCs plugin). `StoryTemplateContext.property` falls back to the registry after
+its own properties: the `Provider` gets the book of the context (`getManuscript()`, set wherever the context gets the
+book's name: the generation, the summaries, the lore activation and its preview) and its value is kept in the context for the
+rest of the render (a `fork()` shares it, so the estimation render and the real one agree). A context without a book, or a
+provider that throws, gives an empty text (the failure is logged). Because the property resolves, the check of a template
+(`TemplateService.isValidTemplate`) does not list the name as unknown; the hints of a template field list it with its
+description through `TemplateContext.extraPropertyHints()` (platform; texts already in the language of the user, since an
+extension's texts are no keys of a bundle).
+
 ## Closest parts and summaries
 
 `closest-message::n`, `closest-summary::n` and `current-message` (`TemplateData.closestMessage` / `closestSummary` /

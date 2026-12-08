@@ -178,6 +178,7 @@ public abstract class GenerationStepBase implements GenerationStep {
         }
 
         context.setManuscriptName(manuscript.getName());
+        context.setManuscript(manuscript);
         context.setManuscriptDescription(manuscript.getDescription());
         context.setPickSeed(String.valueOf(manuscript.getId()));
 

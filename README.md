@@ -256,6 +256,7 @@ Marginalia come from [llm-vaadin-commons-extensions](https://github.com/Enerccio
 - [SillyTavern Converter](marginalia/plugins/sillytavern-converter/README.md) - rewrite a SillyTavern chat as a story: the chat next to the story, turn details made of it by the model.
 - [State Tracker](marginalia/plugins/state-tracker/README.md) - the current state of the characters you choose (clothes, inventory, the weapon at hand, injuries, mood) put into the prompt,
 - [Story Notes](marginalia/plugins/story-notes/README.md) - a small wiki of your own pages (tags, `[[links]]`) in the story sidebar; agents and the plot wizard can read and change the pages you allow.
+- [Temporary NPCs](marginalia/plugins/temporary-npcs/README.md) - minor characters as a name and a text, shared by all your books, a folder or kept in one book, checked into the prompt of the book's turns; the Lore Generator can write them.
 - [Read Aloud](marginalia/plugins/tts-reader/README.md) - read a published book aloud in the viewer with the voice of the device.
 
 The extension API is not frozen in 1.0: extensions are built for one Marginalia version, and Marginalia refuses to start

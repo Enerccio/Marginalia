@@ -44,6 +44,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.loregenerator.LoreGeneratorLocalization.*;
 
@@ -70,6 +71,8 @@ public class LoreGeneratorDialog extends Dialog {
     // not modal: closing it while the model writes folds it into the corner, the generation goes on
     private final FloatingWindow floating;
     private final Runnable onEntryChanged;
+    /** Gets the text of a generation for something that is not a stored lore entry, null for an entry. */
+    private final Consumer<String> onText;
 
     private LorebookEntry entry;
 
@@ -101,11 +104,31 @@ public class LoreGeneratorDialog extends Dialog {
      */
     public LoreGeneratorDialog(LoreGeneratorService service, Lorebook lorebook, LorebookEntry entry, Callable<Manuscript> book,
                                Runnable onEntryChanged) {
+        this(service, lorebook, entry, book, onEntryChanged, null);
+    }
+
+    /**
+     * The generator for a text that is not a stored lore entry (what another extension keeps, for example a temporary NPC): the
+     * model sees all the lore of the lorebook and its subbooks, nothing is remembered with an entry, and *Use the text* hands the
+     * compacted text to {@code onText} and closes the window.
+     *
+     * @param name what the text is about, the title of the window
+     * @param text the text it has now (the generated one replaces it)
+     */
+    public LoreGeneratorDialog(LoreGeneratorService service, Lorebook lorebook, String name, String text, Callable<Manuscript> book,
+                               Consumer<String> onText) {
+        this(service, lorebook, detachedEntry(lorebook, name, text), book, () -> {
+        }, onText);
+    }
+
+    private LoreGeneratorDialog(LoreGeneratorService service, Lorebook lorebook, LorebookEntry entry, Callable<Manuscript> book,
+                                Runnable onEntryChanged, Consumer<String> onText) {
         this.service = service;
         this.book = book;
         this.lorebook = lorebook;
         this.entry = entry;
         this.onEntryChanged = onEntryChanged;
+        this.onText = onText;
 
         setHeaderTitle(T.localized(GENERATE_LORE_ENTRY_S).formatted(StringUtils.defaultString(entry.getName())));
         setWidth("min(1200px, 90vw)");
@@ -125,7 +148,23 @@ public class LoreGeneratorDialog extends Dialog {
         selectPrompt(last != null && data.getGenerationPrompts().containsKey(last)
                 ? last : data.getGenerationPrompts().keySet().iterator().next());
         restoreEntryGeneration();
+        if (onText != null) {
+            // nothing of the lore is the text itself: the model sees it all
+            scopeGroup.setValue(LoreScope.ALL_LORE);
+            limitGroup.setValue(EntryLimit.ALL_ENTRIES);
+            limitGroup.setVisible(false);
+        }
         updateControls();
+    }
+
+    /** An entry that is not stored: it stands for the text, after all the entries of the lore. */
+    private static LorebookEntry detachedEntry(Lorebook lorebook, String name, String text) {
+        LorebookEntry entry = new LorebookEntry();
+        entry.setLorebook(lorebook);
+        entry.setName(StringUtils.defaultString(name));
+        entry.setPayload(StringUtils.defaultString(text));
+        entry.setOrder(Integer.MAX_VALUE);
+        return entry;
     }
 
     private void loadData() {
@@ -147,7 +186,7 @@ public class LoreGeneratorDialog extends Dialog {
         main.setPadding(true);
         main.getThemeList().add("spacing-xs");
 
-        if (StringUtils.isNotBlank(entry.getPayload())) {
+        if (onText == null && StringUtils.isNotBlank(entry.getPayload())) {
             Span warning = new Span(T.localized(THIS_LORE_ENTRY_ALREADY_HAS));
             warning.addClassName(CssStyles.NOTICE_WARNING);
             warning.setWidthFull();
@@ -250,7 +289,7 @@ public class LoreGeneratorDialog extends Dialog {
         add(main);
 
         exitButton = new Button(T.localized(EXIT), e -> close());
-        copyButton = new Button(T.localized(COPY_TO_LORE_ENTRY), e -> copyToEntry());
+        copyButton = new Button(T.localized(onText == null ? COPY_TO_LORE_ENTRY : USE_THE_TEXT), e -> copyToEntry());
         copyButton.setThemeName("primary");
         getFooter().add(exitButton, copyButton);
     }
@@ -545,6 +584,11 @@ public class LoreGeneratorDialog extends Dialog {
     // --- result ---
 
     private void copyToEntry() {
+        if (onText != null) {
+            onText.accept(LoreGeneratorService.unfence(compactionPane.content()));
+            close();
+            return;
+        }
         try {
             LorebookEntry fresh = lorebookEntryService.find(entry);
             fresh.setPayload(LoreGeneratorService.unfence(compactionPane.content()));

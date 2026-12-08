@@ -459,6 +459,7 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
         context.setNarrativeTense(manuscriptService.getTense(manuscript));
         context.setStyle(manuscriptService.getStyle(manuscript));
         context.setManuscriptName(manuscript.getName());
+        context.setManuscript(manuscript);
         context.setManuscriptDescription(manuscript.getDescription());
         context.setPickSeed(String.valueOf(manuscript.getId()));
         context.setGenerationType("normal");

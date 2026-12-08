@@ -34,6 +34,7 @@ Besides its own variables, every template can use:
 | `{{povCharacter}}`, `{{sceneSetting}}`, `{{presentCharacters}}`, `{{instructions}}` | The turn instructions of the part being written (for a summary: of the summarized part). |
 | `{{narrativePov}}`, `{{narrativeTense}}`, `{{style}}` | The book's narrative settings. |
 | `{{manuscriptName}}`, `{{manuscriptDescription}}` | The book's name and description. |
+| `{{temporary-npcs}}` | The checked NPCs of the book, when the [Temporary NPCs](../extensions/temporary-npcs.md) extension is installed. Other extensions can add variables too; the hints list them. |
 
 The hints popover (ⓘ) of every template field lists them too.
 

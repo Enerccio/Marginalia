@@ -326,7 +326,7 @@ application first:
 mvn install -DskipTests -pl marginalia -am   # in the repository root
 cd marginalia
 
-cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, story-notes, tts-reader, chineselocalization
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, story-notes, temporary-npcs, tts-reader, chineselocalization
 mvn package                       # target/chaptermarker-<version>.jar
 ```
 

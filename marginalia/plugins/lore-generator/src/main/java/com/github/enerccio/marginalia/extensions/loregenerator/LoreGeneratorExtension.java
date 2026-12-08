@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.extensions.loregenerator;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.UIConstants;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
@@ -39,6 +40,7 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.loregenerator.LoreGeneratorLocalization.*;
 
@@ -282,6 +284,27 @@ public class LoreGeneratorExtension implements ApplicationExtension {
         }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE);
         ComponentUtil.setData(grid, GENERATE_COLUMN_KEY, column);
         activeEditorGrids.add(grid);
+    }
+
+    /**
+     * Opens the generator for a text that another extension keeps (a temporary NPC, for example) instead of a lore entry: the
+     * model sees all the lore of the book, and *Use the text* hands the compacted text to {@code onText} (on the UI thread) and
+     * closes the window. Other extensions call it by reflection, so it takes only types of the JDK and of the application. Call it
+     * on the UI thread.
+     *
+     * @param book   the open book, whose lorebook is the lore
+     * @param name   what the text is about (an NPC's name), the title of the window
+     * @param text   the text it has now
+     * @param onText gets the generated text
+     * @return false when the book has no lorebook (nothing is opened)
+     */
+    public boolean openGenerator(Manuscript book, String name, String text, Consumer<String> onText) throws Exception {
+        Lorebook lorebook = loreGeneratorService.rootLorebook(book);
+        if (lorebook == null) {
+            return false;
+        }
+        new LoreGeneratorDialog(loreGeneratorService, lorebook, name, text, () -> book, onText).open();
+        return true;
     }
 
     private void openFromEditor(LorebookEntryEditor editor) {

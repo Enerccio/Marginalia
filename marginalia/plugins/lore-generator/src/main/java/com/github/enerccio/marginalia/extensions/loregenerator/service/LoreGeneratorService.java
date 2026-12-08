@@ -3,6 +3,8 @@ package com.github.enerccio.marginalia.extensions.loregenerator.service;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
+import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
@@ -80,6 +82,9 @@ public class LoreGeneratorService {
     private LorebookService lorebookService;
 
     @Autowired
+    private ManuscriptService manuscriptService;
+
+    @Autowired
     private LorebookEntryService lorebookEntryService;
 
     @Autowired
@@ -141,6 +146,13 @@ public class LoreGeneratorService {
             data.getGenerationPrompts().put(DEFAULT_GENERATION_PROMPT, T.defaults().generationPrompt());
         }
         return data;
+    }
+
+    /** The root lorebook of the book as it is stored now, null when the book has none. */
+    public Lorebook rootLorebook(Manuscript book) throws Exception {
+        Manuscript current = manuscriptService.find(book);
+        Manuscript source = current != null ? current : book;
+        return source.getLorebook() == null ? null : lorebookService.find(source.getLorebook());
     }
 
     /**

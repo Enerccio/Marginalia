@@ -43,6 +43,7 @@
     <module>marginalia/plugins/sillytavern-converter</module>
     <module>marginalia/plugins/state-tracker</module>
     <module>marginalia/plugins/story-notes</module>
+    <module>marginalia/plugins/temporary-npcs</module>
     <module>marginalia/plugins/tts-reader</module>
   </modules>
 

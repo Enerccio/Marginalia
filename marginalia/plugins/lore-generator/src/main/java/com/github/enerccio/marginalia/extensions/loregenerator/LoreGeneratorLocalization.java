@@ -54,6 +54,7 @@ public class LoreGeneratorLocalization extends PluginLocalizationBundle {
     public static final String THE_PROMPT_IS_EMPTY = "The prompt is empty";
     public static final String CHOOSE_A_MODEL = "Choose a model";
     public static final String COPIED_TO_THE_LORE_ENTRY = "Copied to the lore entry";
+    public static final String USE_THE_TEXT = "Use the text";
     public static final String ATTACHMENTS_IMAGES_AND_FILES = "Attachments (images and files sent with the generation)";
     public static final String ATTACHMENT = "attachment";
     public static final String UNKNOWN_TYPE = "unknown type";
@@ -254,6 +255,14 @@ public class LoreGeneratorLocalization extends PluginLocalizationBundle {
         de(COPY_TO_LORE_ENTRY, "In Lore-Eintrag kopieren");
         ko(COPY_TO_LORE_ENTRY, "로어 항목에 복사");
         it(COPY_TO_LORE_ENTRY, "Copia nella voce del lore");
+
+        ja(USE_THE_TEXT, "このテキストを使う");
+        zh(USE_THE_TEXT, "使用此文本");
+        fr(USE_THE_TEXT, "Utiliser le texte");
+        es(USE_THE_TEXT, "Usar el texto");
+        de(USE_THE_TEXT, "Text übernehmen");
+        ko(USE_THE_TEXT, "이 텍스트 사용");
+        it(USE_THE_TEXT, "Usa il testo");
 
         ja(PROMPT_SAVED, "プロンプトを保存しました");
         zh(PROMPT_SAVED, "提示词已保存");

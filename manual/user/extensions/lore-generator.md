@@ -18,6 +18,11 @@ With the extension installed, every row of the lorebook editor gets a wand butto
 the generator for that entry. If the entry already has content, the dialog says so at the top: copying the result to
 the entry replaces the content.
 
+Other extensions can open the same window for a text of their own: **Write with the Lore Generator** in the dialog of a
+[temporary NPC](temporary-npcs.md). The model then sees all the lore of the book, and **Use the text** takes the place of
+**Copy to Lore Entry**: it hands the compacted text back to that dialog and closes the window. Nothing is remembered
+with a lore entry.
+
 The [full-screen editor](../lorebooks/lorebooks.md#editing-in-full-screen) has the wand too: in every row of its list of
 entries, and as **Generate lore entry** in the name row of an entry tab. What you copy to the entry shows in its tab at once.
 Opened from a book (its *Lorebook* tab, or the lorebook tab of the story), the editor knows the book, so the book pays for

@@ -35,6 +35,7 @@ with the plugins.
 | [SillyTavern Converter](sillytavern-converter/README.md) | A tab next to the story with a SillyTavern chat to review and the turn details the model prepares from it, to put into the new turn form. |
 | [State Tracker](state-tracker/README.md) | The current state of the characters you choose (clothes, inventory, the weapon at hand, injuries, mood) in categories you define in your settings, kept per book and put into the prompt; the State tab of the story sidebar. Shares the library `story-tracker-common` with the Knowledge Tracker. |
 | [Story Notes](story-notes/README.md) | A small wiki in the story sidebar: pages with tags and `[[links]]` for plots, ideas and rules of the world, that commands, agents and the plot wizard of the Arc Outline can read and change (pages can be hidden from them). |
+| [Temporary NPCs](temporary-npcs/README.md) | Minor characters as a name and a text, kept for the user, a folder or a book, checked per book into the prompt (with the lore, before the instructions or as `{{temporary-npcs}}`); the Lore Generator can write them. |
 | [Read Aloud](tts-reader/README.md) | Reads a published book aloud in the viewer, with the speech synthesis of the browser. |
 
 ## Installing
@@ -59,7 +60,7 @@ mvn -N install                   # in the repository root: installs the parent P
 cd marginalia
 mvn install -DskipTests          # installs the application (and its classes JAR used by plugins)
 
-cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, tts-reader
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, temporary-npcs, tts-reader
 mvn package                       # target/chaptermarker-1.4.0.jar
 ```
 

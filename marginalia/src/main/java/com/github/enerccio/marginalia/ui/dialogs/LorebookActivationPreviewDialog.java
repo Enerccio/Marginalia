@@ -228,6 +228,7 @@ public class LorebookActivationPreviewDialog extends Dialog {
                 context.getVariables().loadFrom(TemplateVariables.Scope.LOCAL, last.getAttributes());
             }
             context.setManuscriptName(manuscript.getName());
+            context.setManuscript(manuscript);
             context.setManuscriptDescription(manuscript.getDescription());
             context.getVariables().loadFrom(TemplateVariables.Scope.GLOBAL, manuscript.getAttributes());
         }

@@ -373,6 +373,12 @@
       "source_sha": "3794971110447905905cfff6f5fc86fe929a86510757b72493941a7fe56b5d53",
       "translated_at": "2026-11-13T23:51:17Z"
     },
+    "user/extensions/temporary-npcs.md": {
+      "chunks": 1,
+      "model": "sonnet",
+      "source_sha": "1a2b8b755982ff0255cf3d6dd7d547dc1a9a9f570ce4aea6330bfd56df7c3a1c",
+      "translated_at": "2026-12-08T19:07:53Z"
+    },
     "user/extensions/tools.md": {
       "chunks": 1,
       "model": "haiku",

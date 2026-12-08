@@ -2,8 +2,13 @@ package com.github.enerccio.marginalia.domain.templates;
 
 import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.extensions.TemplatePropertyRegistry;
 import com.github.enerccio.marginalia.loc.M_L;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntFunction;
 
@@ -11,9 +16,12 @@ import java.util.function.IntFunction;
  * The context of the templates of a book: on top of the platform's {@link TemplateContext} (model, messages, variables)
  * what a story knows: the point of view character, who is present, the scene, the narrative settings, the book and the
  * summaries of the branch. The properties are the templates' fallbacks ({{povCharacter}} works in every template) and
- * the data of {@link StoryTemplateData}'s {{char}}, {{group}}, {{scenario}}, {{summary}}.
+ * the data of {@link StoryTemplateData}'s {{char}}, {{group}}, {{scenario}}, {{summary}}. The names extensions add
+ * ({@link TemplatePropertyRegistry}) are properties too, computed for {@link #getManuscript() the book}.
  */
 public class StoryTemplateContext extends TemplateContext {
+
+    private static final Logger log = LoggerFactory.getLogger(StoryTemplateContext.class);
 
     private String povCharacter;
     private String presentCharacters;
@@ -29,6 +37,13 @@ public class StoryTemplateContext extends TemplateContext {
      * none; looked up when a template asks, a long branch has many. {@code null} when the render has no branch.
      */
     private IntFunction<String> summaryLookup;
+    /** The book the templates are rendered for, {@code null} for a render without one (the values of extensions are then empty). */
+    private Manuscript manuscript;
+    /**
+     * The values of the extensions' properties this render has asked for, by name: each is computed once, so every template of
+     * a generation sees the same text. Shared with the copies {@link #fork()} makes (the estimation render and the real one agree).
+     */
+    private Map<String, Object> extensionValues = new HashMap<>();
 
     /** The story context of a context: a context of another kind (set from outside) knows no story. */
     public static StoryTemplateContext of(TemplateContext context) {
@@ -54,6 +69,8 @@ public class StoryTemplateContext extends TemplateContext {
             story.manuscriptDescription = manuscriptDescription;
             story.latestSummary = latestSummary;
             story.summaryLookup = summaryLookup;
+            story.manuscript = manuscript;
+            story.extensionValues = extensionValues;
         }
     }
 
@@ -71,8 +88,51 @@ public class StoryTemplateContext extends TemplateContext {
             case "style" -> new PropertyValue(style);
             case "manuscriptName" -> new PropertyValue(manuscriptName);
             case "manuscriptDescription" -> new PropertyValue(manuscriptDescription);
-            default -> super.property(name);
+            default -> {
+                PropertyValue value = super.property(name);
+                if (value != null) {
+                    yield value;
+                }
+                TemplatePropertyRegistry.Property extension = TemplatePropertyRegistry.find(name);
+                yield extension == null ? null : new PropertyValue(extensionValue(extension));
+            }
         };
+    }
+
+    /** The value of an extension's property for the book, computed on the first ask; empty without a book or when it fails. */
+    private Object extensionValue(TemplatePropertyRegistry.Property property) {
+        synchronized (extensionValues) {
+            if (extensionValues.containsKey(property.name())) {
+                return extensionValues.get(property.name());
+            }
+            Object value = "";
+            if (manuscript != null) {
+                try {
+                    Object computed = property.provider().value(manuscript);
+                    value = computed == null ? "" : computed;
+                } catch (Exception e) {
+                    // a template renders without the value rather than fail the generation
+                    log.warn("The template value {} of {} failed: {}", property.name(), property.owner(), e.getMessage(), e);
+                }
+            }
+            extensionValues.put(property.name(), value);
+            return value;
+        }
+    }
+
+    @Override
+    public Map<String, String> extraPropertyHints() {
+        Map<String, String> hints = super.extraPropertyHints();
+        for (TemplatePropertyRegistry.Property property : TemplatePropertyRegistry.all()) {
+            String description;
+            try {
+                description = property.description().get();
+            } catch (RuntimeException e) {
+                description = "";
+            }
+            hints.put(property.name(), description == null ? "" : description);
+        }
+        return hints;
     }
 
     @Override
@@ -169,6 +229,16 @@ public class StoryTemplateContext extends TemplateContext {
     /** Sets the description of the work being written ({{description}}). */
     public void setManuscriptDescription(String manuscriptDescription) {
         this.manuscriptDescription = manuscriptDescription;
+    }
+
+    /** The book the templates are rendered for, {@code null} when the render has none. */
+    public Manuscript getManuscript() {
+        return manuscript;
+    }
+
+    /** Sets the book the templates are rendered for: the values of the extensions' properties are computed for it. */
+    public void setManuscript(Manuscript manuscript) {
+        this.manuscript = manuscript;
     }
 
     /** The closest summary of the branch ({{summary}}). */

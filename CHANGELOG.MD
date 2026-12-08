@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Temporary NPCs** (new plugin `temporary-npcs`). Minor characters as a name and a text, kept for all your books, for a
+  folder or for one book, in a *Temporary NPCs* tab of the story sidebar with a search. A check box per book puts an NPC
+  into the prompt of the book's turns: with the lore, before the instructions of the turn, or only where a template has
+  `{{temporary-npcs}}`. The Lore Generator, when installed, writes the text of an NPC in its own window from the lore of the book (Lore Generator: the window can take a text that is not a lore entry, *Use the text* hands it back; `LoreGeneratorExtension.openGenerator` for other plugins).
+- **Template values of extensions.** An extension can add a variable to every template of a book
+  (`TemplatePropertyRegistry.register(owner, name, description, provider)`, computed once per render for the book of the
+  `StoryTemplateContext`, which now has `getManuscript()`); the template editors know the name and list it in their hints
+  (platform: `TemplateContext.extraPropertyHints()`).
+
 ## [1.11.0] - 2026-12-08
 
 ### Added
