@@ -23,6 +23,7 @@ covers:
   - marginalia/commons-extensions/place-provider/src/main/java/com/github/enerccio/llmc/extensions/placeprovider/PlaceProviderToolProvider.java
   - marginalia/commons-extensions/place-provider/src/main/java/com/github/enerccio/llmc/extensions/placeprovider/PlaceProviderExtension.java
   - marginalia/plugins/conlang-translator/src/main/java/com/github/enerccio/marginalia/extensions/conlangtranslator/service/NameGeneratorBridge.java
+  - marginalia/plugins/temporary-npcs/src/main/java/com/github/enerccio/marginalia/extensions/temporarynpcs/service/LoreGeneratorBridge.java
 verified: 27bd28097
 ---
 
@@ -234,6 +235,9 @@ application types. There is no compiler between the two, so treat the class name
 contract: keep them stable, say so in the README of the plugin, and when you must change them, change the callers in the same
 commit. The offering extension does not need to know who calls it. The Name generator is such an extension: other plugins add categories
 of their own to it (`registerWords`, `registerGenerator`, `unregister`, `unregisterAll` on `NameGeneratorExtension`, JDK types and `Bundle` only), see its README.
+The Lore Generator is another: `LoreGeneratorExtension.openGenerator(Manuscript, String, String, Consumer<String>)` opens its window for a text that
+is not a lore entry and hands the text the author takes back to the callback; the Temporary NPCs plugin calls it through its
+`LoreGeneratorBridge` for the text of an NPC.
 (The Name generator and the Name provider had `categories()`,
 `newFunctions()` and `functions()` for the bridges; they are gone, their suites are offered through `ToolService`.)
 
