@@ -171,6 +171,8 @@ To add one: implement `Migration`, register the bean in the `migrations` list of
 | V30 | `V30__gpu_used_outside.sql` | `gpus.used_outside boolean not null default 0`: a GPU that is also used outside Marginalia runs the acquire steps of a lock before every job. |
 | V31 | `V31__api_keys.sql` | New table `api_keys` (`name`, `keyPrefix` unique, `secretHash`, the owner `userId`, extended content) with the index `ix_api_keys_owner` (`userId`, `is_deleted`) and `api_keys_SEQ`: the keys of the [HTTP API](api.md) (`ApiKey`), only a SHA-256 hash of the secret is stored. |
 | V32 | `V32__gpu_lock_always_steps.sql` | New ordered join table `gpu_lock_always_steps` (`lock_id`, `step_id`, `ordinal`): the steps a [GPU lock](https://enerccio.github.io/llm-vaadin-commons/gpu-locks/#the-model) runs before every job, whether the GPU holds it or not (`GpuLock.alwaysSteps`). Copied into the platform's test schema as `V2__gpu_lock_always_steps.sql`. |
+| V33 | `V33__resource_extended.sql` | `resources.extendedContent` and `_fulltext`: a `Resource` is an `ExtendableEntity`, extensions keep their own data about a file in its attributes (`_fulltext` stays empty, files are not searched). |
+| V34 | `V34__gpu_card_arbiter.sql` | The card arbiter of a GPU (gpu-control's `/gpu/lease`, through which programs that share the card take turns): `gpus.arbiter_url` and `arbiter_token` (encrypted with the key of the installation); what the card must hold for a lock: `gpu_locks.card_models` (models of the `llama-server` router) and `card_containers`. |
 
 ### Rules
 

@@ -314,7 +314,7 @@ plugins, see [HTTP hooks](plugins/libraries/http-hooks.md)),
 | `.../spring/container-config.xml` | Localization, configuration, `applicationPoint`, `sessionManager`, session beans, application initializer. |
 | `.../spring/datasources-config.xml` | Data source, Flyway, JPA, transaction manager. |
 | `.../spring/services-config.xml` | Repositories, services, generation steps, extensions. |
-| `src/main/resources/migration/V<n>__<name>.sql` | Flyway migrations - currently `V1__initial` to `V25__lorebook_protocol_sharing`. |
+| `src/main/resources/migration/V<n>__<name>.sql` | Flyway migrations, listed in [Database & migrations](database.md#migrations). |
 | `src/main/resources/logback.xml` | Logging for development (IDE, `mvn jetty:run`) - `DEBUG`. |
 | `src/main/resources-release/logback.xml` | Logging packaged into the WAR instead - `INFO` (see [Packaging & releases](packaging.md#the-war)). |
 | `src/main/resources-release/META-INF/build-info/woven.properties` | Only in the WAR: says that the build wove the `@Extendable` classes, so no agent is installed at start (see [`@Extendable`](plugins/extendable.md)). |
@@ -354,6 +354,7 @@ in `src/main/bundles/`, `node_modules/`, `package.json` and the Vite configurati
 | `installer.xml` | Ant targets that make the installers (`plain`, `full`) with jpackage, called from the `desktop` profile. |
 | `icons/marginalia.{icns,ico,png}` | The desktop app icon: `--icon` of jpackage (per OS) and the tray icon. Made from `src/main/webapp/icons/icon.svg`. |
 | `bin/marginalia`, `bin/marginalia.bat` | Start scripts of the portable folder (bundled runtime + JVM options + `MARGINALIA_JAVA_OPTS`). |
+| `macos/` | Signing and notarizing on macOS: `entitlements.plist` (the hardened runtime of the app image), `sign-natives.sh` (signs the native libraries inside the JARs), `notarize.sh` (submits the dmgs to Apple and staples them). See [Packaging & releases](packaging.md). |
 
 Built only by the `desktop` profile. See [Packaging & releases](packaging.md).
 
@@ -394,7 +395,7 @@ Each plugin is a Maven project with `bundle` packaging and the same layout:
 
 ```
 plugins/<name>/
-├── pom.xml          depends on io.github.enerccio:marginalia:1.8.0:classes (provided)
+├── pom.xml          depends on io.github.enerccio:marginalia:<version>:classes (provided)
 ├── README.md        user documentation
 └── src/main/java/com/github/enerccio/marginalia/extensions/<name>/
     ├── <Name>Activator.java   OSGi BundleActivator - registers the extension service
@@ -411,7 +412,7 @@ plugins/<name>/
 | Author's Note | `extensions.authorsnote` | Model, service, a sidebar panel, a generation listener and a macro command (`authors-note`). |
 | Beta Readers | `extensions.betareaders` | Model (`BetaChat` with its `BetaMessage`s and `ChatPersona`s, the `Persona` library and the `Medium`s, the settings and the data a book keeps, the kinds of a message: said, scene, presence), service (`BetaReadersService` with the store, `ChatRunner` that asks the model, `PromptBuilder` for the system prompt and the story it sends, `PartsTracker` for what the personas have read, `ReplyReader` / `BetaSchemas` / `TextFormat` for the answer in a schema or as text, `PersonaWriter`, `BetaReadersInherited` for the settings a book and a folder inherit), UI (the tab `BetaReadersView`, `ChatPanel` and its message cards, the dialogs of a new chat, of its settings, of the persona and medium libraries and of who is present). |
 | Chapter Marker | `extensions.chaptermarking` | Activator and extension only - the smallest example. |
-| Character Tracker | `extensions.charactertracker` | Model (characters, relationships, the in-memory `CharacterBook`), service, a sidebar tab, dialogs (character, import from the lorebook, relationship map on `GraphView`) and `charactertracker.css`. |
+| Character Tracker | `extensions.charactertracker` | Model (characters, relationships, the in-memory `CharacterBook`, the user's `CharacterTrackerSettings`), service, a sidebar tab, dialogs (character, import from the lorebook, relationship map on `GraphView`) and `charactertracker.css`. `lore`: the import read by a model (`LoreCharacterImport`: the prompt, requests cut to the model's context, the structured answers `ExtractedCast` / `ExtractedCastWithRelations` of `ExtractedCharacter` and `ExtractedRelation`, merged by name), `LoreImportDialog` and the settings panel `CharacterTrackerSettingsForm`. |
 | Image Generator | `extensions.imagegenerator` | Model (`ImageSettings`, `BackendConfig` with its `HttpHook`s), service (`ImageBackend` with `ComfyUiBackend` and `OpenAiImagesBackend`, `WorkflowTemplate`, `ImageJob` that holds the GPU lock for one image, `HookRunner`, `UrlGuard`, `ImageGeneratorService`), the window (`ImageGeneratorDialog`), `ImageSettingsForm` (the panel of the extension settings) and `image-generator.css`; has unit tests with fake ComfyUI and OpenAI servers. |
 | Instruction Exporter | `extensions.instructionexporter` | Activator and extension only. |
 | Knowledge Tracker | `extensions.knowledgetracker` | Model (`KnowledgeState` in the book's attributes: tracked characters, items, people met, the cursor and the processed list; it is the `TrackerProgress` of the shared processor and does the "has met" pass), `block` (`KnowledgeBlockBuilder`), `extract` (the request to the model and its numbering, the checking of the answer into a change set, applying reviewed changes, `RunCommit`, the log of automatic changes with its revert, and the tidy pass: `TidyPrompt`, `TidyAnswer`, `TidyChangeSetBuilder`, `TidyTrigger`; pure, no Spring), services (state, prompt, processing, `ExtractionService` that asks the model, `KnowledgeSteps`: what a run of the library's `TrackerRun` does for the Knowledge Tracker), `KnowledgeRunScreens` (the library's progress panel and review with the rows of knowledge), `KnowledgeTrackerCommands` (including a macro command and commands that ask, which are `async`), a sidebar tab and two dialogs, the mass changes window (`MassChangesDialog`) and the export and import as JSON (`KnowledgeTransfer`). The extension also listens to `BEFORE_PREPARE_CONTENT`, `AFTER_PREPARE_PAYLOAD` and `AFTER_CLEANUP`. Embeds [`story-tracker-common`](plugins/libraries/story-tracker-common.md) (the processor over the branch, `PresentCharacters`, `PayloadInsertion`, `PartReader`). |
@@ -439,8 +440,8 @@ See [Plugin development](plugins/index.md).
 
 | Path | |
 |---|---|
-| `marginalia-1.8.0.war`, `marginalia-1.8.0/` | The WAR and its exploded form. |
-| `marginalia-1.8.0-classes.jar` | Classes for plugin builds. |
+| `marginalia-<version>.war`, `marginalia-<version>/` | The WAR and its exploded form. |
+| `marginalia-<version>-classes.jar` | Classes for plugin builds. |
 | `classes/`, `test-classes/` | Woven classes. |
 | `dev-bundle/`, `sw.ts`, `vaadin-dev-server-settings.json` | Vaadin frontend build files. |
 | `surefire-reports/`, `test-home/` | Test reports and test data folders. |

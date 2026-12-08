@@ -15,7 +15,7 @@ verified: f3b2ecb3b
 
 An extension that needs to attach something to a **passage of the text** of a part (the Conlang Translator keeps the English source of a
 translated speech; a glossary plugin could keep a hint) does not have to follow the text itself. The core already does that for the
-annotations of the author, and since 1.7.0 it does it for any kind of passage: the offsets move through the author's edits, the passage is found
+annotations of the author, and of any other kind of passage: the offsets move through the author's edits, the passage is found
 again by its quote when the part is generated again, goes with a merge, is copied to a branch, goes to the trash and to backups.
 
 A passage of an extension is a row of `AnchoredPassage` (the table of the annotations, see [the model](../domain-model.md#anchoredpassage)) with a

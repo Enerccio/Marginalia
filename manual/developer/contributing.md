@@ -150,7 +150,7 @@ See the [checklist for a new test](testing.md#checklist-for-a-new-test).
 To try a **prompt on a real model** (a reasoning model needs a big output budget: its thinking counts against `max_tokens`), `tools/LocalLlm.java` (one file, JDK and `sqlite3` only,
 no build) sends one chat completion to the AI set up in your dev database `~/.marginalia/marginalia.sqlite`, reading the key from there and never printing it:
 `java tools/LocalLlm.java --list`, then for example `java tools/LocalLlm.java --system-file sys.txt --user-file scene.txt --samples 3`. The other options (`--json-schema`,
-`--reasoning` to show the thinking, `--extra` for more raw JSON members of the request) are listed at the top of the file. Say "3 of 3 samples", not rates, and write down the model and the token numbers with the result.
+`--reasoning` to show the thinking, `--base` for another address than the AI's (its key and model, another server), `--extra` for more raw JSON members of the request) are listed at the top of the file. Say "3 of 3 samples", not rates, and write down the model and the token numbers with the result.
 
 To run the application on **Claude** in development, the platform's `java marginalia/platform/tools/ClaudeProxy.java` (one file, JDK only) is
 an OpenAI-compatible server on `http://127.0.0.1:8099/v1` whose answers come from the `claude` command line tool, logged in as you. Add an
@@ -166,7 +166,7 @@ installing them. `tools/version_from_tag.sh` sets every POM to the version of a 
 
 `tools/update-watcher` is the host side of *Admin → Update* of a Docker installation: `watch.sh` runs `bin/rebuild.sh` when the application asks for it, `install.sh` makes it systemd units (see [Packaging](packaging.md)).
 
-`tools/gpu-control` is a small controller (Python standard library, `gpu_control.py`, with its own README, compose file and tests) that starts and stops the containers that take turns on one GPU (a speech server, ComfyUI), behind a Docker socket proxy, and unloads the models of a `llama-server` router except the ones a caller keeps (`POST /llama/unload`); the acquire and release steps of a [GPU lock](plugins/gpu-locks.md) call it (through LiteLLM pass-throughs), see [Setting up the speech server](../user/extensions/audiobook-server.md). `tools/workset_run.sh` runs the dataset harness with the plugins on the classpath ([The dataset book](testing.md#the-dataset-book)).
+`tools/gpu-control` is a small controller (Python standard library, `gpu_control.py`, with its own README, compose file and tests) that starts and stops the containers that take turns on one GPU (a speech server, ComfyUI), behind a Docker socket proxy, and unloads the models of a `llama-server` router except the ones a caller keeps (`POST /llama/unload`); the acquire and release steps of a [GPU lock](plugins/gpu-locks.md) call it (through LiteLLM pass-throughs). It can also be the **card arbiter** of a GPU: programs that share the card hold a lease on the WebSocket `/gpu/lease` (first come, first served), and gpu-control itself switches the card to what the next holder needs before it gives it the lease ([GPU locks](plugins/gpu-locks.md)); see [Setting up the speech server](../user/extensions/audiobook-server.md). `tools/workset_run.sh` runs the dataset harness with the plugins on the classpath ([The dataset book](testing.md#the-dataset-book)).
 
 ## Documentation
 

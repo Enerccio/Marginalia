@@ -72,11 +72,11 @@ The shortest path from a fresh clone to a running instance:
 
 ```sh
 git clone --recurse-submodules https://github.com/Enerccio/Marginalia.git
-cd Marginalia/marginalia
-mvn package -DskipTests                     # target/marginalia-1.9.0.war
+cd Marginalia
+mvn package -DskipTests -pl marginalia -am  # the platform, then marginalia/target/marginalia-<version>.war
 ```
 
-Deploy `target/marginalia-1.9.0.war` (or the exploded `target/marginalia-1.9.0/` folder) to Tomcat 11 or Jetty 12,
+Deploy `marginalia/target/marginalia-<version>.war` (or the exploded `marginalia/target/marginalia-<version>/` folder) to Tomcat 11 or Jetty 12,
 or use `docker compose up --build` from the repository root. [Building from source](building.md#running-locally) has
 the details.
 

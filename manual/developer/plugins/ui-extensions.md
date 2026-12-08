@@ -84,7 +84,7 @@ copies the text with `navigator.clipboard.writeText` (plugins keep their own scr
 ### Tools in the summaries overview
 
 `SummariesDialog` (the overview of the summaries, opened from the **Summaries** item) has a menu bar above its
-grid, with the items *Search and Replace*, *Resummarize all summaries*, *Export Summaries*, *Import Summaries* and *Revalidate all summaries* (from 1.7.0) of the application in it; a summary that no longer describes the story has another background and a *Revalidate* button in its row. Decorate `populateMenuBar(bar)` on leave and add items to the argument `bar`. A new dialog (and menu bar) is
+grid, with the items *Search and Replace*, *Resummarize all summaries*, *Export Summaries*, *Import Summaries* and *Revalidate all summaries* of the application in it; a summary that no longer describes the story has another background and a *Revalidate* button in its row. Decorate `populateMenuBar(bar)` on leave and add items to the argument `bar`. A new dialog (and menu bar) is
 created every time the overview opens, so the decorator runs for each of them. The dialog's fields (`manuscript`,
 `treeGrid`) are reachable by reflection; to reload the grid after your tool changed the summaries, close and reopen
 the dialog, or call its private `refresh()` with `callReflectiveMethod`.
@@ -113,15 +113,15 @@ if (leftBar != null && book != null && ComponentUtil.getData(leftBar, KEY) == nu
 
 The tab dock (and so the plugin's component) lives as long as the story part, a redraw does not recreate it.
 
-`leftBar` is a `TabDock` (`ui.widgets`; since 1.3.0, before it was a `VTabSheet`): on the desktop the user can drag its tabs
-into panels of their own, stacked or side by side, and `add`/`remove` find the tab wherever it is now. Since 1.5.0 the story
+`leftBar` is a `TabDock` (`ui.widgets`): on the desktop the user can drag its tabs
+into panels of their own, stacked or side by side, and `add`/`remove` find the tab wherever it is now. The story
 itself is a tab of this dock (the id `story`), so the dock is the whole editor and the user may put the story and your tab in
 any arrangement; a tab the saved layout does not know still lands in the first sheet, the sidebar of a new book. A tab that
 is not the selected one of its sheet is hidden and its content disabled (the sheet does that), so do not expect events from your
 component then; `leftBar.select(id)` shows a tab. Give the tab a **stable id** of your own
 (`add(id, caption, content)`, not the localized caption): the layout the user made is saved with the book by these ids, and
 a tab added later or after the extension was off lands where the user left it. `add(caption, content)` uses the caption as
-the id. Since 1.6.0 every tab has a minimize button, and a minimized tab is an icon in the bar of the dock: a colored
+the id. Every tab has a minimize button, and a minimized tab is an icon in the bar of the dock: a colored
 circle with a glyph or with one or two letters, made by `TabDockIcons`. `add(id, caption, icon, content)` takes a `TabDockIcon`:
 `TabDockIcon.glyph("<path d='...'/>")` draws your own glyph (SVG elements on a 24 x 24 grid, drawn as a white 2 px round
 stroke without fill; set `fill='white'` on a solid element), `TabDockIcon.letters("SQ")` gives letters (so does
@@ -375,11 +375,11 @@ Plugin dialogs and components are ordinary Vaadin classes in the bundle. Annotat
 services. Follow the application's conventions ([User interface → Conventions](../ui.md#conventions)).
 
 A plugin that keeps turn details (scene setting, POV character, present characters, instructions) can let the author make
-one turn of two with `MergeTurnsDialog` (`ui.widgets`, since 1.8.0): `new MergeTurnsDialog(loc, header, first, second, maxTitleLength, onMerge).open()`
+one turn of two with `MergeTurnsDialog` (`ui.widgets`): `new MergeTurnsDialog(loc, header, first, second, maxTitleLength, onMerge).open()`
 with two `MergeTurnsDialog.Turn` records (a `null` title leaves the title field out); the fields are filled by
 `utils.TurnDetailsMerge` and `onMerge` gets the edited turn and returns whether the dialog may close.
 
-The list of such turns looks and works like the Planner's if each turn is a `TurnRow` (`ui.widgets`, since 1.8.0, the Converter does it for its turn
+The list of such turns looks and works like the Planner's if each turn is a `TurnRow` (`ui.widgets`; the Converter does it for its turn
 details): `TurnRow.builder(content)` with `done(done, tooltip, onDone)` (the box that says the turn is written), `onClick(tooltip, run)` (a click
 on the content), `current(boolean)` (marks the row the *next unchecked* button went to) and the buttons `moveUp`, `moveDown`, `insert`, `merge`, `edit`
 and `delete`, each a `TurnRow.Action(tooltip, enabled, run)`; a button without an action is left out; `build()` returns the row, a `HorizontalLayout`.

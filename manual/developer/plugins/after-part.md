@@ -14,7 +14,7 @@ covers:
 What a book does with a part once it was generated (notes, a redraft, a translation, the knowledge, audio) is the **second phase of
 the generation**: when a generation of the author completed (from the page or the command bar; never for an agent, which does these
 steps by its own commands), the engine goes through the **stages** of `AfterPart` on the server, with no page needed, and every step
-bound to a stage runs in its turn. A plugin binds a step instead of decorating `AutoAnnotate.finished` (deprecated since 1.8.0).
+bound to a stage runs in its turn. A plugin binds a step instead of decorating `AutoAnnotate.finished` (deprecated).
 
 ```java
 @Autowired

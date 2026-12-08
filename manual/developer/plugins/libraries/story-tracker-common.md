@@ -70,7 +70,7 @@ would undo nothing and the first run could never be undone.) `TrackerCheckpoints
   last `KEEP` (then one file more than the limit), so a run of more requests than the limit, each with its checkpoint, can always be undone as a whole.
   `CheckpointsPanel` labels that row (*the latest run starts here*).
 - The metadata is in the file name, `<tracker>.checkpoint.<kind>.<added>.<retracted>.<part uuid>.before[.start].json.gz` (`.start` for `runStart`), so `list` (newest first) opens no
-  file and ignores the other files of the book. Files without `.before` (earlier 1.9.0 builds) hold the state after their run, `Checkpoint.before`
+  file and ignores the other files of the book. Files without `.before` (written by older versions of the plugins) hold the state after their run, `Checkpoint.before`
   is `false` for them. `onBranch` keeps those whose part is on the active branch, with its position (0 for `START`, on every branch).
 - `restore(files, id, branch, current, currentCursor, restorer)`: `GONE` (no such checkpoint, or the file is unreadable or does not name the part),
   `NOT_ON_BRANCH`, else it stores `current` as a `RESTORE` checkpoint (so the return can be undone), hands the stored state to the tracker's

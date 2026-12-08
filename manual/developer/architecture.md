@@ -233,6 +233,12 @@ application context is active and `SELECT 1` runs on the data source, else `503`
 "database":...}`; the context that is still starting counts as down. `HEAD` is answered without a body. It reveals no
 version or other detail, the cause of a failure is in the log. The Docker `HEALTHCHECK` uses it.
 
+**HTTP API and the login of clients.** `WebappApplicationInitializer` also maps the platform's `ApiServlet` (`/api/*`) and
+`OAuthServlet` (`/oauth/*` and the OAuth metadata; 404 / 503 while the administrator offers no device login). The beans of
+what the administrator offers (`ApiAccessServiceImpl`) and of the device codes (`DeviceAuthorizationServiceImpl`) are in
+`services-config.xml`, the address devices are sent to (`apiConfiguration`, `marginalia.api.public-url`) in
+`container-config.xml`; see [HTTP API](api.md).
+
 ## User interface
 
 ```mermaid
@@ -261,7 +267,9 @@ flowchart TB
 - `Main` shows the login (or the *create administrator* dialog on an empty installation), restores a saved login
   from cookies, and after login replaces its content with the `DesktopWorkspace` (the implementation of the `Workspace`
   interface), then restores the autosaved state of the workspace (the tab, the open book...) with
-  `restoreAutosaved()`; see [Remembering where the user was](ui.md#remembering-where-the-user-was). It also adds the
+  `restoreAutosaved()`; see [Remembering where the user was](ui.md#remembering-where-the-user-was). A device of the OAuth device
+  login sends the user to `/?device=<code>`: after the login `Main` opens `DeviceApprovalDialog` for it (and replaces the
+  address, so a reload does not ask again). It also adds the
   `HelpAssistantWidget` (the round robot button with the chat panel, hidden while the
   [help assistant](services.md#the-help-assistant) is off). The classes of the UI describe themselves to the assistant's model
   through `LLMInteract`, see [Letting the help assistant see the UI](ui.md#letting-the-help-assistant-see-the-ui). After it

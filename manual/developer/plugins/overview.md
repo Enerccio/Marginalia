@@ -53,7 +53,7 @@ of your own outside the repository drops that `<parent>`, gives its `<version>` 
     <dependency>
         <groupId>io.github.enerccio</groupId>
         <artifactId>marginalia</artifactId>
-        <version>1.5.0</version>
+        <version>1.11.0</version>             <!-- the version of the application you build against -->
         <classifier>classes</classifier>
         <scope>provided</scope>
     </dependency>

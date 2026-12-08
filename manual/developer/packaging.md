@@ -27,7 +27,7 @@ For everyday builds see [Building from source](building.md).
 
 ```mermaid
 flowchart LR
-    src["marginalia/ sources"] --> war["marginalia-1.9.0.war"]
+    src["marginalia/ sources"] --> war["marginalia-<version>.war"]
     war --> docker["Docker image<br/>Jetty 12 + WAR"]
     war --> desktop["Desktop distribution<br/>jlink runtime + Jetty + WAR + launcher"]
     desktop --> portable["portable archive<br/>marginalia-&lt;v&gt;-&lt;os&gt;-&lt;arch&gt;"]
@@ -48,7 +48,7 @@ flowchart LR
 
 ## The WAR
 
-`mvn package` in `marginalia/` produces `target/marginalia-1.9.0.war` (see
+`mvn package` in `marginalia/` produces `target/marginalia-<version>.war` (see
 [Building the application](building.md#building-the-application)). The WAR always runs in Vaadin production mode:
 `build-frontend` writes the production `flow-build-info.json` into it, and a development one left in
 `src/main/resources` is never packaged (see [Development and production mode](building.md#development-and-production-mode)).
@@ -178,12 +178,12 @@ Outputs in `target/desktop/`:
 
 | Path | |
 |---|---|
-| `marginalia-1.9.0/` | The portable folder: `bin/marginalia`, `bin/marginalia.bat`, `app/`, `server/`, `runtime/`. |
+| `marginalia-<version>/` | The portable folder: `bin/marginalia`, `bin/marginalia.bat`, `app/`, `server/`, `runtime/`. |
 | `package/` | The app image: `Marginalia.app` (macOS), `Marginalia/Marginalia.exe` (Windows), `Marginalia/bin/Marginalia` (Linux). |
-| `marginalia-1.9.0-<os>-<arch>.tar.gz` / `.zip` | Archive of the portable folder (`.zip` on Windows). |
-| `marginalia-1.9.0-<os>-<arch>-app.tar.gz` / `.zip` | Archive of the app image. |
-| `marginalia-1.9.0-<os>-<arch>.deb` / `.dmg` / `.msi` | The installer: `.deb` on Linux, `.dmg` on macOS, `.msi` on Windows. |
-| `marginalia-1.9.0-<os>-<arch>-full.deb` / `.dmg` / `.msi` | The installer with the plugins (only when `desktop.skipFull=false`). |
+| `marginalia-<version>-<os>-<arch>.tar.gz` / `.zip` | Archive of the portable folder (`.zip` on Windows). |
+| `marginalia-<version>-<os>-<arch>-app.tar.gz` / `.zip` | Archive of the app image. |
+| `marginalia-<version>-<os>-<arch>.deb` / `.dmg` / `.msi` | The installer: `.deb` on Linux, `.dmg` on macOS, `.msi` on Windows. |
+| `marginalia-<version>-<os>-<arch>-full.deb` / `.dmg` / `.msi` | The installer with the plugins (only when `desktop.skipFull=false`). |
 
 `<os>` is `linux`, `macos` or `windows`, `<arch>` is Java's `os.arch` (`aarch64`...), except that `amd64` is written `x86_64` on every system. Archives are made with
 `tar` so the executable bits of the launchers survive.
@@ -217,7 +217,7 @@ picks the file for the OS (`desktop.icon`) for `jpackage --icon`, and copies the
 icon. The browser favicon is `AppShellConfig` (SVG) plus the PNG that Vaadin's `@PWA` reads from `icons/icon.png`.
 
 The JVM option `--enable-native-access=ALL-UNNAMED` (for SQLite) is passed by `jpackage --java-options` and by the
-scripts in `bin/`. The options of the extension agent are no longer among them: the `@Extendable` classes of the WAR
+scripts in `bin/`. No agent options are passed: the `@Extendable` classes of the WAR
 are woven by the build and the packaged application installs no agent (the modules `jdk.attach` and
 `java.instrument` stay in the runtime image for `-Dmarginalia.extendable.agent=true`, see
 [@Extendable hooks](plugins/extendable.md#instrumentation)). The scripts add `MARGINALIA_JAVA_OPTS`. Keep the three places in sync - the `desktop.javaOptions` property
@@ -251,7 +251,7 @@ mvn -Pdesktop -DskipTests package -pl marginalia -am \
 | The app images (`Marginalia.app`, plain and full) | `jpackage --mac-sign --mac-app-image-sign-identity ... --mac-entitlements src/desktop/macos/entitlements.plist`: the runtime, the launcher and the bundle, with the hardened runtime. The entitlements let the JVM compile code (`allow-jit`, `allow-unsigned-executable-memory`) and load the native libraries the JARs unpack (`disable-library-validation`). |
 | The dmgs | `codesign` after `jpackage` (target `sign-dmg`). |
 
-Without `desktop.macSignIdentity` (or empty, or not on macOS) nothing is signed, as before; the portable folder is never
+Without `desktop.macSignIdentity` (or empty, or not on macOS) nothing is signed; the portable folder is never
 signed as a whole (its WAR has the signed libraries). The conditions are in two places, the `desktop-distribution`
 execution of `pom.xml` and the `init` target of `installer.xml`: keep them in sync.
 
@@ -290,7 +290,7 @@ one exact version of the application:
 ```sh
 mvn -N install                            # the parent POM in the repository root
 cd marginalia && mvn install -DskipTests
-cd plugins/reviewer && mvn package        # target/reviewer-1.9.0.jar
+cd plugins/reviewer && mvn package        # target/reviewer-<version>.jar
 ```
 
 A plugin that uses a shared library (the two translators, which embed `translator-common`; the Knowledge Tracker and the State Tracker, which embed `story-tracker-common`; the Image Generator and the Audiobook, which embed `http-hooks`) needs the library installed first:
@@ -449,12 +449,12 @@ the first time it is pushed; make it public in the package settings on GitHub so
 5. **Tag.** Commit, then create and push the tag:
 
    ```sh
-   git tag v1.9.0
-   git push origin master v1.9.0
+   git tag v<version>
+   git push origin master v<version>
    ```
 
-6. **Release.** Create the GitHub release for the tag (by hand or `gh release create v1.9.0`) with the release
-   notes. `desktop.yml` attaches the desktop archives and installers (twenty files) when its matrix finishes, `server.yml` the WAR and the
+6. **Release.** Create the GitHub release for the tag (by hand or `gh release create v<version> --notes-file <the version's CHANGELOG section>`) with the
+   release notes: the section of the version in `CHANGELOG.MD`. `desktop.yml` attaches the desktop archives and installers (twenty files) when its matrix finishes, `server.yml` the WAR and the
    plugin JARs and pushes the Docker image - whichever finishes first creates the release if it doesn't exist yet
    (`softprops/action-gh-release`).
 7. **Plugins.** The plugin versions must match the application version (point 1); the JARs are attached

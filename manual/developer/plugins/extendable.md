@@ -175,13 +175,13 @@ whose return type, arguments or locals changed, declared fields that were remove
 and classes that were added.
 
 ```sh
-python3 tools/plugin_api_diff.py v1.7.0                 # v1.7.0 -> HEAD
-python3 tools/plugin_api_diff.py v1.6.0 v1.7.0          # two revisions
-python3 tools/plugin_api_diff.py v1.7.0 --worktree      # v1.7.0 -> the files on disk, uncommitted work included
-python3 tools/plugin_api_diff.py v1.7.0 --breaking      # only what can break a plugin
-python3 tools/plugin_api_diff.py v1.7.0 --changelog     # Markdown for the CHANGELOG
-python3 tools/plugin_api_diff.py v1.7.0 --check         # exit code 1 when something was removed or changed
-python3 tools/plugin_api_diff.py v1.7.0 --check-from    # exit code 1 when `from` was not raised for a change
+python3 tools/plugin_api_diff.py v1.11.0                 # v1.11.0 -> HEAD
+python3 tools/plugin_api_diff.py v1.10.0 v1.11.0         # two revisions
+python3 tools/plugin_api_diff.py v1.11.0 --worktree      # v1.11.0 -> the files on disk, uncommitted work included
+python3 tools/plugin_api_diff.py v1.11.0 --breaking      # only what can break a plugin
+python3 tools/plugin_api_diff.py v1.11.0 --changelog     # Markdown for the CHANGELOG
+python3 tools/plugin_api_diff.py v1.11.0 --check         # exit code 1 when something was removed or changed
+python3 tools/plugin_api_diff.py v1.11.0 --check-from    # exit code 1 when `from` was not raised for a change
 ```
 
 `--check-from` compares `from` of every added or changed method, and of every changed field, with the version of the
@@ -430,7 +430,7 @@ checked:
 
 ```
 Extension: chaptermarker.jar
-Bundle: chaptermarker 1.5.0
+Bundle: chaptermarker 1.11.0
 Verified: 2026-10-10T18:18:31.781673Z
 Result: INVALID
 

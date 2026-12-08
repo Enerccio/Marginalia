@@ -70,6 +70,7 @@ optional (`null` = the default):
 |---|---|---|
 | `ai`, `protocol` | The book's | Generate with another model, e.g. a specialist model of an agent. Only this generation uses them, the book is never changed (and the steps' saves persist nothing about them). `withModel(ai, protocol)`. |
 | `context` | `ThreadCopyRequestAttributes.create()`, a copy of the calling thread's session | A `RequestAttributes` that resolves the session scoped beans (the user) for a caller without an HTTP request, such as a background run. `withContext(attributes)`. |
+| `pausedWith` | none | The run whose pause also holds what follows the part: the planner's *Write automatically* passes its own run, so Pause on its entry holds the steps after the scene's part too. `withPausedWith(run)`. |
 | `page` | `UI.getCurrent()` of the calling thread | The page (a Vaadin `UI`) the run of the generation belongs to, for a caller on another thread that starts it for a page: the commands of the story's command bar. A closed page stops it, and what follows the part opens its windows there. `withPage(ui)`. |
 
 If there is neither a request nor a `context`, the call throws `IllegalStateException`.
@@ -429,10 +430,10 @@ When a generation **completed** (`OUTCOME` is `COMPLETED`, the part exists) and 
 second phase, `AfterPartPhase`: the steps bound to the stages of `AfterPart` (`REVIEW`, `REWRITE`, `TRANSFORM`, `EXTRACT`, `MEDIA`),
 see [After the part](plugins/after-part.md). It is not a step of the engine and shares nothing of its stop and error path: the
 generation is over (its token, its run and its page are done with, `CLEANUP` has run), the phase has its own run of the registry
-(`Runs.AFTER_PART`, one entry in the panel), its own stop and its own end. It runs on the engine's executor with the generation's
+(`Runs.AFTER_PART`, one entry in the panel, pausable with the user's `UserSetting.pauseMinutes`: it holds before every sequential step and before the parallel steps of a stage), its own stop and its own end. It runs on the engine's executor with the generation's
 request attributes, and gets a copy of the properties, the request, the AI, the protocol and the turn input. The listener of the
 caller hears `onPartChanged` (a step changed the part: the story tab shows it again) and `onPartFinal` (the text-changing stages are
-over, or there were none; the tab calls the deprecated `AutoAnnotate.finished` there), and `onWarning` with the stop or the failure.
+over, or there were none; the tab calls the deprecated `AutoAnnotate.finished` there), `onWarning` with the stop or the failure, and at the end `onAfterPartEnded(part, outcome)` (`FINISHED`, `STOPPED` or `FAILED`; what the planner's run waits for). `StoryGenerationService.afterPartStepsWaitingForAuthor(book)` names the steps of the book that may wait for the author (`AfterPart.Handler.waitsForAuthor`).
 A regeneration of a part ends the phase of its earlier generation (`endAfterPart` in `generateNextTurn`).
 
 The core binds three steps, `AutoAnnotateSteps` (`ui.dialogs.story`, a bean of `services-config.xml`): the automatic annotation
