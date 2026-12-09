@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A double click on the button of a dialog runs it once** (platform): the main button of a dialog that closes (Save,
+  Create, Send) is disabled once the dialog closes, so a double click no longer saves or creates twice.
+- **Texts in your language outside a page request** (platform): what the page showed after work in the background or
+  in the rows of a table sent later (a label, a badge) could be in English on a page in another language.
 - **Lore Generator: *Save as* and *Delete* of the generation prompt were cut off** in a narrow window, where the row of
   the prompt wraps onto a second line: the prompts below took the height and squeezed the row. The row and the model
   choice keep their height now.
