@@ -641,23 +641,25 @@ List<LLMChatMessage> payload = List.of(
 
 CancellationToken token = service.stream(payload, protocol, new InferenceService.InferenceAsyncCallback() {
     private final StringBuilder text = new StringBuilder();
+    // the page gets the latest text at most every 120 ms, not one render and push per chunk
+    private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
 
     @Override
-    public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType type, String chunk) {
-        ui.access(() -> {
-            if (type == InferenceService.ChunkType.RESPONSE) {
-                text.append(chunk);
-                reviewText.setText(text.toString());
-            }
-            UIPushGuard.push(ui);
-            controller.continueInference();          // ask for the next chunk - the stream is pulled
-        });
+    public synchronized void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType type,
+                                     String chunk) {
+        if (type == InferenceService.ChunkType.RESPONSE) {
+            String soFar = text.append(chunk).toString();
+            shown.update(() -> reviewText.setText(soFar));
+        }
+        controller.continueInference();              // ask for the next chunk - the stream is pulled
     }
 
-    @Override public void onCompletion() { ui.access(() -> { save(text.toString()); UIPushGuard.push(ui); }); }
-    @Override public void onCancel()     { ui.access(() -> UIPushGuard.push(ui)); }
-    @Override public void onError(Throwable e) { ui.access(() -> { UIUtils.inferenceError(loc, e); UIPushGuard.push(ui); }); }
+    @Override public void onCompletion() { ui.access(() -> { shown.flush(); save(text()); UIPushGuard.push(ui); }); }
+    @Override public void onCancel()     { ui.access(() -> { shown.flush(); UIPushGuard.push(ui); }); }
+    @Override public void onError(Throwable e) { ui.access(() -> { shown.cancel(); UIUtils.inferenceError(loc, e); UIPushGuard.push(ui); }); }
     @Override public boolean isDead()    { return ui.isClosing(); }   // nobody left to show it to
+
+    private synchronized String text() { return text.toString(); }
 });
 // token.cancel() stops the stream, e.g. when the dialog closes
 ```
@@ -670,6 +672,11 @@ CancellationToken token = service.stream(payload, protocol, new InferenceService
 - **Name the book.** When the request is made for a book, open a `UsageContext` next to the session: `try (InferenceSession _ = InferenceSession.open("my-plugin"); UsageContext _ = UsageContext.open(book)) { service.stream(...); }`. The tokens of the request then go to the [writing statistics](../domain-model.md#writing-statistics-manuscriptstatistic-activityinterval-manuscriptsize) of that book, and the time of the request to its *generating* time; without it the request is counted for no book. The scope covers only the call itself, like the session.
 - **Call `controller.continueInference()`** after each chunk, or the stream stops after the first one.
   `terminateInference()` ends it early.
+- **Show the stream through `UIUpdateThrottle`** (platform): a `ui.access` with a render and a push for every chunk redraws
+  the whole text each time and makes the page lag. `update(change)` (or `update(key, change)` for the answer and the
+  thinking apart) keeps only the latest change; the end callbacks call `flush()` (or `cancel()`) first in their own
+  `ui.access`. Call `continueInference()` in the callback itself, not inside an access, so the model is not held up by
+  the page.
 - `protocol` supplies sampling parameters and the response limit; it may be `null`.
 - Fit the prompt into the model's context yourself: `TokenLimits.promptTokens(ai, protocol)` is the room left for the
   prompt, `service.countTokens(text)` (or the cheaper `countTokensApprox`) counts.
