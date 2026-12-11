@@ -13,6 +13,7 @@ import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -258,6 +259,7 @@ public class CreateSummariesDialog extends Dialog {
             @Override
             public void onStep(int number, int total, ChatMessage part) {
                 ui.access(() -> {
+                    shown.flush();
                     progress.setText(String.format(loc.getValue(M_L.MSG_CREATE_SUMMARIES_PROGRESS), number, total));
                     reasoningMarkdown.setContent("");
                     reasoningDetails.setVisible(false);
@@ -266,9 +268,12 @@ public class CreateSummariesDialog extends Dialog {
                 });
             }
 
+            /** What the model writes reaches the dialog at most every so often, with the text so far. */
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onSummaryProgress(String reasoning, String summary) {
-                ui.access(() -> {
+                shown.update(() -> {
                     if (StringUtils.isNotBlank(reasoning)) {
                         reasoningMarkdown.setContent(reasoning);
                         reasoningDetails.setVisible(true);
@@ -276,13 +281,13 @@ public class CreateSummariesDialog extends Dialog {
                     if (StringUtils.isNotBlank(summary)) {
                         summaryArea.setValue(summary);
                     }
-                    UIPushGuard.push(ui);
                 });
             }
 
             @Override
             public void onFinished(int count) {
                 ui.access(() -> {
+                    shown.flush();
                     setRunning(false);
                     Notification.success(String.format(loc.getValue(M_L.MSG_CREATE_SUMMARIES_FINISHED), count));
                     floating.closeForGood();
@@ -293,6 +298,7 @@ public class CreateSummariesDialog extends Dialog {
             @Override
             public void onTerminated(int done) {
                 ui.access(() -> {
+                    shown.flush();
                     setRunning(false);
                     progress.setText(String.format(loc.getValue(M_L.MSG_CREATE_SUMMARIES_STOPPED), done));
                     UIPushGuard.push(ui);
@@ -302,6 +308,7 @@ public class CreateSummariesDialog extends Dialog {
             @Override
             public void onError(Throwable throwable, int done) {
                 ui.access(() -> {
+                    shown.flush();
                     setRunning(false);
                     progress.setText(String.format(loc.getValue(M_L.MSG_CREATE_SUMMARIES_FAILED), done));
                     UIUtils.inferenceError(loc, throwable);

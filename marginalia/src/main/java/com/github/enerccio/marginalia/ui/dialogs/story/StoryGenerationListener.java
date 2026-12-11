@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
@@ -88,6 +89,8 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     private final Localization loc;
     private final Callbacks callbacks;
     private final AtomicBoolean toldWaiting = new AtomicBoolean();
+    /** The pieces of the answer and the thinking reach the card at most every so often, with the text so far. */
+    private final UIUpdateThrottle streamed;
 
     public StoryGenerationListener(UI ui, GenerationRequest request, StoryCards<C> cards, ScrollPanel panel,
                                    CardFactory<C> cardFactory, StoryHost host,
@@ -100,6 +103,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
         this.host = host;
         this.loc = loc;
         this.callbacks = callbacks;
+        this.streamed = new UIUpdateThrottle(ui);
     }
 
     @PublicAPI(from = "1.2.0",
@@ -134,6 +138,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     @Override
     public void onNodeCreated(ChatMessage message) {
         ui.access(() -> {
+            streamed.flush();
             cards.markNoneLast();
             int newOrderId = cards.getOffset() + cards.size() + 1;
 
@@ -160,13 +165,12 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
                     @APIParameter(name = "message", type = ChatMessage.class)})
     @Override
     public void onReasoningChunk(String chunk, ChatMessage message) {
-        ui.access(() -> {
+        streamed.update("reasoning", () -> {
             C card = cards.getOrStreaming(message);
             if (card != null) {
                 card.updateReasoning(message.getResponseReasoning());
                 scrollToBottomIfAtBottom();
             }
-            UIPushGuard.push(ui);
         });
     }
 
@@ -176,7 +180,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
                     @APIParameter(name = "message", type = ChatMessage.class)})
     @Override
     public void onResponseChunk(String chunk, ChatMessage message) {
-        ui.access(() -> {
+        streamed.update("response", () -> {
             C card = cards.getOrStreaming(message);
             if (card != null) {
                 // the card may hold another instance of the part, its diff view needs the text as generated so far
@@ -184,7 +188,6 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
                 card.updateResponse(message.getResponse());
                 scrollToBottomIfAtBottom();
             }
-            UIPushGuard.push(ui);
         });
     }
 
@@ -194,6 +197,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     @Override
     public void onMetricsUpdated(ChatMessage message) {
         ui.access(() -> {
+            streamed.flush();
             C card = cards.getOrStreaming(message);
             if (card != null) {
                 card.updateMetrics(message);
@@ -208,6 +212,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     @Override
     public void onComplete(ChatMessage message) {
         ui.access(() -> {
+            streamed.flush();
             callbacks.generationEnded();
             cards.setStreaming(null);
             host.unfreeze();
@@ -265,6 +270,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     @Override
     public void onCancelled(ChatMessage partialMessage) {
         ui.access(() -> {
+            streamed.flush();
             cards.markNoneLast();
             C streaming = cards.getStreaming();
             if (partialMessage == null) {
@@ -302,6 +308,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     @Override
     public void onError(Throwable cause) {
         ui.access(() -> {
+            streamed.flush();
             UIUtils.showError(loc.getValue(L.ERROR_INTERNAL_SERVER_ERROR), cause);
             new DesktopNotifier(ui).failed(StoryNotifications.GENERATION, false, null);
             UIPushGuard.push(ui);
@@ -325,6 +332,7 @@ public class StoryGenerationListener<C extends Component & StoryCard> implements
     @Override
     public void onInferenceError(String description) {
         ui.access(() -> {
+            streamed.flush();
             UiProblems.inference(description, null);
             Notification.error(description);
             new DesktopNotifier(ui).failed(StoryNotifications.GENERATION, false, null);

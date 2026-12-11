@@ -18,6 +18,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -563,18 +564,21 @@ public class AnnotateDialog extends Dialog {
      */
     private AnnotateService.Callback callback(UI ui, ChatMessage current) {
         return new AnnotateService.Callback() {
+            /** What the model writes reaches the dialog at most every so often, with the text so far. */
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onProgress(String reasoning, String text) {
-                ui.access(() -> {
+                shown.update(() -> {
                     showReasoning(reasoning);
                     showAnswer(text);
-                    UIPushGuard.push(ui);
                 });
             }
 
             @Override
             public void onFinished(List<Proposal> found, String raw) {
                 ui.access(() -> {
+                    shown.flush();
                     addProposals(current, found);
                     if (StringUtils.isNotBlank(raw)) {
                         showAnswer(raw);
@@ -588,6 +592,7 @@ public class AnnotateDialog extends Dialog {
             @Override
             public void onUnreadable(String raw, String reason) {
                 ui.access(() -> {
+                    shown.flush();
                     skipped(current, String.format(loc.getValue(M_L.MSG_ANNOTATE_UNREADABLE), reason));
                     showAnswer(raw);
                     answerDetails.setOpened(true);
@@ -600,6 +605,7 @@ public class AnnotateDialog extends Dialog {
             @Override
             public void onTerminated(String raw) {
                 ui.access(() -> {
+                    shown.flush();
                     pending.clear();
                     endRun(false);
                     showAnswer(raw);
@@ -610,6 +616,7 @@ public class AnnotateDialog extends Dialog {
             @Override
             public void onError(Throwable throwable) {
                 ui.access(() -> {
+                    shown.flush();
                     pending.clear();
                     endRun(false);
                     UIUtils.inferenceError(loc, throwable);

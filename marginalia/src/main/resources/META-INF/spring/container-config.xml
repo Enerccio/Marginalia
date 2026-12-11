@@ -52,6 +52,9 @@
 
     <bean name="sessionManager" class="com.github.enerccio.llm.commons.bound.SessionManager" />
 
+    <!-- the session beans also for ui.access tasks a worker thread runs (no request there) -->
+    <bean class="com.github.enerccio.llm.commons.bound.VaadinSessionScope" />
+
     <bean name="sessionPoint" class="com.github.enerccio.marginalia.bound.MarginaliaSessionPoint" scope="session">
         <aop:scoped-proxy />
     </bean>

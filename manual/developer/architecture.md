@@ -378,6 +378,16 @@ summaries - updates the UI with `ui.access(...)`, and the change reaches the bro
 - `UIPushGuard.push(ui)` pushes explicitly but never re-entrantly from the same thread.
 - `ThreadAccessDialog` (and `ProgressBarDialog`) run a task on a worker thread and route its UI updates through
   `ui.access`.
+- `UIUpdateThrottle` (platform) shows what a model streams at most every 120 ms with the latest text of each key (the
+  answer, the thinking), instead of one `ui.access`, render and push per piece. `StoryGenerationListener`, the help
+  assistant and the summary, annotate, redraft and impersonate dialogs use it; their end callbacks call `flush()`
+  first. A pull stream calls `continueInference()` in the callback, not in the access, so reading the model does not wait
+  for the page.
+
+Vaadin runs the queued `ui.access` tasks of a session on the thread that unlocks it, often a worker with no request.
+`VaadinSessionScope` (platform, a bean in `container-config.xml`) replaces Spring's `session` scope: on a thread
+without a request context that holds a Vaadin session, the `user` and the other session beans are those of that
+session, so a task needs no copied request to read the user's settings.
 
 Background threads have no HTTP request, so session-scoped beans (the current `user`) would not resolve.
 `generateNextTurn` therefore captures the request attributes in a `ThreadCopyRequestAttributes` and the engine wraps

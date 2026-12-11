@@ -18,6 +18,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.TextMarkup;
@@ -469,17 +470,20 @@ public class RedraftDialog extends Dialog {
 
         UI ui = UI.getCurrent();
         RedraftService.Callback callback = new RedraftService.Callback() {
+            /** What the model writes reaches the dialog at most every so often, with the text so far. */
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onProgress(String reasoning, String text) {
-                ui.access(() -> {
+                shown.update(() -> {
                     show(reasoning, text);
-                    UIPushGuard.push(ui);
                 });
             }
 
             @Override
             public void onFinished(String reasoning, String text) {
                 ui.access(() -> {
+                    shown.flush();
                     completed(reasoning, text);
                     new DesktopNotifier(ui).finished(StoryNotifications.REDRAFT, automatic, manuscript.getName());
                     UIPushGuard.push(ui);
@@ -489,6 +493,7 @@ public class RedraftDialog extends Dialog {
             @Override
             public void onTerminated(String reasoning, String text) {
                 ui.access(() -> {
+                    shown.flush();
                     finish(reasoning, text);
                     UIPushGuard.push(ui);
                 });
@@ -497,6 +502,7 @@ public class RedraftDialog extends Dialog {
             @Override
             public void onError(Throwable throwable) {
                 ui.access(() -> {
+                    shown.flush();
                     showGenerating(false);
                     UIUtils.inferenceError(loc, throwable);
                     new DesktopNotifier(ui).failed(StoryNotifications.REDRAFT, automatic, manuscript.getName());

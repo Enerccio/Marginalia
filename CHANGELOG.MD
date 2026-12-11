@@ -26,6 +26,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Create, Send) is disabled once the dialog closes, so a double click no longer saves or creates twice.
 - **Texts in your language outside a page request** (platform): what the page showed after work in the background or
   in the rows of a table sent later (a label, a badge) could be in English on a page in another language.
+- **Reviewer: the comments of a thread failed with an internal error** when the next comments were asked for while
+  another request waited for the model ("Scope 'session' is not active"). Work that the page does after something
+  ran in the background now always finds your session (platform).
+- **The page lagged while a reply was written.** The story, the help assistant, the summary, annotate, redraft and
+  impersonate dialogs and the Reviewer's threads drew the whole text again for every piece the model sent; they show
+  it at most every 120 ms now (platform).
 - **Lore Generator: *Save as* and *Delete* of the generation prompt were cut off** in a narrow window, where the row of
   the prompt wraps onto a second line: the prompts below took the height and squeezed the row. The row and the model
   choice keep their height now.

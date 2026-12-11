@@ -16,6 +16,7 @@ import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.LLMInteract;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
@@ -227,9 +228,12 @@ public class SummaryDialog extends Dialog implements LLMInteract {
     public void startGeneration() {
         UI ui = UI.getCurrent();
         SummaryService.AsyncCallback callback = new SummaryService.AsyncCallback() {
+            /** What the model writes reaches the dialog at most every so often, with the text so far. */
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onSummaryProgress(String reasoning, String summaryText) {
-                ui.access(() -> {
+                shown.update(() -> {
                     if (StringUtils.isNotBlank(reasoning)) {
                         reasoningMarkdown.setContent(reasoning);
                         reasoningDetails.setVisible(true);
@@ -237,13 +241,13 @@ public class SummaryDialog extends Dialog implements LLMInteract {
                     if (StringUtils.isNotBlank(summaryText)) {
                         summaryArea.setValue(summaryText);
                     }
-                    UIPushGuard.push(ui);
                 });
             }
 
             @Override
             public void onSummaryFinished(Summary summary) {
                 ui.access(() -> {
+                    shown.flush();
                     try {
                         if (metaTo == null) {
                             // the author may have changed the part meanwhile: only the summary is written
@@ -263,6 +267,7 @@ public class SummaryDialog extends Dialog implements LLMInteract {
             @Override
             public void onSummaryTerminated() {
                 ui.access(() -> {
+                    shown.flush();
                     setHeaderTitle(loc.getValue(M_L.LABEL_SUMMARY_STOPPED));
                     updateActionButtonState(false);
                     UIPushGuard.push(ui);
@@ -272,6 +277,7 @@ public class SummaryDialog extends Dialog implements LLMInteract {
             @Override
             public void onError(Throwable throwable) {
                 ui.access(() -> {
+                    shown.flush();
                     setHeaderTitle(loc.getValue(M_L.LABEL_SUMMARY_ERROR));
                     updateActionButtonState(false);
                     UIUtils.inferenceError(loc, throwable);

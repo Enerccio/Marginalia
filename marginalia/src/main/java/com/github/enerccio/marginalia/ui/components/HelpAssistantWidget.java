@@ -28,6 +28,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.LLMSnapshot;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.WindowRun;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -544,6 +545,8 @@ public class HelpAssistantWidget extends Div {
         private final Div questionCard;
         private final Markdown answerCard;
         private final StringBuilder text = new StringBuilder();
+        /** The answer reaches its card at most every so often, with the text so far. */
+        private final UIUpdateThrottle shown;
 
         Answer(UI ui, LLMChatMessage question, String questionText, Div questionCard, Markdown answerCard) {
             this.ui = ui;
@@ -551,24 +554,28 @@ public class HelpAssistantWidget extends Div {
             this.questionText = questionText;
             this.questionCard = questionCard;
             this.answerCard = answerCard;
+            this.shown = new UIUpdateThrottle(ui);
         }
 
         @Override
         public void onChunk(InferenceAsyncController controller, ChunkType chunkType, String chunk) {
-            ui.access(() -> {
-                if (chunkType == ChunkType.RESPONSE) {
-                    text.append(chunk);
-                    answerCard.setContent(text.toString());
-                    JavascriptLibrary.scrollToBottomIfAtBottom(messages.getElement());
-                    UIPushGuard.push(ui);
+            if (chunkType == ChunkType.RESPONSE) {
+                String soFar;
+                synchronized (text) {
+                    soFar = text.append(chunk).toString();
                 }
-                controller.continueInference();
-            });
+                shown.update(() -> {
+                    answerCard.setContent(soFar);
+                    JavascriptLibrary.scrollToBottomIfAtBottom(messages.getElement());
+                });
+            }
+            controller.continueInference();
         }
 
         @Override
         public void onCompletion() {
             ui.access(() -> {
+                shown.flush();
                 finish();
                 new DesktopNotifier(ui).finished(NotificationService.HELP_ASSISTANT, false, null);
             });
@@ -576,12 +583,16 @@ public class HelpAssistantWidget extends Div {
 
         @Override
         public void onCancel() {
-            ui.access(this::finish);
+            ui.access(() -> {
+                shown.flush();
+                finish();
+            });
         }
 
         @Override
         public void onError(Throwable exception) {
             ui.access(() -> {
+                shown.cancel();
                 fail(exception);
                 new DesktopNotifier(ui).failed(NotificationService.HELP_ASSISTANT, false, null);
             });
@@ -594,7 +605,10 @@ public class HelpAssistantWidget extends Div {
 
         /** The answer ends, whole or stopped: a stopped one that said something stays, an empty one is taken back. */
         private void finish() {
-            String answer = text.toString();
+            String answer;
+            synchronized (text) {
+                answer = text.toString();
+            }
             if (answer.isBlank()) {
                 takeBack(null);
                 return;

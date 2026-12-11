@@ -10,6 +10,7 @@ import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputException;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
@@ -304,34 +305,39 @@ public class ThreadDialog extends Dialog {
         InferenceService.InferenceAsyncCallback callback = new InferenceService.InferenceAsyncCallback() {
             private final StringBuilder answer = new StringBuilder();
             private final StringBuilder reasoning = new StringBuilder();
-            private long lastPreview;
+            /** The thinking reaches the dialog at most every so often, with the text so far. */
+            private final UIUpdateThrottle shownReasoning = new UIUpdateThrottle(ui);
+            /** The comments read so far: reading a partial answer costs more, so less often. */
+            private final UIUpdateThrottle shownPreview = new UIUpdateThrottle(ui, PREVIEW_MILLIS);
 
             @Override
-            public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                ui.access(() -> {
-                    if (chunkType == InferenceService.ChunkType.REASONING) {
-                        reasoning.append(text);
-                        thread.getMetadata().setReasoning(reasoning.toString());
-                        reasoningMarkdown.setContent(reasoning.toString());
+            public synchronized void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType,
+                                             String text) {
+                if (chunkType == InferenceService.ChunkType.REASONING) {
+                    String soFar = reasoning.append(text).toString();
+                    shownReasoning.update(() -> {
+                        thread.getMetadata().setReasoning(soFar);
+                        reasoningMarkdown.setContent(soFar);
                         reasoningDetails.setVisible(true);
-                    } else {
-                        answer.append(text);
-                        long now = System.currentTimeMillis();
-                        if (now - lastPreview > PREVIEW_MILLIS) {
-                            lastPreview = now;
-                            preview(thread, answer.toString());
-                        }
-                    }
-                    UIPushGuard.push(ui);
-                    controller.continueInference();
-                });
+                    });
+                } else {
+                    String soFar = answer.append(text).toString();
+                    shownPreview.update(() -> preview(thread, soFar));
+                }
+                controller.continueInference();
+            }
+
+            private synchronized String answer() {
+                return answer.toString();
             }
 
             @Override
             public void onCompletion() {
                 ui.access(() -> {
+                    shownReasoning.flush();
+                    shownPreview.cancel();
                     running = null;
-                    finish(ui, thread, answer.toString());
+                    finish(ui, thread, answer());
                     UIPushGuard.push(ui);
                 });
             }
@@ -339,6 +345,8 @@ public class ThreadDialog extends Dialog {
             @Override
             public void onCancel() {
                 ui.access(() -> {
+                    shownReasoning.cancel();
+                    shownPreview.cancel();
                     running = null;
                     // what was written so far is dropped: the thread stays as it was before the request
                     display(true);
@@ -349,6 +357,8 @@ public class ThreadDialog extends Dialog {
             @Override
             public void onError(Throwable exception) {
                 ui.access(() -> {
+                    shownReasoning.flush();
+                    shownPreview.cancel();
                     running = null;
                     thread.setError(T.localized(ERROR_GENERATING_THREAD).formatted(InferenceErrors.messageOf(loc, exception)));
                     persist();
