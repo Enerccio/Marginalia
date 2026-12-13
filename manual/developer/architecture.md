@@ -380,8 +380,8 @@ summaries - updates the UI with `ui.access(...)`, and the change reaches the bro
   `ui.access`.
 - `UIUpdateThrottle` (platform) shows what a model streams at most every 120 ms with the latest text of each key (the
   answer, the thinking), instead of one `ui.access`, render and push per piece. `StoryGenerationListener`, the help
-  assistant and the summary, annotate, redraft and impersonate dialogs use it; their end callbacks call `flush()`
-  first. A pull stream calls `continueInference()` in the callback, not in the access, so reading the model does not wait
+  assistant, the summary, annotate, redraft and impersonate dialogs and the plugins that stream into a page use it;
+  their end callbacks call `flush()` (or `cancel()` when they draw everything again) first. A pull stream calls `continueInference()` in the callback, not in the access, so reading the model does not wait
   for the page.
 
 Vaadin runs the queued `ui.access` tasks of a session on the thread that unlocks it, often a worker with no request.

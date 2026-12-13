@@ -22,6 +22,7 @@ import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -952,35 +953,40 @@ public class ConverterView extends VerticalLayout {
 
     private InferenceService.InferenceAsyncCallback callback(int runFrom, int runTo) {
         return new InferenceService.InferenceAsyncCallback() {
+            // the progress reaches the status at most every so often
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                ui.access(() -> {
-                    if (chunkType == InferenceService.ChunkType.RESPONSE) {
-                        output.append(text);
-                        JsonNode partial = PartialJson.parse(output.toString());
+                if (chunkType == InferenceService.ChunkType.RESPONSE) {
+                    String soFar;
+                    synchronized (output) {
+                        soFar = output.append(text).toString();
+                    }
+                    shown.update(() -> {
+                        JsonNode partial = PartialJson.parse(soFar);
                         int turns = partial != null && partial.path("turns").isArray() ? partial.path("turns").size() : 0;
                         showStatus(progress(T.localized(WRITING_THE_TURN_DETAILS_SO).formatted(turns)));
-                    } else {
-                        showStatus(progress(T.localized(THE_MODEL_IS_THINKING)));
-                    }
-                    UIPushGuard.push(ui);
-                    controller.continueInference();
-                });
+                    });
+                } else {
+                    shown.update(() -> showStatus(progress(T.localized(THE_MODEL_IS_THINKING))));
+                }
+                controller.continueInference();
             }
 
             @Override
             public void onCompletion() {
-                finish(runFrom, runTo, null);
+                finish(shown, runFrom, runTo, null);
             }
 
             @Override
             public void onCancel() {
-                finish(runFrom, runTo, null);
+                finish(shown, runFrom, runTo, null);
             }
 
             @Override
             public void onError(Throwable exception) {
-                finish(runFrom, runTo, exception);
+                finish(shown, runFrom, runTo, exception);
             }
 
             @Override
@@ -990,8 +996,9 @@ public class ConverterView extends VerticalLayout {
         };
     }
 
-    private void finish(int runFrom, int runTo, Throwable error) {
+    private void finish(UIUpdateThrottle shown, int runFrom, int runTo, Throwable error) {
         ui.access(() -> {
+            shown.cancel();
             try (InRequestScope _ = new InRequestScope(requestScope)) {
                 afterRun(runFrom, runTo, error);
             } catch (RuntimeException e) {

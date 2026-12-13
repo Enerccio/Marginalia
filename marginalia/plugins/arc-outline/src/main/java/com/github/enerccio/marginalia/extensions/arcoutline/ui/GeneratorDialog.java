@@ -17,6 +17,7 @@ import com.github.enerccio.marginalia.extensions.arcoutline.service.ArcOutlineSe
 import com.github.enerccio.marginalia.extensions.arcoutline.service.ArcOutlineService.ModelSelection;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -370,29 +371,30 @@ public abstract class GeneratorDialog extends Dialog {
 
     private InferenceService.InferenceAsyncCallback callback(UI ui) {
         return new InferenceService.InferenceAsyncCallback() {
+            // what the model writes reaches the dialog at most every so often, with the text so far
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                ui.access(() -> {
-                    append(chunkType, text);
-                    UIPushGuard.push(ui);
-                    controller.continueInference();
-                });
+                String soFar = collect(chunkType, text);
+                shown.update(chunkType, () -> show(chunkType, soFar));
+                controller.continueInference();
             }
 
             @Override
             public void onCompletion() {
-                finish(ui, null);
+                finish(ui, shown, null);
                 ended(ui, false);
             }
 
             @Override
             public void onCancel() {
-                finish(ui, null);
+                finish(ui, shown, null);
             }
 
             @Override
             public void onError(Throwable exception) {
-                finish(ui, exception);
+                finish(ui, shown, exception);
                 ended(ui, true);
             }
 
@@ -403,16 +405,23 @@ public abstract class GeneratorDialog extends Dialog {
         };
     }
 
-    private void append(InferenceService.ChunkType type, String text) {
+    /** Adds a piece to the thinking or the answer, on the stream's thread; the text so far. */
+    private String collect(InferenceService.ChunkType type, String text) {
+        StringBuilder target = type == InferenceService.ChunkType.REASONING ? reasoning : output;
+        synchronized (target) {
+            return target.append(text).toString();
+        }
+    }
+
+    /** Shows the thinking or the answer so far, in the page. */
+    private void show(InferenceService.ChunkType type, String soFar) {
         if (type == InferenceService.ChunkType.REASONING) {
-            reasoning.append(text);
-            reasoningMarkdown.setContent(reasoning.toString());
+            reasoningMarkdown.setContent(soFar);
             reasoningScroll.setVisible(true);
             reasoningHeading.setVisible(true);
         } else {
-            output.append(text);
             // what has arrived of the answer; nothing changes until there is something to read
-            JsonNode partial = PartialJson.parse(output.toString());
+            JsonNode partial = PartialJson.parse(soFar);
             if (partial != null && partial.isObject()) {
                 showPartial(partial);
             }
@@ -431,8 +440,9 @@ public abstract class GeneratorDialog extends Dialog {
         });
     }
 
-    private void finish(UI ui, Throwable error) {
+    private void finish(UI ui, UIUpdateThrottle shown, Throwable error) {
         ui.access(() -> {
+            shown.flush();
             generating = false;
             running = null;
             if (error != null) {

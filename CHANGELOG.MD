@@ -30,8 +30,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   another request waited for the model ("Scope 'session' is not active"). Work that the page does after something
   ran in the background now always finds your session (platform).
 - **The page lagged while a reply was written.** The story, the help assistant, the summary, annotate, redraft and
-  impersonate dialogs and the Reviewer's threads drew the whole text again for every piece the model sent; they show
-  it at most every 120 ms now (platform).
+  impersonate dialogs drew the whole text again for every piece the model sent; they show it at most every 120 ms now
+  (platform), and so do the Arc Outline, Beta Readers, Image Generator, Lore Generator, Reviewer, Side Query and
+  Converter plugins.
+- **The page is in the language of the interface** (platform): it said English to screen readers, the spell check of
+  text fields and the browser's hyphenation whatever language you chose; date pickers and number formats follow the
+  language too.
 - **Lore Generator: *Save as* and *Delete* of the generation prompt were cut off** in a narrow window, where the row of
   the prompt wraps onto a second line: the prompts below took the height and squeezed the row. The row and the model
   choice keep their height now.

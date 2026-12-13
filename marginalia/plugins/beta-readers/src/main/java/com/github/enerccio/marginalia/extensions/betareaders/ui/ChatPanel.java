@@ -19,6 +19,7 @@ import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
@@ -58,7 +59,7 @@ import static com.github.enerccio.marginalia.extensions.betareaders.BetaReadersL
 public class ChatPanel extends VerticalLayout {
 
     /** The shortest time between two redraws of the turn that streams. */
-    private static final long REDRAW_NANOS = 100_000_000L;
+    private static final long REDRAW_MILLIS = 100;
 
     @Autowired
     private Localization loc;
@@ -366,21 +367,15 @@ public class ChatPanel extends VerticalLayout {
      */
     private ChatRunner.Listener listener(UI ui) {
         return new ChatRunner.Listener() {
-            private long lastRedraw;
+            // the reply is drawn at most every so often, with what has arrived so far
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui, REDRAW_MILLIS);
 
             @Override
             public void onProgress(Reading reading) {
-                long now = System.nanoTime();
-                if (now - lastRedraw < REDRAW_NANOS) {
-                    // the end of the reply is drawn when it finishes
-                    return;
-                }
-                lastRedraw = now;
-                ui.access(() -> {
+                shown.update(() -> {
                     if (live != null) {
                         live.show(reading.reasoning(), reading.messages(), reading.rawText());
                         followEnd();
-                        UIPushGuard.push(ui);
                     }
                 });
             }
@@ -389,6 +384,7 @@ public class ChatPanel extends VerticalLayout {
             public void onFinished(ChatRunner.Outcome outcome) {
                 request.finished();
                 ui.access(() -> {
+                    shown.cancel();
                     finished(outcome);
                     UIPushGuard.push(ui);
                 });

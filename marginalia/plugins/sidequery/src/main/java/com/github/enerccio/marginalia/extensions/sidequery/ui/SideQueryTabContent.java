@@ -15,6 +15,7 @@ import com.github.enerccio.marginalia.extensions.sidequery.model.*;
 import com.github.enerccio.marginalia.extensions.sidequery.service.SideQueryService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -469,26 +470,27 @@ public class SideQueryTabContent extends VerticalLayout {
             InferenceService.InferenceAsyncCallback queryCallback = new InferenceService.InferenceAsyncCallback() {
                 private final StringBuilder responseBuf = new StringBuilder();
                 private final StringBuilder reasoningBuf = new StringBuilder();
+                // the answer reaches its card at most every so often, with the text so far
+                private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
 
                 @Override
-                public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                    ui.access(() -> {
-                        if (chunkType == InferenceService.ChunkType.REASONING) {
-                            reasoningBuf.append(text);
-                            aiCard.updateReasoning(reasoningBuf.toString());
-                        } else {
-                            responseBuf.append(text);
-                            aiCard.updateContent(responseBuf.toString());
-                        }
-                        UIPushGuard.push(ui);
-                        controller.continueInference();
-                    });
+                public synchronized void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType,
+                                                 String text) {
+                    if (chunkType == InferenceService.ChunkType.REASONING) {
+                        String soFar = reasoningBuf.append(text).toString();
+                        shown.update(chunkType, () -> aiCard.updateReasoning(soFar));
+                    } else {
+                        String soFar = responseBuf.append(text).toString();
+                        shown.update(chunkType, () -> aiCard.updateContent(soFar));
+                    }
+                    controller.continueInference();
                 }
 
                 @Override
                 public void onCompletion() {
                     request.finished();
                     ui.access(() -> {
+                        shown.flush();
                         activeToken = null;
                         triggerSave();
                         setGeneratingState(false);
@@ -503,6 +505,7 @@ public class SideQueryTabContent extends VerticalLayout {
                 public void onCancel() {
                     request.finished();
                     ui.access(() -> {
+                        shown.flush();
                         activeToken = null;
                         triggerSave();
                         setGeneratingState(false);
@@ -515,6 +518,7 @@ public class SideQueryTabContent extends VerticalLayout {
                 public void onError(Throwable exception) {
                     request.finished();
                     ui.access(() -> {
+                        shown.flush();
                         activeToken = null;
                         aiCard.updateContent(T.localized(ERROR).formatted(InferenceErrors.messageOf(loc, exception)));
                         triggerSave();

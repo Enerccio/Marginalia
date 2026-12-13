@@ -79,7 +79,9 @@ public class GenerationPane extends VerticalLayout {
     }
 
     public String content() {
-        return content.toString();
+        synchronized (content) {
+            return content.toString();
+        }
     }
 
     public boolean hasContent() {
@@ -94,14 +96,25 @@ public class GenerationPane extends VerticalLayout {
         reasoningDetails.setVisible(false);
     }
 
-    public void append(InferenceService.ChunkType type, String text) {
+    /**
+     * Adds a piece to the reasoning or the content, on the stream's thread.
+     *
+     * @return the text of that part so far, for {@link #show}
+     */
+    public String collect(InferenceService.ChunkType type, String text) {
+        StringBuilder target = type == InferenceService.ChunkType.REASONING ? reasoning : content;
+        synchronized (target) {
+            return target.append(text).toString();
+        }
+    }
+
+    /** Shows the reasoning or the content so far, in the page. */
+    public void show(InferenceService.ChunkType type, String soFar) {
         if (type == InferenceService.ChunkType.REASONING) {
-            reasoning.append(text);
-            reasoningMarkdown.setContent(reasoning.toString());
+            reasoningMarkdown.setContent(soFar);
             reasoningDetails.setVisible(true);
         } else {
-            content.append(text);
-            contentMarkdown.setContent(content.toString());
+            contentMarkdown.setContent(soFar);
         }
     }
 

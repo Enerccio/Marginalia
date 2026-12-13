@@ -1302,7 +1302,7 @@ language override → `*` override → language bundle → default-language over
 
 ---
 
-## BUG-71 - The page's `lang` stays `en` whatever the language of the interface (low)
+~~## BUG-71 - The page's `lang` stays `en` whatever the language of the interface (low)~~
 
 **Where:** platform, `loc/LocalizationImpl` (the session's language), `ui/widgets/LanguageSelector`, the UI's start
 (the `index.html`/`AppShell` of each application). Found in nomd, holds for every application on the platform.

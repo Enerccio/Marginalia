@@ -14,6 +14,7 @@ import com.github.enerccio.marginalia.extensions.reviewer.model.*;
 import com.github.enerccio.marginalia.extensions.reviewer.service.ReviewerService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.llm.commons.ui.widgets.DesktopNotifier;
 import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
@@ -253,26 +254,31 @@ public class ReviewDialog extends Dialog {
             InferenceService.InferenceAsyncCallback reviewCallback = new InferenceService.InferenceAsyncCallback() {
                 private final StringBuilder responseBuf = new StringBuilder();
                 private final StringBuilder reasoningBuf = new StringBuilder();
+                // the review is drawn at most every so often, with what has arrived so far
+                private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
 
                 @Override
-                public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                    ui.access(() -> {
-                        if (chunkType == InferenceService.ChunkType.REASONING) {
-                            reasoningBuf.append(text);
-                            currentItem.getMetadata().setReasoning(reasoningBuf.toString());
-                        } else {
-                            responseBuf.append(text);
-                            currentItem.setText(responseBuf.toString());
-                        }
+                public synchronized void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType,
+                                                 String text) {
+                    if (chunkType == InferenceService.ChunkType.REASONING) {
+                        reasoningBuf.append(text);
+                    } else {
+                        responseBuf.append(text);
+                    }
+                    String reasoning = reasoningBuf.toString();
+                    String response = responseBuf.toString();
+                    shown.update(() -> {
+                        currentItem.getMetadata().setReasoning(reasoning);
+                        currentItem.setText(response);
                         displayReview();
-                        UIPushGuard.push(ui);
-                        controller.continueInference();
                     });
+                    controller.continueInference();
                 }
 
                 @Override
                 public void onCompletion() {
                     ui.access(() -> {
+                        shown.flush();
                         isGenerating = null;
                         persistData();
                         displayReview();
@@ -284,6 +290,7 @@ public class ReviewDialog extends Dialog {
                 @Override
                 public void onCancel() {
                     ui.access(() -> {
+                        shown.flush();
                         isGenerating = null;
                         displayReview();
                         UIPushGuard.push(ui);
@@ -293,6 +300,7 @@ public class ReviewDialog extends Dialog {
                 @Override
                 public void onError(Throwable exception) {
                     ui.access(() -> {
+                        shown.flush();
                         isGenerating = null;
                         currentItem.setText(T.localized(ERROR_GENERATING_REVIEW).formatted(InferenceErrors.messageOf(loc, exception)));
                         displayReview();

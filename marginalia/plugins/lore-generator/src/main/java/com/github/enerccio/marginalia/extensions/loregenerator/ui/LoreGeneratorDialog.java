@@ -21,6 +21,7 @@ import com.github.enerccio.marginalia.extensions.loregenerator.service.LoreGener
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -494,29 +495,30 @@ public class LoreGeneratorDialog extends Dialog {
 
     private InferenceService.InferenceAsyncCallback callback(UI ui, GenerationPane pane) {
         return new InferenceService.InferenceAsyncCallback() {
+            // what the model writes reaches the tab at most every so often, with the text so far
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                ui.access(() -> {
-                    pane.append(chunkType, text);
-                    UIPushGuard.push(ui);
-                    controller.continueInference();
-                });
+                String soFar = pane.collect(chunkType, text);
+                shown.update(chunkType, () -> pane.show(chunkType, soFar));
+                controller.continueInference();
             }
 
             @Override
             public void onCompletion() {
-                finish(ui, pane, null);
+                finish(ui, shown, pane, null);
                 ended(ui, pane, false);
             }
 
             @Override
             public void onCancel() {
-                finish(ui, pane, null);
+                finish(ui, shown, pane, null);
             }
 
             @Override
             public void onError(Throwable exception) {
-                finish(ui, pane, exception);
+                finish(ui, shown, pane, exception);
                 ended(ui, pane, true);
             }
 
@@ -527,8 +529,9 @@ public class LoreGeneratorDialog extends Dialog {
         };
     }
 
-    private void finish(UI ui, GenerationPane pane, Throwable error) {
+    private void finish(UI ui, UIUpdateThrottle shown, GenerationPane pane, Throwable error) {
         ui.access(() -> {
+            shown.flush();
             pane.setRunning(false);
             running = null;
             if (error != null) {

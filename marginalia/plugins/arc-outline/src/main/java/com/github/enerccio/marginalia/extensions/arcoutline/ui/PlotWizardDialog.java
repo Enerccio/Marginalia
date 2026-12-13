@@ -28,6 +28,7 @@ import com.github.enerccio.marginalia.extensions.arcoutline.service.WizardContex
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -964,29 +965,36 @@ public class PlotWizardDialog extends Dialog {
     private InferenceService.InferenceAsyncCallback callback(UI ui, WizardMessage answer, StringBuilder text, StringBuilder reasoning,
                                                              List<WizardCall> calls, List<CallRow> pending) {
         return new InferenceService.InferenceAsyncCallback() {
+            // what the model writes reaches the card at most every so often, with the text so far
+            private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
             @Override
             public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType type, String chunk) {
-                ui.access(() -> {
+                boolean thinking = type == InferenceService.ChunkType.REASONING;
+                StringBuilder target = thinking ? reasoning : text;
+                String soFar;
+                synchronized (target) {
+                    soFar = target.append(chunk).toString();
+                }
+                shown.update(type, () -> {
                     Card card = streaming;
                     if (card != null) {
-                        if (type == InferenceService.ChunkType.REASONING) {
-                            reasoning.append(chunk);
-                            card.reasoning().setContent(reasoning.toString());
+                        if (thinking) {
+                            card.reasoning().setContent(soFar);
                             card.reasoningDetails().setVisible(true);
                         } else {
-                            text.append(chunk);
-                            card.text().setContent(text.toString());
+                            card.text().setContent(soFar);
                         }
                         JavascriptLibrary.scrollToBottomIfAtBottom(messagesPanel.getElement());
                     }
-                    UIPushGuard.push(ui);
-                    controller.continueInference();
                 });
+                controller.continueInference();
             }
 
             @Override
             public void onFunctionCall(LLMToolCall call, String result, boolean failed) {
                 ui.access(() -> {
+                    shown.flush();
                     WizardCall made = new WizardCall(call.getName(), call.getArguments(), result, failed);
                     calls.add(made);
                     Card card = streaming;
@@ -1007,18 +1015,18 @@ public class PlotWizardDialog extends Dialog {
 
             @Override
             public void onCompletion() {
-                finish(ui, answer, text, reasoning, calls, null);
+                finish(ui, shown, answer, text, reasoning, calls, null);
                 ui.access(() -> new DesktopNotifier(ui).finished(ArcOutlineExtension.NOTIFY_WIZARD, false, manuscript.getName()));
             }
 
             @Override
             public void onCancel() {
-                finish(ui, answer, text, reasoning, calls, null);
+                finish(ui, shown, answer, text, reasoning, calls, null);
             }
 
             @Override
             public void onError(Throwable exception) {
-                finish(ui, answer, text, reasoning, calls, exception);
+                finish(ui, shown, answer, text, reasoning, calls, exception);
                 ui.access(() -> new DesktopNotifier(ui).failed(ArcOutlineExtension.NOTIFY_WIZARD, false, manuscript.getName()));
             }
 
@@ -1029,9 +1037,11 @@ public class PlotWizardDialog extends Dialog {
         };
     }
 
-    private void finish(UI ui, WizardMessage answer, StringBuilder text, StringBuilder reasoning, List<WizardCall> calls, Throwable error) {
+    private void finish(UI ui, UIUpdateThrottle streamed, WizardMessage answer, StringBuilder text, StringBuilder reasoning,
+                        List<WizardCall> calls, Throwable error) {
         request.finished();
         ui.access(() -> {
+            streamed.flush();
             running = false;
             token = null;
             Card shown = streaming;

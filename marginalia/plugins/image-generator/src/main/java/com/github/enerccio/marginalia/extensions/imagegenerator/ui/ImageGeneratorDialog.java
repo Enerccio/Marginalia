@@ -18,6 +18,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes.InRequestScope;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.ui.UIUpdateThrottle;
 import com.github.enerccio.marginalia.ui.widgets.*;
 import com.github.enerccio.llm.commons.ui.widgets.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -484,12 +485,16 @@ public class ImageGeneratorDialog extends Dialog {
             Runs.Binding binding = floating.bind();
             try (binding) {
             promptToken = service.streamPrompt(ai, protocol, request.payload(), new ImageGeneratorService.PromptListener() {
+                // the prompt reaches its field at most every so often, with the text so far
+                private final UIUpdateThrottle shown = new UIUpdateThrottle(ui);
+
                 @Override
                 public void onProgress(String text) {
-                    inRequest(ui, () -> {
-                        if (writing) {
-                            prompt.setValue(text.strip());
-                            UIPushGuard.push(ui);
+                    shown.update(() -> {
+                        try (InRequestScope _ = new InRequestScope(requestAttributes)) {
+                            if (writing) {
+                                prompt.setValue(text.strip());
+                            }
                         }
                     });
                 }
@@ -497,6 +502,7 @@ public class ImageGeneratorDialog extends Dialog {
                 @Override
                 public void onDone(boolean cancelled, Throwable error) {
                     inRequest(ui, () -> {
+                        shown.flush();
                         writing = false;
                         status.setText("");
                         if (error != null) {
