@@ -25,7 +25,7 @@ covers:
   - marginalia/plugins/conlang-translator/src/main/java/com/github/enerccio/marginalia/extensions/conlangtranslator/service/NameGeneratorBridge.java
   - marginalia/plugins/temporary-npcs/src/main/java/com/github/enerccio/marginalia/extensions/temporarynpcs/service/LoreGeneratorBridge.java
   - marginalia/plugins/lore-updater/src/main/java/com/github/enerccio/marginalia/extensions/loreupdater/service/VcsBridge.java
-verified: 3591f1ac1
+verified: 5689bc53d
 ---
 
 # Sharing data between extensions
