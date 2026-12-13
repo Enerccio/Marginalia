@@ -47,7 +47,9 @@ context takes (the answer repeats whole entries), with the entries those parts u
 the generations recorded) as they hold before the first of them. The system message is the inherited setting
 `loreupdater.prompt` (book → folders → the built-in text `UpdatePrompt.DEFAULT_SYSTEM`), followed by the JSON schema of
 `UpdateAnswer`; the model returns the entries whose text changed, with the whole new text in the same style, the part and a
-reason. The model is the one chosen in the tab's settings, else the book's (`TrackerModels` of `story-tracker-common`). The
+reason. In the request each entry is between `<entry id="e1" name="...">` and `</entry>` tags, so the markdown headings of the
+entries' own texts are not taken for the request's; a heading or tag the model copies into the text anyway is stripped
+(`UpdatePrompt.clean`). The model is the one chosen in the tab's settings, else the book's (`TrackerModels` of `story-tracker-common`). The
 proposals go through the library's `ReviewDialog` (each with its difference and an editable text); *Apply* stores the checked
 ones as `MODEL` versions at their parts and moves `checkedUntil` past the parts read, whatever was checked.
 

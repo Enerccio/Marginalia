@@ -183,6 +183,26 @@ sidebarBtn.addClassNames(CssStyles.TEXT_PRIMARY, CssStyles.TEXT_SEMIBOLD);
 If more plugins change the same component, they run in the order they were loaded and the last one wins - append
 or prefix rather than replace where you can.
 
+### Taking over what a view stores
+
+`onMethodEnter` runs before the body with the method's own arguments, so a decorator can change what the method is about to
+store. The Lore Updater shows a book's own version of a lore entry in the text field of the book's Lore tab and keeps its
+edits away from the entry: `createEntryDetailLayout` (on leave) puts the version into `payloadField`, and `saveEntry` (on
+enter) takes a changed text into the book's data and puts the entry's stored text back before the view saves it:
+
+```java
+LorebookEntry entry = context.getMethodArgument("entry", LorebookEntry.class);
+LorebookEntry stored = lorebookEntryService.findForUser(entry.getUuid());
+if (!Objects.equals(stored.getPayload(), entry.getPayload())) {   // the text changed, not another field
+    keepInBook(entry.getPayload());
+    entry.setPayload(stored.getPayload());                         // the view stores the entry as it was
+}
+```
+
+The view does not know: it saves, counts tokens and refreshes as always. Tell the user in the view that the field edits
+something else (the Lore Updater adds a bar above the field with a switch back to the entry itself), and on unload put the
+field back to what the view would show without the plugin.
+
 ### Keyboard shortcuts
 
 Shortcuts work in the desktop layout only (the phone twin of the story has none). Register an action with a default key; it is listed in
