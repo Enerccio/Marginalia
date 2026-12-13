@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDeco
 import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
+import com.github.enerccio.marginalia.extensions.lorebookvcs.model.LoreEntryRevision;
 import com.github.enerccio.marginalia.extensions.lorebookvcs.model.LorebookVCSData;
 import com.github.enerccio.marginalia.extensions.lorebookvcs.service.LorebookVCSService;
 import com.github.enerccio.marginalia.extensions.lorebookvcs.ui.LoreEntryRevisionPanel;
@@ -243,6 +244,33 @@ public class LorebookVCSExtension implements ApplicationExtension {
         } else {
             ((LorebookView) lorebookView).refresh();
         }
+    }
+
+    /**
+     * For other extensions, called by reflection with the types of the application (the Lore Updater, before it writes a text into
+     * an entry): an entry with no history gets the text it has now as its first revision, so the change that follows can be taken
+     * back. An entry with a history keeps it.
+     */
+    public void keepCurrentRevision(Lorebook lorebook, LorebookEntry entry) throws Exception {
+        LoreEntryRevision snapshot = vcsService.createSnapshot(entry);
+        vcsService.updateEntryData(lorebook, entry.getUuid(), data -> {
+            if (data.getRevisions().isEmpty()) {
+                data.getRevisions().add(snapshot);
+                data.setCurrentRevision(0);
+            }
+        });
+    }
+
+    /**
+     * For other extensions, called by reflection (the Lore Updater, after it wrote a text into an entry): the entry as it is now
+     * becomes a new revision, the current one.
+     */
+    public void addRevision(Lorebook lorebook, LorebookEntry entry) throws Exception {
+        LoreEntryRevision snapshot = vcsService.createSnapshot(entry);
+        vcsService.updateEntryData(lorebook, entry.getUuid(), data -> {
+            data.getRevisions().add(snapshot);
+            data.setCurrentRevision(data.getRevisions().size() - 1);
+        });
     }
 
     @Override

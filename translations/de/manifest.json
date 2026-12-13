@@ -295,6 +295,12 @@
       "source_sha": "a3bd3e19b672d3244c291a50a69f74925022b1b83d372643b6a9efb315c532b0",
       "translated_at": "2026-11-13T22:22:57Z"
     },
+    "user/extensions/lore-updater.md": {
+      "chunks": 1,
+      "model": "sonnet",
+      "source_sha": "090dc1adf92a96ee08ce018cd8668bb0060fac8e9cc56037642fccd320c9b521",
+      "translated_at": "2026-12-13T14:22:59Z"
+    },
     "user/extensions/lorebook-vcs.md": {
       "chunks": 1,
       "model": "haiku",

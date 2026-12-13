@@ -326,13 +326,13 @@ application first:
 mvn install -DskipTests -pl marginalia -am   # in the repository root
 cd marginalia
 
-cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, story-notes, temporary-npcs, tts-reader, chineselocalization
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lore-updater, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, story-notes, temporary-npcs, tts-reader, chineselocalization
 mvn package                       # target/chaptermarker-<version>.jar
 ```
 
 ### Shared libraries
 
-Code that two plugins share lives in `marginalia/libs/` (see [Libraries for plugins](plugins/libraries/index.md)) (today `translator-common`, used by the Conlang Translator and the Real Language Translator, `story-tracker-common`, used by the Knowledge Tracker and the State Tracker, and `http-hooks`, used by the Image Generator and the Audiobook). A library is a plain
+Code that two plugins share lives in `marginalia/libs/` (see [Libraries for plugins](plugins/libraries/index.md)) (today `translator-common`, used by the Conlang Translator and the Real Language Translator, `story-tracker-common`, used by the Knowledge Tracker, the State Tracker and the Lore Updater, and `http-hooks`, used by the Image Generator and the Audiobook). A library is a plain
 Maven jar that **each plugin embeds** in its bundle (`<Embed-Dependency>translator-common;inline=true</Embed-Dependency>`): plugins do not see each other's classes, so this is
 shared source, not shared runtime, and a library holds no state the plugins would have to share. It is **not** an extension and never goes into the extensions folder (that is why it
 is not under `marginalia/plugins/`, the folder every script and workflow loops over to collect the JARs). A plugin that uses a library needs it in the local Maven repository before it

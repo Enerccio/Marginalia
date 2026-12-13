@@ -243,6 +243,7 @@ Marginalia come from [llm-vaadin-commons-extensions](https://github.com/Enerccio
 - [Instruction Exporter](marginalia/plugins/instructionexporter/README.md) - copy the instructions, scene settings and characters of the story to the clipboard,
 - [Knowledge Tracker](marginalia/plugins/knowledge-tracker/README.md) - what the characters you choose know and do not know, put into the prompt (and given to the annotation as facts) so the model stops giving them knowledge they cannot have,
 - [Lore Generator](marginalia/plugins/lore-generator/README.md) - write a lorebook entry with the model from the existing lore,
+- [Lore Updater](marginalia/plugins/lore-updater/README.md) - versions of lore entries kept per book as its story changes them: the turns use the version of their place in the story, the book's Lore tab edits it, a model reads the story and proposes new versions for review, with differences, a change log and checkpoints; a version can be written into the entry.
 - [Lorebook VCS](marginalia/plugins/lorebookvcs/README.md) - revision history for lorebook entries,
 - [Manga Generator](marginalia/plugins/manga-generator/README.md) - turn parts of the story into a manga script and image generation tags,
 - [Name generator](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/name-generator) - functions for the model to get names (about 1200 categories) instead of inventing them,

@@ -26,6 +26,7 @@ with the plugins.
 | [Instruction Exporter](instructionexporter/README.md) | "Export instructions" in the story settings menu: copies the instructions, scene settings and characters of the active branch to the clipboard. |
 | [Knowledge Tracker](knowledge-tracker/README.md) | What the characters you choose know and do not know, tracked per part and put into the prompt (and given to the annotation as facts), so the model stops giving them knowledge they cannot have; the Knowledge tab of the story sidebar. |
 | [Lore Generator](lore-generator/README.md) | Writes the content of a lorebook entry with the model from the existing lore (generation, compaction, attachments), from a button in the lorebook editor. |
+| [Lore Updater](lore-updater/README.md) | Versions of lore entries per book, branch-aware, put into the prompt in place of the entry's text; the book's Lore tab shows and edits them; a model reading of the story proposes new versions for review; differences, change log, checkpoints, and writing a version into the entry (through the Lorebook VCS history when it is loaded). |
 | [Lorebook VCS](lorebookvcs/README.md) | Revision history for lorebook entries: snapshots, browsing and restoring old versions, export/import. |
 | [Manga Generator](manga-generator/README.md) | Turns parts of the story into a manga script of pages and panels and into image generation tags, from the story settings menu. |
 | [Prompt Inspector](prompt-inspector/README.md) | "Inspect prompt before sending" in the story settings menu: shows the prompt of a generation and asks before it is sent to the model. |
@@ -60,7 +61,7 @@ mvn -N install                   # in the repository root: installs the parent P
 cd marginalia
 mvn install -DskipTests          # installs the application (and its classes JAR used by plugins)
 
-cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, temporary-npcs, tts-reader
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lore-updater, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, temporary-npcs, tts-reader
 mvn package                       # target/chaptermarker-1.4.0.jar
 ```
 

@@ -9,7 +9,8 @@ verified: 27bd28097
 # story-tracker-common
 
 `marginalia/libs/story-tracker-common` is what the plugins that **follow the story** share: the **Knowledge Tracker** and the **State Tracker** (which uses
-the present characters reading, the payload insertion and `UiAccess` so far; the processor comes with its extraction). Read [Libraries for plugins](index.md) first for how a library is embedded and what that implies (a copy per
+the present characters reading, the payload insertion and `UiAccess` so far; the processor comes with its extraction), and the
+**Lore Updater**, which uses the branch, the model selection and call, the review dialog, the change log and the checkpoints. Read [Libraries for plugins](index.md) first for how a library is embedded and what that implies (a copy per
 plugin, no shared state, parameters instead of constants).
 
 ## The idea

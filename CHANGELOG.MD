@@ -9,6 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Lore Updater** (new plugin `lore-updater`). A book keeps its own versions of lore entries as its story changes them,
+  without changing the entries other books use: the turns use the version that holds at their place in the story (it follows
+  branches and swipes), the book's Lore tab shows that version and its edits go into it (**Edit the entry itself** edits the
+  entry), and a *Lore updates* tab of the story sidebar lists the versions with their differences from the previous version
+  and from the entry, edits, deletes and writes a version into the entry. **Read the story** lets a model read the parts not
+  read yet and propose new texts of the entries they used, in the entries' style, for review; the prompt is a setting books
+  and folders inherit. Changes are taken back through a change log and the checkpoints of the readings. Lorebook VCS: a
+  version written into an entry keeps the text before in the entry's history (`LorebookVCSExtension.keepCurrentRevision` and
+  `addRevision`, for other extensions).
 - **Temporary NPCs** (new plugin `temporary-npcs`). Minor characters as a name and a text, kept for all your books, for a
   folder or for one book, in a *Temporary NPCs* tab of the story sidebar with a search. A check box per book puts an NPC
   into the prompt of the book's turns: with the lore, before the instructions of the turn, or only where a template has

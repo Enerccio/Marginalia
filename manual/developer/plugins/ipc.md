@@ -24,6 +24,7 @@ covers:
   - marginalia/commons-extensions/place-provider/src/main/java/com/github/enerccio/llmc/extensions/placeprovider/PlaceProviderExtension.java
   - marginalia/plugins/conlang-translator/src/main/java/com/github/enerccio/marginalia/extensions/conlangtranslator/service/NameGeneratorBridge.java
   - marginalia/plugins/temporary-npcs/src/main/java/com/github/enerccio/marginalia/extensions/temporarynpcs/service/LoreGeneratorBridge.java
+  - marginalia/plugins/lore-updater/src/main/java/com/github/enerccio/marginalia/extensions/loreupdater/service/VcsBridge.java
 verified: 3591f1ac1
 ---
 
@@ -238,6 +239,10 @@ of their own to it (`registerWords`, `registerGenerator`, `unregister`, `unregis
 The Lore Generator is another: `LoreGeneratorExtension.openGenerator(Manuscript, String, String, Consumer<String>)` opens its window for a text that
 is not a lore entry and hands the text the author takes back to the callback; the Temporary NPCs plugin calls it through its
 `LoreGeneratorBridge` for the text of an NPC.
+The Lorebook VCS has `LorebookVCSExtension.keepCurrentRevision(Lorebook, LorebookEntry)` (an entry with no history gets its
+text as the first revision) and `addRevision(Lorebook, LorebookEntry)` (the entry as it is becomes the current revision); the
+Lore Updater calls them through its `VcsBridge` around writing a version into an entry, and writes the entry alone when the
+Lorebook VCS is not loaded.
 (The Name generator and the Name provider had `categories()`,
 `newFunctions()` and `functions()` for the bridges; they are gone, their suites are offered through `ToolService`.)
 

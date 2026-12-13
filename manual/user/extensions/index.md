@@ -28,6 +28,7 @@ Extensions add features to Marginalia without changing the application itself. T
 | [Instruction Exporter](instruction-exporter.md) | Copies the instructions, scene settings and characters of the story to the clipboard. |
 | [Knowledge Tracker](knowledge-tracker.md) | What each tracked character knows and does not know, put into the prompt so the model stops giving characters knowledge they cannot have. |
 | [Lore Generator](lore-generator.md) | Writes the content of a lorebook entry with the model, from the lore you already have. |
+| [Lore Updater](lore-updater.md) | Versions of lore entries in one book, as its story changes them: the turns use the version that holds at their part, the Lore tab edits it, a model can read the story and propose new versions, and a version can be written into the entry. |
 | [Lorebook VCS](lorebook-vcs.md) | Revision history for lorebook entries. |
 | [Manga Generator](manga-generator.md) | Turns parts of the story into a manga script of pages and panels, and into image generation tags. |
 | [Tools for the model](tools.md) | The **Tools** button of the generators: which tool suites (names, places) the model may use, and which of their categories. |

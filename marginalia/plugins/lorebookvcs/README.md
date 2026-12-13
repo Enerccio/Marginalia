@@ -33,3 +33,10 @@ An import replaces the lorebook's history and asks for confirmation when there i
 The history is stored in the database with the lorebook, so it's included in database backups. The data is also
 written into lorebook exports and the lorebooks inside book backups, but an import creates new entries, which the
 history (kept by the identity of the old ones) does not match - use the history export to move it.
+
+## For other extensions
+
+`LorebookVCSExtension` has two methods other bundles call by reflection (with the types of the application, so they need no
+dependency on this plugin) when they change an entry's text: `keepCurrentRevision(Lorebook, LorebookEntry)` gives an entry with
+no history its text as the first revision (an entry with a history keeps it), and `addRevision(Lorebook, LorebookEntry)` makes
+the entry as it is now a new revision, the current one. The Lore Updater uses them when it writes a version into an entry.
