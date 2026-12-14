@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,9 +23,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * step: every table they create exists in a database migrated by Marginalia's migrations, with the same columns (name,
  * type, not null, primary key) and the same indexes. A change of a platform table in a Marginalia migration fails here
  * until the platform's test migrations get the same change (a new migration there). The tables of the platform's own test
- * entities ({@code test_*}) are left out.
+ * entities ({@code test_*}) are left out, and so are the tables of the platform features an application takes up on its own
+ * ({@link #OPT_IN}: it copies their migration and wires the beans) while Marginalia has no migration of them.
  */
 class PlatformSchemaTest {
+
+    /** The tables of platform features Marginalia does not use (the platform's webhooks); compared once Marginalia has them. */
+    static final Set<String> OPT_IN = Set.of("webhooks", "webhooks_SEQ", "webhook_deliveries", "webhook_deliveries_SEQ");
 
     static final DatabaseCheck.Schema PLATFORM_TESTS = new DatabaseCheck.Schema("classpath:platform-test-migration",
             DatabaseCheck.Schema.PLATFORM.coreTables());
@@ -41,6 +46,7 @@ class PlatformSchemaTest {
                 .containsAll(DatabaseCheck.Schema.PLATFORM.coreTables());
         // the tables of the platform's own test entities (test_*) are no application's
         platform.keySet().removeIf(table -> table.startsWith("test_"));
+        platform.keySet().removeIf(table -> OPT_IN.contains(table) && !marginalia.containsKey(table));
         Map<String, List<String>> expected = new TreeMap<>();
         platform.keySet().forEach(table -> expected.put(table, marginalia.get(table)));
         assertThat(platform).as("the platform tables (platform-test-migration) against Marginalia's migrations")
