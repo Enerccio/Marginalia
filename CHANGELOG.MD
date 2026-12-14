@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-14
+
 ### Added
 
 - **Lore Updater** (new plugin `lore-updater`). A book keeps its own versions of lore entries as its story changes them,
@@ -1014,7 +1016,8 @@ Initial release.
   Side Query plugins.
 - Docker image (amd64, arm64), WAR and desktop archives for five targets.
 
-[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/Enerccio/Marginalia/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/Enerccio/Marginalia/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Enerccio/Marginalia/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Enerccio/Marginalia/compare/v1.8.0...v1.9.0
