@@ -38,6 +38,8 @@ keeps versions of it:
 
 The Lorebooks page of the workspace always edits the entries themselves.
 
+![An entry with a version in the book's Lore tab](../../images/plugin-loreupdater-lore-tab.png)
+
 ## The Lore updates tab
 
 The left sidebar of the [story editor](../books/story-editor.md) gets a **Lore updates** tab (in the drawer of the story
@@ -59,6 +61,10 @@ or the model wrote it, and the model's reason.
 The versions made on other branches are under **On other branches**. The box at the top of the tab picks an entry of the
 book's lorebook (and its sub lorebooks) to keep versions of.
 
+![The Lore updates tab with the versions of an entry](../../images/plugin-loreupdater.png)
+
+![The difference of a version from the entry's own text](../../images/plugin-loreupdater-diff.png)
+
 ## Reading the story
 
 **Read the story** lets a model read the parts it has not read yet, with the lore entries those parts used, and propose
@@ -70,6 +76,8 @@ The proposals open for review: each shows the difference from the text that held
 You can edit a text before you apply it, and uncheck what you do not want. **Apply** stores the checked texts as versions
 of their parts. The parts count as read either way, so the next reading goes on after them; when the story is long, one
 reading takes as many parts as the model can read at once, and the tab says how many are left.
+
+![The review of the new versions a reading proposes](../../images/plugin-loreupdater-review.png)
 
 Only entries the generations of the parts used are read: parts you wrote yourself, or written before the book recorded its
 lore usage, bring no entries.

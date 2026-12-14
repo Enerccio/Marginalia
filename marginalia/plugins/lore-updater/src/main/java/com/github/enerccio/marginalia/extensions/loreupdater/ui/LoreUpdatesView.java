@@ -152,7 +152,7 @@ public class LoreUpdatesView extends VerticalLayout {
             content.add(createEntry(entry, uuids));
         }
 
-        Component log = ChangeLogPanel.create(layer.getChangeLog(), this::describe, entry -> service.canRevert(layer, entry),
+        Component log = ChangeLogPanel.create(layer.getChangeLog(), this::describe, entry -> service.canRevert(manuscript, layer, entry),
                 this::revert, logOpen, opened -> logOpen = opened);
         if (log != null) {
             content.add(log);

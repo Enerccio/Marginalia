@@ -344,7 +344,7 @@ public class LoreUpdaterService {
                 return null;
             }
             String before = stored.getPayload();
-            writeEntry(stored, version.getText());
+            writeEntry(manuscript, stored, version.getText());
             LayerLogEntry logged = Versions.baked(entry, before, version.getText(), System.currentTimeMillis());
             layer.getEntries().remove(entry);
             baked[0] = true;
@@ -354,8 +354,8 @@ public class LoreUpdaterService {
     }
 
     /** Writes the entry's own text, through the history of the Lorebook VCS when it is loaded. */
-    private void writeEntry(LorebookEntry entry, String text) throws Exception {
-        Lorebook lorebook = entry.getLorebook() == null ? null : lorebookService.findForUser(entry.getLorebook().getUuid());
+    private void writeEntry(Manuscript manuscript, LorebookEntry entry, String text) throws Exception {
+        Lorebook lorebook = lorebookOf(manuscript, entry.getUuid());
         if (vcs != null && lorebook != null) {
             vcs.before(lorebook, entry);
         }
@@ -367,7 +367,7 @@ public class LoreUpdaterService {
     }
 
     /** The revert of the log, with the entries' own text for a bake. */
-    private LayerUndo undo(LoreLayer layer) {
+    private LayerUndo undo(Manuscript manuscript, LoreLayer layer) {
         return new LayerUndo(layer, new LayerUndo.Base() {
             @Override
             public String text(String entryUuid) {
@@ -384,7 +384,7 @@ public class LoreUpdaterService {
                 try {
                     LorebookEntry entry = lorebookEntryService.findForUser(entryUuid);
                     if (entry != null) {
-                        writeEntry(entry, text);
+                        writeEntry(manuscript, entry, text);
                     }
                 } catch (Exception e) {
                     throw new IllegalStateException(e);
@@ -394,14 +394,14 @@ public class LoreUpdaterService {
     }
 
     /** Whether the entry of the log can still be taken back. */
-    public boolean canRevert(LoreLayer layer, LayerLogEntry entry) {
-        return TrackerChangeLog.canRevert(entry, undo(layer));
+    public boolean canRevert(Manuscript manuscript, LoreLayer layer, LayerLogEntry entry) {
+        return TrackerChangeLog.canRevert(entry, undo(manuscript, layer));
     }
 
     public TrackerChangeLog.Outcome revert(Manuscript manuscript, String logId) throws Exception {
         TrackerChangeLog.Outcome[] outcome = {TrackerChangeLog.Outcome.UNKNOWN};
         change(manuscript, layer -> {
-            outcome[0] = TrackerChangeLog.revert(layer.getChangeLog(), logId, undo(layer));
+            outcome[0] = TrackerChangeLog.revert(layer.getChangeLog(), logId, undo(manuscript, layer));
             return outcome[0] == TrackerChangeLog.Outcome.REVERTED ? List.of() : null;
         });
         return outcome[0];
@@ -571,9 +571,8 @@ public class LoreUpdaterService {
             long now = System.currentTimeMillis();
             List<LayerLogEntry> logged = new ArrayList<>();
             for (Proposal proposal : accepted) {
-                LorebookEntry entry = proposal.lorebookUuid() == null ? lorebookEntryService.findForUser(proposal.entryUuid()) : null;
-                String lorebookUuid = proposal.lorebookUuid() != null ? proposal.lorebookUuid()
-                        : entry != null && entry.getLorebook() != null ? entry.getLorebook().getUuid() : null;
+                Lorebook lorebook = proposal.lorebookUuid() == null ? lorebookOf(manuscript, proposal.entryUuid()) : null;
+                String lorebookUuid = proposal.lorebookUuid() != null ? proposal.lorebookUuid() : lorebook == null ? null : lorebook.getUuid();
                 EntryLayer layerEntry = layer.findOrAdd(proposal.entryUuid(), lorebookUuid, proposal.name());
                 logged.add(Versions.add(layerEntry, proposal.after(), proposal.partUuid(), VersionSource.MODEL, proposal.reason(), now));
             }
@@ -608,6 +607,21 @@ public class LoreUpdaterService {
             }
         }
         return entries;
+    }
+
+    /**
+     * The lorebook of the book (its lorebook or a sub lorebook) that holds the entry, {@code null} when none does. Found among
+     * the book's lorebooks, not through the entry: its lorebook is a lazy reference that can't be read outside the service.
+     */
+    public Lorebook lorebookOf(Manuscript manuscript, String entryUuid) throws Exception {
+        for (Map.Entry<Lorebook, List<LorebookEntry>> lorebook : bookEntries(manuscript).entrySet()) {
+            for (LorebookEntry entry : lorebook.getValue()) {
+                if (entry.getUuid().equals(entryUuid)) {
+                    return lorebook.getKey();
+                }
+            }
+        }
+        return null;
     }
 
     /** The entry as it is stored now, {@code null} when it is gone. */

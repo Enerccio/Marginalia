@@ -41,14 +41,16 @@ await main(async ({ page }) => {
   const cellar = entryOf(user, CELLAR);
   if (!tomas || !cellar) throw new Error('the reading did not send the entries: ' + [...user.matchAll(/name="([^"]*)"/g)].map(m => m[1]).join(', '));
 
-  // back to the start, and the real reading
-  await page.locator('vaadin-details-summary').filter({ hasText: /^Settings$/ }).click();
+  // back to the start, and the real reading (the mouse off the tooltip of the button)
+  await page.mouse.move(600, 700);
+  await idle(page, 300);
+  await page.locator('vaadin-details-summary').filter({ hasText: /^\s*Settings\s*$/ }).click();
   await idle(page, 400);
   await page.getByRole('button', { name: 'Read from the start' }).click();
   await idle(page, 400);
   await dialog(page).getByRole('button', { name: 'Yes', exact: true }).click();
   await idle(page, 600);
-  await page.locator('vaadin-details-summary').filter({ hasText: /^Settings$/ }).click();
+  await page.locator('vaadin-details-summary').filter({ hasText: /^\s*Settings\s*$/ }).click();
   await idle(page, 400);
 
   const tomasText = tomas.text.replace(
@@ -86,7 +88,15 @@ await main(async ({ page }) => {
     f.scrollIntoView({ block: 'center' });
     const r = f.getBoundingClientRect(); return r.y + r.height / 2;
   }, TOMAS);
-  await page.mouse.click(1725, y);
+  // the row's buttons: the details, the full screen editor, delete; the one before the full screen editor opens the details
+  const toggle = await page.evaluate(y => {
+    const buttons = [...document.querySelectorAll('vaadin-grid-cell-content vaadin-button')]
+      .map(b => ({ b, r: b.getBoundingClientRect() })).filter(x => Math.abs(x.r.y + x.r.height / 2 - y) < 12 && x.b.closest('vaadin-horizontal-layout'))
+      .sort((a, c) => a.r.x - c.r.x);
+    const full = buttons.findIndex(x => /full.screen/i.test(x.b.getAttribute('aria-label') || ''));
+    const t = buttons[full - 1].r; return { x: t.x + t.width / 2, y: t.y + t.height / 2 };
+  }, y);
+  await page.mouse.click(toggle.x, toggle.y);
   await idle(page, 1200);
   await page.evaluate(name => { const f = [...document.querySelectorAll('vaadin-text-field')].find(x => x.value === name); f.scrollIntoView({ block: 'start' }); }, TOMAS);
   await idle(page, 600);
