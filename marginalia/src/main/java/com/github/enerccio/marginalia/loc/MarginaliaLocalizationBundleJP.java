@@ -862,6 +862,21 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "要約のないテキストがこれを超えたら要約(トークン)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "最新のテキストを要約せずに残す(トークン)");
         setValue(M_L.LABEL_PAUSE_MINUTES, "一時停止した実行が待つ時間（分）");
+        setValue(M_L.LABEL_GLOBAL_NOTES, "グローバルノート");
+        setValue(M_L.LABEL_PAGE_READ, "閲覧");
+        setValue(M_L.LABEL_ALL_PAGES, "すべてのページ");
+        setValue(M_L.LABEL_NEW_PAGE, "新しいページ");
+        setValue(M_L.LABEL_MAIN_PAGE, "メインページ");
+        setValue(M_L.LABEL_PAGE_BACK, "戻る");
+        setValue(M_L.LABEL_SEPARATED_BY_COMMAS, "カンマ区切り");
+        setValue(M_L.LABEL_PAGE_TEXT, "本文（Markdown、[[タイトル]] で別のページにリンク）");
+        setValue(M_L.LABEL_VISIBLE_TO_ASSISTANTS, "アシスタントに公開");
+        setValue(M_L.LABEL_LINKS_FROM_THIS_PAGE, "このページからのリンク");
+        setValue(M_L.LABEL_LINKED_FROM, "リンク元");
+        setValue(M_L.LABEL_CREATE_PAGE, "%s を作成");
+        setValue(M_L.LABEL_SEARCH_PAGES, "すべてのページを検索");
+        setValue(M_L.LABEL_PAGE_IN, "%s 内");
+        setValue(M_L.LABEL_DELETE_PAGE, "ページを削除");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1106,6 +1121,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PHRASE_INVALID, "このフレーズは使用できません: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "注釈テンプレートには名前とメモが必要です。");
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "シーンを執筆できません。この本にはモデルがありません。");
+        setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "このタイトルのページはすでにあります");
+        setValue(M_L.ERROR_PAGE_TITLE_INVALID, "タイトルは必須で、角かっこ、縦線、改行は使えません");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "サブロアブックを選択できません：循環が検出されました。");
@@ -1504,6 +1521,13 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "パートの後の処理に失敗しました。");
         setValue(M_L.MSG_PLANNER_RUN_STARTED, "%d個の計画シーンを執筆中です。進行状況は実行パネルに表示されます。");
         setValue(M_L.MSG_PLANNER_RUN_INFO, "未完了のシーンが順番に執筆されます。各シーンは詳細から生成され、その後パートの後の処理(注釈、書き直し、翻訳、トラッカー、音声など本の設定どおり)が実行され、シーンが完了になり、次のシーンが始まります。要約ありの場合、要約のないテキストが上限を超えると、パートの終わりまで要約され、少なくとも最新のテキストはそのまま残ります。実行パネルで停止できます。ページを閉じても停止します。");
+        setValue(M_L.MSG_PAGE_DOES_NOT_EXIST, "ページ %s はまだありません。");
+        setValue(M_L.MSG_PAGE_EMPTY, "このページは空です。「編集」で書けます。");
+        setValue(M_L.MSG_PAGE_CHANGED_BY_COMMAND, "コマンド（エージェントまたはプロットウィザード）による変更で、エディタでのあなたの編集ではありません");
+        setValue(M_L.MSG_PAGE_CHANGED_WHILE_EDITING, "編集中にページが変更されました。あなたの変更で上書きしますか？");
+        setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "保存されていない変更があります。破棄しますか？");
+        setValue(M_L.MSG_DELETE_PAGE, "ページ %s を削除しますか？");
+        setValue(M_L.MSG_PAGE_CHARACTERS, "%d 文字");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1617,6 +1641,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "「拡張APIのみ」をオンにすると、本はHTTP APIの本の一覧に載らなくなります（すべての本を求めたプログラムには見えます）。オフにすると再び一覧に載ります。そのうえで本にチェックを入れてください。エージェントが作業中の本はグレー表示され、変更できません。");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "未完了の次のシーンを、生成パートの後の処理も含めて順に執筆します");
         setValue(M_L.HELP_PAUSE_MINUTES, "実行パネルの「一時停止」は、生成されたパートの後に続く処理（とプランナーの「自動で書く」）の実行中のステップを最後まで行い、次のステップの前で待たせます。この分数が過ぎると自動で続行します。0 にすると「再開」を押すまで待ちます。");
+        setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "コマンド、エージェント、プロットウィザードがこのページを読み書きできます。自分だけが見るページはオフにしてください。");
+        setValue(M_L.HELP_GLOBAL_NOTES, "作業中の画面の横に開くあなたのノート");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

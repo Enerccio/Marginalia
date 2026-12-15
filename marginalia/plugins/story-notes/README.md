@@ -1,7 +1,7 @@
 # Story Notes
 
 A small wiki per book in the story sidebar: pages with a title, tags and Markdown text, `[[links]]` between them (`[[Title]]`, or `[[Title|shown text]]` to show other words in the preview) with the
-pages that link back, a search and a filter by tag. The pages are the author's own thinking about plots, ideas and rules of
+pages that link back and a search. The pages are the author's own thinking about plots, ideas and rules of
 the world. They are **not** sent with a generation; assistants (agents, macros, the plot wizard of the
 [Arc Outline](../arc-outline/README.md)) reach them through commands, and a page can be hidden from them.
 
@@ -11,10 +11,10 @@ User manual: `manual/user/extensions/story-notes.md`.
 
 ## Usage
 
-The story view gets a *Notes* tab in its left sidebar (next to the outline): *Add*, a filter by tag, a search, and the pages
-by title. A page opens in a dialog (title, tags, text with a preview, *Visible to assistants*, the pages it links to and the
-pages that link to it). The preview turns `[[Title]]` into Markdown links (`NoteBook.linkify`, the address is `#note:<title>`), a click on one is caught by a DOM
-listener on the preview (`StoryNotesScripts.LINK_CLICK`: the event data is the address, the move to it is stopped) and opens the page. Nothing is stored before *Save*.
+The story view gets a *Notes* tab in its left sidebar (next to the outline): the application's page browser
+(`ui.components.pages.PagesBrowser`, the same wiki as the global notes) on the pages of the book. A page is shown read only,
+its links can be followed; the tabs *Edit*, *All pages* and *Search* (all the user's pages) and the buttons back, main page and
+new page are the browser's. The plugin only adds the tab, the commands and the sources below.
 
 ## Commands
 
@@ -41,11 +41,16 @@ extensions*.
 
 ## Storage
 
-The pages are stored with the book (`com.github.enerccio.marginalia.extensions.storynotes` in its attributes), so they are
-in book backups and copies. Every change goes through `StoryNotesService.update`: the pages are read again from the stored
-book, changed and stored under a lock, so the editor and a command working on different pages do not overwrite each other. The
+The pages are the application's pages (`Page`, `PageService`) in the namespace of the book (its uuid), so they are in book
+backups and copies and go when the book is purged. A link may name a page of another book (`[[<book uuid>:Title]]`) or of
+the global notes (`[[global:Title]]`). The commands work on them through `StoryNotesService.update`: the pages are read,
+changed as a `NoteBook` and what changed is stored under a lock per book, so two commands do not overwrite each other. The
 editor remembers when the page was last changed as it opened it and asks before it overwrites a change made since. Open tabs
-read the pages again when they are stored (`onChange`).
+read the pages again when they are stored (`PageService.onChange`).
+
+A book whose notes are still in its attributes (`com.github.enerccio.marginalia.extensions.storynotes`, how the plugin kept
+them before the application had pages) gets them as pages the first time it is opened or a command reads them
+(`StoryNotesService.convert`); the attribute is then removed.
 
 The text of a page is at most 100,000 characters, a title 120 (no brackets, bar or line break: a link could not name it), a page has at most 20 tags of 40.
 

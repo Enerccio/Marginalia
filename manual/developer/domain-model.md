@@ -313,6 +313,28 @@ when the book is saved, so changes go through `PlannerService`, which reads the 
 
 A group of books, nested through `parent` (a column, `OWNED_BY` for the cleanup), with a `name` (column), a `description` and the same thirteen text settings and the language as a book, all extended attributes where null means inherit; tags like a book. Its `watchedPhrases` (the phrase watch list of the books below it) are added to the user's and the book's, not inherited like a text; the folder backup carries them (`BackupFolders.PHRASES`). Described in [Folders](folders.md). Migration V21.
 
+### `Page` (the notes)
+
+A page of a user's notes, a small wiki (table `pages`, migration V35): `title` (column, unique in its namespace ignoring the
+case, at most 120 characters without brackets, a bar or a line break), `objectUuid` (column, the namespace: `null` for the
+user's global notes, else the uuid of the object the pages belong to, a book for the Story Notes), `root` (column, the main
+page of the namespace, created on demand by `PageService.root` and never deleted) and the extended attributes `content`
+(Markdown, at most 100,000 characters), `tags`, `aiVisible` (null means visible) and `changedByCommand`. The title and the
+content are in the full-text column. Indexed by `(userId, objectUuid, is_deleted, title)`.
+
+`PageService` (`PageServiceImpl`) cleans the values (`domain.service.pages.PageTexts`), keeps the titles unique, lists a
+namespace in pages (`list`/`count`, the lazy grid), searches all the user's pages (`FulltextQuery`: a SQL prefilter, then the
+query on the text), finds the backlinks, renames with the links (`rename` changes every `[[link]]` to the page in all
+namespaces) and tells listeners of a namespace (`onChange`/`changed`). Links are `PageLinks`: `[[Title]]` in the same
+namespace, `[[global:Title]]`, `[[<uuid>:Title]]`, each with an optional `|shown text`; `linkify` turns them into Markdown links
+`#page:<global|uuid>/<title>`. The UI is `ui.components.pages.PagesBrowser` (read, edit, all pages, search), shown by
+`GlobalNotesWidget` (the drawer of the global notes, added by `Main`) and by the Story Notes plugin for a book.
+
+The pages of a book are in its backups and copies (`BackupPages`, the key `pages`: `PageService.exportNamespace` and
+`importNamespace`, which renames the namespace in the links), and the cleanup purges them with the book (`PageServiceImpl` is a
+`CleanupContributor`). A namespace that is not a book has no such link: an extension that keeps pages for its own objects
+deletes them itself (`deleteNamespace`).
+
 ### `ChatMessage` (part) and the story tree
 
 The story is a **tree** of parts. Each part points to its `parent` (`null` for the first part) and to its book
@@ -928,7 +950,7 @@ counted as purgeable, so a blocked lorebook that is still restorable keeps its e
 
 Book backups (`BackupService`) serialize a book as JSON: its columns, its `extendedContent` as is, its tags, all
 parts (with `extendedContent` and summaries) and references to its provider, protocol and lorebook by uuid and name.
-The backup also names the folders the book was in (the optional key `folder`, written by `takeBackup`, read by `BackupFolders`; see [Folders](folders.md#other-places-that-know-about-folders)). Restoring or cloning creates new rows (new ids and uuids for the parts) and copies `extendedContent` unchanged, so
+The pages of the book are under the optional key `pages` (`BackupPages`; a backup without it leaves the pages as they are). The backup also names the folders the book was in (the optional key `folder`, written by `takeBackup`, read by `BackupFolders`; see [Folders](folders.md#other-places-that-know-about-folders)). Restoring or cloning creates new rows (new ids and uuids for the parts) and copies `extendedContent` unchanged, so
 extended attributes and extension data come back exactly as they were. Linked entities are resolved among the
 current user's own entities, first by uuid, then by name.
 

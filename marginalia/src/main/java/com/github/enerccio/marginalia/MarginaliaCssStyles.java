@@ -201,4 +201,30 @@ public final class MarginaliaCssStyles {
     private MarginaliaCssStyles() {
     }
 
+
+    // --- Pages (ui.components.pages.PagesBrowser) and the global notes drawer (ui.components.GlobalNotesWidget) ---
+    public static final String PAGES_BROWSER = "pages-browser";
+    public static final String PAGES_TOOLBAR = "pages-toolbar";
+    public static final String PAGES_TABS = "pages-tabs";
+    public static final String PAGES_BODY = "pages-body";
+    public static final String PAGES_HEADING = "pages-heading";
+    public static final String PAGES_NAMESPACE = "pages-namespace";
+    public static final String PAGES_CARD = "pages-card";
+    public static final String PAGES_CARD_BODY = "pages-card-body";
+    public static final String PAGES_TITLE = "pages-title";
+    public static final String PAGES_PREVIEW = "pages-preview";
+    public static final String PAGES_TAGS = "pages-tags";
+    public static final String PAGES_TAG = "pages-tag";
+    public static final String PAGES_FLAG = "pages-flag";
+    public static final String PAGES_EMPTY = "pages-empty";
+    public static final String PAGES_LINKS = "pages-links";
+    public static final String PAGES_LINKS_LABEL = "pages-links-label";
+    public static final String PAGES_MISSING = "pages-missing";
+    public static final String PAGES_CONTENT = "pages-content";
+    public static final String GLOBAL_NOTES_ROOT = "global-notes-root";
+    public static final String GLOBAL_NOTES_FAB = "global-notes-fab";
+    public static final String GLOBAL_NOTES_PANEL = "global-notes-panel";
+    public static final String GLOBAL_NOTES_OPEN = "global-notes-open";
+    public static final String GLOBAL_NOTES_HANDLE = "global-notes-handle";
+    public static final String GLOBAL_NOTES_HEADER = "global-notes-header";
 }

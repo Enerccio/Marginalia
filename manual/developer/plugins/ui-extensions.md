@@ -113,6 +113,10 @@ if (leftBar != null && book != null && ComponentUtil.getData(leftBar, KEY) == nu
 
 The tab dock (and so the plugin's component) lives as long as the story part, a redraw does not recreate it.
 
+A plugin that keeps notes for its objects does not need a view of its own: `new PagesBrowser(namespace, rootTitle)`
+(`ui.components.pages`) is the application's wiki of pages (`PageService`, see [Domain model](../domain-model.md#page-the-notes))
+of a namespace, the uuid of the object. Story Notes puts it into its tab for the book (`namespace` = the book's uuid).
+
 `leftBar` is a `TabDock` (`ui.widgets`): on the desktop the user can drag its tabs
 into panels of their own, stacked or side by side, and `add`/`remove` find the tab wherever it is now. The story
 itself is a tab of this dock (the id `story`), so the dock is the whole editor and the user may put the story and your tab in

@@ -159,6 +159,14 @@
         <property name="repository" ref="folderRepository" />
     </bean>
 
+    <bean id="pageRepository" class="com.github.enerccio.marginalia.domain.repository.impl.JpaPageRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.PageServiceImpl">
+        <property name="repository" ref="pageRepository" />
+    </bean>
+
     <bean id="tagRepository" class="com.github.enerccio.llm.commons.domain.repository.impl.JpaTagRepository">
         <property name="entityManager" ref="em"/>
     </bean>

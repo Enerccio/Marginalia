@@ -7,6 +7,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Global notes.** A button in the corner of every screen opens your own notes beside whatever is open (the page and its
+  dialogs make room for them; from the bottom on a phone; the width you drag them to is remembered). The notes are a small
+  wiki: a page is shown to read with its `[[links]]` to follow and the pages that link to it, with tabs to edit it, to list
+  all pages and to search all your pages (also those of books). Links can lead to another book's pages (`[[<book uuid>:Title]]`)
+  or to the global notes (`[[global:Title]]`). New entity `Page` (migration V35), the pages of a book are in its backups and
+  copies and are purged with it; plugins can show the pages of their objects with `PagesBrowser` and `PageService`
+  (platform: `JavascriptLibrary.resizableSideDrawer` and `linkClickEventData`).
+
+### Changed
+
+- **Story Notes: the pages of a book are pages of the application.** The Notes tab is the same wiki as the global notes (read,
+  edit, all pages, search); the notes a book kept in its attributes become its pages the first time it is opened. The commands
+  and the sources `notes-index` and `notes` work as before.
+
 ## [1.12.0] - 2026-12-14
 
 ### Added

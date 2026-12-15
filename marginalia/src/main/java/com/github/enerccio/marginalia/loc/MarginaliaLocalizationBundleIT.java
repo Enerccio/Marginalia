@@ -863,6 +863,21 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Riassumi quando il testo senza riassunto supera (token)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Lascia senza riassunto il testo più recente (token)");
         setValue(M_L.LABEL_PAUSE_MINUTES, "Minuti di attesa di un'esecuzione in pausa");
+        setValue(M_L.LABEL_GLOBAL_NOTES, "Note globali");
+        setValue(M_L.LABEL_PAGE_READ, "Leggi");
+        setValue(M_L.LABEL_ALL_PAGES, "Tutte le pagine");
+        setValue(M_L.LABEL_NEW_PAGE, "Nuova pagina");
+        setValue(M_L.LABEL_MAIN_PAGE, "Pagina principale");
+        setValue(M_L.LABEL_PAGE_BACK, "Indietro");
+        setValue(M_L.LABEL_SEPARATED_BY_COMMAS, "Separati da virgole");
+        setValue(M_L.LABEL_PAGE_TEXT, "Testo (Markdown, [[Titolo]] collega a un'altra pagina)");
+        setValue(M_L.LABEL_VISIBLE_TO_ASSISTANTS, "Visibile agli assistenti");
+        setValue(M_L.LABEL_LINKS_FROM_THIS_PAGE, "Collegamenti di questa pagina");
+        setValue(M_L.LABEL_LINKED_FROM, "Collegata da");
+        setValue(M_L.LABEL_CREATE_PAGE, "Crea %s");
+        setValue(M_L.LABEL_SEARCH_PAGES, "Cerca in tutte le pagine");
+        setValue(M_L.LABEL_PAGE_IN, "in %s");
+        setValue(M_L.LABEL_DELETE_PAGE, "Elimina la pagina");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1107,6 +1122,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PHRASE_INVALID, "Questa frase non può essere usata: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "Ogni modello di annotazione deve avere un nome e una nota.");
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "Le scene non possono essere scritte: il libro non ha un modello.");
+        setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Un'altra pagina ha già questo titolo");
+        setValue(M_L.ERROR_PAGE_TITLE_INVALID, "Il titolo è obbligatorio e non può avere parentesi quadre, barre verticali o a capo");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Impossibile selezionare il sotto-lorebook: rilevato un ciclo.");
@@ -1505,6 +1522,13 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "Ciò che segue la parte non è riuscito.");
         setValue(M_L.MSG_PLANNER_RUN_STARTED, "Scrittura di %d scene pianificate; il pannello delle esecuzioni mostra l'avanzamento.");
         setValue(M_L.MSG_PLANNER_RUN_INFO, "Le scene non fatte vengono scritte nel loro ordine. Ognuna è generata dai suoi dettagli, poi viene eseguito ciò che segue una parte generata (annotazione, riscrittura, traduzioni, tracker, audio, come li ha il libro), la scena viene spuntata come fatta e inizia la successiva. Con i riassunti, quando il testo senza riassunto supera il limite viene riassunto fino alla fine di una parte, lasciando com'è almeno il testo più recente. Fermala nel pannello delle esecuzioni; anche chiudere la pagina la ferma.");
+        setValue(M_L.MSG_PAGE_DOES_NOT_EXIST, "Non c'è ancora una pagina %s.");
+        setValue(M_L.MSG_PAGE_EMPTY, "Questa pagina è vuota. Modifica permette di scriverla.");
+        setValue(M_L.MSG_PAGE_CHANGED_BY_COMMAND, "Modificata da un comando (un agente o la procedura guidata della trama), non da te nell'editor");
+        setValue(M_L.MSG_PAGE_CHANGED_WHILE_EDITING, "La pagina è stata modificata mentre la modificavi. Sovrascrivere quelle modifiche con le tue?");
+        setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "Ci sono modifiche non salvate. Scartarle?");
+        setValue(M_L.MSG_DELETE_PAGE, "Eliminare la pagina %s?");
+        setValue(M_L.MSG_PAGE_CHARACTERS, "%d caratteri");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");
@@ -1618,6 +1642,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Spunta «Solo nell'API estesa» per togliere i libri dall'elenco dei libri dell'API HTTP (i programmi li vedono quando chiedono tutti i libri), oppure toglila per elencarli di nuovo, poi spunta i libri. I libri su cui lavora un agente sono in grigio e non si possono cambiare.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Scrive le prossime scene non fatte, una dopo l'altra, ognuna con tutto ciò che segue una parte generata");
         setValue(M_L.HELP_PAUSE_MINUTES, "Pausa, nel pannello delle esecuzioni, lascia che ciò che segue una parte generata (e Scrivi automaticamente del pianificatore) finisca il passo in corso, poi attenda prima del successivo. Dopo questi minuti riprende da sola; 0 attende finché non premi Riprendi.");
+        setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "I comandi, gli agenti e la procedura guidata della trama possono leggere e modificare questa pagina. Disattivalo per una pagina che solo tu devi vedere.");
+        setValue(M_L.HELP_GLOBAL_NOTES, "Le tue note, aperte accanto a qualunque cosa tu stia facendo");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

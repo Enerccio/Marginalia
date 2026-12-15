@@ -13,40 +13,17 @@ agents can read them, and change them if you let them.
 
 ## The Notes tab
 
-The left sidebar of the [story editor](../books/story-editor.md) gets a **Notes** tab next to *Outline*. It lists the pages of
-the book ordered by title. Above the list are **Add** (a new page), a filter by **tag** (shown once a page has a tag) and a
-search over the titles, the tags and the text of the pages.
+The left sidebar of the [story editor](../books/story-editor.md) gets a **Notes** tab next to *Outline*. It shows the pages of
+the book the way your [global notes](../notes.md) are shown: a page to read with its `[[links]]` to follow, the pages that
+link to it, and the tabs **Edit**, **All pages** and **Search**. The first page is the book's **Notes** page. Everything about
+reading, writing and linking pages is on the [Notes](../notes.md) page; a link from a book's page to your global notes is
+`[[global:Title]]`.
 
-Every page shows its title, the first line of its text and its tags. Click the page, or the pen, to open it; the trash can
-deletes it after a confirmation. Two small marks can follow the title: a crossed eye (the page is
-[hidden from assistants](#what-assistants-can-see)) and a wand (the last change came from a command, not from you).
+A page shows its tags under the title, and a line when the last change came from a command, not from you. That line goes when
+you save the page yourself. **Visible to assistants** is in the *Edit* tab (see below).
 
-![The Notes tab: a page hidden from assistants (the eye) and one the plot wizard added to (the wand)](../../images/plugin-storynotes-tab.png)
-
-## A page
-
-The dialog of a page has:
-
-| | |
-|---|---|
-| **Title** | Required, unique in the book (the case does not matter), without brackets or a bar (`|`). It is what other pages link to. |
-| **Tags** | Separated by commas. They filter the list. |
-| **Text** | Markdown. **Write** and **Preview** switch between the text and how it will look. `[[Title]]` in the text links to the page with that title; `[[Title|other words]]` links to it too but shows *other words* in the preview (`[[Language barrier|how they talk]]`). |
-| **Visible to assistants** | On by default. See below. |
-
-Under the text the dialog lists the pages the text **links to**: a link to a page that exists opens it, a link to one that
-does not offers **Create** and starts a new page with that title. Under it are the pages that **link here**. Renaming a page
-changes the `[[links]]` to it in the other pages (the words a link shows stay).
-
-![A page with the pages it links to and the page that links to it](../../images/plugin-storynotes-page.png)
-
-**Preview** shows the text as Markdown, with every `[[link]]` as a link: click it to open that page (a link to a page that does not exist starts a new one with that title):
-
-![The preview of the same page](../../images/plugin-storynotes-preview.png)
-
-Nothing is saved before **Save**; closing a changed page asks before it discards the changes. If the page was changed by a
-command while you were editing it, you are asked before your version overwrites it. **Ctrl/Cmd+Enter** saves. The pages are
-stored with the book, so they are in its backups and copies.
+The pages are stored with your account in the book's namespace, so they are in the book's backups and copies. A book whose
+notes were written with an older version of the extension gets them as pages the first time it is opened.
 
 ## What assistants can see
 

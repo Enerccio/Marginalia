@@ -19,6 +19,7 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.ui.LLMInteract;
 import com.github.enerccio.llm.commons.ui.components.BuildInfoFooter;
+import com.github.enerccio.marginalia.ui.components.GlobalNotesWidget;
 import com.github.enerccio.marginalia.ui.components.HelpAssistantWidget;
 import com.github.enerccio.llm.commons.ui.components.RunCorner;
 import com.github.enerccio.llm.commons.ui.widgets.ThemeSwitch;
@@ -152,6 +153,7 @@ public class Main extends LoginCheckRoute implements LLMInteract {
             workspace.setOnLogout(this::logout);
             add(workspace.create());
             add(new HelpAssistantWidget());
+            add(new GlobalNotesWidget());
             add(new RunCorner());
             add(new BuildInfoFooter());
             workspace.refresh();

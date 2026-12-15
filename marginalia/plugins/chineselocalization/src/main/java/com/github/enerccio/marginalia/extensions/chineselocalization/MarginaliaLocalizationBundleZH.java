@@ -863,6 +863,21 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "未摘要文本超过此值时生成摘要(令牌)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "保留最新文本不摘要(令牌)");
         setValue(M_L.LABEL_PAUSE_MINUTES, "暂停的运行等待的分钟数");
+        setValue(M_L.LABEL_GLOBAL_NOTES, "全局笔记");
+        setValue(M_L.LABEL_PAGE_READ, "阅读");
+        setValue(M_L.LABEL_ALL_PAGES, "所有页面");
+        setValue(M_L.LABEL_NEW_PAGE, "新页面");
+        setValue(M_L.LABEL_MAIN_PAGE, "首页");
+        setValue(M_L.LABEL_PAGE_BACK, "返回");
+        setValue(M_L.LABEL_SEPARATED_BY_COMMAS, "用逗号分隔");
+        setValue(M_L.LABEL_PAGE_TEXT, "正文（Markdown，[[标题]] 链接到另一页面）");
+        setValue(M_L.LABEL_VISIBLE_TO_ASSISTANTS, "对助手可见");
+        setValue(M_L.LABEL_LINKS_FROM_THIS_PAGE, "本页链接到");
+        setValue(M_L.LABEL_LINKED_FROM, "被以下页面链接");
+        setValue(M_L.LABEL_CREATE_PAGE, "创建 %s");
+        setValue(M_L.LABEL_SEARCH_PAGES, "搜索所有页面");
+        setValue(M_L.LABEL_PAGE_IN, "位于 %s");
+        setValue(M_L.LABEL_DELETE_PAGE, "删除页面");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1107,6 +1122,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PHRASE_INVALID, "无法使用此短语：%s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "每个批注模板都需要名称和备注。");
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "无法写作场景:这本书没有模型。");
+        setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "已有页面使用此标题");
+        setValue(M_L.ERROR_PAGE_TITLE_INVALID, "标题为必填项，且不能包含方括号、竖线或换行");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "无法选择该子世界书：检测到循环。");
@@ -1505,6 +1522,13 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "部分之后的处理失败。");
         setValue(M_L.MSG_PLANNER_RUN_STARTED, "正在写作 %d 个计划场景;运行面板显示进度。");
         setValue(M_L.MSG_PLANNER_RUN_INFO, "未完成的场景按顺序写作。每个场景根据其细节生成,然后运行生成部分之后的处理(批注、重写、翻译、追踪器、音频,按本书的设置),场景被勾选为完成,然后开始下一个。启用摘要时,一旦未摘要文本超过上限,就会摘要到某个部分的结尾,至少保留最新的文本原样。在运行面板中停止它;关闭页面也会停止它。");
+        setValue(M_L.MSG_PAGE_DOES_NOT_EXIST, "还没有页面 %s。");
+        setValue(M_L.MSG_PAGE_EMPTY, "此页面为空。点击“编辑”即可撰写。");
+        setValue(M_L.MSG_PAGE_CHANGED_BY_COMMAND, "由命令（代理或情节向导）修改，并非您在编辑器中修改");
+        setValue(M_L.MSG_PAGE_CHANGED_WHILE_EDITING, "您编辑期间页面已被修改。要用您的修改覆盖吗？");
+        setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "有未保存的更改。要放弃吗？");
+        setValue(M_L.MSG_DELETE_PAGE, "要删除页面 %s 吗？");
+        setValue(M_L.MSG_PAGE_CHARACTERS, "%d 个字符");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1618,6 +1642,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "勾选“仅在扩展 API 中”可让这些书不出现在 HTTP API 的书籍列表中（请求全部书籍的程序仍能看到），取消勾选则重新列出；然后勾选书籍。代理正在处理的书显示为灰色，无法更改。");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "依次写作接下来未完成的场景,每个场景都运行生成部分之后的全部处理");
         setValue(M_L.HELP_PAUSE_MINUTES, "运行面板中的“暂停”会让生成的部分之后的处理（以及规划器的“自动写作”）完成进行中的步骤，然后在下一步之前等待。超过这么多分钟后会自动继续；0 表示一直等到你点击“继续”。");
+        setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "命令、代理和情节向导可以读取并修改此页面。仅供自己查看的页面请关闭。");
+        setValue(M_L.HELP_GLOBAL_NOTES, "您的笔记，可在任何操作旁打开");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

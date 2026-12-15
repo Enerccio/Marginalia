@@ -73,6 +73,9 @@ public class BackupServiceImpl implements BackupService {
     private ChatMessageService chatMessageService;
 
     @Autowired
+    private PageService pageService;
+
+    @Autowired
     private Localization loc;
 
     @Override
@@ -92,6 +95,8 @@ public class BackupServiceImpl implements BackupService {
         if (backupJson == null) {
             return null;
         }
+
+        BackupPages.write(backupJson, pageService.exportNamespace(manuscript.getUuid()));
 
         Manuscript stored = manuscriptService.find(manuscript);
         if (stored != null && stored.getFolder() != null) {
@@ -171,6 +176,7 @@ public class BackupServiceImpl implements BackupService {
         Map<String, Lorebook> lorebooks = importLorebooks(backup.getBackup(), lorebookDecisions);
         Manuscript restored = manuscriptService.restoreBackup(manuscript, false, backup.getBackup());
         linkImages(restored);
+        BackupPages.restore(backup.getBackup(), restored, pageService);
         return linkLorebook(restored, backup.getBackup(), lorebooks, previousLorebook);
     }
 
@@ -382,6 +388,7 @@ public class BackupServiceImpl implements BackupService {
         }
         JsonObject backupObj = manuscriptService.createBackup(stored);
         backupObj.addProperty("published", false);
+        BackupPages.write(backupObj, pageService.exportNamespace(stored.getUuid()));
         if (onlyCurrentBranch) {
             keepCurrentBranch(backupObj);
         }
@@ -456,6 +463,7 @@ public class BackupServiceImpl implements BackupService {
         Map<String, Lorebook> lorebooks = importLorebooks(backupObj, lorebookDecisions);
         Manuscript manuscript = manuscriptService.cloneFromBackup(backupObj, null, missingHistory);
         manuscript = linkLorebook(manuscript, backupObj, lorebooks, null);
+        BackupPages.restore(backupObj, manuscript, pageService);
         if (StringUtils.isNotBlank(newName)) {
             manuscript.setName(newName.trim());
             manuscript = manuscriptService.save(manuscript);

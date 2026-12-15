@@ -1205,3 +1205,287 @@ vaadin-dialog-overlay.agent-console-phone .help-message-user {
         min-height: calc(100dvh - 5em);
     }
 }
+
+/* Pages (ui.components.pages.PagesBrowser): the wiki of the notes, in the global notes drawer and the Story Notes tab of a book */
+.pages-browser {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.pages-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+/* the buttons on the first row (new page at its end), the tabs on a row of their own under them */
+.pages-tabs {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+}
+
+.pages-toolbar > vaadin-button:last-of-type {
+    margin-inline-start: auto;
+}
+
+.pages-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+}
+
+.pages-heading {
+    margin: 0 0 var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-xl);
+    overflow-wrap: anywhere;
+}
+
+.pages-namespace {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* a result of the search or a row of the list: text on the left, buttons on the right */
+.pages-card {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lumo-space-xs);
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    background-color: var(--lumo-contrast-5pct);
+    cursor: pointer;
+}
+
+.pages-card:hover {
+    background-color: var(--lumo-contrast-10pct);
+}
+
+.pages-card-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pages-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pages-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.pages-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-xs);
+    margin-top: var(--lumo-space-xs);
+}
+
+.pages-tag {
+    padding: 0 var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-l);
+    background-color: var(--lumo-primary-color-10pct);
+    color: var(--lumo-primary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.pages-flag {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.pages-empty {
+    padding: var(--lumo-space-m);
+    color: var(--lumo-secondary-text-color);
+}
+
+.pages-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.pages-links-label {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* a link to a page that does not exist yet, as a wiki shows it */
+.pages-missing {
+    font-style: italic;
+}
+
+.pages-content a[href^="#page:"] {
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+}
+
+/* Global notes (ui.components.GlobalNotesWidget): a round button in the bottom left corner that opens the notes in a drawer at the
+   right side of the window (from the bottom on a phone). JavascriptLibrary.resizableSideDrawer keeps its width in --side-drawer-width */
+.global-notes-root {
+    display: contents;
+}
+
+.global-notes-root > .global-notes-fab {
+    translate: var(--keep-clear-shift, 0px) 0;
+    transition: translate 0.15s ease-out;
+}
+
+.global-notes-fab {
+    position: fixed;
+    left: var(--lumo-space-l);
+    bottom: var(--lumo-space-l);
+    z-index: 100;
+    width: var(--lumo-size-xl);
+    height: var(--lumo-size-xl);
+    border-radius: 50%;
+    padding: 0;
+    box-shadow: var(--lumo-box-shadow-m);
+}
+
+.global-notes-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: var(--side-drawer-width, 20vw);
+    background: var(--lumo-base-color);
+    border-left: 1px solid var(--lumo-contrast-20pct);
+    box-shadow: var(--lumo-box-shadow-l);
+    translate: 100% 0;
+    visibility: hidden;
+    transition: translate 0.2s ease-out, visibility 0s linear 0.2s;
+}
+
+.global-notes-panel.global-notes-open {
+    translate: 0 0;
+    visibility: visible;
+    transition: translate 0.2s ease-out, visibility 0s;
+}
+
+.global-notes-panel[data-dragging] {
+    transition: none;
+    user-select: none;
+}
+
+.global-notes-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -4px;
+    width: 8px;
+    cursor: col-resize;
+    z-index: 1;
+}
+
+.global-notes-header {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+    background: var(--lumo-contrast-5pct);
+    font-weight: 600;
+}
+
+.global-notes-header > span {
+    flex: 1 1 auto;
+}
+
+/* the page makes room for the open drawer, so it splits the window with it (the dialogs: JavascriptLibrary.makeRoomInDialogs) */
+/* the platform pins body and #outlet to the whole window with !important */
+html.global-notes-open #outlet {
+    width: calc(100% - var(--side-drawer-width, 20vw)) !important;
+}
+
+html.global-notes-open .help-root > .help-fab:not([popover]),
+html.global-notes-open .help-root > .help-panel:not([popover]) {
+    right: calc(var(--side-drawer-width, 20vw) + var(--lumo-space-l));
+}
+
+/* while a dialog is open the button and the drawer are manual popovers (JavascriptLibrary.keepOnTopOfDialogs) in the top layer above
+   it; the popover defaults are put back to what they are */
+.global-notes-root > [popover] {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    pointer-events: auto;
+    overflow: visible;
+}
+
+.global-notes-root > .global-notes-fab[popover] {
+    inset: auto auto var(--lumo-space-l) var(--lumo-space-l);
+    border: none;
+}
+
+.global-notes-root > .global-notes-panel[popover] {
+    inset: 0 0 0 auto;
+    height: auto;
+    border: none;
+    border-left: 1px solid var(--lumo-contrast-20pct);
+}
+
+/* a phone: the drawer slides up from the bottom over the page, which keeps its width */
+@media (max-width: 767px) {
+    .global-notes-panel,
+    .global-notes-root > .global-notes-panel[popover] {
+        inset: auto 0 0 0;
+        width: auto;
+        height: 75dvh;
+        border-left: none;
+        border-top: 1px solid var(--lumo-contrast-20pct);
+        border-radius: var(--lumo-border-radius-l) var(--lumo-border-radius-l) 0 0;
+    }
+
+    .global-notes-panel {
+        translate: 0 100%;
+    }
+
+    .global-notes-panel.global-notes-open {
+        translate: 0 0;
+    }
+
+    /* above the bars of buttons at the bottom of the phone screens */
+    .global-notes-fab,
+    .global-notes-root > .global-notes-fab[popover] {
+        bottom: calc(var(--lumo-size-xl) + var(--lumo-space-l));
+        width: var(--lumo-size-l);
+        height: var(--lumo-size-l);
+    }
+
+    .global-notes-handle {
+        display: none;
+    }
+
+    html.global-notes-open #outlet {
+        width: 100% !important;
+    }
+
+    html.global-notes-open .help-root > .help-fab:not([popover]),
+    html.global-notes-open .help-root > .help-panel:not([popover]) {
+        right: var(--lumo-space-l);
+    }
+}

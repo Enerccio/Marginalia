@@ -7,15 +7,11 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMet
 import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtensionDecorator;
 import com.github.enerccio.marginalia.domain.service.IPCService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
-import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.storynotes.commands.StoryNotesCommands;
 import com.github.enerccio.marginalia.extensions.storynotes.model.StoryNotesData;
 import com.github.enerccio.marginalia.extensions.storynotes.service.StoryNotesService;
-import com.github.enerccio.marginalia.extensions.storynotes.ui.StoryNotesStyles;
-import com.github.enerccio.marginalia.extensions.storynotes.ui.StoryNotesView;
-import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
-import com.github.enerccio.marginalia.ui.main.Main;
+import com.github.enerccio.marginalia.ui.components.pages.PagesBrowser;
 import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -40,7 +36,7 @@ import static com.github.enerccio.marginalia.extensions.storynotes.StoryNotesLoc
  * and two sources of {@link IPCService} offer them as text.
  */
 @Configurable
-public class StoryNotesExtension implements ApplicationExtension, ExtensionHasCss {
+public class StoryNotesExtension implements ApplicationExtension {
 
     /** The key of the source with the titles of the notes, see {@link IPCService}; other extensions remember it, don't rename it. */
     public static final String INDEX_SOURCE = "notes-index";
@@ -95,7 +91,9 @@ public class StoryNotesExtension implements ApplicationExtension, ExtensionHasCs
                         if (ComponentUtil.getData(leftBar, VIEW_KEY) != null) {
                             return;
                         }
-                        StoryNotesView view = new StoryNotesView(currentManuscript, service);
+                        // the notes the book kept in its attributes before become its pages, the first time it is opened
+                        service.convert(currentManuscript);
+                        PagesBrowser view = new PagesBrowser(StoryNotesService.namespace(currentManuscript), T.localized(NOTES));
                         leftBar.add("story-notes", T.localized(NOTES), NOTES_ICON, view);
 
                         ComponentUtil.setData(leftBar, VIEW_KEY, view);
@@ -126,12 +124,6 @@ public class StoryNotesExtension implements ApplicationExtension, ExtensionHasCs
     }
 
     @Override
-    public String getCss(ApplicationEntryPoint entryPoint) {
-        // the Notes tab lives in the workspace only
-        return entryPoint instanceof Main ? StoryNotesStyles.css() : null;
-    }
-
-    @Override
     public void onExtensionUnload(Bundle b, OsgiService osgiService, ExtensionService extensionService) {
         if (commands != null) {
             commandService.unregisterCommands(commands);
@@ -147,7 +139,7 @@ public class StoryNotesExtension implements ApplicationExtension, ExtensionHasCs
             for (TabDock leftBar : activeTabSheets) {
                 // the components belong to the UIs of all users - change each one in its own session
                 UIUtils.accessComponent(leftBar, () -> {
-                    StoryNotesView view = (StoryNotesView) ComponentUtil.getData(leftBar, VIEW_KEY);
+                    PagesBrowser view = (PagesBrowser) ComponentUtil.getData(leftBar, VIEW_KEY);
                     if (view != null) {
                         leftBar.remove(view);
                         ComponentUtil.setData(leftBar, VIEW_KEY, null);

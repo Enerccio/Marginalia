@@ -1,27 +1,37 @@
 package com.github.enerccio.marginalia.extensions.storynotes.service;
 
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.domain.model.impl.Page;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
+import com.github.enerccio.marginalia.domain.service.PageService;
+import com.github.enerccio.marginalia.domain.service.pages.PageTexts;
 import com.github.enerccio.marginalia.extensions.storynotes.model.NoteBook;
 import com.github.enerccio.marginalia.extensions.storynotes.model.NotePage;
 import com.github.enerccio.marginalia.extensions.storynotes.model.StoryNotesData;
 import com.google.gson.Gson;
+
+import static com.github.enerccio.marginalia.extensions.storynotes.StoryNotesLocalization.NOTES;
+import static com.github.enerccio.marginalia.extensions.storynotes.StoryNotesLocalization.T;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArraySet;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 /**
- * Reads and stores the pages of a book, in its attributes. Every change goes through {@link #update}: the pages are read
- * again from the stored book, changed and stored under a lock, so the editor and a command (an agent, the plot wizard)
- * working on different pages at the same time do not overwrite each other with a copy that is older.
+ * The notes of a book: the pages of the application ({@link PageService}) in the namespace of the book (its uuid), which
+ * the Notes tab shows with the application's page browser. The commands work on them as a {@link NoteBook}: {@link #update}
+ * reads the pages, lets the change work on the book of notes and stores what it changed, under a lock per book, so two
+ * commands do not overwrite each other.
+ * <p>
+ * Before the pages of the application existed the notes were kept in the attributes of the book
+ * ({@link StoryNotesData#KEY}); the first time the notes of such a book are needed they become pages ({@link #convert})
+ * and the attribute is removed.
  */
 @Configurable
 public class StoryNotesService {
@@ -29,7 +39,12 @@ public class StoryNotesService {
     @Autowired
     private ManuscriptService manuscriptService;
 
+    @Autowired
+    private PageService pageService;
+
     private final Gson gson = new Gson();
+
+    private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
     /** A change of the pages; it may throw, nothing is stored then. */
     @FunctionalInterface
@@ -37,70 +52,181 @@ public class StoryNotesService {
         T apply(NoteBook book) throws Exception;
     }
 
-    /** Who wants to know that the pages of a book changed, by the uuid of the book. */
-    private final Map<String, Set<Runnable>> changeListeners = new ConcurrentHashMap<>();
+    /** The namespace of the pages of the book. */
+    public static String namespace(Manuscript manuscript) {
+        return manuscript.getUuid();
+    }
+
+    private Object lock(Manuscript manuscript) {
+        return locks.computeIfAbsent(namespace(manuscript), _ -> new Object());
+    }
 
     /**
-     * Tells {@code listener} whenever {@link #changed} is called for the book, from the thread of the caller. For a view
-     * that keeps the pages in memory and has to read them again when another view or a command changed them.
+     * Tells {@code listener} whenever pages of the book are stored, from the thread of the caller.
      *
      * @return what removes the listener
      */
     public Runnable onChange(Manuscript manuscript, Runnable listener) {
-        String key = manuscript.getUuid();
-        changeListeners.computeIfAbsent(key, _ -> new CopyOnWriteArraySet<>()).add(listener);
-        return () -> changeListeners.computeIfPresent(key, (_, set) -> {
-            set.remove(listener);
-            return set.isEmpty() ? null : set;
-        });
+        return pageService.onChange(namespace(manuscript), listener);
     }
 
     /** Tells the views of the book that its pages were stored. */
     public void changed(Manuscript manuscript) {
-        Set<Runnable> listeners = changeListeners.get(manuscript.getUuid());
-        if (listeners != null) {
-            listeners.forEach(Runnable::run);
-        }
+        pageService.changed(namespace(manuscript));
     }
 
+    // --- the notes kept in the attributes of the book before ---
+
     /**
-     * The pages of the book as they are stored now - the story view keeps the book it was opened with, the pages may
-     * have been saved since.
+     * Turns the notes the book keeps in its attributes into pages of the book and removes them from the attributes; nothing
+     * when there are none; the main page of the book gets a list of links to them. A title that can't name a page (or is taken) gets a free one; the pages get uuids of their own (a copy or an
+     * import of the book carries the same notes).
+     *
+     * @return whether there were notes to turn
      */
-    public NoteBook load(Manuscript manuscript) throws Exception {
-        Manuscript current = manuscriptService.find(manuscript);
-        return read(current != null ? current : manuscript);
+    public boolean convert(Manuscript manuscript) throws Exception {
+        Manuscript stored = manuscriptService.find(manuscript);
+        if (stored == null || stored.getAttributes() == null || !stored.getAttributes().has(StoryNotesData.KEY)) {
+            return false;
+        }
+        synchronized (lock(manuscript)) {
+            boolean[] converted = {false};
+            manuscriptService.update(manuscript, current -> {
+                JsonObject attrs = current.getAttributes();
+                if (attrs == null || !attrs.has(StoryNotesData.KEY)) {
+                    return;
+                }
+                StoryNotesData data = gson.fromJson(attrs.get(StoryNotesData.KEY), StoryNotesData.class);
+                NoteBook book = new NoteBook(data);
+                int index = 0;
+                List<String> titles = new java.util.ArrayList<>();
+                for (NotePage note : book.sorted()) {
+                    index++;
+                    Page page = new Page();
+                    page.setObjectUuid(namespace(manuscript));
+                    page.setTitle(freeTitle(manuscript, note.getTitle(), index));
+                    page.setContent(note.getContent());
+                    page.setTags(note.getTags());
+                    page.setAiVisible(note.isAiVisible());
+                    page.setChangedByCommand(note.isChangedByCommand());
+                    titles.add(pageService.save(page).getTitle());
+                }
+                // the main page of the book links to them, so they can be browsed from it
+                if (!titles.isEmpty()) {
+                    Page root = pageService.root(namespace(manuscript), T.localized(NOTES));
+                    String links = titles.stream().filter(t -> !t.equalsIgnoreCase(root.getTitle()))
+                            .map(t -> "- [[" + t + "]]").collect(Collectors.joining("\n"));
+                    if (!links.isEmpty()) {
+                        root.setContent(root.getContent().isBlank() ? links : root.getContent().stripTrailing() + "\n\n" + links);
+                        pageService.save(root);
+                    }
+                }
+                attrs.remove(StoryNotesData.KEY);
+                converted[0] = true;
+            });
+            return converted[0];
+        }
     }
 
-    public NoteBook read(Manuscript manuscript) {
-        JsonObject attrs = manuscript.getAttributes();
-        StoryNotesData data = null;
-        if (attrs != null && attrs.has(StoryNotesData.KEY)) {
-            data = gson.fromJson(attrs.get(StoryNotesData.KEY), StoryNotesData.class);
+    private String freeTitle(Manuscript manuscript, String title, int index) throws Exception {
+        String base;
+        try {
+            base = PageTexts.cleanTitle(title);
+        } catch (IllegalArgumentException e) {
+            base = "Note " + index;
         }
-        return new NoteBook(data);
+        String candidate = base;
+        for (int n = 2; pageService.byTitle(namespace(manuscript), candidate) != null; n++) {
+            candidate = base + " (" + n + ")";
+        }
+        return candidate;
+    }
+
+    // --- reading and changing ---
+
+    /** The pages of the book as they are stored now. */
+    public NoteBook load(Manuscript manuscript) throws Exception {
+        return read(manuscript);
+    }
+
+    /** The pages of the book as they are stored now (converted first when the book still has the notes of before). */
+    public NoteBook read(Manuscript manuscript) throws Exception {
+        convert(manuscript);
+        NoteBook book = new NoteBook();
+        for (Page page : pageService.all(namespace(manuscript))) {
+            book.put(toNote(page));
+        }
+        return book;
+    }
+
+    private static NotePage toNote(Page page) {
+        NotePage note = new NotePage();
+        note.setUuid(page.getUuid());
+        note.setTitle(page.getTitle());
+        note.setContent(page.getContent());
+        note.setTags(page.getTags());
+        note.setAiVisible(page.isAiVisible());
+        note.setChangedByCommand(page.isChangedByCommand());
+        if (page.getCreation() != null) {
+            note.setCreated(page.getCreation().getTime());
+        }
+        if (page.getModification() != null) {
+            note.setModified(page.getModification().getTime());
+        }
+        return note;
     }
 
     /**
-     * Applies the change to the pages as they are stored now, stores them and tells the open views.
+     * Applies the change to the pages as they are stored now and stores the pages it added, changed or removed.
      *
      * @return what the change returns
      */
     public <T> T update(Manuscript manuscript, Change<T> change) throws Exception {
-        AtomicReference<T> result = new AtomicReference<>();
-        // read, change and save in one write transaction: two changes of the pages never lose one another
-        manuscriptService.update(manuscript, current -> {
-            NoteBook book = read(current);
-            result.set(change.apply(book));
-            JsonObject attrs = current.getAttributes();
-            if (attrs == null) {
-                attrs = new JsonObject();
-                current.setAttributes(attrs);
+        synchronized (lock(manuscript)) {
+            NoteBook book = read(manuscript);
+            Map<String, NotePage> before = new HashMap<>();
+            book.sorted().forEach(p -> before.put(p.getUuid(), p.copy()));
+            T result = change.apply(book);
+
+            Map<String, NotePage> after = book.sorted().stream().collect(Collectors.toMap(NotePage::getUuid, p -> p));
+            for (NotePage removed : before.values()) {
+                if (!after.containsKey(removed.getUuid())) {
+                    Page page = pageService.findForUser(removed.getUuid());
+                    if (page != null) {
+                        pageService.deletePage(page);
+                    }
+                }
             }
-            attrs.add(StoryNotesData.KEY, gson.toJsonTree(book.toData()));
-        });
-        changed(manuscript);
-        return result.get();
+            // the renames first: they change the links in every page, the text of the pages is compared afterwards
+            for (NotePage note : after.values()) {
+                NotePage old = before.get(note.getUuid());
+                if (old != null && !old.getTitle().equals(note.getTitle())) {
+                    Page page = pageService.findForUser(note.getUuid());
+                    if (page != null) {
+                        pageService.rename(page, note.getTitle());
+                    }
+                }
+            }
+            for (NotePage note : after.values()) {
+                Page page = pageService.findForUser(note.getUuid());
+                if (page == null) {
+                    page = new Page();
+                    page.setUuid(note.getUuid());
+                    page.setObjectUuid(namespace(manuscript));
+                } else if (page.getTitle().equals(note.getTitle()) && page.getContent().equals(note.getContent())
+                        && Objects.equals(page.getTags(), note.getTags()) && page.isAiVisible() == note.isAiVisible()
+                        && page.isChangedByCommand() == note.isChangedByCommand()) {
+                    continue;
+                }
+                page.setTitle(note.getTitle());
+                page.setContent(note.getContent());
+                page.setTags(note.getTags());
+                page.setAiVisible(note.isAiVisible());
+                page.setChangedByCommand(note.isChangedByCommand());
+                pageService.save(page);
+            }
+            return result;
+        }
     }
 
     // --- the pages as text for the assistants ---

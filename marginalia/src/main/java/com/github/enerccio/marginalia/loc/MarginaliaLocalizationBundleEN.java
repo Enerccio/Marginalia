@@ -862,6 +862,21 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PLANNER_SUMMARIZE_OVER, "Summarize when the text without a summary is over (tokens)");
         setValue(M_L.LABEL_PLANNER_KEEP_UNSUMMARIZED, "Keep the newest text without a summary (tokens)");
         setValue(M_L.LABEL_PAUSE_MINUTES, "Minutes a paused run waits");
+        setValue(M_L.LABEL_GLOBAL_NOTES, "Global notes");
+        setValue(M_L.LABEL_PAGE_READ, "Read");
+        setValue(M_L.LABEL_ALL_PAGES, "All pages");
+        setValue(M_L.LABEL_NEW_PAGE, "New page");
+        setValue(M_L.LABEL_MAIN_PAGE, "Main page");
+        setValue(M_L.LABEL_PAGE_BACK, "Back");
+        setValue(M_L.LABEL_SEPARATED_BY_COMMAS, "Separated by commas");
+        setValue(M_L.LABEL_PAGE_TEXT, "Text (Markdown, [[Title]] links to another page)");
+        setValue(M_L.LABEL_VISIBLE_TO_ASSISTANTS, "Visible to assistants");
+        setValue(M_L.LABEL_LINKS_FROM_THIS_PAGE, "Links from this page");
+        setValue(M_L.LABEL_LINKED_FROM, "Linked from");
+        setValue(M_L.LABEL_CREATE_PAGE, "Create %s");
+        setValue(M_L.LABEL_SEARCH_PAGES, "Search all pages");
+        setValue(M_L.LABEL_PAGE_IN, "in %s");
+        setValue(M_L.LABEL_DELETE_PAGE, "Delete page");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1106,6 +1121,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PHRASE_INVALID, "This phrase can't be used: %s");
         setValue(M_L.ERROR_ANNOTATION_TEMPLATE_INCOMPLETE, "Every annotation template needs a name and a note.");
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "The scenes can't be written: the book has no model.");
+        setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Another page already has this title");
+        setValue(M_L.ERROR_PAGE_TITLE_INVALID, "The title is required and can't have brackets, a bar or line breaks");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Cannot select sub lorebook: cycle detected.");
@@ -1504,6 +1521,13 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "What follows the part failed.");
         setValue(M_L.MSG_PLANNER_RUN_STARTED, "Writing %d planned scenes; the panel of the runs shows the progress.");
         setValue(M_L.MSG_PLANNER_RUN_INFO, "The scenes that are not done are written in their order. Each one is generated from its details, then what follows a generated part runs (annotation, redraft, translations, trackers, audio, as the book has them), the scene is ticked done and the next one starts. With summaries, once the text without a summary is over the limit, it is summarized up to the end of a part, keeping at least the newest text as it is. Stop it in the panel of the runs; closing the page stops it too.");
+        setValue(M_L.MSG_PAGE_DOES_NOT_EXIST, "There is no page %s yet.");
+        setValue(M_L.MSG_PAGE_EMPTY, "This page is empty. Edit writes it.");
+        setValue(M_L.MSG_PAGE_CHANGED_BY_COMMAND, "Changed by a command (an agent or the plot wizard), not by you in the editor");
+        setValue(M_L.MSG_PAGE_CHANGED_WHILE_EDITING, "The page was changed while you were editing it. Overwrite those changes with yours?");
+        setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "There are unsaved changes. Discard them?");
+        setValue(M_L.MSG_DELETE_PAGE, "Delete the page %s?");
+        setValue(M_L.MSG_PAGE_CHARACTERS, "%d characters");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1617,6 +1641,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Tick Only in the extended API to leave the books out of the book list of the HTTP API (programs see them when they ask for all books), or untick it to list them again, then check the books. Books an agent works on are grayed out and can't be changed.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Writes the next scenes that are not done, one after another, each with everything that follows a generated part");
         setValue(M_L.HELP_PAUSE_MINUTES, "Pause in the panel of the runs lets what follows a generated part (and Write automatically of the planner) finish its step in progress, then wait before the next one. After this many minutes it goes on by itself; 0 waits until you press Resume.");
+        setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "Commands, agents and the plot wizard can read and change this page. Switch it off for a page only you should see.");
+        setValue(M_L.HELP_GLOBAL_NOTES, "Your notes, open beside whatever you are doing");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");
