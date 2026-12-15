@@ -36,6 +36,21 @@ COPY manual/user /build/manual/user
 # and its translations (translations/<language>/user), read by the help in the language of the user
 COPY translations /build/translations
 COPY .git /build/.git
+# One reactor build of the platform (with its protocol and the parent POM) and the application. install, not just package: the
+# platform JAR, the classes JAR and the parent POM go into the local Maven repository, where the plugins find them
+# (plugins-build starts from this stage). Then everything the later stages don't need is deleted in the same step, so it never
+# gets into the layer: the frontend tooling (node_modules, Node.js in ~/.vaadin, the npm cache), target/ except the WAR, and
+# the WAR's copy in the local repository.
+RUN mvn clean install -DskipTests -B -f /build/pom.xml -pl marginalia -am \
+    && rm -rf node_modules "$HOME/.vaadin" "$HOME/.npm" "$HOME/.cache" platform/target platform/protocol/target \
+    && find target -mindepth 1 -maxdepth 1 ! -name '*.war' -exec rm -rf {} + \
+    && find "$HOME/.m2/repository/io/github/enerccio/marginalia" -name '*.war' -delete
+
+# The libraries the plugins share (marginalia/libs), every plugin and the extensions of the submodule
+# marginalia/commons-extensions, built against what the builder installed. Not needed by the runtime image: BuildKit skips this
+# stage there, the classic builder builds it too (cached after a plugin build).
+FROM builder AS plugins-build
+
 # One build of the root reactor, in one Maven (a run per plugin, each starting Maven and reading the repository again, took
 # three times as long). The platform and the application are left out: their JARs are the ones the builder installed. The tests
 # are not compiled (nothing uses a test JAR of these). Not in parallel: it saves no time (the plugins weave with AspectJ, which
