@@ -1,19 +1,17 @@
 ---
-label: Plantillas de prompt
+label: Prompt templates
 order: 100
 ---
 
 # Plantillas de prompt
 
-Las plantillas usan la sintaxis de [Handlebars](https://handlebarsjs.com/guide/), ampliada con las
-[macros](macros.md) de SillyTavern. Esta página trata las variables que recibe cada plantilla y la parte de la sintaxis que corresponde a Handlebars.
+Las plantillas usan la sintaxis de [Handlebars](https://handlebarsjs.com/guide/), ampliada con [macros](macros.md) de SillyTavern. Esta página trata las variables que recibe cada plantilla y la parte de Handlebars de la sintaxis.
 
 {%{
 
 ## Variables
 
-Una variable entre llaves dobles se sustituye por su valor: `{{instructions}}` se convierte en las instrucciones que escribiste para
-la parte. Un valor vacío no imprime nada.
+Una variable entre dobles llaves se reemplaza por su valor: `{{instructions}}` se convierte en las instrucciones que escribiste para la parte. Un valor vacío no imprime nada.
 
 <a id="variables-of-each-template"></a>
 
@@ -21,37 +19,32 @@ la parte. Un valor vacío no imprime nada.
 
 | Plantilla | Variables |
 |---|---|
-| **Master Template** | `{{backgroundLore}}` entradas de lorebook activadas (*In Lore Block*), `{{narrativePov}}`, `{{narrativeTense}}`, `{{style}}`, `{{summaries}}` todos los resúmenes de la rama, `{{annotations}}` las [notas](../books/annotations.md#giving-a-note-to-the-model) que marcaste para dárselas al modelo, para las partes que están en el prompt |
+| **Plantilla principal** | `{{backgroundLore}}` entradas de lorebook activadas (*En el bloque de lore*), `{{narrativePov}}`, `{{narrativeTense}}`, `{{style}}`, `{{summaries}}` todos los resúmenes de la rama, `{{annotations}}` las [notas](../books/annotations.md#giving-a-note-to-the-model) que marcaste para dárselas al modelo, para las partes del prompt |
 | **User Prompt** | `{{sceneSetting}}`, `{{povCharacter}}`, `{{presentCharacters}}`, `{{instructions}}` - las instrucciones del turno |
-| **Summary Prompt** | `{{text}}` las partes que se van a resumir, `{{backgroundLore}}` el lore activo cuando se escribió la parte resumida |
-| **Meta Summary Prompt** | `{{summaryBlocks}}` los resúmenes que se van a fusionar, del más antiguo al más reciente, `{{backgroundLore}}` el lore activo cuando se escribió la parte del metarresumen |
+| **Summary Prompt** | `{{text}}` las partes que resumir, `{{backgroundLore}}` el lore activo cuando se escribió la parte resumida |
+| **Meta Summary Prompt** | `{{summaryBlocks}}` los resúmenes que fusionar, del más antiguo al más reciente, `{{backgroundLore}}` el lore activo cuando se escribió la parte del metarresumen |
 | **Lorebook entry** | `{{sceneSetting}}`, `{{povCharacter}}`, `{{presentCharacters}}`, `{{instructions}}`, `{{narrativePov}}`, `{{narrativeTense}}`, `{{style}}` |
 
 <a id="variables-available-everywhere"></a>
 
 ### Variables disponibles en todas partes
 
-Además de las suyas, toda plantilla puede usar:
+Además de las suyas, cada plantilla puede usar:
 
 | Variable | |
 |---|---|
-| `{{povCharacter}}`, `{{sceneSetting}}`, `{{presentCharacters}}`, `{{instructions}}` | Las instrucciones del turno de la parte que se está escribiendo (en un resumen: de la parte resumida). |
+| `{{povCharacter}}`, `{{sceneSetting}}`, `{{presentCharacters}}`, `{{instructions}}` | Las instrucciones del turno de la parte que se está escribiendo (para un resumen: de la parte resumida). |
 | `{{narrativePov}}`, `{{narrativeTense}}`, `{{style}}` | Los ajustes narrativos del libro. |
 | `{{manuscriptName}}`, `{{manuscriptDescription}}` | El nombre y la descripción del libro. |
-| `{{temporary-npcs}}` | Los NPC marcados del libro, cuando la extensión [Temporary NPCs](../extensions/temporary-npcs.md) está instalada. Otras extensiones también pueden añadir variables; las sugerencias las enumeran. |
+| `{{temporary-npcs}}` | Los PNJ marcados del libro, cuando la extensión [Temporary NPCs](../extensions/temporary-npcs.md) está instalada. Otras extensiones también pueden añadir variables; las sugerencias las enumeran. |
 
-La ventana de sugerencias (ⓘ) de cada campo de plantilla también las enumera.
+La ventana emergente de sugerencias (ⓘ) de cada campo de plantilla también las enumera.
 
 <a id="typos"></a>
 
-### Errores tipográficos
+### Erratas
 
-Una variable que no existe se imprime como la palabra **`Error`**: `{{instruction}}` (falta la *s*) pone *Error* en
-el prompt. Los campos de plantilla (los *Prompts* del libro, *Settings*, las entradas de lorebook) enumeran esos nombres bajo el campo como
-*Unknown names (sent to the model as "Error")*. Es solo una advertencia (la plantilla se guarda igualmente), así que corrige los nombres
-que enumera. Las variables y las secciones se comprueban en todas partes, también dentro de ramas `{{#if}}` que no se imprimen. Los nombres
-usados solo como condición no se señalan, porque no imprimen *Error*: en `{{#if name}}` un nombre desconocido es
-falso, y en el `{{if name}}` de SillyTavern se toma como texto sin más, que es verdadero.
+Una variable que no existe se imprime como la palabra **`Error`**: `{{instruction}}` (falta la *s*) pone *Error* en el prompt. Los campos de plantilla (los *Prompts* del libro, los *Ajustes*, las entradas de lorebook) enumeran esos nombres bajo el campo como *Unknown names (sent to the model as "Error")*. Es solo una advertencia (la plantilla se guarda igualmente), así que corrige los nombres que enumera. Las variables y las secciones se comprueban en todas partes, también dentro de ramas `{{#if}}` que no se imprimen. Los nombres usados solo como condición no se señalan, porque no imprimen *Error*: en `{{#if name}}` un nombre desconocido es falso, en el `{{if name}}` de SillyTavern se toma como texto plano, lo que es verdadero.
 
 <a id="sections"></a>
 
@@ -63,8 +56,7 @@ Una sección imprime su contenido solo cuando la variable tiene un valor. Dentro
 {{#sceneSetting}}Current Location & Time: {{.}}{{/sceneSetting}}
 ```
 
-Con un *Scene Setting* vacío, desaparece la línea entera: las plantillas por defecto lo usan en todas partes, de modo que el prompt
-no tiene encabezados vacíos.
+Con una *Ambientación de la escena* vacía, desaparece toda la línea; las plantillas predeterminadas lo usan en todas partes, de modo que el prompt no tiene encabezados vacíos.
 
 Una **sección invertida** imprime su contenido solo cuando la variable está vacía:
 
@@ -86,8 +78,7 @@ The POV character is alone.
 {{/if}}
 ```
 
-`{{#unless x}}...{{/unless}}` es lo opuesto a `{{#if x}}`. La forma `{{if x}}...{{/if}}` de SillyTavern también funciona y
-tiene más opciones (negación, variables, comparaciones); consulta [Conditionals](macros.md#conditionals).
+`{{#unless x}}...{{/unless}}` es lo contrario de `{{#if x}}`. La forma de SillyTavern `{{if x}}...{{/if}}` también funciona y tiene más opciones (negación, variables, comparaciones); véase [Condicionales](macros.md#conditionals).
 
 Las macros sin argumentos se pueden usar como variables en secciones y condiciones:
 
@@ -106,7 +97,7 @@ Las macros sin argumentos se pueden usar como variables en secciones y condicion
 | `\{{instructions}}` | Imprime `{{instructions}}` literalmente en lugar del valor. |
 | `{{{instructions}}}` | Igual que `{{instructions}}`. En Marginalia nada se escapa como HTML, así que `<`, `&` y las comillas se imprimen tal cual. |
 
-El comentario `{{// ...}}` y el escape `\{\{...\}\}` de SillyTavern también funcionan; consulta [Utility](macros.md#utility).
+El comentario `{{// ...}}` y el escape `\{\{...\}\}` de SillyTavern también funcionan; véase [Utilidades](macros.md#utility).
 
 <a id="order-of-evaluation"></a>
 
@@ -116,14 +107,11 @@ Para una parte generada, las plantillas se procesan en este orden:
 
 1. el **user prompt**;
 2. las **entradas de lorebook** que se activaron, en su orden;
-3. el **master template**.
+3. la **plantilla principal**.
 
-Todas comparten un mismo conjunto de [variables](macros.md#variables): un valor establecido con `{{setvar}}` en el user prompt se puede
-leer en las entradas de lorebook y en el master template; un valor establecido en una entrada de lorebook es visible para las entradas posteriores y
-para el master template, pero no para el user prompt, que ya se procesó.
+Todas comparten un mismo conjunto de [variables](macros.md#variables): un valor establecido con `{{setvar}}` en el user prompt se puede leer en las entradas de lorebook y en la plantilla principal; un valor establecido en una entrada de lorebook es visible para las entradas posteriores y para la plantilla principal, pero no para el user prompt, que ya fue procesado.
 
-Los filtros del lorebook ven el user prompt ya procesado, así que una macro en el user prompt puede producir texto que active
-entradas.
+Los filtros del lorebook ven el user prompt procesado, así que una macro del user prompt puede producir texto que active entradas.
 
 <a id="what-is-kept-between-parts"></a>
 
@@ -131,8 +119,8 @@ entradas.
 
 | | |
 |---|---|
-| **Variables locales** (`{{setvar}}`, `{{.name}}`) | Se guardan con la parte generada. La parte siguiente empieza con los valores de la última parte de la rama activa, así que cada rama tiene sus propios valores. *Regenerate* vuelve a empezar desde los valores de la parte anterior. |
-| **Variables globales** (`{{setglobalvar}}`, `{{$name}}`) | Se guardan con el libro y las comparten todas las ramas. *Regenerate* y borrar una parte no las deshacen. |
+| **Variables locales** (`{{setvar}}`, `{{.name}}`) | Se guardan con la parte generada. La siguiente parte empieza con los valores de la última parte de la rama activa, de modo que cada rama tiene sus propios valores. *Regenerar* vuelve a empezar desde los valores de la parte anterior. |
+| **Variables globales** (`{{setglobalvar}}`, `{{$name}}`) | Se guardan con el libro, compartidas por todas las ramas. *Regenerar* o eliminar una parte no las deshace. |
 | **Resúmenes** | Pueden leer variables, pero sus cambios se descartan. |
 
 `{{pick}}` da el mismo resultado cada vez para el mismo libro, `{{random}}` uno nuevo cada vez.
@@ -141,12 +129,11 @@ entradas.
 
 ## Escribir tus propias plantillas
 
-Parte de la predeterminada: abre la ventana de sugerencias y haz clic en **Insert Default Template**, y luego cámbiala. Cosas que conviene conservar:
+Parte de la predeterminada: abre la ventana emergente de sugerencias y pulsa **Insertar la plantilla predeterminada**, y luego cámbiala. Cosas que conservar:
 
-- el bloque `{{#backgroundLore}}` del master template: sin él, el lorebook no se usa (solo las entradas con
-  *Before User Prompt* siguen llegando al modelo);
-- el bloque `{{#summaries}}` del master template: sin él, se pierden los resúmenes;
-- `{{instructions}}` en el user prompt: sin él, el modelo no ve lo que debe ocurrir;
+- el bloque `{{#backgroundLore}}` de la plantilla principal: sin él, el lorebook no se usa (solo las entradas con *Antes del prompt de usuario* siguen llegando al modelo);
+- el bloque `{{#summaries}}` de la plantilla principal: sin él, se pierden los resúmenes;
+- `{{instructions}}` en el user prompt: sin él, el modelo no ve lo que debe suceder;
 - `{{text}}` en el summary prompt: sin él, no hay nada que resumir.
 
 }%}

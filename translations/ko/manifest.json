@@ -275,7 +275,7 @@
       "chunks": 1,
       "model": "sonnet",
       "source_sha": "1031386ed25e755b5ea8ee55c30d71b7440cc857971e2a15dafa0ced09713473",
-      "translated_at": "2026-12-15T10:17:24Z"
+      "translated_at": "2026-12-15T11:31:37Z"
     },
     "user/extensions/instruction-exporter.md": {
       "chunks": 1,
@@ -293,13 +293,13 @@
       "chunks": 2,
       "model": "sonnet",
       "source_sha": "86d6a01b9eb474899307098921df08a0b1280145cb1cdcea1ba34a1ab24b44b4",
-      "translated_at": "2026-12-15T10:17:24Z"
+      "translated_at": "2026-12-15T11:31:37Z"
     },
     "user/extensions/lore-updater.md": {
       "chunks": 1,
       "model": "sonnet",
       "source_sha": "bfb34322769e9cf384858bccaa1052c0258253334832a98fc7c845b47989a022",
-      "translated_at": "2026-12-15T10:17:24Z"
+      "translated_at": "2026-12-15T11:31:37Z"
     },
     "user/extensions/lorebook-vcs.md": {
       "chunks": 1,
@@ -401,7 +401,7 @@
       "chunks": 1,
       "model": "sonnet",
       "source_sha": "2fa93b63c3895b9c7e36d0254000b36ef6b3e9a84b44271161f77c3e69aaa1de",
-      "translated_at": "2026-12-15T10:17:24Z"
+      "translated_at": "2026-12-15T11:31:37Z"
     },
     "user/getting-started/docker-server.md": {
       "chunks": 2,
@@ -515,7 +515,7 @@
       "chunks": 1,
       "model": "sonnet",
       "source_sha": "5d952d5338aa057382145d3a587725e6eb61535c33244a536c299c90161d479c",
-      "translated_at": "2026-12-15T10:17:24Z"
+      "translated_at": "2026-12-15T11:31:37Z"
     },
     "user/trash.md": {
       "chunks": 1,
