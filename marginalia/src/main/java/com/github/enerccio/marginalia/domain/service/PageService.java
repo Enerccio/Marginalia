@@ -104,4 +104,32 @@ public interface PageService extends ExtendableService<Page, PageRepository> {
 
     /** Tells the views of the namespace that its pages changed. */
     void changed(String namespace);
+
+    /** What a suggestion of {@link #suggestLinks} puts into the text. */
+    enum LinkKind {
+        /** A page: the insert completes the link ({@code Title]]}, with the prefix of its namespace). */
+        PAGE,
+        /** The global notes: the insert is the prefix {@code global:}, a page of them comes next. */
+        GLOBAL,
+        /** A book: the insert is its uuid as the prefix ({@code <uuid>:}), a page of its notes comes next. */
+        BOOK
+    }
+
+    /**
+     * A suggestion for a link being typed.
+     *
+     * @param label  the title of the page or the name of the book (empty for {@link LinkKind#GLOBAL})
+     * @param detail where the page is (the name of its book) or the folders of the book ({@code A / B}), may be {@code null}
+     * @param insert the text that replaces what was typed after {@code [[}
+     */
+    record LinkSuggestion(LinkKind kind, String label, String detail, String insert) {
+    }
+
+    /**
+     * Suggestions for a link being written in a page of the namespace: {@code query} is what was typed after {@code [[}. The
+     * pages of the namespace whose title has the query (those that start with it first), or, after a prefix
+     * ({@code global:}, {@code <uuid>:}), the pages of that namespace; without a prefix also the global notes and the books
+     * whose name has the query. Nothing once the query has a bar (the shown text of the link follows).
+     */
+    List<LinkSuggestion> suggestLinks(String namespace, String query, int limit) throws Exception;
 }

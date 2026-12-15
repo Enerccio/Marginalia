@@ -48,6 +48,11 @@ line break: a link could not name it. Renaming a page changes the links to it in
 | `[[global:Title]]` | The page *Title* of your global notes, from a book's notes. |
 | `[[<book uuid>:Title]]` | The page *Title* of a book's notes. |
 
+You don't have to remember titles or ids: while you type `[[` in the text, a list under it suggests what fits what you
+typed so far: the pages of these notes, your **global notes** and your **books** (with the folders they are in). Click one,
+or pick it with the arrow keys and Enter. A page finishes the link. The global notes or a book put in their prefix
+(`global:`, the book's uuid), and the list then shows their pages. Escape hides the list until you type on.
+
 A page of another book or of the global notes opens in the same place, with a line that says whose page it is.
 
 ## Where they are kept

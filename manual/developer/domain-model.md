@@ -327,7 +327,7 @@ namespace in pages (`list`/`count`, the lazy grid), searches all the user's page
 query on the text), finds the backlinks, renames with the links (`rename` changes every `[[link]]` to the page in all
 namespaces) and tells listeners of a namespace (`onChange`/`changed`). Links are `PageLinks`: `[[Title]]` in the same
 namespace, `[[global:Title]]`, `[[<uuid>:Title]]`, each with an optional `|shown text`; `linkify` turns them into Markdown links
-`#page:<global|uuid>/<title>`. The UI is `ui.components.pages.PagesBrowser` (read, edit, all pages, search), shown by
+`#page:<global|uuid>/<title>`. `suggestLinks` gives what fits a link being typed (pages, the global notes, books with their folder path; after a prefix the pages of that namespace), which `PageLinkHelper` shows in a popover under the text (`JavascriptLibrary.watchOpenToken` reports what follows `[[`, `replaceTextAreaRange` puts the choice in). The UI is `ui.components.pages.PagesBrowser` (read, edit, all pages, search), shown by
 `GlobalNotesWidget` (the drawer of the global notes, added by `Main`) and by the Story Notes plugin for a book.
 
 The pages of a book are in its backups and copies (`BackupPages`, the key `pages`: `PageService.exportNamespace` and

@@ -878,6 +878,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SEARCH_PAGES, "搜索所有页面");
         setValue(M_L.LABEL_PAGE_IN, "位于 %s");
         setValue(M_L.LABEL_DELETE_PAGE, "删除页面");
+        setValue(M_L.LABEL_LINK_SUGGESTIONS, "链接建议");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");

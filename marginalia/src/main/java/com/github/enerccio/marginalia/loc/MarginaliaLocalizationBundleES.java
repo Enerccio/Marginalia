@@ -877,6 +877,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SEARCH_PAGES, "Buscar en todas las páginas");
         setValue(M_L.LABEL_PAGE_IN, "en %s");
         setValue(M_L.LABEL_DELETE_PAGE, "Eliminar la página");
+        setValue(M_L.LABEL_LINK_SUGGESTIONS, "Sugerencias de enlaces");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");

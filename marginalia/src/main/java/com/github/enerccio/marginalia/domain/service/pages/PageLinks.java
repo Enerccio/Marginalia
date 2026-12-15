@@ -139,6 +139,11 @@ public final class PageLinks {
     }
 
     /** The address of a link to the page, read back by {@link #targetOfHref}. */
+    /** Whether the text is the uuid of an object, so a namespace a link can name before its colon. */
+    public static boolean isUuid(String text) {
+        return text != null && UUID.matcher(text).matches();
+    }
+
     public static String href(Target target) {
         return HREF_PREFIX + (target.namespace() == null ? GLOBAL : target.namespace()) + "/"
                 + URLEncoder.encode(target.title(), StandardCharsets.UTF_8).replace("+", "%20");

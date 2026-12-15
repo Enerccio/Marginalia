@@ -4,9 +4,11 @@ import com.github.enerccio.llm.commons.domain.service.CleanupService;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Page;
 import com.github.enerccio.marginalia.domain.repository.PageRepository;
+import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.PageService;
 import com.github.enerccio.marginalia.domain.service.pages.PageLinks;
@@ -49,6 +51,10 @@ public class PageServiceImpl extends ExtendableServiceImpl<Page, PageRepository>
     /** Who wants to know that the pages of a namespace changed; the global notes under the empty key. */
     @Autowired(required = false)
     private CleanupService cleanupService;
+
+    @Autowired
+    @Lazy
+    private FolderService folderService;
 
     private final Map<String, Set<Runnable>> listeners = new ConcurrentHashMap<>();
 
@@ -343,6 +349,75 @@ public class PageServiceImpl extends ExtendableServiceImpl<Page, PageRepository>
                 .filter(p -> PageLinks.linksTo(p.getContent(), p.getObjectUuid(), page.getObjectUuid(), title))
                 .sorted(BY_TITLE)
                 .toList();
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<LinkSuggestion> suggestLinks(String namespace, String query, int limit) throws Exception {
+        String typed = query == null ? "" : query;
+        if (typed.contains("|") || typed.contains("[") || typed.contains("]") || typed.contains("\n")) {
+            return List.of();
+        }
+        String pagesOf = namespace;
+        String prefix = "";
+        String title = typed;
+        int colon = typed.indexOf(':');
+        boolean prefixed = false;
+        if (colon >= 0) {
+            String head = typed.substring(0, colon).strip();
+            if (head.equalsIgnoreCase(PageLinks.GLOBAL) || PageLinks.isUuid(head)) {
+                pagesOf = head.equalsIgnoreCase(PageLinks.GLOBAL) ? null : head.toLowerCase(Locale.ROOT);
+                prefix = typed.substring(0, colon + 1);
+                title = typed.substring(colon + 1);
+                prefixed = true;
+            }
+        }
+        String wanted = title.strip().toLowerCase(Locale.ROOT);
+        String namePrefix = prefix;
+        List<LinkSuggestion> found = new ArrayList<>();
+
+        String where = Objects.equals(pagesOf, namespace) ? null : namespaceName(pagesOf);
+        getRepository().findTitles(pagesOf, currentUser).stream()
+                .map(row -> (String) row[1])
+                .filter(t -> t.toLowerCase(Locale.ROOT).contains(wanted))
+                .sorted(Comparator.comparing((String t) -> !t.toLowerCase(Locale.ROOT).startsWith(wanted))
+                        .thenComparing(t -> t.toLowerCase(Locale.ROOT)))
+                .limit(limit)
+                .forEach(t -> found.add(new LinkSuggestion(LinkKind.PAGE, t, where, namePrefix + t + "]]")));
+        if (prefixed) {
+            return found;
+        }
+
+        if (namespace != null && (wanted.isEmpty() || PageLinks.GLOBAL.startsWith(wanted))) {
+            found.add(new LinkSuggestion(LinkKind.GLOBAL, "", PageLinks.GLOBAL + ":", PageLinks.GLOBAL + ":"));
+        }
+        if (!wanted.isEmpty()) {
+            int books = 0;
+            for (Manuscript book : manuscriptService.findAllRegularForUser()) {
+                if (books >= limit) {
+                    break;
+                }
+                if (book.isDeleted() || book.getName() == null || book.getUuid().equalsIgnoreCase(String.valueOf(namespace))
+                        || !book.getName().toLowerCase(Locale.ROOT).contains(wanted)) {
+                    continue;
+                }
+                found.add(new LinkSuggestion(LinkKind.BOOK, book.getName(), folderPath(book), book.getUuid() + ":"));
+                books++;
+            }
+        }
+        return found;
+    }
+
+    /** The folders of the book from the top one down ({@code A / B}), {@code null} at the top level. */
+    private String folderPath(Manuscript book) throws Exception {
+        if (book.getFolder() == null) {
+            return null;
+        }
+        List<String> names = new ArrayList<>();
+        for (Folder folder : folderService.findChain(book.getFolder())) {
+            names.add(0, folder.getName());
+        }
+        return names.isEmpty() ? null : String.join(" / ", names);
     }
 
     @Override

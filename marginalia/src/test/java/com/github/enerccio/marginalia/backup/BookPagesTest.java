@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.backup;
 
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
+import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Page;
 import com.github.enerccio.marginalia.domain.service.BackupService.ManuscriptBackup;
+import com.github.enerccio.marginalia.domain.service.FolderService;
 import com.github.enerccio.marginalia.domain.service.PageService;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The pages of a book go with it: into its backups and copies (the links that named the book name the copy), back with a
- * restored backup, and out of the database when the cleanup purges the book.
+ * restored backup, and out of the database when the cleanup purges the book. Links to them are suggested while typed.
  */
 class BookPagesTest extends BackupTestBase {
 
@@ -28,6 +30,9 @@ class BookPagesTest extends BackupTestBase {
 
     @Autowired
     private CleanupService cleanupService;
+
+    @Autowired
+    private FolderService folderService;
 
     private Manuscript book;
 
@@ -81,6 +86,43 @@ class BookPagesTest extends BackupTestBase {
 
         assertThat(pageService.find(villain.getId())).isNull();
         assertThat(pageService.find(global.getId())).isNotNull();
+    }
+
+    @Test
+    void typingALinkSuggestsPagesTheGlobalNotesAndBooks() throws Exception {
+        Folder top = new Folder();
+        top.setName("Drafts");
+        top = folderService.save(top);
+        Folder inner = new Folder();
+        inner.setName("Horror");
+        inner.setParent(top);
+        inner = folderService.save(inner);
+        Manuscript other = new Manuscript();
+        other.setName("Night Shift");
+        other.setFolder(inner);
+        other = manuscriptService.save(other);
+        pageService.create(other.getUuid(), "Mara", "The head nurse.", null, true);
+        pageService.create(null, "Style", "Short sentences.", null, true);
+
+        // the pages of this book, those that start with the query first
+        assertThat(pageService.suggestLinks(book.getUuid(), "l", 8)).extracting(PageService.LinkSuggestion::insert)
+                .startsWith("Plot]]", "Villain]]");
+        // the global notes and a book (with its folders) are prefixes
+        List<PageService.LinkSuggestion> night = pageService.suggestLinks(book.getUuid(), "night", 8);
+        assertThat(night).extracting(PageService.LinkSuggestion::kind).containsExactly(PageService.LinkKind.BOOK);
+        assertThat(night.getFirst().label()).isEqualTo("Night Shift");
+        assertThat(night.getFirst().detail()).isEqualTo("Drafts / Horror");
+        assertThat(night.getFirst().insert()).isEqualTo(other.getUuid() + ":");
+        assertThat(pageService.suggestLinks(book.getUuid(), "glo", 8)).extracting(PageService.LinkSuggestion::insert)
+                .containsExactly("global:");
+        // after a prefix: the pages of those notes, with where they are
+        List<PageService.LinkSuggestion> ofOther = pageService.suggestLinks(book.getUuid(), other.getUuid() + ":ma", 8);
+        assertThat(ofOther).extracting(PageService.LinkSuggestion::insert).containsExactly(other.getUuid() + ":Mara]]");
+        assertThat(ofOther.getFirst().detail()).isEqualTo("Night Shift");
+        assertThat(pageService.suggestLinks(book.getUuid(), "global:st", 8)).extracting(PageService.LinkSuggestion::insert)
+                .containsExactly("global:Style]]");
+        // the shown text of the link is being typed: nothing
+        assertThat(pageService.suggestLinks(book.getUuid(), "Plot|the", 8)).isEmpty();
     }
 
     private List<String> titles(Manuscript manuscript) throws Exception {

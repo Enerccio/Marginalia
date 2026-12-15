@@ -1334,6 +1334,40 @@ vaadin-dialog-overlay.agent-console-phone .help-message-user {
     font-style: italic;
 }
 
+/* the suggestions for a [[link]] being typed (PageLinkHelper): a list in a popover under the text, the arrow keys mark an option */
+.pages-link-options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 14em;
+    max-width: min(28em, 90vw);
+    max-height: 18em;
+    overflow-y: auto;
+}
+
+.pages-link-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    cursor: pointer;
+}
+
+.pages-link-option > vaadin-icon,
+.pages-link-option > iron-icon {
+    flex: none;
+    width: var(--lumo-icon-size-s);
+    height: var(--lumo-icon-size-s);
+    margin-top: 2px;
+    color: var(--lumo-secondary-text-color);
+}
+
+.pages-link-option:hover,
+.pages-link-option[data-active] {
+    background-color: var(--lumo-primary-color-10pct);
+}
+
 .pages-content a[href^="#page:"] {
     text-decoration: none;
     border-bottom: 1px dotted currentColor;

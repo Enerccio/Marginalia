@@ -877,6 +877,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SEARCH_PAGES, "すべてのページを検索");
         setValue(M_L.LABEL_PAGE_IN, "%s 内");
         setValue(M_L.LABEL_DELETE_PAGE, "ページを削除");
+        setValue(M_L.LABEL_LINK_SUGGESTIONS, "リンクの候補");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");

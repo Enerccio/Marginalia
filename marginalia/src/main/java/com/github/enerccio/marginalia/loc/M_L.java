@@ -869,6 +869,7 @@ public enum M_L implements LocalizationKey {
     LABEL_SEARCH_PAGES,
     LABEL_PAGE_IN,
     LABEL_DELETE_PAGE,
+    LABEL_LINK_SUGGESTIONS,
 
     // --- ENUM ---
     ENUM_BACKUP_STRATEGY_NONE,

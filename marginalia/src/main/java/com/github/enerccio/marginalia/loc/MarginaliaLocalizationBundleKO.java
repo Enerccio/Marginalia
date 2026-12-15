@@ -877,6 +877,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SEARCH_PAGES, "모든 페이지 검색");
         setValue(M_L.LABEL_PAGE_IN, "%s에 있음");
         setValue(M_L.LABEL_DELETE_PAGE, "페이지 삭제");
+        setValue(M_L.LABEL_LINK_SUGGESTIONS, "링크 제안");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");

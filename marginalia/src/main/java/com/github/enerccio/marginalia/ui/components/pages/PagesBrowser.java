@@ -421,6 +421,8 @@ public class PagesBrowser extends Div {
         contentField.setValue(editedContent);
         contentField.setValueChangeMode(ValueChangeMode.LAZY);
         contentField.addValueChangeListener(_ -> showLength());
+        // typing [[ suggests the pages, the global notes and the books to link to
+        new PageLinkHelper(contentField, page != null ? page.getObjectUuid() : missing != null ? missing.namespace() : namespace);
         showLength();
 
         visibleBox = new Checkbox(loc.getValue(M_L.LABEL_VISIBLE_TO_ASSISTANTS), editedVisible);

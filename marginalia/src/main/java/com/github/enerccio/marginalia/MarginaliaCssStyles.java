@@ -221,6 +221,8 @@ public final class MarginaliaCssStyles {
     public static final String PAGES_LINKS_LABEL = "pages-links-label";
     public static final String PAGES_MISSING = "pages-missing";
     public static final String PAGES_CONTENT = "pages-content";
+    public static final String PAGES_LINK_OPTIONS = "pages-link-options";
+    public static final String PAGES_LINK_OPTION = "pages-link-option";
     public static final String GLOBAL_NOTES_ROOT = "global-notes-root";
     public static final String GLOBAL_NOTES_FAB = "global-notes-fab";
     public static final String GLOBAL_NOTES_PANEL = "global-notes-panel";
