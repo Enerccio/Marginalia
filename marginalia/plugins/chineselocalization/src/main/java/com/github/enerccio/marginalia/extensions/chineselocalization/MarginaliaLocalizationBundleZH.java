@@ -1645,6 +1645,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PAUSE_MINUTES, "运行面板中的“暂停”会让生成的部分之后的处理（以及规划器的“自动写作”）完成进行中的步骤，然后在下一步之前等待。超过这么多分钟后会自动继续；0 表示一直等到你点击“继续”。");
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "命令、代理和情节向导可以读取并修改此页面。仅供自己查看的页面请关闭。");
         setValue(M_L.HELP_GLOBAL_NOTES, "您的笔记，可在任何操作旁打开");
+        setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s:点击插入正文");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

@@ -39,6 +39,15 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.marginalia.domain.service.LoreImages;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.server.streams.InMemoryUploadHandler;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.ArrayDeque;
 import java.util.Date;
 import java.util.Deque;
@@ -97,6 +106,13 @@ public class PagesBrowser extends Div {
     private boolean editedVisible;
     /** When the stored page was changed as the edit began, to find out that it was changed since. */
     private Date editedModification;
+    /** The images of the page in the editor: those it had, less the removed ones, and the uploads. */
+    private final List<String> editedImages = new ArrayList<>();
+    private List<String> savedImages = List.of();
+    /** Images uploaded in this edit and not saved yet: deleted when the edit is left without saving. */
+    private final Set<String> uploaded = new LinkedHashSet<>();
+    private Div imageList;
+    private final PageImages images = new PageImages();
 
     private Grid<Page> allGrid;
     private TextField searchField;
@@ -263,6 +279,8 @@ public class PagesBrowser extends Div {
     }
 
     private void show(Tab tab) {
+        // an edit that is left (or built again) without saving drops what it uploaded
+        dropUploads(current);
         body.removeAll();
         if (tab == editTab) {
             body.add(buildEdit());
@@ -312,7 +330,8 @@ public class PagesBrowser extends Div {
             empty.addClassName(MarginaliaCssStyles.PAGES_EMPTY);
             layout.add(empty);
         } else {
-            Markdown markdown = new Markdown(PageLinks.linkify(current.getContent(), current.getObjectUuid()));
+            Markdown markdown = new Markdown();
+            markdown.setContent(images.withAddresses(PageLinks.linkify(current.getContent(), current.getObjectUuid()), markdown));
             markdown.addClassName(MarginaliaCssStyles.PAGES_CONTENT);
             markdown.setWidthFull();
             // a click on a [[link]] opens the page it leads to (or offers to write it)
@@ -402,6 +421,9 @@ public class PagesBrowser extends Div {
         editedContent = page != null ? page.getContent() : "";
         editedVisible = page == null || page.isAiVisible();
         editedModification = page != null ? page.getModification() : null;
+        savedImages = page != null ? List.copyOf(page.getImages()) : List.of();
+        editedImages.clear();
+        editedImages.addAll(savedImages);
 
         titleField = new TextField(loc.getValue(M_L.LABEL_TITLE));
         titleField.setRequiredIndicatorVisible(true);
@@ -438,11 +460,114 @@ public class PagesBrowser extends Div {
             delete.addThemeVariants(ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_TERTIARY);
             buttons.add(delete);
         }
-        layout.add(titleField, tagsField, contentField, visibleBox, buttons);
+        layout.add(titleField, tagsField, contentField, buildImages(page), visibleBox, buttons);
         // Enter in the title or the tags, Ctrl/Cmd+Enter in the text saves
         DialogShortcuts.submitWith(save, titleField, tagsField, contentField);
         (page != null ? contentField : titleField).focus();
         return layout;
+    }
+
+    /**
+     * The images of the page under its text: a click on one puts it into the text at the cursor, the cross removes it from the page
+     * (when the page is saved), the button uploads more.
+     */
+    private Component buildImages(Page page) {
+        imageList = new Div();
+        imageList.addClassName(MarginaliaCssStyles.PAGES_IMAGES);
+        InMemoryUploadHandler handler = new InMemoryUploadHandler((metadata, data) -> {
+            try {
+                Resource image = pageService.uploadImage(page, metadata.fileName(), data);
+                uploaded.add(image.getUuid());
+                if (!editedImages.contains(image.getUuid())) {
+                    editedImages.add(image.getUuid());
+                }
+                showImages();
+            } catch (IllegalArgumentException e) {
+                Notification.error(loc.getValue(M_L.ERROR_INVALID_IMAGE));
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        });
+        Upload upload = new Upload(handler);
+        upload.setAcceptedMimeTypes("image/png", "image/jpeg", "image/gif", "image/webp");
+        upload.setMaxFileSize(ResourceService.MAX_IMAGE_BYTES);
+        upload.setUploadButton(new Button(loc.getValue(L.LABEL_ADD_IMAGE), Solid.IMAGE.create()));
+        upload.setDropAllowed(true);
+        upload.addFileRejectedListener(_ -> Notification.error(loc.getValue(M_L.ERROR_INVALID_IMAGE)));
+        upload.addAllFinishedListener(_ -> upload.clearFileList());
+        upload.addClassName(MarginaliaCssStyles.PAGES_IMAGE_UPLOAD);
+        showImages();
+        Div box = new Div(imageList, upload);
+        box.addClassName(MarginaliaCssStyles.PAGES_IMAGES_BOX);
+        return box;
+    }
+
+    private void showImages() {
+        imageList.removeAll();
+        for (String uuid : List.copyOf(editedImages)) {
+            Resource image = images.find(uuid);
+            if (image == null) {
+                continue;
+            }
+            String name = StringUtils.defaultIfBlank(image.getOriginalName(), uuid);
+            Image thumb = new Image(images.stream(image), name);
+            thumb.addClassName(MarginaliaCssStyles.PAGES_IMAGE_THUMB);
+            Div card = new Div(thumb);
+            card.addClassName(MarginaliaCssStyles.PAGES_IMAGE);
+            card.getElement().setAttribute("title", loc.getValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT).formatted(name));
+            // a click on the picture puts it into the text where the cursor is
+            thumb.addClickListener(_ -> insertImage(name, uuid));
+            Button remove = new Button(Solid.XMARK.create(), _ -> {
+                editedImages.remove(uuid);
+                showImages();
+            });
+            remove.addThemeVariants(ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_CONTRAST);
+            remove.addClassName(MarginaliaCssStyles.PAGES_IMAGE_REMOVE);
+            remove.setAriaLabel(loc.getValue(M_L.LABEL_REMOVE_IMAGE));
+            remove.setTooltipText(loc.getValue(M_L.LABEL_REMOVE_IMAGE));
+            card.add(remove);
+            imageList.add(card);
+        }
+        imageList.setVisible(imageList.getComponentCount() > 0);
+    }
+
+    /** Puts the Markdown of the image into the text in place of the selection (at the end when the text has no cursor). */
+    private void insertImage(String name, String uuid) {
+        TextArea field = contentField;
+        if (field == null) {
+            return;
+        }
+        int dot = name.lastIndexOf('.');
+        String markup = LoreImages.markup(dot > 0 ? name.substring(0, dot) : name, uuid);
+        JavascriptLibrary.getTextAreaSelection(field.getElement()).then(String.class, selection -> {
+            String value = StringUtils.defaultString(field.getValue());
+            int start = value.length();
+            int end = value.length();
+            String[] parts = StringUtils.defaultString(selection).split(";");
+            if (parts.length == 2) {
+                try {
+                    start = Math.clamp(Integer.parseInt(parts[0]), 0, value.length());
+                    end = Math.clamp(Integer.parseInt(parts[1]), start, value.length());
+                } catch (NumberFormatException e) {
+                    // no cursor: at the end
+                }
+            }
+            JavascriptLibrary.replaceTextAreaRange(field.getElement(), start, end, markup, null);
+        });
+    }
+
+    /** Deletes the images uploaded in the edit that were not saved. */
+    private void dropUploads(Page page) {
+        if (uploaded.isEmpty()) {
+            return;
+        }
+        List<String> dropped = List.copyOf(uploaded);
+        uploaded.clear();
+        try {
+            pageService.dropImages(page == null || page.getId() == null ? null : pageService.find(page.getId()), dropped);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     private void showLength() {
@@ -453,7 +578,8 @@ public class PagesBrowser extends Div {
         return titleField != null && (!StringUtils.defaultString(titleField.getValue()).equals(editedTitle)
                 || !StringUtils.defaultString(tagsField.getValue()).equals(editedTags)
                 || !StringUtils.defaultString(contentField.getValue()).equals(editedContent)
-                || visibleBox.getValue() != editedVisible);
+                || visibleBox.getValue() != editedVisible
+                || !editedImages.equals(savedImages));
     }
 
     private void cancelEdit() {
@@ -501,6 +627,9 @@ public class PagesBrowser extends Div {
             page.setTags(tags);
             page.setAiVisible(visibleBox.getValue());
             page.setChangedByCommand(false);
+            List<String> removed = new ArrayList<>(page.getImages());
+            removed.addAll(uploaded);
+            page.setImages(editedImages);
             Page saved;
             if (renamed) {
                 pageService.rename(page, title);
@@ -510,6 +639,9 @@ public class PagesBrowser extends Div {
                 saved = pageService.save(page);
             }
             titleField = null;
+            uploaded.clear();
+            // what the author removed goes, unless the text still shows it
+            pageService.dropImages(saved, removed);
             showPage(saved, false);
         } catch (IllegalStateException e) {
             titleField.setInvalid(true);
@@ -691,6 +823,7 @@ public class PagesBrowser extends Div {
     @Override
     protected void onDetach(DetachEvent detachEvent) {
         super.onDetach(detachEvent);
+        dropUploads(current);
         if (changeRegistration != null) {
             changeRegistration.run();
             changeRegistration = null;

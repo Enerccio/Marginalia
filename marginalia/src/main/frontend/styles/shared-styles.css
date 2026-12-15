@@ -1334,6 +1334,58 @@ vaadin-dialog-overlay.agent-console-phone .help-message-user {
     font-style: italic;
 }
 
+/* the images of a page under its text in the editor (PagesBrowser): thumbnails, a click puts one into the text, the cross removes it */
+.pages-images-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    width: 100%;
+}
+
+.pages-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.pages-image {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: var(--lumo-border-radius-m);
+    overflow: hidden;
+    background-color: var(--lumo-contrast-5pct);
+}
+
+.pages-image-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.pages-image-thumb:hover {
+    opacity: 0.85;
+}
+
+.pages-image-remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    margin: 0;
+}
+
+.pages-image-upload {
+    padding: 0;
+    border: none;
+}
+
+/* images in the text of a page are no wider than the page */
+.pages-content img {
+    max-width: 100%;
+    height: auto;
+}
+
 /* the suggestions for a [[link]] being typed (PageLinkHelper): a list in a popover under the text, the arrow keys mark an option */
 .pages-link-options {
     display: flex;

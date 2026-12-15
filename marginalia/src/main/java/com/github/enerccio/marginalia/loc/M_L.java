@@ -1636,6 +1636,7 @@ public enum M_L implements LocalizationKey {
     HELP_PAUSE_MINUTES,
     HELP_VISIBLE_TO_ASSISTANTS,
     HELP_GLOBAL_NOTES,
+    HELP_INSERT_IMAGE_INTO_TEXT,
 
     // --- DESC ---
     DESC_AGENT_COMMAND_COMPACT,

@@ -1644,6 +1644,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PAUSE_MINUTES, "実行パネルの「一時停止」は、生成されたパートの後に続く処理（とプランナーの「自動で書く」）の実行中のステップを最後まで行い、次のステップの前で待たせます。この分数が過ぎると自動で続行します。0 にすると「再開」を押すまで待ちます。");
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "コマンド、エージェント、プロットウィザードがこのページを読み書きできます。自分だけが見るページはオフにしてください。");
         setValue(M_L.HELP_GLOBAL_NOTES, "作業中の画面の横に開くあなたのノート");
+        setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s:クリックして本文に挿入");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

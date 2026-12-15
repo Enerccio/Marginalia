@@ -42,6 +42,14 @@ public class Page extends ExtendableEntity {
     @Transient
     private List<String> tags = new ArrayList<>();
 
+    /**
+     * The uuids of the images uploaded to the page (resources of the owner, linked to the page), in the order they were added; the
+     * text shows one with {@code ![caption](resource:<uuid>)}.
+     */
+    @ExtendedAttribute(inject = true, injectPrefix = "images")
+    @Transient
+    private List<String> images = new ArrayList<>();
+
     /** Whether commands, agents and the plot wizard may see the page; {@code null} is yes. */
     @ExtendedAttribute
     @Transient
@@ -112,5 +120,17 @@ public class Page extends ExtendableEntity {
 
     public void setChangedByCommand(boolean changedByCommand) {
         this.changedByCommand = changedByCommand ? Boolean.TRUE : null;
+    }
+
+    /** The uuids of the images uploaded to the page. */
+    public List<String> getImages() {
+        if (images == null) {
+            images = new ArrayList<>();
+        }
+        return images;
+    }
+
+    public void setImages(List<String> images) {
+        this.images = images == null ? new ArrayList<>() : new ArrayList<>(images);
     }
 }

@@ -1,6 +1,8 @@
 package com.github.enerccio.marginalia.backup;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Page;
@@ -12,6 +14,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -33,6 +38,9 @@ class BookPagesTest extends BackupTestBase {
 
     @Autowired
     private FolderService folderService;
+
+    @Autowired
+    private ResourceService resourceService;
 
     private Manuscript book;
 
@@ -86,6 +94,44 @@ class BookPagesTest extends BackupTestBase {
 
         assertThat(pageService.find(villain.getId())).isNull();
         assertThat(pageService.find(global.getId())).isNotNull();
+    }
+
+    @Test
+    void imagesOfAPageAreLinkedToItTravelWithACopyAndGoWhenRemoved() throws Exception {
+        Page villain = pageService.byTitle(book.getUuid(), "Villain");
+        Resource portrait = pageService.uploadImage(villain, "portrait.png", png(1));
+        Resource map = pageService.uploadImage(null, "map.png", png(2));
+        villain.setImages(List.of(portrait.getUuid(), map.getUuid()));
+        villain.setContent("![portrait](resource:" + portrait.getUuid() + ") Wants the crown.");
+        villain = pageService.save(villain);
+
+        assertThat(pageService.find(villain.getId()).getImages()).containsExactly(portrait.getUuid(), map.getUuid());
+        assertThat(pageService.exportNamespace(book.getUuid()).toString()).contains(map.getUuid());
+        // saving links the images to the page
+        assertThat(resourceService.findImage(map.getUuid()).getClazz()).isEqualTo(Page.class.getName());
+        assertThat(resourceService.findImage(map.getUuid()).getObjectId()).isEqualTo(villain.getId());
+
+        // a copy of the book has its own images, in the list and in the text
+        Manuscript clone = reload(backupService.cloneManuscript(book, "Copy", false));
+        Page copied = pageService.byTitle(clone.getUuid(), "Villain");
+        assertThat(copied.getImages()).hasSize(2).doesNotContain(portrait.getUuid(), map.getUuid());
+        assertThat(copied.getContent()).contains("resource:" + copied.getImages().getFirst()).doesNotContain(portrait.getUuid());
+        assertThat(resourceService.findImage(copied.getImages().get(1)).getObjectId()).isEqualTo(copied.getId());
+
+        // removed from the list: the one the text still shows stays, the other goes
+        villain.setImages(List.of());
+        villain = pageService.save(villain);
+        pageService.dropImages(villain, List.of(portrait.getUuid(), map.getUuid()));
+        assertThat(resourceService.findImage(portrait.getUuid())).isNotNull();
+        assertThat(resourceService.findImage(map.getUuid())).isNull();
+    }
+
+    private static byte[] png(int seed) throws Exception {
+        BufferedImage image = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+        image.setRGB(0, 0, seed);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return out.toByteArray();
     }
 
     @Test

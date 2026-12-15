@@ -1,10 +1,12 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.marginalia.domain.model.impl.Page;
 import com.github.enerccio.marginalia.domain.repository.PageRepository;
 import com.github.enerccio.marginalia.domain.service.pages.PageLinks;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -104,6 +106,23 @@ public interface PageService extends ExtendableService<Page, PageRepository> {
 
     /** Tells the views of the namespace that its pages changed. */
     void changed(String namespace);
+
+    /**
+     * Stores an uploaded image for a page of the current user: an image resource, linked to the page when it is saved already.
+     * It belongs to the page once its uuid is in {@link Page#getImages()} of the saved page (saving a page links its images).
+     *
+     * @param page the page, {@code null} for one that is not saved yet
+     * @throws IllegalArgumentException if the content is not a supported image or too large
+     */
+    Resource uploadImage(Page page, String fileName, byte[] content) throws Exception;
+
+    /**
+     * Deletes the images (soft, the cleanup purges them) that the page no longer lists and whose text does not show: what the author
+     * removed in the editor, or uploaded and did not keep. An image the page still lists or shows stays.
+     *
+     * @param page the page as it is now, {@code null} when it was never saved
+     */
+    void dropImages(Page page, Collection<String> uuids) throws Exception;
 
     /** What a suggestion of {@link #suggestLinks} puts into the text. */
     enum LinkKind {

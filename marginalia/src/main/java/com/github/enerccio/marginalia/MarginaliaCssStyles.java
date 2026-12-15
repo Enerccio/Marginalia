@@ -222,6 +222,12 @@ public final class MarginaliaCssStyles {
     public static final String PAGES_MISSING = "pages-missing";
     public static final String PAGES_CONTENT = "pages-content";
     public static final String PAGES_LINK_OPTIONS = "pages-link-options";
+    public static final String PAGES_IMAGES_BOX = "pages-images-box";
+    public static final String PAGES_IMAGES = "pages-images";
+    public static final String PAGES_IMAGE = "pages-image";
+    public static final String PAGES_IMAGE_THUMB = "pages-image-thumb";
+    public static final String PAGES_IMAGE_REMOVE = "pages-image-remove";
+    public static final String PAGES_IMAGE_UPLOAD = "pages-image-upload";
     public static final String PAGES_LINK_OPTION = "pages-link-option";
     public static final String GLOBAL_NOTES_ROOT = "global-notes-root";
     public static final String GLOBAL_NOTES_FAB = "global-notes-fab";

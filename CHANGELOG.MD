@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   dialogs make room for them; from the bottom on a phone; the width you drag them to is remembered). The notes are a small
   wiki: a page is shown to read with its `[[links]]` to follow and the pages that link to it, with tabs to edit it, to list
   all pages and to search all your pages (also those of books). Links can lead to another book's pages (`[[<book uuid>:Title]]`)
-  or to the global notes (`[[global:Title]]`); typing `[[` suggests the pages, the global notes and your books (with their folders), and picking a book puts in its uuid. New entity `Page` (migration V35), the pages of a book are in its backups and
+  or to the global notes (`[[global:Title]]`); typing `[[` suggests the pages, the global notes and your books (with their folders), and picking a book puts in its uuid. Images can be uploaded to a page; they are listed under its text in the editor, and a click puts one into the text. New entity `Page` (migration V35), the pages of a book are in its backups and
   copies and are purged with it; plugins can show the pages of their objects with `PagesBrowser` and `PageService`
   (platform: `JavascriptLibrary.resizableSideDrawer` and `linkClickEventData`).
 

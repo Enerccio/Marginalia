@@ -19,7 +19,8 @@ import java.util.regex.Pattern;
  * audio of an audiobook, a font, a file of a plugin. The backup knows no more about them than the uuid, so they are found as uuids inside the text of
  * the data: a uuid that is the uuid of a resource of the user (or of the archive) is a reference, any other (the uuid of a part, of a lorebook) is left alone.
  * The content of the lorebook entries of the backup ({@code lorebooks[].entries[].payload}) is data too: the images of an entry are
- * resources named in it ({@code ![caption](resource:<uuid>)}, see {@code LoreImages}). The files are not in the JSON.
+ * resources named in it ({@code ![caption](resource:<uuid>)}, see {@code LoreImages}), and so are the pages of the book
+ * ({@code pages[]}: the images their text shows and the ones uploaded to them). The files are not in the JSON.
  */
 final class BackupResources {
 
@@ -86,6 +87,14 @@ final class BackupResources {
         }
         if (backup.has("lorebooks") && backup.get("lorebooks").isJsonArray()) {
             lorebooks(backup.getAsJsonArray("lorebooks"), change);
+        }
+        // the pages of the book (BackupPages): their text shows images, and they list the images uploaded to them
+        if (backup.has("pages") && backup.get("pages").isJsonArray()) {
+            for (JsonElement page : backup.getAsJsonArray("pages")) {
+                if (page.isJsonObject()) {
+                    walk(page.getAsJsonObject(), change);
+                }
+            }
         }
     }
 

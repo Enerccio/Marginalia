@@ -1644,6 +1644,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PAUSE_MINUTES, "실행 패널의 일시 정지는 생성된 파트 뒤에 이어지는 작업(과 플래너의 자동으로 쓰기)이 진행 중인 단계를 끝낸 뒤 다음 단계 전에 기다리게 합니다. 이 시간(분)이 지나면 저절로 계속하며, 0이면 재개를 누를 때까지 기다립니다.");
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "명령, 에이전트, 줄거리 마법사가 이 페이지를 읽고 변경할 수 있습니다. 나만 봐야 하는 페이지는 끄세요.");
         setValue(M_L.HELP_GLOBAL_NOTES, "무엇을 하든 옆에 열어 두는 메모");
+        setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: 클릭하면 본문에 넣습니다");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

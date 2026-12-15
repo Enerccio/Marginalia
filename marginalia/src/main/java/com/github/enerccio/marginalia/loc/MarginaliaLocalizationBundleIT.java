@@ -1645,6 +1645,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_PAUSE_MINUTES, "Pausa, nel pannello delle esecuzioni, lascia che ciò che segue una parte generata (e Scrivi automaticamente del pianificatore) finisca il passo in corso, poi attenda prima del successivo. Dopo questi minuti riprende da sola; 0 attende finché non premi Riprendi.");
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "I comandi, gli agenti e la procedura guidata della trama possono leggere e modificare questa pagina. Disattivalo per una pagina che solo tu devi vedere.");
         setValue(M_L.HELP_GLOBAL_NOTES, "Le tue note, aperte accanto a qualunque cosa tu stia facendo");
+        setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: fai clic per inserirla nel testo");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

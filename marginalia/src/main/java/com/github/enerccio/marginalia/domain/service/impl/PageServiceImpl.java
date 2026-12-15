@@ -1,6 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.CleanupService;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
@@ -9,6 +11,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.Page;
 import com.github.enerccio.marginalia.domain.repository.PageRepository;
 import com.github.enerccio.marginalia.domain.service.FolderService;
+import com.github.enerccio.marginalia.domain.service.LoreImages;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.PageService;
 import com.github.enerccio.marginalia.domain.service.pages.PageLinks;
@@ -22,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -56,6 +60,9 @@ public class PageServiceImpl extends ExtendableServiceImpl<Page, PageRepository>
     @Lazy
     private FolderService folderService;
 
+    @Autowired
+    private ResourceService resourceService;
+
     private final Map<String, Set<Runnable>> listeners = new ConcurrentHashMap<>();
 
     private static String key(String namespace) {
@@ -77,8 +84,47 @@ public class PageServiceImpl extends ExtendableServiceImpl<Page, PageRepository>
             throw new IllegalStateException("Another page already has the title " + page.getTitle());
         }
         Page saved = super.save(page);
+        linkImages(page.getImages(), saved.getId());
         changed(saved.getObjectUuid());
         return saved;
+    }
+
+    /** Links the images a page lists to it, so the cleanup knows whose they are (and purges them with the page). */
+    private void linkImages(List<String> images, Long pageId) throws Exception {
+        for (String uuid : images) {
+            Resource image = resourceService.findImage(uuid);
+            if (image != null && (!Page.class.getName().equals(image.getClazz()) || !Objects.equals(pageId, image.getObjectId()))) {
+                resourceService.link(image, Page.class, pageId);
+            }
+        }
+    }
+
+    @Override
+    @CommonTx
+    public Resource uploadImage(Page page, String fileName, byte[] content) throws Exception {
+        if (page != null && page.getId() != null) {
+            return resourceService.uploadImage(fileName, content, Page.class, page.getId());
+        }
+        return resourceService.uploadImage(fileName, content);
+    }
+
+    @Override
+    @CommonTx
+    public void dropImages(Page page, Collection<String> uuids) throws Exception {
+        Set<String> kept = new java.util.HashSet<>();
+        if (page != null) {
+            page.getImages().forEach(uuid -> kept.add(uuid.toLowerCase(Locale.ROOT)));
+            kept.addAll(LoreImages.uuids(page.getContent()));
+        }
+        List<String> dropped = new ArrayList<>();
+        for (String uuid : uuids) {
+            if (uuid != null && !kept.contains(uuid.toLowerCase(Locale.ROOT)) && resourceService.findImage(uuid) != null) {
+                dropped.add(uuid);
+            }
+        }
+        if (!dropped.isEmpty()) {
+            resourceService.softDelete(dropped);
+        }
     }
 
     private boolean titleTaken(String namespace, String title, Long exceptId) throws Exception {
@@ -189,6 +235,11 @@ public class PageServiceImpl extends ExtendableServiceImpl<Page, PageRepository>
             JsonArray tags = new JsonArray();
             page.getTags().forEach(tags::add);
             json.add("tags", tags);
+            if (!page.getImages().isEmpty()) {
+                JsonArray images = new JsonArray();
+                page.getImages().forEach(images::add);
+                json.add("images", images);
+            }
             json.addProperty("aiVisible", page.isAiVisible());
             json.addProperty("changedByCommand", page.isChangedByCommand());
             if (page.getAttributes() != null && !page.getAttributes().isEmpty()) {
@@ -236,12 +287,22 @@ public class PageServiceImpl extends ExtendableServiceImpl<Page, PageRepository>
                 json.getAsJsonArray("tags").forEach(t -> tags.add(t.isJsonPrimitive() ? t.getAsString() : ""));
             }
             copy.setTags(PageTexts.cleanTags(tags));
+            List<String> images = new ArrayList<>();
+            if (json.has("images") && json.get("images").isJsonArray()) {
+                json.getAsJsonArray("images").forEach(i -> {
+                    if (i.isJsonPrimitive() && PageLinks.isUuid(i.getAsString())) {
+                        images.add(i.getAsString().toLowerCase(Locale.ROOT));
+                    }
+                });
+            }
+            copy.setImages(images);
             copy.setAiVisible(!json.has("aiVisible") || json.get("aiVisible").getAsBoolean());
             copy.setChangedByCommand(json.has("changedByCommand") && json.get("changedByCommand").getAsBoolean());
             if (json.has("attributes") && json.get("attributes").isJsonObject()) {
                 copy.setAttributes(json.getAsJsonObject("attributes").deepCopy());
             }
-            super.save(copy);
+            Page stored = super.save(copy);
+            linkImages(images, stored.getId());
         }
         changed(namespace);
     }
