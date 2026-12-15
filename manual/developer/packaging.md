@@ -79,19 +79,26 @@ The build also needs the Git history: `git-commit-id-plugin` writes the commit i
 The `Dockerfile` in the repository root builds the image and, in two more stages, the
 [plugins](#building-the-plugins-in-docker); the image is its last stage, the default target:
 
-1. **builder** (`maven:3.9-eclipse-temurin-25`)
-   - copies the parent `pom.xml` and `marginalia/pom.xml`, installs the platform's protocol module (`marginalia/platform/protocol`, which the
-     platform needs) and runs `mvn dependency:go-offline`, so the dependency layer is cached while only
-     the sources change;
-   - copies `marginalia/src`, `manual/user` (the manual packed into the WAR), `translations` and `.git` (for `git-commit-id-plugin`);
-   - runs `mvn clean install -DskipTests` and `mvn install -N` for the parent POM: the WAR for the image, and the
-     classes JAR and the parent POM in the local Maven repository for the plugin stages. The same step then deletes
+1. **poms** (`alpine`): the root `pom.xml` and the `marginalia` folder with every file but the `pom.xml` files deleted,
+   so the POMs of the platform, the application, the libraries, the plugins and the extensions in their folders (a
+   `COPY` with a wildcard can't keep the folders without BuildKit). As long as no POM changes, its result is the same
+   files and the `COPY --from` of the builder stays cached.
+2. **builder** (`maven:3.9-eclipse-temurin-26`)
+   - copies the POMs of the `poms` stage and runs `mvn dependency:go-offline` on the root reactor: the libraries and the
+     Maven plugins of all the modules (the reactor's own modules left out), so the dependency layer is cached while only the
+     sources change and neither the application's nor the plugins' build downloads anything else from Maven (Node.js and the
+     npm packages of the frontend are still fetched by the build);
+   - copies the sources of the platform and its protocol, `marginalia/src`, `manual/user` (the manual packed into the WAR),
+     `translations` and `.git` (for `git-commit-id-plugin`);
+   - runs `mvn clean install -DskipTests -pl marginalia -am` on the root reactor (the parent POM, the protocol, the platform,
+     the application): the WAR for the image, and the platform JAR, the classes JAR and the parent POM in the local Maven
+     repository for the plugin stages. The same step then deletes
      what no later stage needs (`node_modules`, Node.js in `~/.vaadin`, the npm cache, `target/` except the WAR, the
      WAR's copy in `~/.m2`): otherwise these tens of thousands of files end up in the layer, and the classic builder
      (no BuildKit) pauses for a long time after the build while it writes them.
-2. **plugins-build** and **plugins**, used only by the plugin build (see below); BuildKit skips them when it builds the
+3. **plugins-build** and **plugins**, used only by the plugin build (see below); BuildKit skips them when it builds the
    image, the classic builder builds them too.
-3. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
+4. **runtime** (`jetty:12-jdk25-eclipse-temurin`)
    - creates a Jetty base with the modules `server, http, ee11-deploy, ee11-websocket-jakarta, ee11-webapp,
      ee11-jsp` (the WebSocket module is required for Vaadin push);
    - deploys the WAR as `webapps/ROOT.war`, so Marginalia is at `/`;
@@ -294,8 +301,8 @@ cd plugins/reviewer && mvn package        # target/reviewer-<version>.jar
 ```
 
 A plugin that uses a shared library (the two translators, which embed `translator-common`; the Knowledge Tracker, the State Tracker and the Lore Updater, which embed `story-tracker-common`; the Image Generator and the Audiobook, which embed `http-hooks`) needs the library installed first:
-`cd marginalia/libs/translator-common && mvn install -DskipTests`. The workflows and the `plugins-build` stage of the `Dockerfile` do that for every folder of `marginalia/libs/`
-before they build the plugins ([Libraries for plugins](plugins/libraries/index.md)).
+`cd marginalia/libs/translator-common && mvn install -DskipTests`. The workflows do that for every folder of `marginalia/libs/`
+before they build the plugins; the `plugins-build` stage of the `Dockerfile` builds the libraries and the plugins in one reactor, which puts each library before its plugins ([Libraries for plugins](plugins/libraries/index.md)).
 
 `server.yml` builds all the plugins against the freshly installed application and attaches the JARs to the release
 of a `v*` tag; the Docker image doesn't contain them (server users put them into `<data folder>/extensions` or install
@@ -307,15 +314,17 @@ application. See [Plugin development](plugins/index.md).
 
 The plugins are built by the stages `plugins-build` and `plugins` of the root `Dockerfile`, used by servers that
 build from source (and by anyone without a local JDK/Maven). `plugins-build` starts from the `builder` stage of the
-image, whose application is already installed into the local Maven repository, installs the libraries of
-`marginalia/libs` and builds every plugin against them (`mvn package -DskipTests`: the plugin tests are not run in the
-image); `plugins` is a small Alpine image that holds the JARs in `/jars`. Its command copies them to `/output`,
+image, whose application is already installed into the local Maven repository, and builds the libraries of
+`marginalia/libs`, every plugin and the extensions of `marginalia/commons-extensions` in one Maven run of the root reactor
+without the platform and the application (`mvn package -Dmaven.test.skip=true -pl '!marginalia/platform/protocol,!marginalia/platform,!marginalia'`:
+the tests are neither compiled nor run in the image). One run takes about a third of the time of a Maven run per plugin. It is
+not parallel (`-T`): the plugins weave with AspectJ, which needs much memory, a thread per CPU ran out of heap and fewer
+threads saved no time; `plugins` is a small Alpine image that holds the JARs in `/jars`. Its command copies them to `/output`,
 replacing the `*.jar` files there, so the compose file (`marginalia/plugins/docker-compose.yml`, build context `../..`,
 target `plugins`) mounts `marginalia/plugins/build` as `/output`. Because the image and the plugins share the `builder`
 stage, a host that builds both (as `rebuild.sh` does) compiles the application once: the second build takes the stage
 from Docker's build cache (same instructions, same files, `.git` included). Building only the plugins therefore builds
-the whole application, frontend included. The plugins are built one after the other and none of them needs another one
-installed first (the Conlang Translator finds the Name generator at run time, not at build time); only the libraries come before them. The Name
+the whole application, frontend included. None of the plugins needs another one installed first (the Conlang Translator finds the Name generator at run time, not at build time); only the libraries come before them. The Name
 generator's build (in `commons-extensions`) clones the sources of its names from GitHub (the Maven image has `git`); without network it keeps the tables
 committed in the repository, see its [README](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/name-generator):
 

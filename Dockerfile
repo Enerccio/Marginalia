@@ -1,27 +1,34 @@
-# Stages: builder (the application, installed into the local Maven repository), plugins-build and plugins (all
+# Stages: poms (the POMs alone, for the cache of the libraries), builder (the application, installed into the local Maven
+# repository), plugins-build and plugins (all
 # plugins and the extensions of the submodule marginalia/commons-extensions, built against the builder's application: marginalia/plugins/docker-compose.yml builds the target plugins)
 # and runtime (the image, the default target, so it must stay the last stage). The application image and the plugin
 # image share the builder stage, so a server that builds both (rebuild.sh) compiles the application once: the second
 # build finds it in Docker's build cache.
+
+# Only the POMs of the whole tree (the platform, the application, the libraries, the plugins, the extensions of the
+# submodule), in their folders: the builder downloads the libraries of all of them before it copies any source, so that layer is
+# rebuilt only when a POM changes. A COPY can't keep the folders of a wildcard without BuildKit, hence a stage of its own; its
+# result is the same files as long as the POMs are the same, so the COPY --from below stays cached.
+FROM alpine:3 AS poms
+
+COPY pom.xml /build/pom.xml
+COPY marginalia /build/marginalia
+RUN find /build/marginalia -type f ! -name pom.xml -delete \
+    && find /build/marginalia -depth -type d -empty -delete
+
 FROM maven:3.9-eclipse-temurin-26 AS builder
 
 WORKDIR /build/marginalia
 
-# Cache dependencies (the POMs inherit from the parent POM in the repository root). The platform module
-# (marginalia/platform) brings the libraries; the application's own POM can't be resolved before the platform is
-# installed, so what only it needs (its build plugins, the test libraries) is downloaded by the build below
-COPY pom.xml /build/pom.xml
+# Cache dependencies: everything the reactor of the root POM needs (the libraries and the Maven plugins of the platform, the
+# application, the libraries of marginalia/libs, the plugins and the extensions), its own modules left out. What go-offline can't
+# see (what a Maven plugin loads while it runs, Node.js and the npm packages of the frontend) is downloaded by the builds below.
 # marginalia/platform is the git submodule llm-vaadin-commons: an empty folder means it was not checked out
-COPY marginalia/platform/pom.xml ./platform/pom.xml
-# the platform's protocol (the wire format of the login of clients, plain Java and Gson, small): the platform depends on it, so it is
-# installed whole before the platform's dependencies are fetched
-COPY marginalia/platform/protocol ./platform/protocol
-COPY marginalia/pom.xml .
-RUN mvn install -N -B -f /build/pom.xml \
-    && mvn install -DskipTests -B -f platform/protocol/pom.xml \
-    && mvn dependency:go-offline -B -f platform/pom.xml
+COPY --from=poms /build /build
+RUN mvn dependency:go-offline -B -f /build/pom.xml
 
-# Copy source code and build the platform, then the application
+# Copy source code and build the platform (with its protocol), then the application
+COPY marginalia/platform/protocol/src ./platform/protocol/src
 COPY marginalia/platform/src ./platform/src
 COPY marginalia/src ./src
 # the user manual (Markdown) is packed into the WAR for the in-app help, see <resources> in marginalia/pom.xml
@@ -29,39 +36,17 @@ COPY manual/user /build/manual/user
 # and its translations (translations/<language>/user), read by the help in the language of the user
 COPY translations /build/translations
 COPY .git /build/.git
-# install, not just package: the platform JAR, the classes JAR and the parent POM go into the local Maven repository, where the plugins
-# find them (plugins-build starts from this stage). Then everything the later stages don't need is deleted in the
-# same step, so it never gets into the layer: the frontend tooling (node_modules, Node.js in ~/.vaadin, the npm
-# cache), target/ except the WAR, and the WAR's copy in the local repository. Tens of thousands of files that the
-# classic builder would otherwise write into the layer after the build, a long pause before the next step.
-RUN mvn clean install -DskipTests -B -f platform/pom.xml \
-    && mvn clean install -DskipTests -B \
-    && rm -rf node_modules "$HOME/.vaadin" "$HOME/.npm" "$HOME/.cache" platform/target platform/protocol/target \
-    && find target -mindepth 1 -maxdepth 1 ! -name '*.war' -exec rm -rf {} + \
-    && find "$HOME/.m2/repository/io/github/enerccio/marginalia" -name '*.war' -delete
-
-# Build and install the libraries the plugins share (marginalia/libs; a plugin embeds the library in its bundle), then
-# every plugin (tests are skipped, as for the application; each one is a separate Maven project). Not needed by the
-# runtime image: BuildKit skips these stages there, the classic builder builds them too (cached after a plugin build).
-FROM builder AS plugins-build
-
+# One build of the root reactor, in one Maven (a run per plugin, each starting Maven and reading the repository again, took
+# three times as long). The platform and the application are left out: their JARs are the ones the builder installed. The tests
+# are not compiled (nothing uses a test JAR of these). Not in parallel: it saves no time (the plugins weave with AspectJ, which
+# uses much memory) and a thread per CPU ran out of heap. The JARs of the libraries are not copied out, the plugins embed them.
 COPY marginalia/libs ./libs
-RUN for pom in libs/*/pom.xml; do \
-        (cd "$(dirname "$pom")" && mvn install -DskipTests -B) || exit 1; \
-    done
-
 COPY marginalia/plugins ./plugins
-RUN mkdir /jars \
-    && for pom in plugins/*/pom.xml; do \
-        (cd "$(dirname "$pom")" && mvn package -DskipTests -B) || exit 1; \
-        cp "$(dirname "$pom")"/target/*.jar /jars/ || exit 1; \
-    done
-
-# The extensions that need only the platform (the submodule llm-vaadin-commons-extensions: Anthropic Claude, Google Gemini,
-# xAI Grok, the Gemma 4 tools fix), built against the platform the builder installed
 COPY marginalia/commons-extensions ./commons-extensions
-RUN mvn package -DskipTests -B -f commons-extensions/pom.xml \
-    && cp commons-extensions/*/target/*.jar /jars/
+RUN mvn package -Dmaven.test.skip=true -B -f /build/pom.xml \
+        -pl '!marginalia/platform/protocol,!marginalia/platform,!marginalia' \
+    && mkdir /jars \
+    && cp plugins/*/target/*.jar commons-extensions/*/target/*.jar /jars/
 
 # The plugin JARs; the command copies them into the mounted folder /output, replacing the ones from an earlier build
 # (a bind mount exists only when a container runs, so they can't be copied out during the build)

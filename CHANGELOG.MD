@@ -22,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Story Notes: the pages of a book are pages of the application.** The Notes tab is the same wiki as the global notes (read,
   edit, all pages, search); the notes a book kept in its attributes become its pages the first time it is opened. The commands
   and the sources `notes-index` and `notes` work as before.
+- **Docker builds faster.** The libraries of every module are downloaded before any source is copied (cached until a POM
+  changes, also after a change of the sources), and the libraries, the plugins and the extensions are built in one Maven run
+  instead of one run per plugin (`rebuild.sh`, `marginalia/plugins/docker-compose.yml`).
 
 ## [1.12.0] - 2026-12-14
 
