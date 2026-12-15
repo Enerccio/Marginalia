@@ -1,80 +1,81 @@
 ---
-label: 拡張機能
+label: Extensions
 order: 930
 icon: plug
 ---
 
 # 拡張機能
 
-拡張機能は、アプリケーション本体を変更せずにMarginaliaへ機能を追加します。Marginaliaには30個の拡張機能が付属しています。
+拡張機能は、アプリケーション本体を変更せずに Marginalia に機能を追加します。Marginalia には30個の拡張機能が付属しています。
 
 | 拡張機能 | 追加される機能 |
 |---|---|
-| [xAI Grok](grok.md) | xAI独自のAPIを介して、推論プロバイダーとしてxAIのGrokモデルを使えるようにします。推論の内容は回答と分けて表示されます。 |
-| [アーク概要](arc-outline.md) | 本のアークと各章の状態を、サイドバーに表示します。モデルにアークを書いてもらうこともできます。 |
-| [Anthropic Claude](anthropic.md) | Anthropic独自のAPIを介して、推論プロバイダーとしてAnthropicのClaudeモデルを使えるようにします。思考の要約は推論として表示されます。 |
-| [オーディオブック](audiobook.md) | 音声サーバーを使って本をオーディオブックに変換します。語り手と各キャラクターに声を割り当て、最終版はスタジオで仕上げ、章のマーク付きmp3として書き出せます。[音声サーバーの設定](audiobook-server.md) |
-| [作者注記](authors-note.md) | モデルへの注記を作成し、本のすべての生成に挿入します。 |
-| [ベータリーダー](beta-readers.md) | 架空の読者（ペルソナ）を作成し、本について単独またはグループでチャットできます。 |
-| [本の説明文生成](book-description-generator.md) | 物語の範囲をもとに、本の名前と説明文をモデルに書いてもらいます。概要タブのボタンから実行します。 |
-| [章マーカー](chapter-marker.md) | パート内のMarkdownの見出しから、ストーリーアウトラインに章のタイトルを設定します。 |
-| [キャラクタートラッカー](character-tracker.md) | 本の登場人物と関係性を管理し、その関係図を表示します。 |
-| [人工言語翻訳](conlang-translator.md) | あなたが定義した人工言語でキャラクターの台詞を表示します。モデル用に英語の原文を残し、読者はクリックして原文を見られます。 |
-| [Gemma 4ツール修正](gemma-4-tools-fix.md) | ツールの結果に別のロールを要求する古いGemma 4モデルでも関数呼び出しが動くようにします。最新のチャットテンプレートを使う場合は不要です。 |
-| [Google Gemini](google-genai.md) | Google独自のAPIを介して、推論プロバイダーとしてGoogleのGeminiモデルを使えるようにします。思考の要約は推論として表示されます。 |
-| [画像生成](image-generator.md) | 物語の一部の画像を作成します。モデルがプロンプトを書き、ComfyUIまたはOpenAI形式の画像APIが描画します。やり直しや採用も選べます。 |
-| [プロンプト履歴](prompt-history.md) | セッション内（およびエージェントの実行ごと）で、モデルに送った直近20件のリクエストを、回答と推論とともに保存します。プラグインのデバッグやプロンプトの確認に使えます。*Settings → Extension Settings*またはエージェントのコンソールから開きます。 |
-| [プロンプト検査](prompt-inspector.md) | 生成のプロンプトを表示し、モデルに送信する前に確認を求めます。物語の設定メニューでオンとオフを切り替えます。 |
-| [指示のエクスポート](instruction-exporter.md) | 物語の指示、シーンの設定、キャラクターをクリップボードにコピーします。 |
-| [知識トラッカー](knowledge-tracker.md) | 追跡対象のキャラクターが知っていることと知らないことを管理し、プロンプトに組み込みます。これにより、キャラクターが持つはずのない知識をモデルが与えなくなります。 |
-| [設定生成](lore-generator.md) | 既存の設定をもとに、ロアブックのエントリーの内容をモデルに書いてもらいます。 |
-| [ロアブックVCS](lorebook-vcs.md) | ロアブックのエントリーの改訂履歴を管理します。 |
-| [漫画生成](manga-generator.md) | 物語の一部を、ページとコマのある漫画の脚本と、画像生成用のタグに変換します。 |
-| [モデル用ツール](tools.md) | 生成ツールの**Tools**ボタンです。モデルが使ってよいツールのスイート（名前や地名など）と、そのカテゴリーを設定します。 |
-| [名前生成](name-generator.md) | モデルが名前を自作する代わりに使える名前を提供します。マルコフ連鎖による約1270種類の名前リストを含みます。 |
-| [名前プロバイダー](name-provider.md) | モデルが選べる実在の名前を提供します。約100か国の名と姓を、原語の綴りで含みます。 |
-| [地名プロバイダー](place-provider.md) | モデルが調べられる実在の地名を提供します。都市、海、湾、川、山などを座標と国とともに含み、ある場所の周辺や二つの場所の距離も調べられます。 |
-| [実在言語翻訳](real-language-translator.md) | キャラクターの台詞を実在の言語で表示します（日本を舞台にした物語なら日本語）。モデル用に英語の原文を残し、読者はクリックして原文を見られます。 |
-| [レビュアー](reviewer.md) | モデルが書いた物語のパートのレビュー（読者の反応や批評）を作成します。 |
-| [サイドクエリ](side-query.md) | 物語の隣で、本についてモデルとチャットできます。 |
-| [コンバーター](sillytavern-converter.md) | 物語の隣にSillyTavernのチャットを表示し、そこからモデルが準備する詳細をもとに、チャットを物語として書き直せます。また、古い本（バックアップまたは本そのもの）のパートを指示とともに読み込み、書き直すこともできます。 |
-| [状態トラッカー](state-tracker.md) | 追跡対象のキャラクターの現在の状態（服装、所持品、手にしている武器、負傷、気分、または独自のカテゴリー）を管理し、プロンプトに組み込んでモデルがそれに沿うようにします。 |
-| [ストーリーノート](story-notes.md) | 自分のページ（タグやページ間のリンク付き）による小さなウィキを、サイドバーに表示します。プロット、アイデア、世界の設定に使えます。プロットウィザードとエージェントは、許可したページを読み取り、変更できます。 |
-| [読み上げ](tts-reader.md) | 公開された本を、ビューアーで端末の音声を使って読み上げます。 |
-| [中国語ローカライズ](chinese-localization.md) | ユーザーインターフェースの言語として簡体字中国語を追加します。 |
+| [xAI Grok](grok.md) | xAI の Grok モデルを、xAI 独自の API 経由で推論プロバイダーとして使えるようにします。推論(reasoning)は回答とは別に表示されます。 |
+| [Arc Outline](arc-outline.md) | ブックのアークとその章を、状態とともにサイドバーに表示します。モデルにアークを書かせることもできます。 |
+| [Anthropic Claude](anthropic.md) | Anthropic の Claude モデルを、Anthropic 独自の API 経由で推論プロバイダーとして使えるようにします。思考の要約は reasoning として表示されます。 |
+| [Audiobook](audiobook.md) | 音声サーバーを使ってブックをオーディオブックにします。語り手と各キャラクターにそれぞれの声を割り当て、最終版を作るスタジオがあり、章マーク付きの mp3 として書き出せます。[音声サーバーのセットアップ](audiobook-server.md)。 |
+| [Author's Note](authors-note.md) | ブックのすべての生成に挿入される、モデルへのメモ。 |
+| [Beta Readers](beta-readers.md) | 自分で作り出した読者(ペルソナ)と、ブックについてのチャット。1人でもグループでも行えます。 |
+| [Book Description Generator](book-description-generator.md) | About タブのボタンで、物語の一部の範囲から、ブックの名前と説明をモデルに書かせます。 |
+| [Chapter Marker](chapter-marker.md) | パート内の Markdown 見出しから、ストーリーアウトラインに章タイトルを付けます。 |
+| [Character Tracker](character-tracker.md) | ブックのキャラクターとその関係、およびその相関図。 |
+| [Conlang Translator](conlang-translator.md) | あなたが説明した人工言語でキャラクターの台詞を表示します。モデル用に英語が裏に保持され、読者はクリックで確認できます。 |
+| [Gemma 4 tools fix](gemma-4-tools-fix.md) | ツールの結果に別のロールを要求する古い Gemma 4 モデルで、function calling が動くようにします。現行のチャットテンプレートでは不要です。 |
+| [Google Gemini](google-genai.md) | Google の Gemini モデルを、Google 独自の API 経由で推論プロバイダーとして使えるようにします。思考の要約は reasoning として表示されます。 |
+| [Image Generator](image-generator.md) | 物語のパートの画像を作ります。モデルがプロンプトを書き、ComfyUI または OpenAI 方式の画像 API が描き、やり直しや採用はあなたが行います。 |
+| [Prompt History](prompt-history.md) | セッションで(およびエージェントの実行ごとに)モデルに送られた直近20件のリクエストを、回答や reasoning とともに保持します。プラグインのデバッグやプロンプトの確認に使います。Settings → Extension Settings かエージェントのコンソールから開きます。 |
+| [Prompt Inspector](prompt-inspector.md) | 生成のプロンプトを表示し、モデルに送る前に確認を求めます。ストーリーの設定メニューでオン・オフを切り替えます。 |
+| [Instruction Exporter](instruction-exporter.md) | ストーリーの指示、シーン設定、キャラクターをクリップボードにコピーします。 |
+| [Knowledge Tracker](knowledge-tracker.md) | 追跡対象の各キャラクターが知っていること、知らないことをプロンプトに入れ、モデルがキャラクターに持ちえない知識を与えないようにします。 |
+| [Lore Generator](lore-generator.md) | すでにあるロアをもとに、ロアブックエントリーの内容をモデルに書かせます。 |
+| [Lore Updater](lore-updater.md) | 物語がロアエントリーを変えていくのに合わせて、1冊のブックの中でエントリーのバージョンを保持します。ターンはそのパートで有効なバージョンを使い、Lore タブで編集でき、モデルに物語を読ませて新しいバージョンを提案させることもでき、バージョンはエントリーに書き込めます。 |
+| [Lorebook VCS](lorebook-vcs.md) | ロアブックエントリーのリビジョン履歴。 |
+| [Manga Generator](manga-generator.md) | 物語のパートを、ページとコマからなるマンガのスクリプトと、画像生成用のタグに変換します。 |
+| [Tools for the model](tools.md) | ジェネレーターの **Tools** ボタン。モデルが使ってよいツールスイート(名前、場所)と、そのカテゴリーを選びます。 |
+| [Name generator](name-generator.md) | モデルが名前を考え出す代わりに使う名前。マルコフ連鎖による約1270の名前リストです。 |
+| [Name provider](name-provider.md) | モデルが選べる実在の名前。約100か国の名と姓を、原語の綴りとともに提供します。 |
+| [Place provider](place-provider.md) | モデルが調べられる実在の場所。都市、海、湾、川、山などを、座標と国とともに提供し、場所の周辺や2地点間の距離も分かります。 |
+| [Real Language Translator](real-language-translator.md) | 実在の言語(日本が舞台の物語なら日本語)でキャラクターの台詞を表示します。モデル用に英語が裏に保持され、読者はクリックで確認できます。 |
+| [Reviewer](reviewer.md) | モデルが書く、物語のパートへのレビュー(読者の反応、批評)。 |
+| [Side Query](side-query.md) | 物語の横で、ブックについてモデルと行うチャット。 |
+| [Converter](sillytavern-converter.md) | 物語の横に表示される SillyTavern のチャットと、そこからモデルが用意するターンの詳細。チャットを物語として書き直すためのものです。また、古いブック(バックアップまたはブック自体から)のパートとその指示を使って、書き直すこともできます。 |
+| [State Tracker](state-tracker.md) | 追跡対象のキャラクターの現在の状態(服装、持ち物、手元の武器、負傷、気分、または自分で決めたカテゴリー)をプロンプトに入れ、モデルがそれを守るようにします。 |
+| [Story Notes](story-notes.md) | プロット、アイデア、世界のルールのための、自分のページ(タグ、ページ間のリンク)からなる小さな wiki をサイドバーに表示します。プロットウィザードとエージェントは、許可したページを読み、変更できます。 |
+| [Temporary NPCs](temporary-npcs.md) | 端役のキャラクターを名前とテキストで保持します。すべてのブック、フォルダー、または1冊のブックを対象にでき、チェックボックスでブックのターンのプロンプトに入れられます。Lore Generator で書かせることもできます。 |
+| [Read Aloud](tts-reader.md) | 公開されたブックを、ビューアーでお使いのデバイスの音声で読み上げます。 |
+| [Chinese localization](chinese-localization.md) | ユーザーインターフェイスの言語として簡体字中国語を追加します。 |
 
 <a id="installing"></a>
 
 ## インストール
 
-拡張機能はMarginaliaのインストール全体に対して**管理者**がインストールします。*Admin → Extensions*で行います。
-拡張機能はJARファイルで、**Load Extension (.jar)**からアップロードします。詳細は[拡張機能の管理](../administration/extensions.md)を参照してください。
+拡張機能は **管理者** が Marginalia 全体のために、*Admin → Extensions* でインストールします。拡張機能は JAR ファイルで、**Load Extension (.jar)** でアップロードします。詳細は[拡張機能の管理](../administration/extensions.md)を参照してください。
 
-インストールされた拡張機能は、すべてのユーザーが利用できます。Marginaliaの実行中に読み込まれた拡張機能は、その後に開いたウィンドウに表示されます。本を閉じてから開き直す（またはページを再読み込みする）と表示されます。
+インストールされた拡張機能は、すべてのユーザーが使えます。Marginalia の実行中に読み込まれた拡張機能は、その後に開くウィンドウに現れます。ブックを閉じてもう一度開くか、ページを再読み込みしてください。
 
-!!!warning バージョンを合わせる
-拡張機能はMarginaliaの特定のバージョンのユーザーインターフェースに組み込まれます。別のバージョン向けに作られた拡張機能は、動作しなくなったり、アプリケーションの一部を壊したりすることがあります。お使いのバージョンのMarginaliaに付属する拡張機能を使用してください。
+!!!warning 同じバージョンを使う
+拡張機能は、特定の Marginalia バージョンのユーザーインターフェイスにフックします。別のバージョン用に作られた拡張機能は、動作しなくなったり、アプリケーションの一部を壊したりすることがあります。お使いの Marginalia のバージョンに付属する拡張機能を使ってください。
 !!!
 
-上記の拡張機能はMarginaliaのソースコード（`marginalia/plugins`）の一部であり、別途ビルドされます。詳しくは[プラグインのREADME](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/README.md)を参照してください。
+上記の拡張機能は Marginalia のソースコード(`marginalia/plugins`)の一部ですが、別にビルドされます。[plugins README](https://github.com/Enerccio/Marginalia/blob/master/marginalia/plugins/README.md)を参照してください。
 
 <a id="extensions-on-a-phone"></a>
 
 ## スマートフォンでの拡張機能
 
-[スマートフォン向けのレイアウト](../phone.md)は独自のクラスを持つため、拡張機能はこれに対応している必要があります。アーク概要、作者注記、ベータリーダー、章マーカー、キャラクタートラッカー、指示のエクスポート、レビュアーは対応しています。サイドクエリ、設定生成、ロアブックVCSはスマートフォンでは何も追加しません（[スマートフォンでのMarginaliaの使い方](../phone.md#extensions)を参照）。名前生成、名前プロバイダー、地名プロバイダー、Gemma 4ツール修正、Google Geminiには独自の画面がありません（Google Geminiはモデルのダイアログにプロバイダーを追加するだけで、これはスマートフォンにもあります）。中国語ローカライズは、スマートフォンのメニューの言語選択に含まれます。拡張機能のインストールはAdminページから行いますが、スマートフォンにはこのページがありません。
+[スマートフォンレイアウト](../phone.md)には専用のクラスがあるため、拡張機能が対応している必要があります。Arc Outline、Author's Note、Beta Readers、Chapter Marker、Character Tracker、Instruction Exporter、Reviewer は対応しています。Side Query、Lore Generator、Lorebook VCS はスマートフォンでは何も追加しません([スマートフォンでの Marginalia の使い方](../phone.md#extensions)を参照)。Name generator、Name provider、Place provider、Gemma 4 tools fix、Google Gemini には専用の画面がなく(Google Gemini はモデルダイアログにプロバイダーを追加するだけで、これはスマートフォンにもあります)、Chinese localization はスマートフォンのメニューの言語セレクターにあります。拡張機能のインストールは Admin ページから行いますが、スマートフォンにはそのページがありません。
 
 <a id="extension-settings"></a>
 
 ## 拡張機能の設定
 
-設定を持つ拡張機能は、**Settings → Extension Settings**（*Settings*ページの3番目のタブ）にセクションを追加します。
-これらの設定は、*Settings*の他の項目と同じくあなたのアカウントに属し、その**Save**ボタンで保存されます。
+設定を持つ拡張機能は、**Settings → Extension Settings**(*Settings* ページの3つ目のタブ)にセクションを追加します。
+これらの設定は、*Settings* の他の項目と同じくあなたのアカウントに属し、**Save** ボタンで保存されます。
 
 <a id="where-extension-data-is-kept"></a>
 
-## 拡張機能のデータの保存先
+## 拡張機能のデータの保存場所
 
-拡張機能は、データを関連するデータとともに保存します。レビューは物語のパートと、会話は本と、改訂履歴はロアブックとともに保存されるため、[データベースのバックアップ](../administration/database-backups.md)に含まれます。[本のバックアップ](../books/backups.md)とエクスポートにも含まれるかどうかは、各拡張機能のページに記載されています。
+拡張機能は、データを、それが属するデータとともに保存します。レビューはストーリーのパートとともに、会話はブックとともに、リビジョンはロアブックとともに保存されるため、[データベースバックアップ](../administration/database-backups.md)に含まれます。[ブックのバックアップ](../books/backups.md)やエクスポートにも含まれるかどうかは、各拡張機能のページに記載されています。
 
-拡張機能をアンインストールしてもそのデータは削除されません。再びインストールすると、データも元に戻ります。
+拡張機能をアンインストールしても、そのデータは削除されません。再びインストールすれば元に戻ります。

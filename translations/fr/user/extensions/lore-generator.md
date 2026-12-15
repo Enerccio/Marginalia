@@ -1,16 +1,15 @@
 ---
-label: Générateur de lore
+label: Lore Generator
 order: 10
 ---
 
-# Générateur de lore
+# Lore Generator
 
-Permet au modèle de rédiger à votre place le contenu d'une [entrée de lorebook](../lorebooks/entries.md). Il lit le lore
-que vous avez déjà, afin que la nouvelle entrée s'intègre au monde, puis compacte le résultat dans la forme courte et dense
-qui convient le mieux aux entrées de lore.
+Laisse le modèle écrire pour vous le contenu d'une [entrée de lorebook](../lorebooks/entries.md). Il lit le lore que vous avez déjà,
+de sorte que la nouvelle entrée s'accorde avec le monde, puis compacte le résultat sous la forme courte et dense dans laquelle les entrées de lore fonctionnent le mieux.
 
 !!!
-Le Générateur de lore fonctionne dans la [disposition téléphone](../phone.md#extensions) : le bouton baguette se trouve dans la ligne d'une entrée, et la fenêtre affiche l'invite au-dessus du résultat.
+Lore Generator fonctionne dans la [disposition pour téléphone](../phone.md#extensions) : le bouton baguette se trouve dans la ligne d'une entrée, et la fenêtre place le prompt au-dessus du résultat.
 !!!
 
 <a id="opening-the-generator"></a>
@@ -18,18 +17,23 @@ Le Générateur de lore fonctionne dans la [disposition téléphone](../phone.md
 ## Ouvrir le générateur
 
 Une fois l'extension installée, chaque ligne de l'éditeur de lorebook reçoit un bouton baguette (**Generate lore entry**). Il ouvre
-le générateur pour cette entrée. Si l'entrée contient déjà du contenu, la boîte de dialogue l'indique en haut : copier le résultat
-dans l'entrée remplace le contenu.
+le générateur pour cette entrée. Si l'entrée a déjà du contenu, la boîte de dialogue l'indique en haut : copier le résultat dans
+l'entrée remplace le contenu.
 
-L'[éditeur plein écran](../lorebooks/lorebooks.md#editing-in-full-screen) possède lui aussi la baguette : dans chaque ligne de sa liste
-d'entrées, et sous forme de **Generate lore entry** dans la ligne du nom d'un onglet d'entrée. Ce que vous copiez dans l'entrée apparaît
-immédiatement dans son onglet. Ouvert depuis un livre (son onglet *Lorebook*, ou l'onglet lorebook de l'histoire), l'éditeur connaît le livre,
-et le livre paie le modèle comme sur la page du lorebook.
+D'autres extensions peuvent ouvrir la même fenêtre pour un texte qui leur est propre : **Write with the Lore Generator** dans la boîte de dialogue d'un
+[PNJ temporaire](temporary-npcs.md). Le modèle voit alors tout le lore du livre, et **Use the text** prend la place de
+**Copy to Lore Entry** : il renvoie le texte compacté à cette boîte de dialogue et ferme la fenêtre. Rien n'est mémorisé
+avec une entrée de lore.
 
-Le générateur démarre avec votre **Modèle par défaut** et votre **Protocole par défaut** issus de *Paramètres*, voir
-[Compte et paramètres](../account.md). Les listes **Modèle** et **Protocoles** sous l'en-tête de la boîte de dialogue permettent d'utiliser
-un autre modèle ou protocole pour cette génération (le choix n'est pas enregistré) ; le protocole est facultatif. Sans modèle, le
-générateur affiche seulement un avertissement.
+L'[éditeur plein écran](../lorebooks/lorebooks.md#editing-in-full-screen) a aussi la baguette : dans chaque ligne de sa liste
+d'entrées, et sous le nom **Generate lore entry** dans la ligne du nom d'un onglet d'entrée. Ce que vous copiez dans l'entrée apparaît aussitôt dans son onglet.
+Ouvert depuis un livre (son onglet *Lorebook*, ou l'onglet lorebook de l'histoire), l'éditeur connaît le livre, de sorte que le livre paie
+le modèle comme sur la page du lorebook.
+
+Le générateur démarre avec votre **Default Model** et votre **Default Protocol** de *Settings*, voir
+[Compte et réglages](../account.md). Les listes **Model** et **Protocols** sous l'en-tête de la boîte de dialogue permettent d'utiliser
+un autre modèle ou un autre protocole pour cette génération (le choix n'est pas enregistré) ; le protocole est facultatif. Sans modèle, la boîte de dialogue
+n'affiche qu'un avertissement.
 
 ![Le générateur de lore](../../images/plugin-loregenerator.png)
 
@@ -37,132 +41,145 @@ générateur affiche seulement un avertissement.
 
 ## Ce que voit le modèle
 
-Les deux choix en haut de la boîte de dialogue déterminent le lore qui entre dans la requête :
+Les deux choix en haut de la boîte de dialogue déterminent quel lore entre dans la requête :
 
 | Choix | |
 |---|---|
-| **Current Lorebook** (par défaut) / **All Lore** | Seules les entrées du lorebook dans lequel se trouve l'entrée, en ignorant ses [sous-lorebooks](../lorebooks/lorebooks.md) ; ou les entrées de ce lorebook ainsi que celles de tous ses sous-lorebooks. |
-| **Only up to position (n)** (par défaut) / **All entries** | *n* est l'ordre de l'entrée. Seules les entrées qui la précèdent sont affichées (un ordre inférieur, ou le même ordre et créées plus tôt), afin que le modèle s'appuie sur ce qui existe déjà et ne reçoive pas de lore écrit après l'entrée. *All entries* affiche tout. |
+| **Current Lorebook** (par défaut) / **All Lore** | Seulement les entrées du lorebook où se trouve l'entrée, sans ses [sous-lorebooks](../lorebooks/lorebooks.md) ; ou les entrées de ce lorebook avec tous ses sous-lorebooks. |
+| **Only up to position (n)** (par défaut) / **All entries** | *n* est l'ordre de l'entrée. Seules les entrées qui la précèdent sont montrées (un ordre inférieur, ou le même ordre et créées plus tôt), de sorte que le modèle s'appuie sur ce qui existe déjà et ne reçoit pas de lore écrit après l'entrée. *All entries* montre tout. |
 
-L'entrée que vous générez n'est jamais incluse, avec ou sans contenu. Que d'autres entrées ou lorebooks soient activés ou non, leurs étiquettes,
-leurs filtres et leur mode d'insertion sont ignorés : ce que vous choisissez ici est ce qui est envoyé, dans l'ordre où les entrées
-sont insérées dans une invite. Les modèles des entrées sont traités comme d'habitude.
+L'entrée que vous générez n'est jamais incluse, qu'elle ait du contenu ou non. Que d'autres entrées ou lorebooks soient
+activés ou non, leurs tags, leurs filtres et leur mode d'insertion sont ignorés : ce que vous choisissez ici est ce qui est envoyé, dans
+l'ordre où les entrées sont insérées dans un prompt. Les modèles des entrées sont traités comme d'habitude.
 
-<a id="prompts"></a>
+## Prompts
 
-## Invites
-
-L'invite de génération est ce que vous demandez au modèle d'écrire. Les invites sont listées dans la zone à côté des choix, sur la même
-ligne supérieure ; le texte de celle qui est sélectionnée se trouve dans la zone de texte à gauche, et vous pouvez le modifier pour une seule
+Le prompt de génération est ce que vous demandez au modèle d'écrire. Les prompts sont listés dans la boîte à côté des choix, dans la
+même ligne du haut ; le texte de celui qui est sélectionné se trouve dans la zone de texte à gauche, et vous pouvez le modifier pour une seule
 génération sans l'enregistrer. Les deux moitiés de la boîte de dialogue sont séparées par un séparateur que vous pouvez faire glisser.
 
 | Bouton | |
 |---|---|
-| **Enregistrer** | Enregistre le texte sous le nom sélectionné. |
-| **Save as** | Demande un nom et enregistre le texte comme nouvelle invite (ou remplace une invite de ce nom, après confirmation). |
-| **Supprimer** | Supprime l'invite sélectionnée. Quand la dernière est supprimée, l'invite intégrée `DEFAULT` revient. |
+| **Save** | Enregistre le texte sous le nom sélectionné. |
+| **Save as** | Demande un nom et enregistre le texte comme nouveau prompt (ou remplace celui de ce nom, après confirmation). |
+| **Delete** | Supprime le prompt sélectionné. Quand le dernier est supprimé, le prompt intégré `DEFAULT` revient. |
 
-L'invite intégrée comporte des emplacements entre crochets (le sujet, les détails à inclure, la longueur, la structure) :
-remplissez-les avant de la lancer. Les invites appartiennent à votre compte, et celle que vous avez utilisée en dernier est
-de nouveau sélectionnée à la prochaine ouverture de la boîte de dialogue.
+Le prompt intégré contient des marqueurs entre crochets (le sujet, les détails à inclure, la longueur, la structure) :
+remplissez-les avant de le lancer. Les prompts appartiennent à votre compte, et celui que vous avez utilisé en dernier est de nouveau sélectionné à la prochaine ouverture
+de la boîte de dialogue.
+
+<a id="managing-the-prompts-in-the-settings"></a>
+
+### Gérer les prompts dans les réglages
+
+*Settings → Extension Settings → Lore Generator* liste tous vos prompts de génération avec la première ligne de chacun. Sélectionnez-en un
+pour modifier son texte sous la liste. **New** ajoute un prompt vide sous un nom que vous donnez, **Rename** change le nom (le
+prompt garde sa place et reste celui utilisé en dernier s'il l'était), **Duplicate** copie le prompt sélectionné juste en dessous sous le nom
+*nom (copy)*, et **Delete** le supprime après confirmation ; quand le dernier est supprimé, le prompt intégré `DEFAULT`
+revient. Comme les autres réglages, les modifications sont enregistrées quand vous cliquez sur **Save** sur la page des réglages.
 
 <a id="generation-and-compaction"></a>
 
-## Génération et compactage
+## Génération et compaction
 
 Le côté droit comporte deux onglets.
 
-**Generation** - **Run Generation** envoie le lore suivi de l'invite de génération. La réponse apparaît au fur et à mesure qu'elle
-est écrite, avec le raisonnement du modèle (quand il en fournit un) dans une section *Thinking Process* au-dessus. **Arrêter**
-(à la place de *Run Generation*) l'interrompt ; ce qui a été écrit jusque-là est conservé.
+**Generation** - **Run Generation** envoie le lore suivi du prompt de génération. La réponse apparaît au fur et à mesure
+de l'écriture, avec le raisonnement du modèle (quand il en donne un) dans une section *Thinking Process* au-dessus. **Stop** (à la place de
+*Run Generation*) l'interrompt ; ce qui a été écrit jusque-là est conservé.
 
-**Compaction** - disponible une fois qu'une génération existe. **Run Compaction** envoie le même lore suivi de l'invite de compactage,
-avec le texte généré à l'intérieur, et le modèle le condense en une entrée compacte. L'invite de compactage se règle dans
-*Paramètres → Extension Settings → Lore Generator* ; lorsqu'elle est vide, l'invite intégrée est utilisée (elle retire la prose et
-garde les faits). Relancer la génération supprime le compactage.
+**Compaction** - disponible dès qu'il y a une génération. **Run Compaction** envoie le même lore suivi du
+prompt de compaction, avec le texte généré à l'intérieur, et le modèle le condense en une entrée compacte. Le prompt
+de compaction se règle dans *Settings → Extension Settings → Lore Generator* ; quand il est vide, le prompt intégré est utilisé (il
+retire la prose et garde les faits). Relancer la génération supprime la compaction.
 
-![Le compactage d'une entrée générée](../../images/plugin-loregenerator-compaction.png)
+![La compaction d'une entrée générée](../../images/plugin-loregenerator-compaction.png)
 
-Pendant que le modèle travaille, toutes les commandes sont gelées sauf **Arrêter** ; vous ne pouvez pas non plus fermer la boîte de dialogue.
+Pendant que le modèle travaille, tous les contrôles sont figés sauf **Stop** ; vous ne pouvez pas non plus fermer la boîte de dialogue.
 
 <a id="remembered-per-entry"></a>
 
 ### Mémorisé par entrée
 
-Quand vous faites **Copy to Lore Entry**, les options de cette génération sont enregistrées avec l'entrée : le texte de l'invite, l'invite
-enregistrée d'où elle provient, les choix de lore et d'entrées, et les catégories de noms cochées. Ouvrir à nouveau le générateur pour cette entrée
-rétablit ces options, en priorité sur l'invite utilisée en dernier et sur vos catégories de noms enregistrées. Une entrée qui n'a jamais reçu
-de génération s'ouvre avec les valeurs par défaut habituelles. Les options appartiennent à l'entrée : elles voyagent donc avec les sauvegardes
-et exports du lorebook.
+Quand vous faites **Copy to Lore Entry**, les options de cette génération sont stockées avec l'entrée : le texte du prompt, le prompt
+enregistré dont il provient, les choix de lore et d'entrées et les catégories de noms cochées. Rouvrir le générateur pour cette entrée
+les rétablit, avec priorité sur le prompt utilisé en dernier et sur vos catégories de noms enregistrées. Une entrée qui n'a
+jamais été générée s'ouvre avec les valeurs par défaut habituelles. Les options appartiennent à l'entrée : elles suivent donc les sauvegardes et
+les exportations du lorebook.
 
 <a id="tools"></a>
 
 ### Outils
 
-Lorsqu'une suite d'[outils pour le modèle](tools.md) est installée (noms issus du [Générateur de noms](name-generator.md) ou du
-[Fournisseur de noms](name-provider.md), lieux issus du [Fournisseur de lieux](place-provider.md)), la ligne supérieure comporte un bouton **Tools**.
-Il ouvre la fenêtre où vous choisissez les suites, et parmi celles qui ont des catégories, les catégories que le modèle peut utiliser ; voir
-[Outils pour le modèle](tools.md) pour le fonctionnement. Tant qu'un élément est coché, le modèle peut appeler les outils pendant la
-génération (pas le compactage), et l'indication de chaque suite qu'il reçoit est ajoutée à la fin de l'invite de génération. Le choix est
-enregistré avec votre compte et avec l'entrée.
+Quand une suite d'[outils pour le modèle](tools.md) est installée (des noms du [Name generator](name-generator.md) ou du
+[Name provider](name-provider.md), des lieux du [Place provider](place-provider.md)), la ligne du haut comporte un bouton **Tools**.
+Il ouvre la fenêtre où vous choisissez les suites, et pour celles qui ont des catégories lesquelles, que le modèle peut utiliser ; voir
+[Outils pour le modèle](tools.md) pour son fonctionnement. Tant que quelque chose est coché, le modèle peut appeler les outils pendant la
+génération (pas pendant la compaction), et l'indication de chaque suite qu'il reçoit est ajoutée à la fin du prompt de génération. Le choix
+est enregistré avec votre compte et avec l'entrée.
 
 <a id="attachments"></a>
 
 ### Pièces jointes
 
-Sous l'invite, vous pouvez ajouter des fichiers que le modèle peut examiner : images de référence, carte, fiche de personnage. Déposez-les dans la zone
-d'envoi, choisissez-les, ou collez-les dans l'invite avec Ctrl+V (une capture d'écran ou un fichier copié devient une pièce jointe ; le texte collé est
-inséré comme d'habitude). Jusqu'à 20 Mo chacune. Elles sont listées avec leur nom, leur type et leur taille, et le bouton corbeille en supprime une.
-Elles sont envoyées avec la génération, et non avec le compactage ; vous ne pouvez les ajouter et les supprimer que lorsqu'aucune génération n'est en cours.
+Sous le prompt, vous pouvez ajouter des fichiers que le modèle doit regarder : images de référence, une carte, une fiche de personnage. Déposez-les sur
+la zone d'envoi, choisissez-les, ou collez-les dans le prompt avec Ctrl+V (une capture d'écran ou un fichier copié devient une
+pièce jointe ; le texte collé est inséré comme d'habitude). 20 Mo au maximum chacune. Elles sont listées avec leur nom, leur type et leur taille, et le bouton
+corbeille en retire une. Elles sont envoyées avec la génération, pas avec la compaction, et vous ne pouvez en ajouter ou en supprimer que lorsqu'aucune
+génération n'est en cours.
 
-Le modèle peut ou non les utiliser selon le modèle et le [fournisseur d'inférence](../inference-providers.md) : les images sont envoyées
-comme images, l'audio uniquement en WAV ou MP3, les autres fichiers comme fichiers. Lorsque le fournisseur refuse une pièce jointe, un message
-s'affiche et rien n'est généré.
+La possibilité pour le modèle de les utiliser dépend du modèle et du [fournisseur d'inférence](../inference-providers.md) : les images
+sont envoyées comme images, l'audio seulement en WAV ou MP3, les autres fichiers comme fichiers. Quand le fournisseur refuse une pièce jointe, vous recevez un
+message et rien n'est généré.
 
 <a id="copying-the-result"></a>
 
 ## Copier le résultat
 
-**Copy to Lore Entry** est disponible lorsque le compactage a un résultat. Le texte compacté devient le **contenu** de
-l'entrée, et le texte généré avant le compactage va dans sa **note**. Les deux sont remplacés. Si le compactage est un seul bloc de code
-(l'invite intégrée le demande, pour faciliter la copie du texte), le bloc de code qui l'entoure est retiré. Le lorebook est rafraîchi, et la
-boîte de dialogue reste ouverte ; **Quitter** la ferme.
+**Copy to Lore Entry** est disponible quand la compaction a un résultat. Le texte compacté devient le **contenu** de
+l'entrée, et le texte généré avant la compaction va dans sa **note**. Les deux sont remplacés. Si la compaction
+est un seul bloc de code (le prompt intégré le demande, pour que le texte soit facile à copier), le bloc de code autour est
+retiré. Le lorebook est actualisé et la boîte de dialogue reste ouverte ; **Exit** la ferme.
 <a id="commands"></a>
 
 ## Commandes
 
-Le générateur fonctionne aussi sans la boîte de dialogue, sous forme de trois [commandes](../commands/index.md) pour la ligne de commande et pour les
-[agents](../agents.md). Elles effectuent les deux mêmes étapes que la boîte de dialogue et, comme elle, ne stockent rien : elles renvoient
-le texte, et c'est à l'appelant de le placer dans une entrée (ce que fait **Copy to Lore Entry**). Les trois commandes ne font donc que lire. Le
-lorebook et l'entrée sont donnés par leur numéro, comme dans `/list-lorebooks` et `/list-lore-entries` ; le modèle est votre modèle
-et protocole par défaut.
+Le générateur fonctionne aussi sans la boîte de dialogue, sous la forme de trois [commandes](../commands/index.md) pour la ligne de commande et pour les
+[agents](../agents.md). Elles font les deux mêmes étapes que la boîte de dialogue et, comme elle, ne stockent rien : elles renvoient
+le texte, et le placer dans une entrée (ce que fait **Copy to Lore Entry**) revient à l'appelant ; les trois ne font donc que lire. Le
+lorebook et l'entrée sont donnés par leur numéro, comme dans `/list-lorebooks` et `/list-lore-entries` ; le modèle et le protocole sont
+vos valeurs par défaut.
 
 | Commande | Ce qu'elle fait |
 |---|---|
 | `/list-lore-templates [template]` | Liste vos prompts de génération enregistrés (nom, longueur, début du texte) et celui utilisé en dernier. Avec un nom, elle renvoie le texte complet de ce prompt. |
-| `/generate-lore-entry [prompt [template [lorebook [entry [order [scope [limit [images [compact]]]]]]]]]` | Génère un texte avec le lore du lorebook, le compacte (comme `/compact-lore-entry`) et renvoie le texte compacté ; avec `compact` `false`, elle renvoie le texte généré tel quel. Le texte envoyé est un modèle (template) suivi du prompt de l'appelant (voir plus bas). Avec `images`, le modèle regarde aussi des images, comme avec les pièces jointes de la boîte de dialogue. |
-| `/compact-lore-entry text [lorebook [entry [order [scope [limit]]]]]` | Compacte le texte avec le même lore et renvoie le résultat, sans le bloc de code qui l'entoure. |
+| `/generate-lore-entry [prompt [template [lorebook [entry [order [scope [limit [images [compact]]]]]]]]]` | Génère un texte avec le lore du lorebook, le compacte (comme `/compact-lore-entry`) et renvoie le texte compacté ; avec `compact` `false`, elle renvoie le texte généré tel quel. Le texte envoyé est un modèle suivi du prompt de l'appelant (voir plus bas). Avec `images`, le modèle regarde aussi des images, comme avec les pièces jointes de la boîte de dialogue. |
+| `/compact-lore-entry text [lorebook [entry [order [scope [limit]]]]]` | Compacte le texte avec le même lore et renvoie le résultat, sans le bloc de code autour. |
 
-L'entrée à laquelle le texte est destiné détermine le lore que voit le modèle. Donnez son identifiant ou son numéro comme `entry` (et le `lorebook`
-dans lequel elle se trouve, par identifiant ou numéro, lorsque vous donnez le numéro) : le lore est alors le même que dans
-la boîte de dialogue. Avec `limit` `UP_TO_POSITION` (la valeur par défaut), ce sont les entrées qui la précèdent, jamais l'entrée elle-même. Une entrée qui
-n'existe pas encore n'a pas de numéro : donnez à la place l'`order` qu'elle recevra (l'`order` de `/list-lore-entries`, la plus petite
-vient en premier) et le modèle voit les entrées situées avant cet ordre ; sans l'un ni l'autre, le texte est écrit pour une nouvelle entrée placée après toutes les autres.
-`scope` vaut `CURRENT_LOREBOOK` (la valeur par défaut) ou `ALL_LORE`, `limit` vaut `UP_TO_POSITION` ou `ALL_ENTRIES`, comme dans la boîte de dialogue.
+L'entrée à laquelle le texte est destiné détermine le lore que voit le modèle. Donnez son identifiant ou son numéro comme `entry` (et le `lorebook` où elle se trouve, par identifiant ou par numéro, quand vous donnez le numéro) et le lore est le même que dans
+la boîte de dialogue : avec `limit` `UP_TO_POSITION` (par défaut), les entrées qui la précèdent, jamais l'entrée elle-même. Une entrée qui
+n'existe pas encore n'a pas de numéro : donnez à la place le `order` qu'elle aura (le `order` de `/list-lore-entries`, le plus bas vient en premier)
+et le modèle voit les entrées qui précèdent cet ordre ; sans l'un ni l'autre, le texte est écrit pour une nouvelle entrée placée après toutes les autres.
+`scope` vaut `CURRENT_LOREBOOK` (par défaut) ou `ALL_LORE`, `limit` vaut `UP_TO_POSITION` ou `ALL_ENTRIES`, comme dans la boîte de dialogue.
 
-La qualité d'une génération dépend de son prompt : la commande part donc toujours de l'un de vos prompts de génération enregistrés (voir
+Une génération ne vaut que par son prompt : la commande part donc toujours de l'un de vos prompts de génération enregistrés (voir
 [Prompts](#prompts)) : celui nommé dans `template`, ou celui utilisé en dernier si aucun n'est nommé. Le `prompt` de l'appelant
-suit ce modèle, sous le titre *Task for this entry*, et c'est là que vont le sujet, les faits, la longueur et les sections, comme le demande le modèle. `template` `none` n'envoie que le prompt, pour un appelant qui a écrit le prompt complet lui-même, par exemple après avoir récupéré le texte d'un modèle avec `/list-lore-templates` et l'avoir modifié. Une commande
-appelée avec un modèle et sans prompt n'envoie que le modèle.
+le suit sous le titre *Task for this entry* ; c'est là que vont le sujet, les faits, la longueur et les sections,
+ce que demande le modèle. `template` `none` envoie le prompt seul, pour un appelant qui a rédigé lui-même tout le
+prompt, par exemple après avoir obtenu le texte d'un modèle avec `/list-lore-templates` et l'avoir modifié. Une commande
+appelée avec un modèle et sans prompt envoie uniquement le modèle.
 
-Les `images` de `/generate-lore-entry` sont les images que la boîte de dialogue joindrait à la génération. Un [agent](../agents.md) transmet une liste de
-chemins de fichiers image de son espace de travail (`/refs/map.png` ; 8 au maximum, PNG, JPEG, GIF ou WebP, réduits lorsqu'ils sont grands), que vous y placez avec
-**Téléverser un fichier** dans l'onglet Workspace. La barre de commandes n'offre aucun moyen de nommer une image : `images` est donc destiné aux agents. C'est votre modèle par défaut qui examine
-les images : s'il ne prend pas en charge les images, la commande échoue et l'indique. Seule la génération accepte des images, comme dans la boîte de dialogue ; la compaction ne travaille que sur le texte.
+Les `images` de `/generate-lore-entry` sont les images que la boîte de dialogue joindrait à la génération. Un [agent](../agents.md) passe une liste de
+chemins de fichiers image de son espace de travail (`/refs/map.png` ; 8 au maximum, PNG, JPEG, GIF ou WebP, réduites si elles sont grandes), que vous y déposez avec
+**Upload file** dans l'onglet Workspace. La barre de commandes ne permet pas de nommer une image, donc `images` est réservé aux agents. C'est votre modèle par défaut qui regarde les
+images : s'il n'accepte pas les images, la commande échoue et le dit. Seule la génération accepte des images, comme dans la boîte de dialogue ; la compaction travaille sur le texte seul.
 
-Le paramètre `compact` de `/generate-lore-entry` vaut `true` par défaut : la commande génère et compacte en un seul appel, si bien qu'un [agent](../agents.md) n'a besoin que d'une commande et ne peut pas oublier la seconde étape. Passez `compact` `false` pour obtenir le long texte généré (par exemple pour le relire ou le modifier), et lancez ensuite `/compact-lore-entry` dessus.
+Le paramètre `compact` de `/generate-lore-entry` vaut `true` par défaut : la commande génère et compacte en un seul appel, de sorte qu'un [agent](../agents.md) n'a besoin que d'une commande et ne peut pas oublier la seconde étape. Passez `compact` `false` pour obtenir le long texte généré (par exemple pour le relire ou le modifier), et lancez `/compact-lore-entry` dessus plus tard.
 
-Le modèle ne reçoit aucun outil ici. Un appelant qui veut des noms les demande d'abord, avec `/generate-names` du [Générateur de noms](name-generator.md) ou `/pick-real-names` du [Fournisseur de noms](name-provider.md), puis écrit ceux qu'il préfère dans le prompt. Un agent peut aussi récupérer le texte d'un modèle depuis `/list-lore-templates`, le modifier et transmettre le résultat comme prompt.
+Le modèle ne reçoit aucun outil ici. Un appelant qui veut des noms les demande d'abord, avec `/generate-names` du
+[Name generator](name-generator.md) ou `/pick-real-names` du [Name provider](name-provider.md), et écrit ceux qui lui
+plaisent dans le prompt. Un agent peut aussi prendre le texte d'un modèle avec `/list-lore-templates`, le modifier et passer le
+résultat comme prompt.
 
 <a id="storage"></a>
 

@@ -273,9 +273,9 @@
     },
     "user/extensions/index.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "2f15d867db7e62cba4edbb184cc5dab03be1473eefa2bb8f5f79f2bc6a278d0b",
-      "translated_at": "2026-11-24T01:24:01Z"
+      "model": "sonnet",
+      "source_sha": "1031386ed25e755b5ea8ee55c30d71b7440cc857971e2a15dafa0ced09713473",
+      "translated_at": "2026-12-15T10:17:24Z"
     },
     "user/extensions/instruction-exporter.md": {
       "chunks": 1,
@@ -291,15 +291,15 @@
     },
     "user/extensions/lore-generator.md": {
       "chunks": 2,
-      "model": "haiku",
-      "source_sha": "a3bd3e19b672d3244c291a50a69f74925022b1b83d372643b6a9efb315c532b0",
-      "translated_at": "2026-11-13T18:01:58Z"
+      "model": "sonnet",
+      "source_sha": "86d6a01b9eb474899307098921df08a0b1280145cb1cdcea1ba34a1ab24b44b4",
+      "translated_at": "2026-12-15T10:17:24Z"
     },
     "user/extensions/lore-updater.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "090dc1adf92a96ee08ce018cd8668bb0060fac8e9cc56037642fccd320c9b521",
-      "translated_at": "2026-12-13T14:23:16Z"
+      "source_sha": "bfb34322769e9cf384858bccaa1052c0258253334832a98fc7c845b47989a022",
+      "translated_at": "2026-12-15T10:17:24Z"
     },
     "user/extensions/lorebook-vcs.md": {
       "chunks": 1,
@@ -400,8 +400,8 @@
     "user/getting-started/desktop-app.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "52b0e96f129e269e06c7c78ee22cbbdcf863386d77a3e4ffcb980ea8b8824cc2",
-      "translated_at": "2026-12-07T22:26:43Z"
+      "source_sha": "2fa93b63c3895b9c7e36d0254000b36ef6b3e9a84b44271161f77c3e69aaa1de",
+      "translated_at": "2026-12-15T10:17:24Z"
     },
     "user/getting-started/docker-server.md": {
       "chunks": 2,
@@ -513,9 +513,9 @@
     },
     "user/templates/templates.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "c692423f47a7feff2bb15c2f5e085f688128c847f354d84e9039954541470560",
-      "translated_at": "2026-11-13T18:06:46Z"
+      "model": "sonnet",
+      "source_sha": "5d952d5338aa057382145d3a587725e6eb61535c33244a536c299c90161d479c",
+      "translated_at": "2026-12-15T10:17:24Z"
     },
     "user/trash.md": {
       "chunks": 1,
