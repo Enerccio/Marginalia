@@ -13,7 +13,7 @@ chunk of a page, so it runs on a Claude Code login (or an API key) with nothing 
   python3 tools/manual_i18n.py override --lang de            the JSON for `retype build --override` of that language
   python3 tools/manual_i18n.py languages                     the languages that have translated pages, one per line
   python3 tools/manual_i18n.py verify --lang de              the pages that changed code, links or tags of the English page (--list: paths only)
-  python3 tools/manual_i18n.py glossary --lang de [page.md]  the UI labels the translator is told to use (from LocalizationBundle*)
+  python3 tools/manual_i18n.py glossary --lang de [page.md]  the UI labels the translator is told to use (from the bundles of the app, the platform and the plugins)
 
 Where things live
   translations/<lang>/<path of the page below manual/>.md   the translated pages (user/books/prompts.md, index.md, ...)
@@ -26,13 +26,13 @@ Images, files and the developer manual are not duplicated: `assemble` copies man
 How a page is translated
   * split at `## ` headings (outside code fences) into chunks of up to --chunk-words words (the biggest pages have 14k words);
   * the system prompt carries the rules (structure, what is never translated) and a glossary: every UI label of the app
-    (`L` keys of LocalizationBundleEN) that the chunk shows in bold/italic/code, with its text in the bundle of that language,
+    (the platform's `L`, Marginalia's `M_L` and the plugins' *Localization texts) that the chunk shows in bold/italic/code, with its text in that language,
     so the manual says what the screen says;
   * every chunk is checked against its source (same code blocks, same headings, same link targets, same front matter keys);
     a chunk that fails is asked again with the problems named (--retries), a page with a failed chunk is not written;
   * headings get their old English anchor as `<a id="..."></a>` before them when the translation changes the heading's id, so
     the links of other pages (`page.md#english-heading`) keep working.
-Chinese has no bundle in the application (it is the plugin `chineselocalization`), so it is translated without a glossary.
+Chinese takes its labels from the Chinese localization extensions (platform and Marginalia) and the plugins' zh(...) texts.
 """
 import argparse
 import collections
@@ -52,9 +52,18 @@ import threading
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 MANUAL = os.path.join(ROOT, 'manual')
 TRANSLATIONS = os.path.join(ROOT, 'translations')
-LOC_DIR = os.path.join(ROOT, 'marginalia', 'src', 'main', 'java', 'com', 'github', 'enerccio', 'marginalia', 'loc')
+_JAVA = os.path.join('src', 'main', 'java', 'com', 'github', 'enerccio')
+# the texts of the application's screens: (folder of the English bundle, its class prefix, the enum of its keys, the folder of the
+# Chinese bundle, which is an extension); the plugins' own texts are found in marginalia/plugins and marginalia/commons-extensions
+BUNDLES = [
+    (os.path.join(ROOT, 'marginalia', 'platform', _JAVA, 'llm', 'commons', 'loc'), 'LocalizationBundle', 'L',
+     os.path.join(ROOT, 'marginalia', 'commons-extensions', 'chinese-localization', _JAVA, 'llmc', 'extensions', 'chineselocalization')),
+    (os.path.join(ROOT, 'marginalia', _JAVA, 'marginalia', 'loc'), 'MarginaliaLocalizationBundle', 'M_L',
+     os.path.join(ROOT, 'marginalia', 'plugins', 'chineselocalization', _JAVA, 'marginalia', 'extensions', 'chineselocalization')),
+]
+PLUGIN_DIRS = [os.path.join(ROOT, 'marginalia', 'plugins'), os.path.join(ROOT, 'marginalia', 'commons-extensions')]
 
-# code -> (English name, native name, bundle class suffix or None)
+# code -> (English name, native name, bundle class suffix)
 LANGUAGES = {
     'ja': ('Japanese', '日本語', 'JP'),
     'fr': ('French', 'Français', 'FR'),
@@ -62,7 +71,7 @@ LANGUAGES = {
     'de': ('German', 'Deutsch', 'DE'),
     'ko': ('Korean', '한국어', 'KO'),
     'it': ('Italian', 'Italiano', 'IT'),
-    'zh': ('Simplified Chinese', '简体中文', None),
+    'zh': ('Simplified Chinese', '简体中文', 'ZH'),
 }
 CJK = {'ja', 'ko', 'zh'}
 
@@ -381,8 +390,9 @@ def add_anchors(source, translated):
 
 # ------------------------------------------------------------------------------------------------ glossary (UI labels)
 
-_SETVALUE = re.compile(r'setValue\(\s*L\.(\w+)\s*,\s*((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+)\)', re.S)
+_STRINGS = r'((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+)'
 _STR = re.compile(r'"((?:[^"\\]|\\.)*)"')
+_CONSTANT = re.compile(r'public\s+static\s+final\s+String\s+(\w+)\s*=\s*' + _STRINGS + r';', re.S)
 _bundles = {}
 
 
@@ -391,13 +401,44 @@ def unescape(s):
     return re.sub(r'\\(.)', lambda m: {'n': '\n', 't': '\t'}.get(m.group(1), m.group(1)), s)
 
 
+def joined(body):
+    return unescape(''.join(_STR.findall(body)))
+
+
+def set_values(path, enum):
+    """{key: text} of the setValue(<enum>.KEY, "text") calls of a bundle class."""
+    if not os.path.isfile(path):
+        return {}
+    pattern = re.compile(r'setValue\(\s*' + enum + r'\.(\w+)\s*,\s*' + _STRINGS + r'\)', re.S)
+    return {key: joined(body) for key, body in pattern.findall(read(path))}
+
+
+def plugin_bundles():
+    """The plugins' *Localization classes (PluginLocalizationBundle): their constants and the files that hold them."""
+    files = []
+    for top in PLUGIN_DIRS:
+        for dirpath, dirnames, filenames in os.walk(top):
+            dirnames[:] = [d for d in dirnames if d not in ('target', 'test', 'node_modules')]
+            files += [os.path.join(dirpath, f) for f in filenames if f.endswith('Localization.java')]
+    return sorted(files)
+
+
 def bundle(suffix):
+    """{key: text} of every bundle in one language ('EN' or a LANGUAGES suffix); keys are '<enum>.<KEY>' and '<plugin file>#<CONSTANT>'."""
     if suffix not in _bundles:
-        p = os.path.join(LOC_DIR, 'LocalizationBundle%s.java' % suffix)
         values = {}
-        if os.path.isfile(p):
-            for key, body in _SETVALUE.findall(read(p)):
-                values[key] = unescape(''.join(_STR.findall(body)))
+        for folder, prefix, enum, zh_folder in BUNDLES:
+            path = os.path.join(zh_folder if suffix == 'ZH' else folder, prefix + suffix + '.java')
+            values.update({enum + '.' + k: v for k, v in set_values(path, enum).items()})
+        lang = {v[2]: k for k, v in LANGUAGES.items()}.get(suffix)
+        for path in plugin_bundles():
+            text = read(path)
+            constants = {name: joined(body) for name, body in _CONSTANT.findall(text)}
+            if suffix == 'EN':
+                values.update({path + '#' + name: v for name, v in constants.items()})
+            elif lang:
+                pattern = re.compile(r'\b' + lang + r'\(\s*(\w+)\s*,\s*' + _STRINGS + r'\)', re.S)
+                values.update({path + '#' + name: joined(body) for name, body in pattern.findall(text) if name in constants})
         _bundles[suffix] = values
     return _bundles[suffix]
 
@@ -405,8 +446,6 @@ def bundle(suffix):
 def glossary(lang, text, limit=160):
     """{English label: translation} for the labels of the application that `text` shows as **label**, *label* or `label`."""
     suffix = LANGUAGES[lang][2]
-    if not suffix:
-        return {}
     en, tr = bundle('EN'), bundle(suffix)
     shown = set(re.findall(r'\*\*([^*\n]{2,60})\*\*|(?<!\*)\*([^*\n]{2,60})\*(?!\*)|`([^`\n]{2,60})`', text, flags=re.S))
     shown = {x for tup in shown for x in tup if x}

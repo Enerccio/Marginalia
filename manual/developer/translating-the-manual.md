@@ -42,9 +42,13 @@ that was finished. Commit the translations; they are the source of the translate
   diagram and an example paragraph stay English). An answer that loses, repeats or alters a placeholder is rejected and asked again with the
   placeholders named (an inline one may move in its sentence: the word order of a language can need it).
 - The system prompt holds the rules (keep the structure, never translate code, link targets, macros, keys and product names,
-  only the `label:` of the front matter) and a **glossary**: the labels of `LocalizationBundleEN` that the chunk shows in bold,
-  italic or code, with their text from the bundle of that language, so the manual says what the screen says. A label that is
-  not in the bundle (a plugin's) stays English. Add the words to the bundles, not to the translator.
+  only the `label:` of the front matter) and a **glossary**: the labels of the application that the chunk shows in bold,
+  italic or code, with their text in that language, so the manual says what the screen says. They come from the platform's
+  `LocalizationBundle*` (`L`), Marginalia's `MarginaliaLocalizationBundle*` (`M_L`) and the plugins' `*Localization` classes
+  (the constants and their `ja(...)`, `fr(...)`... entries, in `marginalia/plugins` and `marginalia/commons-extensions`);
+  Chinese from the bundles of the two Chinese localization extensions and the plugins' `zh(...)`. A label that has the
+  same English text in two places lists both translations. A label in none of them stays English. Add the words to the
+  bundles, not to the translator.
 - Every answer is checked against its chunk (same number of code fences and headings, same link and image targets, same front matter keys,
   a plausible length). A chunk that fails is asked again with the problems named (`--retries`, 2); a page with a failed chunk is not written and the run
   exits with 1.
