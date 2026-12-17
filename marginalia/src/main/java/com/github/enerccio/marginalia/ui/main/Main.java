@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.main;
 
+import org.apache.commons.lang3.StringUtils;
 import com.github.enerccio.llm.commons.ui.dialogs.DeviceApprovalDialog;
 import com.github.enerccio.marginalia.loc.M_L;
 
@@ -135,7 +136,10 @@ public class Main extends LoginCheckRoute implements LLMInteract {
 
             sessionManager.userLoggedIn(user, VaadinSession.getCurrent());
 
-            sessionPoint.setLanguage(loc.resolveLanguage(settingService.getOrCreate(UserSetting.class).getLanguage()));
+            // a user who never chose a language keeps the one of the browser the login page was in
+            if (StringUtils.isNotBlank(settingService.getOrCreate(UserSetting.class).getLanguage()) || sessionPoint.getLanguage() == null) {
+                sessionPoint.setLanguage(loc.resolveLanguage(settingService.getOrCreate(UserSetting.class).getLanguage()));
+            }
             sessionPoint.setPromptLanguage(loc.resolvePromptLanguage(settingService.getOrCreate(UserSetting.class).getPromptLanguage()));
             ThemeSwitch.apply(settingService.getOrCreate(UserSetting.class).getThemeMode());
             UiProblems.attach(sessionPoint);

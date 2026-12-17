@@ -64,7 +64,7 @@ public class HtmlExporter extends ExporterBase {
 
     @Override
     protected ExportWriter open(ExportOptions options, OutputStream out) throws IOException {
-        return new HtmlWriter(options, out);
+        return new HtmlWriter(options, contentsTitle(options), out);
     }
 
     /**
@@ -76,7 +76,10 @@ public class HtmlExporter extends ExporterBase {
         private final boolean styled;
         private boolean bodyStarted;
 
-        private HtmlWriter(ExportOptions options, OutputStream out) throws IOException {
+        private final String contentsTitle;
+
+        private HtmlWriter(ExportOptions options, String contentsTitle, OutputStream out) throws IOException {
+            this.contentsTitle = contentsTitle;
             this.out = new OutputStreamWriter(out, StandardCharsets.UTF_8);
             style = options.style() != null ? options.style() : PartStyleRegistry.htmlExportStyle();
             styled = style != null && style.hasContent();
@@ -103,7 +106,7 @@ public class HtmlExporter extends ExporterBase {
 
         @Override
         public void contents(List<Chapter> chapters) throws IOException {
-            out.write("<nav class=\"contents\">\n<h2>" + CONTENTS_TITLE + "</h2>\n" + contentsList(chapters, chapter -> "#" + chapter.anchor()) + "</nav>\n");
+            out.write("<nav class=\"contents\">\n<h2>" + contentsTitle + "</h2>\n" + contentsList(chapters, chapter -> "#" + chapter.anchor()) + "</nav>\n");
         }
 
         @Override

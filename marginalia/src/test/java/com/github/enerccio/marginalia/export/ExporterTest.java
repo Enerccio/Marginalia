@@ -225,6 +225,17 @@ class ExporterTest extends MarginaliaTestBase {
     }
 
     @Test
+    void contentsAreInTheBooksLanguage() throws Exception {
+        ExportOptions german = new ExportOptions("Buch", "Autor", true, "de");
+        String html = new String(exporter("html").export(german, chapters(), ExportProgress.NONE), StandardCharsets.UTF_8);
+        assertThat(html).contains("<h2>Inhalt</h2>").doesNotContain(">Contents<");
+
+        // a language without texts of its own: the default language
+        String czech = new String(exportChapters(exporter("html"), true), StandardCharsets.UTF_8);
+        assertThat(czech).contains("<h2>Contents</h2>");
+    }
+
+    @Test
     void storyWithoutHeadingsHasNoContents() throws Exception {
         List<ChatMessage> plain = List.of(message("Just a text."), message("And another one."));
         for (String extension : List.of("html", "epub")) {

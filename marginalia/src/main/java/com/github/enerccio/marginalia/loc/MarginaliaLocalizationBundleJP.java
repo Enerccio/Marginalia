@@ -878,6 +878,19 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PAGE_IN, "%s 内");
         setValue(M_L.LABEL_DELETE_PAGE, "ページを削除");
         setValue(M_L.LABEL_LINK_SUGGESTIONS, "リンクの候補");
+        setValue(M_L.LABEL_IMPORTED_LOREBOOK, "インポートしたロアブック");
+        setValue(M_L.LABEL_ENTRY, "エントリ");
+        setValue(M_L.LABEL_CONTENTS, "目次");
+        setValue(M_L.LABEL_TITLE_PAGE, "タイトルページ");
+        setValue(M_L.LABEL_AUTHORSHIP_STATEMENT, "著作に関する表記");
+        setValue(M_L.LABEL_FRONT_MATTER, "フロントマター");
+        setValue(M_L.LABEL_PLAIN_TEXT, "プレーンテキスト");
+        setValue(M_L.LABEL_MARKDOWN_WITH_FRONT_MATTER, "フロントマター付き Markdown");
+        setValue(M_L.LABEL_OBSIDIAN_VAULT, "Obsidian 保管庫");
+        setValue(M_L.LABEL_SILLYTAVERN_CHAT, "SillyTavern チャット");
+        setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "Archive of Our Own 用 HTML");
+        setValue(M_L.LABEL_BEGINNING, "はじまり");
+        setValue(M_L.LABEL_CHAPTER, "章");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");

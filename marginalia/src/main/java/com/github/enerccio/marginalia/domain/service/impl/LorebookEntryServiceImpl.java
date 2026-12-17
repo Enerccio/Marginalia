@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.marginalia.loc.M_L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
@@ -26,6 +28,9 @@ public class LorebookEntryServiceImpl extends ExtendableServiceImpl<LorebookEntr
 
     @Autowired
     private TagRelationService tagRelationService;
+
+    @Autowired
+    private Localization loc;
 
     @Autowired
     @Lazy
@@ -146,8 +151,8 @@ public class LorebookEntryServiceImpl extends ExtendableServiceImpl<LorebookEntr
         return stored;
     }
 
-    private static void copyFields(LorebookEntry from, LorebookEntry to) {
-        to.setName(StringUtils.defaultIfBlank(from.getName(), "Entry"));
+    private void copyFields(LorebookEntry from, LorebookEntry to) {
+        to.setName(StringUtils.defaultIfBlank(from.getName(), loc.getValue(M_L.LABEL_ENTRY)));
         to.setPayload(from.getPayload());
         to.setComment(from.getComment());
         to.setEnabled(from.isEnabled());

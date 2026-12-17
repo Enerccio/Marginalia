@@ -229,17 +229,14 @@ Items marked 🧩 are good candidates for an extension (OSGi plugin) instead of 
     page of the user). Bundles: `LocalizationBundleEN` (default, must be complete), `LocalizationBundleJP`, and
     extensions can add languages (`ExtensionHasLocalization`; example plugin `chineselocalization`). A bundle may lack
     keys (the English text is shown). The hard-coded UI strings found in a sweep (tree node cards, bundle states,
-    error dialog, prompt format list, login description) are now keys. Not done:
-    - the Japanese and Chinese texts are machine translations nobody who speaks the language has reviewed;
-    - ✅ the plugins' own UI texts are translated into Japanese and Chinese with `PluginLocalizationBundle` (the English
-      sentence is the key, a `...Localization` class in each plugin); not translated: the descriptions of commands and
-      functions (annotation constants), the names plugins register on load (tool suites, Side Query sources);
-    - hard-coded text outside the UI classes: default names like "Imported Lorebook" and "Entry" in services, the
-      "Contents" title and other fixed words of the exported files (`ExporterBase`), exception messages of services
-      (developer-facing, except the ones the UI shows);
-    - the manual and the login page are English only (the login page uses the default language, the user's language is
-      known only after login);
-    - dates use one pattern per language (no per-user format), the date format of the book language is separate.
+    error dialog, prompt format list, login description) are now keys. The plugins' own UI texts are translated
+    (`PluginLocalizationBundle`), the user manual is translated (`translations/<language>/user`), the login page takes the
+    browser's language (`Accept-Language`, kept after the login until the user picks one), and what an export writes
+    itself (the contents title, the Obsidian headings and fallback names) is in the book's language; the names an import
+    gives and the names of the export formats and templates are keys. Dates follow the language (one pattern per
+    language), deliberately with no separate per-user format. Left in English on purpose: the descriptions of commands
+    and functions (texts for the model), exception messages meant for developers, and the folder names inside an
+    Obsidian vault (paths the links are built from).
 
 24. ✅ **Generation events for extensions** (groundwork for a 🧩 *Generation Inspector* plugin: per-message timeline,
     lorebook activation with skip reasons, context budget, exact payload).

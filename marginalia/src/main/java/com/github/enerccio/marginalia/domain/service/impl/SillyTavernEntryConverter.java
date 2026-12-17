@@ -54,7 +54,7 @@ public final class SillyTavernEntryConverter {
     private SillyTavernEntryConverter() {
     }
 
-    public static String name(JsonObject entry, List<String> primaryKeys) {
+    public static String name(JsonObject entry, List<String> primaryKeys, String fallback) {
         String comment = string(entry, "comment");
         if (StringUtils.isNotBlank(comment)) {
             return comment.trim();
@@ -62,7 +62,7 @@ public final class SillyTavernEntryConverter {
         if (!primaryKeys.isEmpty()) {
             return primaryKeys.getFirst();
         }
-        return "Entry";
+        return fallback;
     }
 
     public static int order(JsonObject entry) {

@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.lorebook;
 
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.collections.ActivationContext;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
@@ -37,6 +39,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * Exported tree: World (tag "fantasy") -> Magic, Shared; Magic -> Shared, Magic -> World (cycle).
  */
 class LorebookImportExportTest extends MarginaliaTestBase {
+
+    @Autowired
+    private SessionPoint sessionPoint;
 
     @Autowired
     private LorebookService lorebookService;
@@ -470,6 +475,20 @@ class LorebookImportExportTest extends MarginaliaTestBase {
         assertThat(entry.getFilteringMode()).isEqualTo(FilteringMode.TEXT);
         assertThat(entry.getInsertionMode()).isEqualTo(InsertionMode.IN_LORE_BLOCK);
         assertThat(entry.getFiltering()).isEqualTo("\\bspell(s)?\\b");
+    }
+
+    @Test
+    void defaultNamesAreInTheLanguageOfTheUser() throws Exception {
+        String file = """
+                {"format": "marginalia-lorebook", "version": 2, "root": "r",
+                 "lorebooks": [{"uuid": "r", "name": "", "entries": [{}]}]}
+                """;
+        sessionPoint.setLanguage(Language.of("de"));
+
+        Lorebook imported = lorebookService.importLorebook(file, null);
+
+        assertThat(imported.getName()).isEqualTo("Importiertes Lorebook");
+        assertThat(lorebookEntryService.getEntriesForLorebook(imported)).extracting(LorebookEntry::getName).containsExactly("Eintrag");
     }
 
     @Test

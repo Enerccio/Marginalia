@@ -131,7 +131,7 @@ public class ExportSettingsEditor extends VerticalLayout {
     }
 
     private TextAreaPopoverComponent createTemplateField(Exporter exporter, ExportTemplate template) throws Exception {
-        TextAreaPopoverComponent field = new TextAreaPopoverComponent(template.label());
+        TextAreaPopoverComponent field = new TextAreaPopoverComponent(loc.getValue(template.label()));
         field.setWidthFull();
         ResizableTextArea.install(loc, field, "160px");
         field.setPlaceholder(template.defaultText());

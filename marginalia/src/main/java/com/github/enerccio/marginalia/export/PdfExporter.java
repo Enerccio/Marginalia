@@ -94,7 +94,7 @@ public class PdfExporter extends ExporterBase {
 
     @Override
     protected ExportWriter open(ExportOptions options, OutputStream out) {
-        return new PdfWriterAdapter(options, out);
+        return new PdfWriterAdapter(options, contentsTitle(options), out);
     }
 
     /**
@@ -141,7 +141,10 @@ public class PdfExporter extends ExporterBase {
         private String titleMarkdown;
         private final OutputStream out;
 
-        private PdfWriterAdapter(ExportOptions options, OutputStream out) {
+        private final String contentsTitle;
+
+        private PdfWriterAdapter(ExportOptions options, String contentsTitle, OutputStream out) {
+            this.contentsTitle = contentsTitle;
             this.options = options;
             this.out = out;
         }
@@ -201,7 +204,7 @@ public class PdfExporter extends ExporterBase {
          */
         private PdfRendering render(Path file, Map<String, Integer> shownPages, Map<Integer, Float> reserve) throws Exception {
             try (OutputStream pass = new BufferedOutputStream(Files.newOutputStream(file))) {
-                PdfRendering rendering = new PdfRendering(options, titleMarkdown, chapters, messages, chapterOf, shownPages, reserve, pass);
+                PdfRendering rendering = new PdfRendering(options, contentsTitle, titleMarkdown, chapters, messages, chapterOf, shownPages, reserve, pass);
                 rendering.render();
                 return rendering;
             }
@@ -246,9 +249,12 @@ public class PdfExporter extends ExporterBase {
         // the characters that are in none of the fonts
         final Set<Integer> uncovered = new TreeSet<>();
 
-        private PdfRendering(ExportOptions options, String titleMarkdown, List<Chapter> chapters, List<List<Part>> messages,
+        private final String contentsTitle;
+
+        private PdfRendering(ExportOptions options, String contentsTitle, String titleMarkdown, List<Chapter> chapters, List<List<Part>> messages,
                              List<Chapter> chapterOf, Map<String, Integer> shownPages, Map<Integer, Float> reserve, OutputStream out) throws Exception {
             this.reserve = reserve;
+            this.contentsTitle = contentsTitle;
             this.titleMarkdown = titleMarkdown;
             this.chapters = chapters;
             this.messages = messages;
@@ -722,7 +728,7 @@ public class PdfExporter extends ExporterBase {
         }
 
         private void writeContents() {
-            Paragraph title = new Paragraph(CONTENTS_TITLE, new Font(bold.getBaseFont(), headingSizes[1], bold.getStyle(),
+            Paragraph title = new Paragraph(contentsTitle, new Font(bold.getBaseFont(), headingSizes[1], bold.getStyle(),
                     color(style.getHeadingColor())));
             title.setSpacingAfter(headingSizes[1]);
             document.add(title);

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 
 import java.io.IOException;
@@ -11,7 +12,7 @@ public class TxtExporter extends ExporterBase {
 
     @Override
     public String getName() {
-        return "Plain text";
+        return loc.getValue(M_L.LABEL_PLAIN_TEXT);
     }
 
     @Override

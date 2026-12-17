@@ -878,6 +878,19 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PAGE_IN, "%s에 있음");
         setValue(M_L.LABEL_DELETE_PAGE, "페이지 삭제");
         setValue(M_L.LABEL_LINK_SUGGESTIONS, "링크 제안");
+        setValue(M_L.LABEL_IMPORTED_LOREBOOK, "가져온 로어북");
+        setValue(M_L.LABEL_ENTRY, "항목");
+        setValue(M_L.LABEL_CONTENTS, "목차");
+        setValue(M_L.LABEL_TITLE_PAGE, "표제지");
+        setValue(M_L.LABEL_AUTHORSHIP_STATEMENT, "저작 고지");
+        setValue(M_L.LABEL_FRONT_MATTER, "프런트 매터");
+        setValue(M_L.LABEL_PLAIN_TEXT, "일반 텍스트");
+        setValue(M_L.LABEL_MARKDOWN_WITH_FRONT_MATTER, "프런트 매터가 있는 Markdown");
+        setValue(M_L.LABEL_OBSIDIAN_VAULT, "Obsidian 보관소");
+        setValue(M_L.LABEL_SILLYTAVERN_CHAT, "SillyTavern 채팅");
+        setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "Archive of Our Own용 HTML");
+        setValue(M_L.LABEL_BEGINNING, "시작");
+        setValue(M_L.LABEL_CHAPTER, "장");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");

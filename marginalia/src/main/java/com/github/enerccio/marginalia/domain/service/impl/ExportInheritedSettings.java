@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.domain.service.ExportSettingsService;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportTemplate;
 import com.github.enerccio.marginalia.domain.service.ExporterService.Exporter;
@@ -38,9 +39,9 @@ public final class ExportInheritedSettings {
      *
      * @param settings the user level of the templates; it is asked when a setting is resolved and only reads
      */
-    static void register(InheritedSettingRegistry registry, Exporter exporter, ExportSettingsService settings) {
+    static void register(InheritedSettingRegistry registry, Exporter exporter, ExportSettingsService settings, Localization loc) {
         for (ExportTemplate template : exporter.getTemplates()) {
-            registry.register(owner(exporter), InheritedSetting.textArea(key(exporter.getId(), template.key()), template::label)
+            registry.register(owner(exporter), InheritedSetting.textArea(key(exporter.getId(), template.key()), () -> loc.getValue(template.label()))
                     .group(() -> exporter.getName() + " (." + exporter.getFileExtension() + ")")
                     .variables(template.dataClass())
                     .userValue(() -> {

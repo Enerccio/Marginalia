@@ -54,7 +54,9 @@ their results when you come back.
 
 The **Language** selector above the buttons switches the user interface to another language. The choice is saved in
 your account: the page reloads with the new language, and so does every other page you have open (on another device
-too), and it is used again the next time you log in. The login screen itself is always in the default language.
+too), and it is used again the next time you log in. The login screen is in the language your browser asks for, when the
+application has it (the default language otherwise); until you pick a language, the application stays in that one after
+the login too.
 
 The list contains only the languages that are installed. English, Japanese, French, Spanish, German, Korean and Italian come with Marginalia; an administrator
 can add more by loading an [extension](extensions/index.md), for example

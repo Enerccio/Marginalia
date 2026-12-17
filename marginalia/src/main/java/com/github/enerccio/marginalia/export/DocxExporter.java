@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.model.ImageAnchor;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.styles.PartStyleRegistry;
@@ -37,7 +38,7 @@ public class DocxExporter extends ExporterBase {
 
     @Override
     public String getName() {
-        return "Word document";
+        return loc.getValue(M_L.LABEL_STYLE_EXPORT_DOCX);
     }
 
     @Override
@@ -62,7 +63,7 @@ public class DocxExporter extends ExporterBase {
 
     @Override
     protected ExportWriter open(ExportOptions options, OutputStream out) {
-        return new DocxWriter(options, out);
+        return new DocxWriter(options, contentsTitle(options), out);
     }
 
     /**
@@ -109,7 +110,10 @@ public class DocxExporter extends ExporterBase {
 
         private final OutputStream out;
 
-        private DocxWriter(ExportOptions options, OutputStream out) {
+        private final String contentsTitle;
+
+        private DocxWriter(ExportOptions options, String contentsTitle, OutputStream out) {
+            this.contentsTitle = contentsTitle;
             this.out = out;
             print = PrintStyle.of(options.style() != null ? options.style() : PartStyleRegistry.docxExportStyle());
             bodySize = Math.round(print.getBodySize());
@@ -166,7 +170,7 @@ public class DocxExporter extends ExporterBase {
         public void contents(List<Chapter> chapters) {
             XWPFParagraph title = newParagraph();
             title.setSpacingAfter(240);
-            addRuns(title, List.of(new Run(CONTENTS_TITLE, true, false, false, false)), headingSizes[1], true, null);
+            addRuns(title, List.of(new Run(contentsTitle, true, false, false, false)), headingSizes[1], true, null);
 
             for (Chapter chapter : chapters) {
                 XWPFParagraph entry = document.createParagraph();

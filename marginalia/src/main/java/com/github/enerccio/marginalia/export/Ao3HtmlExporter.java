@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportTemplate;
 import org.apache.commons.lang3.StringUtils;
@@ -50,7 +51,7 @@ public class Ao3HtmlExporter extends ExporterBase {
 
     @Override
     public String getName() {
-        return "HTML for Archive of Our Own";
+        return loc.getValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN);
     }
 
     @Override

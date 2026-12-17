@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportLoreEntry;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportTemplate;
@@ -25,7 +26,7 @@ public class ObsidianExporter extends ExporterBase {
 
     @Override
     public String getName() {
-        return "Obsidian vault";
+        return loc.getValue(M_L.LABEL_OBSIDIAN_VAULT);
     }
 
     @Override
@@ -132,7 +133,7 @@ public class ObsidianExporter extends ExporterBase {
             this.options = options;
             this.frontMatter = frontMatter;
             this.zip = new ZipOutputStream(out, StandardCharsets.UTF_8);
-            this.book = noteName(options.bookName(), "Book");
+            this.book = noteName(options.bookName(), bookText(options, M_L.LABEL_BOOK));
         }
 
         @Override
@@ -172,14 +173,16 @@ public class ObsidianExporter extends ExporterBase {
             Set<String> taken = new HashSet<>();
             Map<ExportLoreEntry, String> lorePaths = new LinkedHashMap<>();
             Map<String, String> loreNotes = new LinkedHashMap<>();
+            String lorebookName = bookText(options, M_L.LABEL_LOREBOOK);
+            String entryName = bookText(options, M_L.LABEL_ENTRY);
             for (ExportLoreEntry entry : options.lore()) {
                 if (StringUtils.isBlank(entry.name())) {
                     continue;
                 }
-                String folder = "Lore/" + noteName(entry.lorebook(), "Lorebook");
-                String path = folder + "/" + noteName(entry.name(), "Entry");
+                String folder = "Lore/" + noteName(entry.lorebook(), lorebookName);
+                String path = folder + "/" + noteName(entry.name(), entryName);
                 for (int n = 2; !taken.add(path.toLowerCase()); n++) {
-                    path = folder + "/" + noteName(entry.name(), "Entry") + " (" + n + ")";
+                    path = folder + "/" + noteName(entry.name(), entryName) + " (" + n + ")";
                 }
                 lorePaths.put(entry, path);
                 if (entry.name().strip().length() >= MIN_LINKED_NAME && !loreNotes.containsKey(entry.name().strip())) {
@@ -191,8 +194,8 @@ public class ObsidianExporter extends ExporterBase {
             List<String> chapterPaths = new ArrayList<>();
             for (int i = 0; i < texts.size(); i++) {
                 String title = chapters.get(i) != null ? chapters.get(i).title()
-                        : (texts.size() > 1 ? "Beginning" : "Story");
-                String path = "Chapters/" + String.format("%03d", i + 1) + " " + noteName(title, "Chapter");
+                        : (texts.size() > 1 ? bookText(options, M_L.LABEL_BEGINNING) : bookText(options, M_L.LABEL_STORY_PART));
+                String path = "Chapters/" + String.format("%03d", i + 1) + " " + noteName(title, bookText(options, M_L.LABEL_CHAPTER));
                 chapterPaths.add(path);
             }
 
@@ -226,21 +229,21 @@ public class ObsidianExporter extends ExporterBase {
                     entry.comment().strip().lines().forEach(l -> note.append("> ").append(l).append('\n'));
                 }
                 files.put(lore.getValue() + ".md", note.toString().getBytes(StandardCharsets.UTF_8));
-                loreIndex.computeIfAbsent(StringUtils.defaultIfBlank(entry.lorebook(), "Lorebook"), k -> new ArrayList<>())
+                loreIndex.computeIfAbsent(StringUtils.defaultIfBlank(entry.lorebook(), lorebookName), k -> new ArrayList<>())
                         .add("- [[" + lore.getValue() + "|" + entry.name().strip().replace("|", "/") + "]]");
             }
 
             StringBuilder index = new StringBuilder(frontMatter.strip()).append("\n\n");
             index.append(titlePage != null ? titlePage : "# " + options.bookName().strip()).append("\n");
             if (!texts.isEmpty()) {
-                index.append("\n## Chapters\n\n");
+                index.append("\n## ").append(bookText(options, M_L.ENUM_SUMMARY_SPLIT_CHAPTERS)).append("\n\n");
                 for (int i = 0; i < texts.size(); i++) {
                     String title = chapters.get(i) != null ? chapters.get(i).title() : chapterPaths.get(i).substring("Chapters/".length() + 4);
                     index.append("- [[").append(chapterPaths.get(i)).append('|').append(title.replace("|", "/")).append("]]\n");
                 }
             }
             if (!loreIndex.isEmpty()) {
-                index.append("\n## Lore\n");
+                index.append("\n## ").append(bookText(options, M_L.LABEL_TOKEN_LORE)).append("\n");
                 loreIndex.forEach((lorebook, links) -> {
                     index.append("\n### ").append(lorebook.replaceAll("[\\r\\n]+", " ")).append("\n\n");
                     links.forEach(l -> index.append(l).append('\n'));

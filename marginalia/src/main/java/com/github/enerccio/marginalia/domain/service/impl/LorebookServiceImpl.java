@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.marginalia.loc.M_L;
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 
 import com.github.enerccio.marginalia.domain.collections.ActivationContext;
@@ -36,6 +38,9 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
 
     public static final String EXPORT_FORMAT = "marginalia-lorebook";
     public static final int EXPORT_VERSION = 2;
+
+    @Autowired
+    private Localization loc;
 
     @Autowired
     private LorebookEntryService lorebookEntryService;
@@ -432,7 +437,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             bookName = name;
         }
         if (StringUtils.isBlank(bookName)) {
-            bookName = "Imported Lorebook";
+            bookName = loc.getValue(M_L.LABEL_IMPORTED_LOREBOOK);
         } else if (bookName.toLowerCase().endsWith(".json")) {
             bookName = bookName.substring(0, bookName.length() - 5);
         }
@@ -470,7 +475,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
 
             LorebookEntry lorebookEntry = new LorebookEntry();
             lorebookEntry.setLorebook(lorebook);
-            lorebookEntry.setName(SillyTavernEntryConverter.name(entryObj, primaryKeys));
+            lorebookEntry.setName(SillyTavernEntryConverter.name(entryObj, primaryKeys, loc.getValue(M_L.LABEL_ENTRY)));
             lorebookEntry.setComment(SillyTavernEntryConverter.unsupportedSettings(entryObj));
             lorebookEntry.setPayload(StringUtils.defaultString(SillyTavernEntryConverter.string(entryObj, "content")));
             lorebookEntry.setOrder(SillyTavernEntryConverter.order(entryObj));
@@ -636,7 +641,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         if (!rootObj.has("lorebooks")) {
             // version 1, single lorebook without subbooks
             Lorebook lorebook = new Lorebook();
-            lorebook.setName(StringUtils.defaultIfBlank(getString(rootObj, "name"), StringUtils.defaultIfBlank(name, "Imported Lorebook")));
+            lorebook.setName(StringUtils.defaultIfBlank(getString(rootObj, "name"), StringUtils.defaultIfBlank(name, loc.getValue(M_L.LABEL_IMPORTED_LOREBOOK))));
             lorebook.setEnabled(getBoolean(rootObj, "enabled", true));
             lorebook = save(lorebook);
             unmarshalContent(lorebook, rootObj, null);
@@ -889,7 +894,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             }
 
             Lorebook lorebook = new Lorebook();
-            lorebook.setName(StringUtils.defaultIfBlank(getString(bookObj, "name"), "Imported Lorebook"));
+            lorebook.setName(StringUtils.defaultIfBlank(getString(bookObj, "name"), loc.getValue(M_L.LABEL_IMPORTED_LOREBOOK)));
             lorebook.setEnabled(getBoolean(bookObj, "enabled", true));
             if (bookObj.has("ownScanDepth") && bookObj.get("ownScanDepth").isJsonPrimitive()) {
                 lorebook.setOwnScanDepth(bookObj.get("ownScanDepth").getAsInt());
@@ -1043,7 +1048,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
 
             LorebookEntry entry = new LorebookEntry();
             entry.setLorebook(lorebook);
-            entry.setName(StringUtils.defaultIfBlank(getString(entryObj, "name"), "Entry"));
+            entry.setName(StringUtils.defaultIfBlank(getString(entryObj, "name"), loc.getValue(M_L.LABEL_ENTRY)));
             entry.setPayload(getString(entryObj, "payload"));
             entry.setComment(getString(entryObj, "comment"));
             entry.setEnabled(getBoolean(entryObj, "enabled", true));

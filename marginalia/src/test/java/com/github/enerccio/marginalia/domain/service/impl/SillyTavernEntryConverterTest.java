@@ -227,9 +227,9 @@ class SillyTavernEntryConverterTest {
 
     @Test
     void nameFallsBackToFirstKey() {
-        assertThat(SillyTavernEntryConverter.name(entry("{\"comment\": \" Dragons \"}"), List.of("dragon"))).isEqualTo("Dragons");
-        assertThat(SillyTavernEntryConverter.name(entry("{\"comment\": \"\"}"), List.of("dragon", "wyrm"))).isEqualTo("dragon");
-        assertThat(SillyTavernEntryConverter.name(entry("{}"), List.of())).isEqualTo("Entry");
+        assertThat(SillyTavernEntryConverter.name(entry("{\"comment\": \" Dragons \"}"), List.of("dragon"), "Entry")).isEqualTo("Dragons");
+        assertThat(SillyTavernEntryConverter.name(entry("{\"comment\": \"\"}"), List.of("dragon", "wyrm"), "Entry")).isEqualTo("dragon");
+        assertThat(SillyTavernEntryConverter.name(entry("{}"), List.of(), "Eintrag")).isEqualTo("Eintrag");
     }
 
     @Test

@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.marginalia.loc.M_L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.loc.Language;
 import com.github.enerccio.marginalia.domain.model.ImageAnchor;
 import com.github.enerccio.marginalia.domain.model.ImageAttachment;
 import com.github.enerccio.marginalia.domain.model.PartLayout;
@@ -55,7 +59,6 @@ public abstract class ExporterBase implements Exporter {
     // the first heading of a message is its chapter title, the same rule the Chapter Marker plugin uses in the sidebar
     private static final Pattern HEADER_PATTERN = Pattern.compile("(?m)^\\s*#+\\s*(.+)$");
 
-    protected static final String CONTENTS_TITLE = "Contents";
 
     /**
      * Markdown of the title page, rendered as Handlebars template with {@link ExportHeaderTemplateData}.
@@ -95,21 +98,21 @@ date: {{exportDate}}
      * The title page, which every format writes the same way (the Markdown the template renders); the user can change the template in the
      * settings.
      */
-    public static final ExportTemplate TITLE_PAGE_TEMPLATE = new ExportTemplate("titlePage", "Title page",
+    public static final ExportTemplate TITLE_PAGE_TEMPLATE = new ExportTemplate("titlePage", M_L.LABEL_TITLE_PAGE,
             DEFAULT_EXPORT_HEADER_TEMPLATE, ExportHeaderTemplateData.class);
 
     /**
      * The statement at the end of the text of who wrote the words of it (the author, a model), which the export dialog offers; the user can
      * change the template in the settings.
      */
-    public static final ExportTemplate AUTHORSHIP_TEMPLATE = new ExportTemplate("authorship", "Authorship statement",
+    public static final ExportTemplate AUTHORSHIP_TEMPLATE = new ExportTemplate("authorship", M_L.LABEL_AUTHORSHIP_STATEMENT,
             DEFAULT_EXPORT_AUTHORSHIP_TEMPLATE, ExportAuthorshipTemplateData.class);
 
     /**
      * The YAML front matter of the formats that have one (Markdown for static site generators, the Obsidian vault); the user can change the
      * template in the settings.
      */
-    public static final ExportTemplate FRONT_MATTER_TEMPLATE = new ExportTemplate("frontMatter", "Front matter",
+    public static final ExportTemplate FRONT_MATTER_TEMPLATE = new ExportTemplate("frontMatter", M_L.LABEL_FRONT_MATTER,
             DEFAULT_EXPORT_FRONT_MATTER_TEMPLATE, ExportFrontMatterTemplateData.class);
 
     private static final Logger log = LoggerFactory.getLogger(ExporterBase.class);
@@ -119,6 +122,9 @@ date: {{exportDate}}
 
     @Autowired
     private ResourceService resourceService;
+
+    @Autowired
+    protected Localization loc;
 
     /**
      * Image attached to a message, as stored (PNG, JPEG or GIF), with where it is in the message.
@@ -373,6 +379,20 @@ date: {{exportDate}}
             }
         }
         return result;
+    }
+
+    /**
+     * A fixed text of the exported book (a heading, a fallback name) in the book's language, not in the language of the
+     * interface: the default language when the book's language has no texts.
+     */
+    protected String bookText(ExportOptions options, LocalizationKey key) {
+        String language = options == null ? null : options.language();
+        return loc.getValue(StringUtils.isBlank(language) ? loc.getDefaultLanguage() : Language.of(language), key);
+    }
+
+    /** The title of the table of contents in the book's language. */
+    protected String contentsTitle(ExportOptions options) {
+        return bookText(options, M_L.LABEL_CONTENTS);
     }
 
     /**

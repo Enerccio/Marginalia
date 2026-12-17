@@ -878,6 +878,19 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PAGE_IN, "en %s");
         setValue(M_L.LABEL_DELETE_PAGE, "Eliminar la página");
         setValue(M_L.LABEL_LINK_SUGGESTIONS, "Sugerencias de enlaces");
+        setValue(M_L.LABEL_IMPORTED_LOREBOOK, "Lorebook importado");
+        setValue(M_L.LABEL_ENTRY, "Entrada");
+        setValue(M_L.LABEL_CONTENTS, "Índice");
+        setValue(M_L.LABEL_TITLE_PAGE, "Portada");
+        setValue(M_L.LABEL_AUTHORSHIP_STATEMENT, "Declaración de autoría");
+        setValue(M_L.LABEL_FRONT_MATTER, "Front matter");
+        setValue(M_L.LABEL_PLAIN_TEXT, "Texto sin formato");
+        setValue(M_L.LABEL_MARKDOWN_WITH_FRONT_MATTER, "Markdown con front matter");
+        setValue(M_L.LABEL_OBSIDIAN_VAULT, "Bóveda de Obsidian");
+        setValue(M_L.LABEL_SILLYTAVERN_CHAT, "Chat de SillyTavern");
+        setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "HTML para Archive of Our Own");
+        setValue(M_L.LABEL_BEGINNING, "Comienzo");
+        setValue(M_L.LABEL_CHAPTER, "Capítulo");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");

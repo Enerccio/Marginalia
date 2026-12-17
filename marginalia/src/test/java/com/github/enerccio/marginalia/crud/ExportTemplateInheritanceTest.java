@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.crud;
 
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ExportSettingsService;
@@ -26,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * else the template of the exporter; a template that none of them changed is not passed to the exporter.
  */
 class ExportTemplateInheritanceTest extends MarginaliaTestBase {
+
+    @Autowired
+    private Localization loc;
 
     @Autowired
     private ExporterService exporterService;
@@ -71,7 +75,7 @@ class ExportTemplateInheritanceTest extends MarginaliaTestBase {
 
         assertThat(setting).as("registered with the exporter").isNotNull();
         assertThat(setting.getKind()).isEqualTo(InheritedSetting.Kind.TEXT_AREA);
-        assertThat(setting.label()).isEqualTo(template.label());
+        assertThat(setting.label()).isEqualTo(loc.getValue(template.label()));
         assertThat(setting.group()).contains(exporter.getName());
         assertThat(setting.fallback()).isEqualTo(template.defaultText());
         assertThat(setting.variables()).isEqualTo(template.dataClass());

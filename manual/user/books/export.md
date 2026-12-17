@@ -148,6 +148,9 @@ story that contains a Markdown heading (a line starting with `#`, e.g. `# Chapte
 [Chapter Marker](../extensions/chapter-marker.md) plugin uses in the story sidebar. The first heading of a part is its title, parts
 without a heading belong to the chapter before them. A story without any heading has no table of contents.
 
+The words the export adds itself, such as the title of the table of contents, are in the language of the book (set in
+the book's settings), not in the language of the interface; a language the application has no texts for gets English.
+
 ![The title page and the table of contents of an exported PDF](../../images/export-result.png)
 
 In PDF, Word and EPUB every chapter starts on a new page. The title page and the table of contents are pages of their

@@ -1,5 +1,12 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
+import com.github.enerccio.llm.commons.loc.Language;
+import com.github.enerccio.llm.commons.loc.Localization;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
@@ -24,12 +31,16 @@ import java.util.List;
  * the user and the text the model wrote are the messages of the character, which is named after the book. A message the author wrote
  * without instructions (or edited) is just the message of the character.
  */
+@Configurable(preConstruction = true)
 public class SillyTavernExporter implements Exporter {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
+    @Autowired
+    private Localization loc;
+
     @Override
     public String getName() {
-        return "SillyTavern chat";
+        return loc.getValue(M_L.LABEL_SILLYTAVERN_CHAT);
     }
 
     @Override
@@ -47,6 +58,11 @@ public class SillyTavernExporter implements Exporter {
         return "application/x-ndjson; charset=UTF-8";
     }
 
+    /** A fixed text of the chat in the book's language (the default language when it has no texts). */
+    private String bookText(ExportOptions options, LocalizationKey key) {
+        return loc.getValue(StringUtils.isBlank(options.language()) ? loc.getDefaultLanguage() : Language.of(options.language()), key);
+    }
+
     @Override
     public void exportTo(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, Path target) throws Exception {
         try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {
@@ -55,8 +71,8 @@ public class SillyTavernExporter implements Exporter {
     }
 
     private void write(ExportOptions options, List<ChatMessage> chatMessages, ExportProgress progress, OutputStream out) throws IOException {
-        String user = StringUtils.defaultIfBlank(StringUtils.trimToNull(options.author()), "User");
-        String character = StringUtils.defaultIfBlank(StringUtils.trimToNull(options.bookName()), "Story");
+        String user = StringUtils.defaultIfBlank(StringUtils.trimToNull(options.author()), bookText(options, L.LABEL_USER));
+        String character = StringUtils.defaultIfBlank(StringUtils.trimToNull(options.bookName()), bookText(options, M_L.LABEL_STORY_PART));
 
         JsonObject header = new JsonObject();
         header.addProperty("user_name", user);

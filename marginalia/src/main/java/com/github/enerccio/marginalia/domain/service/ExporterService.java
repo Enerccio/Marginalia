@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service;
 
+import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.marginalia.domain.components.BookAuthorship;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -168,11 +169,11 @@ public interface ExporterService {
      * A text of an export that the user can change: a Handlebars template the exporter renders.
      *
      * @param key         identifier of the template among the templates of its exporter, stable like {@link Exporter#getId()}
-     * @param label       name shown to the user
+     * @param label       name shown to the user, in the language of the interface
      * @param defaultText the template when the user changed none
      * @param dataClass   the values the template is rendered with, which the settings list as the variables it can use
      */
-    record ExportTemplate(String key, String label, String defaultText, Class<? extends TemplateData> dataClass) {
+    record ExportTemplate(String key, LocalizationKey label, String defaultText, Class<? extends TemplateData> dataClass) {
     }
 
     /**

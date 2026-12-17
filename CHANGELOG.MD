@@ -25,6 +25,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Docker builds faster.** The libraries of every module are downloaded before any source is copied (cached until a POM
   changes, also after a change of the sources), and the libraries, the plugins and the extensions are built in one Maven run
   instead of one run per plugin (`rebuild.sh`, `marginalia/plugins/docker-compose.yml`).
+- **The login page speaks the browser's language** (the first of its languages the application has) instead of the
+  default language, and a user who never picked a language keeps it after the login (platform:
+  `Localization.resolveBrowserLanguage` / `applyBrowserLanguage`, `PageLanguage.applyBrowserLanguage`).
+- **Exports are in the book's language.** The words an export adds itself (the title of the table of contents, the
+  headings and fallback names of an Obsidian vault, the names in a SillyTavern chat) follow the language of the book;
+  the names of the formats and of their templates in the Export dialog and the settings follow the interface. Names an
+  import gives a lorebook or an entry that has none are in the user's language. Plugins: `ExportTemplate.label` is a
+  `LocalizationKey`.
 
 ## [1.12.0] - 2026-12-14
 

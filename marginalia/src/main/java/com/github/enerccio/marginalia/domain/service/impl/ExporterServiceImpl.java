@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -29,6 +30,9 @@ public class ExporterServiceImpl implements ExporterService, InitializingBean {
     @Autowired
     private ExportSettingsService exportSettings;
 
+    @Autowired
+    private Localization loc;
+
     private final List<Exporter> exporters = new CopyOnWriteArrayList<>();
 
     @Override
@@ -50,7 +54,7 @@ public class ExporterServiceImpl implements ExporterService, InitializingBean {
     public void registerExporter(Exporter exporter) {
         exporters.add(exporter);
         // the templates of the exporter are settings that books and folders inherit
-        ExportInheritedSettings.register(inheritedSettings, exporter, exportSettings);
+        ExportInheritedSettings.register(inheritedSettings, exporter, exportSettings, loc);
     }
 
     @Override

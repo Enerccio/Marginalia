@@ -879,6 +879,19 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_PAGE_IN, "位于 %s");
         setValue(M_L.LABEL_DELETE_PAGE, "删除页面");
         setValue(M_L.LABEL_LINK_SUGGESTIONS, "链接建议");
+        setValue(M_L.LABEL_IMPORTED_LOREBOOK, "导入的世界书");
+        setValue(M_L.LABEL_ENTRY, "条目");
+        setValue(M_L.LABEL_CONTENTS, "目录");
+        setValue(M_L.LABEL_TITLE_PAGE, "扉页");
+        setValue(M_L.LABEL_AUTHORSHIP_STATEMENT, "作者声明");
+        setValue(M_L.LABEL_FRONT_MATTER, "前置元数据");
+        setValue(M_L.LABEL_PLAIN_TEXT, "纯文本");
+        setValue(M_L.LABEL_MARKDOWN_WITH_FRONT_MATTER, "带前置元数据的 Markdown");
+        setValue(M_L.LABEL_OBSIDIAN_VAULT, "Obsidian 库");
+        setValue(M_L.LABEL_SILLYTAVERN_CHAT, "SillyTavern 聊天");
+        setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "适用于 Archive of Our Own 的 HTML");
+        setValue(M_L.LABEL_BEGINNING, "开端");
+        setValue(M_L.LABEL_CHAPTER, "章节");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.export;
 
+import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportOptions;
 import com.github.enerccio.marginalia.domain.service.ExporterService.ExportProgress;
@@ -17,7 +18,7 @@ public class FrontMatterMarkdownExporter extends MarkdownExporter {
 
     @Override
     public String getName() {
-        return "Markdown with front matter";
+        return loc.getValue(M_L.LABEL_MARKDOWN_WITH_FRONT_MATTER);
     }
 
     @Override

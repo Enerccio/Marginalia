@@ -69,7 +69,7 @@ public class EpubExporter extends ExporterBase {
 
     @Override
     protected ExportWriter open(ExportOptions options, OutputStream out) throws IOException {
-        return new EpubWriter(options, out);
+        return new EpubWriter(options, contentsTitle(options), out);
     }
 
     /**
@@ -92,7 +92,10 @@ public class EpubExporter extends ExporterBase {
         // the type of each image that was written, by its number - 1
         private final List<String> imageTypes = new ArrayList<>();
 
-        private EpubWriter(ExportOptions options, OutputStream out) throws IOException {
+        private final String contentsTitle;
+
+        private EpubWriter(ExportOptions options, String contentsTitle, OutputStream out) throws IOException {
+            this.contentsTitle = contentsTitle;
             this.options = options;
             this.style = options.style() != null ? options.style() : PartStyleRegistry.epubExportStyle();
             this.language = StringUtils.defaultIfBlank(options.language(), "en");
@@ -253,7 +256,7 @@ public class EpubExporter extends ExporterBase {
                     %3$s</nav>
                     </body>
                     </html>
-                    """.formatted(escapeXml(language), escapeXml(options.bookName()), items, CONTENTS_TITLE);
+                    """.formatted(escapeXml(language), escapeXml(options.bookName()), items, contentsTitle);
         }
 
         /**
