@@ -891,6 +891,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "HTML para Archive of Our Own");
         setValue(M_L.LABEL_BEGINNING, "Comienzo");
         setValue(M_L.LABEL_CHAPTER, "Capítulo");
+        setValue(M_L.LABEL_COPY_IMAGE, "Copiar imagen");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1137,6 +1138,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "No se pueden escribir las escenas: el libro no tiene modelo.");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Otra página ya tiene este título");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "El título es obligatorio y no puede tener corchetes, una barra ni saltos de línea");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "El navegador no permitió copiar la imagen");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "No se puede seleccionar el sublorebook: se ha detectado un ciclo.");

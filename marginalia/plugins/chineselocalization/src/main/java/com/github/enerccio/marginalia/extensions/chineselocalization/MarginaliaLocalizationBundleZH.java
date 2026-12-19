@@ -892,6 +892,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "适用于 Archive of Our Own 的 HTML");
         setValue(M_L.LABEL_BEGINNING, "开端");
         setValue(M_L.LABEL_CHAPTER, "章节");
+        setValue(M_L.LABEL_COPY_IMAGE, "复制图片");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1138,6 +1139,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "无法写作场景:这本书没有模型。");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "已有页面使用此标题");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "标题为必填项，且不能包含方括号、竖线或换行");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "浏览器不允许复制该图片");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "无法选择该子世界书：检测到循环。");

@@ -891,6 +891,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "HTML for Archive of Our Own");
         setValue(M_L.LABEL_BEGINNING, "Beginning");
         setValue(M_L.LABEL_CHAPTER, "Chapter");
+        setValue(M_L.LABEL_COPY_IMAGE, "Copy image");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1137,6 +1138,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "The scenes can't be written: the book has no model.");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Another page already has this title");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "The title is required and can't have brackets, a bar or line breaks");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "The browser did not let the image be copied");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Cannot select sub lorebook: cycle detected.");

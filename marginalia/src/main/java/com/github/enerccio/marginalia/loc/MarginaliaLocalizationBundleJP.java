@@ -891,6 +891,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "Archive of Our Own 用 HTML");
         setValue(M_L.LABEL_BEGINNING, "はじまり");
         setValue(M_L.LABEL_CHAPTER, "章");
+        setValue(M_L.LABEL_COPY_IMAGE, "画像をコピー");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1137,6 +1138,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "シーンを執筆できません。この本にはモデルがありません。");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "このタイトルのページはすでにあります");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "タイトルは必須で、角かっこ、縦線、改行は使えません");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "ブラウザーが画像のコピーを許可しませんでした");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "サブロアブックを選択できません：循環が検出されました。");

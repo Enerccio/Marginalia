@@ -525,7 +525,20 @@ public class PagesBrowser extends Div {
             remove.addClassName(MarginaliaCssStyles.PAGES_IMAGE_REMOVE);
             remove.setAriaLabel(loc.getValue(M_L.LABEL_REMOVE_IMAGE));
             remove.setTooltipText(loc.getValue(M_L.LABEL_REMOVE_IMAGE));
-            card.add(remove);
+            // the picture into the clipboard, to paste it into another program
+            Button copy = new Button(Solid.COPY.create(), _ -> JavascriptLibrary.copyImageToClipboard(thumb.getElement(),
+                    copied -> {
+                        if (copied) {
+                            Notification.success(loc.getValue(M_L.MSG_COPIED_TO_CLIPBOARD));
+                        } else {
+                            Notification.error(loc.getValue(M_L.ERROR_IMAGE_NOT_COPIED));
+                        }
+                    }));
+            copy.addThemeVariants(ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_CONTRAST);
+            copy.addClassName(MarginaliaCssStyles.PAGES_IMAGE_COPY);
+            copy.setAriaLabel(loc.getValue(M_L.LABEL_COPY_IMAGE));
+            copy.setTooltipText(loc.getValue(M_L.LABEL_COPY_IMAGE));
+            card.add(remove, copy);
             imageList.add(card);
         }
         imageList.setVisible(imageList.getComponentCount() > 0);

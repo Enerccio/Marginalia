@@ -891,6 +891,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "Archive of Our Own용 HTML");
         setValue(M_L.LABEL_BEGINNING, "시작");
         setValue(M_L.LABEL_CHAPTER, "장");
+        setValue(M_L.LABEL_COPY_IMAGE, "이미지 복사");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1137,6 +1138,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "장면을 쓸 수 없습니다. 이 책에는 모델이 없습니다.");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "이 제목의 페이지가 이미 있습니다");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "제목은 필수이며 대괄호, 세로선, 줄바꿈을 쓸 수 없습니다");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "브라우저가 이미지 복사를 허용하지 않았습니다");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "하위 로어북을 선택할 수 없습니다: 순환이 감지되었습니다.");

@@ -891,6 +891,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "HTML für Archive of Our Own");
         setValue(M_L.LABEL_BEGINNING, "Anfang");
         setValue(M_L.LABEL_CHAPTER, "Kapitel");
+        setValue(M_L.LABEL_COPY_IMAGE, "Bild kopieren");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1137,6 +1138,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "Die Szenen können nicht geschrieben werden: Das Buch hat kein Modell.");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Eine andere Seite hat diesen Titel schon");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "Der Titel ist erforderlich und darf keine eckigen Klammern, keinen senkrechten Strich und keine Zeilenumbrüche enthalten");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "Der Browser hat das Kopieren des Bildes nicht erlaubt");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Das Unter-Lorebook kann nicht ausgewählt werden: Zyklus erkannt.");

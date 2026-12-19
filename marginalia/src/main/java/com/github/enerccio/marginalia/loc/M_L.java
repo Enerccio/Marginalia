@@ -883,6 +883,7 @@ public enum M_L implements LocalizationKey {
     LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN,
     LABEL_BEGINNING,
     LABEL_CHAPTER,
+    LABEL_COPY_IMAGE,
 
     // --- ENUM ---
     ENUM_BACKUP_STRATEGY_NONE,
@@ -1129,6 +1130,7 @@ public enum M_L implements LocalizationKey {
     ERROR_PLANNER_RUN_NO_MODEL,
     ERROR_PAGE_TITLE_TAKEN,
     ERROR_PAGE_TITLE_INVALID,
+    ERROR_IMAGE_NOT_COPIED,
 
     // --- MSG ---
     MSG_CYCLE_DETECTED,

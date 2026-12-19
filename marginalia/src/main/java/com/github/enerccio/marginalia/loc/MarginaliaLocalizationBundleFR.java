@@ -892,6 +892,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_HTML_FOR_ARCHIVE_OF_OUR_OWN, "HTML pour Archive of Our Own");
         setValue(M_L.LABEL_BEGINNING, "Début");
         setValue(M_L.LABEL_CHAPTER, "Chapitre");
+        setValue(M_L.LABEL_COPY_IMAGE, "Copier l'image");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1138,6 +1139,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PLANNER_RUN_NO_MODEL, "Les scènes ne peuvent pas être écrites : le livre n'a pas de modèle.");
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Une autre page a déjà ce titre");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "Le titre est obligatoire et ne peut pas contenir de crochets, de barre verticale ni de saut de ligne");
+        setValue(M_L.ERROR_IMAGE_NOT_COPIED, "Le navigateur n'a pas permis de copier l'image");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Impossible de sélectionner le sous-lorebook : cycle détecté.");

@@ -1375,6 +1375,13 @@ vaadin-dialog-overlay.agent-console-phone .help-message-user {
     margin: 0;
 }
 
+.pages-image-copy {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    margin: 0;
+}
+
 .pages-image-upload {
     padding: 0;
     border: none;

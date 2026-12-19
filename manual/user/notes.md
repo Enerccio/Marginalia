@@ -50,7 +50,8 @@ line break: a link could not name it. Renaming a page changes the links to it in
 
 **Images.** In Edit, **Add image** uploads a picture to the page (or drop it there). The page's images are listed under its
 text: click one to put it into the text where the cursor is (as `![name](resource:…)`), and the cross removes it from the page
-when you save. An image the text still shows stays. The images go along when the book is copied or backed up.
+when you save. The copy button copies the picture to the clipboard, to paste it into another program (browsers allow this only on
+a page served over HTTPS or from your own computer). An image the text still shows stays. The images go along when the book is copied or backed up.
 
 You don't have to remember titles or ids: while you type `[[` in the text, a list under it suggests what fits what you
 typed so far: the pages of these notes, your **global notes** and your **books** (with the folders they are in). Click one,
