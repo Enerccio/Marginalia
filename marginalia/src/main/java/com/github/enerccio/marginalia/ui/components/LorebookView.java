@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -131,6 +133,9 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
     private final LorebookEntryFilter entryFilter = new LorebookEntryFilter();
     private IntegerField scanDepthField;
     private IntegerField ownScanDepthField;
+
+    // how explicit the lorebook is: models whose limit is lower do not get it
+    private ComboBox<ContentRating> ratingSelect;
     private ListDataProvider<LorebookEntry> entryProvider;
     private Consumer<Lorebook> onOpenSubbook;
     private Button refreshButton;
@@ -427,7 +432,21 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             }
         });
 
-        lorebookHeaderLayout.add(lorebookNameField, subLorebooksCombo, tagMultiComboBox, scanDepthField, ownScanDepthField, lorebookEnabledCheckbox, lorebookSharedCheckbox);
+        ratingSelect = ContentRatingSelect.forLorebook(loc);
+        ratingSelect.setWidth("150px");
+        UIUtils.addTooltip(ratingSelect, loc.getValue(M_L.HELP_LOREBOOK_CONTENT_RATING));
+        ratingSelect.addValueChangeListener(e -> {
+            if (currentLorebook != null && e.isFromClient()) {
+                try {
+                    currentLorebook.setRating(e.getValue());
+                    currentLorebook = lorebookService.save(currentLorebook);
+                } catch (Exception ex) {
+                    UIUtils.internalServerError(loc, ex);
+                }
+            }
+        });
+
+        lorebookHeaderLayout.add(lorebookNameField, subLorebooksCombo, tagMultiComboBox, scanDepthField, ownScanDepthField, ratingSelect, lorebookEnabledCheckbox, lorebookSharedCheckbox);
         lorebookHeaderLayout.setFlexGrow(1, lorebookNameField);
         lorebookHeaderLayout.setFlexGrow(1, subLorebooksCombo);
         lorebookHeaderLayout.setFlexGrow(1, tagMultiComboBox);
@@ -1154,6 +1173,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         previewActivationButton.setEnabled(hasLorebook);
         scanDepthField.setEnabled(hasLorebook);
         ownScanDepthField.setEnabled(hasLorebook);
+        ratingSelect.setEnabled(hasLorebook);
         tagEntriesButton.setEnabled(hasLorebook);
         cloneLorebookButton.setEnabled(hasLorebook);
         deleteLorebookButton.setEnabled(hasLorebook);
@@ -1169,6 +1189,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             lorebookSharedCheckbox.setValue(currentLorebook.isShared());
             scanDepthField.setValue(currentLorebook.getScanDepth());
             ownScanDepthField.setValue(currentLorebook.getOwnScanDepth());
+            ratingSelect.setValue(currentLorebook.getRating() == null ? ContentRating.GENERAL : currentLorebook.getRating());
 
             try {
                 List<Lorebook> allLorebooks = lorebookService.findAllRegularForUser();
@@ -1201,6 +1222,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             lorebookSharedCheckbox.setValue(false);
             scanDepthField.setValue(0);
             ownScanDepthField.clear();
+            ratingSelect.setValue(ContentRating.GENERAL);
             subLorebooksCombo.setValue(Collections.emptySet());
             // the grid keeps its own record of the opened details over setItems: close them, openEntries decides what opens again
             currentEntries.forEach(old -> grid.setDetailsVisible(old, false));

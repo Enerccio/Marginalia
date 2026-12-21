@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.domain.service.impl;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
 import com.github.enerccio.marginalia.domain.components.LoreConditions;
@@ -54,6 +55,9 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
     @Autowired
     private TagRelationService tagRelationService;
 
+    @Autowired
+    private ContentGate contentGate;
+
     /**
      * Whether a condition is a valid template without names that do not exist, by its text: the same conditions are
      * checked for every turn.
@@ -64,6 +68,17 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
 
     @Override
     public List<Lorebook> collectLorebooks(Lorebook root) throws Exception {
+        return collectLorebooks(root, (ContentRating) null);
+    }
+
+    @Override
+    public List<Lorebook> collectLorebooks(Lorebook root, AI ai) throws Exception {
+        return collectLorebooks(root, contentGate.limitOf(ai));
+    }
+
+    @Override
+    public List<Lorebook> collectLorebooks(Lorebook root, ContentRating limit) throws Exception {
+        Set<Long> hidden = contentGate.hidden(root, limit);
         Set<Long> processedLorebooks = new HashSet<>();
         List<Lorebook> found = new ArrayList<>();
         Queue<Lorebook> toProcess = new LinkedList<>();
@@ -72,6 +87,10 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
             Lorebook l = toProcess.remove();
             if (l.isDeleted() || !l.isEnabled()) {
                 log.debug("Lorebook {} skipped because it's deleted or not enabled", l.getName());
+                continue;
+            }
+            if (hidden.contains(l.getId())) {
+                log.debug("Lorebook {} skipped because its rating is above the limit of the model", l.getName());
                 continue;
             }
             if (!processedLorebooks.contains(l.getId())) {
@@ -445,6 +464,11 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
 
     @Override
     public String currentBackgroundLore(Manuscript manuscript, ChatMessage part) throws Exception {
+        return currentBackgroundLore(manuscript, part, null);
+    }
+
+    @Override
+    public String currentBackgroundLore(Manuscript manuscript, ChatMessage part, AI ai) throws Exception {
         Lorebook root = manuscript.getLorebook() == null ? null : lorebookService.find(manuscript.getLorebook());
         if (root == null) {
             return null;
@@ -493,7 +517,7 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
         data.setTemplateContext(context);
 
         List<String> tags = tagRelationService.getTagsForObject(manuscript).stream().map(Tag::getValue).toList();
-        List<Lorebook> lorebooks = collectLorebooks(root);
+        List<Lorebook> lorebooks = collectLorebooks(root, ai);
         List<LorebookEntry> entries = orderedEntries(lorebooks);
         // the story in front of the part, the part itself is the turn
         StoryText story = storyText(entries, part, true);

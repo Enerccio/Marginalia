@@ -62,6 +62,14 @@ public interface LorebookReplaceService {
     Plan plan(Lorebook lorebook, Options options, TaskProgress progress) throws Exception;
 
     /**
+     * {@link #plan(Lorebook, Options, TaskProgress)} over the entries of only some of the lorebooks of the tree (the ones a model
+     * may see, see {@link ContentGate}).
+     *
+     * @param lorebookIds the ids of the lorebooks whose entries are searched; null for all of them
+     */
+    Plan plan(Lorebook lorebook, Options options, java.util.Set<Long> lorebookIds, TaskProgress progress) throws Exception;
+
+    /**
      * Does what the plan says, in one transaction.
      */
     Result apply(Lorebook lorebook, Plan plan, TaskProgress progress) throws Exception;

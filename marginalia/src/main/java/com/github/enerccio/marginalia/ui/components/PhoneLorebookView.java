@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.collections.ActivationContext;
@@ -143,6 +145,9 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
     private TagMultiComboBox tagMultiComboBox;
     private IntegerField scanDepthField;
     private IntegerField ownScanDepthField;
+
+    // how explicit the lorebook is: models whose limit is lower do not get it
+    private ComboBox<ContentRating> ratingSelect;
     private Checkbox lorebookSharedCheckbox;
     private Span lorebookDescriptionLine;
 
@@ -464,7 +469,21 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
             }
         });
 
-        VerticalLayout content = new VerticalLayout(lorebookNameField, subLorebooksCombo, tagMultiComboBox, scanDepthField, ownScanDepthField, lorebookSharedCheckbox);
+        ratingSelect = ContentRatingSelect.forLorebook(loc);
+        ratingSelect.setWidthFull();
+        ratingSelect.setHelperText(loc.getValue(M_L.HELP_LOREBOOK_CONTENT_RATING));
+        ratingSelect.addValueChangeListener(e -> {
+            if (currentLorebook != null && e.isFromClient()) {
+                try {
+                    currentLorebook.setRating(e.getValue());
+                    currentLorebook = lorebookService.save(currentLorebook);
+                } catch (Exception ex) {
+                    UIUtils.internalServerError(loc, ex);
+                }
+            }
+        });
+
+        VerticalLayout content = new VerticalLayout(lorebookNameField, subLorebooksCombo, tagMultiComboBox, scanDepthField, ownScanDepthField, ratingSelect, lorebookSharedCheckbox);
         content.setPadding(false);
         content.setSpacing(false);
         content.getThemeList().add("spacing-xs");
@@ -1426,6 +1445,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
             lorebookSharedCheckbox.setValue(false);
             scanDepthField.setValue(0);
             ownScanDepthField.clear();
+            ratingSelect.setValue(ContentRating.GENERAL);
             subLorebooksCombo.setValue(Collections.emptySet());
             tagMultiComboBox.setForEntity(null);
             showDescription();
@@ -1435,6 +1455,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         lorebookSharedCheckbox.setValue(currentLorebook.isShared());
         scanDepthField.setValue(currentLorebook.getScanDepth());
         ownScanDepthField.setValue(currentLorebook.getOwnScanDepth());
+        ratingSelect.setValue(currentLorebook.getRating() == null ? ContentRating.GENERAL : currentLorebook.getRating());
         tagMultiComboBox.setForEntity(currentLorebook);
         try {
             List<Lorebook> available = lorebookService.findAllRegularForUser().stream()

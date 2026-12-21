@@ -10,12 +10,19 @@ import com.github.enerccio.marginalia.utils.CommandUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
+
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class CommandScopesImpl implements CommandScopes {
+
+    @Autowired
+    @Lazy
+    private ContentGate contentGate;
 
     @Autowired
     @Lazy
@@ -73,6 +80,14 @@ public class CommandScopesImpl implements CommandScopes {
             throw new IllegalArgumentException("The book does not exist");
         }
         return new FixedBookScope(manuscript, false);
+    }
+
+    @Override
+    public CommandScope forManuscript(Manuscript manuscript, ContentRating limit) {
+        if (manuscript == null || manuscript.getId() == null) {
+            throw new IllegalArgumentException("The book does not exist");
+        }
+        return new FixedBookScope(manuscript, false, limit);
     }
 
     @Override
@@ -152,15 +167,11 @@ public class CommandScopesImpl implements CommandScopes {
          */
         private Set<Long> tree() throws Exception {
             Set<Long> ids = new HashSet<>();
-            Deque<Lorebook> queue = new ArrayDeque<>();
             Lorebook root = getLorebook();
             if (root != null) {
-                queue.add(root);
-            }
-            while (!queue.isEmpty()) {
-                Lorebook next = queue.remove();
-                if (ids.add(next.getId())) {
-                    queue.addAll(lorebookService.getSubbooks(next));
+                // the ones above the content rating limit are outside of the cage
+                for (Lorebook book : contentGate.visible(root, getRatingLimit())) {
+                    ids.add(book.getId());
                 }
             }
             return ids;
@@ -208,9 +219,21 @@ public class CommandScopesImpl implements CommandScopes {
         private final Manuscript manuscript;
         private final boolean answer;
 
+        private final ContentRating limit;
+
         FixedBookScope(Manuscript manuscript, boolean answer) {
+            this(manuscript, answer, null);
+        }
+
+        FixedBookScope(Manuscript manuscript, boolean answer, ContentRating limit) {
             this.manuscript = manuscript;
             this.answer = answer;
+            this.limit = limit;
+        }
+
+        @Override
+        public ContentRating getRatingLimit() {
+            return limit;
         }
 
         @Override
@@ -267,6 +290,30 @@ public class CommandScopesImpl implements CommandScopes {
                 throw new IllegalArgumentException("The lorebook does not exist");
             }
             return lorebook;
+        }
+
+        @Override
+        public ContentRating getRatingLimit() throws Exception {
+            AgentRun current = agentRunService.find(run.getId());
+            Agent agent = current == null ? null : agentService.find(current.getAgent().getId());
+            if (agent == null) {
+                return null;
+            }
+            // every model the agent can talk to (its profiles, the sub-agents, the model of the book when it uses that one) sees
+            // what a command answers, so the strictest of them decides
+            List<AI> models = new ArrayList<>();
+            for (AgentModelProfile profile : agent.getModelProfiles()) {
+                AgentService.ResolvedProfile resolved = agentService.resolveProfile(profile);
+                if (resolved != null) {
+                    models.add(resolved.ai());
+                }
+            }
+            // the commands that call a model themselves use the model of the book unless the agent says to use its own
+            Manuscript book = book();
+            if (!agent.isUsingAgentModel() && book != null && book.getAi() != null) {
+                models.add(book.getAi());
+            }
+            return contentGate.strictest(models);
         }
 
         @Override

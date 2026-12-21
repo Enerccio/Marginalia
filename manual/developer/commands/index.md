@@ -215,6 +215,15 @@ anything else (the original book of a copy, another book, a lorebook the book do
 `IllegalArgumentException` as if it did not exist, so a command that takes an item as an argument can't be aimed outside of the book by what
 it is given. A command that takes an item does it through the scope and not through `findForUser` or `find(id)`.
 
+The cage also keeps to the **content rating limit** of the scope, `getRatingLimit()`: the lorebooks rated above it, and everything under them (see
+`ContentGate`), are outside of it. For an agent it is the strictest limit of the models it can talk to (all its profiles, and the model of the book
+unless it uses its own); `forManuscript(book, limit)` is the scope of the `command` macro of a generation, with the limit of its AI; the user at the command
+bar and the API have none. The `Lore` of `LorebookReadSupport` lists and numbers only the lorebooks of the cage, so the read and write commands of the lore
+never see the others; `/delete-lorebook` and `/merge-lorebooks` refuse a lorebook that has subbooks outside of it, and lore never moves into a lorebook
+rated lower than the one it comes from (`Lore.requireNotLower`, for every caller): `/move-lore-entry`, `/copy-lore-entry`, `/merge-lore-entries`,
+`/merge-lorebooks`. `/copy-lorebook` gives the copy the rating the source has in the tree (`Lore.rating`). A command that walks the lorebooks itself
+asks the gate with the limit of the scope (`/search-replace-lore-entries`, `/preview-lore-activation`).
+
 One exception: `resolveUnusedLorebook(uuid)` also finds a lorebook of the working copy that the book does not use any more, because a command deleted it
 (`LorebookService.delete` only marks it, with its entries and tags) or took it out of its parent. It is for `/add-subbook`, which brings such a lorebook
 back (`LorebookService.restore`, the restore of the trash); the cage is that the lorebook is one of the copy (`agentic`, of the owner of the run) and that the

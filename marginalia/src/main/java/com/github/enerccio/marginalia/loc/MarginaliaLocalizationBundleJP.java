@@ -899,6 +899,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "ロアエントリを統合");
         setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "ロアブックをコピー");
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "ロアブックを統合");
+        setValue(M_L.LABEL_CONTENT_RATING, "コンテンツのレーティング");
+        setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "コンテンツのレーティング上限");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1056,6 +1058,9 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ENUM_SUMMARY_SPLIT_CHAPTERS, "章");
         setValue(M_L.ENUM_SUMMARY_SPLIT_PARTS, "パート数");
         setValue(M_L.ENUM_ANNOTATION_SOURCE_PHRASE, "要注意フレーズ一覧");
+        setValue(M_L.ENUM_CONTENT_RATING_GENERAL, "一般");
+        setValue(M_L.ENUM_CONTENT_RATING_MATURE, "成人向け");
+        setValue(M_L.ENUM_CONTENT_RATING_EXPLICIT, "露骨");
 
         // --- ERROR ---
         setValue(M_L.ERROR_AI_NOT_SET, "本にモデルが設定されていません。");
@@ -1148,6 +1153,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "ブラウザーが画像のコピーを許可しませんでした");
         setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "同じものどうしは統合できません。");
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "ルートのロアブックは他のロアブックに統合できません。もう一方をルートに統合してください。");
+        setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "このロアブックには、モデルのコンテンツのレーティング上限を超えるサブブックがあります。ここでは削除も統合もできません。");
+        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "ロアブック %s（レーティング %s）の内容は、ロアブック %s（レーティング %s）には移せません。前者を見られないモデルに渡ってしまいます。先にロアブックエディターでレーティングを変更してください。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "サブロアブックを選択できません：循環が検出されました。");
@@ -1672,6 +1679,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "コマンド、エージェント、プロットウィザードがこのページを読み書きできます。自分だけが見るページはオフにしてください。");
         setValue(M_L.HELP_GLOBAL_NOTES, "作業中の画面の横に開くあなたのノート");
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s:クリックして本文に挿入");
+        setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "コンテンツのレーティング上限がこれより低いモデルには、このロアブックとそのサブブックは渡されません。生成、要約、書き直しでも、エージェントのコマンドでも同じです。");
+        setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "この上限を超えるレーティングのロアブックとそのサブブックは、このモデルに送られません。空欄：上限なし。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

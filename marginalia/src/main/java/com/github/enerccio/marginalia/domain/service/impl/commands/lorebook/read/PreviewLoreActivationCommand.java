@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read;
 
+import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.components.LoreConditions;
@@ -131,7 +132,7 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
         String matched = part == null ? StringUtils.defaultString(text) : userPrompt(manuscript, input, templateContext);
 
         List<String> bookTags = tagRelationService.getTagsForObject(manuscript).stream().map(Tag::getValue).toList();
-        List<Lorebook> books = activationService.collectLorebooks(root);
+        List<Lorebook> books = activationService.collectLorebooks(root, CommandScope.of(context).getRatingLimit());
         Map<Long, Lorebook> bookOf = new HashMap<>();
         for (Lorebook l : books) {
             for (LorebookEntry entry : l.getCachedEntries()) {

@@ -900,6 +900,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "合并世界书条目");
         setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "复制世界书");
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "合并世界书");
+        setValue(M_L.LABEL_CONTENT_RATING, "内容分级");
+        setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "内容分级上限");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1057,6 +1059,9 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ENUM_SUMMARY_SPLIT_CHAPTERS, "章节");
         setValue(M_L.ENUM_SUMMARY_SPLIT_PARTS, "段落数");
         setValue(M_L.ENUM_ANNOTATION_SOURCE_PHRASE, "监视短语列表");
+        setValue(M_L.ENUM_CONTENT_RATING_GENERAL, "普通");
+        setValue(M_L.ENUM_CONTENT_RATING_MATURE, "成人");
+        setValue(M_L.ENUM_CONTENT_RATING_EXPLICIT, "露骨");
 
         // --- ERROR ---
         setValue(M_L.ERROR_AI_NOT_SET, "书籍未设置模型。");
@@ -1149,6 +1154,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "浏览器不允许复制该图片");
         setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "不能与自身合并。");
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "根世界书不能合并到其他世界书中；请把另一本合并到它里面。");
+        setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "该世界书含有超出模型内容分级上限的子世界书，无法在此删除或合并。");
+        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "世界书 %s（分级 %s）的内容不能放入世界书 %s（分级 %s）：不允许看到前者的模型会因此得到它。请先在世界书编辑器中修改分级。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "无法选择该子世界书：检测到循环。");
@@ -1673,6 +1680,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "命令、代理和情节向导可以读取并修改此页面。仅供自己查看的页面请关闭。");
         setValue(M_L.HELP_GLOBAL_NOTES, "您的笔记，可在任何操作旁打开");
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s:点击插入正文");
+        setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "内容分级上限较低的模型不会得到此世界书及其子世界书：生成、摘要、重写中都不会，智能体的命令也拿不到。");
+        setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "分级高于此上限的世界书及其子世界书永远不会发送给此模型。留空：无上限。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

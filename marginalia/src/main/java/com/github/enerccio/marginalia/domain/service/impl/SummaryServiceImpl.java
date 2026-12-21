@@ -1182,7 +1182,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
                 ? ai.getJailbreak() + "\n\n" : "";
 
         // the lore as the lorebooks are now; the lore the part was written with only when the book has no lorebook
-        String lore = loreActivationService.currentBackgroundLore(manuscript, from);
+        String lore = loreActivationService.currentBackgroundLore(manuscript, from, ai);
         template.setBackgroundLore(StringUtils.defaultString(lore != null ? lore : messagePromptService.getBackgroundLore(from)));
 
         String prompt = jailbreak + templateService.processTemplate(systemPrompt, "summaryPrompt", template);
@@ -1287,7 +1287,7 @@ public class SummaryServiceImpl extends ExtendableServiceImpl<Summary, SummaryRe
                 ? ai.getJailbreak() + "\n\n" : "";
 
         // the lore as the lorebooks are now; the lore the part was written with only when the book has no lorebook
-        String lore = loreActivationService.currentBackgroundLore(manuscript, from);
+        String lore = loreActivationService.currentBackgroundLore(manuscript, from, ai);
         template.setBackgroundLore(StringUtils.defaultString(lore != null ? lore : messagePromptService.getBackgroundLore(from)));
         template.setSummaryBlocks("");
 

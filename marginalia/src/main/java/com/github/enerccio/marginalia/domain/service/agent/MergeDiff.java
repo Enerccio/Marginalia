@@ -44,7 +44,7 @@ public final class MergeDiff {
 
     public static final List<String> MESSAGE_FIELDS = List.of("response", "instructions", "sceneSetting", "povCharacter",
             "presentCharacters", "summary");
-    public static final List<String> LOREBOOK_FIELDS = List.of("name", "enabled", "tags", "subbooks");
+    public static final List<String> LOREBOOK_FIELDS = List.of("name", "enabled", "rating", "tags", "subbooks");
     public static final List<String> ENTRY_FIELDS = List.of("name", "payload", "comment", "enabled", "order", "filtering",
             "filteringMode", "insertionMode", "tags", "negativeTags", "lorebook");
 
@@ -300,6 +300,7 @@ public final class MergeDiff {
             Map<String, String> props = new LinkedHashMap<>();
             props.put("name", text(bookObject, "name"));
             props.put("enabled", text(bookObject, "enabled"));
+            props.put("rating", text(bookObject, "rating"));
             props.put("tags", set(array(bookObject, "tags")));
             Set<String> subbooks = new TreeSet<>();
             JsonArray refs = array(bookObject, "subbooks");

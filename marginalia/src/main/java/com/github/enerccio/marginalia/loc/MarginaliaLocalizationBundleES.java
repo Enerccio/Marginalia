@@ -899,6 +899,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "Fusionar entradas de lore");
         setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "Copiar un lorebook");
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Fusionar lorebooks");
+        setValue(M_L.LABEL_CONTENT_RATING, "Clasificación del contenido");
+        setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "Límite de clasificación del contenido");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1056,6 +1058,9 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.ENUM_SUMMARY_SPLIT_CHAPTERS, "Capítulos");
         setValue(M_L.ENUM_SUMMARY_SPLIT_PARTS, "Número de partes");
         setValue(M_L.ENUM_ANNOTATION_SOURCE_PHRASE, "Lista de frases vigiladas");
+        setValue(M_L.ENUM_CONTENT_RATING_GENERAL, "General");
+        setValue(M_L.ENUM_CONTENT_RATING_MATURE, "Para adultos");
+        setValue(M_L.ENUM_CONTENT_RATING_EXPLICIT, "Explícito");
 
         // --- ERROR ---
         setValue(M_L.ERROR_AI_NOT_SET, "Al libro le falta el modelo.");
@@ -1148,6 +1153,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "El navegador no permitió copiar la imagen");
         setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "Algo no se puede fusionar consigo mismo.");
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "El lorebook raíz no se puede fusionar en otro; fusiona el otro en él.");
+        setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "El lorebook tiene sublibros por encima del límite de clasificación del contenido del modelo; aquí no se puede eliminar ni fusionar.");
+        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "El lore del lorebook %s (clasificado como %s) no puede ir al lorebook %s, clasificado como %s: lo recibirían modelos que no pueden ver el primero. Cambia antes la clasificación en el editor de lorebooks.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "No se puede seleccionar el sublorebook: se ha detectado un ciclo.");
@@ -1672,6 +1679,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "Los comandos, los agentes y el asistente de trama pueden leer y cambiar esta página. Desactívalo para una página que solo debas ver tú.");
         setValue(M_L.HELP_GLOBAL_NOTES, "Tus notas, abiertas junto a lo que estés haciendo");
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: haz clic para insertarla en el texto");
+        setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "Un modelo con un límite de clasificación del contenido más bajo no recibe este lorebook ni sus sublibros: ni en la generación, los resúmenes y las reescrituras, ni a través de los comandos de un agente.");
+        setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "Los lorebooks clasificados por encima de este límite, y sus sublibros, nunca se envían a este modelo. Vacío: sin límite.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");

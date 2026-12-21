@@ -237,7 +237,7 @@ public class RedraftServiceImpl implements RedraftService {
         RedraftTemplateData data = new RedraftTemplateData();
         // the lore as the lorebooks are now, so a change of the lore reaches the redraft; the lore the part was written with
         // only when the book has no lorebook to ask
-        String lore = loreActivationService.currentBackgroundLore(book, part);
+        String lore = loreActivationService.currentBackgroundLore(book, part, ai);
         data.setBackgroundLore(StringUtils.defaultString(lore != null ? lore : messagePromptService.getBackgroundLore(part)));
         data.setNarrativePov(manuscriptService.getPov(book));
         data.setNarrativeTense(manuscriptService.getTense(book));

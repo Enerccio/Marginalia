@@ -26,6 +26,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Copying and merging lore.** New commands `copy-lore-entry`, `merge-lore-entries` (the keys, tags and texts of both into one,
   the other deleted), `copy-lorebook` (with its entries) and `merge-lorebooks` (the entries and sub-lorebooks of one moved into
   the other, which is then deleted), for the command bar and for agents.
+- **Content ratings of lorebooks.** A lorebook can be rated General, Mature or Explicit, and a model can have a content rating
+  limit: lorebooks above the limit of a model, and everything under them, are never sent to it (the generation, summaries,
+  annotations, redrafts, the `command` macro), and an agent sees only what all its models may get. Lore can't be moved,
+  copied or merged into a lorebook rated lower. Plugins: `ContentGate`, `LorebookActivationService.collectLorebooks(root, ai)`
+  and `currentBackgroundLore(book, part, ai)` (use them for lore you send to a model), `CommandScope.getRatingLimit()`.
 
 ### Changed
 

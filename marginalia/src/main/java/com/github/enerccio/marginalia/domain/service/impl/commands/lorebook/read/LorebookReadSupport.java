@@ -7,6 +7,8 @@ import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.ManuscriptReadSupport;
 import com.github.enerccio.marginalia.loc.M_L;
@@ -33,6 +35,9 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
     @Autowired
     protected LorebookEntryService lorebookEntryService;
 
+    @Autowired
+    protected ContentGate contentGate;
+
     /**
      * The lorebooks of the book, the root first and then the subbooks level by level, each once, and the entries of
      * the ones a command asks for.
@@ -51,17 +56,46 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
             if (root == null || root.isDeleted()) {
                 throw new IllegalStateException(loc.getValue(M_L.ERROR_COMMAND_NO_LOREBOOK));
             }
-            Queue<Lorebook> queue = new ArrayDeque<>();
-            queue.add(root);
-            while (!queue.isEmpty()) {
-                Lorebook next = queue.remove();
-                if (numbers.containsKey(next.getId())) {
-                    continue;
-                }
+            // the lorebooks above the content rating limit of the caller (and what is under them) are not there for it at all
+            List<Lorebook> visible = contentGate.visible(root, CommandScope.of(context).getRatingLimit());
+            if (visible.isEmpty()) {
+                throw new IllegalStateException(loc.getValue(M_L.ERROR_COMMAND_NO_LOREBOOK));
+            }
+            for (Lorebook next : visible) {
                 books.add(next);
                 numbers.put(next.getId(), books.size());
-                queue.addAll(lorebookService.getSubbooks(next));
             }
+        }
+
+        /** The rating the lorebook has in the tree of the book, see {@link ContentGate#effective}. */
+        public ContentRating rating(Lorebook book) throws Exception {
+            return contentGate.effective(books.getFirst(), book);
+        }
+
+        /**
+         * Refuses to take lore out of one lorebook into another that is rated lower: a model that may not see the one would get
+         * it from the other.
+         */
+        public void requireNotLower(Lorebook from, Lorebook to) throws Exception {
+            ContentRating source = rating(from);
+            ContentRating target = rating(to);
+            if (!target.allows(source)) {
+                throw new IllegalArgumentException(String.format(loc.getValue(M_L.ERROR_COMMAND_LOWER_RATING),
+                        from.getName(), source.name(), to.getName(), target.name()));
+            }
+        }
+
+        /**
+         * Whether the lorebook has subbooks the caller does not see (above its content rating limit): such a lorebook can't be
+         * deleted, it would take them along.
+         */
+        public boolean hasHiddenSubbooks(Lorebook book) throws Exception {
+            for (Lorebook sub : lorebookService.getSubbooks(book)) {
+                if (!numbers.containsKey(sub.getId())) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** The number of the lorebook, 1 for the root. */

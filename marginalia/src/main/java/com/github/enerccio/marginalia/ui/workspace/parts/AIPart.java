@@ -97,7 +97,7 @@ public class AIPart implements WorkspaceComponent {
         titleSpan.addClassName(CssStyles.SECTION_TITLE);
 
         Button addModelButton = new Button(loc.getValue(M_L.LABEL_ADD_MODEL), event -> {
-            AIDialog dialog = new AIDialog();
+            AIDialog dialog = new com.github.enerccio.marginalia.ui.dialogs.MarginaliaAIDialog();
             dialog.setOnSave(this::refreshGrid);
             dialog.create();
             dialog.open();
@@ -145,7 +145,7 @@ public class AIPart implements WorkspaceComponent {
             actions.setSpacing(true);
 
             Button editButton = new Button(Solid.PEN.create(), event -> {
-                AIDialog dialog = new AIDialog(ai);
+                AIDialog dialog = new com.github.enerccio.marginalia.ui.dialogs.MarginaliaAIDialog(ai);
                 dialog.setOnSave(this::refreshGrid);
                 dialog.create();
                 dialog.open();

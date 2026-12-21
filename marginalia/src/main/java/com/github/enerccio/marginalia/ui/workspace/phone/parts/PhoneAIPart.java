@@ -87,7 +87,7 @@ public class PhoneAIPart implements WorkspaceComponent {
         mainLayout.setSpacing(true);
 
         Button addModelButton = new Button(loc.getValue(M_L.LABEL_ADD_MODEL), Solid.PLUS.create(), event -> {
-            AIDialog dialog = new AIDialog();
+            AIDialog dialog = new com.github.enerccio.marginalia.ui.dialogs.MarginaliaAIDialog();
             dialog.setOnSave(this::refreshGrid);
             dialog.create();
             dialog.open();
@@ -165,7 +165,7 @@ public class PhoneAIPart implements WorkspaceComponent {
                     @APILocals(name = "actions", type = HorizontalLayout.class)})
     private Component createActions(AI ai) {
         Button editButton = new Button(Solid.PEN.create(), event -> {
-            AIDialog dialog = new AIDialog(ai);
+            AIDialog dialog = new com.github.enerccio.marginalia.ui.dialogs.MarginaliaAIDialog(ai);
             dialog.setOnSave(this::refreshGrid);
             dialog.create();
             dialog.open();

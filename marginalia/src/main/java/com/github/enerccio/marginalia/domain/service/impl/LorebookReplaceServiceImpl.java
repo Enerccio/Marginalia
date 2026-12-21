@@ -47,6 +47,12 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
     @Override
     @CommonTxReadOnly
     public Plan plan(Lorebook lorebook, Options options, TaskProgress progress) throws Exception {
+        return plan(lorebook, options, null, progress);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Plan plan(Lorebook lorebook, Options options, java.util.Set<Long> lorebookIds, TaskProgress progress) throws Exception {
         Lorebook owned = owned(lorebook);
         TextSearch search = TextSearch.of(options.search(), options.replacement(), options.regex(), options.caseSensitive());
 
@@ -62,6 +68,10 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
         for (LorebookEntryService.EntryFulltext row : rows) {
             progress.checkCancelled();
             LorebookEntry entry = lorebookEntryService.find(row.entryId());
+            if (lorebookIds != null && (entry.getLorebook() == null || !lorebookIds.contains(entry.getLorebook().getId()))) {
+                progress.update(++done, rows.size());
+                continue;
+            }
             List<FieldChange> fields = EntityTextSearch.search(entry, search);
             if (!fields.isEmpty()) {
                 EntryChange change = new EntryChange(entry.getId(), fields);

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
@@ -303,6 +304,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         copy.setScanDepth(original.getScanDepth());
         copy.setOwnScanDepth(original.getOwnScanDepth());
         copy.setDescription(original.getDescription());
+        copy.setRating(original.getRating());
         if (original.getAttributes() != null) {
             copy.setAttributes(original.getAttributes().deepCopy());
         }
@@ -735,6 +737,9 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             if (StringUtils.isNotBlank(book.getDescription())) {
                 bookObj.addProperty("description", book.getDescription());
             }
+            if (book.getRating() != null) {
+                bookObj.addProperty("rating", book.getRating().name());
+            }
             addAttributes(bookObj, book);
             bookObj.add("tags", toJsonArray(tagRelationService.getTagsForObject(book)));
             JsonArray subbookRefs = new JsonArray();
@@ -909,6 +914,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
                 lorebook.setScanDepth(bookObj.get("scanDepth").getAsInt());
             }
             lorebook.setDescription(getString(bookObj, "description"));
+            lorebook.setRating(ContentRating.parse(getString(bookObj, "rating")));
             lorebook.setAgentic(agentic);
             lorebook.setAttributes(attributesOf(bookObj));
             // keep original uuid when free, so later restores link to this copy; a working copy is always new

@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
@@ -60,6 +62,7 @@ public class CommandMacros implements CommandMacroRunner {
     private final Manuscript manuscript;
     private final ChatMessage anchor;
     private final boolean refresh;
+    private final ContentRating limit;
 
     /**
      * The answers of this generation, so the same call is not run twice even when nothing can be kept (no part yet, the
@@ -80,6 +83,16 @@ public class CommandMacros implements CommandMacroRunner {
      */
     public CommandMacros(CommandService commandService, CommandScopes commandScopes, ChatMessageService chatMessageService,
                          Manuscript manuscript, ChatMessage anchor, boolean refresh) {
+        this(commandService, commandScopes, chatMessageService, manuscript, anchor, refresh, null);
+    }
+
+    /**
+     * @param limit the content rating limit of the model the template is rendered for (null for none): the commands see only the
+     *              lorebooks it allows
+     */
+    public CommandMacros(CommandService commandService, CommandScopes commandScopes, ChatMessageService chatMessageService,
+                         Manuscript manuscript, ChatMessage anchor, boolean refresh, ContentRating limit) {
+        this.limit = limit;
         this.commandService = commandService;
         this.commandScopes = commandScopes;
         this.chatMessageService = chatMessageService;
@@ -132,7 +145,7 @@ public class CommandMacros implements CommandMacroRunner {
     }
 
     private String execute(String commandName, List<String> arguments) throws Exception {
-        var run = commandService.executePositional(commandName, new ArrayList<>(arguments), false, commandScopes.forManuscript(manuscript));
+        var run = commandService.executePositional(commandName, new ArrayList<>(arguments), false, commandScopes.forManuscript(manuscript, limit));
         try {
             return text(run.get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
         } catch (TimeoutException e) {

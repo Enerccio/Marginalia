@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
@@ -192,6 +193,7 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         Lore lore = new Lore(new Book(context));
         Lore.Found found = entry(lore, handle);
         Lorebook target = lorebook == null ? found.book() : book(lore, lorebook);
+        lore.requireNotLower(found.book(), target);
         LorebookEntry copy = copyEntry(found.entry(), target, StringUtils.isBlank(name) ? found.entry().getName() : name.strip());
         answerEntry(context, copy);
     }
@@ -248,6 +250,7 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         if (into.entry().getId().equals(from.entry().getId())) {
             throw new IllegalArgumentException(loc.getValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF));
         }
+        lore.requireNotLower(from.book(), into.book());
         if (!confirmed(context, String.format(loc.getValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM),
                 from.entry().getName(), into.entry().getName()))) {
             return;
@@ -311,11 +314,14 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         List<LorebookEntry> sourceEntries = lore.entries(source);
         List<Lorebook> sourceSubbooks = lorebookService.getSubbooks(source);
         String copyName = StringUtils.isBlank(name) ? source.getName() : name.strip();
+        // the copy is rated as the source is where it is, also when that rating came from a lorebook above it
+        ContentRating rating = lore.rating(source);
         Lorebook copy = lorebookService.createSubbook(under, copyName);
         copy.setEnabled(source.isEnabled());
         if (source.getAttributes() != null && !source.getAttributes().isEmpty()) {
             copy.setAttributes(source.getAttributes().deepCopy());
         }
+        copy.setRating(rating);
         copy = lorebookService.save(copy);
         copyTags(source, copy);
         int entries = 0;
@@ -343,6 +349,10 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         }
         if (from.getId().equals(lore.book(null).getId())) {
             throw new IllegalArgumentException(loc.getValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK));
+        }
+        lore.requireNotLower(from, into);
+        if (lore.hasHiddenSubbooks(from)) {
+            throw new IllegalArgumentException(loc.getValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS));
         }
         List<LorebookEntry> entries = lore.entries(from);
         if (!confirmed(context, String.format(loc.getValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM), from.getName(), entries.size(),

@@ -43,7 +43,7 @@ public class ProcessLorebookStep extends GenerationStepBase {
                 List<String> manuscriptTags = tagRelationService.getTagsForObject(controller.getManuscript()).stream().map(Tag::getValue).toList();
                 InferenceService inferenceService = inferenceServices.forAIOrThrow(controller.getAi());
 
-                List<Lorebook> foundLorebooks = activationService.collectLorebooks(lorebook);
+                List<Lorebook> foundLorebooks = activationService.collectLorebooks(lorebook, controller.getAi());
 
                 controller.getProperties().put(GenerationProperties.LOREBOOKS, foundLorebooks);
                 log.debug("Lorebooks found: {}", foundLorebooks);

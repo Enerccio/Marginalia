@@ -899,6 +899,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "Merge lore entries");
         setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "Copy a lorebook");
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Merge lorebooks");
+        setValue(M_L.LABEL_CONTENT_RATING, "Content rating");
+        setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "Content rating limit");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1056,6 +1058,9 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ENUM_SUMMARY_SPLIT_CHAPTERS, "Chapters");
         setValue(M_L.ENUM_SUMMARY_SPLIT_PARTS, "Number of parts");
         setValue(M_L.ENUM_ANNOTATION_SOURCE_PHRASE, "Phrase watch list");
+        setValue(M_L.ENUM_CONTENT_RATING_GENERAL, "General");
+        setValue(M_L.ENUM_CONTENT_RATING_MATURE, "Mature");
+        setValue(M_L.ENUM_CONTENT_RATING_EXPLICIT, "Explicit");
 
         // --- ERROR ---
         setValue(M_L.ERROR_AI_NOT_SET, "Book is missing model.");
@@ -1148,6 +1153,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "The browser did not let the image be copied");
         setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "Something can't be merged into itself.");
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "The root lorebook can't be merged into another one; merge the other one into it.");
+        setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "The lorebook has subbooks above the content rating limit of the model; it can't be deleted or merged here.");
+        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "The lore of the lorebook %s (rated %s) can't go into the lorebook %s, which is rated %s: models that may not see the first would get it. Change the rating in the lorebook editor first.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Cannot select sub lorebook: cycle detected.");
@@ -1672,6 +1679,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "Commands, agents and the plot wizard can read and change this page. Switch it off for a page only you should see.");
         setValue(M_L.HELP_GLOBAL_NOTES, "Your notes, open beside whatever you are doing");
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: click to put it into the text");
+        setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "A model whose content rating limit is lower does not get this lorebook nor its subbooks: not in the generation, the summaries, the redrafts, nor through the commands of an agent.");
+        setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "Lorebooks rated above this limit, and their subbooks, are never sent to this model. Empty: no limit.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

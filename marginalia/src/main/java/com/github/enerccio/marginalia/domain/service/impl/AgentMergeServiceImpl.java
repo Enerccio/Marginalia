@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.collections.*;
 import com.github.enerccio.llm.commons.domain.collections.*;
 import com.github.enerccio.marginalia.domain.components.RevisionOrigin;
@@ -766,6 +767,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
             lorebook.setName(value(item, field(item, "name")));
             Field enabled = field(item, "enabled");
             lorebook.setEnabled(enabled == null || Boolean.parseBoolean(enabled.agent()));
+            Field rating = field(item, "rating");
+            if (rating != null) {
+                lorebook.setRating(ContentRating.parse(rating.agent()));
+            }
             setAttributes(item, lorebook);
             lorebook = lorebookService.save(lorebook);
             createdLorebooks.put(keyOf(item), lorebook);
@@ -810,6 +815,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
             }
             if (enabled != null) {
                 lorebook.setEnabled(Boolean.parseBoolean(enabled.agent()));
+            }
+            Field rating = field(item, "rating");
+            if (rating != null) {
+                lorebook.setRating(ContentRating.parse(rating.agent()));
             }
             setAttributes(item, lorebook);
             lorebook = lorebookService.save(lorebook);

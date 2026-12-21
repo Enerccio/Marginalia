@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.GenerationView;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 
 /**
  * What a command works on and who answers its questions: the book, the lorebooks of the book and the way to ask for a
@@ -71,6 +72,16 @@ public interface CommandScope extends BaseCommandScope {
      * when nothing does (an agent, a template, a command bar that is not in a story): the generation then runs with no page.
      */
     default GenerationView getGenerationView() {
+        return null;
+    }
+
+    /**
+     * The content rating limit of the model the results of the commands go to (see
+     * {@link com.github.enerccio.marginalia.domain.service.ContentGate}): for an agent the strictest limit of the models it can
+     * use. The lorebooks above it, and everything under them, are not in the cage: they are not listed nor found by their
+     * uuid, as if they did not exist. Null when there is no limit (the user at the command bar).
+     */
+    default ContentRating getRatingLimit() throws Exception {
         return null;
     }
 

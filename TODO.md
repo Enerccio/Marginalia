@@ -1065,3 +1065,12 @@ From a look over the feature list for what a writer would miss. Numbers continue
      later. Touches `tools/gpu-control`, llm-vaadin-commons (`domain/service/gpu`) and the GPU settings of both programs.
      A smaller step first, if wanted: `/llama/unload` waits until a model it would unload has no running request (the
      router's slots), which stops the mid-generation unloads without the platform changing.
+
+## Proposed 2026-12-21 (not reviewed by the author yet)
+
+109. **Content ratings: the rest of the gate.** The core sends lore through `ContentGate` (generation, summaries, annotations,
+     redrafts, the `command` macro, agents). Still unlimited: the plugins that build lore for a model themselves (image-generator
+     and manga-generator `buildLore`, story-tracker-common `StoryLore`, sidequery, arc-outline, character-tracker,
+     lore-generator) should call `collectLorebooks(root, ai)` / `ContentGate.visible` with the AI they send to. Later: a rating on
+     entries (or an explicit addendum next to a clean text), a rating on story parts and chapters (the story text itself goes to
+     the model too), and an auto-rating command for a local model.

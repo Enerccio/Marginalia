@@ -536,6 +536,7 @@ uuids; the overload with a `Collection<UuidPair>` also reports `ANNOTATION` pair
 | `description` | JSON (`@ExtendedAttribute`). One line shown under the header of the editor (`LorebookView`), the text next to the name in *Import from other user*. Copied by clone, export (`marshalLorebooks`, only when not blank), import and `importShared`. |
 | `scanDepth` | JSON (`@ExtendedAttribute`). How many passes search the content of the entries that were used for the filters of the others, `0` = never (the default). The lorebook a book uses decides it for its entries and its sub lorebooks, unless a sub lorebook has `ownScanDepth`; `LorebookActivationService.scanDepth` clamps it to `MAX_SCAN_DEPTH`. Copied by clone, export and import. |
 | `ownScanDepth` | JSON (`@ExtendedAttribute`). `Integer`, null = the scan depth of the lorebook the book uses (a negative value is stored as null): the depth for the entries of this lorebook while it is a sub lorebook, `0` = they are never found by the content of others. Copied by clone; exported (`ownScanDepth`, only when set) and imported. |
+| `rating` | JSON (`@ExtendedAttribute`). `ContentRating`, null = general (`setRating(GENERAL)` stores null): how explicit the lorebook is; a model whose limit is lower is never sent it nor anything under it (`ContentGate`). Copied by clone and `/copy-lorebook`; exported (`rating`, only when set), imported and merged from an agent's copy. |
 | `cachedEntries` | Transient; filled by `LorebookService.fillEntries` for generation and the editor. |
 
 ### `LorebookEntry`

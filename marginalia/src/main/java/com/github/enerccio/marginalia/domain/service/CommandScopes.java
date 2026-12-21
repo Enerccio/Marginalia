@@ -42,6 +42,12 @@ public interface CommandScopes extends CommandScopeSource {
     CommandScope forManuscript(Manuscript manuscript);
 
     /**
+     * {@link #forManuscript(Manuscript)} whose results go to a model with that content rating limit (null for none), see
+     * {@link CommandScope#getRatingLimit()}.
+     */
+    CommandScope forManuscript(Manuscript manuscript, com.github.enerccio.marginalia.domain.collections.ContentRating limit);
+
+    /**
      * The scope of a call of the HTTP API: the given book, as it is stored at the moment, or no book for a command that needs none.
      * Nobody can be asked: a question is answered with {@code confirm}, what the caller sent with the call.
      *

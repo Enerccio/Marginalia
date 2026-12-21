@@ -899,6 +899,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "로어 항목 병합");
         setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "로어북 복사");
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "로어북 병합");
+        setValue(M_L.LABEL_CONTENT_RATING, "콘텐츠 등급");
+        setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "콘텐츠 등급 한도");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1056,6 +1058,9 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.ENUM_SUMMARY_SPLIT_CHAPTERS, "챕터");
         setValue(M_L.ENUM_SUMMARY_SPLIT_PARTS, "파트 수");
         setValue(M_L.ENUM_ANNOTATION_SOURCE_PHRASE, "주의 문구 목록");
+        setValue(M_L.ENUM_CONTENT_RATING_GENERAL, "일반");
+        setValue(M_L.ENUM_CONTENT_RATING_MATURE, "성인");
+        setValue(M_L.ENUM_CONTENT_RATING_EXPLICIT, "노골적");
 
         // --- ERROR ---
         setValue(M_L.ERROR_AI_NOT_SET, "책에 모델이 없습니다.");
@@ -1148,6 +1153,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "브라우저가 이미지 복사를 허용하지 않았습니다");
         setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "자기 자신과는 병합할 수 없습니다.");
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "루트 로어북은 다른 로어북에 병합할 수 없습니다. 다른 쪽을 루트에 병합하세요.");
+        setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "이 로어북에는 모델의 콘텐츠 등급 한도를 넘는 하위 로어북이 있어 여기서는 삭제하거나 병합할 수 없습니다.");
+        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "로어북 %s(등급 %s)의 내용은 로어북 %s(등급 %s)(으)로 옮길 수 없습니다. 앞의 로어북을 볼 수 없는 모델이 받게 됩니다. 먼저 로어북 편집기에서 등급을 바꾸세요.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "하위 로어북을 선택할 수 없습니다: 순환이 감지되었습니다.");
@@ -1672,6 +1679,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "명령, 에이전트, 줄거리 마법사가 이 페이지를 읽고 변경할 수 있습니다. 나만 봐야 하는 페이지는 끄세요.");
         setValue(M_L.HELP_GLOBAL_NOTES, "무엇을 하든 옆에 열어 두는 메모");
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: 클릭하면 본문에 넣습니다");
+        setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "콘텐츠 등급 한도가 더 낮은 모델은 이 로어북과 하위 로어북을 받지 않습니다. 생성, 요약, 다시 쓰기에서도, 에이전트의 명령으로도 받지 않습니다.");
+        setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "이 한도보다 높은 등급의 로어북과 그 하위 로어북은 이 모델에 보내지지 않습니다. 비워 두면 한도가 없습니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

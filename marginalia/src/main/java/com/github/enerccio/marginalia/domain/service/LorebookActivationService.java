@@ -8,6 +8,8 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LorebookEntryVerdict;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
 
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import java.util.List;
 import java.util.Map;
 
@@ -134,6 +136,17 @@ public interface LorebookActivationService {
      * (with their subbooks) left out - with their entries filled in ({@code getCachedEntries}, the tags of the entries).
      */
     List<Lorebook> collectLorebooks(Lorebook root) throws Exception;
+
+    /**
+     * {@link #collectLorebooks(Lorebook)} for a model with that limit: the lorebooks rated above it, and everything under them,
+     * are left out too (see {@link ContentGate}). Use it for lore that goes into a request to a model.
+     *
+     * @param limit the limit of the model ({@link ContentGate#limitOf}), null for none
+     */
+    List<Lorebook> collectLorebooks(Lorebook root, ContentRating limit) throws Exception;
+
+    /** {@link #collectLorebooks(Lorebook, ContentRating)} with the limit of the AI. */
+    List<Lorebook> collectLorebooks(Lorebook root, AI ai) throws Exception;
 
     /**
      * The entries of the lorebooks in the order they are used: by {@code order}, the older first inside one.
@@ -338,5 +351,11 @@ public interface LorebookActivationService {
      * @return the lore, empty when no entry is used; null when the book has no lorebook (nothing to refresh from)
      */
     String currentBackgroundLore(Manuscript manuscript, ChatMessage part) throws Exception;
+
+    /**
+     * {@link #currentBackgroundLore(Manuscript, ChatMessage)} for the AI the lore is sent to: the lorebooks above its limit
+     * are left out (see {@link ContentGate}).
+     */
+    String currentBackgroundLore(Manuscript manuscript, ChatMessage part, AI ai) throws Exception;
 
 }

@@ -342,6 +342,8 @@
 
     <bean class="com.github.enerccio.marginalia.domain.service.impl.LorebookReplaceServiceImpl" />
 
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.ContentGateImpl" />
+
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.TokenizerServiceImpl" />
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.ManualServiceImpl" init-method="load" />

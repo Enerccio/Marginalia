@@ -876,8 +876,10 @@ public class LoreEntryWriteCommands extends LorebookWriteSupport {
 
     private void moveLoreEntry(CommandContext context, String handle, String lorebook) throws Exception {
         Lore lore = new Lore(new Book(context));
-        LorebookEntry entry = entry(lore, handle).entry();
+        Lore.Found found = entry(lore, handle);
+        LorebookEntry entry = found.entry();
         Lorebook target = book(lore, lorebook);
+        lore.requireNotLower(found.book(), target);
         answer(context, new LorebookEntryService.EntrySaved(lorebookEntryService.move(entry, target), java.util.List.of()));
     }
 

@@ -240,6 +240,14 @@ so the user is told which agent holds it instead of getting an error later. A ch
 The **lorebooks** are locked with the book, because the run works on a copy of them and the copy is compared with the lorebooks as they were: the lorebook the book links and its subbooks, however deep (`AgentRunService.findLockingRun(Lorebook)` / `checkNotLocked(Lorebook)`, which throw `LorebookLockedException`, a `ManuscriptLockedException`; the working copies of agents are never locked). `LorebookService` and `LorebookEntryService` check it in `save` and `delete`. A lorebook has no screen of its own to tell the user, so `LorebookView` shows a locked lorebook with the `PhoneLorebookView` (nothing else of the screen), which says which agent holds it and changes nothing; both views read the lock again on **Refresh**. The tags of a lorebook are not locked.
 
 
+## Content ratings
+
+An agent sees only the lorebooks of its working copy that all of its models may be sent: `CommandScope.getRatingLimit()` of the `RunScope` is the
+strictest limit (`ContentGate.strictest`) of the AIs of all its profiles, and of the model of the book when `useAgentModel` is off. The copy keeps the
+ratings (`rating` is written by `marshalLorebooks` and read by `importLorebooks`), the hidden lorebooks stay in it untouched, so the merge finds no change
+of them. `rating` is one of the `MergeDiff.LOREBOOK_FIELDS`: a lorebook the agent made (`/copy-lorebook` rates it) is taken over with its rating.
+See [Commands](commands/index.md) for the cage.
+
 ## Lorebook agents
 
 An agent works on a book (`Agent.manuscript`) or on a lorebook (`Agent.lorebook`, column `lorebook_id`, V36; `isLorebookAgent()`), never

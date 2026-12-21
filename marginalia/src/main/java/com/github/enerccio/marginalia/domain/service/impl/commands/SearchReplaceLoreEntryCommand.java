@@ -6,6 +6,8 @@ import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.LorebookReplaceService;
 import com.github.enerccio.marginalia.domain.service.LorebookService;
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.llm.commons.domain.service.search.replace.TextSearch.InvalidSearchException;
@@ -17,6 +19,8 @@ import com.github.enerccio.marginalia.utils.CommandUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 
 /**
@@ -31,6 +35,9 @@ import java.util.concurrent.CancellationException;
 public class SearchReplaceLoreEntryCommand implements LorebookAgentCommands {
 
     static final String NAME = "search-replace-lore-entries";
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private LorebookReplaceService replaceService;
@@ -168,8 +175,17 @@ public class SearchReplaceLoreEntryCommand implements LorebookAgentCommands {
         context.setStatus(loc.getValue(M_L.MSG_COMMAND_SEARCHING));
         LorebookReplaceService.Plan plan;
         try {
+            // a caller with a content rating limit searches only the lorebooks it sees
+            ContentRating limit = CommandScope.of(context).getRatingLimit();
+            Set<Long> visible = null;
+            if (limit != null) {
+                visible = new HashSet<>();
+                for (Lorebook book : contentGate.visible(lorebook, limit)) {
+                    visible.add(book.getId());
+                }
+            }
             plan = replaceService.plan(lorebook, new LorebookReplaceService.Options(search, replacement, regex,
-                    caseSensitive), SearchReplaceCommands.progress(context));
+                    caseSensitive), visible, SearchReplaceCommands.progress(context));
         } catch (CancellationException e) {
             return;
         } catch (InvalidSearchException e) {

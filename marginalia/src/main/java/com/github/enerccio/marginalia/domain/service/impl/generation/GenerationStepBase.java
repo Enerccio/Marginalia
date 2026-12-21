@@ -38,6 +38,9 @@ public abstract class GenerationStepBase implements GenerationStep {
     protected Localization loc;
 
     @Autowired
+    protected com.github.enerccio.marginalia.domain.service.ContentGate contentGate;
+
+    @Autowired
     protected ManuscriptService manuscriptService;
 
     @Autowired
@@ -272,7 +275,8 @@ public abstract class GenerationStepBase implements GenerationStep {
         // {{command::...}}: the answers are kept with the part this one continues from, a regenerate and a swipe ask again
         GenerationRequestType requestType = controller.getRequest().getRequestType();
         context.setCommandRunner(new CommandMacros(commandService, commandScopes, chatMessageService, manuscript, anchor,
-                requestType == GenerationRequestType.REGENERATE || requestType == GenerationRequestType.SWIPE));
+                requestType == GenerationRequestType.REGENERATE || requestType == GenerationRequestType.SWIPE,
+                contentGate.limitOf(controller.getAi())));
         log.debug("Template context created, variables: {}", context.getVariables());
         return context;
     }

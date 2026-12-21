@@ -198,6 +198,9 @@ public class LorebookWriteCommands extends LorebookWriteSupport {
         if (book.getId().equals(lore.book(null).getId())) {
             throw new IllegalArgumentException(loc.getValue(M_L.ERROR_COMMAND_CANNOT_DELETE_ROOT_LOREBOOK));
         }
+        if (lore.hasHiddenSubbooks(book)) {
+            throw new IllegalArgumentException(loc.getValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS));
+        }
         int entries = lore.entries(book).size();
         if (!confirmed(context, String.format(loc.getValue(M_L.MSG_COMMAND_DELETE_LOREBOOK_CONFIRM), book.getName(), entries))) {
             return;

@@ -560,6 +560,15 @@ on. You make and run it on the **Lorebook agents** tab, and everything else is a
   want into the lorebook. No backup of a book is made: an entry or a lorebook that is deleted goes to the trash.
 - **Deleting the lorebook** deletes its agent.
 
+## Content ratings
+
+An agent gets only the lore that every model it may talk to is allowed to get: its models (the main one and those of
+its [sub-agents](#sub-agents)), and the model of the book when it doesn't use its own. The strictest
+**Content rating limit** among them decides (see [Content ratings](lorebooks/lorebooks.md#content-ratings)). The
+lorebooks rated above it stay in the working copy as they are, but the agent doesn't see them: it can't list, read,
+search, change or delete them, and the review shows no change of them. An agent whose models have no limit sees
+everything.
+
 ## Lore notes of an imported book
 
 After you [import](books/story-editor.md#after-an-import) a manuscript the application offers an agent that takes the lore of the book:

@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.domain.model.impl;
 
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
@@ -52,6 +53,19 @@ public class Lorebook extends ExtendableEntity {
     @Transient
     @ExtendedAttribute
     private Integer ownScanDepth;
+
+    // how explicit the lorebook is; a model whose limit is lower does not see it nor its subbooks. Null = general
+    @Transient
+    @ExtendedAttribute
+    private ContentRating rating;
+
+    public ContentRating getRating() {
+        return rating;
+    }
+
+    public void setRating(ContentRating rating) {
+        this.rating = rating == ContentRating.GENERAL ? null : rating;
+    }
 
     public String getName() {
         return name;

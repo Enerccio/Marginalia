@@ -42,6 +42,7 @@ Below the toolbar are the settings of the selected lorebook:
 | **Tags** | Tags of the whole lorebook; they count as tags of each of its entries, see [Tags](entries.md#tags). |
 | **Scan depth** | `0` to `5`: how many times the content of the entries that were used is searched for the filters of the other entries, see [Entries brought in by other entries](entries.md#entries-brought-in-by-other-entries). It counts for the entries of the lorebook a book uses and for those of its sub lorebooks, unless a sub lorebook has its own depth (next row). |
 | **Scan depth as a sub lorebook** | Empty, or `0` to `5`: the scan depth for the entries of this lorebook while it is a sub lorebook of the one a book uses. Empty means the scan depth of that lorebook, `0` that the entries of this lorebook are never found by the content of others. |
+| **Content rating** | **General**, **Mature** or **Explicit**: how explicit the lorebook is. A model whose content rating limit is lower never gets this lorebook nor its sub lorebooks, see [Content ratings](#content-ratings). |
 | **Enabled** | When unchecked, the lorebook contributes nothing - neither its entries nor those of its sub lorebooks. |
 | **Share with other users** | When checked, other users can look at the lorebook and import a copy, see [below](#sharing-a-lorebook). Off for a new lorebook. |
 
@@ -214,6 +215,41 @@ on; parts that were already written keep the lore they were written with.
 
 The entries of all included lorebooks are put together and sorted by their [order](entries.md#order-and-insertion),
 regardless of which lorebook they come from.
+
+## Content ratings
+
+Some providers refuse explicit content, or you may not want to send it to them, while a model on your own server may
+get everything. Content ratings let one lorebook serve both: keep the explicit parts in their own sub lorebooks, rate
+them, and give the models a limit.
+
+- Each lorebook has a **Content rating** in the [editor](#the-lorebook-editor): **General** (the default), **Mature**
+  or **Explicit**.
+- Each model has a **Content rating limit** in its [settings](../inference-providers.md#adding-a-provider); empty
+  means no limit.
+- A model never gets a lorebook rated above its limit, nor anything under that lorebook. That holds for every sub lorebook
+  below it, however deep, also one that is a sub lorebook of a lorebook the model sees as well.
+
+A typical setup:
+
+```
+"Saga"                     General
+ ├─ "Characters"           General    what everyone may read
+ │   └─ "Characters (18+)" Explicit   the explicit side of the same people
+ └─ "Places"               General
+```
+
+A cloud model with the limit **General** writes with *Saga*, *Characters* and *Places*; a local model without a limit
+gets *Characters (18+)* as well.
+
+The limit counts wherever lore goes to a model: the [generation](../books/story-editor.md), summaries, annotations and
+redrafts, templates that run a command, and [agents](../agents.md#content-ratings). An agent sees only what all of its
+models may get: the lorebooks above that are not in its lists, its searches or its replaces, and it can't open them
+by their handle. It also can't delete or merge a lorebook that has such sub lorebooks.
+
+Lore never moves to a lorebook rated lower than the one it comes from: moving, copying or merging an entry or a
+lorebook into a lower rated one is refused, so change the rating first if you mean it. A lorebook copied by an agent
+gets the rating its original had where it was (also when it came from a lorebook above it). The rating goes along with
+clones, exports, imports, backups and agents' working copies.
 
 ## Disabling and deleting
 

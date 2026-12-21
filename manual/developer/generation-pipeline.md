@@ -156,7 +156,8 @@ Events: `BEFORE_PREPARE_CONSTANT_DATA`, `AFTER_STATIC_TEMPLATE_DATA`, `AFTER_PRE
 Skipped when the book has no lorebook. Otherwise:
 
 1. **Collect lorebooks**: the book's lorebook and, breadth-first, all its sub-lorebooks. Deleted and disabled
-   lorebooks are skipped together with their sub-lorebooks; each lorebook is used once, so cycles are harmless. Each
+   lorebooks are skipped together with their sub-lorebooks, and so are the lorebooks rated above the content rating limit of
+   the AI of the generation (`collectLorebooks(root, ai)`, see `ContentGate`); each lorebook is used once, so cycles are harmless. Each
    is loaded with `LorebookService.fillEntries` (entries with their effective tags) and detached.
 2. **Order entries** of all collected lorebooks by `ordinal` (ascending), then by creation time.
 3. **Activate** each entry - an entry is active when all of these hold:
