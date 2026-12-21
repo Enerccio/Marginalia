@@ -12,15 +12,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Agent commands (Admin).** A new tab maps commands to the kinds of agents: Book agents (every command by default) and
   Lorebook agents (by default the lorebook commands of the application and its plugins). An administrator can give lorebook
   agents commands that work without a story, such as the name generators, or keep a command from book agents; the choice stays
-  when the extension is installed again. Plugins: `CommandFunctions.admitted(agent)` is replaced by
-  `AgentCommandBundles.admitted(commandBundleService, agent)` (`CommandFunctions.forAgent(..., admit)` takes the filter);
-  `LorebookAgentCommands` suites are the defaults of the lorebook bundle.
+  when the extension is installed again. Plugins: `AgentCommandBundles.admitted(commandBundleService, agent)` gives the
+  commands of an agent (`CommandFunctions.forAgent(..., admit)` takes the filter); `LorebookAgentCommands` suites are the
+  defaults of the lorebook bundle.
 - **Clear ended runs.** The closed panel of the runs has a button that closes all the runs that ended at once.
 - **Global notes.** A button in the corner of every screen opens your own notes beside whatever is open (the page and its
   dialogs make room for them; from the bottom on a phone; the width you drag them to is remembered). The notes are a small
   wiki: a page is shown to read with its `[[links]]` to follow and the pages that link to it, with tabs to edit it, to list
   all pages and to search all your pages (also those of books). Links can lead to another book's pages (`[[<book uuid>:Title]]`)
-  or to the global notes (`[[global:Title]]`); typing `[[` suggests the pages, the global notes and your books (with their folders), and picking a book puts in its uuid. Images can be uploaded to a page; they are listed under its text in the editor, and a click puts one into the text; the copy button on an image puts the picture into the clipboard. New entity `Page` (migration V35), the pages of a book are in its backups and
+  or to the global notes (`[[global:Title]]`); typing `[[` suggests the pages, the global notes and your books (with their
+  folders), and picking a book puts in its uuid. Images can be uploaded to a page; they are listed under its text in the
+  editor, and a click puts one into the text; the copy button on an image puts the picture into the clipboard. New entity `Page` (migration V35), the pages of a book are in its backups and
   copies and are purged with it; plugins can show the pages of their objects with `PagesBrowser` and `PageService`
   (platform: `JavascriptLibrary.resizableSideDrawer` and `linkClickEventData`).
 - **Lorebook agents** (experimental). An agent can work on a lorebook and its sub-lorebooks instead of a book: it runs on a
@@ -28,8 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   changes are reviewed and taken over into the lorebook like a book agent's (the sync on resume included). They have a tab of
   their own, **Lorebook agents**; the agents of books are now on **Book agents**. Migration V36 (`agents.lorebook_id`).
   Plugins: a command suite marks itself for lorebook agents with `LorebookAgentCommands` (every suite that extends
-  `LorebookWriteSupport` already is), `CommandFunctions.admitted(agent)` and `CommandFunctions.create(..., cage, admit)` filter
-  the commands of an agent, `AgentPart(workspace, phone, lorebooks)`, `AgentDialog(boolean)`, `AgentCopyView.setLorebooksOnly`.
+  `LorebookWriteSupport` already is), `CommandFunctions.create(..., cage, admit)` filters the commands of an agent, `AgentPart(workspace, phone, lorebooks)`, `AgentDialog(boolean)`, `AgentCopyView.setLorebooksOnly`.
 - **Copying and merging lore.** New commands `copy-lore-entry`, `merge-lore-entries` (the keys, tags and texts of both into one,
   the other deleted), `copy-lorebook` (with its entries) and `merge-lorebooks` (the entries and sub-lorebooks of one moved into
   the other, which is then deleted), for the command bar and for agents.
@@ -85,7 +86,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- **Keyboard shortcuts**: the table in the settings starts with the actions of the story editor again, not with those of its menus.
+- **Keyboard shortcuts**: the table in the settings starts with the actions of the story editor again, not with
+  those of its menus.
 
 ## [1.12.0] - 2026-12-14
 
