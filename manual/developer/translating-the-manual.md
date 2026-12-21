@@ -17,7 +17,7 @@ incremental: only the pages whose English source changed since they were transla
 ```sh
 python3 tools/manual_i18n.py status                          # per language: current / outdated / missing pages
 python3 tools/manual_i18n.py translate --lang de --dry-run   # what would be sent (pages, requests, words)
-python3 tools/manual_i18n.py translate --lang de             # missing and outdated pages (haiku by default, --model sonnet ...)
+python3 tools/manual_i18n.py translate --lang de             # missing and outdated pages (sonnet by default, --model haiku ...)
 python3 tools/manual_i18n.py translate --lang de --only user/books/prompts --limit 3 --jobs 2
 python3 tools/manual_i18n.py usage --lang de                  # tokens and cost per translated page (build/i18n-usage/, not tracked)
 python3 tools/manual_i18n.py glossary --lang de user/books/prompts.md   # the UI labels the model is told to use
