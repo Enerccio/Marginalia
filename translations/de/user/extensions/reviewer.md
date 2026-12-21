@@ -1,58 +1,60 @@
 ---
-label: Reviewer
+label: Rezensent
 order: 2
 ---
 
-# Reviewer
+# Rezensent
 
-Lässt das Modell begutachten, was du geschrieben hast: Reaktionen von Lesern, die Kritik eines Lektors, eine Prüfung auf Widersprüche – was immer du im Prompt verlangst. Reviews werden beim Teil gespeichert, neben der Geschichte, und werden nie Teil des Buchs.
+Lässt das Modell prüfen, was du geschrieben hast: Leserreaktionen, die Kritik eines Lektors, eine Kontinuitätsprüfung – was immer du ihm als Prompt vorgibst. Rezensionen werden beim Abschnitt gespeichert, neben der Geschichte, und werden nie Teil des Buches.
 
-![Ein Review eines Teils der Geschichte](../../images/plugin-reviewer.png)
+![Die Rezension eines Abschnitts der Geschichte](../../images/plugin-reviewer.png)
 
 <a id="reviewing-a-part"></a>
 
-## Einen Teil begutachten
+## Einen Abschnitt prüfen
 
-Das Menü (☰) jedes Teils im [Story-Editor](../books/story-editor.md) erhält ein Untermenü **Review**:
+Das Menü (☰) jedes Abschnitts im [Story-Editor](../books/story-editor.md) bekommt ein Untermenü **Prüfen**:
 
 | Eintrag | |
 |---|---|
-| **View / Generate Review** | Öffnet den Review-Dialog. Hat der Teil noch kein Review, wird sofort eines erzeugt. |
-| **Advanced Options** | Öffnet die [erweiterten Optionen](#advanced-options) und erzeugt dann ein Review damit. |
-| **Delete Review** | Entfernt alle Reviews des Teils. |
-| **View / Generate Thread** | Öffnet den [Review-Thread](#review-threads) des Teils. Hat der Teil noch keinen, wird sofort einer geschrieben. |
-| **Thread: Advanced Options** | Die [erweiterten Optionen](#advanced-options) eines Threads; danach wird ein neuer Thread damit geschrieben. |
-| **Delete Threads** | Entfernt alle Threads des Teils. |
+| **Rezension anzeigen / generieren** | Öffnet den Rezensionsdialog. Hat der Abschnitt noch keine Rezension, wird sofort eine generiert. |
+| **Erweiterte Optionen** | Öffnet die [erweiterten Optionen](#advanced-options) und generiert dann mit ihnen eine Rezension. |
+| **Rezension löschen** | Entfernt alle Rezensionen des Abschnitts. |
+| **Thread anzeigen / generieren** | Öffnet den [Rezensions-Thread](#review-threads) des Abschnitts. Hat der Abschnitt noch keinen, wird sofort einer geschrieben. |
+| **Thread: Erweiterte Optionen** | Die [erweiterten Optionen](#advanced-options) eines Threads; schreibt dann mit ihnen einen neuen Thread. |
+| **Threads löschen** | Entfernt alle Threads des Abschnitts. |
 
-Im Review-Dialog:
+Im Rezensionsdialog:
 
-- mit **‹** / **›** blätterst du durch die Reviews des Teils; **›** beim letzten Review erzeugt ein neues;
-- **Stop generating** unterbricht das Review, das gerade geschrieben wird;
-- klicke auf den Text eines Reviews, um ihn zu bearbeiten; er wird gespeichert, sobald du außerhalb des Felds klickst;
-- *Thinking Process* zeigt die Überlegungen von [Reasoning-Modellen](../inference-providers.md#reasoning-models);
-- **Close** schließt den Dialog.
+- **‹** / **›** blättern durch die Rezensionen des Abschnitts; **›** bei der letzten Rezension generiert eine neue;
+- **Generierung stoppen** bricht die Rezension ab, die gerade geschrieben wird;
+- klicke auf den Text einer Rezension, um ihn zu bearbeiten; er wird gespeichert, sobald du außerhalb des Feldes klickst;
+- *Denkprozess* zeigt die Überlegungen von [Reasoning-Modellen](../inference-providers.md#reasoning-models);
+- **Schließen** schließt den Dialog.
 
-## Review-Threads
+<a id="review-threads"></a>
 
-Ein Review-Thread ist das Review in Form einer Forumsdiskussion und sieht auch so aus: der Beitrag des Autors, der um Feedback bittet, dann die Kommentare der Leser, mit Antworten, die unter den jeweiligen Kommentaren eingerückt sind, samt Benutzernamen, Punktzahlen und Flairs. Das Modell schreibt nur die Namen, Punktzahlen, Flairs und Texte; die Avatare, Zeitangaben und Schaltflächen denkt sich das Plugin aus (nur die Schaltfläche **−** und die Linie links neben einem Kommentar haben eine Funktion: Sie klappen den Kommentar und seine Antworten ein).
+## Rezensions-Threads
 
-![Ein Review-Thread: der Beitrag des Autors und die verschachtelten Kommentare der Leser](../../images/plugin-reviewer-thread.png)
+Ein Rezensions-Thread ist die Rezension als Forendiskussion, auch so dargestellt: der Beitrag des Autors, der um Feedback bittet, dann die Kommentare der Leser, Antworten eingerückt unter den Kommentaren, auf die sie antworten, mit Benutzernamen, Punktzahlen und Flairs. Das Modell schreibt nur die Namen, Punktzahlen, Flairs und Texte; die Avatare, die Zeitangaben und die Schaltflächen denkt sich das Plugin aus (nur die Schaltfläche **−** und die Linie links neben einem Kommentar bewirken etwas: Sie klappen den Kommentar und seine Antworten ein).
 
-Ein neuer Thread wird in Anfragen zu je einigen Kommentaren geschrieben (*Comments per request*), bis er so viele hat, wie unter *Comments in a new thread* angegeben; der Dialog zeigt die Kommentare, während sie entstehen. Danach:
+![Ein Rezensions-Thread: der Beitrag des Autors und die verschachtelten Kommentare der Leser](../../images/plugin-reviewer-thread.png)
 
-- **Generate more** startet eine weitere Anfrage: Das Modell erhält den bisherigen Thread und schreibt neue Kommentare zum Beitrag oder Antworten auf beliebige Kommentare, auch tief in einer Diskussion. Die hinzugefügten Kommentare sind bis zur nächsten Anfrage als **new** markiert;
-- mit **‹** / **›** blätterst du durch die Threads des Teils; **›** beim letzten schreibt einen neuen Thread;
-- **Stop generating** bricht die Anfrage ab; was sie gerade geschrieben hat, wird verworfen, und der Thread bleibt, wie er war.
+Ein neuer Thread wird in Anfragen zu je einigen Kommentaren (*Kommentare pro Anfrage*) geschrieben, bis er *Kommentare eines neuen Threads* erreicht hat; der Dialog zeigt die Kommentare, während sie geschrieben werden. Danach gilt:
 
-Der Thread verwendet dasselbe Modell, dasselbe Protokoll und denselben Kontext der Geschichte wie ein Review (siehe unten), mit dem **Thread Prompt** des Profils als Anfrage. Das Plugin fügt nach dem Prompt das Format der Antwort an (JSON mit dem Beitrag und den Kommentaren), sodass der Prompt nur beschreibt, worum es im Thread geht: die Leser, ihre Stimmung, worüber sie diskutieren. Das Modell muss JSON schreiben können; ein Anbieter, der ein JSON-Schema annimmt, wird aufgefordert, sich daran zu halten.
+- **Mehr generieren** stellt eine weitere Anfrage: Das Modell erhält den bisherigen Thread und schreibt neue Kommentare zum Beitrag oder Antworten auf beliebige Kommentare, auch tief in einer Diskussion. Die hinzugefügten Kommentare sind bis zur nächsten Anfrage als **neu** markiert;
+- **‹** / **›** blättern durch die Threads des Abschnitts; **›** beim letzten schreibt einen neuen Thread;
+- **Generierung stoppen** bricht die Anfrage ab; was sie gerade geschrieben hat, wird verworfen, und der Thread bleibt, wie er war.
+
+Der Thread verwendet dasselbe Modell, dasselbe Protokoll und denselben Story-Kontext wie eine Rezension (siehe unten), mit dem **Thread-Prompt (Benutzer)** des Profils als Anfrage. Das Plugin fügt nach dem Prompt das Format der Antwort an (JSON des Beitrags und der Kommentare), sodass der Prompt nur sagt, worum es im Thread geht: die Leser, ihre Stimmung, worüber sie diskutieren. Das Modell muss JSON schreiben können; ein Anbieter, der ein JSON-Schema annimmt, wird angewiesen, sich daran zu halten.
 
 <a id="what-the-model-gets"></a>
 
-## Was das Modell erhält
+## Was das Modell bekommt
 
-Standardmäßig verwendet das Review **denselben Prompt, aus dem der Teil geschrieben wurde** (*Use standard prompt info*): den System-Prompt mit der Lore und den Zusammenfassungen, die früheren Teile, dann den Teil selbst und schließlich den Review-Prompt. Das Modell begutachtet den Teil also mit dem vollständigen Kontext der Geschichte.
+Standardmäßig verwendet die Rezension **denselben Prompt, aus dem der Abschnitt geschrieben wurde** (*Standard-Promptinfo verwenden*): den System-Prompt mit dem Lore und den Zusammenfassungen, die früheren Abschnitte, dann den Abschnitt selbst und zuletzt den Rezensions-Prompt. Das Modell prüft den Abschnitt mit dem vollen Kontext der Geschichte.
 
-Der **Pre-Prompt** des Profils steht, falls gesetzt, als Systemnachricht ganz am Anfang.
+Der **Vorprompt** des Profils steht, falls gesetzt, als Systemnachricht am Anfang.
 
 <a id="advanced-options"></a>
 
@@ -60,50 +62,50 @@ Der **Pre-Prompt** des Profils steht, falls gesetzt, als Systemnachricht ganz am
 
 | Option | |
 |---|---|
-| **Prompt Override** | Ein anderer Review-Prompt für dieses Review. Ist zunächst mit dem Prompt des Profils ausgefüllt. |
-| **Use standard prompt info** | An: der Prompt, aus dem der Teil geschrieben wurde, wie oben. Aus: nur die Teile der Geschichte, mit den folgenden Optionen. |
-| **Include Lorebook** | (nur wenn aus) Fügt die Lore hinzu, die beim Schreiben des Teils aktiv war. |
-| **With summaries** | (nur wenn aus) Sendet zuerst die [Zusammenfassungen](../books/summaries.md) der Geschichte, dann die Teile nach der neuesten Zusammenfassung, so wie bei einer Generierung: Der Teil mit der neuesten Zusammenfassung und alles davor werden durch die Zusammenfassungen vertreten. Die Zusammenfassungen belegen zuerst ihren Platz im Token-Limit, die Teile erhalten den Rest, die neuesten zuerst. Eine Zusammenfassung, deren Geschichte nach ihrer Erstellung geändert wurde, wird nicht gesendet (das Review entfernt sie nicht). Aus: keine Zusammenfassungen, so viele der letzten Teile, wie hineinpassen. |
-| **Send original text** | Wird nur angezeigt, wenn ein Übersetzer ([Real Language Translator](real-language-translator.md), [Conlang Translator](conlang-translator.md)) geladen ist. Aus: Das Review liest das Englisch hinter der übersetzten wörtlichen Rede, wie jedes Modell. An: Der begutachtete Teil (und, wenn *Use standard prompt info* aus ist, auch die früheren Teile) wird so gesendet, wie er gespeichert ist, mit der wörtlichen Rede in der Übersetzung. Der Prompt, aus dem der Teil geschrieben wurde (*Use standard prompt info* an), wurde aus dem Englischen aufgebaut und bleibt so. |
-| **Token Limit** | (nur wenn aus) Wie viele Token der Geschichte gesendet werden: die Teile bis einschließlich des begutachteten, die neuesten zuerst, so viele, wie hineinpassen. Ist zunächst mit dem Platz ausgefüllt, den das Modell für den Prompt hat. |
-| **Comments in a new thread**, **Comments per request** | (nur bei Threads) Wie im [Profil](#profiles), für diesen Thread. |
+| **Prompt überschreiben** | Ein anderer Rezensions-Prompt für diese Rezension. Anfangs steht darin der Prompt des Profils. |
+| **Standard-Promptinfo verwenden** | An: der Prompt, aus dem der Abschnitt geschrieben wurde, wie oben. Aus: nur die Abschnitte der Geschichte, mit den Optionen unten. Wenn das Modell der Rezension eine [Grenze für die Inhaltseinstufung](../lorebooks/lorebooks.md#content-ratings) hat, die unter der mancher Lorebooks des Buches liegt, wird der gespeicherte Prompt nicht gesendet (er könnte deren Lore enthalten): Schalte dies aus, und die Rezension erhält nur das Lore, das das Modell bekommen darf. |
+| **Lorebook einbeziehen** | (nur bei Aus) Fügt das Lore hinzu, das aktiv war, als der Abschnitt geschrieben wurde. |
+| **Mit Zusammenfassungen** | (nur bei Aus) Sendet zuerst die [Zusammenfassungen](../books/summaries.md) der Geschichte, dann die Abschnitte nach der neuesten Zusammenfassung, so wie bei einer Generierung: Der Abschnitt mit der neuesten Zusammenfassung und alles davor werden durch die Zusammenfassungen vertreten. Die Zusammenfassungen nehmen sich ihren Platz zuerst aus dem Token-Limit, die Abschnitte bekommen den Rest, die neuesten zuerst. Eine Zusammenfassung, deren Geschichte nach ihrer Erstellung geändert wurde, wird nicht gesendet (die Rezension entfernt sie nicht). Aus: keine Zusammenfassungen, so viele der letzten Abschnitte, wie hineinpassen. |
+| **Originaltext senden** | Wird nur angezeigt, wenn ein Übersetzer ([Real Language Translator](real-language-translator.md), [Conlang Translator](conlang-translator.md)) geladen ist. Aus: Die Rezension liest das Englische hinter der übersetzten Rede, wie jedes Modell. An: Der geprüfte Abschnitt (und, wenn *Standard-Promptinfo verwenden* aus ist, die früheren Abschnitte) wird so gesendet, wie er gespeichert ist, mit der Rede in der Übersetzung. Der Prompt, aus dem der Abschnitt geschrieben wurde (*Standard-Promptinfo verwenden* an), wurde aus dem Englischen erstellt und bleibt so. |
+| **Token-Limit** | (nur bei Aus) Wie viele Token der Geschichte gesendet werden: die Abschnitte bis einschließlich des geprüften, die neuesten zuerst, so viele wie hineinpassen. Anfangs steht darin der Platz, den das Modell für den Prompt hat. |
+| **Kommentare eines neuen Threads**, **Kommentare pro Anfrage** | (nur Threads) Wie im [Profil](#profiles), für diesen Thread. |
 
-Ist *Use standard prompt info* aus, zeigt der Dialog die Größe der Anfrage an (*Total tokens*). **Generate** öffnet den Review-Dialog mit diesen Optionen; weitere Reviews, die in diesem Dialog erzeugt werden, verwenden sie ebenfalls. Bei einem Thread ersetzt der Prompt Override den Thread-Prompt, und *Generate* schreibt einen neuen Thread.
+Ist *Standard-Promptinfo verwenden* aus, zeigt der Dialog die Größe der Anfrage (*Total tokens*). **Generieren** öffnet den Rezensionsdialog mit diesen Optionen; weitere in diesem Dialog generierte Rezensionen verwenden sie ebenfalls. Bei einem Thread ersetzt die Prompt-Überschreibung den Thread-Prompt, und *Generieren* schreibt einen neuen Thread.
 
-![Erweiterte Review-Optionen](../../images/plugin-reviewer-advanced.png)
+![Erweiterte Rezensionsoptionen](../../images/plugin-reviewer-advanced.png)
 
 <a id="profiles"></a>
 
 ## Profile
 
-Die Einstellungen des Reviewers findest du unter **Settings → Extension Settings → Reviewer Settings**. Sie sind in **Profilen** organisiert:
+Die Einstellungen des Rezensenten findest du unter **Einstellungen → Extension Settings → Reviewer Settings**. Sie sind in **Profilen** organisiert:
 
-![Die Einstellungen des Reviewers](../../images/plugin-reviewer-settings.png)
+![Die Einstellungen des Rezensenten](../../images/plugin-reviewer-settings.png)
 
 | Feld | |
 |---|---|
-| **Profile** | Das Profil, das bearbeitet wird – und das für alle Reviews verwendet wird. |
-| **New**, **Rename**, **Delete** | Profile verwalten. Das Profil *_Default* kann weder umbenannt noch gelöscht werden. |
-| **Reviewer Model** | Der [Inferenzanbieter](../inference-providers.md), der die Reviews schreibt. Leer: das Modell des Buchs. |
-| **Reviewer Protocol** | Das [Protokoll](../protocols.md). Leer: das Protokoll des Buchs. |
-| **Review Pre-Prompt (System)** | Eine Systemnachricht, die zuerst gesendet wird, z. B. *Du bist ein anspruchsvoller Lektor für Belletristik.* |
-| **Review Post-Prompt (User)** | Die Bitte um das Review, wird zuletzt gesendet. |
-| **Thread Prompt (User)** | Die Anfrage für einen [Review-Thread](#review-threads); das Format der Antwort wird danach angefügt. |
-| **Comments in a new thread** | Wie viele Kommentare ein neuer Thread erhält (standardmäßig 30). |
-| **Comments per request** | Wie viele Kommentare eine Anfrage verlangt (standardmäßig 10) und wie viele **Generate more** hinzufügt. |
+| **Profil** | Das Profil, das bearbeitet wird – und das für alle Rezensionen verwendet wird. |
+| **Neu**, **Umbenennen**, **Löschen** | Profile verwalten. Das Profil *_Default* kann weder umbenannt noch gelöscht werden. |
+| **Reviewer Model** | Der [Inferenzanbieter](../inference-providers.md), der die Rezensionen schreibt. Leer: das Modell des Buches. |
+| **Reviewer Protocol** | Das [Protokoll](../protocols.md). Leer: das Protokoll des Buches. |
+| **Rezensions-Vorprompt (System)** | Eine Systemnachricht, die zuerst gesendet wird, z. B. *You are a demanding fiction editor.* |
+| **Rezensions-Nachprompt (Benutzer)** | Die Bitte um die Rezension, zuletzt gesendet. |
+| **Thread-Prompt (Benutzer)** | Die Anfrage für einen [Rezensions-Thread](#review-threads); das Format der Antwort wird danach angefügt. |
+| **Kommentare eines neuen Threads** | Wie viele Kommentare ein neuer Thread bekommt (standardmäßig 30). |
+| **Kommentare pro Anfrage** | Wie viele Kommentare eine Anfrage anfordert (standardmäßig 10) und wie viele **Mehr generieren** hinzufügt. |
 
-Klicke oben auf der Seite *Settings* auf **Save**, um die Änderungen zu behalten.
+Klicke oben auf der Seite *Einstellungen* auf **Speichern**, um die Änderungen zu behalten.
 
-Der Standard-Post-Prompt simuliert eine Diskussion in einem Forum für Geschichten: einen erfundenen Thread mit dreißig Antworten verschiedener Leser, positiven wie negativen. Weitere Ideen:
+Der standardmäßige Nachprompt simuliert eine Diskussion in einem Story-Forum: einen erfundenen Thread mit dreißig Antworten verschiedener Leser, positiven wie negativen. Weitere Ideen:
 
-- *Liste die Widersprüche im letzten Teil im Vergleich zur früheren Geschichte auf. Zitiere die Stellen.*
-- *Weise als Stillektor auf Klischees, Wiederholungen und schwache Verben im letzten Teil hin und mache Vorschläge.*
-- *Beschreibe, wie sich jemand, der die Geschichte zum ersten Mal liest, am Ende dieses Teils fühlen würde und was er als Nächstes erwartet.*
+- *List continuity errors in the last part compared to the earlier story. Quote the passages.*
+- *As a line editor, point out clichés, repetitions and weak verbs in the last part, with suggestions.*
+- *Describe how a first-time reader would feel at the end of this part, and what they expect next.*
 
-Lege für jede Art von Review ein eigenes Profil an und wähle vor dem Begutachten das gewünschte aus. Ein günstigeres Modell für Reviews spart Kosten: Trage es als *Reviewer Model* des Profils ein.
+Lege für jede Art von Rezension ein Profil an und wähle vor dem Prüfen das gewünschte aus. Ein günstigeres Modell für Rezensionen spart Kosten: Stelle es als *Reviewer Model* des Profils ein.
 
 <a id="storage"></a>
 
 ## Speicherung
 
-Reviews und Threads werden beim jeweiligen Teil der Geschichte gespeichert und sind daher in [Buch-Backups](../books/backups.md) und Kopien enthalten. [Branch Story](../books/branches-and-story-tree.md#branching-from-an-earlier-part) kopiert sie nicht. Profile werden in deinen Benutzereinstellungen gespeichert.
+Rezensionen und Threads werden beim Abschnitt der Geschichte gespeichert, sie sind also Teil von [Buch-Backups](../books/backups.md) und Kopien. [Branch Story](../books/branches-and-story-tree.md#branching-from-an-earlier-part) kopiert sie nicht. Profile werden in deinen Benutzereinstellungen gespeichert.

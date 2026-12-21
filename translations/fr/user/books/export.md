@@ -5,153 +5,203 @@ order: 55
 
 # Exporter un livre
 
-L'export transforme l'histoire en un fichier que vous pouvez lire, imprimer, envoyer ou publier ailleurs. Contrairement à une
-[sauvegarde](backups.md), il ne contient que le texte, sous la forme d'un livre achevé.
+L'exportation transforme l'histoire en un fichier que vous pouvez lire, imprimer, envoyer ou publier ailleurs. Contrairement à une
+[sauvegarde](backups.md), il ne contient que le texte, sous la forme d'un livre terminé.
 
-Seule la [branche active](branches-and-story-tree.md) est exportée : ce sont les mêmes parties que l'éditeur de l'histoire affiche. Pour exporter
+Seule la [branche active](branches-and-story-tree.md) est exportée : les mêmes parties que celles affichées dans l'éditeur d'histoire. Pour exporter
 une autre version de l'histoire, passez d'abord à cette branche.
 
 <a id="exporting"></a>
 
-## Exporter
+## Comment exporter
 
 1. Ouvrez le livre et allez dans l'onglet **Histoire**.
-2. Ouvrez le menu des réglages (⚙) dans la barre du bas et choisissez **Exporter l'histoire**.
+2. Ouvrez le menu des paramètres (⚙) dans la barre du bas et choisissez **Exporter l'histoire**.
 3. Remplissez la boîte de dialogue et choisissez **Exporter**.
-4. Marginalia rassemble les parties de la branche et écrit le fichier, ce qui prend un moment pour un livre long. Une barre
-   de progression indique l'avancement.
-5. Lorsque le fichier est prêt, une boîte de dialogue le propose au téléchargement. Cliquez sur le bouton **Télécharger**
-   pour l'enregistrer.
+4. Marginalia rassemble les parties de la branche et écrit le fichier, ce qui prend un moment pour un long livre. Une barre
+   de progression indique où en est l'opération.
+5. Quand le fichier est prêt, une boîte de dialogue le propose au téléchargement. Choisissez le bouton **Télécharger** pour l'enregistrer.
 
 ![La boîte de dialogue Exporter l'histoire](../../images/export-dialog.png)
 
 | Champ | |
 |---|---|
 | **Format** | Le type de fichier, voir ci-dessous. |
-| **Style d'impression** | Seulement pour les formats qui ont des polices et des couleurs (HTML, Word, PDF, EPUB). L'apparence du texte, choisie parmi les styles *pour l'export* : l'application en fournit un pour chacun de ces formats, **Page HTML**, **Livre électronique (EPUB)**, **Livre PDF** et **Document Word**, qui sont les apparences que les exports ont toujours eues et qui sont choisies automatiquement lorsque vous sélectionnez le format ; vous pouvez aussi créer le vôtre, voir [Styles d'impression](#print-styles). Le style que vous avez choisi pour le format dans [Settings → Exports](../account.md#exports) est celui présélectionné. |
-| **Nom du fichier** | Nom du fichier téléchargé, sans l'extension que Marginalia ajoute. Prend au départ le nom du livre. |
-| **Titre du livre** | Le titre dans le fichier (page de titre et propriétés du fichier). Prend au départ le nom du livre ; le modifier ne renomme pas le livre. |
-| **Auteur** | Prend au départ votre nom complet tiré de votre [compte](../account.md). Vide signifie aucun auteur. |
-| **Depuis le message**, **To message** | Les parties à exporter. Les parties sont numérotées à partir de 1 dans l'ordre de l'histoire ; les parties sans texte ne sont pas comptées. Laissez **To message** vide pour exporter jusqu'à la fin. |
-| **Inclure une page de titre** | Commence le fichier par une première page portant le titre et l'auteur. |
-| **Inclure une déclaration d'auteur** | Termine le fichier par une courte déclaration indiquant qui a écrit le texte : le nombre de mots que vous avez écrits et le nombre de mots générés par un modèle, en mots et en pourcentage, avec les modèles. Certains éditeurs et concours la demandent. Elle est calculée à partir de l'[historique des versions](version-history.md) des parties exportées (voir [Mise en évidence du texte généré](story-editor.md#highlighting-generated-text)). Non proposée pour le chat SillyTavern. Le texte est un modèle dans [Settings → Exports](../account.md#exports). |
+| **Style d'impression** | Seulement pour les formats qui ont des polices et des couleurs (HTML, Word, PDF, EPUB). L'apparence du texte, choisie parmi les styles *pour les exports* : l'application en fournit un pour chacun de ces formats, **Page HTML**, **Livre électronique (EPUB)**, **Livre PDF** et **Document Word**, qui correspondent à l'apparence que les exports ont toujours eue et sont sélectionnés automatiquement quand vous choisissez le format ; vous pouvez aussi créer les vôtres, voir [Styles d'impression](#print-styles). Le style que vous avez choisi pour le format dans [Settings → Exports](../account.md#exports) est celui qui est présélectionné. |
+| **Nom du fichier** | Nom du fichier téléchargé, sans l'extension, que Marginalia ajoute. Reprend au départ le nom du livre. |
+| **Titre du livre** | Le titre inscrit dans le fichier (page de titre et propriétés du fichier). Reprend au départ le nom du livre ; le modifier ne renomme pas le livre. |
+| **Auteur** | Reprend au départ le nom complet de votre [compte](../account.md). Vide signifie aucun auteur. |
+| **Depuis le message**, **Jusqu'au message** | Les parties à exporter. Les parties sont numérotées à partir de 1 dans l'ordre de l'histoire, les parties sans texte ne sont pas comptées. Laissez **Jusqu'au message** vide pour exporter jusqu'à la fin. |
+| **Inclure une page de titre** | Fait commencer le fichier par une première page portant le titre et l'auteur. |
+| **Inclure une déclaration d'auteur** | Termine le fichier par une courte déclaration indiquant qui a écrit les mots : combien de mots vous avez écrits et combien un modèle en a générés, en mots et en pourcentage, avec les modèles. Certains éditeurs et concours la demandent. Elle est calculée à partir de l'[historique des versions](version-history.md) des parties exportées (voir [Mise en évidence du texte généré](story-editor.md#highlighting-generated-text)). Elle n'est pas proposée pour la discussion SillyTavern. La formulation est un modèle dans [Settings → Exports](../account.md#exports). |
 
-![L'export terminé, prêt à être téléchargé](../../images/export-download.png)
+![L'exportation terminée, prête à être téléchargée](../../images/export-download.png)
 
-## Formats
+<a id="formats"></a>
+
+## Les formats
 
 | Format | |
 |---|---|
-| **Plain text** (`.txt`) | Seulement le texte en UTF-8. La mise en forme, comme les *italiques*, est supprimée ; les paragraphes sont séparés par une ligne vide. |
-| **Markdown** (`.md`) | Le texte tel qu'il est écrit dans l'histoire, pour des éditeurs comme Obsidian ou Typora, un site statique ou un dépôt. L'emphase, les titres, les citations, les listes, les blocs de code et les séparateurs de scène restent en Markdown. Le HTML brut présent dans le texte est conservé tel quel ; c'est le lecteur Markdown qui décide de l'afficher ou non. |
-| **HTML** (`.html`) | Une page unique avec un style de livre intégré, pour qu'elle s'affiche de la même façon dans tous les navigateurs. Elle peut être imprimée et ne contient aucun fichier externe. |
-| **Document Word** (`.docx`) | S'ouvre dans Word, LibreOffice et des logiciels similaires. Texte justifié, avec le titre et l'auteur renseignés dans les propriétés du fichier. |
-| **PDF** (`.pdf`) | Pages A5 avec des polices intégrées couvrant le latin, le grec et le cyrillique, et une police japonaise fournie (Noto Sans JP) pour les kana, les kanji et la ponctuation japonaise. Le texte d'une autre écriture (caractères chinois seuls, coréen, arabe) n'est pas dessiné : le PDF n'a pas de police pour lui. |
-| **EPUB** (`.epub`) | Un livre électronique pour liseuses et applications de lecture. Les livres longs sont répartis en plusieurs fichiers à l'intérieur de l'EPUB pour que la lecture reste fluide. |
-| **HTML for Archive of Our Own** (`.html`) | Pour publier sur AO3, voir [ci-dessous](#for-other-tools). |
-| **Markdown with front matter** (`.md`) | Pour les générateurs de sites statiques, voir [ci-dessous](#for-other-tools). |
-| **SillyTavern chat** (`.jsonl`) | L'histoire sous forme de chat, voir [ci-dessous](#for-other-tools). |
-| **Obsidian vault** (`.zip`) | Les chapitres et le lorebook sous forme de notes liées, voir [ci-dessous](#for-other-tools). |
+| **Texte brut** (`.txt`) | Uniquement le texte, en UTF-8. La mise en forme comme l'*italique* est supprimée, les paragraphes sont séparés par une ligne vide. |
+| **Markdown** (`.md`) | Le texte tel qu'il est écrit dans l'histoire, pour des éditeurs comme Obsidian ou Typora, un site statique ou un dépôt. Les mises en relief, les titres, les citations, les listes, les blocs de code et les séparations de scène restent en Markdown. Le HTML brut présent dans le texte est conservé tel que saisi, c'est le lecteur Markdown qui décide de l'afficher ou non. |
+| **HTML** (`.html`) | Une seule page avec un style de livre intégré, qui a donc la même apparence dans tous les navigateurs. Elle peut être imprimée et n'a aucun fichier externe. |
+| **Document Word** (`.docx`) | S'ouvre dans Word, LibreOffice et les programmes similaires. Texte justifié, avec le titre et l'auteur renseignés dans les propriétés du fichier. |
+| **PDF** (`.pdf`) | Des pages A5 avec des polices intégrées qui couvrent les textes latins, grecs et cyrilliques, ainsi qu'une police japonaise fournie (Noto Sans JP) pour les kana, les kanji et la ponctuation japonaise. Un texte dans une autre écriture (caractères propres au chinois, coréen, arabe) n'est pas dessiné : le PDF n'a pas de police pour lui. |
+| **EPUB** (`.epub`) | Un livre électronique pour les liseuses et les applications de lecture. Les longs livres sont découpés en plusieurs fichiers à l'intérieur de l'EPUB pour que les liseuses restent rapides. |
+| **HTML pour Archive of Our Own** (`.html`) | Pour publier sur AO3, voir [ci-dessous](#for-other-tools). |
+| **Markdown avec en-tête (front matter)** (`.md`) | Pour les générateurs de sites statiques, voir [ci-dessous](#for-other-tools). |
+| **Discussion SillyTavern** (`.jsonl`) | L'histoire sous forme de discussion, voir [ci-dessous](#for-other-tools). |
+| **Coffre Obsidian** (`.zip`) | Les chapitres et le lorebook sous forme de notes liées, voir [ci-dessous](#for-other-tools). |
 | **LaTeX** (`.zip`) | Un projet LaTeX du livre (`main.tex` et les images), voir [ci-dessous](#for-other-tools). |
 
-Le texte des parties est en Markdown. L'emphase, les titres, les citations, les listes, les blocs de code et les séparateurs de scène (`---`) sont conservés dans chaque format capable de les afficher. Le HTML brut présent dans le texte est affiché comme du texte, jamais exécuté.
+Le texte des parties est en Markdown. Les mises en relief, les titres, les citations, les listes, les blocs de code et les séparations de scène (`---`) sont conservés dans
+tous les formats capables de les afficher. Le HTML brut présent dans le texte est affiché comme du texte, jamais exécuté.
 
 <a id="footnotes"></a>
 
-## Notes de bas de page
+## Les notes de bas de page
 
-Une note de bas de page s'écrit dans le texte d'une partie sous la forme `[^1]` à l'endroit où la marque se trouve, et `[^1]: the note` sur une ligne à part (l'étiquette peut être n'importe quel mot). Tous les formats les prennent en charge : **Markdown** conserve la syntaxe ; **HTML**, **EPUB** et **HTML for Archive of Our Own** affichent un petit chiffre en exposant qui renvoie aux notes sous le texte de la partie (AO3 reçoit le balisage simple que son éditeur conserve) ; **plain text** écrit la marque sous la forme `[1]` et les notes sous forme de lignes commençant par `[1]` après le texte de la partie, ce qui correspond à l'apparence d'une note de fin. **Word** et **PDF** ont de vraies notes de bas de page : la marque est un petit chiffre en exposant, et la note se trouve au bas de la même page, dans une taille plus petite (dans le PDF, sous un court filet ; les pages sont mises en page jusqu'à ce que chaque page dispose de l'espace nécessaire à ses notes ; Word numérote et place lui-même les notes, elles suivent donc si vous modifiez le document). Les extensions peuvent aussi les utiliser : l'extension Conlang Translator écrit l'anglais de chaque réplique sous forme de note de bas de page.
+Une note de bas de page s'écrit dans le texte d'une partie avec `[^1]` à l'endroit de l'appel de note et `[^1]: the note` sur une ligne à part (l'étiquette peut être n'importe quel mot). Tous les formats les gèrent : **Markdown** conserve la syntaxe, **HTML**, **EPUB** et **HTML pour Archive of Our Own** placent un petit numéro en exposant qui renvoie aux notes situées sous le texte de la partie (AO3 reçoit le balisage simple que son éditeur conserve), le **texte brut** écrit l'appel de note sous la forme `[1]` et les notes sous forme de lignes commençant par `[1]` après le texte de la partie, ce qui correspond à l'apparence d'une note de fin. **Word** et **PDF** ont de véritables notes de bas de page : l'appel est un petit numéro en exposant, et la note se trouve au bas de la même page, en plus petits caractères (dans le PDF, sous un court filet, et les pages sont mises en page jusqu'à ce que chacune ait la place nécessaire à ses notes ; Word numérote et place lui-même les notes, elles suivent donc si vous modifiez le document). Les extensions peuvent aussi les utiliser : l'extension Conlang Translator écrit la version anglaise de chaque réplique en note de bas de page.
 
-## Images
+<a id="images"></a>
 
-Les [images](story-editor.md#images) des parties sont placées à l'endroit indiqué par leur position (après le texte, sauf si vous avez choisi un autre emplacement), avec leurs légendes, dans la largeur que vous leur avez donnée (un pourcentage de la largeur du texte ; sans largeur, l'image garde sa taille, réduite pour tenir sur la page). Tous les formats ne peuvent pas placer du texte à côté d'une image :
+## Les images
+
+Les [images](story-editor.md#images) des parties sont placées là où leur position l'indique (après le texte, sauf si vous avez choisi un autre
+emplacement), avec leurs légendes, dans la largeur que vous leur avez donnée (un pourcentage de la largeur du texte ; sans largeur, l'image conserve
+sa taille, réduite pour tenir dans la page). Tous les formats ne permettent pas de placer du texte à côté d'une image :
 
 | Format | |
 |---|---|
-| **HTML**, **EPUB** | Intégrées (dans la page, ou sous forme de fichiers du livre). Le texte s'enroule autour des images à gauche ou à droite ; une image au centre se trouve entre deux colonnes de texte. Sur un écran étroit, elles passent au-dessus du texte, et une liseuse sans colonnes (certaines liseuses) affiche le premier texte, l'image et la suite les uns sous les autres. Les images placées côte à côte à un même endroit forment une rangée. |
-| **Document Word** | L'image autour de laquelle le texte s'enroule se trouve dans un petit tableau que Word place sur le côté ou au milieu, et Word fait retomber le texte autour (des deux côtés pour le centre, ligne par ligne) ; la légende se trouve sous l'image. Les images d'une largeur suffisante pour tenir côte à côte forment une ligne de tableau. |
-| **PDF** | Le texte s'enroule autour des images sur le côté, la légende est dessinée sous l'image. Une image au centre se trouve entre deux colonnes de texte aligné à gauche (une bande qui ne tient pas à la fin d'une page commence sur la suivante). Les images d'une largeur suffisante pour tenir côte à côte forment une rangée. Une image trop haute pour le reste de la page passe à la page suivante. |
-| **Markdown** | Intégrées dans le fichier sous forme d'images `![caption](data:...)` avec la légende en italique dessous, pour qu'il reste un seul fichier. La position dans le texte est conservée ; la largeur et l'enroulement du texte ne le sont pas. Tous les lecteurs n'affichent pas les images intégrées (GitHub ne le fait pas), et un livre avec beaucoup d'images a des lignes très longues ; n'attachez donc des images aux parties que si vous les voulez dans un export Markdown. |
-| **Plain text** | Signalées par `[Image]` ou `[Image: caption]` à leur emplacement dans le texte. |
-| **HTML for Archive of Our Own** | Signalées par `[Image: caption]` : AO3 n'accepte les images que depuis des liens. |
-| **Obsidian vault** | Enregistrées dans le dossier `Attachments` du coffre et intégrées dans la note de leur chapitre à leur emplacement, avec la légende en italique. |
-| **LaTeX** | Enregistrées dans le dossier `images` du projet et incluses dans le texte à leur emplacement (une figure à la largeur de l'image, jamais plus large que le texte), avec la légende dessous. Le texte ne s'enroule pas autour d'elles. |
-| **SillyTavern chat** | Omises, un chat ne contient que du texte. |
+| **HTML**, **EPUB** | Intégrées (dans la page, ou comme fichiers du livre). Le texte contourne les images placées à gauche ou à droite ; une image au milieu se trouve entre deux colonnes de texte. Sur un écran étroit, elles passent au-dessus du texte, et un lecteur sans colonnes (certaines liseuses) affiche le premier texte, l'image puis le reste, les uns sous les autres. Les images voisines à un même emplacement sont alignées côte à côte. |
+| **Document Word** | L'image contournée par le texte se trouve dans un petit tableau que Word place sur le côté ou au milieu, et Word dispose le texte autour (des deux côtés pour le milieu, ligne par ligne) ; la légende est sous l'image. Les images ayant une largeur et pouvant tenir côte à côte forment une ligne d'un tableau. |
+| **PDF** | Le texte contourne les images placées sur le côté, la légende est dessinée sous l'image. Une image au milieu se trouve entre deux colonnes de texte aligné à gauche (un bloc qui ne tient pas à la fin d'une page commence sur la suivante). Les images ayant une largeur et pouvant tenir côte à côte forment une rangée. Une image trop haute pour le reste de la page passe à la page suivante. |
+| **Markdown** | Intégrées dans le fichier sous forme d'images `![caption](data:...)` avec la légende en italique en dessous, il s'agit donc toujours d'un seul fichier. La position dans le texte est conservée ; la largeur et l'habillage par le texte ne le sont pas. Tous les lecteurs n'affichent pas les images intégrées (GitHub ne le fait pas), et un livre avec beaucoup d'images comporte des lignes très longues : ne joignez donc des images aux parties que si vous les voulez dans une exportation Markdown. |
+| **Texte brut** | Signalées par `[Image]` ou `[Image: caption]` à leur place dans le texte. |
+| **HTML pour Archive of Our Own** | Signalées par `[Image: caption]` : AO3 n'accepte les images que depuis des liens. |
+| **Coffre Obsidian** | Enregistrées dans le dossier `Attachments` du coffre et intégrées à la note de leur chapitre, à leur place, avec la légende en italique. |
+| **LaTeX** | Enregistrées dans le dossier `images` du projet et incluses dans le texte à leur place (une figure à la largeur de l'image, jamais plus large que le texte), avec la légende en dessous. Le texte ne les contourne pas. |
+| **Discussion SillyTavern** | Omises, une discussion ne contient que du texte. |
 <a id="for-other-tools"></a>
 
 ## Pour d'autres outils
 
-Ces formats sont conçus pour être lus par un outil, et non pour la lecture. Ils n'ont pas le choix *Style d'impression*.
+Ces formats sont faits pour un outil qui les lit, pas pour la lecture. Ils n'ont pas le choix **Style d'impression**.
 
-**HTML pour Archive of Our Own.** AO3 demande le titre, l'auteur et les titres des chapitres dans ses propres champs, et supprime ce qu'il ne reconnaît pas (blocs de style, page autour du texte, images qui ne sont pas des liens). Le fichier n'a donc pas de page de titre. Ouvrez-le dans un navigateur pour voir l'œuvre telle qu'elle apparaîtra après le collage. Chaque chapitre (une partie qui commence par un titre, et les parties qui suivent jusqu'au titre suivant) a son titre au-dessus de deux commentaires, `BEGIN chapter N` et `END chapter N` : copiez ce qui se trouve entre eux dans l'éditeur HTML du chapitre sur AO3, et le titre dans son champ de titre. Le texte est du HTML propre, sans saut de ligne entre les balises, car AO3 transforme chaque saut de ligne en `<br>`.
+**HTML for Archive of Our Own.** AO3 demande le titre, l'auteur et les titres de chapitres dans des champs qui lui sont propres et supprime ce qu'il ne
+connaît pas (les blocs de style, la page qui entoure le texte, les images qui ne sont pas des liens) : le fichier n'a donc pas de page de titre. Ouvrez-le dans un navigateur pour voir l'œuvre
+telle qu'elle apparaîtra une fois collée. Chaque chapitre (une partie qui commence par un titre, avec les parties qui la suivent jusqu'au titre suivant) a son titre au-dessus de deux
+commentaires, `BEGIN chapter N` et `END chapter N` : copiez ce qui se trouve entre eux dans l'éditeur HTML du chapitre sur AO3, et le titre dans son
+champ de titre. Le texte est du HTML propre, sans retours à la ligne entre les balises, car AO3 transforme chaque retour à la ligne en un `<br>`.
 
-**Markdown avec en-tête YAML.** Le même Markdown que le format *Markdown*, mais le fichier commence par un bloc YAML (`title`, `author`, `lang`, `date` de l'export) que Jekyll, Hugo, Eleventy et les générateurs similaires lisent, à la place d'une page de titre ; **Inclure une page de titre** n'a aucun effet sur lui. Ce bloc est un modèle que vous pouvez modifier dans [Paramètres → Exports](../account.md#exports) (`{{title}}`, `{{author}}`, `{{language}}`, `{{exportDate}}` ; le titre et l'auteur sont déjà échappés pour un usage entre guillemets doubles).
+**Markdown with front matter.** Le même Markdown que le format *Markdown*, mais le fichier commence par un bloc YAML (`title`, `author`, `lang`,
+`date` de l'exportation) que lisent Jekyll, Hugo, Eleventy et les générateurs du même genre, à la place d'une page de titre ; **Inclure une page de titre** n'a aucun effet
+sur lui. Le bloc est un modèle que vous pouvez modifier dans [Settings → Exports](../account.md#exports) (`{{title}}`, `{{author}}`, `{{language}}`,
+`{{exportDate}}` ; le titre et l'auteur sont déjà échappés pour être placés entre guillemets doubles).
 
-**Discussion SillyTavern.** Un fichier JSON Lines que l'import de discussion de SillyTavern lit : le personnage porte le nom du livre, et vous êtes l'auteur. Chaque partie de l'histoire est un message du personnage (le texte), et lorsque la partie a été écrite avec des instructions, celles-ci viennent avant elle sous forme de votre message. Le raisonnement du modèle, si la partie en a un, est conservé comme raisonnement du message. La page de titre ne s'applique pas.
+**SillyTavern chat.** Un fichier JSON Lines que lit l'importation de discussions de SillyTavern : le personnage porte le nom du livre et vous en êtes
+l'auteur. Chaque partie de l'histoire est un message du personnage (le texte), et lorsque la partie a été écrite à partir d'instructions, celles-ci le précèdent sous la forme de
+votre message. Le raisonnement du modèle, si la partie en a un, est conservé comme raisonnement du message. La page de titre ne s'applique pas.
 
-**Coffre Obsidian.** Un ZIP avec un dossier portant le nom du livre ; décompressez-le et ouvrez le dossier comme coffre. Il contient une note portant le nom du livre (l'en-tête YAML, la page de titre et les listes des chapitres et du lore), une note pour chaque chapitre dans `Chapters` (avec des liens vers le chapitre précédent et le suivant), une note pour chaque entrée activée du [lorebook](../lorebooks/index.md) du livre et de ses sous-lorebooks dans `Lore/<lorebook>` (les étiquettes de l'entrée sont celles de la note, et son commentaire est un encadré), ainsi que les images dans `Attachments`. Dans chaque note, la première mention du nom d'une entrée (un nom d'au moins trois caractères, en mots entiers, tel qu'il est écrit) est un lien vers sa note, de sorte que la vue graphe montre quelle entrée se trouve dans quel chapitre. Une partie avec un titre commence un chapitre ; les parties situées avant le premier titre forment la note *Début* (ou *Histoire* lorsque le livre n'a pas de titres).  L'en-tête YAML et la page de titre sont des modèles que vous pouvez modifier dans [Paramètres → Exports](../account.md#exports).
+**Obsidian vault.** Un ZIP contenant un dossier au nom du livre ; décompressez-le et ouvrez le dossier comme coffre. Il contient une note au nom du livre (le
+front matter, la page de titre et les listes des chapitres et du lore), une note pour chaque chapitre dans `Chapters` (avec des liens vers les chapitres précédent et
+suivant), une note pour chaque entrée activée du [lorebook](../lorebooks/index.md) du livre et de ses sous-lorebooks dans `Lore/<lorebook>` (les étiquettes
+de l'entrée sont les étiquettes de la note, son commentaire est un encadré), et les images dans `Attachments`. Dans chaque note, la première mention du nom d'une
+entrée (un nom d'au moins trois caractères, en mots entiers, tel qu'il est orthographié) est un lien vers sa note, de sorte que la vue graphique montre quelle entrée figure dans quel
+chapitre. Une partie avec un titre commence un chapitre ; les parties qui précèdent le premier titre forment la note **Début** (ou **Histoire** quand le livre n'a aucun titre).
+Le front matter et la page de titre sont des modèles que vous pouvez modifier dans [Settings → Exports](../account.md#exports).
 
-**LaTeX.** Un ZIP avec un dossier portant le nom du livre. `main.tex` est un `book` qui se compile avec `pdflatex`, `xelatex` ou `lualatex`, et les images des parties se trouvent dans `images`. La page de titre est un `titlepage` construit à partir du [modèle de page de titre](../account.md#exports). Le titre le moins profond de l'histoire devient un chapitre, le niveau suivant une section, et ainsi de suite ; ils ne sont pas numérotés (une histoire nomme elle-même ses chapitres), mais ils sont listés dans une table des matières. L'emphase, les citations, les listes, les blocs de code et les séparateurs de scène deviennent ce qu'ils sont en LaTeX, les notes de bas de page sont de véritables notes de bas de page, et les caractères qui ont un sens pour LaTeX sont écrits comme du texte. La langue du livre sélectionne la césure (`babel`) lorsqu'elle fait partie des plus courantes. Un livre contenant du japonais, du chinois ou du coréen a besoin de `xelatex` ou de `lualatex` (`pdflatex` s'arrête avec un message) : le fichier charge pour lui `xeCJK` ou `luatexja`, et avec `xelatex` vous choisissez une police qui contient vos caractères (la ligne à modifier se trouve dans le commentaire au-dessus, par exemple `\setCJKmainfont{Noto Serif CJK JP}`) ; sinon, seule la police chinoise fournie avec `xeCJK` est utilisée. Importez le ZIP sur [Overleaf](https://www.overleaf.com), ou décompressez-le et exécutez `pdflatex main.tex` (deux fois, pour la table des matières). Le style d'impression ne s'applique pas : l'apparence est celle de la classe, modifiez-la dans le préambule de `main.tex`.
+**LaTeX.** Un ZIP contenant un dossier au nom du livre. `main.tex` est un `book` qui se compile avec `pdflatex`, `xelatex` ou `lualatex`, et les images des parties sont dans `images`. La page de titre est une `titlepage` construite à partir du
+[modèle de page de titre](../account.md#exports). Le titre de plus haut niveau de l'histoire est un chapitre, le niveau suivant une section, et ainsi de suite ; ils ne sont pas
+numérotés (c'est l'histoire qui nomme ses chapitres) mais ils figurent dans une table des matières. La mise en relief, les citations, les listes, les blocs de code et les séparations de scènes
+deviennent ce qu'ils sont en LaTeX, les notes de bas de page sont de vraies notes de bas de page, les caractères qui ont un sens pour LaTeX sont écrits comme du texte, et la langue
+du livre détermine la césure (`babel`) lorsqu'il s'agit d'une langue courante. Un livre contenant du texte japonais, chinois ou coréen a besoin de `xelatex` ou de `lualatex` (`pdflatex` s'arrête avec un message) : le fichier charge alors `xeCJK` ou
+`luatexja`, et avec `xelatex` vous définissez une police qui possède vos caractères (la ligne à modifier est indiquée dans le commentaire au-dessus, par exemple
+`\setCJKmainfont{Noto Serif CJK JP}`), sinon seule la police chinoise fournie avec `xeCJK` est utilisée. Envoyez le ZIP sur [Overleaf](https://www.overleaf.com) ou décompressez-le
+et lancez `pdflatex main.tex` (deux fois, pour la table des matières). Le style d'impression ne s'applique pas : l'apparence est celle de la classe, modifiez-la dans le
+préambule de `main.tex`.
 
 <a id="print-styles"></a>
 
 ## Styles d'impression
 
-L'export utilise les styles de texte de [Paramètres → Styles](../account.md#styles) marqués **Pour les exports**. Les styles sont soit destinés aux livres (l'histoire et le lecteur), soit aux exports : le menu *Changer les styles du texte* et le lecteur n'affichent que le premier type, la boîte de dialogue d'export n'affiche que le second. Les quatre styles intégrés sont les apparences des formats ; **Dupliquer** l'un d'eux (ou un style de livre, et cochez **Pour les exports**) pour créer le vôtre, par exemple le style Livre pour le papier. Le style est pensé pour le papier : les couleurs qui dépendent du thème de l'application (le texte clair du thème sombre) deviennent les couleurs sombres pour une page blanche.
+L'exportation utilise les styles de texte de [Settings → Styles](../account.md#styles) marqués **For exports**. Les styles sont destinés soit aux livres
+(l'histoire et le lecteur), soit aux exportations : le menu **Changer les styles du texte** et le lecteur n'affichent que les premiers, la fenêtre d'exportation que les
+seconds. Les quatre styles intégrés correspondent à l'apparence des formats ; utilisez **Dupliquer** sur l'un d'eux (ou sur un style de livre, en cochant **For exports**) pour créer le vôtre, par
+exemple le style Book sur papier. Le style est adapté au papier : les couleurs qui dépendent du thème de l'application (le texte clair du thème
+sombre) deviennent les couleurs foncées prévues pour une page blanche.
 
-| Format | Ce que donne le style |
+| Format | Ce qu'apporte le style |
 |---|---|
-| **HTML** | Toute la feuille de style du style, y compris le **CSS personnalisé**, les **lettrines**, la largeur du texte et le fond ; la page de titre et la table des matières conservent l'apparence du format. |
-| **EPUB** | La feuille de style du style sans le CSS personnalisé (les liseuses ne le comprennent pas toutes ; certaines imposent aussi leurs propres polices et tailles). |
-| **PDF** | La famille de polices (serif, sans ou monospace parmi les polices intégrées, choisies dans la pile de polices), la taille, la hauteur de ligne, l'alignement, l'espace entre les paragraphes, le retrait de la première ligne, la **couleur de fond** de la page (toute la page, page de titre comprise), les couleurs du texte, de l'italique, du gras, des citations, des titres et du séparateur de scène, l'alignement et la taille des titres, ainsi que le symbole du séparateur de scène. |
-| **Document Word** | Comme le PDF, avec la police indiquée dans le style (Word affiche la sienne lorsque l'ordinateur ne la possède pas) au lieu des polices intégrées. Le fond est la couleur de la page : Word l'affiche à l'écran, mais ne l'imprime pas, sauf si *Imprimer les couleurs et images d'arrière-plan* est activé dans ses options d'impression. |
+| **HTML** | Toute la feuille de style du style, y compris le **CSS personnalisé**, les **lettrines**, la largeur du texte et le fond ; la page de titre et la table des matières gardent l'apparence du format. |
+| **EPUB** | La feuille de style du style, sans le CSS personnalisé (les liseuses ne le comprennent pas toutes ; certaines imposent aussi leurs propres polices et tailles). |
+| **PDF** | La famille de police (avec empattements, sans empattements ou à chasse fixe parmi les polices incorporées, choisie d'après la liste de polices), la taille, l'interligne, l'alignement, l'espace entre les paragraphes, l'alinéa de première ligne, la **couleur de fond** de la page (la page entière, page de titre comprise), les couleurs du texte, de l'italique, du gras, des citations, des titres et de la séparation de scènes, l'alignement et la taille des titres, et le symbole de séparation de scènes. |
+| **Document Word** | Comme pour le PDF, avec la police nommée dans le style (Word affiche la sienne quand elle manque sur l'ordinateur) au lieu des polices incorporées. Le fond est la couleur de la page : Word l'affiche à l'écran, mais ne l'imprime que si *Print background colors and images* est activé dans ses options d'impression. |
 
-Les lettrines, le CSS personnalisé (PDF, Word, EPUB), les petites capitales des titres et la largeur du texte ne sont pas produits dans les fichiers PDF et Word.
+Les lettrines, le CSS personnalisé (PDF, Word, EPUB), les petites capitales des titres et la largeur du texte ne sont pas reproduits dans les fichiers PDF
+et Word.
 
 <a id="title-page-template"></a>
 
 ## Modèle de page de titre
 
-La page de titre est construite à partir d'un modèle, un pour chaque format. Modifiez-le dans [Paramètres → Exports](../account.md#exports) : le modèle est du Markdown avec `{{title}}` (le titre du livre dans la boîte de dialogue) et `{{author}}`, par exemple `## {{title}}` et une ligne `written by {{author}}`. Par défaut, le titre est un titre et l'auteur est en italique.
+La page de titre est écrite à partir d'un modèle, le même pour tous les formats. Modifiez-le dans [Settings → Exports](../account.md#exports) : le modèle est du Markdown
+avec `{{title}}` (le titre du livre indiqué dans la fenêtre) et `{{author}}`, par exemple `## {{title}}` et une ligne `written by {{author}}`. Par défaut, on a le
+titre sous forme de titre et l'auteur en italique.
 
-Les mêmes modèles (la page de titre, l'en-tête YAML, la mention de paternité) peuvent être modifiés **pour un seul livre ou pour un dossier** : dans l'onglet *Prompts* du livre et dans la fenêtre du dossier, les **Paramètres des extensions** comportent un panneau pour chaque format d'export, avec un champ pour chacun de ses modèles. La version propre au livre est utilisée en premier, sinon celle du dossier le plus proche au-dessus, sinon la vôtre dans *Paramètres → Exports*, sinon celle par défaut ; une série peut donc avoir sa propre page de titre. Un champ vide est hérité, et indique d'où il vient.
+Les mêmes modèles (la page de titre, le front matter, la déclaration sur la paternité de l'œuvre) peuvent être modifiés **pour un seul livre ou pour un dossier** : dans l'onglet *Prompts* du livre et dans la
+fenêtre du dossier, **Paramètres des extensions** propose un panneau pour chaque format d'exportation, avec un champ pour chacun de ses modèles. La version propre au livre est utilisée en priorité, sinon celle du
+dossier le plus proche au-dessus, sinon la vôtre dans *Settings → Exports*, sinon celle par défaut : une série peut ainsi avoir sa propre page de titre. Un champ vide est hérité, et indique d'où.
 <a id="table-of-contents"></a>
 
 ## Table des matières
 
-Lorsque le texte contient des chapitres, le fichier reçoit une table des matières après la page de titre. Un chapitre est une partie de l'histoire qui contient un titre Markdown (une ligne commençant par `#`, par exemple `# Chapter 3: The Harbour`) : c'est la même règle que celle utilisée par le plugin [Chapter Marker](../extensions/chapter-marker.md) dans la barre latérale de l'histoire. Le premier titre d'une partie est son titre ; les parties sans titre appartiennent au chapitre qui les précède. Une histoire sans aucun titre n'a pas de table des matières.
+Lorsque le texte contient des chapitres, le fichier reçoit une table des matières après la page de titre. Un chapitre est une partie de
+l'histoire qui contient un titre Markdown (une ligne commençant par `#`, par exemple `# Chapter 3: The Harbour`) : c'est la même règle que celle qu'utilise le
+plugin [Chapter Marker](../extensions/chapter-marker.md) dans la barre latérale de l'histoire. Le premier titre d'une partie est son intitulé, et les parties
+sans titre appartiennent au chapitre qui les précède. Une histoire sans aucun titre n'a pas de table des matières.
+
+Les mots que l'export ajoute de lui-même, comme le titre de la table des matières, sont dans la langue du livre (définie dans
+les paramètres du livre), et non dans la langue de l'interface ; pour une langue dans laquelle l'application n'a pas de textes, ils sont en anglais.
 
 ![La page de titre et la table des matières d'un PDF exporté](../../images/export-result.png)
 
-En PDF, Document Word et EPUB, chaque chapitre commence sur une nouvelle page. La page de titre et la table des matières occupent également chacune une page distincte.
+En PDF, Word et EPUB, chaque chapitre commence sur une nouvelle page. La page de titre et la table des matières occupent elles aussi
+leurs propres pages.
 
 Les entrées sont des liens vers les chapitres :
 
 | Format | |
 |---|---|
-| **HTML** | Liens vers les chapitres de la page. |
-| **PDF** | Entrées cliquables avec la page du chapitre ; les chapitres figurent aussi dans le plan (signets) que votre lecteur PDF affiche à côté des pages. |
-| **EPUB** | La table des matières du lecteur, qui est également une page du livre après la page de titre. |
-| **Document Word** (`.docx`) | Entrées cliquables avec la page du chapitre. Word demande de mettre à jour les champs à l'ouverture du fichier ; répondez **Oui** pour remplir les numéros de page (LibreOffice les remplit automatiquement). Il s'agit d'une liste de liens et non d'un champ de table des matières Word. |
-| **Markdown** | Pas de table des matières. Les titres de chapitre restent dans le texte, et la plupart des éditeurs Markdown construisent un plan à partir de ceux-ci. |
+| **HTML** | Des liens vers les chapitres de la page. |
+| **PDF** | Des entrées cliquables avec la page du chapitre ; les chapitres figurent aussi dans le plan (les signets) que votre lecteur PDF affiche à côté des pages. |
+| **EPUB** | La table des matières de la liseuse, qui est aussi une page du livre après la page de titre. |
+| **Document Word** (`.docx`) | Des entrées cliquables avec la page du chapitre. Word demande de mettre à jour les champs à l'ouverture du fichier : répondez **Oui** pour remplir les numéros de page (LibreOffice les remplit de lui-même). Il s'agit d'une liste de liens et non d'un champ de table des matières de Word. |
+| **Markdown** | Pas de table des matières. Les titres des chapitres restent dans le texte, et la plupart des éditeurs Markdown en tirent un plan. |
 | **Texte brut** | Pas de table des matières. |
 
 <a id="page-numbers"></a>
 
 ## Numéros de page
 
-Les fichiers PDF et Word affichent le numéro de page dans le pied de page de chaque page, sauf sur la page de titre. Le numéro correspond à la position de la page dans le fichier : la page de titre est la page 1, et la première page après elle est la page 2. Les autres formats n'ont pas de pages propres.
+Les fichiers PDF et Word portent le numéro de page en pied de chaque page, sauf sur la page de titre. Ce numéro correspond à la
+position de la page dans le fichier : la page de titre est donc la page 1, et la première page qui la suit est la page 2. Les autres formats
+n'ont pas de pages à proprement parler.
 
 <a id="the-title-page"></a>
 
 ## La page de titre
 
-Avec **Inclure une page de titre**, le fichier commence par le titre du livre et l'auteur, sur une page distincte. La page est générée à partir d'un modèle intégré (`DEFAULT_EXPORT_HEADER_TEMPLATE`), qui ne peut pas encore être modifié dans l'application.
+Avec **Inclure une page de titre**, le fichier commence par le titre du livre et le nom de l'auteur sur une page à part. Cette page est
+créée à partir d'un modèle intégré (`DEFAULT_EXPORT_HEADER_TEMPLATE`), qui n'est pas encore modifiable dans l'application.
 
 <a id="good-to-know"></a>
 
 ## Bon à savoir
 
-- L'export est un instantané de la branche au moment où vous choisissez **Exporter**. Les parties générées ou modifiées ensuite ne figurent pas dans le fichier.
-- Le fichier exporté n'est conservé que jusqu'à la fermeture de la boîte de dialogue de téléchargement. Exportez à nouveau si vous en avez besoin plus tard.
-- Les résumés, les livres de référence (lorebooks), les instructions et le raisonnement du modèle ne sont pas exportés : seuls le texte et les images des parties le sont. Pour tout sauvegarder, faites une [sauvegarde](backups.md).
+- L'export est un instantané de la branche au moment où vous choisissez **Exporter**. Les parties générées ou modifiées ensuite ne sont pas dans
+  le fichier.
+- Le fichier exporté n'est conservé que jusqu'à la fermeture de la boîte de dialogue de téléchargement. Exportez de nouveau si vous en avez besoin plus tard.
+- Les résumés, les lorebooks, les instructions et le raisonnement du modèle ne sont pas exportés, seulement le texte et les images des parties. Pour tout
+  enregistrer, faites une [sauvegarde](backups.md).

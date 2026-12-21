@@ -7,7 +7,7 @@ chunk of a page, so it runs on a Claude Code login (or an API key) with nothing 
   python3 tools/manual_i18n.py status [--lang de]            which pages are missing / outdated / current (all languages without --lang)
   python3 tools/manual_i18n.py translate --lang de           translate the pages that are missing or whose English source changed
   python3 tools/manual_i18n.py translate --lang de --dry-run only list what would be sent (pages, chunks, words)
-  python3 tools/manual_i18n.py translate --lang de --only user/books/prompts --limit 5 --jobs 2 --model haiku
+  python3 tools/manual_i18n.py translate --lang de --only user/books/prompts --limit 5 --jobs 2 --model opus
   python3 tools/manual_i18n.py usage --lang de              tokens and cost per translated page (build/i18n-usage/<lang>.jsonl, not tracked)
   python3 tools/manual_i18n.py assemble --lang de --out build/i18n/de/manual   English tree + the translated pages over it
   python3 tools/manual_i18n.py override --lang de            the JSON for `retype build --override` of that language
@@ -755,7 +755,7 @@ def main():
 
     p = sub.add_parser('status'); lang_arg(p, False); p.set_defaults(fn=cmd_status)
     p = sub.add_parser('translate'); lang_arg(p)
-    p.add_argument('--model', default=os.environ.get('MANUAL_I18N_MODEL', 'haiku'))
+    p.add_argument('--model', default=os.environ.get('MANUAL_I18N_MODEL', 'sonnet'))
     p.add_argument('--effort', default=os.environ.get('MANUAL_I18N_EFFORT'))
     p.add_argument('--only', action='append', help='page filter: a path or a path prefix below manual/ (user/getting-started/) or a glob; repeatable')
     p.add_argument('--limit', type=int, help='at most this many pages')

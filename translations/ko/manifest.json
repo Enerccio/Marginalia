@@ -10,8 +10,8 @@
     "user/account.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "2c4596e05f3d1b39dda00a3d132d5061c9de55cd098b5379c974a5f7dddac081",
-      "translated_at": "2026-12-07T22:40:35Z"
+      "source_sha": "5c778d568177d275fc9f8a0f2ca15d4993207d573bbe7289203535ce675fc9d1",
+      "translated_at": "2026-12-21T16:19:19Z"
     },
     "user/administration/cleanup.md": {
       "chunks": 1,
@@ -57,9 +57,9 @@
     },
     "user/administration/permissions.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "2795c4147d6b4207ccde221e099f9bfab07a2682d98190e16af6da9f6b4ece85",
-      "translated_at": "2026-11-24T01:42:47Z"
+      "model": "sonnet",
+      "source_sha": "202d2501b7a654da9bdd499d5e4be4857e83a8bb0a8676ba0e0873c3bdd20f0b",
+      "translated_at": "2026-12-21T16:19:30Z"
     },
     "user/administration/resource-files.md": {
       "chunks": 1,
@@ -86,10 +86,10 @@
       "translated_at": "2026-11-13T22:47:27Z"
     },
     "user/agents.md": {
-      "chunks": 11,
-      "model": "haiku",
-      "source_sha": "d739bc6436382893e774abba7ae0596fa2f4890ed197a3b4cc7af665dc9e6382",
-      "translated_at": "2026-11-13T23:48:14Z"
+      "chunks": 12,
+      "model": "sonnet",
+      "source_sha": "7abff7725b3a5f06b74485c3a7e669cc218c154cfe0252c9b1d50c595945bda6",
+      "translated_at": "2026-12-21T16:20:48Z"
     },
     "user/books/annotations.md": {
       "chunks": 3,
@@ -111,9 +111,9 @@
     },
     "user/books/export.md": {
       "chunks": 3,
-      "model": "haiku",
-      "source_sha": "1fcf8708ea5f8a78c8181c2ac102fbd411bf178e59e2b2fec77245b78b530dfc",
-      "translated_at": "2026-11-13T23:49:00Z"
+      "model": "sonnet",
+      "source_sha": "9f5c6b70561aa3332367be9cf600bb3ca38dd862b53016b3469a8cc73a736b9d",
+      "translated_at": "2026-12-21T16:21:00Z"
     },
     "user/books/folders.md": {
       "chunks": 2,
@@ -154,8 +154,8 @@
     "user/books/story-editor.md": {
       "chunks": 9,
       "model": "sonnet",
-      "source_sha": "9217ccada8501854293dc10129885c5216be86a557d0e373f20aba8b80e52231",
-      "translated_at": "2026-12-07T22:42:26Z"
+      "source_sha": "e63fddcdc4623991bb8fd921f7e1dc00d8fe0c463b1295cb42e35f66cc4b75ac",
+      "translated_at": "2026-12-21T16:22:09Z"
     },
     "user/books/styling-guide.md": {
       "chunks": 2,
@@ -177,9 +177,9 @@
     },
     "user/commands/index.md": {
       "chunks": 4,
-      "model": "haiku",
-      "source_sha": "5c6f2a3c724ef282e188cba732b5c8e108a8a6686139d4da35f8d5efd7f008e4",
-      "translated_at": "2026-11-24T01:47:15Z"
+      "model": "sonnet",
+      "source_sha": "9acfa07dfe1573e3ffd29c97e9d03d7bf65b60e8f93f3dc0d3a728d84e508fb8",
+      "translated_at": "2026-12-21T16:22:38Z"
     },
     "user/extensions/anthropic.md": {
       "chunks": 1,
@@ -298,8 +298,8 @@
     "user/extensions/lore-updater.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "bfb34322769e9cf384858bccaa1052c0258253334832a98fc7c845b47989a022",
-      "translated_at": "2026-12-15T11:31:37Z"
+      "source_sha": "097a5333babc23fe62fb4be794cabb8829b699265b1142114dc537de90eb99ae",
+      "translated_at": "2026-12-21T16:52:23Z"
     },
     "user/extensions/lorebook-vcs.md": {
       "chunks": 1,
@@ -352,8 +352,8 @@
     "user/extensions/reviewer.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "6deaf54a7dd6a9810af5f73d8cf31acc2516b210a75cc44a1b721ac43d6843b3",
-      "translated_at": "2026-12-07T22:43:18Z"
+      "source_sha": "6a885ab450aa055bcce5841a1757fcbaf229a2d2b16daf5b820bdb1b2fc34ff0",
+      "translated_at": "2026-12-21T16:22:44Z"
     },
     "user/extensions/side-query.md": {
       "chunks": 1,
@@ -375,9 +375,9 @@
     },
     "user/extensions/story-notes.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "3794971110447905905cfff6f5fc86fe929a86510757b72493941a7fe56b5d53",
-      "translated_at": "2026-11-13T23:53:18Z"
+      "model": "sonnet",
+      "source_sha": "bc2021e583a6599fea3019e11b92f8a9dd59f9a0654f7a44bb980f522ada774f",
+      "translated_at": "2026-12-21T16:22:50Z"
     },
     "user/extensions/temporary-npcs.md": {
       "chunks": 1,
@@ -435,21 +435,21 @@
     },
     "user/index.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "23fa436b2c225bb5a4d76fd21dd8d1df61054107ec0932ca2b9e60d80e2e26a6",
-      "translated_at": "2026-11-13T23:53:42Z"
+      "model": "sonnet",
+      "source_sha": "08d5268a219bcca824494c0693d6222ff960e99aaab4e18e523b42259804ec33",
+      "translated_at": "2026-12-21T16:23:02Z"
     },
     "user/inference-providers.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "6dd06cd49bd63dd96deaecc11d6834c19b69194b3ee3ee744b37c7a885c1f421",
-      "translated_at": "2026-12-07T22:44:09Z"
+      "source_sha": "a6bda903aa563efcd48ed6589c2f76d0005bac79edbf777528dc338920e89a56",
+      "translated_at": "2026-12-21T16:23:20Z"
     },
     "user/lorebooks/entries.md": {
       "chunks": 3,
-      "model": "haiku",
-      "source_sha": "3d87e4c9ec496211a3652bd6a769fb11b480a4400cd76e9d01490e4cd1fd5581",
-      "translated_at": "2026-11-13T22:59:29Z"
+      "model": "sonnet",
+      "source_sha": "8a3bc8e4f569b44cd4cd1cf9ad31ef28726c6506045469d52808b939aef43d15",
+      "translated_at": "2026-12-21T16:23:49Z"
     },
     "user/lorebooks/import-export.md": {
       "chunks": 1,
@@ -466,8 +466,8 @@
     "user/lorebooks/lorebooks.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "fabaace8a9bc37013a4a22b05672dab4c86683f02d3b913eb222ac068e8e78db",
-      "translated_at": "2026-11-30T10:04:15Z"
+      "source_sha": "b4636a11e16683d83dbd39b4ff2e483c363f79a17278c0768f199f6675738844",
+      "translated_at": "2026-12-21T16:24:07Z"
     },
     "user/notes.md": {
       "chunks": 1,
