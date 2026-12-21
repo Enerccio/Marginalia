@@ -1,7 +1,7 @@
 ---
 label: Architecture
 order: 980
-verified: 273969c3f
+verified: e0da0ccf9
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/bound
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/Configuration.java
