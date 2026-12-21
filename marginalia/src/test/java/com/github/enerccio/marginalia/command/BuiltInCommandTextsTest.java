@@ -66,12 +66,12 @@ class BuiltInCommandTextsTest extends MarginaliaTestBase {
                 "set-book-info", "set-book-tags", "set-book-history-limit", "create-lore-entry", "update-lore-entry", "move-lore-entry",
                 "set-lore-entry-tags", "set-lore-entry-activation", "create-lorebook", "set-lorebook", "add-subbook", "remove-subbook",
                 "create-annotation", "update-annotation", "resolve-annotation", "reattach-annotation", "generate-annotation", "scan-phrases", "impersonate",
-                "add-planned-scene", "set-planned-scene-done", "move-planned-scene", "copy-lore-entry", "copy-lorebook")) {
+                "add-planned-scene", "set-planned-scene-done", "move-planned-scene", "copy-lore-entry", "copy-lorebook", "set-lore-section", "rename-lore-section")) {
             expected.put(name, CommandDataSeverity.NON_DESTRUCTIVE);
         }
         for (String name : List.of("replace-part-text", "delete-part", "remove-summary", "regenerate", "redraft-part", "set-book-prompts",
                 "delete-lore-entry", "delete-lorebook", "delete-annotation", "update-planned-scene", "delete-planned-scene",
-                "merge-lore-entries", "merge-lorebooks")) {
+                "merge-lore-entries", "merge-lorebooks", "delete-lore-section")) {
             expected.put(name, CommandDataSeverity.DESTRUCTIVE);
         }
         for (CommandDefinition definition : commandService.getCommands()) {

@@ -99,7 +99,7 @@ class CloneSettingsTest extends MarginaliaTestBase {
         List<LorebookEntry> entries = lorebookEntryService.getEntriesForLorebook(clone);
         assertThat(entries).extracting(LorebookEntry::getName).containsExactlyInAnyOrder("Harbour", "Inn");
         LorebookEntry harbour = entries.stream().filter(e -> e.getName().equals("Harbour")).findFirst().orElseThrow();
-        assertThat(harbour.getPayload()).isEqualTo("A grey harbour");
+        assertThat(harbour.getText(null)).isEqualTo("A grey harbour");
         assertThat(harbour.getComment()).isEqualTo("note");
         assertThat(harbour.getOrder()).isEqualTo(7);
         assertThat(harbour.getFiltering()).isEqualTo("harbour|port");

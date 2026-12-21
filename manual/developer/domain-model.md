@@ -235,7 +235,7 @@ should find, in one place, even when the text is spread over columns and JSON. F
 |---|---|
 | `Manuscript` | `name`, `description` |
 | `Lorebook` | `name` |
-| `LorebookEntry` | `name`, `payload`, `comment` |
+| `LorebookEntry` | `name`, `payload` (an entry not yet converted), `sections` (the text of the sections, `LoreSections.toString`), `comment` |
 | `ChatMessage` | `response` |
 | `Summary` | `summary` |
 
@@ -545,7 +545,9 @@ uuids; the overload with a `Collection<UuidPair>` also reports `ANNOTATION` pair
 |---|---|---|
 | `lorebook` | FK column | |
 | `name`, `enabled`, `ordinal` | columns | `ordinal` orders the entries in the prompt. |
-| `payload` | JSON | The lore text (a template). |
+| `sections` | JSON | The content: a `LoreSections` (a list of `LoreSection`: `name`, `rating`, `content`, a template), stored under the `sections` keys of `extendedContent`. An entry without sections has none; `setPayload(text)` makes the content one section `Unnamed` (`LoreSection.UNNAMED`). `getText(limit)` is the content a model with the limit gets (the visible sections joined by an empty line; `null`: all of them), `visibleAt(limit)` whether it gets the entry at all (its rating allowed and a visible section, or no sections), `ratingOf(section)` the higher of the section's rating and the entry's. `limitTo(limit)` drops the sections above the limit and marks the entry a limited view (`isLimitedView`), which `LorebookEntryService.save` refuses. |
+| `payload` | JSON | The content of an entry from before sections; `getSections()` turns it into the section `Unnamed` and clears it. There is no getter: read the content with `getText`. |
+| `rating` | JSON | `ContentRating` of the entry, null is general. |
 | `comment` | JSON | Note for the author, never sent. |
 | `filtering`, `filteringMode` | JSON | Activation filter: keywords separated by commas, a text to find, or a regular expression (`FilteringMode.KEYWORDS_OR` / `KEYWORDS_AND` / `TEXT` / `REGEX`). |
 | `insertionMode` | JSON | `IN_LORE_BLOCK` or `BEFORE_USER_PROMPT`. |

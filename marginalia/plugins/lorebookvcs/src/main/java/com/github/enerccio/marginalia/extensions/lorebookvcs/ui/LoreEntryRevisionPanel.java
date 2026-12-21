@@ -187,6 +187,8 @@ public class LoreEntryRevisionPanel extends HorizontalLayout {
         target.setEnabled(source.isEnabled());
         target.setOrder(source.getOrder());
         target.setPayload(source.getPayload());
+        target.setSections(source.getSections());
+        target.setRating(source.getRating());
         target.setComment(source.getComment());
         target.setFilteringMode(source.getFilteringMode());
         target.setFiltering(source.getFiltering());

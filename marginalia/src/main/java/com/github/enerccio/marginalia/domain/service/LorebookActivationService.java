@@ -336,11 +336,14 @@ public interface LorebookActivationService {
     List<LorebookEntryVerdict> evaluateAll(Lorebook root, List<Lorebook> lorebooks, List<String> manuscriptTags, String text, StoryText story, Integer position, LoreConditions conditions);
 
     /**
-     * The text of the entry put into the prompt: its payload as a template. A payload that is not a valid template is
-     * used as it is, a broken entry does not break the generation. Variables set in the payload stay in the data's
-     * context, so a following entry sees them.
+     * The text of the entry put into the prompt: the sections a model with the limit may get ({@link LorebookEntry#getText}) as a
+     * template. Text that is not a valid template is used as it is, a broken entry does not break the generation. Variables set in
+     * the text stay in the data's context, so a following entry sees them.
+     *
+     * @param limit the content rating limit of the model the text goes to, null for none. The entries of
+     *              {@link #collectLorebooks(Lorebook, ContentRating)} already hold only the sections of their limit.
      */
-    String renderPayload(LorebookEntry entry, LorebookTemplateData data);
+    String renderPayload(LorebookEntry entry, LorebookTemplateData data, ContentRating limit);
 
     /**
      * The lore block ({@code IN_LORE_BLOCK} entries) the turn that wrote the part would get from the lorebooks as they are

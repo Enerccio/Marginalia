@@ -1,5 +1,10 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
+import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.domain.model.LoreSections;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.llm.commons.domain.service.LockedException;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -88,6 +93,10 @@ public class LorebookEntryEditor extends VerticalLayout {
     private Checkbox showNoteBox;
     private Details settings;
     private MarkdownEditor contentEditor;
+    // the sections of the content above the editor, which edits the text of the open one
+    private LoreSectionsBar sectionsBar;
+    private String openSection;
+    private ComboBox<ContentRating> ratingSelect;
     private TextArea noteField;
     private Span tokensSpan;
     private Span problemSpan;
@@ -161,6 +170,15 @@ public class LorebookEntryEditor extends VerticalLayout {
     }
 
     /**
+     * The name of the section of the content the editor shows (the one its text editor edits).
+     */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = String.class))
+    public String getOpenSection() {
+        return openSection;
+    }
+
+    /**
      * The lorebook of the entry: the one given to the editor, else the entry's reference.
      */
     @PublicAPI(from = "1.8.0",
@@ -201,7 +219,10 @@ public class LorebookEntryEditor extends VerticalLayout {
         nameField.setInvalid(false);
         orderField.setValue(entry.getOrder());
         enabledBox.setValue(entry.isEnabled());
-        contentEditor.setValue(StringUtils.defaultString(entry.getPayload()));
+        ratingSelect.setValue(entry.getRating() == null ? ContentRating.GENERAL : entry.getRating());
+        sectionsBar.setSections(entry.getSections(), openSection);
+        openSection = sectionsBar.getSelected();
+        contentEditor.setValue(sectionText(entry, openSection));
         noteField.setValue(StringUtils.defaultString(entry.getComment()));
         filteringModeCombo.setValue(entry.getFilteringMode());
         filteringField.setValue(StringUtils.defaultString(entry.getFiltering()));
@@ -287,6 +308,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     @PublicAPI(from = "1.8.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "header", type = HorizontalLayout.class),
+                    @APILocals(name = "contentColumn", type = VerticalLayout.class),
                     @APILocals(name = "body", type = HorizontalLayout.class),
                     @APILocals(name = "conflictText", type = Span.class),
                     @APILocals(name = "keep", type = Button.class),
@@ -333,7 +355,18 @@ public class LorebookEntryEditor extends VerticalLayout {
         previewButton.setTooltipText(loc.getValue(M_L.LABEL_PREVIEW_ACTIVATION));
         previewButton.setAriaLabel(loc.getValue(M_L.LABEL_PREVIEW_ACTIVATION));
 
-        HorizontalLayout header = new HorizontalLayout(nameField, orderField, enabledBox, showNoteBox, previewButton);
+        ratingSelect = ContentRatingSelect.forLorebook(loc);
+        ratingSelect.setWidth("150px");
+        ratingSelect.setValue(entry.getRating() == null ? ContentRating.GENERAL : entry.getRating());
+        UIUtils.addTooltip(ratingSelect, loc.getValue(M_L.HELP_LORE_ENTRY_RATING));
+        ratingSelect.addValueChangeListener(e -> {
+            if (e.isFromClient() && e.getValue() != null) {
+                saveField(LorebookEntry::getRating, LorebookEntry::setRating, e.getValue() == ContentRating.GENERAL ? null : e.getValue(),
+                        false, null);
+            }
+        });
+
+        HorizontalLayout header = new HorizontalLayout(nameField, orderField, ratingSelect, enabledBox, showNoteBox, previewButton);
         headerRow = header;
         header.setWidthFull();
         header.setAlignItems(FlexComponent.Alignment.BASELINE);
@@ -343,9 +376,23 @@ public class LorebookEntryEditor extends VerticalLayout {
         settings.setWidthFull();
         settings.setOpened(settingsOpened);
 
+        sectionsBar = new LoreSectionsBar(loc);
+        sectionsBar.setSections(entry.getSections(), openSection);
+        openSection = sectionsBar.getSelected();
+        sectionsBar.onSelect(name -> {
+            openSection = name;
+            contentEditor.setValue(sectionText(entry, name));
+        });
+        // a section added, renamed, rated, moved or deleted: the whole list is saved (the texts in it are the ones of the tab)
+        sectionsBar.onChange(list -> saveField(LorebookEntry::getSections, (target, value) -> target.setSections(value.copy()), list,
+                false, () -> {
+                    validate();
+                    countTokens(true);
+                }));
+
         contentEditor = new MarkdownEditor();
         contentEditor.setSizeFull();
-        contentEditor.setValue(StringUtils.defaultString(entry.getPayload()));
+        contentEditor.setValue(sectionText(entry, openSection));
         contentEditor.setMode(editorMode);
         contentEditor.localize(loc);
         contentEditor.addModeChangeListener(mode -> {
@@ -355,11 +402,15 @@ public class LorebookEntryEditor extends VerticalLayout {
             }
         });
         // invalid templates are still saved (the user may be in the middle of editing), generation uses them as plain text
-        contentEditor.addValueChangeListener(value -> saveField(LorebookEntry::getPayload, LorebookEntry::setPayload, value, true,
-                () -> {
-                    validate();
-                    countTokens(true);
-                }));
+        contentEditor.addValueChangeListener(value -> {
+            String section = openSection;
+            sectionsBar.setSelectedContent(value);
+            saveField(target -> sectionText(target, section), (target, text) -> setSectionText(target, section, text), value, true,
+                    () -> {
+                        validate();
+                        countTokens(true);
+                    });
+        });
 
         contentEditor.addLinkClickListener(click -> openLinkAt(click.text(), click.position(), click.newTab()));
         // images: stored as resources of the entry, shown in the preview from the user's images
@@ -378,10 +429,17 @@ public class LorebookEntryEditor extends VerticalLayout {
         });
         noteField.setVisible(noteShown);
 
-        HorizontalLayout body = new HorizontalLayout(contentEditor, noteField);
+        VerticalLayout contentColumn = new VerticalLayout(sectionsBar, contentEditor);
+        contentColumn.setPadding(false);
+        contentColumn.setSpacing(false);
+        contentColumn.setSizeFull();
+        contentColumn.addClassName(CssStyles.MIN_HEIGHT_0);
+        contentColumn.setFlexGrow(1, contentEditor);
+
+        HorizontalLayout body = new HorizontalLayout(contentColumn, noteField);
         body.setSizeFull();
         body.addClassName(CssStyles.MIN_HEIGHT_0);
-        body.setFlexGrow(2, contentEditor);
+        body.setFlexGrow(2, contentColumn);
         body.setFlexGrow(1, noteField);
 
         tokensSpan = new Span();
@@ -838,6 +896,7 @@ public class LorebookEntryEditor extends VerticalLayout {
                 .forEach(component -> component.getElement().setEnabled(!readOnly));
         settings.setEnabled(!readOnly);
         contentEditor.setReadOnly(readOnly);
+        sectionsBar.setReadOnly(readOnly);
         noteField.setReadOnly(readOnly);
         if (readOnly) {
             hideConflict();
@@ -862,7 +921,7 @@ public class LorebookEntryEditor extends VerticalLayout {
                     @APIParameter(name = "after", type = Runnable.class)},
             locals = {@APILocals(name = "fresh", type = LorebookEntry.class),
                     @APILocals(name = "e", type = Exception.class),
-                    @APILocals(name = "tabPayload", type = String.class),
+                    @APILocals(name = "tabSections", type = LoreSections.class),
                     @APILocals(name = "tabComment", type = String.class),
                     @APILocals(name = "saved", type = LorebookEntry.class),
                     @APILocals(name = "locked", type = LockedException.class)})
@@ -891,7 +950,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         }
         // a text that waits for the user's answer stays as the tab had it: the tab is not built again under the typed text
         boolean pending = keepMine != null;
-        String tabPayload = entry.getPayload();
+        LoreSections tabSections = entry.getSections().copy();
         String tabComment = entry.getComment();
         boolean elsewhere = !sameFields(fresh, entry);
         setter.accept(fresh, value);
@@ -900,7 +959,7 @@ public class LorebookEntryEditor extends VerticalLayout {
             // the list, the tags and extensions (a revision bar) hold this object: it takes the stored state
             copyFields(saved, entry);
             if (pending) {
-                entry.setPayload(tabPayload);
+                entry.setSections(tabSections);
                 entry.setComment(tabComment);
             }
         } catch (Exception e) {
@@ -955,7 +1014,7 @@ public class LorebookEntryEditor extends VerticalLayout {
      */
     private static boolean sameFields(LorebookEntry a, LorebookEntry b) {
         return same(a.getName(), b.getName()) && a.isEnabled() == b.isEnabled() && a.getOrder() == b.getOrder()
-                && same(a.getPayload(), b.getPayload()) && same(a.getComment(), b.getComment())
+                && a.getSections().equals(b.getSections()) && a.getRating() == b.getRating() && same(a.getComment(), b.getComment())
                 && same(a.getFilteringMode(), b.getFilteringMode()) && same(a.getFiltering(), b.getFiltering())
                 && same(a.getInsertionMode(), b.getInsertionMode()) && same(a.getActivationContext(), b.getActivationContext())
                 && a.getActivationParts() == b.getActivationParts() && same(a.getFromMessage(), b.getFromMessage())
@@ -964,11 +1023,31 @@ public class LorebookEntryEditor extends VerticalLayout {
                 && same(a.getActivationCondition(), b.getActivationCondition());
     }
 
+    /** The text of the section of the name; the first section when there is none of that name. */
+    private static String sectionText(LorebookEntry entry, String name) {
+        LoreSection section = entry.getSections().named(name);
+        if (section == null && !entry.getSections().isEmpty() && name == null) {
+            section = entry.getSections().getFirst();
+        }
+        return section == null ? "" : section.getContent();
+    }
+
+    /** Sets the text of the section of the name, which is added when the entry has not got it (another place removed it). */
+    private static void setSectionText(LorebookEntry entry, String name, String text) {
+        LoreSection section = entry.getSections().named(name);
+        if (section == null) {
+            section = new LoreSection(name == null ? LoreSection.UNNAMED : name, null, "");
+            entry.getSections().add(section);
+        }
+        section.setContent(text);
+    }
+
     private static void copyFields(LorebookEntry from, LorebookEntry to) {
         to.setName(from.getName());
         to.setEnabled(from.isEnabled());
         to.setOrder(from.getOrder());
-        to.setPayload(from.getPayload());
+        to.setSections(from.getSections().copy());
+        to.setRating(from.getRating());
         to.setComment(from.getComment());
         to.setFilteringMode(from.getFilteringMode());
         to.setFiltering(from.getFiltering());
@@ -1007,7 +1086,8 @@ public class LorebookEntryEditor extends VerticalLayout {
                     @APILocals(name = "result", type = TemplateService.ValidationResult.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void validate() {
-        String payload = entry.getPayload();
+        // the sections are one template for a model (it gets them together), so they are checked together
+        String payload = entry.getText(null);
         problemSpan.setText("");
         warningSpan.setText("");
         if (StringUtils.isBlank(payload)) {

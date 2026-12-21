@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.marginalia.domain.model.LoreSections;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.collections.*;
 import com.github.enerccio.llm.commons.domain.collections.*;
@@ -910,11 +912,12 @@ public class AgentMergeServiceImpl implements AgentMergeService {
         }
 
         private void setEntryFields(Item item, LorebookEntry entry) {
+            setSections(item, entry);
             for (Field field : item.fields()) {
                 String text = value(item, field);
                 switch (field.name()) {
                     case "name" -> entry.setName(text);
-                    case "payload" -> entry.setPayload(text);
+                    case "rating" -> entry.setRating(ContentRating.parse(text));
                     case "comment" -> entry.setComment(text);
                     case "enabled" -> entry.setEnabled(Boolean.parseBoolean(text));
                     case "order" -> entry.setOrder(StringUtils.isBlank(text) ? 100 : Integer.parseInt(text.strip()));
@@ -924,6 +927,55 @@ public class AgentMergeServiceImpl implements AgentMergeService {
                     default -> {
                     }
                 }
+            }
+        }
+
+        /**
+         * The sections the user took: the text and the rating of each section taken, then the list of the sections (which there
+         * are, in what order) when it was taken. A section the list does not name is removed, a new one is added at the end when
+         * the list was not taken.
+         */
+        private void setSections(Item item, LorebookEntry entry) {
+            LoreSections sections = entry.getSections().copy();
+            boolean changed = false;
+            for (Field field : item.fields()) {
+                String name;
+                boolean rating = field.name().startsWith(MergeDiff.SECTION_RATING);
+                if (rating) {
+                    name = field.name().substring(MergeDiff.SECTION_RATING.length());
+                } else if (field.name().startsWith(MergeDiff.SECTION)) {
+                    name = field.name().substring(MergeDiff.SECTION.length());
+                } else {
+                    continue;
+                }
+                String text = value(item, field);
+                LoreSection section = sections.named(name);
+                if (section == null) {
+                    section = new LoreSection(name, null, "");
+                    sections.add(section);
+                }
+                if (rating) {
+                    section.setRating(ContentRating.parse(text));
+                } else {
+                    section.setContent(text);
+                }
+                changed = true;
+            }
+            Field order = field(item, MergeDiff.SECTIONS);
+            if (order != null) {
+                LoreSections ordered = new LoreSections();
+                for (String name : StringUtils.defaultString(value(item, order)).split("\n")) {
+                    if (name.isEmpty() || ordered.named(name) != null) {
+                        continue;
+                    }
+                    LoreSection section = sections.named(name);
+                    ordered.add(section != null ? section : new LoreSection(name, null, ""));
+                }
+                sections = ordered;
+                changed = true;
+            }
+            if (changed) {
+                entry.setSections(sections);
             }
         }
 

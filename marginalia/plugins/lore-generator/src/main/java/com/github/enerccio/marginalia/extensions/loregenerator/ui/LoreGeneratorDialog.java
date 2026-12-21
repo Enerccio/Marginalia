@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.ui;
 
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
@@ -59,6 +60,8 @@ public class LoreGeneratorDialog extends Dialog {
     /** The whole text is one fenced code block, which the default compaction prompt asks for. */
 
     @Autowired
+    // the section of the entry the text goes into, null: the first
+    private String targetSection;
     private Localization loc;
 
     @Autowired
@@ -187,7 +190,7 @@ public class LoreGeneratorDialog extends Dialog {
         main.setPadding(true);
         main.getThemeList().add("spacing-xs");
 
-        if (onText == null && StringUtils.isNotBlank(entry.getPayload())) {
+        if (onText == null && StringUtils.isNotBlank(targetText(entry))) {
             Span warning = new Span(T.localized(THIS_LORE_ENTRY_ALREADY_HAS));
             warning.addClassName(CssStyles.NOTICE_WARNING);
             warning.setWidthFull();
@@ -592,6 +595,34 @@ public class LoreGeneratorDialog extends Dialog {
 
     // --- result ---
 
+    /**
+     * The section of the entry the text goes into (the one open in the editor of the entry); null is the first one. The other
+     * sections stay as they are.
+     */
+    public LoreGeneratorDialog setTargetSection(String section) {
+        this.targetSection = section;
+        return this;
+    }
+
+    private LoreSection target(LorebookEntry of) {
+        LoreSection section = of.getSections().named(targetSection);
+        return section != null || of.getSections().isEmpty() ? section : of.getSections().getFirst();
+    }
+
+    private String targetText(LorebookEntry of) {
+        LoreSection section = target(of);
+        return section == null ? "" : section.getContent();
+    }
+
+    private void setTargetText(LorebookEntry of, String text) {
+        LoreSection section = target(of);
+        if (section == null) {
+            of.setPayload(text);
+        } else {
+            section.setContent(text);
+        }
+    }
+
     private void copyToEntry() {
         if (onText != null) {
             onText.accept(LoreGeneratorService.unfence(compactionPane.content()));
@@ -600,7 +631,7 @@ public class LoreGeneratorDialog extends Dialog {
         }
         try {
             LorebookEntry fresh = lorebookEntryService.find(entry);
-            fresh.setPayload(LoreGeneratorService.unfence(compactionPane.content()));
+            setTargetText(fresh, LoreGeneratorService.unfence(compactionPane.content()));
             fresh.setComment(generationPane.content());
             // the options of this generation, the generator of the entry opens with them
             service.putEntryGeneration(fresh, currentGeneration());

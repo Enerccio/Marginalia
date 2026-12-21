@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.model.impl;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
+import com.github.enerccio.marginalia.domain.model.LoreSections;
 import com.github.enerccio.marginalia.domain.collections.ActivationContext;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
@@ -12,6 +15,7 @@ import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
 
 @Entity
 @Table(name = "entries")
@@ -25,10 +29,26 @@ public class LorebookEntry extends ExtendableEntity {
     @Fulltextable
     private String name;
 
+    // the content before sections: read only, getSections makes it the section UNNAMED (and the next save stores that)
     @ExtendedAttribute
     @Transient
     @Fulltextable
     private String payload;
+
+    // the content: its sections in their order (see getText); null until read or set
+    @ExtendedAttribute(inject = true, injectPrefix = "sections")
+    @Transient
+    @Fulltextable
+    private LoreSections sections;
+
+    // how explicit the whole entry is: a model with a lower limit does not see it at all; null = general
+    @ExtendedAttribute
+    @Transient
+    private ContentRating rating;
+
+    // the sections were cut to what a model with this limit may get (LorebookActivationService.collectLorebooks): never saved
+    @Transient
+    private transient boolean limitedView;
 
     @ExtendedAttribute
     @Transient
@@ -116,12 +136,116 @@ public class LorebookEntry extends ExtendableEntity {
         this.name = name;
     }
 
-    public String getPayload() {
-        return payload;
+    /**
+     * The sections of the content, in their order (the list itself: changes go into the entry). The content of an entry
+     * from before sections is one section {@link LoreSection#UNNAMED}.
+     */
+    public LoreSections getSections() {
+        if (sections == null) {
+            sections = new LoreSections();
+            if (payload != null && !payload.isEmpty()) {
+                sections.add(new LoreSection(LoreSection.UNNAMED, null, payload));
+            }
+            payload = null;
+        }
+        return sections;
     }
 
-    public void setPayload(String payload) {
-        this.payload = payload;
+    public void setSections(List<LoreSection> sections) {
+        this.sections = sections == null ? new LoreSections() : new LoreSections(sections);
+        this.payload = null;
+    }
+
+    /**
+     * Makes the content one section {@link LoreSection#UNNAMED} with this text (no rating), dropping all the sections: for a new
+     * entry or one read from a format without sections. Code that edits the content of an existing entry changes its sections.
+     */
+    public void setPayload(String text) {
+        LoreSections one = new LoreSections();
+        if (text != null && !text.isEmpty()) {
+            one.add(new LoreSection(LoreSection.UNNAMED, null, text));
+        }
+        setSections(one);
+    }
+
+    /** How explicit the whole entry is; null is general. */
+    public ContentRating getRating() {
+        return rating;
+    }
+
+    public void setRating(ContentRating rating) {
+        this.rating = rating == ContentRating.GENERAL ? null : rating;
+    }
+
+    /** The rating a section really has: the higher of its own and the entry's (the lorebook's counts on top, see ContentGate). */
+    public ContentRating ratingOf(LoreSection section) {
+        return ContentRating.higher(rating, section.getRating());
+    }
+
+    /**
+     * Whether a model with the limit (null = none) gets the entry at all: its rating is not above the limit, and it has no
+     * sections or one of them the model may get.
+     */
+    public boolean visibleAt(ContentRating limit) {
+        if (limit == null) {
+            return true;
+        }
+        if (!limit.allows(rating)) {
+            return false;
+        }
+        return getSections().isEmpty() || getSections().stream().anyMatch(section -> limit.allows(ratingOf(section)));
+    }
+
+    /** The sections a model with the limit (null = none) may get, in their order; nothing when the entry is not visible to it. */
+    public List<LoreSection> sectionsAt(ContentRating limit) {
+        if (limit == null) {
+            return getSections();
+        }
+        if (!limit.allows(rating)) {
+            return List.of();
+        }
+        return getSections().stream().filter(section -> limit.allows(ratingOf(section))).toList();
+    }
+
+    /** Whether some sections are above the limit (an agent with it must not replace all the sections). */
+    public boolean hasHiddenSections(ContentRating limit) {
+        return sectionsAt(limit).size() < getSections().size();
+    }
+
+    /**
+     * The content for a model with the limit (null = everything, for what the user sees): the sections it may get, in their order,
+     * one after another with an empty line between them; empty when there is none.
+     */
+    public String getText(ContentRating limit) {
+        List<LoreSection> visible = sectionsAt(limit);
+        if (visible.size() == 1) {
+            return visible.getFirst().getContent();
+        }
+        StringJoiner text = new StringJoiner("\n\n");
+        for (LoreSection section : visible) {
+            if (!section.getContent().isBlank()) {
+                text.add(section.getContent().strip());
+            }
+        }
+        return text.toString();
+    }
+
+    /**
+     * Cuts the sections to the ones a model with the limit may get and marks the entry as such a view, which can't be saved (it
+     * would lose the others). For entries that were read for one request and are not kept.
+     */
+    public void limitTo(ContentRating limit) {
+        if (limit == null) {
+            return;
+        }
+        sections = new LoreSections(sectionsAt(limit));
+        payload = null;
+        limitedView = true;
+    }
+
+    /** Whether the sections were cut by {@link #limitTo}: the entry must not be saved. */
+    public boolean isLimitedView() {
+        return limitedView;
     }
 
     public String getComment() {

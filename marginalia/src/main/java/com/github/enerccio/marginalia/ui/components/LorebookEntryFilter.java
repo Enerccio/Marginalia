@@ -95,7 +95,7 @@ public final class LorebookEntryFilter {
         if (StringUtils.isBlank(text)) {
             return true;
         }
-        return Stream.of(entry.getName(), entry.getPayload(), entry.getComment(), entry.getFiltering())
+        return Stream.of(entry.getName(), entry.getText(null), entry.getComment(), entry.getFiltering())
                 .anyMatch(value -> Strings.CI.contains(value, text.strip()));
     }
 

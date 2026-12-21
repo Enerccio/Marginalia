@@ -572,6 +572,10 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
         view.addClassName(CssStyles.GAP_S);
         Span name = new Span(field.name().startsWith(MergeDiff.ATTRIBUTES)
                 ? loc.getValue(M_L.LABEL_ATTRIBUTES) + ": " + field.name().substring(MergeDiff.ATTRIBUTES.length())
+                : field.name().startsWith(MergeDiff.SECTION_RATING)
+                ? loc.getValue(M_L.LABEL_CONTENT_RATING) + ": " + field.name().substring(MergeDiff.SECTION_RATING.length())
+                : field.name().startsWith(MergeDiff.SECTION)
+                ? loc.getValue(M_L.LABEL_SECTION) + ": " + field.name().substring(MergeDiff.SECTION.length())
                 : loc.getValue(fieldText(field.name())));
         name.addClassName(CssStyles.TEXT_SEMIBOLD);
         if (pickable(item, field)) {
@@ -937,6 +941,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
             case "subbooks" -> M_L.LABEL_SUBBOOKS;
             case "rating" -> M_L.LABEL_CONTENT_RATING;
             case "payload" -> M_L.LABEL_CONTENT;
+            case MergeDiff.SECTIONS -> M_L.LABEL_SECTIONS;
             case "comment" -> M_L.LABEL_NOTE;
             case "order" -> M_L.LABEL_ORDER;
             case "filtering" -> M_L.LABEL_FILTERING;

@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read;
 
+import com.github.enerccio.marginalia.domain.model.LoreSection;
+import com.google.gson.JsonArray;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
@@ -109,8 +111,21 @@ public class GetLoreEntryCommand extends LorebookReadSupport {
         slice(comment, entry.getComment(), null, null);
         result.add("comment", comment);
         JsonObject payload = new JsonObject();
-        slice(payload, entry.getPayload(), offset, length);
+        slice(payload, lore.text(entry), offset, length);
         result.add("payload", payload);
+        if (entry.getRating() != null) {
+            result.addProperty("rating", entry.getRating().name());
+        }
+        // the sections the caller sees (the payload is them one after another); /set-lore-section changes one
+        JsonArray sections = new JsonArray();
+        for (LoreSection section : lore.sections(entry)) {
+            JsonObject row = new JsonObject();
+            row.addProperty("name", section.getName());
+            row.addProperty("rating", lore.rating(book, entry, section).name());
+            row.addProperty("length", section.getContent().length());
+            sections.add(row);
+        }
+        result.add("sections", sections);
         answer(context, result);
     }
 }

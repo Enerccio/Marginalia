@@ -81,10 +81,10 @@ public class DesignerService {
         }
         StringBuilder text = new StringBuilder();
         for (LorebookEntry entry : lorebookEntryService.getEntriesForLorebook(lorebook)) {
-            if (entry.isDeleted() || entry.getName() == null || entry.getName().isBlank()) {
+            if (entry.isDeleted() || entry.getName() == null || entry.getName().isBlank() || !entry.visibleAt(limit)) {
                 continue;
             }
-            String line = entry.getName().strip() + ": " + (entry.getPayload() == null ? "" : entry.getPayload().strip().replaceAll("\\s+", " ")) + "\n";
+            String line = entry.getName().strip() + ": " + entry.getText(limit).strip().replaceAll("\\s+", " ") + "\n";
             if (text.length() + line.length() > MAX_LORE_CHARS) {
                 break;
             }

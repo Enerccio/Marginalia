@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write;
 
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.llm.commons.domain.model.BaseEntity;
 import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
@@ -204,7 +205,9 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
     private LorebookEntry copyEntry(LorebookEntry source, Lorebook target, String name) throws Exception {
         LorebookEntry fields = new LorebookEntry();
         fields.setName(name);
-        fields.setPayload(source.getPayload());
+        // all the sections, also the ones the caller does not see: the copy is rated like the source (see requireNotLower)
+        fields.setSections(source.getSections().copy());
+        fields.setRating(source.getRating());
         fields.setComment(source.getComment());
         fields.setEnabled(source.isEnabled());
         fields.setOrder(source.getOrder());
@@ -243,6 +246,32 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         }
     }
 
+    /**
+     * The content of {@code other} into {@code entry}. With a payload, it is the text the caller sees of the merged entry
+     * ({@link Lore#setText}); without one, a section of the other entry the caller sees is added to the one of the same name it
+     * sees, else it becomes a section of its own. The sections of the other entry the caller does not see are added as they
+     * are; every added section keeps the rating it had in the other entry.
+     */
+    private void mergeSections(Lore lore, LorebookEntry entry, LorebookEntry other, String payload) {
+        if (payload != null) {
+            lore.setText(entry, payload);
+        }
+        for (LoreSection section : other.getSections()) {
+            boolean visible = lore.sections(other).contains(section);
+            if (visible && payload != null) {
+                continue; // its text is in the payload
+            }
+            LoreSection same = entry.getSections().named(section.getName());
+            if (visible && same != null && lore.sections(entry).contains(same)
+                    && java.util.Objects.equals(entry.ratingOf(same), other.ratingOf(section))) {
+                same.setContent(joined(same.getContent(), section.getContent(), "\n\n"));
+                continue;
+            }
+            entry.getSections().add(new LoreSection(entry.getSections().freeName(section.getName()), other.ratingOf(section),
+                    section.getContent()));
+        }
+    }
+
     private void mergeLoreEntries(CommandContext context, String handle, String fromHandle, String payload) throws Exception {
         Lore lore = new Lore(new Book(context));
         Lore.Found into = entry(lore, handle);
@@ -257,7 +286,7 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         }
         LorebookEntry entry = into.entry();
         LorebookEntry other = from.entry();
-        entry.setPayload(payload != null ? payload : joined(entry.getPayload(), other.getPayload(), "\n\n"));
+        mergeSections(lore, entry, other, payload);
         entry.setFiltering(joinedKeys(entry.getFiltering(), other.getFiltering()));
         entry.setComment(joined(entry.getComment(), other.getComment(), "\n"));
         LorebookEntryService.EntrySaved saved = lorebookEntryService.update(entry);

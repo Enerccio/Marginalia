@@ -361,13 +361,13 @@ class AgentSyncTest extends AgentTestBase {
         resume();
 
         Lorebook copiedRoot = copyRoot();
-        assertThat(entryOf(copiedRoot, "dragon").getPayload()).isEqualTo("a green dragon");
+        assertThat(entryOf(copiedRoot, "dragon").getText(null)).isEqualTo("a green dragon");
         assertThat(entryOf(copiedRoot, "castle")).isNull();
         assertThat(entryOf(subbook(copiedRoot, "places"), "inn")).isNotNull();
         Lorebook copiedSwamp = subbook(copiedRoot, "swamp");
         assertThat(copiedSwamp).isNotNull();
         assertThat(copiedSwamp.isAgentic()).isTrue();
-        assertThat(entryOf(copiedSwamp, "frog").getPayload()).isEqualTo("a loud frog");
+        assertThat(entryOf(copiedSwamp, "frog").getText(null)).isEqualTo("a loud frog");
         assertThat(pairService.findByOriginal(run, swamp.getUuid())).isPresent();
         assertThat(plan().isEmpty()).as("nothing left for the review").isTrue();
     }

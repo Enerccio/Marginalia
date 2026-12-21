@@ -61,8 +61,8 @@ class LorebookArchiveImportTest extends MarginaliaTestBase {
         assertThat(entries).extracting(LorebookEntry::getName).containsExactly("First", "Second: heading", "10");
         assertThat(entries).extracting(LorebookEntry::getOrder).containsExactly(1, 2, 3);
         assertThat(entries).extracting(LorebookEntry::isEnabled).containsOnly(false);
-        assertThat(entries.get(2).getPayload()).isEqualTo("ten");
-        assertThat(entries.get(1).getPayload()).isEqualTo("# Second: heading\n\ntext of two");
+        assertThat(entries.get(2).getText(null)).isEqualTo("ten");
+        assertThat(entries.get(1).getText(null)).isEqualTo("# Second: heading\n\ntext of two");
     }
 
     @Test

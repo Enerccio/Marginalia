@@ -902,6 +902,15 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Unisci lorebook");
         setValue(M_L.LABEL_CONTENT_RATING, "Classificazione dei contenuti");
         setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "Limite di classificazione dei contenuti");
+        setValue(M_L.LABEL_SECTION, "Sezione");
+        setValue(M_L.LABEL_SECTIONS, "Sezioni");
+        setValue(M_L.LABEL_SECTION_NAME, "Nome della sezione");
+        setValue(M_L.LABEL_ADD_SECTION, "Aggiungi sezione");
+        setValue(M_L.LABEL_MOVE_EARLIER, "Sposta prima");
+        setValue(M_L.LABEL_MOVE_LATER, "Sposta dopo");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Imposta una sezione di una voce di lore");
+        setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Rinomina una sezione di una voce di lore");
+        setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Elimina una sezione di una voce di lore");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1156,6 +1165,13 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "Il lorebook radice non può essere unito a un altro; unisci l'altro a esso.");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "Il lorebook ha sottolibri oltre il limite di classificazione dei contenuti del modello; qui non può essere eliminato né unito.");
         setValue(M_L.ERROR_COMMAND_LOWER_RATING, "Il lore del lorebook %s (classificato %s) non può andare nel lorebook %s, classificato %s: lo riceverebbero modelli che non possono vedere il primo. Cambia prima la classificazione nell'editor dei lorebook.");
+        setValue(M_L.ERROR_SECTION_NAME_TAKEN, "Un'altra sezione ha già questo nome.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "Il contenuto della voce %s ha le sezioni %s: modificane una con /set-lore-section.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "La voce %s ha sezioni oltre il limite di classificazione dei contenuti del modello; qui non può essere eliminata.");
+        setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "Non c'è una sezione %s nella voce %s; le sue sezioni: %s.");
+        setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "La voce ha già una sezione chiamata %s.");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "La sezione sarebbe classificata %s, oltre il tuo limite di classificazione dei contenuti %s.");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "Classificazione dei contenuti sconosciuta %s: usa GENERAL, MATURE o EXPLICIT.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Impossibile selezionare il sotto-lorebook: rilevato un ciclo.");
@@ -1565,6 +1581,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "Unire la voce \"%s\" a \"%s\" ed eliminarla?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "Unire il lorebook \"%s\" con le sue %s voci a \"%s\" ed eliminarlo?");
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "Niente del lore può essere inviato a questo modello: i lorebook sono classificati oltre il suo limite di classificazione dei contenuti.");
+        setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "Eliminare la sezione %s e il suo testo?");
+        setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Eliminare la sezione %s della voce %s?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");
@@ -1683,6 +1701,11 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: fai clic per inserirla nel testo");
         setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "Un modello con un limite di classificazione dei contenuti più basso non riceve questo lorebook né i suoi sottolibri: né nella generazione, nei riassunti e nelle riscritture, né tramite i comandi di un agente.");
         setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "I lorebook classificati oltre questo limite, e i loro sottolibri, non vengono mai inviati a questo modello. Vuoto: nessun limite.");
+        setValue(M_L.HELP_LORE_SECTION_RATING, "Quanto è esplicita questa sezione. Un modello con un limite di classificazione dei contenuti più basso riceve le altre sezioni della voce, non questa.");
+        setValue(M_L.HELP_LORE_SECTIONS, "Divide il contenuto in sezioni con nome, ognuna con la sua classificazione dei contenuti. Una voce attivata dà a un modello le sezioni che può ricevere, nel loro ordine.");
+        setValue(M_L.HELP_LORE_ENTRY_RATING, "Quanto è esplicita l'intera voce. Un modello con un limite di classificazione dei contenuti più basso non riceve mai la voce.");
+        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "Il contenuto ha sezioni: modificale nell'editor della voce.");
+        setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Mostra cosa riceve un modello con questo limite di classificazione dei contenuti; vuoto: tutto.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");
@@ -2099,5 +2122,17 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "Unisce un lorebook a un altro e lo elimina. Parametri: lorebook (handle), from (handle).");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "Unisce il lorebook `from` al lorebook `lorebook`: ogni voce di `from` passa in `lorebook` (le voci restano come sono: unisci poi i duplicati con merge-lore-entries), i sottolibri di `from` diventano sottolibri di `lorebook`, e `from` viene tolto dai lorebook che lo avevano ed eliminato (nel cestino). Il lorebook radice non può essere `from`. Modifica il libro; all'utente viene chiesta conferma, un agente segue la sua modalità distruttiva.");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "JSON con il lorebook unito (handle, numero, name, subbooks), quello eliminato (deleted, deletedName) e quante voci sono state spostate");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "Imposta il testo di una sezione di una voce di lore, o aggiunge la sezione. Parametri: entry (handle), section, content, rating, position.");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "Il contenuto di una voce è un elenco di sezioni con nome, ognuna con una classificazione dei contenuti; una voce attivata dà a un modello le sezioni che può ricevere, nel loro ordine (/get-lore-entry elenca quelle che vedi). Imposta il testo della sezione `section` a `content`, o aggiunge una sezione con quel nome. `rating` (GENERAL, MATURE, EXPLICIT; omesso: resta, generale per una nuova) la classifica; una sezione non è mai classificata più in basso della sua voce e del suo lorebook, e non puoi classificarne una oltre il tuo limite. `position` (da 1, tra le sezioni che vedi) la mette prima di quella; una sezione nuova va dopo l'ultima che vedi. Modifica il libro.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "Rinomina una sezione di una voce di lore. Parametri: entry (handle), section, name.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "Dà alla sezione `section` della voce il nome `name`, che nessun'altra sezione della voce può avere. Modifica il libro.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "Elimina una sezione di una voce di lore. Parametri: entry (handle), section.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "Elimina la sezione `section` della voce e il suo testo; le altre sezioni restano. Chiede prima all'utente. Modifica il libro.");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "JSON con la voce (handle, name), le sezioni che vedi e i problemi del suo testo, se ce ne sono");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "Il nome della sezione");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "Il testo della sezione (un modello, come il contenuto di una voce)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE o EXPLICIT; vuoto mantiene la classificazione");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Mettere la sezione prima di quella in questa posizione (da 1, tra le sezioni che vedi)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "Il nuovo nome della sezione");
     }
 }

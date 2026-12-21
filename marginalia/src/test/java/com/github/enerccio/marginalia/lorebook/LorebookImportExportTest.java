@@ -277,7 +277,7 @@ class LorebookImportExportTest extends MarginaliaTestBase {
         Lorebook imported = lorebookService.importLorebook(lorebookService.exportLorebook(world), null);
 
         LorebookEntry spells = entryNamed(subbook(imported, "Magic"), "spells");
-        assertThat(spells.getPayload()).isEqualTo("{{user}} casts a spell.\nSecond line.");
+        assertThat(spells.getText(null)).isEqualTo("{{user}} casts a spell.\nSecond line.");
         assertThat(spells.getComment()).isEqualTo("comment with \"quotes\" and ünïcödé");
         assertThat(spells.isEnabled()).isFalse();
         assertThat(spells.getOrder()).isEqualTo(7);
@@ -531,7 +531,7 @@ class LorebookImportExportTest extends MarginaliaTestBase {
         assertThat(tags(lorebookService.find(imported.getId()), false)).containsExactly("legacy");
         assertThat(lorebookService.getSubbooks(imported)).isEmpty();
         LorebookEntry first = entryNamed(imported, "first");
-        assertThat(first.getPayload()).isEqualTo("one");
+        assertThat(first.getText(null)).isEqualTo("one");
         assertThat(first.getOrder()).isEqualTo(5);
         assertThat(first.getFilteringMode()).isEqualTo(FilteringMode.REGEX);
         assertThat(first.getInsertionMode()).isEqualTo(InsertionMode.BEFORE_USER_PROMPT);
@@ -588,7 +588,7 @@ class LorebookImportExportTest extends MarginaliaTestBase {
 
         JsonObject source = json(file).getAsJsonObject("entries").getAsJsonObject("1");
         LorebookEntry names = entryNamed(imported, "MacroTest 02 - names");
-        assertThat(names.getPayload()).isEqualTo(source.get("content").getAsString());
+        assertThat(names.getText(null)).isEqualTo(source.get("content").getAsString());
         assertThat(names.getComment()).isNull();
         assertThat(names.getOrder()).isEqualTo(20);
         // no keys: always active, like the lorebook was written for
@@ -680,9 +680,9 @@ class LorebookImportExportTest extends MarginaliaTestBase {
         assertThat(imported.getName()).isEqualTo("Imported Lorebook");
         // same order, so creation order (= uid order) decides
         List<LorebookEntry> entries = lorebookEntryService.getEntriesForLorebook(imported);
-        assertThat(entries).extracting(LorebookEntry::getPayload).containsExactlyInAnyOrder("a", "b", "c");
-        assertThat(entryNamed(imported, "Entry").getPayload()).isEqualTo("b");
-        assertThat(entries.stream().sorted((x, y) -> Long.compare(x.getId(), y.getId())).map(LorebookEntry::getPayload))
+        assertThat(entries).extracting((LorebookEntry e) -> e.getText(null)).containsExactlyInAnyOrder("a", "b", "c");
+        assertThat(entryNamed(imported, "Entry").getText(null)).isEqualTo("b");
+        assertThat(entries.stream().sorted((x, y) -> Long.compare(x.getId(), y.getId())).map((LorebookEntry e) -> e.getText(null)))
                 .containsExactly("a", "b", "c");
     }
 
@@ -693,7 +693,7 @@ class LorebookImportExportTest extends MarginaliaTestBase {
         assertThat(imported.getName()).isEqualTo("bare");
         LorebookEntry entry = lorebookEntryService.getEntriesForLorebook(imported).getFirst();
         assertThat(entry.getName()).isEqualTo("Entry");
-        assertThat(entry.getPayload()).isEmpty();
+        assertThat(entry.getText(null)).isEmpty();
         assertThat(entry.getOrder()).isEqualTo(100);
         assertThat(entry.isEnabled()).isTrue();
         assertThat(entry.getFiltering()).isNull();

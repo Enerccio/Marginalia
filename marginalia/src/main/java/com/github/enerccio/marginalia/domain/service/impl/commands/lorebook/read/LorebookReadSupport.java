@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read;
 
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
@@ -49,15 +50,18 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
         private final Map<Long, List<LorebookEntry>> entries = new HashMap<>();
 
         private final CommandContext context;
+        /** The content rating limit of the caller: lorebooks, entries and sections above it are not there for it. */
+        public final ContentRating limit;
 
         public Lore(Book book) throws Exception {
             this.context = book.context();
+            this.limit = CommandScope.of(context).getRatingLimit();
             Lorebook root = book.manuscript.getLorebook() == null ? null : lorebookService.find(book.manuscript.getLorebook());
             if (root == null || root.isDeleted()) {
                 throw new IllegalStateException(loc.getValue(M_L.ERROR_COMMAND_NO_LOREBOOK));
             }
             // the lorebooks above the content rating limit of the caller (and what is under them) are not there for it at all
-            List<Lorebook> visible = contentGate.visible(root, CommandScope.of(context).getRatingLimit());
+            List<Lorebook> visible = contentGate.visible(root, limit);
             if (visible.isEmpty()) {
                 throw new IllegalStateException(loc.getValue(M_L.ERROR_COMMAND_NO_LOREBOOK));
             }
@@ -166,14 +170,50 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
             return new Found(owner, entry(owner, number), number);
         }
 
-        /** The entries of the lorebook that are not deleted, in the order of the lorebook. */
+        /**
+         * The entries of the lorebook that are not deleted and that the caller may see (see {@link LorebookEntry#visibleAt}), in
+         * the order of the lorebook. They are whole: read their content with {@link #text} and {@link #sections}.
+         */
         public List<LorebookEntry> entries(Lorebook book) throws Exception {
             List<LorebookEntry> found = entries.get(book.getId());
             if (found == null) {
-                found = lorebookEntryService.getEntriesForLorebook(book);
+                found = lorebookEntryService.getEntriesForLorebook(book).stream().filter(entry -> entry.visibleAt(limit)).toList();
                 entries.put(book.getId(), found);
             }
             return found;
+        }
+
+        /** The content of the entry the caller may see: the sections of its limit. */
+        public String text(LorebookEntry entry) {
+            return entry.getText(limit);
+        }
+
+        /** The sections of the entry the caller may see, in their order. */
+        public List<LoreSection> sections(LorebookEntry entry) {
+            return entry.sectionsAt(limit);
+        }
+
+        /** The rating a section of the entry has in the tree: the highest of its own, the entry's and the lorebook's. */
+        public ContentRating rating(Lorebook book, LorebookEntry entry, LoreSection section) throws Exception {
+            return ContentRating.higher(rating(book), entry.ratingOf(section));
+        }
+
+        /**
+         * Sets the content the caller sees: the only section it sees (a new one {@link LoreSection#UNNAMED} when it sees none). An
+         * entry whose content has several sections the caller sees is changed per section ({@code /set-lore-section}); the
+         * sections it does not see stay as they are.
+         */
+        public void setText(LorebookEntry entry, String text) {
+            List<LoreSection> visible = sections(entry);
+            if (visible.size() > 1) {
+                throw new IllegalArgumentException(String.format(loc.getValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS), entry.getName(),
+                        String.join(", ", visible.stream().map(LoreSection::getName).toList())));
+            }
+            if (visible.size() == 1) {
+                visible.getFirst().setContent(text);
+            } else {
+                entry.getSections().add(new LoreSection(entry.getSections().freeName(LoreSection.UNNAMED), null, text));
+            }
         }
 
         /** The entry with that number in the lorebook. */
@@ -225,7 +265,7 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
         target.addProperty("condition", entry.getActivationCondition() == null ? "" : entry.getActivationCondition());
     }
 
-    protected JsonObject entryRow(int number, LorebookEntry entry) throws Exception {
+    protected JsonObject entryRow(Lore lore, int number, LorebookEntry entry) throws Exception {
         JsonObject row = new JsonObject();
         row.addProperty("entry", number);
         row.addProperty("handle", entry.getUuid());
@@ -235,7 +275,7 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
         row.addProperty("insertion", entry.getInsertionMode().name());
         row.addProperty("filtering", entry.getFilteringMode().name());
         row.add("tags", names(tagRelationService.getTagsForObject(entry)));
-        String payload = entry.getPayload();
+        String payload = lore.text(entry);
         row.addProperty("payloadLength", payload == null ? 0 : payload.length());
         row.addProperty("preview", preview(payload, PREVIEW_LENGTH));
         return row;

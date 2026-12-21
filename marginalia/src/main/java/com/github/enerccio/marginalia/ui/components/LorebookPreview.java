@@ -478,14 +478,14 @@ public class LorebookPreview extends VerticalLayout implements LLMInteract {
             }
             details.add(activation);
         }
-        if (StringUtils.isNotBlank(entry.getPayload())) {
+        if (StringUtils.isNotBlank(entry.getText(null))) {
             Span contentLabel = new Span(loc.getValue(M_L.LABEL_CONTENT) + ":");
             contentLabel.addClassName(CssStyles.TEXT_SEMIBOLD);
             // entries are often written in Markdown; the images are shown under the text (the Markdown can't load them)
-            Markdown content = new Markdown(StringUtils.defaultString(LoreImages.strip(entry.getPayload())));
+            Markdown content = new Markdown(StringUtils.defaultString(LoreImages.strip(entry.getText(null))));
             content.addClassNames(CssStyles.MIN_WIDTH_0, CssStyles.MAX_WIDTH_FULL);
             details.add(contentLabel, content);
-            List<LoreImages.Reference> images = LoreImages.references(entry.getPayload());
+            List<LoreImages.Reference> images = LoreImages.references(entry.getText(null));
             if (!images.isEmpty()) {
                 details.add(new MessageImages(images.stream()
                         .map(image -> new ImageAttachment(image.uuid(), image.caption())).toList()));

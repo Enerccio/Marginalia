@@ -901,6 +901,15 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "로어북 병합");
         setValue(M_L.LABEL_CONTENT_RATING, "콘텐츠 등급");
         setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "콘텐츠 등급 한도");
+        setValue(M_L.LABEL_SECTION, "섹션");
+        setValue(M_L.LABEL_SECTIONS, "섹션");
+        setValue(M_L.LABEL_SECTION_NAME, "섹션 이름");
+        setValue(M_L.LABEL_ADD_SECTION, "섹션 추가");
+        setValue(M_L.LABEL_MOVE_EARLIER, "앞으로 이동");
+        setValue(M_L.LABEL_MOVE_LATER, "뒤로 이동");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "로어 항목의 섹션 설정");
+        setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "로어 항목의 섹션 이름 변경");
+        setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "로어 항목의 섹션 삭제");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1155,6 +1164,13 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "루트 로어북은 다른 로어북에 병합할 수 없습니다. 다른 쪽을 루트에 병합하세요.");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "이 로어북에는 모델의 콘텐츠 등급 한도를 넘는 하위 로어북이 있어 여기서는 삭제하거나 병합할 수 없습니다.");
         setValue(M_L.ERROR_COMMAND_LOWER_RATING, "로어북 %s(등급 %s)의 내용은 로어북 %s(등급 %s)(으)로 옮길 수 없습니다. 앞의 로어북을 볼 수 없는 모델이 받게 됩니다. 먼저 로어북 편집기에서 등급을 바꾸세요.");
+        setValue(M_L.ERROR_SECTION_NAME_TAKEN, "같은 이름의 섹션이 이미 있습니다.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "항목 %s의 내용에는 섹션 %s이(가) 있습니다. /set-lore-section으로 하나씩 바꾸세요.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "항목 %s에는 모델의 콘텐츠 등급 한도를 넘는 섹션이 있어 여기서는 삭제할 수 없습니다.");
+        setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "섹션 %s이(가) 항목 %s에 없습니다. 섹션: %s.");
+        setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "이 항목에는 이미 %s(이)라는 섹션이 있습니다.");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "이 섹션의 등급은 %s(으)로, 콘텐츠 등급 한도 %s보다 높아집니다.");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "알 수 없는 콘텐츠 등급 %s입니다. GENERAL, MATURE, EXPLICIT 중 하나를 쓰세요.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "하위 로어북을 선택할 수 없습니다: 순환이 감지되었습니다.");
@@ -1564,6 +1580,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "항목 \"%s\"을(를) \"%s\"에 병합하고 삭제할까요?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "로어북 \"%s\"(항목 %s개)을(를) \"%s\"에 병합하고 삭제할까요?");
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "이 모델에는 로어를 보낼 수 없습니다. 로어북의 등급이 모델의 콘텐츠 등급 한도보다 높습니다.");
+        setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "섹션 %s와(과) 그 내용을 삭제할까요?");
+        setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "섹션 %s(항목 %s)을(를) 삭제할까요?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1682,6 +1700,11 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: 클릭하면 본문에 넣습니다");
         setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "콘텐츠 등급 한도가 더 낮은 모델은 이 로어북과 하위 로어북을 받지 않습니다. 생성, 요약, 다시 쓰기에서도, 에이전트의 명령으로도 받지 않습니다.");
         setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "이 한도보다 높은 등급의 로어북과 그 하위 로어북은 이 모델에 보내지지 않습니다. 비워 두면 한도가 없습니다.");
+        setValue(M_L.HELP_LORE_SECTION_RATING, "이 섹션이 얼마나 노골적인지입니다. 콘텐츠 등급 한도가 더 낮은 모델은 이 섹션을 빼고 항목의 다른 섹션만 받습니다.");
+        setValue(M_L.HELP_LORE_SECTIONS, "내용을 이름 있는 섹션으로 나누고 섹션마다 콘텐츠 등급을 줍니다. 발동된 항목은 모델이 받을 수 있는 섹션을 순서대로 보냅니다.");
+        setValue(M_L.HELP_LORE_ENTRY_RATING, "항목 전체가 얼마나 노골적인지입니다. 콘텐츠 등급 한도가 더 낮은 모델은 이 항목을 받지 않습니다.");
+        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "내용에 섹션이 있습니다. 항목 편집기에서 편집하세요.");
+        setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "이 콘텐츠 등급 한도를 가진 모델이 받는 것을 보여 줍니다. 비우면 전부.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");
@@ -2098,5 +2121,17 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "로어북을 다른 로어북에 병합하고 삭제합니다. 매개변수: lorebook (핸들), from (핸들).");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "로어북 `from`을 로어북 `lorebook`에 병합합니다. `from`의 모든 항목은 `lorebook`으로 옮겨지고(항목은 그대로입니다. 중복은 나중에 merge-lore-entries로 병합하세요), `from`의 하위 북은 `lorebook`의 하위 북이 되며, `from`은 그것을 가진 로어북들에서 빠진 뒤 삭제됩니다(휴지통으로). 루트 로어북은 `from`이 될 수 없습니다. 책을 변경합니다. 사용자에게 확인을 받으며, 에이전트는 파괴적 모드를 따릅니다.");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "병합된 로어북(handle, 번호, name, subbooks), 삭제된 로어북(deleted, deletedName), 옮긴 항목 수를 담은 JSON");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "로어 항목의 섹션 내용을 설정하거나 섹션을 추가합니다. 매개변수: entry (핸들), section, content, rating, position.");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "항목의 내용은 이름 있는 섹션의 목록이고 섹션마다 콘텐츠 등급이 있습니다. 발동된 항목은 모델이 받을 수 있는 섹션을 순서대로 보냅니다(/get-lore-entry가 보이는 섹션을 나열합니다). 섹션 `section`의 내용을 `content`로 정하거나 그 이름의 섹션을 추가합니다. `rating`(GENERAL, MATURE, EXPLICIT; 생략하면 그대로, 새 섹션은 일반)으로 등급을 정합니다. 섹션은 항목과 로어북보다 낮은 등급이 되지 않으며, 자신의 한도를 넘는 등급은 줄 수 없습니다. `position`(1부터, 보이는 섹션 중에서)은 그 섹션 앞에 둡니다. 새 섹션은 보이는 마지막 섹션 뒤에 들어갑니다. 책을 변경합니다.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "로어 항목의 섹션 이름을 바꿉니다. 매개변수: entry (핸들), section, name.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "항목의 섹션 `section`에 이름 `name`을 줍니다. 항목의 다른 섹션과 같은 이름은 쓸 수 없습니다. 책을 변경합니다.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "로어 항목의 섹션을 삭제합니다. 매개변수: entry (핸들), section.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "항목의 섹션 `section`과 그 내용을 삭제합니다. 다른 섹션은 남습니다. 먼저 사용자에게 묻습니다. 책을 변경합니다.");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "항목(handle, name), 보이는 섹션, 내용의 문제(있다면)를 담은 JSON");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "섹션의 이름");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "섹션의 내용(항목의 내용처럼 템플릿)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE, EXPLICIT 중 하나. 비우면 등급을 유지");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "이 위치의 섹션 앞에 둡니다(1부터, 보이는 섹션 중에서)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "섹션의 새 이름");
     }
 }

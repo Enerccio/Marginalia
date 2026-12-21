@@ -128,7 +128,7 @@ class BackupLorebookTest extends BackupTestBase {
         Lorebook copiedMagic = subbook(copiedWorld, "Magic");
         LorebookEntry spells = lorebookEntryService.getEntriesForLorebook(copiedMagic).getFirst();
         assertThat(spells.getName()).isEqualTo("spells");
-        assertThat(spells.getPayload()).isEqualTo("payload of spells");
+        assertThat(spells.getText(null)).isEqualTo("payload of spells");
         assertThat(spells.getComment()).isEqualTo("comment");
         assertThat(spells.getOrder()).isEqualTo(7);
         assertThat(spells.getFiltering()).isEqualTo("dragon");

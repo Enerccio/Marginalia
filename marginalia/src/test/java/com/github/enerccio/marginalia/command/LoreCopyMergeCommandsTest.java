@@ -174,7 +174,7 @@ class LoreCopyMergeCommandsTest extends GenerationTestBase {
         assertThat(copy.getId()).isNotEqualTo(anna.getId());
         assertThat(copy.getLorebook().getId()).isEqualTo(places.getId());
         assertThat(copy.getName()).isEqualTo("Anna (old)");
-        assertThat(copy.getPayload()).isEqualTo("Anna is a ranger.");
+        assertThat(copy.getText(null)).isEqualTo("Anna is a ranger.");
         assertThat(copy.getFiltering()).isEqualTo("Anna, ranger");
         assertThat(copy.getComment()).isEqualTo("main");
         assertThat(copy.getOrder()).isEqualTo(10);
@@ -203,7 +203,7 @@ class LoreCopyMergeCommandsTest extends GenerationTestBase {
         JsonObject merged = run("/merge-lore-entries " + anna.getUuid() + " " + john.getUuid());
 
         LorebookEntry result = reload(anna);
-        assertThat(result.getPayload()).isEqualTo("Anna is a ranger.\n\nJohn is her brother.");
+        assertThat(result.getText(null)).isEqualTo("Anna is a ranger.\n\nJohn is her brother.");
         assertThat(result.getFiltering()).isEqualTo("Anna, ranger, John");
         assertThat(tags(result, false)).containsExactly("family");
         assertThat(reload(john).isDeleted()).isTrue();
@@ -215,7 +215,7 @@ class LoreCopyMergeCommandsTest extends GenerationTestBase {
     void aMergeTakesTheGivenTextAndRefusesAnEntryIntoItself() throws Exception {
         run("/merge-lore-entries " + anna.getUuid() + " " + harbor.getUuid() + " \"One text.\"");
 
-        assertThat(reload(anna).getPayload()).isEqualTo("One text.");
+        assertThat(reload(anna).getText(null)).isEqualTo("One text.");
         assertThat(reload(harbor).isDeleted()).isTrue();
         assertThatThrownBy(() -> run("/merge-lore-entries " + anna.getUuid() + " " + anna.getUuid()))
                 .hasStackTraceContaining("merged into itself");
@@ -228,7 +228,7 @@ class LoreCopyMergeCommandsTest extends GenerationTestBase {
         commands.executeLine("/merge-lore-entries " + anna.getUuid() + " " + john.getUuid(), false, scope()).get(30, TimeUnit.SECONDS);
 
         assertThat(reload(john).isDeleted()).isFalse();
-        assertThat(reload(anna).getPayload()).isEqualTo("Anna is a ranger.");
+        assertThat(reload(anna).getText(null)).isEqualTo("Anna is a ranger.");
     }
 
     @Test

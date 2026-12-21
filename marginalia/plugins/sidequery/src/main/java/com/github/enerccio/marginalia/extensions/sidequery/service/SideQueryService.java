@@ -386,6 +386,11 @@ public class SideQueryService {
             lorebookService.evict(l);
             for (LorebookEntry entry : l.getCachedEntries()) {
                 lorebookEntryService.evict(entry);
+                // only the entries and the sections the model may get (a view of the entry, never saved)
+                if (!entry.visibleAt(contentGate.limitOf(ai))) {
+                    continue;
+                }
+                entry.limitTo(contentGate.limitOf(ai));
                 byOrder.computeIfAbsent(entry.getOrder(), _ -> new ArrayList<>()).add(entry);
             }
         }
@@ -400,7 +405,7 @@ public class SideQueryService {
         for (List<LorebookEntry> entries : byOrder.values()) {
             entries.sort(Comparator.comparing(LorebookEntry::getCreation, Comparator.nullsLast(Comparator.naturalOrder())));
             for (LorebookEntry entry : entries) {
-                if (!entry.isEnabled() || StringUtils.isBlank(entry.getPayload())) {
+                if (!entry.isEnabled() || StringUtils.isBlank(entry.getText(null))) {
                     continue;
                 }
                 if (!Collections.disjoint(entry.getCachedNegativeTags(), bookTags)) {
@@ -421,11 +426,11 @@ public class SideQueryService {
 
     private String renderEntry(LorebookEntry entry, LorebookTemplateData templateData) {
         try {
-            return templateService.processTemplate(entry.getPayload(), "lorebookEntry", templateData);
+            return templateService.processTemplate(entry.getText(null), "lorebookEntry", templateData);
         } catch (Exception e) {
             // a broken entry must not break the side query, use it as it is
             SideQueryLog.get().warn("Failed to process template of lorebook entry '{}': {}", entry.getName(), e.getMessage());
-            return entry.getPayload();
+            return entry.getText(null);
         }
     }
 

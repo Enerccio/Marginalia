@@ -901,6 +901,15 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Lorebooks zusammenführen");
         setValue(M_L.LABEL_CONTENT_RATING, "Inhaltseinstufung");
         setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "Grenze der Inhaltseinstufung");
+        setValue(M_L.LABEL_SECTION, "Abschnitt");
+        setValue(M_L.LABEL_SECTIONS, "Abschnitte");
+        setValue(M_L.LABEL_SECTION_NAME, "Name des Abschnitts");
+        setValue(M_L.LABEL_ADD_SECTION, "Abschnitt hinzufügen");
+        setValue(M_L.LABEL_MOVE_EARLIER, "Nach vorne");
+        setValue(M_L.LABEL_MOVE_LATER, "Nach hinten");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Abschnitt eines Lore-Eintrags setzen");
+        setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Abschnitt eines Lore-Eintrags umbenennen");
+        setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Abschnitt eines Lore-Eintrags löschen");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1155,6 +1164,13 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "Das Wurzel-Lorebook kann nicht in ein anderes zusammengeführt werden; führe das andere in es zusammen.");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "Das Lorebook hat Unterbücher über der Grenze der Inhaltseinstufung des Modells; es kann hier nicht gelöscht oder zusammengeführt werden.");
         setValue(M_L.ERROR_COMMAND_LOWER_RATING, "Die Lore des Lorebooks %s (eingestuft als %s) kann nicht in das Lorebook %s, das als %s eingestuft ist: Modelle, die das erste nicht sehen dürfen, würden sie bekommen. Ändern Sie zuerst die Einstufung im Lorebook-Editor.");
+        setValue(M_L.ERROR_SECTION_NAME_TAKEN, "Ein anderer Abschnitt hat diesen Namen.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "Der Inhalt des Eintrags %s hat die Abschnitte %s: ändern Sie einen mit /set-lore-section.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "Der Eintrag %s hat Abschnitte über der Grenze der Inhaltseinstufung des Modells; er kann hier nicht gelöscht werden.");
+        setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "Im Eintrag %s gibt es keinen Abschnitt %s; seine Abschnitte: %s.");
+        setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "Der Eintrag hat schon einen Abschnitt namens %s.");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "Der Abschnitt wäre als %s eingestuft, über Ihrer Grenze der Inhaltseinstufung %s.");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "Unbekannte Inhaltseinstufung %s: verwenden Sie GENERAL, MATURE oder EXPLICIT.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Das Unter-Lorebook kann nicht ausgewählt werden: Zyklus erkannt.");
@@ -1564,6 +1580,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "Den Eintrag „%s“ mit „%s“ zusammenführen und löschen?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "Das Lorebook „%s“ mit seinen %s Einträgen mit „%s“ zusammenführen und löschen?");
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "Nichts von der Lore darf an dieses Modell gesendet werden: die Lorebooks sind über seiner Grenze der Inhaltseinstufung eingestuft.");
+        setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "Den Abschnitt %s und seinen Text löschen?");
+        setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Den Abschnitt %s des Eintrags %s löschen?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -1682,6 +1700,11 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: zum Einfügen in den Text klicken");
         setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt dieses Lorebook und seine Unterbücher nicht: weder bei der Generierung, den Zusammenfassungen und den Überarbeitungen noch über die Befehle eines Agenten.");
         setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "Lorebooks, die über dieser Grenze eingestuft sind, und ihre Unterbücher werden nie an dieses Modell gesendet. Leer: keine Grenze.");
+        setValue(M_L.HELP_LORE_SECTION_RATING, "Wie explizit dieser Abschnitt ist. Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt die anderen Abschnitte des Eintrags, nicht diesen.");
+        setValue(M_L.HELP_LORE_SECTIONS, "Den Inhalt in benannte Abschnitte mit eigener Inhaltseinstufung teilen. Ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge.");
+        setValue(M_L.HELP_LORE_ENTRY_RATING, "Wie explizit der ganze Eintrag ist. Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt den Eintrag nie.");
+        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "Der Inhalt hat Abschnitte: bearbeiten Sie sie im Editor des Eintrags.");
+        setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Zeigt, was ein Modell mit dieser Grenze der Inhaltseinstufung bekommt; leer: alles.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");
@@ -2098,5 +2121,17 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "Führt ein Lorebook mit einem anderen zusammen und löscht es. Parameter: lorebook (Handle), from (Handle).");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "Führt das Lorebook `from` mit dem Lorebook `lorebook` zusammen: jeder Eintrag von `from` wandert nach `lorebook` (die Einträge bleiben, wie sie sind: führe Doppelte danach mit merge-lore-entries zusammen), die Unterbücher von `from` werden Unterbücher von `lorebook`, und `from` wird aus den Lorebooks genommen, die es hatten, und gelöscht (in den Papierkorb). Das Wurzel-Lorebook kann nicht `from` sein. Ändert das Buch; der Nutzer wird um Bestätigung gebeten, ein Agent folgt seinem destruktiven Modus.");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "JSON mit dem zusammengeführten Lorebook (handle, Nummer, name, subbooks), dem gelöschten (deleted, deletedName) und der Zahl der verschobenen Einträge");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "Setzt den Text eines Abschnitts eines Lore-Eintrags oder fügt den Abschnitt hinzu. Parameter: entry (Handle), section, content, rating, position.");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "Der Inhalt eines Eintrags ist eine Liste benannter Abschnitte mit je einer Inhaltseinstufung; ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge (/get-lore-entry listet die, die Sie sehen). Setzt den Text des Abschnitts `section` auf `content` oder fügt einen Abschnitt dieses Namens hinzu. `rating` (GENERAL, MATURE, EXPLICIT; weggelassen: bleibt, für einen neuen allgemein) stuft ihn ein; ein Abschnitt ist nie niedriger eingestuft als sein Eintrag und sein Lorebook, und Sie können keinen über Ihrer eigenen Grenze einstufen. `position` (ab 1, unter den Abschnitten, die Sie sehen) setzt ihn vor diesen; ein neuer Abschnitt kommt nach den letzten, den Sie sehen. Ändert das Buch.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "Benennt einen Abschnitt eines Lore-Eintrags um. Parameter: entry (Handle), section, name.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "Gibt dem Abschnitt `section` des Eintrags den Namen `name`, den kein anderer Abschnitt des Eintrags haben darf. Ändert das Buch.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "Löscht einen Abschnitt eines Lore-Eintrags. Parameter: entry (Handle), section.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "Löscht den Abschnitt `section` des Eintrags und seinen Text; die anderen Abschnitte bleiben. Fragt zuerst den Benutzer. Ändert das Buch.");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "JSON mit dem Eintrag (handle, name), den Abschnitten, die Sie sehen, und den Problemen seines Textes, falls es welche gibt");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "Der Name des Abschnitts");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "Der Text des Abschnitts (eine Vorlage, wie der Inhalt eines Eintrags)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE oder EXPLICIT; leer behält die Einstufung");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Den Abschnitt vor den an dieser Stelle setzen (ab 1, unter den Abschnitten, die Sie sehen)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "Der neue Name des Abschnitts");
     }
 }

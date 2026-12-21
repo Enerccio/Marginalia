@@ -91,10 +91,10 @@ public class ProcessLorebookStep extends GenerationStepBase {
                             Map<String, LLMAttachment> attachments = new LinkedHashMap<>();
                             long imageTokens = 0;
                             for (LorebookEntry entry : finalActivatedEntries) {
-                                String payload = activationService.renderPayload(entry, templateData);
+                                String payload = activationService.renderPayload(entry, templateData, contentGate.limitOf(controller.getAi()));
                                 long entryImageTokens = 0;
                                 if (images) {
-                                    for (LoreImages.Reference reference : LoreImages.references(entry.getPayload())) {
+                                    for (LoreImages.Reference reference : LoreImages.references(entry.getText(null))) {
                                         LoreImage image = new LoreImage(entry.getName(), reference.caption(), reference.uuid(), entry.getInsertionMode());
                                         loreImages.add(image);
                                         if (!attachments.containsKey(image.resource())) {

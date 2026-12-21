@@ -119,7 +119,7 @@ public class ListLoreEntriesCommand extends LorebookReadSupport {
                 continue;
             }
             if (matching++ >= from && rows.size() < max) {
-                rows.add(entryRow(i + 1, entry));
+                rows.add(entryRow(lore, i + 1, entry));
             }
         }
         JsonObject result = new JsonObject();

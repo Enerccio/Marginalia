@@ -49,6 +49,10 @@ public class LorebookEntryServiceImpl extends ExtendableServiceImpl<LorebookEntr
     @Override
     @CommonTx
     public LorebookEntry save(LorebookEntry entry) throws Exception {
+        if (entry != null && entry.isLimitedView()) {
+            // the sections a model may not get were cut off: saving it would delete them
+            throw new IllegalStateException("A lorebook entry cut to a content rating limit can't be saved");
+        }
         if (entry != null && entry.getLorebook() != null) {
             agentRunService.checkNotLocked(entry.getLorebook());
         }
@@ -113,8 +117,10 @@ public class LorebookEntryServiceImpl extends ExtendableServiceImpl<LorebookEntr
     @CommonTxReadOnly
     public List<EntryProblem> validate(LorebookEntry entry) throws Exception {
         List<EntryProblem> problems = new ArrayList<>();
-        if (StringUtils.isNotBlank(entry.getPayload())) {
-            TemplateService.ValidationResult result = templateService.isValidTemplate(entry.getPayload(), "lorebookEntry", LorebookTemplateData.class);
+        // the sections are rendered as one template (a model gets them together), so they are checked together
+        String text = entry.getText(null);
+        if (StringUtils.isNotBlank(text)) {
+            TemplateService.ValidationResult result = templateService.isValidTemplate(text, "lorebookEntry", LorebookTemplateData.class);
             if (!result.isValid()) {
                 problems.add(new EntryProblem(EntryProblemKind.INVALID_TEMPLATE, "payload", result.errorMessage(), List.of()));
             } else if (result.hasWarnings()) {
@@ -153,7 +159,8 @@ public class LorebookEntryServiceImpl extends ExtendableServiceImpl<LorebookEntr
 
     private void copyFields(LorebookEntry from, LorebookEntry to) {
         to.setName(StringUtils.defaultIfBlank(from.getName(), loc.getValue(M_L.LABEL_ENTRY)));
-        to.setPayload(from.getPayload());
+        to.setSections(from.getSections().copy());
+        to.setRating(from.getRating());
         to.setComment(from.getComment());
         to.setEnabled(from.isEnabled());
         to.setOrder(from.getOrder());

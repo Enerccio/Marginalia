@@ -76,7 +76,7 @@ class LorebookReplaceTest extends MarginaliaTestBase {
 
         assertThat(plan.items()).extracting(i -> i.name()).containsExactly("Harry", "Hogwarts");
         assertThat(plan.items().get(0).hits()).hasSize(1);
-        assertThat(plan.items().get(1).hits()).extracting(h -> h.field()).containsExactly("payload", "payload", "comment");
+        assertThat(plan.items().get(1).hits()).extracting(h -> h.field()).containsExactly("Unnamed", "Unnamed", "comment");
         assertThat(plan.hitCount()).isEqualTo(4);
         // planning changes nothing
         assertThat(reload(harry).getName()).isEqualTo("Harry");
@@ -92,7 +92,7 @@ class LorebookReplaceTest extends MarginaliaTestBase {
         assertThat(result.hits()).isEqualTo(4);
         assertThat(result.skipped()).isZero();
         assertThat(reload(harry).getName()).isEqualTo("Ron");
-        assertThat(reload(hogwarts).getPayload()).isEqualTo("A school where Ron studies. Ron likes it.");
+        assertThat(reload(hogwarts).getText(null)).isEqualTo("A school where Ron studies. Ron likes it.");
         assertThat(reload(hogwarts).getComment()).isEqualTo("about Ron");
         assertThat(reload(hogwarts).get_fulltext()).contains("Ron").doesNotContain("Harry");
         assertThat(reload(other).getName()).isEqualTo("Harry");
@@ -115,7 +115,7 @@ class LorebookReplaceTest extends MarginaliaTestBase {
 
         replaceService.apply(lorebook, plan, TaskProgress.NONE);
 
-        assertThat(reload(hogwarts).getPayload()).isEqualTo("A school where Harry studies. Harry loves it.");
+        assertThat(reload(hogwarts).getText(null)).isEqualTo("A school where Harry studies. Harry loves it.");
     }
 
     @Test

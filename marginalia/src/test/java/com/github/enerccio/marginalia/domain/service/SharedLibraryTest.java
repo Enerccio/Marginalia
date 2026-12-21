@@ -149,7 +149,7 @@ class SharedLibraryTest extends MarginaliaTestBase {
         List<LorebookEntry> entries = lorebookEntryService.getEntriesForLorebook(copy);
         assertThat(entries).extracting(LorebookEntry::getName).containsExactly("Harbour");
         LorebookEntry harbour = entries.getFirst();
-        assertThat(harbour.getPayload()).isEqualTo("A grey harbour");
+        assertThat(harbour.getText(null)).isEqualTo("A grey harbour");
         assertThat(harbour.getOrder()).isEqualTo(7);
         assertThat(harbour.getFiltering()).isEqualTo("harbour|port");
         assertThat(harbour.getFilteringMode()).isEqualTo(FilteringMode.REGEX);

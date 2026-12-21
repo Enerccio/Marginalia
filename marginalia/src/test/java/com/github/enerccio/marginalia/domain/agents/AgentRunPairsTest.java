@@ -241,7 +241,7 @@ class AgentRunPairsTest extends AgentTestBase {
         // the lorebooks of the original are locked while the run works, so the user edits it while the run is paused
         agentRunService.pause(run);
         LorebookEntry changed = lorebookEntryService.getEntriesForLorebook(root).getFirst();
-        String before = changed.getPayload();
+        String before = changed.getText(null);
         changed.setPayload("changed by the user");
         lorebookEntryService.save(changed);
 

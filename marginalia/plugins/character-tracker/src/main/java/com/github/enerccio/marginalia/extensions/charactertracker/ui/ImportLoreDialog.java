@@ -73,7 +73,7 @@ public class ImportLoreDialog extends Dialog {
         Icon icon = Solid.INFO_CIRCLE.create();
         icon.addClassName(CssStyles.INFO_ICON);
 
-        Div preview = new Div(new Span(StringUtils.isBlank(entry.getPayload()) ? T.localized(EMPTY) : entry.getPayload()));
+        Div preview = new Div(new Span(StringUtils.isBlank(entry.getText(null)) ? T.localized(EMPTY) : entry.getText(null)));
         preview.addClassName(CharacterTrackerStyles.LORE_PREVIEW);
         Popover popover = new Popover(preview);
         popover.setTarget(icon);

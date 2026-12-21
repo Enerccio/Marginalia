@@ -81,7 +81,7 @@ public class ExporterServiceImpl implements ExporterService, InitializingBean {
             }
             for (LorebookEntry entry : lorebookEntryService.getEntriesForLorebook(lorebook)) {
                 if (entry.isEnabled()) {
-                    lore.add(new ExportLoreEntry(lorebook.getName(), entry.getName(), LoreImages.strip(entry.getPayload()), entry.getCachedTags(), entry.getComment()));
+                    lore.add(new ExportLoreEntry(lorebook.getName(), entry.getName(), LoreImages.strip(entry.getText(null)), entry.getCachedTags(), entry.getComment()));
                 }
             }
         }

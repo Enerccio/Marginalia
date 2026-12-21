@@ -77,7 +77,7 @@ class LorebookEntryEditDialogTest extends MarginaliaTestBase {
 
         LorebookEntry reloaded = lorebookEntryService.find(entry.getId());
         assertThat(reloaded.getName()).isEqualTo("Captain Varro");
-        assertThat(reloaded.getPayload()).isEqualTo("A captain of the watch.");
+        assertThat(reloaded.getText(null)).isEqualTo("A captain of the watch.");
         assertThat(reloaded.isEnabled()).isFalse();
         assertThat(saved).hasValue(1);
         assertThat(dialog.isOpened()).isFalse();

@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.marginalia.domain.service.LoreSectionsJson;
+import com.github.enerccio.marginalia.domain.model.LoreSections;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.*;
 import com.github.enerccio.marginalia.domain.service.agent.jsonmerge.JsonMerge;
 import com.github.enerccio.marginalia.domain.service.agent.jsonmerge.JsonText;
@@ -45,8 +48,15 @@ public final class MergeDiff {
     public static final List<String> MESSAGE_FIELDS = List.of("response", "instructions", "sceneSetting", "povCharacter",
             "presentCharacters", "summary");
     public static final List<String> LOREBOOK_FIELDS = List.of("name", "enabled", "rating", "tags", "subbooks");
-    public static final List<String> ENTRY_FIELDS = List.of("name", "payload", "comment", "enabled", "order", "filtering",
+    public static final List<String> ENTRY_FIELDS = List.of("name", "rating", "sections", "comment", "enabled", "order", "filtering",
             "filteringMode", "insertionMode", "tags", "negativeTags", "lorebook");
+    /**
+     * The content of an entry is compared per section: {@link #SECTIONS} is the names of its sections in their order (which
+     * there are), {@link #SECTION} + name the text of one, {@link #SECTION_RATING} + name its rating (empty: none).
+     */
+    public static final String SECTIONS = "sections";
+    public static final String SECTION = "section_";
+    public static final String SECTION_RATING = "sectionRating_";
 
     /**
      * What of an annotation is compared: the note and how it is classed. Its passage is not (it follows the text of the part it is
@@ -328,15 +338,38 @@ public final class MergeDiff {
                 }
                 Map<String, String> entryProps = new LinkedHashMap<>();
                 entryProps.put("lorebook", bookKey);
-                for (String field : List.of("name", "payload", "comment", "enabled", "order", "filtering", "filteringMode", "insertionMode")) {
+                for (String field : List.of("name", "rating", "comment", "enabled", "order", "filtering", "filteringMode", "insertionMode")) {
                     entryProps.put(field, text(entry, field));
                 }
+                readSections(entry, entryProps);
                 entryProps.put("tags", set(array(entry, "tags")));
                 entryProps.put("negativeTags", set(array(entry, "negativeTags")));
                 readAttributes(entry, entryProps, toOriginal);
                 view.entries.put(entryKey, entryProps);
             }
         }
+    }
+
+    /** The sections of an entry of a snapshot as properties (see {@link #SECTIONS}). */
+    private static void readSections(JsonObject entry, Map<String, String> props) {
+        LoreSections sections;
+        JsonArray array = array(entry, "sections");
+        if (array != null) {
+            sections = LoreSectionsJson.sections(array);
+        } else {
+            sections = new LoreSections();
+            String payload = text(entry, "payload");
+            if (!payload.isEmpty()) {
+                sections.add(new LoreSection(LoreSection.UNNAMED, null, payload));
+            }
+        }
+        List<String> names = new ArrayList<>();
+        for (LoreSection section : sections) {
+            names.add(section.getName());
+            props.put(SECTION + section.getName(), section.getContent());
+            props.put(SECTION_RATING + section.getName(), section.getRating() == null ? "" : section.getRating().name());
+        }
+        props.put(SECTIONS, String.join("\n", names));
     }
 
     private static void readMessages(JsonObject snapshot, View view, Map<String, String> toOriginal) {
@@ -437,7 +470,7 @@ public final class MergeDiff {
     }
 
     private static boolean editable(String name) {
-        return EDITABLE.contains(name) || name.startsWith(ATTRIBUTES);
+        return EDITABLE.contains(name) || name.startsWith(ATTRIBUTES) || name.startsWith(SECTION);
     }
 
     /**
@@ -765,9 +798,22 @@ public final class MergeDiff {
         return withAttributes(LOREBOOK_FIELDS, versions);
     }
 
+    /** The fields of an entry: the fixed ones, a text and a rating field for each section any version has, and the attributes. */
     @SafeVarargs
     private static List<String> entryFields(Map<String, String>... versions) {
-        return withAttributes(ENTRY_FIELDS, versions);
+        List<String> fields = new ArrayList<>(withAttributes(ENTRY_FIELDS, versions));
+        Set<String> sections = new LinkedHashSet<>();
+        for (Map<String, String> version : versions) {
+            if (version != null && version.get(SECTIONS) != null && !version.get(SECTIONS).isEmpty()) {
+                sections.addAll(List.of(version.get(SECTIONS).split("\n")));
+            }
+        }
+        int at = fields.indexOf(SECTIONS) + 1;
+        for (String name : sections) {
+            fields.add(at++, SECTION + name);
+            fields.add(at++, SECTION_RATING + name);
+        }
+        return fields;
     }
 
     @SafeVarargs

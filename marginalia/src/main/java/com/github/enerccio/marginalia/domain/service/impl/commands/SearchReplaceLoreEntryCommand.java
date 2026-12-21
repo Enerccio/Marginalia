@@ -185,7 +185,7 @@ public class SearchReplaceLoreEntryCommand implements LorebookAgentCommands {
                 }
             }
             plan = replaceService.plan(lorebook, new LorebookReplaceService.Options(search, replacement, regex,
-                    caseSensitive), visible, SearchReplaceCommands.progress(context));
+                    caseSensitive), visible, limit, SearchReplaceCommands.progress(context));
         } catch (CancellationException e) {
             return;
         } catch (InvalidSearchException e) {

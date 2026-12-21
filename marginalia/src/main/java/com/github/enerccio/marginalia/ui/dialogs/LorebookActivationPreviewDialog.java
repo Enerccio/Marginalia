@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
+import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.UIConstants;
@@ -67,6 +69,8 @@ public class LorebookActivationPreviewDialog extends Dialog {
 
     private TextArea textField;
     private ComboBox<Manuscript> bookBox;
+    // as a model with this content rating limit sees the lore (empty: everything)
+    private ComboBox<ContentRating> limitBox;
     private Span summary;
     // the entry the preview was opened for (the tab of the full-screen editor): its row is selected and its verdict spelled out
     private String focus;
@@ -122,6 +126,11 @@ public class LorebookActivationPreviewDialog extends Dialog {
             UIUtils.internalServerError(loc, e);
         }
 
+        limitBox = ContentRatingSelect.forModel(loc);
+        limitBox.setHelperText(loc.getValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT));
+        limitBox.setWidthFull();
+        limitBox.addValueChangeListener(event -> update());
+
         summary = new Span();
         summary.addClassName(CssStyles.HINT_TEXT);
         focusLine = new Span();
@@ -157,7 +166,7 @@ public class LorebookActivationPreviewDialog extends Dialog {
         footer.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
         getFooter().add(footer);
 
-        VerticalLayout content = new VerticalLayout(hint, textField, bookBox, summary, focusLine, grid);
+        VerticalLayout content = new VerticalLayout(hint, textField, bookBox, limitBox, summary, focusLine, grid);
         content.setSizeFull();
         content.setPadding(false);
         content.addClassName(CssStyles.MIN_HEIGHT_0);
@@ -174,7 +183,7 @@ public class LorebookActivationPreviewDialog extends Dialog {
         try {
             List<String> tags = bookBox.getValue() == null ? List.of()
                     : tagRelationService.getTagsForObject(bookBox.getValue()).stream().map(Tag::getValue).toList();
-            List<Lorebook> books = activationService.collectLorebooks(root);
+            List<Lorebook> books = activationService.collectLorebooks(root, limitBox.getValue());
             bookNames.clear();
             for (Lorebook book : books) {
                 for (LorebookEntry entry : book.getCachedEntries()) {
@@ -197,7 +206,7 @@ public class LorebookActivationPreviewDialog extends Dialog {
             for (LorebookEntryVerdict verdict : verdicts) {
                 if (verdict.verdict().activated()) {
                     used++;
-                    tokens += lorebookTokens.estimate(verdict.entry().getPayload());
+                    tokens += lorebookTokens.estimate(verdict.entry().getText(null));
                 }
             }
             summary.setText(String.format(loc.getValue(M_L.MSG_ACTIVATION_PREVIEW_SUMMARY), used, verdicts.size(), tokens));

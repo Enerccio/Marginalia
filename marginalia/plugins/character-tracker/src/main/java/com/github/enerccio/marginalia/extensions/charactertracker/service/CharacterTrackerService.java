@@ -286,12 +286,14 @@ public class CharacterTrackerService {
      * The entries of {@link #collectLoreEntries} as the import with a model sends them: the name and the content.
      */
     public List<LoreText> collectLoreTexts(Manuscript manuscript) throws Exception {
-        return collectLoreEntries(manuscript).stream().map(entry -> new LoreText(entry.getName(), entry.getPayload())).toList();
+        return collectLoreEntries(manuscript).stream().map(entry -> new LoreText(entry.getName(), entry.getText(null))).toList();
     }
 
     /** {@link #collectLoreTexts(Manuscript)} that may be sent to the AI (its content rating limit, see {@link ContentGate}). */
     public List<LoreText> collectLoreTexts(Manuscript manuscript, AI ai) throws Exception {
-        return collectLoreEntries(manuscript, ai).stream().map(entry -> new LoreText(entry.getName(), entry.getPayload())).toList();
+        ContentRating limit = contentGate.limitOf(ai);
+        return collectLoreEntries(manuscript, ai).stream().filter(entry -> entry.visibleAt(limit))
+                .map(entry -> new LoreText(entry.getName(), entry.getText(limit))).toList();
     }
 
     // --- settings of the user ---

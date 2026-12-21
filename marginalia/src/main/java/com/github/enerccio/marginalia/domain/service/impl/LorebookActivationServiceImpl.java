@@ -107,6 +107,17 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
             for (LorebookEntry entry : book.getCachedEntries()) {
                 lorebookEntryService.evict(entry);
             }
+            if (limit != null) {
+                // the entries the model may not get are left out, the others keep only the sections it may get (a view, never saved)
+                List<LorebookEntry> visible = new ArrayList<>();
+                for (LorebookEntry entry : book.getCachedEntries()) {
+                    if (entry.visibleAt(limit)) {
+                        entry.limitTo(limit);
+                        visible.add(entry);
+                    }
+                }
+                book.setCachedEntries(visible);
+            }
             filled.add(book);
         }
         return filled;
@@ -365,7 +376,7 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
 
     @Override
     public List<LorebookEntry> scannable(List<LorebookEntry> used) {
-        return used.stream().filter(entry -> !entry.isPreventRecursion() && StringUtils.isNotBlank(entry.getPayload())).toList();
+        return used.stream().filter(entry -> !entry.isPreventRecursion() && StringUtils.isNotBlank(entry.getText(null))).toList();
     }
 
     @Override
@@ -376,13 +387,13 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
     @Override
     public Verdict evaluateInContent(LorebookEntry entry, List<String> manuscriptTags, List<LorebookEntry> sources, LoreConditions conditions) {
         Verdict all = evaluate(entry, manuscriptTags,
-                sources.stream().map(source -> LoreImages.strip(source.getPayload())).collect(java.util.stream.Collectors.joining("\n\n")),
+                sources.stream().map(source -> LoreImages.strip(source.getText(null))).collect(java.util.stream.Collectors.joining("\n\n")),
                 StoryText.NONE, null, conditions, true);
         if (all.reason() != Reason.FILTER_MATCHED) {
             return all;
         }
         for (LorebookEntry source : sources) {
-            if (evaluate(entry, manuscriptTags, LoreImages.strip(source.getPayload()), StoryText.NONE, null, conditions, true).activated()) {
+            if (evaluate(entry, manuscriptTags, LoreImages.strip(source.getText(null)), StoryText.NONE, null, conditions, true).activated()) {
                 return new Verdict(Reason.LORE_MATCHED, entry.getFiltering() + " <- " + source.getName());
             }
         }
@@ -446,9 +457,9 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
     }
 
     @Override
-    public String renderPayload(LorebookEntry entry, LorebookTemplateData data) {
+    public String renderPayload(LorebookEntry entry, LorebookTemplateData data, ContentRating limit) {
         // the model reads the text without the images (they go along as attachments, when the model takes them)
-        String payload = LoreImages.strip(entry.getPayload());
+        String payload = LoreImages.strip(entry.getText(limit));
         if (StringUtils.isBlank(payload)) {
             return payload;
         }
@@ -527,7 +538,7 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
             if (!decided.verdict().activated() || decided.entry().getInsertionMode() != InsertionMode.IN_LORE_BLOCK) {
                 continue;
             }
-            String payload = renderPayload(decided.entry(), data);
+            String payload = renderPayload(decided.entry(), data, contentGate.limitOf(ai));
             if (StringUtils.isNotBlank(payload)) {
                 block.append(payload).append("\n\n");
             }

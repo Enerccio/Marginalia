@@ -279,7 +279,7 @@ public class LorebookVCSService {
             JsonObject data = stRev.getAsJsonObject("data");
             JsonObject flat = flattenSTData(data);
 
-            rev.setPayload(extractSTValueString(data, "content", fallbackEntry.getPayload()));
+            rev.setPayload(extractSTValueString(data, "content", fallbackEntry.getText(null)));
             rev.setComment(extractSTValueString(data, "comment", fallbackEntry.getComment()));
             rev.setName(fallbackEntry.getName());
 

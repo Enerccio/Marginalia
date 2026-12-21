@@ -125,7 +125,7 @@ public final class LoreMentions {
             return found;
         }
         for (LorebookEntry other : entries) {
-            if (other != null && !sameEntry(other, entry) && names(other.getPayload(), entry)) {
+            if (other != null && !sameEntry(other, entry) && names(other.getText(null), entry)) {
                 found.add(other);
             }
         }

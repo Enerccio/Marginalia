@@ -138,7 +138,7 @@ class LorebookEditServicesTest extends MarginaliaTestBase {
         LorebookEntry entry = entryService.find(saved.entry().getId());
         assertThat(entry.getLorebook().getId()).isEqualTo(root.getId());
         assertThat(entry.getName()).isEqualTo("Harry");
-        assertThat(entry.getPayload()).isEqualTo("A wizard.");
+        assertThat(entry.getText(null)).isEqualTo("A wizard.");
         assertThat(entry.getOrder()).isEqualTo(7);
         assertThat(entry.getComment()).isEqualTo("a note");
         assertThat(entryService.getEntriesForLorebook(root)).hasSize(1);
@@ -150,7 +150,7 @@ class LorebookEditServicesTest extends MarginaliaTestBase {
 
         assertThat(saved.problems()).extracting(p -> p.kind()).containsExactly(EntryProblemKind.INVALID_TEMPLATE);
         assertThat(saved.problems().getFirst().field()).isEqualTo("payload");
-        assertThat(entryService.find(saved.entry().getId()).getPayload()).isEqualTo("{{#if}} never closed");
+        assertThat(entryService.find(saved.entry().getId()).getText(null)).isEqualTo("{{#if}} never closed");
     }
 
     @Test

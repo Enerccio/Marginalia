@@ -317,7 +317,8 @@ public class LoreGeneratorExtension implements ApplicationExtension {
                 editor.reloadFromDatabase();
             }
         };
-        new LoreGeneratorDialog(loreGeneratorService, editor.getLorebook(), entry, bookOf(dialog), changed).open();
+        new LoreGeneratorDialog(loreGeneratorService, editor.getLorebook(), entry, bookOf(dialog), changed)
+                .setTargetSection(editor.getOpenSection()).open();
     }
 
     @Override

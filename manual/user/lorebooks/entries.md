@@ -63,7 +63,8 @@ The ⌄ button opens the details:
 
 | Field | |
 |---|---|
-| **Content** | The text that goes into the prompt. A [template](#templates-in-entries): it can use variables and macros. |
+| **Content** | The text that goes into the prompt. A [template](#templates-in-entries): it can use variables and macros. Can be split into [sections](#sections). |
+| **Content rating** | **General**, **Mature** or **Explicit**: how explicit the entry is. A model whose limit is lower never gets the entry, see [Ratings of entries and sections](lorebooks.md#ratings-of-entries-and-sections). |
 | **Filtering Mode** | **Keywords (any)**, **Keywords (all)**, **Text** or **Regex**, how *Filtering Text/Pattern* is matched. |
 | **Filtering Text/Pattern** | The filter, see [Filters](#filters). Empty means no filter. |
 | **Insertion Mode** | **In Lore Block** or **Before User Prompt**, see [Order and insertion](#order-and-insertion). |
@@ -82,6 +83,22 @@ Write the content as you want the model to read it - a short, factual descriptio
 
 > **Captain Varro** - commander of the harbor watch of Ostra, fifties, scarred left hand. Loyal to the Duke, distrusts
 > the mages' guild. Speaks in short, clipped sentences.
+
+## Sections
+
+The content of an entry can be split into named **sections**, each with its own content rating, for example *Unnamed*
+(the general description) and *Intimate* (rated Explicit). A model gets the sections its
+[content rating limit](lorebooks.md#ratings-of-entries-and-sections) allows, one after another in their order, separated by an empty
+line; the filter of the entry and everything else work on the text of the sections the model gets.
+
+- **Add section** above the content splits the content: the text you had becomes the section *Unnamed* and the new
+  section is opened.
+- With sections, a tab for each is above the content: click one to edit its text. Next to the tabs are its name, its
+  **Content rating** (empty: the rating of the entry), buttons to move it earlier or later and to delete it.
+- Without sections an entry has one unnamed section, its content; delete the sections down to one and the entry is
+  plain again.
+
+In the list of entries the content of an entry with sections can't be edited inline: open the entry to edit it.
 
 ## Activation
 
@@ -266,6 +283,9 @@ preview opens for that entry, its row is selected and a line above the table say
 changes as you type. Change the filter in the tab, then press **Refresh** in the preview to see the effect.
 
 ![Preview activation of a lorebook](../../images/lorebook-preview-activation.png)
+
+**Content rating limit** previews what a model with that limit gets: the entries and sections above it are left out, as
+in a generation with that model. Empty: no limit.
 
 The preview applies the rules of Marginalia only: the text is the one you type (not the user prompt template around it),
 and what an [extension](../extensions/index.md) changes while a part is generated is not part of it.

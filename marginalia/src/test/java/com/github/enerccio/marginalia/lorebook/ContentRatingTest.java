@@ -236,13 +236,13 @@ class ContentRatingTest extends GenerationTestBase {
         java.util.Set<Long> general = new java.util.HashSet<>();
         contentGate.visible(world, ContentRating.GENERAL).forEach(book -> general.add(book.getId()));
 
-        assertThat(replaceService.plan(world, options, general, com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress.NONE).items())
+        assertThat(replaceService.plan(world, options, general, null, com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress.NONE).items())
                 .extracting(LorebookReplaceService.Item::name).containsExactly("Anna");
         // the root of an explicit book is not searched for a general model at all
         java.util.Set<Long> ofSmut = new java.util.HashSet<>();
         contentGate.visible(smut, ContentRating.GENERAL).forEach(book -> ofSmut.add(book.getId()));
-        assertThat(replaceService.plan(smut, options, ofSmut, com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress.NONE).items()).isEmpty();
-        assertThat(replaceService.plan(smut, options, null, com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress.NONE).items())
+        assertThat(replaceService.plan(smut, options, ofSmut, null, com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress.NONE).items()).isEmpty();
+        assertThat(replaceService.plan(smut, options, null, null, com.github.enerccio.marginalia.domain.service.search.replace.TaskProgress.NONE).items())
                 .extracting(LorebookReplaceService.Item::name).containsExactly("Bed");
     }
 

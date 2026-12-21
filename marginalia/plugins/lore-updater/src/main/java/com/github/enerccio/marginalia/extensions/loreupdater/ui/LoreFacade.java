@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.loreupdater.ui;
 
+import com.github.enerccio.marginalia.extensions.loreupdater.service.MainText;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -98,14 +99,14 @@ public class LoreFacade extends HorizontalLayout {
         if (stored == null) {
             return;
         }
-        String base = StringUtils.defaultString(stored.getPayload());
-        String text = StringUtils.defaultString(entry.getPayload());
+        String base = MainText.of(stored);
+        String text = MainText.of(entry);
         if (Objects.equals(base, text)) {
             // another field of the entry changed (the field of the text holds the version, the entry its own text)
             return;
         }
         if (service.edit(book, entry, base, text)) {
-            entry.setPayload(stored.getPayload());
+            MainText.set(entry, MainText.of(stored));
         }
     }
 
@@ -118,7 +119,7 @@ public class LoreFacade extends HorizontalLayout {
             Span note = new Span();
             note.addClassName(CssStyles.TEXT_SECONDARY);
             if (!tracked) {
-                payload.setValue(StringUtils.defaultString(entry.getPayload()));
+                payload.setValue(MainText.of(entry));
                 Button keep = new Button(T.localized(KEEP_VERSIONS_IN_THIS_BOOK), _ -> {
                     try {
                         service.track(book.get(), entry, lorebook);
@@ -135,7 +136,7 @@ public class LoreFacade extends HorizontalLayout {
             }
             Button toggle;
             if (own) {
-                payload.setValue(StringUtils.defaultString(entry.getPayload()));
+                payload.setValue(MainText.of(entry));
                 note.setText(T.localized(YOU_EDIT_THE_ENTRY_ITSELF));
                 toggle = new Button(T.localized(EDIT_THE_BOOK_S_VERSION), _ -> {
                     ownText(lorebookView).remove(entry.getUuid());
@@ -158,7 +159,7 @@ public class LoreFacade extends HorizontalLayout {
 
     /** The extension is unloaded: the field shows the entry's own text again and the bar goes. */
     public void detach() {
-        payload.setValue(StringUtils.defaultString(entry.getPayload()));
+        payload.setValue(MainText.of(entry));
         getParent().ifPresent(parent -> ((com.vaadin.flow.component.HasComponents) parent).remove(this));
     }
 }

@@ -112,7 +112,7 @@ class LorebookLockTest extends AgentTestBase {
         assertThat(lorebookService.save(copy).getName()).isEqualTo("changed by the agent");
         LorebookEntry copied = entryService.getEntriesForLorebook(lorebookService.getSubbooks(lorebookService.getSubbooks(copy).getFirst()).getFirst()).getFirst();
         copied.setPayload("changed by the agent");
-        assertThat(entryService.save(copied).getPayload()).isEqualTo("changed by the agent");
+        assertThat(entryService.save(copied).getText(null)).isEqualTo("changed by the agent");
     }
 
     @Test

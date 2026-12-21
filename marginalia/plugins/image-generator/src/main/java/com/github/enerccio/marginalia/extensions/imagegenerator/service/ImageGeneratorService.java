@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.imagegenerator.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.marginalia.domain.model.ImageAttachment;
 import com.github.enerccio.marginalia.domain.model.impl.*;
@@ -40,6 +41,9 @@ import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
  */
 @Configurable
 public class ImageGeneratorService {
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private GpuService gpuService;
@@ -290,7 +294,7 @@ public class ImageGeneratorService {
             if (!verdict.verdict().activated()) {
                 continue;
             }
-            String payload = activationService.renderPayload(verdict.entry(), data);
+            String payload = activationService.renderPayload(verdict.entry(), data, contentGate.limitOf(ai));
             if (StringUtils.isBlank(payload)) {
                 continue;
             }

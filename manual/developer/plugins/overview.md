@@ -315,6 +315,13 @@ ai)` for the activated entries, `ContentGate.visibleTo(root, ai)` for a walk ove
 model answered. When nothing is left to send, say so (`M_L.MSG_NO_LORE_FOR_MODEL`). See `ContentGate` in
 [services](../services.md).
 
+Entries and the sections of their content have ratings too. `collectLorebooks(root, ai)` already leaves out the entries above
+the limit and trims the others to the sections the model may get; a walk over the lorebooks reads an entry with
+`entry.visibleAt(limit)` and `entry.getText(limit)` (`getText(null)` is the whole content, for what the user sees), and
+renders it with `renderPayload(entry, data, limit)`. A plugin that writes the content of an entry changes a section
+(`getSections().named(name)`, `LoreSection.setContent`) and keeps the others; `setPayload(text)` replaces the whole content
+with one section and is for new entries. An entry collected for a model is a limited view and can't be saved: load it again.
+
 ## Class loading
 
 Felix is started with `org.osgi.framework.bootdelegation=*` and the framework class loader as the bundle parent, which

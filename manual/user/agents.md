@@ -569,6 +569,12 @@ lorebooks rated above it stay in the working copy as they are, but the agent doe
 search, change or delete them, and the review shows no change of them. An agent whose models have no limit sees
 everything.
 
+The same goes for entries and [sections](lorebooks/entries.md#sections) rated above the limit: the agent reads and
+changes only the sections it sees (`set-lore-section`, `rename-lore-section`, `delete-lore-section`; with one visible
+section also `update-lore-entry`), the others stay as they are, and it can't delete an entry that has sections it does
+not see. When you take the changes over, each section of a changed entry is a field of its own (its text and its
+rating), so you can take some sections and leave others.
+
 ## Lore notes of an imported book
 
 After you [import](books/story-editor.md#after-an-import) a manuscript the application offers an agent that takes the lore of the book:

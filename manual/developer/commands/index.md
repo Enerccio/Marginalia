@@ -224,6 +224,15 @@ rated lower than the one it comes from (`Lore.requireNotLower`, for every caller
 `/merge-lorebooks`. `/copy-lorebook` gives the copy the rating the source has in the tree (`Lore.rating`). A command that walks the lorebooks itself
 asks the gate with the limit of the scope (`/search-replace-lore-entries`, `/preview-lore-activation`).
 
+Entries and sections have ratings as well: `Lore.entries` holds only the entries `visibleAt` the limit, `Lore.text(entry)` is the content of
+the visible sections and `Lore.sections(entry)` the visible sections. A write keeps the sections the caller does not see: `Lore.setText` sets
+the one visible section (or adds `Unnamed`) and refuses an entry with more than one (`ERROR_COMMAND_ENTRY_HAS_SECTIONS`: use the section
+commands), `/delete-lore-entry` refuses an entry with hidden sections. `LoreSectionCommands` (`set-lore-section`, `rename-lore-section`,
+`delete-lore-section`) change a section by its name (case ignored); a hidden section's name is taken, and a section can't be rated above the
+caller's limit. `/merge-lore-entries` merges the sections by name (`LoreCopyMergeCommands.mergeSections`); the agents' merge
+(`MergeDiff`) compares the `rating` of an entry, its list of `sections` and each section (`section_<name>`, `sectionRating_<name>`) as
+fields of their own.
+
 One exception: `resolveUnusedLorebook(uuid)` also finds a lorebook of the working copy that the book does not use any more, because a command deleted it
 (`LorebookService.delete` only marks it, with its entries and tags) or took it out of its parent. It is for `/add-subbook`, which brings such a lorebook
 back (`LorebookService.restore`, the restore of the trash); the cage is that the lorebook is one of the copy (`agentic`, of the owner of the run) and that the

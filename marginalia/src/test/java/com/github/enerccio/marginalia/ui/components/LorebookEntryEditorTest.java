@@ -136,7 +136,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
 
         typed(editor.getContentEditor(), "A captain of the watch, who keeps the gates of the old city and never sleeps.");
 
-        assertThat(saved().getPayload()).startsWith("A captain of the watch");
+        assertThat(saved().getText(null)).startsWith("A captain of the watch");
         assertThat(editor.getTokensSpan().getText()).isNotEqualTo(before);
         assertThat(changed).hasValue(1);
     }
@@ -147,7 +147,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
 
         typed(editor.getContentEditor(), "A captain {{#if");
 
-        assertThat(saved().getPayload()).isEqualTo("A captain {{#if");
+        assertThat(saved().getText(null)).isEqualTo("A captain {{#if");
         assertThat(editor.getProblemSpan().getText()).isNotEmpty();
     }
 
@@ -207,7 +207,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
 
         typed(editor.getContentEditor(), "A captain of the watch.");
 
-        assertThat(saved().getPayload()).isEqualTo("A captain of the watch.");
+        assertThat(saved().getText(null)).isEqualTo("A captain of the watch.");
         assertThat(saved().getName()).isEqualTo("Captain Varro");
         assertThat(saved().getFiltering()).isEqualTo("Varro");
         // the tab shows the entry as it is now, and the object of the tab (shared with the list) is up to date
@@ -223,13 +223,13 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
 
         typed(editor.getContentEditor(), "Mine.");
 
-        assertThat(saved().getPayload()).isEqualTo("Theirs.");
+        assertThat(saved().getText(null)).isEqualTo("Theirs.");
         assertThat(editor.getConflictBar().isVisible()).isTrue();
         assertThat(changed).hasValue(0);
 
         button(editor, 1).click();
 
-        assertThat(saved().getPayload()).isEqualTo("Mine.");
+        assertThat(saved().getText(null)).isEqualTo("Mine.");
         assertThat(editor.getConflictBar().isVisible()).isFalse();
         assertThat(editor.getContentEditor().getValue()).isEqualTo("Mine.");
     }
@@ -270,7 +270,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
         typed(editor.getContentEditor(), "Changed.");
         typed(editor.getNameField(), "Changed");
 
-        assertThat(saved().getPayload()).isEqualTo("A captain.");
+        assertThat(saved().getText(null)).isEqualTo("A captain.");
         assertThat(saved().getName()).isEqualTo("Varro");
     }
 
@@ -286,7 +286,7 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
 
         assertThat(editor.getNameField().getValue()).isEqualTo("Captain Varro");
         assertThat(editor.getContentEditor().getValue()).isEqualTo("Theirs.");
-        assertThat(entry.getPayload()).isEqualTo("Theirs.");
+        assertThat(entry.getText(null)).isEqualTo("Theirs.");
         assertThat(changed).hasValue(1);
     }
 
@@ -314,13 +314,13 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
 
         // the name is saved, the text waits and is not built over
         assertThat(saved().getName()).isEqualTo("Captain Varro");
-        assertThat(saved().getPayload()).isEqualTo("Theirs.");
+        assertThat(saved().getText(null)).isEqualTo("Theirs.");
         assertThat(editor.getConflictBar().isVisible()).isTrue();
         assertThat(editor.getContentEditor().getValue()).isEqualTo("Mine.");
 
         button(editor, 1).click();
 
-        assertThat(saved().getPayload()).isEqualTo("Mine.");
+        assertThat(saved().getText(null)).isEqualTo("Mine.");
         assertThat(saved().getFiltering()).isEqualTo("Varro");
         assertThat(saved().getName()).isEqualTo("Captain Varro");
         assertThat(editor.getConflictBar().isVisible()).isFalse();

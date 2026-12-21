@@ -112,7 +112,7 @@ public class AgentCopyServiceImpl implements AgentCopyService {
             queue.addAll(subbooks);
             List<CopyEntry> entries = new ArrayList<>();
             for (LorebookEntry entry : lorebookEntryService.getEntriesForLorebook(next)) {
-                entries.add(new CopyEntry(entry.getUuid(), entry.getName(), entry.isEnabled(), entry.getOrder(), entry.getPayload(),
+                entries.add(new CopyEntry(entry.getUuid(), entry.getName(), entry.isEnabled(), entry.getOrder(), entry.getText(null),
                         entry.getComment(), tags(entry, false), tags(entry, true), entry.getFiltering(),
                         entry.getFilteringMode() == null ? null : entry.getFilteringMode().name(),
                         entry.getInsertionMode() == null ? null : entry.getInsertionMode().name()));

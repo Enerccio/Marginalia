@@ -105,7 +105,7 @@ public class SearchLoreCommand extends LorebookReadSupport {
             int number = 0;
             for (LorebookEntry entry : lore.entries(book)) {
                 number++;
-                String[] texts = {entry.getName(), entry.getPayload(), entry.getComment()};
+                String[] texts = {entry.getName(), lore.text(entry), entry.getComment()};
                 String[] fields = {"name", "text", "comment"};
                 JsonArray matchedIn = new JsonArray();
                 String snippet = null;

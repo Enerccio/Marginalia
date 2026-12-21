@@ -25,6 +25,17 @@ public enum ContentRating {
         return a.ordinal() <= b.ordinal() ? a : b;
     }
 
+    /** The higher (more explicit) of the two ratings; null is general. */
+    public static ContentRating higher(ContentRating a, ContentRating b) {
+        if (a == null) {
+            return b;
+        }
+        if (b == null) {
+            return a;
+        }
+        return a.ordinal() >= b.ordinal() ? a : b;
+    }
+
     /** The value of the name, null when it is none of them. */
     public static ContentRating parse(String name) {
         if (name == null || name.isBlank()) {

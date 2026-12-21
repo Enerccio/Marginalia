@@ -222,10 +222,10 @@ class LorebookWriteCommandsTest extends GenerationTestBase {
     void onlyTheGivenFieldsOfAnEntryAreChanged() throws Exception {
         run("/update-lore-entry " + anna.getUuid() + " Annabel");
         assertThat(reload(anna).getName()).isEqualTo("Annabel");
-        assertThat(reload(anna).getPayload()).isEqualTo("Anna is a ranger.");
+        assertThat(reload(anna).getText(null)).isEqualTo("Anna is a ranger.");
 
         run("/update-lore-entry " + anna.getUuid() + " Annabel \"Annabel is a ranger.\" \"\" false 5");
-        assertThat(reload(anna).getPayload()).isEqualTo("Annabel is a ranger.");
+        assertThat(reload(anna).getText(null)).isEqualTo("Annabel is a ranger.");
         assertThat(reload(anna).isEnabled()).isFalse();
         assertThat(reload(anna).getOrder()).isEqualTo(5);
 

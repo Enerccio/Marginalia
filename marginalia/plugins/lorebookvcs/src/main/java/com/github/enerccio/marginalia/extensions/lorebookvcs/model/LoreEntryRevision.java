@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions.lorebookvcs.model;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.domain.model.LoreSections;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.marginalia.domain.collections.ActivationContext;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
@@ -17,7 +20,12 @@ public class LoreEntryRevision {
     private String name = "";
     private boolean enabled = true;
     private int order = 100;
+    // the whole content (the sections one after another), what the history shows and compares as text
     private String payload = "";
+    // the sections of the content; revisions made before sections have none: their content is the payload
+    private List<LoreSection> sections;
+    // the rating of the entry; older revisions have none
+    private ContentRating rating;
     private String comment = "";
     private FilteringMode filteringMode = FilteringMode.TEXT;
     private String filtering = "";
@@ -48,7 +56,9 @@ public class LoreEntryRevision {
         rev.setName(entry.getName() != null ? entry.getName() : "");
         rev.setEnabled(entry.isEnabled());
         rev.setOrder(entry.getOrder());
-        rev.setPayload(entry.getPayload() != null ? entry.getPayload() : "");
+        rev.setPayload(entry.getText(null));
+        rev.setSections(entry.getSections().copy());
+        rev.setRating(entry.getRating());
         rev.setComment(entry.getComment() != null ? entry.getComment() : "");
         rev.setFilteringMode(entry.getFilteringMode() != null ? entry.getFilteringMode() : FilteringMode.TEXT);
         rev.setFiltering(entry.getFiltering() != null ? entry.getFiltering() : "");
@@ -70,7 +80,8 @@ public class LoreEntryRevision {
         entry.setName(getName());
         entry.setEnabled(this.enabled);
         entry.setOrder(this.order);
-        entry.setPayload(getPayload());
+        entry.setSections(contentSections());
+        entry.setRating(rating);
         entry.setComment(getComment());
         entry.setFilteringMode(getFilteringMode());
         entry.setFiltering(getFiltering());
@@ -90,7 +101,8 @@ public class LoreEntryRevision {
         if (!Objects.equals(getName(), entry.getName() != null ? entry.getName() : "")) return false;
         if (this.enabled != entry.isEnabled()) return false;
         if (this.order != entry.getOrder()) return false;
-        if (!Objects.equals(getPayload(), entry.getPayload() != null ? entry.getPayload() : "")) return false;
+        if (!contentSections().equals(entry.getSections())) return false;
+        if (rating != entry.getRating()) return false;
         if (!Objects.equals(getComment(), entry.getComment() != null ? entry.getComment() : "")) return false;
         if (getFilteringMode() != (entry.getFilteringMode() != null ? entry.getFilteringMode() : FilteringMode.TEXT)) return false;
         if (!Objects.equals(getFiltering(), entry.getFiltering() != null ? entry.getFiltering() : "")) return false;
@@ -142,6 +154,24 @@ public class LoreEntryRevision {
 
     public String getPayload() { return payload != null ? payload : ""; }
     public void setPayload(String payload) { this.payload = payload; }
+
+    public List<LoreSection> getSections() { return sections; }
+    public void setSections(List<LoreSection> sections) { this.sections = sections == null ? null : new LoreSections(sections).copy(); }
+
+    public ContentRating getRating() { return rating; }
+    public void setRating(ContentRating rating) { this.rating = rating == ContentRating.GENERAL ? null : rating; }
+
+    /** The sections of the content: the stored ones, or the payload as one unnamed section (a revision from before sections). */
+    public LoreSections contentSections() {
+        if (sections != null) {
+            return new LoreSections(sections).copy();
+        }
+        LoreSections one = new LoreSections();
+        if (!getPayload().isEmpty()) {
+            one.add(new LoreSection(LoreSection.UNNAMED, null, getPayload()));
+        }
+        return one;
+    }
 
     public String getComment() { return comment != null ? comment : ""; }
     public void setComment(String comment) { this.comment = comment; }

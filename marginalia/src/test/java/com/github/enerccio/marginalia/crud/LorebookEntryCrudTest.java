@@ -57,7 +57,7 @@ class LorebookEntryCrudTest extends ExtendableCrudContract<LorebookEntry> {
     protected void assertCreated(LorebookEntry loaded) {
         assertThat(idOf(loaded.getLorebook())).isEqualTo(lorebook.getId());
         assertThat(loaded.getName()).isEqualTo("Dragons");
-        assertThat(loaded.getPayload()).isEqualTo("Dragons breathe fire.");
+        assertThat(loaded.getText(null)).isEqualTo("Dragons breathe fire.");
         assertThat(loaded.getComment()).isEqualTo("internal note");
         assertThat(loaded.isEnabled()).isFalse();
         assertThat(loaded.getOrder()).isEqualTo(5);
@@ -77,7 +77,7 @@ class LorebookEntryCrudTest extends ExtendableCrudContract<LorebookEntry> {
 
     @Override
     protected void assertModified(LorebookEntry loaded) {
-        assertThat(loaded.getPayload()).isEqualTo("Dragons sleep.");
+        assertThat(loaded.getText(null)).isEqualTo("Dragons sleep.");
         assertThat(loaded.getComment()).isNull();
         assertThat(loaded.getFilteringMode()).isEqualTo(FilteringMode.TEXT);
         assertThat(loaded.getInsertionMode()).isEqualTo(InsertionMode.BEFORE_USER_PROMPT);
@@ -97,7 +97,8 @@ class LorebookEntryCrudTest extends ExtendableCrudContract<LorebookEntry> {
         assertThat(loaded.getOrder()).isEqualTo(100);
         assertThat(loaded.getFilteringMode()).isEqualTo(FilteringMode.TEXT);
         assertThat(loaded.getInsertionMode()).isEqualTo(InsertionMode.IN_LORE_BLOCK);
-        assertThat(loaded.getPayload()).isNull();
+        assertThat(loaded.getText(null)).isEmpty();
+        assertThat(loaded.getSections()).isEmpty();
     }
 
     @Test

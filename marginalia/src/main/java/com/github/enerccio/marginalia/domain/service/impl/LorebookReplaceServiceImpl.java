@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.search.replace.TextHit;
+import com.github.enerccio.marginalia.domain.model.LoreSections;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
@@ -29,10 +33,21 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
     /**
      * An entry to change.
      */
-    private record EntryChange(Long id, List<FieldChange> fields) {
+    private record EntryChange(Long id, List<FieldChange> fields, List<SectionChange> sections) {
 
         int hits() {
-            return fields.stream().mapToInt(f -> f.hits().size()).sum();
+            return fields.stream().mapToInt(f -> f.hits().size()).sum() + sections.stream().mapToInt(s -> s.hits().size()).sum();
+        }
+    }
+
+    /**
+     * What a replace does to one section of the content of an entry (found by its place and name).
+     */
+    private record SectionChange(int index, String name, String oldText, String newText, List<TextHit> hits) {
+
+        boolean holds(LoreSections sections) {
+            return index < sections.size() && sections.get(index).getName().equals(name)
+                    && sections.get(index).getContent().equals(oldText);
         }
     }
 
@@ -47,12 +62,13 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
     @Override
     @CommonTxReadOnly
     public Plan plan(Lorebook lorebook, Options options, TaskProgress progress) throws Exception {
-        return plan(lorebook, options, null, progress);
+        return plan(lorebook, options, null, null, progress);
     }
 
     @Override
     @CommonTxReadOnly
-    public Plan plan(Lorebook lorebook, Options options, java.util.Set<Long> lorebookIds, TaskProgress progress) throws Exception {
+    public Plan plan(Lorebook lorebook, Options options, java.util.Set<Long> lorebookIds, ContentRating limit,
+                     TaskProgress progress) throws Exception {
         Lorebook owned = owned(lorebook);
         TextSearch search = TextSearch.of(options.search(), options.replacement(), options.regex(), options.caseSensitive());
 
@@ -72,12 +88,33 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
                 progress.update(++done, rows.size());
                 continue;
             }
-            List<FieldChange> fields = EntityTextSearch.search(entry, search);
-            if (!fields.isEmpty()) {
-                EntryChange change = new EntryChange(entry.getId(), fields);
+            if (!entry.visibleAt(limit)) {
+                progress.update(++done, rows.size());
+                continue;
+            }
+            // the content is in the sections (reading them takes an old single text into them), not in the field of the text
+            LoreSections sections = Hibernate.unproxy(entry, LorebookEntry.class).getSections();
+            List<FieldChange> fields = EntityTextSearch.search(entry, search).stream()
+                    .filter(field -> !field.field().getName().equals("payload")).toList();
+            List<SectionChange> inSections = new ArrayList<>();
+            for (int i = 0; i < sections.size(); i++) {
+                LoreSection section = sections.get(i);
+                if (limit != null && !limit.allows(entry.ratingOf(section))) {
+                    continue;
+                }
+                TextSearch.Result result = search.apply(section.getName(), section.getContent());
+                if (result.found()) {
+                    inSections.add(new SectionChange(i, section.getName(), section.getContent(), result.newText(), result.hits()));
+                }
+            }
+            if (!fields.isEmpty() || !inSections.isEmpty()) {
+                EntryChange change = new EntryChange(entry.getId(), fields, inSections);
                 changes.add(change);
-                items.add(new Item(entry.getId(), entry.getName(),
-                        fields.stream().flatMap(f -> f.hits().stream()).toList()));
+                List<TextHit> hits = new ArrayList<>();
+                // the content first, the hits of a section are named by the section
+                inSections.forEach(s -> hits.addAll(s.hits()));
+                fields.forEach(f -> hits.addAll(f.hits()));
+                items.add(new Item(entry.getId(), entry.getName(), hits));
             }
             progress.update(++done, rows.size());
         }
@@ -101,11 +138,15 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
             progress.update(done++, planned.changes().size());
             // saving serializes the fields of the object it gets, a lazy proxy has none
             LorebookEntry entry = Hibernate.unproxy(lorebookEntryService.find(change.id()), LorebookEntry.class);
-            if (entry == null || entry.isDeleted() || !EntityTextSearch.hasTexts(entry, change.fields())) {
+            if (entry == null || entry.isDeleted() || !EntityTextSearch.hasTexts(entry, change.fields())
+                    || !change.sections().stream().allMatch(section -> section.holds(entry.getSections()))) {
                 skipped++;
                 continue;
             }
             EntityTextSearch.apply(entry, change.fields());
+            for (SectionChange section : change.sections()) {
+                entry.getSections().get(section.index()).setContent(section.newText());
+            }
             lorebookEntryService.save(entry);
             changed++;
             hits += change.hits();

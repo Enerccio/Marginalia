@@ -72,8 +72,8 @@ class LoreImagesTravelTest extends BackupTestBase {
     private String imageOf(Lorebook book) throws Exception {
         List<LorebookEntry> entries = lorebookEntryService.getEntriesForLorebook(book);
         assertThat(entries).hasSize(1);
-        assertThat(entries.getFirst().getPayload()).startsWith("The port.");
-        return LoreImages.uuids(entries.getFirst().getPayload()).iterator().next();
+        assertThat(entries.getFirst().getText(null)).startsWith("The port.");
+        return LoreImages.uuids(entries.getFirst().getText(null)).iterator().next();
     }
 
     /** The image is the user's, another resource than the original one, with the same content and the data of the extensions. */

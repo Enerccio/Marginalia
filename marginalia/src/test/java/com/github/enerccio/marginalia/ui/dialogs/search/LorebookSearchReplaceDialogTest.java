@@ -130,7 +130,7 @@ class LorebookSearchReplaceDialogTest extends MarginaliaTestBase {
 
         assertThat(dialog.getState()).isEqualTo(State.INPUT);
         assertThat(entryService.find(harry.getId()).getName()).isEqualTo("Ron");
-        assertThat(entryService.getEntriesForLorebook(lorebook)).extracting(LorebookEntry::getPayload)
+        assertThat(entryService.getEntriesForLorebook(lorebook)).extracting((LorebookEntry e) -> e.getText(null))
                 .containsExactlyInAnyOrder("The boy who lived.", "Ron studies here.");
     }
 

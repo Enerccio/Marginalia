@@ -61,7 +61,7 @@ public class LorebookTokens {
      * Counts the content of the entry again (it changed).
      */
     public long recount(LorebookEntry entry) throws Exception {
-        long tokens = estimate(entry.getPayload());
+        long tokens = estimate(entry.getText(null));
         if (entry.getId() != null) {
             counted.put(entry.getId(), tokens);
         }
@@ -138,7 +138,7 @@ public class LorebookTokens {
             for (LorebookEntry entry : lorebookEntryService.getEntriesForLorebook(book.getId())) {
                 if (entry.isEnabled()) {
                     total += book == root ? of(entry)
-                            : estimate(entry.getPayload());
+                            : estimate(entry.getText(null));
                 }
             }
             queue.addAll(lorebookService.getSubbooks(book));

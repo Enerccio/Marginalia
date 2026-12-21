@@ -144,7 +144,7 @@ class SearchReplaceCommandsTest extends GenerationTestBase {
     }
 
     private String payload(LorebookEntry entry) throws Exception {
-        return entryService.find(entry.getId()).getPayload();
+        return entryService.find(entry.getId()).getText(null);
     }
 
     private String run(String line) throws Exception {

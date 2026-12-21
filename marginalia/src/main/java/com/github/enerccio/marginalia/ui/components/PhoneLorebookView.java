@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.domain.service.LoreSectionsJson;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -1074,8 +1075,13 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         TextAreaPopoverComponent payloadField = new TextAreaPopoverComponent(loc.getValue(M_L.LABEL_CONTENT));
         payloadField.setWidthFull();
         ResizableTextArea.install(loc, payloadField, "160px");
-        payloadField.setValue(StringUtils.defaultString(entry.getPayload()));
+        payloadField.setValue(StringUtils.defaultString(entry.getText(null)));
         payloadField.setReadOnly(lockedBy != null);
+        if (!LoreSectionsJson.isPlain(entry)) {
+            // the content has sections (or a rated one): they are edited in the entry's editor, here they are only shown together
+            payloadField.setReadOnly(true);
+            payloadField.setHelperText(loc.getValue(M_L.HELP_ENTRY_HAS_SECTIONS));
+        }
         payloadField.setPopoverContent(TemplateHints.create(loc, payloadField, payloadField.getPopover(), LorebookTemplateData.class, null));
         validatePayload(payloadField);
 
@@ -1086,6 +1092,9 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
             if (e.isFromClient()) {
                 // invalid templates are still saved (user may be in the middle of editing), generation uses them as plain text
                 validatePayload(payloadField);
+                if (!LoreSectionsJson.isPlain(entry)) {
+                    return;
+                }
                 entry.setPayload(e.getValue());
                 saveEntry(entry);
                 payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
@@ -1173,7 +1182,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
     private long recountEntry(LorebookEntry entry) {
         long tokens = 0;
         try {
-            tokens = tokenizerService.countTokensApprox(StringUtils.defaultString(entry.getPayload()));
+            tokens = tokenizerService.countTokensApprox(StringUtils.defaultString(entry.getText(null)));
         } catch (Exception ex) {
             UIUtils.internalServerError(loc, ex);
         }

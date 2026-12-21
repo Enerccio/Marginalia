@@ -1068,6 +1068,6 @@ From a look over the feature list for what a writer would miss. Numbers continue
 
 ## Proposed 2026-12-21 (not reviewed by the author yet)
 
-109. **Content ratings: what is next.** The core and the plugins send lore through `ContentGate` (done 2026-12-21). Next: a
-     rating on entries (or an explicit addendum next to a clean text), a rating on story parts and chapters (the story text itself goes to
+109. **Content ratings: what is next.** The core and the plugins send lore through `ContentGate` (done 2026-12-21);
+     entries have a rating and rated sections (done 2026-12-21). Next: a rating on story parts and chapters (the story text itself goes to
      the model too), and an auto-rating command for a local model.

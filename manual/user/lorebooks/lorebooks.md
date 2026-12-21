@@ -254,6 +254,18 @@ lorebook into a lower rated one is refused, so change the rating first if you me
 gets the rating its original had where it was (also when it came from a lorebook above it). The rating goes along with
 clones, exports, imports, backups and agents' working copies.
 
+### Ratings of entries and sections
+
+An entry can have a content rating of its own (the **Content rating** of the entry), and its content can be split into
+[sections](entries.md#sections), each with a rating. So one character can have a general description and an explicit
+section in the same entry:
+
+- A model never gets an entry rated above its limit.
+- Of the other entries it gets only the sections it may: a section counts with the higher of its own rating and the
+  entry's. An entry whose sections are all above the limit is not sent at all (also not as an empty entry).
+- The rating of the lorebook still counts first: an entry of a lorebook the model does not get is never sent, whatever
+  its own rating.
+
 ## Disabling and deleting
 
 Uncheck **Enabled** to switch a lorebook off for a while, for example to see how a book reads without it. Books keep

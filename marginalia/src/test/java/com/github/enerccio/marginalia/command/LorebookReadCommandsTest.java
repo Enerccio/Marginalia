@@ -266,7 +266,7 @@ class LorebookReadCommandsTest extends GenerationTestBase {
 
     @Test
     void aLongTextComesInSlices() throws Exception {
-        int total = dragons.getPayload().length();
+        int total = dragons.getText(null).length();
 
         JsonObject first = run("/get-lore-entry 2").getAsJsonObject("payload");
         assertThat(first.get("totalLength").getAsInt()).isEqualTo(total);
@@ -276,7 +276,7 @@ class LorebookReadCommandsTest extends GenerationTestBase {
         JsonObject second = run("/get-lore-entry 2 1 6000 100").getAsJsonObject("payload");
         assertThat(second.get("offset").getAsInt()).isEqualTo(6000);
         assertThat(second.get("length").getAsInt()).isEqualTo(100);
-        assertThat(second.get("text").getAsString()).isEqualTo(dragons.getPayload().substring(6000, 6100));
+        assertThat(second.get("text").getAsString()).isEqualTo(dragons.getText(null).substring(6000, 6100));
     }
 
     @Test

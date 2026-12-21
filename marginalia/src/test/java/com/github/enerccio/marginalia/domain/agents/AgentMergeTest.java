@@ -371,7 +371,7 @@ class AgentMergeTest extends AgentTestBase {
 
         MergePlan plan = plan();
 
-        assertThat(field(item(plan, Kind.ENTRY, Change.CHANGED, "dragon"), "payload").agent()).isEqualTo("a green dragon");
+        assertThat(field(item(plan, Kind.ENTRY, Change.CHANGED, "dragon"), "section_Unnamed").agent()).isEqualTo("a green dragon");
         assertThat(item(plan, Kind.ENTRY, Change.DELETED, "castle").conflict()).isFalse();
         Item inn = item(plan, Kind.ENTRY, Change.ADDED, "inn");
         assertThat(inn.label()).isEqualTo("places / inn");
@@ -633,13 +633,13 @@ class AgentMergeTest extends AgentTestBase {
         Item part = item(plan, Kind.MESSAGE, Change.CHANGED, "there was");
 
         assertThatThrownBy(() -> mergeService.apply(run, new MergeSelection(Set.of(entry.id()), Map.of(), false,
-                Map.of(entry.id(), Set.of("payload", "comment")))))
+                Map.of(entry.id(), Set.of("section_Unnamed", "comment")))))
                 .isInstanceOf(IllegalArgumentException.class);
         MergeResult result = mergeService.apply(run, new MergeSelection(Set.of(entry.id(), part.id()), Map.of(), false,
-                Map.of(entry.id(), Set.of("payload", "comment"))));
+                Map.of(entry.id(), Set.of("section_Unnamed", "comment"))));
 
         assertThat(result.total()).isEqualTo(1);
-        assertThat(entryOf(lorebookService.find(manuscriptService.find(book.getId()).getLorebook()), "dragon").getPayload()).isEqualTo("a red dragon");
+        assertThat(entryOf(lorebookService.find(manuscriptService.find(book.getId()).getLorebook()), "dragon").getText(null)).isEqualTo("a red dragon");
         assertThat(bookTexts()).contains("there was a small dragon");
     }
 
@@ -702,13 +702,13 @@ class AgentMergeTest extends AgentTestBase {
 
         assertThat(manuscriptService.find(other.getId()).getLorebook().getId()).isEqualTo(root.getId());
         assertThat(entryOf(root, "wyrm").getUuid()).isEqualTo(dragonUuid);
-        assertThat(entryOf(root, "wyrm").getPayload()).isEqualTo("a green dragon");
+        assertThat(entryOf(root, "wyrm").getText(null)).isEqualTo("a green dragon");
         assertThat(entryOf(root, "castle")).isNull();
         assertThat(entryOf(subbook(root, "places"), "inn")).isNotNull();
         Lorebook madeSwamp = subbook(root, "swamp");
         assertThat(madeSwamp).isNotNull();
         assertThat(madeSwamp.isAgentic()).isFalse();
-        assertThat(entryOf(madeSwamp, "frog").getPayload()).isEqualTo("a loud frog");
+        assertThat(entryOf(madeSwamp, "frog").getText(null)).isEqualTo("a loud frog");
         assertThat(result.skipped()).isEmpty();
     }
 

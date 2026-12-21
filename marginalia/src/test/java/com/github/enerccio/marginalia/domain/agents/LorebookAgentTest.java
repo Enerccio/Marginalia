@@ -151,7 +151,7 @@ class LorebookAgentTest extends AgentTestBase {
         Lorebook copy = copyRoot(run);
         assertThat(copy.getId()).isNotEqualTo(root.getId());
         assertThat(copy.isAgentic()).isTrue();
-        assertThat(entryOf(copy, "dragon").getPayload()).isEqualTo("a red dragon");
+        assertThat(entryOf(copy, "dragon").getText(null)).isEqualTo("a red dragon");
         assertThat(entryOf(subbook(copy, "places"), "village")).isNotNull();
 
         assertThat(agentRunService.findLockingRun(lorebookService.find(places.getId())).getId()).isEqualTo(run.getId());
@@ -182,9 +182,9 @@ class LorebookAgentTest extends AgentTestBase {
         mergeService.apply(run, new MergeSelection(plan.items().stream().map(Item::id).collect(Collectors.toSet()), Map.of(), false));
 
         Lorebook original = lorebookService.find(root.getId());
-        assertThat(entryOf(original, "dragon").getPayload()).isEqualTo("a black dragon");
+        assertThat(entryOf(original, "dragon").getText(null)).isEqualTo("a black dragon");
         assertThat(entryOf(original, "castle")).isNull();
-        assertThat(entryOf(subbook(original, "places"), "harbor").getPayload()).isEqualTo("a busy harbor");
+        assertThat(entryOf(subbook(original, "places"), "harbor").getText(null)).isEqualTo("a busy harbor");
         Lorebook people = subbook(original, "people");
         assertThat(people).isNotNull();
         assertThat(people.isAgentic()).isFalse();
@@ -202,6 +202,6 @@ class LorebookAgentTest extends AgentTestBase {
 
         run = agentRunService.resume(agentRunService.find(run.getId()));
 
-        assertThat(entryOf(subbook(copyRoot(run), "places"), "village").getPayload()).isEqualTo("a village by the sea");
+        assertThat(entryOf(subbook(copyRoot(run), "places"), "village").getText(null)).isEqualTo("a village by the sea");
     }
 }

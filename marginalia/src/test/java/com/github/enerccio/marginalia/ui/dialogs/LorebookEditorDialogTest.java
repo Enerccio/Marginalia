@@ -224,10 +224,10 @@ class LorebookEditorDialogTest extends MarginaliaTestBase {
         dialog.reloadEntry(listed(dialog, "Lia"));
 
         LorebookEntryEditor editor = dialog.getTabs().values().iterator().next();
-        assertThat(editor.getEntry().getPayload()).isEqualTo("Rewritten Varro.");
+        assertThat(editor.getEntry().getText(null)).isEqualTo("Rewritten Varro.");
         // the list and the tab still share the entry
         assertThat(listed(dialog, "Varro")).isSameAs(editor.getEntry());
-        assertThat(listed(dialog, "Lia").getPayload()).isEqualTo("Rewritten Lia.");
+        assertThat(listed(dialog, "Lia").getText(null)).isEqualTo("Rewritten Lia.");
         assertThat(editor.getLorebook().getId()).isEqualTo(lorebook.getId());
         assertThat(varro.getId()).isEqualTo(editor.getEntry().getId());
     }
@@ -300,9 +300,9 @@ class LorebookEditorDialogTest extends MarginaliaTestBase {
 
         dialog.loreChanged(java.util.Set.of(lorebook.getId()), uuids, false);
 
-        assertThat(editor.getEntry().getPayload()).isEqualTo("Rewritten Varro.");
+        assertThat(editor.getEntry().getText(null)).isEqualTo("Rewritten Varro.");
         assertThat(listed(dialog, "Varro")).isSameAs(editor.getEntry());
-        assertThat(listed(dialog, "Lia").getPayload()).isEqualTo("Rewritten Lia.");
+        assertThat(listed(dialog, "Lia").getText(null)).isEqualTo("Rewritten Lia.");
         assertThat(listed(dialog)).extracting(LorebookEntry::getName).contains("Cassia");
     }
 
@@ -446,7 +446,7 @@ class LorebookEditorDialogTest extends MarginaliaTestBase {
         LorebookEditorDialog dialog = dialog();
         dialog.openEntry(listed(dialog, "Varro"), false);
         LorebookEntryEditor varro = dialog.getTabs().values().iterator().next();
-        String text = varro.getEntry().getPayload();
+        String text = varro.getEntry().getText(null);
 
         // nothing there: the tab stays
         assertThat(varro.openLinkAt(text, text.indexOf("serves"), false)).isFalse();

@@ -579,7 +579,7 @@ public class LorebookMassEditDialog extends Dialog {
             locals = {@APILocals(name = "text", type = String.class),
                     @APILocals(name = "cell", type = Div.class)})
     private Div contentCell(Row row) {
-        String text = StringUtils.defaultString(row.entry.getPayload());
+        String text = StringUtils.defaultString(row.entry.getText(null));
         Div cell = new Div(new Span(StringUtils.abbreviate(text, CONTENT_PREVIEW_LENGTH)));
         cell.addClassName(MarginaliaCssStyles.MASS_EDIT_CONTENT);
         return dimmed(cell, row);

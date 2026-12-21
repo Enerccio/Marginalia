@@ -103,7 +103,7 @@ public class StoryLore {
         entries.sort(Comparator.comparingInt(LorebookEntry::getOrder));
         StringBuilder lore = new StringBuilder();
         for (LorebookEntry entry : entries) {
-            String payload = activationService.renderPayload(entry, data);
+            String payload = activationService.renderPayload(entry, data, contentGate.limitOf(ai));
             if (StringUtils.isNotBlank(payload)) {
                 lore.append('[').append(entry.getName()).append("]:\n").append(payload.strip()).append("\n\n");
             }
@@ -132,7 +132,7 @@ public class StoryLore {
             if (!verdict.verdict().activated()) {
                 continue;
             }
-            String payload = activationService.renderPayload(verdict.entry(), data);
+            String payload = activationService.renderPayload(verdict.entry(), data, contentGate.limitOf(ai));
             if (StringUtils.isBlank(payload)) {
                 continue;
             }

@@ -184,7 +184,7 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
                 row.addProperty("detail", verdict.detail());
             }
             if (verdict.activated()) {
-                String payload = activationService.renderPayload(entry, data);
+                String payload = activationService.renderPayload(entry, data, CommandScope.of(context).getRatingLimit());
                 if (StringUtils.isNotBlank(payload)) {
                     StringBuilder block = entry.getInsertionMode() == InsertionMode.IN_LORE_BLOCK ? loreBlock : userBlock;
                     block.append(payload).append("\n\n");

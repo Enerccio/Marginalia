@@ -85,7 +85,7 @@ class LorebookEditorLockTest extends AgentTestBase {
     }
 
     private String payload() throws Exception {
-        return entryService.getEntriesForLorebook(lorebook.getId()).getFirst().getPayload();
+        return entryService.getEntriesForLorebook(lorebook.getId()).getFirst().getText(null);
     }
 
     @Test

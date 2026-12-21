@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.ui.dialogs;
 
+import com.vaadin.flow.data.value.ValueChangeMode;
+import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
+import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
@@ -45,6 +49,9 @@ public class LorebookEntryEditDialog extends Dialog {
     private ComboBox<FilteringMode> filteringModeBox;
     private TextField filteringField;
     private TextArea payloadField;
+    // the sections of the content: the text area edits the open one, the bar keeps the others until the save
+    private LoreSectionsBar sectionsBar;
+    private ComboBox<ContentRating> ratingSelect;
     private TextArea commentField;
 
     /**
@@ -81,16 +88,28 @@ public class LorebookEntryEditDialog extends Dialog {
         filteringField.setWidthFull();
         filteringField.setValue(StringUtils.defaultString(entry.getFiltering()));
 
+        ratingSelect = ContentRatingSelect.forLorebook(loc);
+        ratingSelect.setWidthFull();
+        ratingSelect.setValue(entry.getRating() == null ? ContentRating.GENERAL : entry.getRating());
+        ratingSelect.setHelperText(loc.getValue(M_L.HELP_LORE_ENTRY_RATING));
+
+        sectionsBar = new LoreSectionsBar(loc);
+        sectionsBar.setSections(entry.getSections(), null);
+
         payloadField = new TextArea(loc.getValue(M_L.LABEL_CONTENT));
         payloadField.setWidthFull();
         payloadField.setMinHeight("200px");
-        payloadField.setValue(StringUtils.defaultString(entry.getPayload()));
+        payloadField.setValue(sectionsBar.getSelectedContent());
+        payloadField.setValueChangeMode(ValueChangeMode.EAGER);
+        payloadField.addValueChangeListener(event -> sectionsBar.setSelectedContent(event.getValue()));
+        sectionsBar.onSelect(name -> payloadField.setValue(sectionsBar.getSelectedContent()));
 
         commentField = new TextArea(loc.getValue(M_L.LABEL_NOTE));
         commentField.setWidthFull();
         commentField.setValue(StringUtils.defaultString(entry.getComment()));
 
-        VerticalLayout content = new VerticalLayout(nameField, enabledBox, filteringModeBox, filteringField, payloadField, commentField);
+        VerticalLayout content = new VerticalLayout(nameField, enabledBox, filteringModeBox, filteringField, ratingSelect,
+                sectionsBar, payloadField, commentField);
         content.setPadding(false);
         add(content);
 
@@ -118,7 +137,9 @@ public class LorebookEntryEditDialog extends Dialog {
             entry.setEnabled(enabledBox.getValue());
             entry.setFilteringMode(filteringModeBox.getValue() == null ? entry.getFilteringMode() : filteringModeBox.getValue());
             entry.setFiltering(filteringField.getValue());
-            entry.setPayload(payloadField.getValue());
+            sectionsBar.setSelectedContent(payloadField.getValue());
+            entry.setSections(sectionsBar.getSections());
+            entry.setRating(ratingSelect.getValue());
             entry.setComment(commentField.getValue());
             lorebookEntryService.save(entry);
         } catch (Exception e) {
@@ -139,6 +160,10 @@ public class LorebookEntryEditDialog extends Dialog {
 
     TextArea getPayloadField() {
         return payloadField;
+    }
+
+    LoreSectionsBar getSectionsBar() {
+        return sectionsBar;
     }
 
     TextField getFilteringField() {

@@ -63,11 +63,14 @@ public interface LorebookReplaceService {
 
     /**
      * {@link #plan(Lorebook, Options, TaskProgress)} over the entries of only some of the lorebooks of the tree (the ones a model
-     * may see, see {@link ContentGate}).
+     * may see, see {@link ContentGate}), and in only the entries and the sections of their content a model with the limit may
+     * get.
      *
      * @param lorebookIds the ids of the lorebooks whose entries are searched; null for all of them
+     * @param limit       the content rating limit of the caller; null for no limit
      */
-    Plan plan(Lorebook lorebook, Options options, java.util.Set<Long> lorebookIds, TaskProgress progress) throws Exception;
+    Plan plan(Lorebook lorebook, Options options, java.util.Set<Long> lorebookIds,
+              com.github.enerccio.marginalia.domain.collections.ContentRating limit, TaskProgress progress) throws Exception;
 
     /**
      * Does what the plan says, in one transaction.

@@ -901,6 +901,15 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Merge lorebooks");
         setValue(M_L.LABEL_CONTENT_RATING, "Content rating");
         setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "Content rating limit");
+        setValue(M_L.LABEL_SECTION, "Section");
+        setValue(M_L.LABEL_SECTIONS, "Sections");
+        setValue(M_L.LABEL_SECTION_NAME, "Section name");
+        setValue(M_L.LABEL_ADD_SECTION, "Add section");
+        setValue(M_L.LABEL_MOVE_EARLIER, "Move earlier");
+        setValue(M_L.LABEL_MOVE_LATER, "Move later");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Set a section of a lore entry");
+        setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Rename a section of a lore entry");
+        setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Delete a section of a lore entry");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1155,6 +1164,13 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "The root lorebook can't be merged into another one; merge the other one into it.");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "The lorebook has subbooks above the content rating limit of the model; it can't be deleted or merged here.");
         setValue(M_L.ERROR_COMMAND_LOWER_RATING, "The lore of the lorebook %s (rated %s) can't go into the lorebook %s, which is rated %s: models that may not see the first would get it. Change the rating in the lorebook editor first.");
+        setValue(M_L.ERROR_SECTION_NAME_TAKEN, "Another section has this name.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "The content of the entry %s has the sections %s: change one with /set-lore-section.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "The entry %s has sections above the content rating limit of the model; it can't be deleted here.");
+        setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "There is no section %s in the entry %s; its sections: %s.");
+        setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "The entry already has a section named %s.");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "The section would be rated %s, above your content rating limit %s.");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "Unknown content rating %s: use GENERAL, MATURE or EXPLICIT.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Cannot select sub lorebook: cycle detected.");
@@ -1564,6 +1580,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "Merge the entry \"%s\" into \"%s\" and delete it?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "Merge the lorebook \"%s\" with its %s entries into \"%s\" and delete it?");
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "None of the lore may be sent to this model: the lorebooks are rated above its content rating limit.");
+        setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "Delete the section %s and its text?");
+        setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Delete the section %s of the entry %s?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1682,6 +1700,11 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: click to put it into the text");
         setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "A model whose content rating limit is lower does not get this lorebook nor its subbooks: not in the generation, the summaries, the redrafts, nor through the commands of an agent.");
         setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "Lorebooks rated above this limit, and their subbooks, are never sent to this model. Empty: no limit.");
+        setValue(M_L.HELP_LORE_SECTION_RATING, "How explicit this section is. A model whose content rating limit is lower gets the other sections of the entry, not this one.");
+        setValue(M_L.HELP_LORE_SECTIONS, "Split the content into named sections, each with its own content rating. A triggered entry gives a model the sections it may get, in their order.");
+        setValue(M_L.HELP_LORE_ENTRY_RATING, "How explicit the whole entry is. A model whose content rating limit is lower never gets the entry.");
+        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "The content has sections: edit them in the editor of the entry.");
+        setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Show what a model with this content rating limit gets; empty: everything.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");
@@ -2098,5 +2121,17 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "Merges one lorebook into another and deletes it. Parameters: lorebook (handle), from (handle).");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "Merges the lorebook `from` into the lorebook `lorebook`: every entry of `from` moves to `lorebook` (the entries stay as they are: merge the duplicates afterwards with merge-lore-entries), the subbooks of `from` become subbooks of `lorebook`, and `from` is taken out of the lorebooks that had it and deleted (to the trash). The root lorebook can't be `from`. Changes the book; the user is asked to confirm, an agent is covered by its destructive mode.");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "JSON with the merged lorebook (handle, number, name, subbooks), the deleted one (deleted, deletedName) and how many entries were moved");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "Sets the text of a section of a lore entry, or adds the section. Parameters: entry (handle), section, content, rating, position.");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "The content of an entry is a list of named sections, each with a content rating; a triggered entry gives a model the sections it may get, in their order (/get-lore-entry lists the ones you see). Sets the text of the section `section` to `content`, or adds a section of that name. `rating` (GENERAL, MATURE, EXPLICIT; omitted: kept, general for a new one) rates it; a section is never rated lower than its entry and lorebook, and you can't rate one above your own limit. `position` (from 1, among the sections you see) puts it before that one; a new section goes after the last one you see. Changes the book.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "Renames a section of a lore entry. Parameters: entry (handle), section, name.");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "Gives the section `section` of the entry the name `name`, which no other section of the entry may have. Changes the book.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "Deletes a section of a lore entry. Parameters: entry (handle), section.");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "Deletes the section `section` of the entry and its text; the other sections stay. Asks the user first. Changes the book.");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "JSON with the entry (handle, name), the sections you see and the problems of its text, if any");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "The name of the section");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "The text of the section (a template, like the content of an entry)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE or EXPLICIT; empty keeps the rating");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Put the section before the one at this place (from 1, among the sections you see)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "The new name of the section");
     }
 }

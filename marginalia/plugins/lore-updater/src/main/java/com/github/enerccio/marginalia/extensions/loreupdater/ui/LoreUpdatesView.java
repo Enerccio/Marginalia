@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.loreupdater.ui;
 
+import com.github.enerccio.marginalia.extensions.loreupdater.service.MainText;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
@@ -558,7 +559,7 @@ public class LoreUpdatesView extends VerticalLayout {
     private String baseText(EntryLayer entry) {
         try {
             LorebookEntry stored = service.entry(entry.getEntryUuid());
-            return stored == null ? null : StringUtils.defaultString(stored.getPayload());
+            return stored == null ? null : MainText.of(stored);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
             return null;

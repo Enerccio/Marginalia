@@ -817,7 +817,7 @@ class LorebookActivationTest extends GenerationTestBase {
         activate(book(book));
 
         LorebookEntry reloaded = lorebookEntryService.find(entry.getId());
-        assertThat(reloaded.getPayload()).isEqualTo("{{setvar::x::1}}text");
+        assertThat(reloaded.getText(null)).isEqualTo("{{setvar::x::1}}text");
         assertThat(reloaded.getModification()).hasSameTimeAs(entry.getModification());
         assertThat(lorebookService.find(book.getId()).getSubbooks()).extracting(BaseEntity::getId).isEmpty();
     }

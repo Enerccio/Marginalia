@@ -1,5 +1,9 @@
 package com.github.enerccio.marginalia.extensions.loreupdater.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
+import com.github.enerccio.marginalia.domain.model.LoreSections;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.marginalia.domain.components.PartLoreUsage;
@@ -61,6 +65,9 @@ public class LoreUpdaterService {
     public static final String PROMPT = "loreupdater.prompt";
     /** The part of the context the request may take, the rest is left for the answer (which repeats the entries). */
     static final double REQUEST_SHARE = 0.45;
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private ManuscriptService manuscriptService;
@@ -222,17 +229,41 @@ public class LoreUpdaterService {
             LorebookEntry entry = activated.get(i);
             LoreVersion version = Versions.effective(layer.find(entry.getUuid()), branch);
             if (version != null) {
-                activated.set(i, copyWithText(entry, version.getText()));
+                LorebookEntry withVersion = copyWithText(entry, mainName(entry), version.getText());
+                if (withVersion != null) {
+                    activated.set(i, withVersion);
+                }
             }
         }
     }
 
-    /** What the prompt reads of an entry, with another text. */
-    static LorebookEntry copyWithText(LorebookEntry entry, String text) {
+    /** The name of the main section of the entry as it is stored (an activated entry may hold only some of its sections). */
+    private String mainName(LorebookEntry entry) throws Exception {
+        LorebookEntry stored = lorebookEntryService.findForUser(entry.getUuid());
+        LoreSection main = stored == null ? null : MainText.section(stored);
+        return main == null ? LoreSection.UNNAMED : main.getName();
+    }
+
+    /**
+     * What the prompt reads of an entry, with another text of its main section; null when the entry the prompt has holds no
+     * section of that name (the model may not get the main section: the version is not its to read either).
+     */
+    static LorebookEntry copyWithText(LorebookEntry entry, String mainName, String text) {
         LorebookEntry copy = new LorebookEntry();
         copy.setUuid(entry.getUuid());
         copy.setName(entry.getName());
-        copy.setPayload(text);
+        LoreSections sections = entry.getSections().copy();
+        LoreSection main = sections.named(mainName);
+        if (main == null) {
+            if (!sections.isEmpty()) {
+                return null;
+            }
+            sections.add(new LoreSection(mainName, null, text));
+        } else {
+            main.setContent(text);
+        }
+        copy.setSections(sections);
+        copy.setRating(entry.getRating());
         copy.setComment(entry.getComment());
         copy.setInsertionMode(entry.getInsertionMode());
         copy.setOrder(entry.getOrder());
@@ -300,7 +331,7 @@ public class LoreUpdaterService {
 
     /** The text the Lore tab shows for the entry: the version that holds after the active branch, or the entry's own text. */
     public String shownText(Manuscript manuscript, LorebookEntry entry) throws Exception {
-        return Versions.effectiveText(load(manuscript).find(entry.getUuid()), entry.getPayload(), branch(manuscript));
+        return Versions.effectiveText(load(manuscript).find(entry.getUuid()), MainText.of(entry), branch(manuscript));
     }
 
     /** A new version of the entry after the part ({@code null}: from the start of the book). */
@@ -343,7 +374,7 @@ public class LoreUpdaterService {
             if (stored == null) {
                 return null;
             }
-            String before = stored.getPayload();
+            String before = MainText.of(stored);
             writeEntry(manuscript, stored, version.getText());
             LayerLogEntry logged = Versions.baked(entry, before, version.getText(), System.currentTimeMillis());
             layer.getEntries().remove(entry);
@@ -359,7 +390,7 @@ public class LoreUpdaterService {
         if (vcs != null && lorebook != null) {
             vcs.before(lorebook, entry);
         }
-        entry.setPayload(text);
+        MainText.set(entry, text);
         lorebookEntryService.save(entry);
         if (vcs != null && lorebook != null) {
             vcs.after(lorebook, entry);
@@ -373,7 +404,7 @@ public class LoreUpdaterService {
             public String text(String entryUuid) {
                 try {
                     LorebookEntry entry = lorebookEntryService.findForUser(entryUuid);
-                    return entry == null ? null : StringUtils.defaultString(entry.getPayload());
+                    return entry == null ? null : MainText.of(entry);
                 } catch (Exception e) {
                     return null;
                 }
@@ -490,6 +521,10 @@ public class LoreUpdaterService {
         String instructions = StringUtils.defaultIfBlank(manuscriptService.resolveExtension(manuscript, PROMPT).value(), UpdatePrompt.DEFAULT_SYSTEM);
         String system = UpdatePrompt.system(instructions);
         long budget = (long) (TrackerModels.promptBudget(model.ai()) * REQUEST_SHARE);
+        ContentRating limit = contentGate.limitOf(model.ai());
+        Manuscript current = manuscriptService.find(manuscript);
+        Lorebook root = current == null || current.getLorebook() == null ? null : lorebookService.find(current.getLorebook());
+        java.util.Set<Long> hidden = root == null ? java.util.Set.of() : contentGate.hidden(root, limit);
 
         Map<String, UpdatePrompt.Entry> entries = new LinkedHashMap<>();
         List<UpdatePrompt.Part> parts = new ArrayList<>();
@@ -504,8 +539,9 @@ public class LoreUpdaterService {
                 for (PartLoreUsage.Used used : usage.entries()) {
                     if (!entries.containsKey(used.entry()) && !added.containsKey(used.entry())) {
                         LorebookEntry entry = lorebookEntryService.findForUser(used.entry());
-                        if (entry != null) {
-                            String text = Versions.effectiveText(layer.find(entry.getUuid()), entry.getPayload(), before);
+                        // only an entry whose main section the model may get (its content rating limit and the lorebooks)
+                        if (entry != null && mayRead(entry, limit, hidden)) {
+                            String text = Versions.effectiveText(layer.find(entry.getUuid()), MainText.of(entry), before);
                             added.put(entry.getUuid(), new UpdatePrompt.Entry(null, entry.getUuid(), entry.getName(), text));
                         }
                     }
@@ -597,6 +633,18 @@ public class LoreUpdaterService {
     }
 
     /** The entries of the book's lorebook and its subbooks, by lorebook, for choosing an entry to keep versions of. */
+    /** Whether a model with the limit may read the main section of the entry: not in a hidden lorebook, the entry and the section allowed. */
+    private static boolean mayRead(LorebookEntry entry, ContentRating limit, java.util.Set<Long> hiddenLorebooks) {
+        if (limit == null) {
+            return true;
+        }
+        if (entry.getLorebook() != null && hiddenLorebooks.contains(entry.getLorebook().getId())) {
+            return false;
+        }
+        LoreSection main = MainText.section(entry);
+        return entry.visibleAt(limit) && (main == null || limit.allows(entry.ratingOf(main)));
+    }
+
     public Map<Lorebook, List<LorebookEntry>> bookEntries(Manuscript manuscript) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         Lorebook root = (current != null ? current : manuscript).getLorebook();

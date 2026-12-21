@@ -901,6 +901,15 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "ロアブックを統合");
         setValue(M_L.LABEL_CONTENT_RATING, "コンテンツのレーティング");
         setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "コンテンツのレーティング上限");
+        setValue(M_L.LABEL_SECTION, "セクション");
+        setValue(M_L.LABEL_SECTIONS, "セクション");
+        setValue(M_L.LABEL_SECTION_NAME, "セクション名");
+        setValue(M_L.LABEL_ADD_SECTION, "セクションを追加");
+        setValue(M_L.LABEL_MOVE_EARLIER, "前へ移動");
+        setValue(M_L.LABEL_MOVE_LATER, "後ろへ移動");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "ロアエントリのセクションを設定");
+        setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "ロアエントリのセクション名を変更");
+        setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "ロアエントリのセクションを削除");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1155,6 +1164,13 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "ルートのロアブックは他のロアブックに統合できません。もう一方をルートに統合してください。");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "このロアブックには、モデルのコンテンツのレーティング上限を超えるサブブックがあります。ここでは削除も統合もできません。");
         setValue(M_L.ERROR_COMMAND_LOWER_RATING, "ロアブック %s（レーティング %s）の内容は、ロアブック %s（レーティング %s）には移せません。前者を見られないモデルに渡ってしまいます。先にロアブックエディターでレーティングを変更してください。");
+        setValue(M_L.ERROR_SECTION_NAME_TAKEN, "同じ名前のセクションがすでにあります。");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "エントリ %s の内容にはセクション %s があります。/set-lore-section で1つずつ変更してください。");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "エントリ %s には、モデルのコンテンツのレーティング上限を超えるセクションがあります。ここでは削除できません。");
+        setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "セクション %s はエントリ %s にありません。セクション: %s。");
+        setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "このエントリには %s という名前のセクションがすでにあります。");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "このセクションのレーティングは %s になり、あなたのコンテンツのレーティング上限 %s を超えます。");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "不明なコンテンツのレーティング %s です。GENERAL、MATURE、EXPLICIT のいずれかを使ってください。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "サブロアブックを選択できません：循環が検出されました。");
@@ -1564,6 +1580,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "エントリ「%s」を「%s」に統合して削除しますか？");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "ロアブック「%s」（エントリ%s件）を「%s」に統合して削除しますか？");
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "このモデルにはロアを送れません。ロアブックのレーティングがモデルのコンテンツのレーティング上限を超えています。");
+        setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "セクション %s とその本文を削除しますか？");
+        setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "セクション %s（エントリ %s）を削除しますか？");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1682,6 +1700,11 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s:クリックして本文に挿入");
         setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "コンテンツのレーティング上限がこれより低いモデルには、このロアブックとそのサブブックは渡されません。生成、要約、書き直しでも、エージェントのコマンドでも同じです。");
         setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "この上限を超えるレーティングのロアブックとそのサブブックは、このモデルに送られません。空欄：上限なし。");
+        setValue(M_L.HELP_LORE_SECTION_RATING, "このセクションの露骨さ。コンテンツのレーティング上限がこれより低いモデルは、このエントリの他のセクションだけを受け取ります。");
+        setValue(M_L.HELP_LORE_SECTIONS, "内容を名前付きのセクションに分け、それぞれにコンテンツのレーティングを付けます。発動したエントリは、モデルが受け取れるセクションを順番どおりに渡します。");
+        setValue(M_L.HELP_LORE_ENTRY_RATING, "エントリ全体の露骨さ。コンテンツのレーティング上限がこれより低いモデルは、このエントリを受け取りません。");
+        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "内容にはセクションがあります。エントリのエディターで編集してください。");
+        setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "このコンテンツのレーティング上限のモデルが受け取るものを表示します。空欄ならすべて。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");
@@ -2098,5 +2121,17 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "ロアブックを別のロアブックに統合し、削除します。パラメータ：lorebook（ハンドル）、from（ハンドル）。");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "ロアブック `from` をロアブック `lorebook` に統合します。`from` のすべてのエントリは `lorebook` に移り（エントリはそのまま。重複は後で merge-lore-entries で統合してください）、`from` のサブブックは `lorebook` のサブブックになり、`from` はそれを持っていたロアブックから外されて削除されます（ゴミ箱へ）。ルートのロアブックは `from` にできません。本を変更します。ユーザーには確認が求められ、エージェントは破壊的モードに従います。");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "統合後のロアブック（handle、番号、name、subbooks）、削除されたロアブック（deleted、deletedName）、移したエントリ数を含む JSON");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "ロアエントリのセクションの本文を設定するか、セクションを追加します。パラメータ: entry（ハンドル）、section、content、rating、position。");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "エントリの内容は名前付きセクションのリストで、それぞれにコンテンツのレーティングがあります。発動したエントリは、モデルが受け取れるセクションを順番どおりに渡します（/get-lore-entry で見えるセクションが分かります）。セクション `section` の本文を `content` にするか、その名前のセクションを追加します。`rating`（GENERAL、MATURE、EXPLICIT。省略時はそのまま、新規なら一般）でレーティングを付けます。セクションのレーティングがエントリやロアブックより低くなることはなく、自分の上限を超えるレーティングは付けられません。`position`（1から、見えるセクションの中で）を指定するとそのセクションの前に置きます。新しいセクションは見える最後のセクションの後に入ります。ブックを変更します。");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "ロアエントリのセクション名を変更します。パラメータ: entry（ハンドル）、section、name。");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "エントリのセクション `section` の名前を `name` にします。同じエントリの他のセクションと同じ名前は使えません。ブックを変更します。");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "ロアエントリのセクションを削除します。パラメータ: entry（ハンドル）、section。");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "エントリのセクション `section` とその本文を削除します。他のセクションは残ります。先にユーザーに確認します。ブックを変更します。");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "エントリ（handle、name）、見えるセクション、本文の問題（あれば）を含む JSON");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "セクションの名前");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "セクションの本文（エントリの内容と同じくテンプレート）");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL、MATURE、EXPLICIT のいずれか。空ならレーティングはそのまま");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "この位置のセクションの前に置く（1から、見えるセクションの中で）");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "セクションの新しい名前");
     }
 }

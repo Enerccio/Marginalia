@@ -284,7 +284,7 @@ public class LoreGeneratorService {
         // one template data for all entries, like the generation does: variables set in an entry are visible in the next ones
         LorebookTemplateData templateData = new LorebookTemplateData();
         for (LorebookEntry entry : collectEntries(current, target, scope, limit, rating)) {
-            String payload = render(entry, templateData);
+            String payload = render(entry, templateData, rating);
             if (StringUtils.isNotBlank(payload)) {
                 lore.append('\n').append(payload.trim()).append('\n');
             }
@@ -328,8 +328,9 @@ public class LoreGeneratorService {
         return entries;
     }
 
-    private String render(LorebookEntry entry, LorebookTemplateData templateData) {
-        String payload = entry.getPayload();
+    /** The sections of the entry a model with the limit may get (see {@code LorebookEntry#getText}), as a template. */
+    private String render(LorebookEntry entry, LorebookTemplateData templateData, ContentRating limit) {
+        String payload = entry.getText(limit);
         if (StringUtils.isBlank(payload)) {
             return payload;
         }

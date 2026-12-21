@@ -854,7 +854,7 @@ public class LoreEntryWriteCommands extends LorebookWriteSupport {
             entry.setName(name);
         }
         if (payload != null) {
-            entry.setPayload(payload);
+            lore.setText(entry, payload);
         }
         fill(entry, comment, enabled, order, keys, filteringMode, insertionMode);
         answer(context, lorebookEntryService.update(entry));
@@ -863,6 +863,10 @@ public class LoreEntryWriteCommands extends LorebookWriteSupport {
     private void deleteLoreEntry(CommandContext context, String handle) throws Exception {
         Lore lore = new Lore(new Book(context));
         Lore.Found found = entry(lore, handle);
+        if (found.entry().hasHiddenSections(lore.limit)) {
+            // it would take the sections the caller does not see along
+            throw new IllegalArgumentException(String.format(loc.getValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS), found.entry().getName()));
+        }
         if (!confirmed(context, String.format(loc.getValue(M_L.MSG_COMMAND_DELETE_LORE_ENTRY_CONFIRM), found.entry().getName()))) {
             return;
         }

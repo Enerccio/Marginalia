@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.stconverter.service;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.service.ContentGate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.github.enerccio.marginalia.domain.model.impl.*;
@@ -476,7 +477,7 @@ public class ConverterService {
         LorebookTemplateData templateData = new LorebookTemplateData();
         StringBuilder lore = new StringBuilder();
         for (LorebookEntry entry : entries) {
-            String payload = render(entry, templateData);
+            String payload = render(entry, templateData, contentGate.limitOf(ai));
             if (StringUtils.isNotBlank(payload)) {
                 lore.append(payload.trim()).append("\n\n");
             }
@@ -484,8 +485,9 @@ public class ConverterService {
         return lore.length() == 0 ? "(the lorebook is empty)" : lore.toString().stripTrailing();
     }
 
-    private String render(LorebookEntry entry, LorebookTemplateData templateData) {
-        String payload = entry.getPayload();
+    /** The sections of the entry a model with the limit may get (see {@code LorebookEntry#getText}), as a template. */
+    private String render(LorebookEntry entry, LorebookTemplateData templateData, ContentRating limit) {
+        String payload = entry.getText(limit);
         if (StringUtils.isBlank(payload)) {
             return payload;
         }

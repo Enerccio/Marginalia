@@ -108,15 +108,7 @@ final class BackupResources {
                 if (!element.isJsonObject()) {
                     continue;
                 }
-                JsonObject entry = element.getAsJsonObject();
-                JsonElement payload = entry.get("payload");
-                if (payload != null && payload.isJsonPrimitive() && payload.getAsJsonPrimitive().isString()) {
-                    String text = payload.getAsString();
-                    String changed = change.apply(text);
-                    if (!changed.equals(text)) {
-                        entry.addProperty("payload", changed);
-                    }
-                }
+                com.github.enerccio.marginalia.domain.service.LoreSectionsJson.rewrite(element.getAsJsonObject(), change);
             }
         }
     }

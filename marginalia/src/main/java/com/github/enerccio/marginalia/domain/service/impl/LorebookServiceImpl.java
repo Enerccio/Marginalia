@@ -538,7 +538,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         JsonObject images = new JsonObject();
         for (JsonElement element : lorebooks) {
             for (JsonElement entry : entriesOf(element.getAsJsonObject())) {
-                for (String uuid : LoreImages.uuids(getString(entry.getAsJsonObject(), "payload"))) {
+                for (String uuid : LoreSectionsJson.texts(entry.getAsJsonObject()).stream().flatMap(text -> LoreImages.uuids(text).stream()).toList()) {
                     if (images.has(uuid)) {
                         continue;
                     }
@@ -604,7 +604,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         obj.add("keysecondary", toJsonArray(keys.secondary()));
         obj.addProperty("comment", entry.getName());
         // SillyTavern can't show the images of the entry
-        obj.addProperty("content", StringUtils.defaultString(LoreImages.strip(entry.getPayload())));
+        obj.addProperty("content", StringUtils.defaultString(LoreImages.strip(entry.getText(null))));
         obj.addProperty("constant", keys.constant());
         obj.addProperty("selective", !keys.secondary().isEmpty());
         obj.addProperty("selectiveLogic", SillyTavernEntryConverter.AND_ALL);
@@ -970,10 +970,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
                 continue;
             }
             JsonObject entry = element.getAsJsonObject();
-            String payload = getString(entry, "payload");
-            if (payload != null && !LoreImages.uuids(payload).isEmpty()) {
-                entry.addProperty("payload", LoreImages.replace(payload, adopt));
-            }
+            LoreSectionsJson.rewrite(entry, text -> LoreImages.uuids(text).isEmpty() ? text : LoreImages.replace(text, adopt));
         }
     }
 
@@ -1000,7 +997,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             entryObj.addProperty("uuid", entry.getUuid());
         }
         entryObj.addProperty("name", entry.getName());
-        entryObj.addProperty("payload", entry.getPayload());
+        LoreSectionsJson.write(entryObj, entry);
         entryObj.addProperty("comment", entry.getComment());
         entryObj.addProperty("enabled", entry.isEnabled());
         entryObj.addProperty("order", entry.getOrder());
@@ -1061,7 +1058,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             LorebookEntry entry = new LorebookEntry();
             entry.setLorebook(lorebook);
             entry.setName(StringUtils.defaultIfBlank(getString(entryObj, "name"), loc.getValue(M_L.LABEL_ENTRY)));
-            entry.setPayload(getString(entryObj, "payload"));
+            LoreSectionsJson.read(entryObj, entry);
             entry.setComment(getString(entryObj, "comment"));
             entry.setEnabled(getBoolean(entryObj, "enabled", true));
             entry.setFiltering(getString(entryObj, "filtering"));

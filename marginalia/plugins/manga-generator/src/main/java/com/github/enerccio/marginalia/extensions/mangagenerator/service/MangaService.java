@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
@@ -41,6 +42,9 @@ import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
  */
 @Configurable
 public class MangaService {
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private SettingService settingService;
@@ -493,7 +497,7 @@ public class MangaService {
             if (!verdict.verdict().activated()) {
                 continue;
             }
-            String payload = activationService.renderPayload(verdict.entry(), data);
+            String payload = activationService.renderPayload(verdict.entry(), data, contentGate.limitOf(ai));
             if (StringUtils.isBlank(payload)) {
                 continue;
             }

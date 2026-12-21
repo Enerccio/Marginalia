@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.domain.service.LoreSectionsJson;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
@@ -805,7 +806,12 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         TextAreaPopoverComponent payloadField = new TextAreaPopoverComponent(loc.getValue(M_L.LABEL_CONTENT));
         payloadField.setWidthFull();
         ResizableTextArea.install(loc, payloadField, "160px");
-        payloadField.setValue(StringUtils.defaultString(entry.getPayload()));
+        payloadField.setValue(StringUtils.defaultString(entry.getText(null)));
+        if (!LoreSectionsJson.isPlain(entry)) {
+            // the content has sections (or a rated one): they are edited in the entry's editor, here they are only shown together
+            payloadField.setReadOnly(true);
+            payloadField.setHelperText(loc.getValue(M_L.HELP_ENTRY_HAS_SECTIONS));
+        }
         payloadField.setPopoverContent(TemplateHints.create(loc, payloadField, payloadField.getPopover(), LorebookTemplateData.class, null));
         validatePayload(payloadField);
 
@@ -816,6 +822,9 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             if (e.isFromClient()) {
                 // invalid templates are still saved (user may be in the middle of editing), generation uses them as plain text
                 validatePayload(payloadField);
+                if (!LoreSectionsJson.isPlain(entry)) {
+                    return;
+                }
                 entry.setPayload(e.getValue());
                 saveEntry(entry);
                 payloadTokensSpan.setText(formatTokens(recountEntry(entry)));

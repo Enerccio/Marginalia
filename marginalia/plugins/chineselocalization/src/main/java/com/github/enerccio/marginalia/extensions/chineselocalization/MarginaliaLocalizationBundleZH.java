@@ -902,6 +902,15 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "合并世界书");
         setValue(M_L.LABEL_CONTENT_RATING, "内容分级");
         setValue(M_L.LABEL_CONTENT_RATING_LIMIT, "内容分级上限");
+        setValue(M_L.LABEL_SECTION, "段落");
+        setValue(M_L.LABEL_SECTIONS, "段落");
+        setValue(M_L.LABEL_SECTION_NAME, "段落名称");
+        setValue(M_L.LABEL_ADD_SECTION, "添加段落");
+        setValue(M_L.LABEL_MOVE_EARLIER, "前移");
+        setValue(M_L.LABEL_MOVE_LATER, "后移");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "设置世界书条目的段落");
+        setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "重命名世界书条目的段落");
+        setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "删除世界书条目的段落");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1156,6 +1165,13 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "根世界书不能合并到其他世界书中；请把另一本合并到它里面。");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "该世界书含有超出模型内容分级上限的子世界书，无法在此删除或合并。");
         setValue(M_L.ERROR_COMMAND_LOWER_RATING, "世界书 %s（分级 %s）的内容不能放入世界书 %s（分级 %s）：不允许看到前者的模型会因此得到它。请先在世界书编辑器中修改分级。");
+        setValue(M_L.ERROR_SECTION_NAME_TAKEN, "已有同名段落。");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "条目 %s 的内容有段落 %s：请用 /set-lore-section 修改其中一个。");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "条目 %s 含有超出模型内容分级上限的段落，无法在此删除。");
+        setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "没有段落 %s（条目 %s）；其段落：%s。");
+        setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "该条目已有名为 %s 的段落。");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "该段落的分级将为 %s，高于你的内容分级上限 %s。");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "未知的内容分级 %s：请使用 GENERAL、MATURE 或 EXPLICIT。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "无法选择该子世界书：检测到循环。");
@@ -1565,6 +1581,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "将条目“%s”合并到“%s”并删除它吗？");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "将世界书“%s”（含 %s 个条目）合并到“%s”并删除它吗？");
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "不能向此模型发送任何世界书内容：世界书的分级高于其内容分级上限。");
+        setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "删除段落 %s 及其文本？");
+        setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "删除段落 %s（条目 %s）？");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1683,6 +1701,11 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s:点击插入正文");
         setValue(M_L.HELP_LOREBOOK_CONTENT_RATING, "内容分级上限较低的模型不会得到此世界书及其子世界书：生成、摘要、重写中都不会，智能体的命令也拿不到。");
         setValue(M_L.HELP_AI_CONTENT_RATING_LIMIT, "分级高于此上限的世界书及其子世界书永远不会发送给此模型。留空：无上限。");
+        setValue(M_L.HELP_LORE_SECTION_RATING, "此段落的露骨程度。内容分级上限更低的模型会得到条目的其他段落，但得不到这一段。");
+        setValue(M_L.HELP_LORE_SECTIONS, "将内容分成带名称的段落，每段有自己的内容分级。被触发的条目会按顺序把模型可以得到的段落交给它。");
+        setValue(M_L.HELP_LORE_ENTRY_RATING, "整个条目的露骨程度。内容分级上限更低的模型永远得不到该条目。");
+        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "内容包含段落：请在条目编辑器中编辑。");
+        setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "显示具有此内容分级上限的模型会得到什么；留空则显示全部。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");
@@ -2099,5 +2122,17 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "将一本世界书合并到另一本并删除它。参数：lorebook（句柄）、from（句柄）。");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "将世界书 `from` 合并到世界书 `lorebook`：`from` 的每个条目都移入 `lorebook`（条目保持原样：之后用 merge-lore-entries 合并重复条目），`from` 的子世界书成为 `lorebook` 的子世界书，`from` 从包含它的世界书中移除并被删除（移入回收站）。根世界书不能作为 `from`。会更改书；会请用户确认，智能体遵循其破坏性模式。");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "包含合并后的世界书（handle、编号、name、subbooks）、被删除的世界书（deleted、deletedName）和移动的条目数的 JSON");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "设置世界书条目某段落的文本，或添加该段落。参数：entry（句柄）、section、content、rating、position。");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "条目的内容是一组带名称的段落，每段有内容分级；被触发的条目会按顺序把模型可以得到的段落交给它（/get-lore-entry 列出你能看到的段落）。将段落 `section` 的文本设为 `content`，或添加该名称的段落。`rating`（GENERAL、MATURE、EXPLICIT；省略则保持不变，新段落为普通）设置分级；段落的分级不会低于其条目和世界书，你也不能设置高于自己上限的分级。`position`（从 1 开始，在你能看到的段落中）将其放在该段落之前；新段落放在你能看到的最后一段之后。会修改书。");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "重命名世界书条目的段落。参数：entry（句柄）、section、name。");
+        setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "将条目的段落 `section` 命名为 `name`，该名称不能与条目的其他段落重复。会修改书。");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "删除世界书条目的段落。参数：entry（句柄）、section。");
+        setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "删除条目的段落 `section` 及其文本；其他段落保留。会先询问用户。会修改书。");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "包含条目（handle、name）、你能看到的段落以及其文本问题（如有）的 JSON");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "段落的名称");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "段落的文本（与条目内容一样是模板）");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL、MATURE 或 EXPLICIT；留空则保持分级");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "将段落放在此位置的段落之前（从 1 开始，在你能看到的段落中）");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "段落的新名称");
     }
 }
