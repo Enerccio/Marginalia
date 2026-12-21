@@ -1,6 +1,5 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
-import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
 
 import com.github.enerccio.llm.commons.domain.service.agent.AgentFileTools;
 import com.github.enerccio.llm.commons.domain.service.agent.CommandResults;
@@ -184,16 +183,19 @@ public final class CommandFunctions {
     public static FunctionSet forAgent(CommandService commands, Agent agent, Function<LocalizationKey, String> lookup, Approval approval,
                                        Function<String, String> files, CommandResults commandResults,
                                        Function<String, LLMAttachment> images, CommandCage cage) {
-        return create(commands, agent.getAllowedCommands(), agent.getDestructiveMode(), lookup, approval, files, commandResults, images, cage,
-                admitted(agent));
+        return forAgent(commands, agent, lookup, approval, files, commandResults, images, cage, _ -> true);
     }
 
     /**
-     * Which commands the agent can be given at all, whatever its list says: a lorebook agent only the commands of the
-     * suites that are {@link LorebookAgentCommands}, a book agent all.
+     * As {@link #forAgent(CommandService, Agent, Function, Approval, Function, CommandResults, Function, CommandCage)},
+     * offering only the commands the predicate admits (the commands of the agent's bundle, see
+     * {@link AgentCommandBundles#admitted}).
      */
-    public static Predicate<CommandDefinition> admitted(Agent agent) {
-        return agent != null && agent.isLorebookAgent() ? LorebookAgentCommands::isFor : _ -> true;
+    public static FunctionSet forAgent(CommandService commands, Agent agent, Function<LocalizationKey, String> lookup, Approval approval,
+                                       Function<String, String> files, CommandResults commandResults,
+                                       Function<String, LLMAttachment> images, CommandCage cage, Predicate<CommandDefinition> admit) {
+        return create(commands, agent.getAllowedCommands(), agent.getDestructiveMode(), lookup, approval, files, commandResults, images, cage,
+                admit);
     }
 
     /**
@@ -247,7 +249,7 @@ public final class CommandFunctions {
     }
 
     /**
-     * @param admit which commands may be offered at all, whatever {@code allowed} says, see {@link #admitted(Agent)}
+     * @param admit which commands may be offered at all, whatever {@code allowed} says, see {@link AgentCommandBundles#admitted}
      */
     public static FunctionSet create(CommandService commands, Collection<String> allowed, DestructiveCommandMode mode,
                                      Function<LocalizationKey, String> lookup, Approval approval, Function<String, String> files,

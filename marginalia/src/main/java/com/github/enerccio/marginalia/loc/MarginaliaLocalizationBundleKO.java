@@ -910,6 +910,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "로어 항목의 섹션 설정");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "로어 항목의 섹션 이름 변경");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "로어 항목의 섹션 삭제");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "에이전트 명령");
+        setValue(M_L.LABEL_OFFERED, "제공");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1704,6 +1706,9 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "내용을 이름 있는 섹션으로 나누고 섹션마다 콘텐츠 등급을 줍니다. 발동된 항목은 모델이 받을 수 있는 섹션을 순서대로 보냅니다.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "항목 전체가 얼마나 노골적인지입니다. 콘텐츠 등급 한도가 더 낮은 모델은 이 항목을 받지 않습니다.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "이 콘텐츠 등급 한도를 가진 모델이 받는 것을 보여 줍니다. 비우면 전부.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "각 종류의 에이전트가 받을 수 있는 명령입니다. 에이전트에게는 그 종류의 명령 중 자신의 목록이 허용하는 것만 제공됩니다. 체크하거나 해제한 명령은 확장 기능을 다시 설치해도 설정한 대로 유지되며, 초기화 버튼으로 기본값으로 돌아갑니다.");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "책의 에이전트. 기본값은 모든 명령입니다.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "이야기가 없는 로어북의 에이전트. 기본값은 로어북 명령과 로어북을 다루는 확장 기능의 명령입니다. 이름 생성기처럼 이야기 없이 쓸 수 있는 다른 명령은 체크하세요.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

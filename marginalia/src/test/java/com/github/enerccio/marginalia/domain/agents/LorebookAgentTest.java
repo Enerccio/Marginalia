@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.agents;
 
+import com.github.enerccio.llm.commons.domain.service.CommandBundleService;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -7,7 +8,7 @@ import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
 import com.github.enerccio.marginalia.domain.service.AgentMergeService.MergeSelection;
-import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
+import com.github.enerccio.marginalia.domain.service.agent.AgentCommandBundles;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.Item;
 import com.github.enerccio.marginalia.domain.service.agent.MergePlan.Kind;
@@ -34,6 +35,9 @@ class LorebookAgentTest extends AgentTestBase {
 
     @Autowired
     private AgentMergeService mergeService;
+
+    @Autowired
+    private CommandBundleService commandBundleService;
 
     @Autowired
     private LorebookService lorebookService;
@@ -128,9 +132,39 @@ class LorebookAgentTest extends AgentTestBase {
         assertThat(agentService.findForLorebook(root)).isNull();
     }
 
+    /** A command of an extension of the library: it can't be a {@code LorebookAgentCommands}. */
+    public static class NameSuite {
+        @com.github.enerccio.llm.commons.domain.traits.Command(commandName = "lorebook-agent-test-names", humanNameText = "Names")
+        public void names(com.github.enerccio.llm.commons.domain.service.command.CommandContext context) {
+        }
+    }
+
     @Test
-    void aLorebookAgentCallsOnlyTheCommandsOfTheLorebooks() {
-        Predicate<CommandDefinition> admitted = CommandFunctions.admitted(agent);
+    void theAdministratorMapsACommandOfAnExtensionToTheLorebookAgents() throws Exception {
+        NameSuite suite = new NameSuite();
+        commandService.registerCommands(suite);
+        try {
+            CommandDefinition names = commandService.getCommands("lorebook-agent-test-names").getFirst();
+            assertThat(AgentCommandBundles.admitted(commandBundleService, agent).test(names)).isFalse();
+
+            loginAdmin();
+            commandBundleService.setChoice(AgentCommandBundles.LOREBOOK, "lorebook-agent-test-names", true);
+            assertThat(AgentCommandBundles.admitted(commandBundleService, agent).test(names)).isTrue();
+
+            // a book agent had it all along; taking it out of the book bundle leaves the lorebook one alone
+            commandBundleService.setChoice(AgentCommandBundles.BOOK, "lorebook-agent-test-names", false);
+            assertThat(commandBundleService.members(AgentCommandBundles.BOOK).test(names)).isFalse();
+            assertThat(AgentCommandBundles.admitted(commandBundleService, agent).test(names)).isTrue();
+            commandBundleService.setChoice(AgentCommandBundles.LOREBOOK, "lorebook-agent-test-names", null);
+            commandBundleService.setChoice(AgentCommandBundles.BOOK, "lorebook-agent-test-names", null);
+        } finally {
+            commandService.unregisterCommands(suite);
+        }
+    }
+
+    @Test
+    void aLorebookAgentCallsOnlyTheCommandsOfTheLorebooks() throws Exception {
+        Predicate<CommandDefinition> admitted = AgentCommandBundles.admitted(commandBundleService, agent);
         Set<String> names = commandService.getCommands().stream().filter(admitted).map(CommandDefinition::commandName)
                 .collect(Collectors.toSet());
 

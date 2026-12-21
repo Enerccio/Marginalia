@@ -89,6 +89,7 @@ public class AdminPart implements WorkspaceComponent {
     private final ResourceGarbagePanel resourceGarbagePanel;
     private final HelpAssistantPanel helpAssistantPanel = new HelpAssistantPanel();
     private final AgentSettingsPanel agentSettingsPanel = new AgentSettingsPanel();
+    private final CommandBundlesPanel commandBundlesPanel = new CommandBundlesPanel();
     private final StatisticsPanel statisticsPanel = new StatisticsPanel();
     private final JobsPanel jobsPanel = new JobsPanel();
     private final UpdatePanel updatePanel = new UpdatePanel();
@@ -116,6 +117,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "resourceFilesTab", type = Tab.class),
                     @APILocals(name = "helpTab", type = Tab.class),
                     @APILocals(name = "agentsTab", type = Tab.class),
+                    @APILocals(name = "agentCommandsTab", type = Tab.class),
                     @APILocals(name = "statisticsTab", type = Tab.class),
                     @APILocals(name = "jobsTab", type = Tab.class),
                     @APILocals(name = "gpusTab", type = Tab.class),
@@ -148,6 +150,9 @@ public class AdminPart implements WorkspaceComponent {
         Tab agentsTab = new Tab(loc.getValue(M_L.LABEL_AGENTS));
         tabSheet.add(agentsTab, agentSettingsPanel.create());
 
+        Tab agentCommandsTab = new Tab(loc.getValue(M_L.LABEL_AGENT_COMMAND_BUNDLES));
+        tabSheet.add(agentCommandsTab, commandBundlesPanel.create());
+
         Tab statisticsTab = new Tab(loc.getValue(M_L.LABEL_STATISTICS));
         tabSheet.add(statisticsTab, statisticsPanel.create());
 
@@ -170,6 +175,7 @@ public class AdminPart implements WorkspaceComponent {
         adminPanels.put(resourceFilesTab, resourceGarbagePanel);
         adminPanels.put(helpTab, helpAssistantPanel);
         adminPanels.put(agentsTab, agentSettingsPanel);
+        adminPanels.put(agentCommandsTab, commandBundlesPanel);
         adminPanels.put(statisticsTab, statisticsPanel);
         adminPanels.put(jobsTab, jobsPanel);
         adminPanels.put(gpusTab, gpuPanel);

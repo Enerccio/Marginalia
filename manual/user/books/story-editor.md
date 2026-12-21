@@ -494,7 +494,8 @@ The window of the Knowledge and State Trackers is an entry of the panel too: clo
 ![The panel of the runs opened: the redraft folded into it, with the end of the model's text, Open and Stop](../../images/runs-panel.png)
 
 - **Closed** it is a small bar: the first run, how many more (*Translating the speech of the part... · 2 more*) and a moving bar
-  while a model works. Click it to open the list; it opens by itself when you fold a window into it.
+  while a model works. Click it to open the list; it opens by itself when you fold a window into it. When some runs have
+  ended, its **×** (*Clear*) closes all of them at once, without opening the list.
 - **Open**, each run shows what it does, the book, how long it runs, what it waits for and the end of what the model writes:
   - *Waiting for the model: 2 requests before this one* when the model is busy with other requests (see
     *Connections* in [Inference providers](../inference-providers.md));

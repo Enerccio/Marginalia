@@ -132,6 +132,10 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
 
     @Autowired
     @Lazy
+    private CommandBundleService commandBundleService;
+
+    @Autowired
+    @Lazy
     private CommandScopes commandScopes;
 
     @Autowired
@@ -371,13 +375,22 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
         }
     }
 
+    /** The commands of the agent's bundle (Admin → Agent commands). */
+    private Predicate<CommandDefinition> admitted(Agent agent) {
+        try {
+            return AgentCommandBundles.admitted(commandBundleService, agent);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     @Override
     public List<String> consoleCommands(Agent agent) {
         List<String> names = new ArrayList<>();
         names.add(COMPACT);
         names.add(CLEAR_WORKSPACE);
         Set<String> allowed = agent == null ? Set.of() : CommandLinks.resolve(commandService.getCommands(), agent.getAllowedCommands());
-        Predicate<CommandDefinition> admit = CommandFunctions.admitted(agent);
+        Predicate<CommandDefinition> admit = admitted(agent);
         commandService.getCommands().stream()
                 .filter(definition -> allowed.contains(definition.commandName()) && definition.availableForAgent()
                         && !definition.dataSeverity().isDestructive() && admit.test(definition))
@@ -2480,7 +2493,7 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             // the commands that send images to their own model take them from the files, whether this model sees them or not
             return CommandFunctions.create(commandService, allowed, agent.getDestructiveMode(), l -> localization.getValue(l), approval,
                             path -> files.readText(VirtualPath.parse(path)), commandResults,
-                            path -> files.readImage(VirtualPath.parse(path)).toAttachment(path), cage, CommandFunctions.admitted(agent))
+                            path -> files.readImage(VirtualPath.parse(path)).toAttachment(path), cage, admitted(agent))
                     .and(fileSystemService.getFileTools(files, commandResults))
                     .and(inferenceServices.getFunctionRegistry().bind(ManualTools.class, new ManualToolsImpl(manualService)));
         }

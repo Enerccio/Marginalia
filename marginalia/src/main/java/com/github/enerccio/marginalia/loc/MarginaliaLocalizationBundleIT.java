@@ -911,6 +911,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Imposta una sezione di una voce di lore");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Rinomina una sezione di una voce di lore");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Elimina una sezione di una voce di lore");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandi degli agenti");
+        setValue(M_L.LABEL_OFFERED, "Offerto");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1705,6 +1707,9 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "Divide il contenuto in sezioni con nome, ognuna con la sua classificazione dei contenuti. Una voce attivata dà a un modello le sezioni che può ricevere, nel loro ordine.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Quanto è esplicita l'intera voce. Un modello con un limite di classificazione dei contenuti più basso non riceve mai la voce.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Mostra cosa riceve un modello con questo limite di classificazione dei contenuti; vuoto: tutto.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Quali comandi può ricevere ogni tipo di agente. A un agente vengono offerti solo i comandi del suo tipo che la sua lista consente. Un comando selezionato o deselezionato resta come lo hai impostato, anche quando la sua estensione viene reinstallata; il pulsante di ripristino lo riporta al valore predefinito.");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Gli agenti di un libro. Per impostazione predefinita tutti i comandi.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Gli agenti di un lorebook, che non hanno una storia. Per impostazione predefinita i comandi dei lorebook e delle estensioni che lavorano sui lorebook; seleziona altri che possono usare senza storia, come i generatori di nomi.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

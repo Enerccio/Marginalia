@@ -910,6 +910,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Set a section of a lore entry");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Rename a section of a lore entry");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Delete a section of a lore entry");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Agent commands");
+        setValue(M_L.LABEL_OFFERED, "Offered");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1704,6 +1706,9 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "Split the content into named sections, each with its own content rating. A triggered entry gives a model the sections it may get, in their order.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "How explicit the whole entry is. A model whose content rating limit is lower never gets the entry.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Show what a model with this content rating limit gets; empty: everything.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Which commands each kind of agent can be given. An agent is offered only the commands of its kind that its own list allows. A checked or unchecked command stays as you set it, also when its extension is installed again; the reset button returns it to the default.");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "The agents of a book. By default every command.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "The agents of a lorebook, which have no story. By default the commands of the lorebooks and of the extensions that work on lorebooks; check others they can use without a story, such as name generators.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

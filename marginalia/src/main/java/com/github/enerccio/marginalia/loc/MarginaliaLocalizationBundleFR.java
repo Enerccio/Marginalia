@@ -911,6 +911,8 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Définir une section d'une entrée de lore");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Renommer une section d'une entrée de lore");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Supprimer une section d'une entrée de lore");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Commandes des agents");
+        setValue(M_L.LABEL_OFFERED, "Proposée");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1705,6 +1707,9 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "Divise le contenu en sections nommées, chacune avec sa classification du contenu. Une entrée déclenchée donne à un modèle les sections qu'il peut recevoir, dans leur ordre.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Le niveau explicite de toute l'entrée. Un modèle dont la limite de classification du contenu est plus basse ne reçoit jamais l'entrée.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Montre ce que reçoit un modèle avec cette limite de classification du contenu ; vide : tout.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Les commandes que chaque type d'agent peut recevoir. Un agent ne se voit proposer que les commandes de son type que sa propre liste autorise. Une commande cochée ou décochée reste comme vous l'avez réglée, même quand son extension est réinstallée ; le bouton de réinitialisation la remet par défaut.");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Les agents d'un livre. Par défaut toutes les commandes.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Les agents d'un lorebook, qui n'ont pas d'histoire. Par défaut les commandes des lorebooks et des extensions qui travaillent sur les lorebooks ; cochez celles qu'ils peuvent utiliser sans histoire, comme les générateurs de noms.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Résume tout jusqu'ici et remplace les tours précédents par le résumé, pour libérer le contexte. L'argument, s'il y en a un, indique sur quoi le résumé doit insister.");

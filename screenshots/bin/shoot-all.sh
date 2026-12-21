@@ -68,6 +68,7 @@ on 13-db-backup
 run shoot-lorebook-editor.mjs                    # the full-screen lorebook editor, nothing saved: a copy, discarded
 on 13-db-backup
 run shoot-lore-sections.mjs                       # a second section of an entry in the edit dialog and the full-screen editor, nothing saved: a copy, discarded
+run shoot-agent-commands.mjs                      # Admin → Agent commands, the name generator checked for the lorebook agents
 on 13-db-backup
 run shoot-runs.mjs                                # the redraft window beside the story folded into the panel of the runs (the fake model answers slowly): a copy, discarded
 on 13-db-backup

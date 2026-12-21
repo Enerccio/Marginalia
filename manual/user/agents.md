@@ -550,9 +550,10 @@ on. You make and run it on the **Lorebook agents** tab, and everything else is a
   the lorebook and the lorebook agent can't run at the same time: the second is refused while the first locks it.
 - **Its copy.** The run works on a hidden copy of the lorebook and its sub-lorebooks. There is no story in it: the console's
   **Lorebook copy** tab shows only the lorebooks.
-- **Its commands.** It is offered only the commands of the lorebooks: listing, reading, searching, creating, updating, moving, copying,
-  merging and deleting entries and lorebooks, their tags and sub-lorebooks, and the lorebook commands of extensions (such as those of the
-  Lore Generator). The list of **Allowed commands** in its window has only these.
+- **Its commands.** It is offered the commands of the lorebook agents: by default those of the lorebooks (listing, reading, searching,
+  creating, updating, moving, copying, merging and deleting entries and lorebooks, their tags and sub-lorebooks) and the lorebook
+  commands of extensions (such as those of the Lore Generator). An administrator can add others that work without a story, such as
+  the name generators, in Admin → [Agent commands](administration/index.md). The list of **Allowed commands** in its window has only these.
 - **Its prompt.** An empty system prompt follows a built-in prompt written for lorebooks (the default prompts of your settings and of the
   administrator are for book agents, so they do not apply); your default instructions do not apply either. It writes the entries in the
   language of the entries that are there.

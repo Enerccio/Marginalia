@@ -1,7 +1,9 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands;
 
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LoreSectionCommands;
+import com.github.enerccio.llm.commons.domain.service.CommandBundleService;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
+import com.github.enerccio.marginalia.domain.service.agent.AgentCommandBundles;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read.*;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LoreCopyMergeCommands;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LoreEntryWriteCommands;
@@ -19,8 +21,12 @@ public class BuiltInCommands {
     @Autowired
     private CommandService commandService;
 
+    @Autowired
+    private CommandBundleService commandBundleService;
+
     /** Registers the suites, the init method of the bean. */
     public void install() {
+        AgentCommandBundles.register(commandBundleService);
         commandService.registerCommands(new BackupCommands());
         commandService.registerCommands(new SearchReplaceChatMessageCommand());
         commandService.registerCommands(new SearchReplaceLoreEntryCommand());

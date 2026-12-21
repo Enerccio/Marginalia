@@ -410,6 +410,7 @@
     <bean class="com.github.enerccio.marginalia.domain.service.impl.SillyTavernImportServiceImpl" />
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl" />
+    <bean class="com.github.enerccio.llm.commons.domain.service.impl.CommandBundleServiceImpl" />
 
     <bean class="com.github.enerccio.marginalia.domain.service.impl.commands.BuiltInCommands" init-method="install" />
 

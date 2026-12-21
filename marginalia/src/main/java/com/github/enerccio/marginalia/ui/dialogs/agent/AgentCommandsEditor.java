@@ -1,10 +1,11 @@
 package com.github.enerccio.marginalia.ui.dialogs.agent;
 
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
+import com.github.enerccio.llm.commons.domain.service.CommandBundleService;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.domain.service.TokenizerService;
 import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
-import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
+import com.github.enerccio.marginalia.domain.service.agent.AgentCommandBundles;
 import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
 import com.github.enerccio.llm.commons.domain.service.command.CommandLinks;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
@@ -29,6 +30,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.function.Predicate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -52,6 +54,9 @@ public class AgentCommandsEditor extends VerticalLayout {
 
     @Autowired
     private CommandService commandService;
+
+    @Autowired
+    private CommandBundleService commandBundleService;
 
     @Autowired
     private TokenizerService tokenizerService;
@@ -196,18 +201,33 @@ public class AgentCommandsEditor extends VerticalLayout {
         return line;
     }
 
+    /** The commands of the bundle of the agent (Admin → Agent commands); none when the bundles can't be read. */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = Predicate.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private Predicate<CommandDefinition> bundleMembers() {
+        try {
+            return commandBundleService.members(AgentCommandBundles.of(lorebooks));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return _ -> false;
+        }
+    }
+
     @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "byName", type = Map.class),
                     @APILocals(name = "single", type = Set.class),
+                    @APILocals(name = "inBundle", type = Predicate.class),
                     @APILocals(name = "definition", type = CommandDefinition.class),
                     @APILocals(name = "description", type = String.class)})
     private void loadCommands() {
         Map<String, CommandDefinition> byName = new LinkedHashMap<>();
         // a command is alone in its answer when any of its overloads says so, as the runner takes it
         Set<String> single = new LinkedHashSet<>();
+        Predicate<CommandDefinition> inBundle = bundleMembers();
         for (CommandDefinition definition : commandService.getCommands()) {
-            if (definition.availableForAgent() && (!lorebooks || LorebookAgentCommands.isFor(definition))) {
+            if (definition.availableForAgent() && inBundle.test(definition)) {
                 byName.putIfAbsent(definition.commandName(), definition);
                 if (definition.batch() == BatchPolicy.SINGLE) {
                     single.add(definition.commandName());

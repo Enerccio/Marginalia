@@ -4,6 +4,10 @@ order: 932
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/agent
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/command/LorebookAgentCommands.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/CommandBundleService.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/impl/CommandBundleServiceImpl.java
+  - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/command/CommandBundle.java
+  - marginalia/src/main/java/com/github/enerccio/marginalia/ui/workspace/parts/admin/CommandBundlesPanel.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/agent
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/AgentService.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/AgentRunService.java
@@ -269,10 +273,16 @@ picks one by the kind of the agent, for `start` and for `resume` of a run withou
 its own; `Runs.check` (a book with a model) is skipped. `findLockingRun(Lorebook)` takes `agent.getLorebook()` as the root of the tree a
 run locks, so a lorebook agent and a book agent whose book uses the same lorebook tree lock each other out.
 
-**The commands.** `CommandFunctions.admitted(agent)` is the filter of the commands an agent may call: every command for a book agent,
-for a lorebook agent only those whose suite (`CommandDefinition.instance()`) implements the marker `LorebookAgentCommands` and says yes
-for the name (`isForLorebookAgents`, default yes). `CommandFunctions.create(..., cage, admit)` and `AgentRunner.consoleCommands` apply it,
-and `AgentCommandsEditor(phone, lorebooks)` lists only these. `LorebookReadSupport` (so every lorebook suite of the application and of an
+**The commands.** The commands an agent may call at all are those of its command bundle (`CommandBundleService` of the platform,
+`AgentCommandBundles`: `book` for a book agent, `lorebook` for a lorebook agent, registered by `BuiltInCommands.install`).
+`AgentCommandBundles.admitted(bundles, agent)` is the filter, `bundles.members(id)` read once. The defaults of `book` are every
+command; those of `lorebook` the suites (`CommandDefinition.instance()`) that implement the marker `LorebookAgentCommands` and say
+yes for the name (`isForLorebookAgents`, default yes), so a plugin's lorebook suite joins the bundle when it is installed and leaves
+with it. The administrator's choices (Admin → Agent commands, `CommandBundlesPanel`; `setChoice(bundle, command, in/out/null)`,
+stored in `AppSettings.commandBundles`) win over the defaults and stay when an extension is installed again: that is how a command
+of a library extension (the name generators, which can't depend on the application) reaches the lorebook agents.
+`CommandFunctions.create(..., cage, admit)` / `forAgent(..., admit)` and `AgentRunner.consoleCommands` apply it, and
+`AgentCommandsEditor(phone, lorebooks)` lists only these. `LorebookReadSupport` (so every lorebook suite of the application and of an
 extension that extends `LorebookWriteSupport`, such as the Lore Generator) and `SearchReplaceLoreEntryCommand` implement it;
 `preview-lore-activation` (it needs a story) and `set-lorebook` say no.
 
@@ -918,7 +928,9 @@ apply; for an agent these matter most:
   `InterruptedException`), and leave the book in a state the agent can read; a synchronous command is not stopped.
 - **Say whether a lorebook agent may call it.** A suite that works only on the lorebooks implements `LorebookAgentCommands` (the suites that
   extend `LorebookWriteSupport` already do), and overrides `isForLorebookAgents(name)` for a command that needs the story; see
-  [Lorebook agents](#lorebook-agents).
+  [Lorebook agents](#lorebook-agents). A suite that can't (an extension of the library) is mapped by the administrator; an extension
+  that knows a bundle can also add its own defaults with `CommandBundleService.addDefaults(bundleId, predicate)` in
+  `onExtensionLoad` and `removeDefaults` in `onExtensionUnload`.
 - **Fail with a message for the model.** The text of the exception is what the model reads as `Error: <message>`; no class names, say what to change.
 
 Extensions bring commands the same way for the command bar and for agents: register a suite in `onExtensionLoad`, unregister it in `onExtensionUnload`.

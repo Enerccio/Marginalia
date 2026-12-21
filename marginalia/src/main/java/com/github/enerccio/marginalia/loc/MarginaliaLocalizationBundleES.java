@@ -910,6 +910,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Establecer una sección de una entrada de lore");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Renombrar una sección de una entrada de lore");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Eliminar una sección de una entrada de lore");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandos de los agentes");
+        setValue(M_L.LABEL_OFFERED, "Ofrecido");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1704,6 +1706,9 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "Divide el contenido en secciones con nombre, cada una con su clasificación del contenido. Una entrada activada da a un modelo las secciones que puede recibir, en su orden.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Lo explícita que es toda la entrada. Un modelo con un límite de clasificación del contenido menor nunca recibe la entrada.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Muestra lo que recibe un modelo con este límite de clasificación del contenido; vacío: todo.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Qué comandos puede recibir cada tipo de agente. A un agente solo se le ofrecen los comandos de su tipo que permite su propia lista. Un comando marcado o desmarcado queda como lo dejaste, también cuando su extensión se vuelve a instalar; el botón de restablecer lo devuelve al valor predeterminado.");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Los agentes de un libro. Por defecto todos los comandos.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Los agentes de un lorebook, que no tienen historia. Por defecto los comandos de los lorebooks y de las extensiones que trabajan con lorebooks; marca otros que puedan usar sin historia, como los generadores de nombres.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");

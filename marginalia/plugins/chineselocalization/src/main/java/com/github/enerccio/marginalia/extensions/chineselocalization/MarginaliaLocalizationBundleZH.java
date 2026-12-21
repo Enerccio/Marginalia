@@ -911,6 +911,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "设置世界书条目的段落");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "重命名世界书条目的段落");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "删除世界书条目的段落");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "代理命令");
+        setValue(M_L.LABEL_OFFERED, "提供");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1705,6 +1707,9 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "将内容分成带名称的段落，每段有自己的内容分级。被触发的条目会按顺序把模型可以得到的段落交给它。");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "整个条目的露骨程度。内容分级上限更低的模型永远得不到该条目。");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "显示具有此内容分级上限的模型会得到什么；留空则显示全部。");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "每种代理可以获得哪些命令。代理只会获得其类型中自身列表允许的命令。勾选或取消勾选的命令会保持你的设置，即使其扩展重新安装也是如此；重置按钮可恢复默认。");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "书籍的代理。默认包含所有命令。");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "世界书的代理，它们没有故事。默认包含世界书的命令以及处理世界书的扩展的命令；请勾选它们无需故事也能使用的其他命令，例如名字生成器。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

@@ -25,6 +25,7 @@ narrower than 768 pixels) it is the tab **Admin** of the drawer. It opens the ad
 | **Resource Files** | Finding the files of resources that nothing uses any more, downloading them as a ZIP and deleting them from the disk. See [Resource Files](resource-files.md). |
 | **Help assistant** | The chat that answers questions from the manual: the model, the prompts and who pays for it. See [Help assistant](help-assistant.md). |
 | **Agents** | The system prompt and the compaction prompt that agents follow when neither they nor their user have one of their own. Empty is the built-in prompt; the info icon has **Insert Default Template**, which fills it in so you can edit a copy. What users may do with agents is their [permission](permissions.md). Also **Agents may send messages to the webhooks of users**: the server calls the address a user typed in their settings when an agent needs them and they have the application closed ([When you are not there](../agents.md#when-you-are-not-there)); turn it off where that is not acceptable. |
+| **Agent commands** | Which commands each kind of agent can be given: a tab for **Book agents** (every command by default) and one for **Lorebook agents** (by default the commands of the lorebooks and of the extensions that work on lorebooks). Check a command to offer it to that kind of agent, for example a name generator to the lorebook agents, or uncheck it to keep it from them; commands that only work together (a list of name categories and the name generator) are checked and unchecked together; an agent still gets only the commands its own list allows. What you check or uncheck stays so, also when the extension of the command is installed again or updated; the reset button gives the command its default back. |
 | **Statistics** | Whether the [writing statistics](../books/statistics.md) are recorded at all, how long they are kept, and clearing the statistics of a user or of everybody. See [Statistics](statistics.md). |
 | **Jobs** | The log of everything that was asked of an external AI (who, when, which calls, how they ended), a filter that deletes old entries by hand, and the page `/jobs` with the jobs that run now. See [Jobs](jobs.md). |
 | **GPUs** | One graphics card shared by the language model and the image and speech servers: the GPUs, the GPU locks (how each model is loaded and the card freed of it) and the steps they run, what each GPU holds now and **Unload now**. See [GPUs](gpus.md). |
@@ -33,6 +34,8 @@ narrower than 768 pixels) it is the tab **Admin** of the drawer. It opens the ad
 | **Extensions** | Installing and removing extensions. See [Managing extensions](extensions.md). |
 
 ![The Agents tab of the Admin page](../../images/admin-agents.png)
+
+![The Agent commands tab: the name generator checked for the lorebook agents](../../images/admin-agent-commands.png)
 
 ![The API access tab of the Admin page with the device login turned on](../../images/admin-api-access.png)
 

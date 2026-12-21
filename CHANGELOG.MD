@@ -9,6 +9,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Agent commands (Admin).** A new tab maps commands to the kinds of agents: Book agents (every command by default) and
+  Lorebook agents (by default the lorebook commands of the application and its plugins). An administrator can give lorebook
+  agents commands that work without a story, such as the name generators, or keep a command from book agents; the choice stays
+  when the extension is installed again. Plugins: `CommandFunctions.admitted(agent)` is replaced by
+  `AgentCommandBundles.admitted(commandBundleService, agent)` (`CommandFunctions.forAgent(..., admit)` takes the filter);
+  `LorebookAgentCommands` suites are the defaults of the lorebook bundle.
+- **Clear ended runs.** The closed panel of the runs has a button that closes all the runs that ended at once.
+
 - **Global notes.** A button in the corner of every screen opens your own notes beside whatever is open (the page and its
   dialogs make room for them; from the bottom on a phone; the width you drag them to is remembered). The notes are a small
   wiki: a page is shown to read with its `[[links]]` to follow and the pages that link to it, with tabs to edit it, to list

@@ -910,6 +910,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "ロアエントリのセクションを設定");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "ロアエントリのセクション名を変更");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "ロアエントリのセクションを削除");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "エージェントのコマンド");
+        setValue(M_L.LABEL_OFFERED, "提供");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1704,6 +1706,9 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "内容を名前付きのセクションに分け、それぞれにコンテンツのレーティングを付けます。発動したエントリは、モデルが受け取れるセクションを順番どおりに渡します。");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "エントリ全体の露骨さ。コンテンツのレーティング上限がこれより低いモデルは、このエントリを受け取りません。");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "このコンテンツのレーティング上限のモデルが受け取るものを表示します。空欄ならすべて。");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "各種類のエージェントに与えられるコマンド。エージェントには、その種類のコマンドのうち自身のリストが許可するものだけが提供されます。チェックを付けた・外したコマンドは、拡張機能を再インストールしても設定どおりのままです。リセットボタンで既定に戻ります。");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "本のエージェント。既定ではすべてのコマンド。");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "ロアブックのエージェント（ストーリーはありません）。既定ではロアブックのコマンドと、ロアブックを扱う拡張機能のコマンド。名前ジェネレーターなど、ストーリーなしで使えるほかのコマンドはチェックしてください。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

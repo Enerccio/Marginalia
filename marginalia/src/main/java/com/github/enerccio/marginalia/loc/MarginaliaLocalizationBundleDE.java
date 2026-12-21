@@ -910,6 +910,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Abschnitt eines Lore-Eintrags setzen");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Abschnitt eines Lore-Eintrags umbenennen");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Abschnitt eines Lore-Eintrags löschen");
+        setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Befehle der Agenten");
+        setValue(M_L.LABEL_OFFERED, "Angeboten");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1704,6 +1706,9 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "Den Inhalt in benannte Abschnitte mit eigener Inhaltseinstufung teilen. Ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Wie explizit der ganze Eintrag ist. Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt den Eintrag nie.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Zeigt, was ein Modell mit dieser Grenze der Inhaltseinstufung bekommt; leer: alles.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Welche Befehle jede Art von Agent erhalten kann. Einem Agenten werden nur die Befehle seiner Art angeboten, die seine eigene Liste erlaubt. Ein an- oder abgewählter Befehl bleibt so, wie Sie ihn eingestellt haben, auch wenn seine Erweiterung erneut installiert wird; die Schaltfläche zum Zurücksetzen stellt den Standard wieder her.");
+        setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Die Agenten eines Buches. Standardmäßig alle Befehle.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Die Agenten eines Lorebooks, die keine Geschichte haben. Standardmäßig die Befehle der Lorebooks und der Erweiterungen, die mit Lorebooks arbeiten; wählen Sie weitere an, die sie ohne Geschichte nutzen können, etwa Namensgeneratoren.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");
