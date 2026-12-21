@@ -85,8 +85,10 @@ run plugin-arcoutline-wizard.mjs                  # the plot wizard: a conversat
 # application verifies it again at the start
 on 13-db-backup
 "$SHOT_ROOT/bin/stop-app.sh" >/dev/null
-cp out/broken/authorsnote-1.9.0.jar "$SHOT_HOME/.marginalia/extensions/authorsnote-1.9.0.jar"
-rm -f "$SHOT_HOME/.marginalia/extensions/authorsnote-1.9.0.valid"
+# the installed JAR keeps its name (with the version), its content is replaced
+installed=$(ls "$SHOT_HOME"/.marginalia/extensions/authorsnote-*.jar | head -1)
+cp out/broken/authorsnote.jar "$installed"
+rm -f "${installed%.jar}.valid"
 "$SHOT_ROOT/bin/start-app.sh" >/dev/null
 run shoot-invalid-extensions.mjs                  # a copy, discarded
 # plugin screens

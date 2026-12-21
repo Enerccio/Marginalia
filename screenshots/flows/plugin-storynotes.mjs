@@ -4,6 +4,7 @@
 // State: a COPY of 23-betareaders (the book has its story, the outline its arcs), discarded. The fake model must run: the answers of the wizard are queued.
 import fs from 'node:fs';
 import path from 'node:path';
+import {pluginJar} from '../lib/shot.mjs';
 import {
     bookTab,
     DESKTOP,
@@ -70,7 +71,7 @@ async function install(page) {
         console.log('  already installed story-notes');
         return;
     }
-    const jar = path.join(repo, 'marginalia/plugins/story-notes/target/story-notes-1.9.0.jar');
+    const jar = pluginJar('story-notes');
     if (!fs.existsSync(jar)) throw new Error('not built: ' + jar);
     await page.locator('vaadin-upload input[type=file]').setInputFiles(jar);
     await idle(page, 4000);

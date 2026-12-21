@@ -68,6 +68,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **image-generator**: the buttons that add and delete a backend have a name for screen readers.
 - **Story Notes: the pages of a book are pages of the application.** The Notes tab is the same wiki as the global notes (read,
   edit, all pages, search); the notes a book kept in its attributes become its pages the first time it is opened. The commands
   and the sources `notes-index` and `notes` work as before.

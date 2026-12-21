@@ -5,6 +5,7 @@
 // reasoning open, the actions of a message, the personas joined, the settings of a chat, the spoiler limit, the menu, the personas of the book.
 import fs from 'node:fs';
 import path from 'node:path';
+import {pluginJar} from '../lib/shot.mjs';
 import {
   bookTab,
   dialog,
@@ -38,7 +39,7 @@ async function install(page) {
     console.log('  already installed beta-readers');
     return;
   }
-  const jar = path.join(repo, 'marginalia/plugins/beta-readers/target/beta-readers-1.9.0.jar');
+  const jar = pluginJar('beta-readers');
   if (!fs.existsSync(jar)) throw new Error('not built: ' + jar);
   await page.locator('vaadin-upload input[type=file]').setInputFiles(jar);
   await idle(page, 4000);

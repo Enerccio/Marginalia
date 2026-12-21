@@ -18,4 +18,10 @@ for old in "$ext"/*.jar; do
   rm -f "$ext/$base.jar" "$ext/$base.valid" "$ext/$base.jar.log" "$ext/$base.STOPPED"
   cp "$new" "$ext/$(basename "$new")"
 done
+# Marginalia's Chinese texts need the language itself, the extension chinese-localization of the submodule: steps made
+# before the two were split have only the first
+if ls "$ext"/chineselocalization-*.jar >/dev/null 2>&1 && ! ls "$ext"/chinese-localization-*.jar >/dev/null 2>&1; then
+  lang=$(ls "$REPO_ROOT"/marginalia/commons-extensions/chinese-localization/target/chinese-localization-[0-9]*.jar 2>/dev/null | head -1)
+  if [ -n "$lang" ]; then cp "$lang" "$ext/"; else echo "no built JAR for chinese-localization"; fi
+fi
 echo "plugins refreshed to $version"

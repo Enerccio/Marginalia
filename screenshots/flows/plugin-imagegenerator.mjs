@@ -5,6 +5,7 @@
 // State: a COPY of 13-db-backup (the plugin, the backend and the picture are not part of the other pictures, so the data is discarded).
 import fs from 'node:fs';
 import path from 'node:path';
+import {pluginJar} from '../lib/shot.mjs';
 import {
   bookTab, CONTENT, dialog, field, fill, idle, llmUrl, login, main, menuItem, openBook, openTab, pick, press, repo, section, sleep, snap, snapDialog
 } from '../lib/shot.mjs';
@@ -18,7 +19,7 @@ await main(async ({ page }) => {
     await idle(page, 600);
     await page.getByText('Extensions', { exact: true }).first().click();
     await idle(page, 800);
-    const jar = path.join(repo, 'marginalia/plugins/image-generator/target/image-generator-1.9.0.jar');
+    const jar = pluginJar('image-generator');
     if (!fs.existsSync(jar)) throw new Error('not built: ' + jar);
     await page.locator('vaadin-upload input[type=file]').setInputFiles(jar);
     await idle(page, 5000);
@@ -32,7 +33,7 @@ await main(async ({ page }) => {
     await idle(page, 900);
     await page.getByText('Image Generator Settings', { exact: true }).click();
     await idle(page, 900);
-    await page.locator('vaadin-button[aria-label="Add a backend"], vaadin-button:has(vaadin-icon[icon$=":plus"])').last().click();
+    await page.locator('vaadin-button[aria-label="Add a backend"]').first().click();
     await idle(page, 900);
     // the form of the backend, an OpenAI images API of this machine (the fake server)
     await fill(page, 'Name', 'Local images');

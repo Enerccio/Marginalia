@@ -130,6 +130,10 @@ await main(async ({ page }) => {
     await press(dialog(page), 'Send', { wait: 1500 });
     await page.getByText('The tone, to his surprise', { exact: false }).first().waitFor({ timeout: 30000 }).catch(() => {});
     await idle(page, 1500);
+    // the toggle stays on with the book: off again, or the automatic writing of the planner waits at this window
+    await openStoryMenu(page);
+    await menuItem(page, 'Inspect prompt before sending').click();
+    await idle(page, 600);
   });
 
   await section(page, 'prompt-history', async () => {
@@ -220,6 +224,13 @@ await main(async ({ page }) => {
     await bookTab(page, 'Story');
     await widenSidebar(page, 700);
     await sideTab(page, 'Planner');
+    // the ended run of the summaries would stand over the sidebar: the button of the run panel clears it
+    const clear = page.locator('.run-corner').getByRole('button', { name: 'Clear', exact: true });
+    if (await clear.count() && await clear.first().isVisible()) {
+      await clear.first().click();
+      await clear.first().waitFor({ state: 'hidden', timeout: 5000 });
+      console.log('  cleared the ended runs');
+    }
     for (const scene of PLANNED) {
       await press(page, 'Add scene', { wait: 700 });
       const d = dialog(page);
@@ -267,7 +278,7 @@ await main(async ({ page }) => {
     await sleep(400);
     await snapDialog(page, 'planner-write-automatically');
     // the model answers slowly, so the run is caught in its first scene
-    await llm('/_pace', { delayMs: 3000, chunkDelayMs: 150 });
+    await llm('/_pace', { delayMs: 12000, chunkDelayMs: 300 });
     await press(d, 'Start', { wait: 1500 });
     const corner = page.locator('.run-corner');
     await corner.locator('vaadin-button:has(vaadin-icon[icon$=":chevron-up"])').first().click().catch(() => {});
@@ -304,6 +315,7 @@ await main(async ({ page }) => {
   await section(page, 'lorebook-condition', async () => {
     // a taller window, so the entry shows down to its Condition and its Note
     await page.setViewportSize({ width: DESKTOP.width, height: 1200 });
+    await closeRestoredBook(page);                                // run alone (SHOT_ONLY), the book of the planner is still open
     await openTab(page, 'Lorebooks');
     await pick(page, 'Lorebook', 'Unregistered - the valley of the Lyrasil');
     await sleep(1000);
@@ -314,23 +326,17 @@ await main(async ({ page }) => {
     if (y == null) throw new Error('entry row not found');
     await page.mouse.click(1757, y);   // the chevron: the details of the entry
     await sleep(1000);
-    await page.evaluate(() => {
-      const f = [...document.querySelectorAll('vaadin-text-field')].find(x => x.value === 'Mizuki Hayashida');
-      f.scrollIntoView({ block: 'start' });
-    });
-    await sleep(500);
     await fill(page, 'Condition', '{{eval::povCharacter == "Tomáš" and presentCharacters has "Mizuki"}}');
     await sleep(600);
-    const top = await page.evaluate(() => {
-      const f = [...document.querySelectorAll('vaadin-text-field')].find(x => x.value === 'Mizuki Hayashida');
-      return f.getBoundingClientRect().y;
-    });
-    await snap(page, 'lorebook-condition', { clip: { x: 292, y: Math.max(0, top - 18), width: 1599, height: 700 } });
+    // the entry stands in the right half of the lorebook window: from its tab down into its content
+    const box = await page.getByLabel('Condition', { exact: true }).last().boundingBox();
+    await snap(page, 'lorebook-condition', { clip: { x: 962, y: 84, width: 942, height: Math.round(box.y + box.height) + 300 - 84 } });
     await page.setViewportSize(DESKTOP);
     await idle(page, 600);
     // the preview says why an entry is not used: the point of view of the last part is not Tomáš
     await press(page, 'Save', { exact: false, wait: 1500 }).catch(() => {});
-    await press(page, 'Preview activation');
+    // the lorebook is a window over the workspace, whose own button is behind it
+    await page.getByRole('button', { name: 'Preview activation', exact: true }).last().click();
     await idle(page, 800);
     const d = dialog(page);
     await fill(d, 'Text of the turn', 'Mizuki follows the lantern along the river.');

@@ -5,6 +5,7 @@
 // State: a COPY of 13-db-backup (the plugin, its settings and the audio are not part of the other pictures, so the data is discarded).
 import fs from 'node:fs';
 import path from 'node:path';
+import {pluginJar} from '../lib/shot.mjs';
 import {execFileSync} from 'node:child_process';
 import {
     bookTab,
@@ -62,7 +63,7 @@ await main(async ({ page }) => {
     await idle(page, 600);
     await page.getByText('Extensions', { exact: true }).first().click();
     await idle(page, 800);
-    const jar = path.join(repo, 'marginalia/plugins/audiobook/target/audiobook-1.9.0.jar');
+    const jar = pluginJar('audiobook');
     if (!fs.existsSync(jar)) throw new Error('not built: ' + jar);
     await page.locator('vaadin-upload input[type=file]').setInputFiles(jar);
     await idle(page, 6000);

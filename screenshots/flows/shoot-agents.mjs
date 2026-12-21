@@ -71,7 +71,7 @@ await main(async ({ page }) => {
 
   // ---------------------------------------------------------------- the definitions
   await section(page, 'definitions', async () => {
-    await openTab(page, 'Agents');
+    await openTab(page, 'Book agents');
     // Continuity editor: the book itself, a sub-agent model, the commands of an editor
     let d = await newAgent(page, { name: 'Continuity editor', book: HP });
     await sleep(400);
@@ -113,12 +113,20 @@ await main(async ({ page }) => {
     await pick(d, 'Selection', 'All non-destructive');
     await press(d, 'OK', { wait: 1200 });
 
-    // Lore keeper, Style editor (every command: it may ask to delete), Drafter
+    // Lore keeper, Style editor (the Editor's commands and delete-part: it may ask to delete), Drafter
     d = await newAgent(page, { name: 'Lore keeper', book: LORE_BOOK });
     await pick(d, 'Selection', 'Lore keeper');
     await press(d, 'OK', { wait: 1000 });
+    // the Editor's commands and the destructive delete-part (All would not fit the context of the fake model with every plugin's commands)
     d = await newAgent(page, { name: 'Style editor', book: STYLE_BOOK });
-    await pick(d, 'Selection', 'All');
+    await pick(d, 'Selection', 'Editor');
+    await sleep(600);
+    await d.getByLabel('Search commands', { exact: true }).first().fill('delete-part');
+    await sleep(900);
+    await d.locator('vaadin-grid vaadin-checkbox').first().click();
+    await sleep(400);
+    await d.getByLabel('Search commands', { exact: true }).first().fill('');
+    await sleep(600);
     await press(d, 'OK', { wait: 1000 });
     d = await newAgent(page, { name: 'Drafter', book: DRAFT_BOOK });
     await pick(d, 'Selection', 'Drafter');
@@ -308,7 +316,7 @@ await main(async ({ page }) => {
     // the window can not be closed without a decision: a new page, the agent keeps waiting
     await page.reload();
     await idle(page, 2000);
-    await openTab(page, 'Agents');
+    await openTab(page, 'Book agents');
     await waitStatus(page, 'Style editor', 'Waiting for approval', 20000);
   });
 
@@ -330,7 +338,7 @@ await main(async ({ page }) => {
       await sleep(1000);
       await pp.mouse.click(28, 27);                       // the burger of the top bar: the drawer
       await sleep(700);
-      await pp.getByRole('tab', { name: /^Agents( \d+)?$/  }).click();
+      await pp.getByRole('tab', { name: /^Book agents( \d+)?$/  }).click();
       await idle(pp, 1500);
       await pp.mouse.click(390, 500);                     // outside the drawer: it closes
       await sleep(700);
@@ -362,7 +370,7 @@ await main(async ({ page }) => {
     await openTab(page, 'Lorebooks');
     await sleep(1200);
     await snap(page, 'agent-locked-lorebook');
-    await openTab(page, 'Agents');
+    await openTab(page, 'Book agents');
   });
 
   await section(page, 'drafter-stop', async () => {
@@ -425,7 +433,7 @@ await main(async ({ page }) => {
 
   // ---------------------------------------------------------------- reviewing the result
   await section(page, 'review', async () => {
-    await openTab(page, 'Agents');
+    await openTab(page, 'Book agents');
     await clickRow(page, 'Continuity editor', 'code-compare', 3000);
     await snapDialog(page, 'agent-review');
     // a conflict: the sentence that both changed

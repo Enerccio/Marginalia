@@ -23,11 +23,16 @@ await main(async ({ page }) => {
     await minutes.dispatchEvent('change');
     await idle(page, 400);
     await press(page, 'Save', { wait: 1200 });
-    await words.scrollIntoViewIfNeeded();
-    // the two fields, with the field above them
-    const top = await words.evaluate(e => e.closest('vaadin-integer-field').getBoundingClientRect().y);
-    const bottom = await minutes.evaluate(e => e.closest('vaadin-integer-field').getBoundingClientRect().bottom);
-    await snap(page, 'settings-daily-goal', { clip: { x: 300, y: Math.min(top, bottom - 150) - 34, width: 1590, height: Math.abs(bottom - top) + 130 } });
+    await words.evaluate(e => e.closest('vaadin-integer-field').scrollIntoView({ block: 'center' }));
+    await sleep(400);
+    // the two fields with their help texts, side by side or below each other, and a bit of what is above them
+    const rects = [];
+    for (const field of [words, minutes]) {
+      rects.push(await field.evaluate(e => { const r = e.closest('vaadin-integer-field').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
+    }
+    const top = Math.min(...rects.map(r => r.top)) - 100;
+    const bottom = Math.max(...rects.map(r => r.bottom)) + 16;
+    await snap(page, 'settings-daily-goal', { clip: { x: 300, y: top, width: 1590, height: bottom - top } });
     // the privacy fields below the goals: recording on or off, how long the statistics are kept
     const keep = page.getByLabel('Keep statistics for', { exact: false }).first();
     await keep.scrollIntoViewIfNeeded();

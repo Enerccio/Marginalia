@@ -136,8 +136,10 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
         });
         addButton.setThemeName("tertiary icon");
         addButton.setTooltipText(T.localized(ADD_A_BACKEND));
+        addButton.setAriaLabel(T.localized(ADD_A_BACKEND));
         deleteButton.setThemeName("tertiary icon");
         deleteButton.setTooltipText(T.localized(DELETE_THE_BACKEND));
+        deleteButton.setAriaLabel(T.localized(DELETE_THE_BACKEND));
         HorizontalLayout bar = new HorizontalLayout(picker, addButton, deleteButton);
         bar.setAlignItems(FlexComponent.Alignment.END);
 
