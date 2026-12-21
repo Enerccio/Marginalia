@@ -107,7 +107,15 @@ public class AgentMergeServiceImpl implements AgentMergeService {
     /**
      * The run, its copy and the book, checked.
      */
-    private record Review(AgentRun run, Manuscript copy, Manuscript original, JsonObject base, Map<String, String> copyToOriginal) {
+    private record Review(AgentRun run, Manuscript copy, Manuscript original, Lorebook originalLorebook, JsonObject base,
+                          Map<String, String> copyToOriginal) {
+
+        /**
+         * Whether the run is of a lorebook agent: the original is the lorebook, there is no book.
+         */
+        boolean ofLorebook() {
+            return originalLorebook != null;
+        }
     }
 
     private Review open(AgentRun run) throws Exception {
@@ -118,10 +126,16 @@ public class AgentMergeServiceImpl implements AgentMergeService {
         if (!REVIEWABLE.contains(stored.getStatus()) || stored.getWorkingCopy() == null) {
             throw new IllegalStateException("A run that is " + stored.getStatus() + " has no result to take over");
         }
-        Manuscript book = stored.getAgent() == null ? null : stored.getAgent().getManuscript();
-        Manuscript original = book == null ? null : (Manuscript) Hibernate.unproxy(manuscriptService.findForUser(book.getUuid()));
-        if (original == null || original.isDeleted()) {
-            throw new IllegalArgumentException("The book of the agent does not exist");
+        Manuscript original = null;
+        Lorebook originalLorebook = null;
+        if (stored.getAgent() != null && stored.getAgent().isLorebookAgent()) {
+            originalLorebook = originalLorebookOf(stored);
+        } else {
+            Manuscript book = stored.getAgent() == null ? null : stored.getAgent().getManuscript();
+            original = book == null ? null : (Manuscript) Hibernate.unproxy(manuscriptService.findForUser(book.getUuid()));
+            if (original == null || original.isDeleted()) {
+                throw new IllegalArgumentException("The book of the agent does not exist");
+            }
         }
         JsonObject base = fileSystemService.readBase(stored);
         if (base == null) {
@@ -133,7 +147,35 @@ public class AgentMergeServiceImpl implements AgentMergeService {
                 pairs.put(pair.copyUuid(), pair.originalUuid());
             }
         }
-        return new Review(stored, (Manuscript) Hibernate.unproxy(stored.getWorkingCopy()), original, base, pairs);
+        return new Review(stored, (Manuscript) Hibernate.unproxy(stored.getWorkingCopy()), original, originalLorebook, base, pairs);
+    }
+
+    /**
+     * The lorebook a lorebook agent works on, loaded and checked.
+     */
+    private Lorebook originalLorebookOf(AgentRun run) throws Exception {
+        Lorebook reference = run.getAgent().getLorebook();
+        Lorebook lorebook = reference == null ? null : (Lorebook) Hibernate.unproxy(lorebookService.findForUser(reference.getUuid()));
+        if (lorebook == null || lorebook.isDeleted()) {
+            throw new IllegalArgumentException("The lorebook of the agent does not exist");
+        }
+        return lorebook;
+    }
+
+    /**
+     * What the original is now: the book with its lorebooks, or for a lorebook agent the lorebook in the form of its base.
+     */
+    private JsonObject snapshotOfOriginal(Manuscript book, Lorebook lorebook) throws Exception {
+        return lorebook != null ? manuscriptService.lorebookAgentSnapshot(lorebook) : snapshotOfBook(book);
+    }
+
+    /**
+     * The plan of a lorebook agent has only the lorebooks and the entries: its book only carries the copy, its settings are
+     * nobody's.
+     */
+    private static MergePlan onlyLorebooks(MergePlan plan) {
+        List<Item> items = plan.items().stream().filter(item -> item.kind() == Kind.LOREBOOK || item.kind() == Kind.ENTRY).toList();
+        return new MergePlan(items, plan.names(), false);
     }
 
     private JsonObject snapshotOfBook(Manuscript book) throws Exception {
@@ -153,7 +195,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
 
     private MergePlan plan(Review review) throws Exception {
         MergePlan plan = MergeDiff.compute(review.base(), manuscriptService.snapshotAgenticCopy(review.copy()),
-                snapshotOfBook(review.original()), review.copyToOriginal());
+                snapshotOfOriginal(review.original(), review.originalLorebook()), review.copyToOriginal());
+        if (review.ofLorebook()) {
+            plan = onlyLorebooks(plan);
+        }
         Map<String, List<String>> shared = sharedLorebooks(review.original());
         if (shared.isEmpty()) {
             return plan;
@@ -166,12 +211,13 @@ public class AgentMergeServiceImpl implements AgentMergeService {
     }
 
     /**
-     * The books that use a lorebook of the book besides it, by the uuid of the lorebook.
+     * The books that use a lorebook of the book besides it (every book, for null), by the uuid of the lorebook.
      */
     private Map<String, List<String>> sharedLorebooks(Manuscript original) throws Exception {
         Map<String, List<String>> shared = new HashMap<>();
         for (Manuscript other : manuscriptService.findAllRegularForUser()) {
-            if (other.getId().equals(original.getId()) || other.getLorebook() == null) {
+            // a lorebook agent has no book of its own: every book that uses one of its lorebooks shares it
+            if (original != null && other.getId().equals(original.getId()) || other.getLorebook() == null) {
                 continue;
             }
             for (Lorebook lorebook : tree(other.getLorebook())) {
@@ -285,9 +331,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
         if (chosen.isEmpty()) {
             throw new IllegalArgumentException("Nothing that is picked can be applied");
         }
-        // the book as it is now, before anything is changed in it (lorebooks and the story are in it)
-        BackupService.ManuscriptBackup backup = backupService.takeBackup(review.original());
-        Direction direction = new Direction(review.copy(), review.original(), review.copyToOriginal(),
+        // the book as it is now, before anything is changed in it (lorebooks and the story are in it); a lorebook has no
+        // backups, what the apply deletes of it goes to the trash
+        BackupService.ManuscriptBackup backup = review.ofLorebook() ? null : backupService.takeBackup(review.original());
+        Direction direction = new Direction(review.copy(), review.original(), false, review.copyToOriginal(),
                 key -> key.startsWith(MergeDiff.NEW) ? null : key);
         Outcome outcome = new Applier(direction, chosen, selection.edits(), selection.switchToAgentBranch(), skipped).apply();
         return new Applied(review.run(), outcome.counts(), outcome.skipped(), backup == null ? null : backup.getFile());
@@ -307,14 +354,21 @@ public class AgentMergeServiceImpl implements AgentMergeService {
         if (!stored.getStatus().isResumable() || stored.getWorkingCopy() == null) {
             throw new IllegalStateException("A run that is " + stored.getStatus() + " has no copy to bring the book into");
         }
-        Manuscript bookRef = stored.getAgent() == null ? null : stored.getAgent().getManuscript();
-        Manuscript original = bookRef == null ? null : (Manuscript) Hibernate.unproxy(manuscriptService.findForUser(bookRef.getUuid()));
-        if (original == null || original.isDeleted()) {
-            throw new IllegalArgumentException("The book of the agent does not exist");
-        }
+        boolean ofLorebook = stored.getAgent() != null && stored.getAgent().isLorebookAgent();
+        Manuscript original = null;
+        Lorebook originalLorebook = null;
         Manuscript copy = (Manuscript) Hibernate.unproxy(stored.getWorkingCopy());
-        // the book may have been moved while the run was paused, the copy writes with the settings of the folders it is in now
-        manuscriptService.setAgenticCopyFolder(copy, original.getFolder());
+        if (ofLorebook) {
+            originalLorebook = originalLorebookOf(stored);
+        } else {
+            Manuscript bookRef = stored.getAgent() == null ? null : stored.getAgent().getManuscript();
+            original = bookRef == null ? null : (Manuscript) Hibernate.unproxy(manuscriptService.findForUser(bookRef.getUuid()));
+            if (original == null || original.isDeleted()) {
+                throw new IllegalArgumentException("The book of the agent does not exist");
+            }
+            // the book may have been moved while the run was paused, the copy writes with the settings of the folders it is in now
+            manuscriptService.setAgenticCopyFolder(copy, original.getFolder());
+        }
         JsonObject base = fileSystemService.readBase(stored);
         if (base == null) {
             return SyncReport.EMPTY;
@@ -327,8 +381,11 @@ public class AgentMergeServiceImpl implements AgentMergeService {
                 originalToCopy.putIfAbsent(pair.originalUuid(), pair.copyUuid());
             }
         }
-        JsonObject bookSnapshot = snapshotOfBook(original);
+        JsonObject bookSnapshot = snapshotOfOriginal(original, originalLorebook);
         MergePlan plan = MergeDiff.computeSync(base, bookSnapshot, manuscriptService.snapshotAgenticCopy(copy), copyToOriginal);
+        if (ofLorebook) {
+            plan = onlyLorebooks(plan);
+        }
 
         // what the copy can take over: the fields the agent did not change too; the rest is told as a conflict
         List<SyncReport.Line> conflicts = new ArrayList<>();
@@ -372,7 +429,7 @@ public class AgentMergeServiceImpl implements AgentMergeService {
             } catch (Exception e) {
                 log.warn("Agent run {}: no checkpoint before the sync: {}", stored.getUuid(), e.getMessage());
             }
-            Direction direction = new Direction(original, copy, originalToCopy, originalToCopy::get);
+            Direction direction = new Direction(original, copy, true, originalToCopy, originalToCopy::get);
             Outcome outcome = new Applier(direction, chosen, Map.of(), false, new ArrayList<>()).apply();
             List<UuidPair> pairs = new ArrayList<>(pairService.getAll(stored));
             Map<String, String> madeFrom = new HashMap<>();
@@ -427,12 +484,14 @@ public class AgentMergeServiceImpl implements AgentMergeService {
      * What a change is applied to and from: the review applies the working copy to the book, the sync of a resume applies the
      * book to the working copy.
      *
-     * @param source        the book the changes come from
-     * @param target        the book that takes them over
+     * @param source        the book the changes come from; null for the lorebook of a lorebook agent
+     * @param target        the book that takes them over; null for the lorebook of a lorebook agent
+     * @param targetAgentic whether the target is the working copy (the lorebooks the apply makes in it are copies too)
      * @param toTarget      the uuid of an item of the source to the uuid of its item in the target (the pairs, in the direction needed)
      * @param keyToTarget   the uuid in the target of the item a key of the plan names; null for an item that is not in the target
      */
-    private record Direction(Manuscript source, Manuscript target, Map<String, String> toTarget, Function<String, String> keyToTarget) {
+    private record Direction(Manuscript source, Manuscript target, boolean targetAgentic, Map<String, String> toTarget,
+                             Function<String, String> keyToTarget) {
     }
 
     /**
@@ -702,7 +761,7 @@ public class AgentMergeServiceImpl implements AgentMergeService {
         private void createLorebook(Item item) throws Exception {
             Lorebook lorebook = new Lorebook();
             // a lorebook of the working copy is a copy as well, the two kinds can't be mixed
-            lorebook.setAgentic(targetBook.isAgentic());
+            lorebook.setAgentic(direction.targetAgentic());
             lorebook.setSubbooks(new ArrayList<>());
             lorebook.setName(value(item, field(item, "name")));
             Field enabled = field(item, "enabled");
@@ -722,6 +781,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
          * without anything above them. Otherwise they would be in no book at all.
          */
         private void adoptRoot() throws Exception {
+            if (targetBook == null || sourceBook == null) {
+                // a lorebook agent: the root is the lorebook itself, on both sides
+                return;
+            }
             Lorebook current = targetBook.getLorebook() == null ? null : lorebookService.find(targetBook.getLorebook());
             if (current != null && !current.isDeleted() || sourceBook.getLorebook() == null) {
                 return;

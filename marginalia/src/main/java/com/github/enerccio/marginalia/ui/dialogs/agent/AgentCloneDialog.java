@@ -1,8 +1,10 @@
 package com.github.enerccio.marginalia.ui.dialogs.agent;
 
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.AgentService;
+import com.github.enerccio.marginalia.domain.service.LorebookService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.traits.*;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -31,7 +33,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Copies the definition and the files of an agent to a new agent of another book. The number of agents a user may
+ * Copies the definition and the files of an agent to a new agent of another book (of another lorebook for a lorebook agent). The number of agents a user may
  * have is limited by the administrator, so the service may refuse.
  */
 @Configurable
@@ -47,10 +49,14 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
     @Autowired
     private ManuscriptService manuscriptService;
 
+    @Autowired
+    private LorebookService lorebookService;
+
     private final Agent source;
     private Runnable onSave;
     private TextField nameField;
     private ComboBox<Manuscript> manuscriptCombo;
+    private ComboBox<Lorebook> lorebookCombo;
     private Button cloneButton;
 
     public AgentCloneDialog(Agent source) {
@@ -88,7 +94,12 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
         new BookLabels().apply(manuscriptCombo);
         manuscriptCombo.setWidthFull();
 
-        VerticalLayout content = new VerticalLayout(nameField, manuscriptCombo);
+        lorebookCombo = new ComboBox<>(loc.getValue(M_L.LABEL_LOREBOOK));
+        lorebookCombo.setRequiredIndicatorVisible(true);
+        lorebookCombo.setItemLabelGenerator(Lorebook::getName);
+        lorebookCombo.setWidthFull();
+
+        VerticalLayout content = new VerticalLayout(nameField, source.isLorebookAgent() ? lorebookCombo : manuscriptCombo);
         content.setPadding(false);
         add(content);
 
@@ -103,6 +114,10 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
         DialogFocus.onOpen(this, nameField);
 
         try {
+            if (source.isLorebookAgent()) {
+                loadLorebooks();
+                return;
+            }
             // a clone works on another book: the books without an agent
             List<Manuscript> books = new ArrayList<>();
             for (Manuscript manuscript : manuscriptService.findAllRegularForUser()) {
@@ -129,12 +144,17 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
             locals = {@APILocals(name = "e", type = RuntimeException.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void cloneAgent() {
-        if (StringUtils.isBlank(nameField.getValue()) || manuscriptCombo.getValue() == null) {
+        if (StringUtils.isBlank(nameField.getValue())
+                || (source.isLorebookAgent() ? lorebookCombo.getValue() : manuscriptCombo.getValue()) == null) {
             Notification.warning(loc.getValue(L.MSG_VALIDATION_FAILED_CANT_SAVE));
             return;
         }
         try {
-            agentService.cloneAgent(source, nameField.getValue(), manuscriptCombo.getValue());
+            if (source.isLorebookAgent()) {
+                agentService.cloneAgent(source, nameField.getValue(), lorebookCombo.getValue());
+            } else {
+                agentService.cloneAgent(source, nameField.getValue(), manuscriptCombo.getValue());
+            }
         } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {
             Notification.error(String.format(loc.getValue(L.ERROR_AGENT_ACTION_FAILED), e.getMessage()));
             return;
@@ -160,6 +180,37 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
             returns = @APIReturn(type = ComboBox.class))
     ComboBox<Manuscript> getManuscriptCombo() {
         return manuscriptCombo;
+    }
+
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = ComboBox.class))
+    ComboBox<Lorebook> getLorebookCombo() {
+        return lorebookCombo;
+    }
+
+    /**
+     * A clone of a lorebook agent works on another lorebook: the lorebooks without an agent.
+     */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "lorebooks", type = List.class),
+                    @APILocals(name = "lorebook", type = Lorebook.class)})
+    private void loadLorebooks() throws Exception {
+        List<Lorebook> lorebooks = new ArrayList<>();
+        for (Lorebook lorebook : lorebookService.findAllRegularForUser()) {
+            if (!lorebook.isDeleted() && agentService.findForLorebook(lorebook) == null) {
+                lorebooks.add(lorebook);
+            }
+        }
+        lorebooks.sort(Comparator.comparing(Lorebook::getName, loc.createLocaleComparator()));
+        lorebookCombo.setItems(lorebooks);
+        if (lorebooks.size() == 1) {
+            lorebookCombo.setValue(lorebooks.getFirst());
+        }
+        if (lorebooks.isEmpty()) {
+            lorebookCombo.setHelperText(loc.getValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK));
+            cloneButton.setEnabled(false);
+        }
     }
 
     @PublicAPI(from = "1.4.0",

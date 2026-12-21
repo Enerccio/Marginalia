@@ -525,16 +525,18 @@ class WorkspaceStateTest extends MarginaliaTestBase {
         com.github.enerccio.llm.commons.domain.security.model.User user = login();
         Workspace without = new PhoneWorkspace();
         without.create();
-        assertThat(without.getInteraction()).doesNotContainKey("open-section:Agents");
+        assertThat(without.getInteraction()).doesNotContainKeys("open-section:Book agents", "open-section:Lorebook agents");
 
         setPermission(user, com.github.enerccio.llm.commons.domain.security.permissions.PermissionType.AGENTS, true);
         Workspace with = new PhoneWorkspace();
         with.create();
         with.refresh();
 
-        assertThat(with.getInteraction()).containsKey("open-section:Agents");
-        with.getInteraction().get("open-section:Agents").action().run();
+        assertThat(with.getInteraction()).containsKeys("open-section:Book agents", "open-section:Lorebook agents");
+        with.getInteraction().get("open-section:Book agents").action().run();
         assertThat(with.storeState().get("tab").getAsString()).isEqualTo("agents");
+        with.getInteraction().get("open-section:Lorebook agents").action().run();
+        assertThat(with.storeState().get("tab").getAsString()).isEqualTo("lorebook-agents");
     }
 
     @Test

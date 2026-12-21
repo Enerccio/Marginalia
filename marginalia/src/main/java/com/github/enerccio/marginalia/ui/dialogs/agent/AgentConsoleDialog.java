@@ -427,9 +427,10 @@ public class AgentConsoleDialog extends Dialog implements LLMInteract {
         contextView.addClassName(CssStyles.PADDING_COMPACT);
         addTab(M_L.LABEL_AGENT_CONTEXT, Solid.CHART_BAR, contextView);
         copyView = new AgentCopyView(() -> run);
+        copyView.setLorebooksOnly(agent.isLorebookAgent());
         copyView.create();
         copyView.addClassName(CssStyles.PADDING_COMPACT);
-        addTab(M_L.LABEL_AGENT_BOOK_COPY, Solid.CLONE, copyView);
+        addTab(agent.isLorebookAgent() ? M_L.LABEL_AGENT_LOREBOOK_COPY : M_L.LABEL_AGENT_BOOK_COPY, Solid.CLONE, copyView);
         subAgentsView = new AgentSubAgentsView(() -> run);
         subAgentsView.create();
         subAgentsView.addClassName(CssStyles.PADDING_COMPACT);

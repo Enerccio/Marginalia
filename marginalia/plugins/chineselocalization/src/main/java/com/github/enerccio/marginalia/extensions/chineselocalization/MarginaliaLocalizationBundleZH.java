@@ -893,6 +893,13 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_BEGINNING, "开端");
         setValue(M_L.LABEL_CHAPTER, "章节");
         setValue(M_L.LABEL_COPY_IMAGE, "复制图片");
+        setValue(M_L.LABEL_BOOK_AGENTS, "书的智能体");
+        setValue(M_L.LABEL_LOREBOOK_AGENTS, "世界书的智能体");
+        setValue(M_L.LABEL_AGENT_LOREBOOK_COPY, "世界书的副本");
+        setValue(M_L.LABEL_COMMAND_COPY_LORE_ENTRY, "复制世界书条目");
+        setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "合并世界书条目");
+        setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "复制世界书");
+        setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "合并世界书");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1140,6 +1147,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "已有页面使用此标题");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "标题为必填项，且不能包含方括号、竖线或换行");
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "浏览器不允许复制该图片");
+        setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "不能与自身合并。");
+        setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "根世界书不能合并到其他世界书中；请把另一本合并到它里面。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "无法选择该子世界书：检测到循环。");
@@ -1545,6 +1554,9 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "有未保存的更改。要放弃吗？");
         setValue(M_L.MSG_DELETE_PAGE, "要删除页面 %s 吗？");
         setValue(M_L.MSG_PAGE_CHARACTERS, "%d 个字符");
+        setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "每本世界书都已有智能体（每本世界书最多一个），或者还没有世界书。");
+        setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "将条目“%s”合并到“%s”并删除它吗？");
+        setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "将世界书“%s”（含 %s 个条目）合并到“%s”并删除它吗？");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -2058,5 +2070,24 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.DESC_MACRO_REPLACED_PART, "重新生成或切换所要替换的段落文本。新段落为空。");
         setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "返回表达式的结果 true 或 false：比较（== != < <= > >= ~= contains has）可以用 and、or、not 和括号组合。文本要加引号，名称是模板的值（povCharacter、presentCharacters、无参数的宏），.name 是局部变量，$name 是全局变量。未知名称或语法错误会返回 Error。== 精确比较（数字按数值），~= 忽略大小写，contains 在文本中查找文本，has 在以逗号分隔的列表中查找项目。");
         setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "后续情节的设定与指令。");
+        setValue(M_L.DESC_COMMAND_COPY_TARGET_LOREBOOK_PARAM, "副本所放入的世界书的句柄；省略时为条目所在的世界书");
+        setValue(M_L.DESC_COMMAND_COPY_NAME_PARAM, "副本的名称；省略时与原件相同");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_ENTRY_PARAM, "保留并吸收另一个条目的条目句柄");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_ENTRY_PARAM, "被合并后删除的条目句柄");
+        setValue(M_L.DESC_COMMAND_MERGE_PAYLOAD_PARAM, "合并后条目的文本；省略时为两段文本依次相接");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_LOREBOOK_PARAM, "保留并接收另一本的条目和子世界书的世界书句柄");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_LOREBOOK_PARAM, "被合并后删除的世界书句柄；不能是根世界书");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY, "复制一个世界书条目。参数：entry（句柄）、lorebook（句柄）、name。");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_LLM, "复制该条目（包括所有字段、关键词、标签和激活设置）到世界书 `lorebook`（省略时为条目所在的世界书），名称为 `name`（省略时与原名相同）。用于无需重写即可开始条目的变体（例如人物的旧版本或另一版本）。会更改书。");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_RETURN, "包含新条目（handle、lorebook、编号、name）及其文本或过滤器问题（如有）的 JSON");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES, "将一个世界书条目合并到另一个条目并删除它。参数：entry（句柄）、from（句柄）、payload。");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_LLM, "将条目 `from` 合并到条目 `entry`：`entry` 保留（其名称、世界书和设置），并获得两者的关键词和标签、依次相接的注释，以及文本 `payload`（省略时为两段文本依次相接；内容重叠时，请给出每个事实只说一次的改写文本）。然后 `from` 被删除（移入回收站）。用于关于同一对象的两个条目。会更改书；会请用户确认，智能体遵循其破坏性模式。");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_RETURN, "包含合并后的条目（handle、name）、被删除的条目（deleted、deletedName）及其文本或过滤器问题（如有）的 JSON");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK, "复制一本世界书及其条目。参数：lorebook（句柄）、name、parent（句柄）。");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_LLM, "新建名为 `name`（省略时与原名相同）的世界书，放入世界书 `lorebook` 每个条目的副本，并将其添加为 `parent`（省略时为根世界书）的子世界书。原世界书的子世界书也会成为副本的子世界书，但不会被复制。会更改书。返回副本的句柄。");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_RETURN, "包含副本（handle、编号、name、subbooks）、原世界书的句柄和复制的条目数的 JSON");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "将一本世界书合并到另一本并删除它。参数：lorebook（句柄）、from（句柄）。");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "将世界书 `from` 合并到世界书 `lorebook`：`from` 的每个条目都移入 `lorebook`（条目保持原样：之后用 merge-lore-entries 合并重复条目），`from` 的子世界书成为 `lorebook` 的子世界书，`from` 从包含它的世界书中移除并被删除（移入回收站）。根世界书不能作为 `from`。会更改书；会请用户确认，智能体遵循其破坏性模式。");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "包含合并后的世界书（handle、编号、name、subbooks）、被删除的世界书（deleted、deletedName）和移动的条目数的 JSON");
     }
 }

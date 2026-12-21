@@ -14,6 +14,14 @@ import com.google.gson.JsonObject;
  */
 public class LorebookWriteCommands extends LorebookWriteSupport {
 
+    /**
+     * set-lorebook gives the book another lorebook: a lorebook agent has no book of its own.
+     */
+    @Override
+    public boolean isForLorebookAgents(String commandName) {
+        return !SET_LOREBOOK.equals(commandName);
+    }
+
     static final String CREATE_LOREBOOK = "create-lorebook";
     static final String SET_LOREBOOK = "set-lorebook";
     static final String ADD_SUBBOOK = "add-subbook";

@@ -74,6 +74,7 @@ public class PhoneWorkspace implements Workspace {
     private final PhoneTrashPart trashPart = new PhoneTrashPart(this);
     // the tab exists only for users who may use agents
     private AgentPart agentPart;
+    private AgentPart lorebookAgentPart;
     // the tab exists only for administrators
     private AdminPart adminPart;
 
@@ -101,10 +102,12 @@ public class PhoneWorkspace implements Workspace {
     private Tabs tabs;
     // the tab of the agents, null for a user who may not use them
     private Tab agentsTab;
+    private Tab lorebookAgentsTab;
     // the count of the agents that wait for the user in the top bar, shown while the drawer (which has the same count) is closed
     private Button attentionCue;
     private Span attentionCount;
     private int agentsWaiting;
+    private int lorebookAgentsWaiting;
     private WorkspaceComponent activeComponent;
     private Button changePasswordButton;
     private Button logoutButton;
@@ -283,28 +286,39 @@ public class PhoneWorkspace implements Workspace {
      * The tab of the agents, for a user who may use them: the same part as the desktop's, with a card for each agent, and the
      * count of the agents that need the user beside the name.
      */
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.12.1",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "tab", type = Tab.class)})
+            locals = {@APILocals(name = "tab", type = Tab.class),
+                    @APILocals(name = "lorebookTab", type = Tab.class)})
     private void addAgentsTab() throws Exception {
         if (!agentService.isAllowed()) {
             return;
         }
-        agentPart = new AgentPart(this, true);
-        Tab tab = new Tab(new Span(loc.getValue(M_L.LABEL_AGENTS)), agentPart.getAttentionBadge());
+        agentPart = new AgentPart(this, true, false);
+        Tab tab = new Tab(new Span(loc.getValue(M_L.LABEL_BOOK_AGENTS)), agentPart.getAttentionBadge());
         agentsTab = tab;
         tabs.add(tab);
         tabToComponent.put(tab, agentPart);
         tabToContent.put(tab, agentPart.create());
-        tabToTitle.put(tab, loc.getValue(M_L.LABEL_AGENTS));
+        tabToTitle.put(tab, loc.getValue(M_L.LABEL_BOOK_AGENTS));
         partsByKey.put("agents", agentPart);
+
+        lorebookAgentPart = new AgentPart(this, true, true);
+        Tab lorebookTab = new Tab(new Span(loc.getValue(M_L.LABEL_LOREBOOK_AGENTS)), lorebookAgentPart.getAttentionBadge());
+        lorebookAgentsTab = lorebookTab;
+        tabs.add(lorebookTab);
+        tabToComponent.put(lorebookTab, lorebookAgentPart);
+        tabToContent.put(lorebookTab, lorebookAgentPart.create());
+        tabToTitle.put(lorebookTab, loc.getValue(M_L.LABEL_LOREBOOK_AGENTS));
+        partsByKey.put("lorebook-agents", lorebookAgentPart);
 
         // the badge is in the drawer, which is closed most of the time: the top bar has the count too
         attentionCount = new Span();
         attentionCount.getElement().getThemeList().add("badge error pill small");
         attentionCue = new Button(attentionCount, event -> {
             if (!navigationLocked) {
-                tabs.setSelectedTab(agentsTab);
+                // the tab of the agents that wait, the book agents first
+                tabs.setSelectedTab(agentsWaiting == 0 && lorebookAgentsWaiting > 0 ? lorebookAgentsTab : agentsTab);
             }
         });
         attentionCue.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
@@ -316,6 +330,10 @@ public class PhoneWorkspace implements Workspace {
         layout.getElement().addPropertyChangeListener("drawerOpened", "drawer-opened-changed", event -> showAttentionCue());
         agentPart.addAttentionListener(waiting -> {
             agentsWaiting = waiting;
+            showAttentionCue();
+        });
+        lorebookAgentPart.addAttentionListener(waiting -> {
+            lorebookAgentsWaiting = waiting;
             showAttentionCue();
         });
     }
@@ -330,8 +348,10 @@ public class PhoneWorkspace implements Workspace {
         if (attentionCue == null) {
             return;
         }
-        attentionCount.setText(String.valueOf(agentsWaiting));
-        attentionCue.setVisible(agentsWaiting > 0 && !layout.isDrawerOpened() && activeComponent != agentPart);
+        int waiting = agentsWaiting + lorebookAgentsWaiting;
+        attentionCount.setText(String.valueOf(waiting));
+        attentionCue.setVisible(waiting > 0 && !layout.isDrawerOpened() && activeComponent != agentPart
+                && activeComponent != lorebookAgentPart);
     }
 
     /**
@@ -435,6 +455,7 @@ public class PhoneWorkspace implements Workspace {
         trashPart.refresh();
         if (agentPart != null) {
             agentPart.refresh();
+            lorebookAgentPart.refresh();
         }
         if (adminPart != null) {
             adminPart.refresh();

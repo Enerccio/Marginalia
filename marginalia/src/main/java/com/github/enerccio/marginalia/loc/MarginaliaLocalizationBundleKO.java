@@ -892,6 +892,13 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_BEGINNING, "시작");
         setValue(M_L.LABEL_CHAPTER, "장");
         setValue(M_L.LABEL_COPY_IMAGE, "이미지 복사");
+        setValue(M_L.LABEL_BOOK_AGENTS, "책 에이전트");
+        setValue(M_L.LABEL_LOREBOOK_AGENTS, "로어북 에이전트");
+        setValue(M_L.LABEL_AGENT_LOREBOOK_COPY, "로어북 사본");
+        setValue(M_L.LABEL_COMMAND_COPY_LORE_ENTRY, "로어 항목 복사");
+        setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "로어 항목 병합");
+        setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "로어북 복사");
+        setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "로어북 병합");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1139,6 +1146,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "이 제목의 페이지가 이미 있습니다");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "제목은 필수이며 대괄호, 세로선, 줄바꿈을 쓸 수 없습니다");
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "브라우저가 이미지 복사를 허용하지 않았습니다");
+        setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "자기 자신과는 병합할 수 없습니다.");
+        setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "루트 로어북은 다른 로어북에 병합할 수 없습니다. 다른 쪽을 루트에 병합하세요.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "하위 로어북을 선택할 수 없습니다: 순환이 감지되었습니다.");
@@ -1544,6 +1553,9 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "저장하지 않은 변경 사항이 있습니다. 버리시겠습니까?");
         setValue(M_L.MSG_DELETE_PAGE, "%s 페이지를 삭제하시겠습니까?");
         setValue(M_L.MSG_PAGE_CHARACTERS, "%d자");
+        setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "모든 로어북에 이미 에이전트가 있거나 (로어북당 최대 하나) 아직 로어북이 없습니다.");
+        setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "항목 \"%s\"을(를) \"%s\"에 병합하고 삭제할까요?");
+        setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "로어북 \"%s\"(항목 %s개)을(를) \"%s\"에 병합하고 삭제할까요?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -2057,5 +2069,24 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.DESC_MACRO_REPLACED_PART, "다시 생성이나 스와이프가 교체하는 파트의 텍스트. 새 파트면 비어 있음.");
         setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "식에 대한 true 또는 false: 비교(== != < <= > >= ~= contains has)를 and, or, not, 괄호로 연결합니다. 텍스트는 따옴표로 쓰고, 이름은 템플릿의 값(povCharacter, presentCharacters, 인수 없는 매크로)이며, .name은 로컬 변수, $name은 전역 변수입니다. 알 수 없는 이름이나 구문 오류는 Error를 반환합니다. ==는 정확히 비교하고 (숫자는 값으로), ~=는 대소문자를 무시하며, contains는 텍스트 안에서 텍스트를 찾고, has는 쉼표로 구분한 목록에서 항목을 찾습니다.");
         setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "이어 쓰기를 위한 줄거리 명세와 지시문.");
+        setValue(M_L.DESC_COMMAND_COPY_TARGET_LOREBOOK_PARAM, "사본이 들어갈 로어북의 핸들. 생략하면 항목의 로어북");
+        setValue(M_L.DESC_COMMAND_COPY_NAME_PARAM, "사본의 이름. 생략하면 원본의 이름");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_ENTRY_PARAM, "남아서 다른 항목을 받아들이는 항목의 핸들");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_ENTRY_PARAM, "병합된 뒤 삭제되는 항목의 핸들");
+        setValue(M_L.DESC_COMMAND_MERGE_PAYLOAD_PARAM, "병합된 항목의 텍스트. 생략하면 두 텍스트를 이어 붙인 것");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_LOREBOOK_PARAM, "남아서 다른 로어북의 항목과 하위 북을 받아들이는 로어북의 핸들");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_LOREBOOK_PARAM, "병합된 뒤 삭제되는 로어북의 핸들. 루트 로어북은 안 됨");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY, "로어 항목을 복사합니다. 매개변수: entry (핸들), lorebook (핸들), name.");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_LLM, "항목의 모든 필드, 키, 태그, 활성화 설정을 그대로 복사해 로어북 `lorebook`(생략하면 항목의 로어북)에 `name`(생략하면 같은 이름)이라는 이름으로 만듭니다. 항목의 변형(인물의 과거 모습이나 다른 버전)을 다시 쓰지 않고 시작할 때 씁니다. 책을 변경합니다.");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_RETURN, "새 항목(handle, lorebook, 번호, name)과 텍스트나 필터의 문제(있다면)를 담은 JSON");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES, "로어 항목을 다른 항목에 병합하고 삭제합니다. 매개변수: entry (핸들), from (핸들), payload.");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_LLM, "항목 `from`을 항목 `entry`에 병합합니다. `entry`는 남고(이름, 로어북, 설정) 두 항목의 키와 태그, 이어 붙인 코멘트, 텍스트 `payload`를 갖습니다(생략하면 두 텍스트를 이어 붙인 것. 내용이 겹치면 각 사실을 한 번만 말하는 다시 쓴 텍스트를 주세요). 그다음 `from`은 삭제됩니다(휴지통으로). 같은 대상에 대한 두 항목에 쓰세요. 책을 변경합니다. 사용자에게 확인을 받으며, 에이전트는 파괴적 모드를 따릅니다.");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_RETURN, "병합된 항목(handle, name), 삭제된 항목(deleted, deletedName), 텍스트나 필터의 문제(있다면)를 담은 JSON");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK, "로어북을 항목과 함께 복사합니다. 매개변수: lorebook (핸들), name, parent (핸들).");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_LLM, "이름이 `name`(생략하면 같은 이름)인 새 로어북을 만들어 로어북 `lorebook`의 모든 항목의 사본을 넣고, `parent`(생략하면 루트 로어북)의 하위 북으로 추가합니다. 원본의 하위 북은 사본의 하위 북도 되지만 복사되지는 않습니다. 책을 변경합니다. 사본의 핸들을 반환합니다.");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_RETURN, "사본(handle, 번호, name, subbooks), 원본의 핸들, 복사한 항목 수를 담은 JSON");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "로어북을 다른 로어북에 병합하고 삭제합니다. 매개변수: lorebook (핸들), from (핸들).");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "로어북 `from`을 로어북 `lorebook`에 병합합니다. `from`의 모든 항목은 `lorebook`으로 옮겨지고(항목은 그대로입니다. 중복은 나중에 merge-lore-entries로 병합하세요), `from`의 하위 북은 `lorebook`의 하위 북이 되며, `from`은 그것을 가진 로어북들에서 빠진 뒤 삭제됩니다(휴지통으로). 루트 로어북은 `from`이 될 수 없습니다. 책을 변경합니다. 사용자에게 확인을 받으며, 에이전트는 파괴적 모드를 따릅니다.");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "병합된 로어북(handle, 번호, name, subbooks), 삭제된 로어북(deleted, deletedName), 옮긴 항목 수를 담은 JSON");
     }
 }

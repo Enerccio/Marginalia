@@ -116,14 +116,16 @@ public class AgentRunServiceImpl extends ExtendableServiceImpl<AgentRun, AgentRu
             throw new IllegalArgumentException("The agent does not exist");
         }
         checkCanWork(stored, true);
-        // a book open in a window (or worked on by another run) would change under the copy the agent works on
-        Runs.check(stored.getManuscript(), Runs.Operation.START_AGENT);
+        if (!stored.isLorebookAgent()) {
+            // a book open in a window (or worked on by another run) would change under the copy the agent works on
+            Runs.check(stored.getManuscript(), Runs.Operation.START_AGENT);
+        }
         checkCopyQuota(userService.find(currentUser.getId()));
 
         AgentRun run = new AgentRun();
         run.setAgent(stored);
-        // every run works on a copy of its own, never on the book of the user
-        AgenticCopy copy = manuscriptService.createAgenticCopy(stored.getManuscript());
+        // every run works on a copy of its own, never on the book or the lorebook of the user
+        AgenticCopy copy = createCopy(stored);
         run.setWorkingCopy(copy.manuscript());
         run.setStatus(AgentRunStatus.RUNNING);
         run.setInteractive(interactive);
@@ -135,6 +137,17 @@ public class AgentRunServiceImpl extends ExtendableServiceImpl<AgentRun, AgentRu
                 interactive ? "a conversation" : "autonomous");
         publishAfterCommit(started);
         return started;
+    }
+
+    /**
+     * The working copy of what the agent works on: the book, or for a lorebook agent the lorebook with its subbooks in a
+     * hidden book that carries it.
+     */
+    private AgenticCopy createCopy(Agent agent) throws Exception {
+        if (agent.isLorebookAgent()) {
+            return manuscriptService.createAgenticLorebookCopy(agent.getLorebook());
+        }
+        return manuscriptService.createAgenticCopy(agent.getManuscript());
     }
 
     /**
@@ -210,7 +223,7 @@ public class AgentRunServiceImpl extends ExtendableServiceImpl<AgentRun, AgentRu
         if (current != null && current.getWorkingCopy() == null) {
             // a run from before the copies, or one whose copy is gone
             checkCopyQuota(userService.find(currentUser.getId()));
-            AgenticCopy copy = manuscriptService.createAgenticCopy(stored.getManuscript());
+            AgenticCopy copy = createCopy(stored);
             getRepository().updateWorkingCopy(run.getId(), copy.manuscript());
             storeCopyRecords(current, copy);
         } else if (current != null) {
@@ -373,8 +386,16 @@ public class AgentRunServiceImpl extends ExtendableServiceImpl<AgentRun, AgentRu
         }
         for (AgentRun run : getRepository().findAllByStatus(AgentRunStatus.locking())) {
             Agent agent = run.getAgent();
-            Manuscript book = agent == null || agent.isDeleted() ? null : agent.getManuscript();
-            if (book != null && book.getLorebook() != null && treeContains(book.getLorebook(), stored.getId())) {
+            if (agent == null || agent.isDeleted()) {
+                continue;
+            }
+            // a lorebook agent holds its lorebook and the subbooks, a book agent the lorebook of its book and the subbooks
+            Lorebook root = agent.getLorebook();
+            if (root == null) {
+                Manuscript book = agent.getManuscript();
+                root = book == null ? null : book.getLorebook();
+            }
+            if (root != null && treeContains(root, stored.getId())) {
                 return run;
             }
         }

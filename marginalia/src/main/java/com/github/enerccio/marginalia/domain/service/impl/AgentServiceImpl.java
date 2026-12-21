@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl
 import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.llm.commons.domain.model.impl.settings.AppSettings;
@@ -44,6 +45,10 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
     @Autowired
     @Lazy
     private AgentVirtualFileSystemService fileSystemService;
+
+    @Autowired
+    @Lazy
+    private LorebookService lorebookService;
 
     @Autowired
     private AIService aiService;
@@ -124,15 +129,14 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
     @CommonTx
     public Agent save(Agent agent) throws Exception {
         checkOwner(agent);
-        Manuscript manuscript = validate(agent);
-        agent.setManuscript(manuscript);
+        validate(agent);
         return super.save(agent);
     }
 
     /**
-     * @return the stored manuscript of the agent
+     * Checks the agent and puts the stored manuscript or lorebook into it.
      */
-    private Manuscript validate(Agent agent) throws Exception {
+    private void validate(Agent agent) throws Exception {
         if (StringUtils.isBlank(agent.getName())) {
             throw new IllegalArgumentException("The agent needs a name");
         }
@@ -148,24 +152,15 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
             }
         }
 
-        Manuscript manuscript = agent.getManuscript() == null || agent.getManuscript().getId() == null
-                ? null : manuscriptService.find(agent.getManuscript().getId());
-        if (manuscript == null || manuscript.isDeleted()) {
-            throw new IllegalArgumentException("The agent needs a manuscript");
-        }
         Long ownerId = agent.getOwner() != null ? agent.getOwner().getId() : currentUser.getId();
-        if (manuscript.getOwner() == null || !Objects.equals(manuscript.getOwner().getId(), ownerId)) {
-            throw new IllegalArgumentException("The manuscript is not the user's own");
+        Agent stored = created ? null : getRepository().find(agent.getId());
+        if (agent.getManuscript() != null && agent.getLorebook() != null) {
+            throw new IllegalArgumentException("An agent works on a book or on a lorebook, not on both");
         }
-        if (!created) {
-            Agent stored = getRepository().find(agent.getId());
-            if (stored != null && !Objects.equals(stored.getManuscript().getId(), manuscript.getId())) {
-                throw new IllegalStateException("The manuscript of an agent can't be changed");
-            }
-        }
-        Agent other = getRepository().findByManuscript(manuscript);
-        if (other != null && !Objects.equals(other.getId(), agent.getId())) {
-            throw new IllegalStateException("The manuscript already has an agent");
+        if (agent.getLorebook() != null || stored != null && stored.getLorebook() != null) {
+            agent.setLorebook(validateLorebook(agent, stored, ownerId));
+        } else {
+            agent.setManuscript(validateManuscript(agent, stored, ownerId));
         }
 
         if (agent.getInstructions() != null && agent.getInstructions().length() > MAX_INSTRUCTIONS_LENGTH) {
@@ -191,7 +186,53 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
         if (agent.getMaxSubagents() != null && (agent.getMaxSubagents() < 0 || agent.getMaxSubagents() > MAX_SUBAGENTS)) {
             throw new IllegalArgumentException("The most sub-agents must be between 0 and " + MAX_SUBAGENTS);
         }
+    }
+
+    /**
+     * The stored manuscript of a book agent: the user's own, not changed, without another agent.
+     */
+    private Manuscript validateManuscript(Agent agent, Agent stored, Long ownerId) throws Exception {
+        Manuscript manuscript = agent.getManuscript() == null || agent.getManuscript().getId() == null
+                ? null : manuscriptService.find(agent.getManuscript().getId());
+        if (manuscript == null || manuscript.isDeleted()) {
+            throw new IllegalArgumentException("The agent needs a manuscript");
+        }
+        if (manuscript.getOwner() == null || !Objects.equals(manuscript.getOwner().getId(), ownerId)) {
+            throw new IllegalArgumentException("The manuscript is not the user's own");
+        }
+        if (stored != null && (stored.getManuscript() == null || !Objects.equals(stored.getManuscript().getId(), manuscript.getId()))) {
+            throw new IllegalStateException("The manuscript of an agent can't be changed");
+        }
+        Agent other = getRepository().findByManuscript(manuscript);
+        if (other != null && !Objects.equals(other.getId(), agent.getId())) {
+            throw new IllegalStateException("The manuscript already has an agent");
+        }
         return manuscript;
+    }
+
+    /**
+     * The stored lorebook of a lorebook agent: the user's own, not a working copy, not changed, without another agent.
+     */
+    private Lorebook validateLorebook(Agent agent, Agent stored, Long ownerId) throws Exception {
+        Lorebook lorebook = agent.getLorebook() == null || agent.getLorebook().getId() == null
+                ? null : lorebookService.find(agent.getLorebook().getId());
+        if (lorebook == null || lorebook.isDeleted()) {
+            throw new IllegalArgumentException("The agent needs a lorebook");
+        }
+        if (lorebook.isAgentic()) {
+            throw new IllegalArgumentException("A working copy of an agent can't have an agent");
+        }
+        if (lorebook.getOwner() == null || !Objects.equals(lorebook.getOwner().getId(), ownerId)) {
+            throw new IllegalArgumentException("The lorebook is not the user's own");
+        }
+        if (stored != null && (stored.getLorebook() == null || !Objects.equals(stored.getLorebook().getId(), lorebook.getId()))) {
+            throw new IllegalStateException("The lorebook of an agent can't be changed");
+        }
+        Agent other = getRepository().findByLorebook(lorebook);
+        if (other != null && !Objects.equals(other.getId(), agent.getId())) {
+            throw new IllegalStateException("The lorebook already has an agent");
+        }
+        return lorebook;
     }
 
     private void validateProfiles(List<AgentModelProfile> profiles) {
@@ -243,6 +284,10 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
         if (agent != null && StringUtils.isNotBlank(agent.getSystemPrompt())) {
             return agent.getSystemPrompt();
         }
+        if (agent != null && agent.isLorebookAgent()) {
+            // the defaults of the user and of the application are written for the agents of books
+            return loc.getDefaults().agentLorebookPrompt();
+        }
         User owner = agent == null ? null : agent.getOwner();
         if (owner != null) {
             UserSetting userSetting = settingService.findOrBlank(UserSetting.class, owner);
@@ -260,7 +305,7 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
             return agent.getInstructions();
         }
         User owner = agent == null ? null : agent.getOwner();
-        if (owner != null) {
+        if (owner != null && !agent.isLorebookAgent()) {
             return StringUtils.defaultString(settingService.findOrBlank(UserSetting.class, owner).getDefaultAgentInstructions());
         }
         return "";
@@ -379,6 +424,36 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
 
     @Override
     @CommonTxReadOnly
+    public Agent findForLorebook(Lorebook lorebook) throws Exception {
+        Agent agent = getRepository().findByLorebook(lorebook);
+        return agent != null && agent.getOwner() != null && Objects.equals(agent.getOwner().getId(), currentUser.getId())
+                ? agent : null;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Lorebook findLorebook(Agent agent) throws Exception {
+        Agent stored = agent == null || agent.getUuid() == null ? null : findForUser(agent.getUuid());
+        return stored == null || stored.getLorebook() == null ? null : (Lorebook) Hibernate.unproxy(lorebookService.find(stored.getLorebook().getId()));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<String, String> findLorebookNames(Collection<Agent> agents) throws Exception {
+        List<String> uuids = agents == null ? List.of() : agents.stream().map(Agent::getUuid).filter(Objects::nonNull).toList();
+        return getRepository().findLorebookNames(uuids, currentUser.getId());
+    }
+
+    @Override
+    @CommonTx
+    public void deleteForLorebook(Lorebook lorebook, boolean hard) throws Exception {
+        for (Agent agent : getRepository().findAllByLorebook(lorebook)) {
+            delete(agent, hard);
+        }
+    }
+
+    @Override
+    @CommonTxReadOnly
     public ResolvedProfile resolveProfile(AgentModelProfile profile) throws Exception {
         if (profile == null || StringUtils.isAnyBlank(profile.getAiUuid(), profile.getProtocolUuid())) {
             return null;
@@ -400,11 +475,39 @@ public class AgentServiceImpl extends ExtendableServiceImpl<Agent, AgentReposito
         if (manuscript == null) {
             throw new IllegalArgumentException("The manuscript does not exist");
         }
-
+        if (original.isLorebookAgent()) {
+            throw new IllegalArgumentException("A lorebook agent is copied to a lorebook");
+        }
         Agent copy = new Agent();
+        copy.setManuscript(manuscript);
+        return copyDefinition(original, copy, name);
+    }
+
+    @Override
+    @CommonTx
+    public Agent cloneAgent(Agent source, String name, Lorebook target) throws Exception {
+        Agent original = source == null ? null : findForUser(source.getUuid());
+        if (original == null) {
+            throw new IllegalArgumentException("The agent does not exist");
+        }
+        Lorebook lorebook = target == null ? null : lorebookService.findForUser(target.getUuid());
+        if (lorebook == null) {
+            throw new IllegalArgumentException("The lorebook does not exist");
+        }
+        if (!original.isLorebookAgent()) {
+            throw new IllegalArgumentException("A book agent is copied to a book");
+        }
+        Agent copy = new Agent();
+        copy.setLorebook(lorebook);
+        return copyDefinition(original, copy, name);
+    }
+
+    /**
+     * Copies the definition of the agent into the copy, which has its book or lorebook already, saves it and copies the workspace.
+     */
+    private Agent copyDefinition(Agent original, Agent copy, String name) throws Exception {
         copy.setName(StringUtils.isBlank(name) ? original.getName() : name);
         copy.setEnabled(original.isEnabled());
-        copy.setManuscript(manuscript);
         copy.setModelProfiles(original.getModelProfiles().stream().map(AgentServiceImpl::copyProfile).toList());
         copy.setSystemPrompt(original.getSystemPrompt());
         copy.setCompactionPrompt(original.getCompactionPrompt());

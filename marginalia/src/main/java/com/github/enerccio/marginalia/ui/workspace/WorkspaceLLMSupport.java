@@ -28,7 +28,8 @@ public final class WorkspaceLLMSupport {
         LABELS.put("settings", M_L.LABEL_SETTINGS);
         LABELS.put("protocols", L.LABEL_PROTOCOLS);
         LABELS.put("models", M_L.LABEL_MODELS);
-        LABELS.put("agents", M_L.LABEL_AGENTS);
+        LABELS.put("agents", M_L.LABEL_BOOK_AGENTS);
+        LABELS.put("lorebook-agents", M_L.LABEL_LOREBOOK_AGENTS);
         LABELS.put("resources", M_L.LABEL_RESOURCES);
         LABELS.put("trash", L.LABEL_TRASH);
         LABELS.put("admin", M_L.LABEL_ADMIN);

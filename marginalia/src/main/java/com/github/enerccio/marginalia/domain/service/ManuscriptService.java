@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.llm.commons.domain.collections.Language;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.repository.ManuscriptRepository;
@@ -236,6 +237,23 @@ public interface ManuscriptService extends ExtendableService<Manuscript, Manuscr
      * when it was copied, see {@link AgenticCopy}.
      */
     AgenticCopy createAgenticCopy(Manuscript original) throws Exception;
+
+    /**
+     * Makes the working copy of a lorebook for the run of a lorebook agent: a hidden book ({@link Manuscript#isAgentic()})
+     * without a story, whose lorebook is a copy of the lorebook with its subbooks, however deep. The book only carries the
+     * copy, so the commands and the merge of the agents of books work on it as on the lorebooks of a book. The base is
+     * {@link #lorebookAgentSnapshot(Lorebook)} of the original.
+     *
+     * @throws IllegalArgumentException when the lorebook does not exist or is a working copy itself
+     */
+    AgenticCopy createAgenticLorebookCopy(Lorebook original) throws Exception;
+
+    /**
+     * The snapshot a lorebook agent compares its working copy with (the base, the lorebook as it is now): a book without a
+     * story named after the lorebook, the lorebook as its root and the lorebook with its subbooks in {@code lorebooks}, with
+     * the uuids of the entries.
+     */
+    JsonObject lorebookAgentSnapshot(Lorebook root) throws Exception;
 
     /**
      * A working copy of an agent, as made.

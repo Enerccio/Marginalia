@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.repository.AgentRepository;
@@ -14,7 +15,8 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
- * Definitions of agents: LLMs that work on one manuscript on their own (see {@link Agent}). A manuscript has at most
+ * Definitions of agents: LLMs that work on one manuscript (book agents) or one lorebook with its subbooks (lorebook
+ * agents) on their own (see {@link Agent}). A manuscript or a lorebook has at most
  * one agent, and an agent has at most one unfinished run ({@link AgentRunService}).
  * <p>
  * Only users with the permission {@code AGENTS} (and administrators) can create agents; the permission also decides
@@ -243,5 +245,34 @@ public interface AgentService extends ExtendableService<Agent, AgentRepository> 
      * Deletes the agents of the manuscript with their runs, what deleting the manuscript does.
      */
     void deleteForManuscript(Manuscript manuscript, boolean hard) throws Exception;
+
+    /**
+     * The lorebook agent of the lorebook of the current user, null when there is none.
+     */
+    Agent findForLorebook(Lorebook lorebook) throws Exception;
+
+    /**
+     * The lorebook of the lorebook agent of the current user, loaded ({@link Agent#getLorebook()} is lazy). Null for a
+     * book agent and an agent that is not the user's own.
+     */
+    Lorebook findLorebook(Agent agent) throws Exception;
+
+    /**
+     * The names of the lorebooks of the lorebook agents of the current user, by the uuid of the agent, without loading the
+     * lorebooks; a book agent is not in it.
+     */
+    Map<String, String> findLorebookNames(Collection<Agent> agents) throws Exception;
+
+    /**
+     * Copies the definition of the lorebook agent (not its runs) to a new agent of another lorebook of the current user.
+     *
+     * @param name the name of the copy, the name of the source when blank
+     */
+    Agent cloneAgent(Agent source, String name, Lorebook target) throws Exception;
+
+    /**
+     * Deletes the agents of the lorebook with their runs, what deleting the lorebook does.
+     */
+    void deleteForLorebook(Lorebook lorebook, boolean hard) throws Exception;
 
 }

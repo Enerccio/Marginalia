@@ -4,6 +4,7 @@ import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.domain.service.TokenizerService;
 import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
+import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
 import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
 import com.github.enerccio.llm.commons.domain.service.command.CommandLinks;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
@@ -65,6 +66,8 @@ public class AgentCommandsEditor extends VerticalLayout {
     private final Set<String> unknown = new LinkedHashSet<>();
     private final List<Runnable> listeners = new ArrayList<>();
     private boolean loading;
+    // the editor of a lorebook agent lists only the commands of the lorebooks
+    private final boolean lorebooks;
 
     public AgentCommandsEditor() {
         this(UIUtils.isPhone());
@@ -75,6 +78,15 @@ public class AgentCommandsEditor extends VerticalLayout {
      *              batch policy and size, its description) in place of a row of six columns
      */
     public AgentCommandsEditor(boolean phone) {
+        this(phone, false);
+    }
+
+    /**
+     * @param phone     whether to make the table of a phone, see {@link #AgentCommandsEditor(boolean)}
+     * @param lorebooks whether the commands are those of a lorebook agent: only the commands it may call are listed
+     */
+    public AgentCommandsEditor(boolean phone, boolean lorebooks) {
+        this.lorebooks = lorebooks;
         presetCombo = new ComboBox<>(loc.getValue(M_L.LABEL_COMMAND_SELECTION));
         presetCombo.setItems(AgentCommandPreset.values());
         presetCombo.setItemLabelGenerator(preset -> loc.getValue(preset.getLabel()));
@@ -195,7 +207,7 @@ public class AgentCommandsEditor extends VerticalLayout {
         // a command is alone in its answer when any of its overloads says so, as the runner takes it
         Set<String> single = new LinkedHashSet<>();
         for (CommandDefinition definition : commandService.getCommands()) {
-            if (definition.availableForAgent()) {
+            if (definition.availableForAgent() && (!lorebooks || LorebookAgentCommands.isFor(definition))) {
                 byName.putIfAbsent(definition.commandName(), definition);
                 if (definition.batch() == BatchPolicy.SINGLE) {
                     single.add(definition.commandName());

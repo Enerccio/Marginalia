@@ -892,6 +892,13 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_BEGINNING, "Anfang");
         setValue(M_L.LABEL_CHAPTER, "Kapitel");
         setValue(M_L.LABEL_COPY_IMAGE, "Bild kopieren");
+        setValue(M_L.LABEL_BOOK_AGENTS, "Buch-Agenten");
+        setValue(M_L.LABEL_LOREBOOK_AGENTS, "Lorebook-Agenten");
+        setValue(M_L.LABEL_AGENT_LOREBOOK_COPY, "Lorebook-Kopie");
+        setValue(M_L.LABEL_COMMAND_COPY_LORE_ENTRY, "Einen Lore-Eintrag kopieren");
+        setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "Lore-Einträge zusammenführen");
+        setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "Ein Lorebook kopieren");
+        setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Lorebooks zusammenführen");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1139,6 +1146,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Eine andere Seite hat diesen Titel schon");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "Der Titel ist erforderlich und darf keine eckigen Klammern, keinen senkrechten Strich und keine Zeilenumbrüche enthalten");
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "Der Browser hat das Kopieren des Bildes nicht erlaubt");
+        setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "Etwas kann nicht mit sich selbst zusammengeführt werden.");
+        setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "Das Wurzel-Lorebook kann nicht in ein anderes zusammengeführt werden; führe das andere in es zusammen.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Das Unter-Lorebook kann nicht ausgewählt werden: Zyklus erkannt.");
@@ -1544,6 +1553,9 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "Es gibt nicht gespeicherte Änderungen. Verwerfen?");
         setValue(M_L.MSG_DELETE_PAGE, "Die Seite %s löschen?");
         setValue(M_L.MSG_PAGE_CHARACTERS, "%d Zeichen");
+        setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "Jedes Lorebook hat bereits einen Agenten (ein Lorebook hat höchstens einen) oder es gibt noch kein Lorebook.");
+        setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "Den Eintrag „%s“ mit „%s“ zusammenführen und löschen?");
+        setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "Das Lorebook „%s“ mit seinen %s Einträgen mit „%s“ zusammenführen und löschen?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -2057,5 +2069,24 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.DESC_MACRO_REPLACED_PART, "Der Text des Abschnitts, den „Neu generieren“ oder eine Variante ersetzt. Leer bei einem neuen Abschnitt.");
         setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "true oder false für einen Ausdruck: Vergleiche (== != < <= > >= ~= contains has), verbunden mit and, or, not und Klammern. Ein Text wird in Anführungszeichen geschrieben, ein Name ist ein Wert der Vorlage (povCharacter, presentCharacters, ein Makro ohne Argumente), .name ist eine lokale Variable und $name eine globale. Ein unbekannter Name oder ein Syntaxfehler ergibt Error. == vergleicht exakt (Zahlen nach Wert), ~= ignoriert die Groß-/Kleinschreibung, contains sucht einen Text in einem Text, has sucht ein Element in einer durch Kommas getrennten Liste.");
         setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "Handlungsvorgaben und Anweisungen für die Fortsetzung.");
+        setValue(M_L.DESC_COMMAND_COPY_TARGET_LOREBOOK_PARAM, "Das Handle des Lorebooks, in das die Kopie kommt; ohne Angabe das Lorebook des Eintrags");
+        setValue(M_L.DESC_COMMAND_COPY_NAME_PARAM, "Der Name der Kopie; ohne Angabe der Name des Originals");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_ENTRY_PARAM, "Das Handle des Eintrags, der bleibt und den anderen aufnimmt");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_ENTRY_PARAM, "Das Handle des Eintrags, der eingefügt und dann gelöscht wird");
+        setValue(M_L.DESC_COMMAND_MERGE_PAYLOAD_PARAM, "Der Text des zusammengeführten Eintrags; ohne Angabe die beiden Texte nacheinander");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_LOREBOOK_PARAM, "Das Handle des Lorebooks, das bleibt und die Einträge und Unterbücher des anderen aufnimmt");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_LOREBOOK_PARAM, "Das Handle des Lorebooks, das eingefügt und dann gelöscht wird; nicht das Wurzel-Lorebook");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY, "Kopiert einen Lore-Eintrag. Parameter: entry (Handle), lorebook (Handle), name.");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_LLM, "Erstellt eine Kopie des Eintrags mit allen Feldern, Schlüsseln, Tags und Aktivierungseinstellungen im Lorebook `lorebook` (ohne Angabe im Lorebook des Eintrags), mit dem Namen `name` (ohne Angabe derselbe Name). Nützlich, um eine Variante eines Eintrags anzufangen (eine ältere oder andere Fassung einer Figur), ohne ihn neu zu schreiben. Ändert das Buch.");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_RETURN, "JSON mit dem neuen Eintrag (handle, lorebook, Nummer, name) und den Problemen seines Textes oder Filters, falls vorhanden");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES, "Führt einen Lore-Eintrag mit einem anderen zusammen und löscht ihn. Parameter: entry (Handle), from (Handle), payload.");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_LLM, "Führt den Eintrag `from` mit dem Eintrag `entry` zusammen: `entry` bleibt (Name, Lorebook und Einstellungen) und bekommt die Schlüssel und Tags beider, die Kommentare nacheinander und den Text `payload` (ohne Angabe die beiden Texte nacheinander; gib bei Überschneidungen einen neu geschriebenen Text, der jede Tatsache einmal sagt). Dann wird `from` gelöscht (in den Papierkorb). Für zwei Einträge über dasselbe Thema. Ändert das Buch; der Nutzer wird um Bestätigung gebeten, ein Agent folgt seinem destruktiven Modus.");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_RETURN, "JSON mit dem zusammengeführten Eintrag (handle, name), dem gelöschten (deleted, deletedName) und den Problemen seines Textes oder Filters, falls vorhanden");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK, "Kopiert ein Lorebook mit seinen Einträgen. Parameter: lorebook (Handle), name, parent (Handle).");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_LLM, "Erstellt ein neues Lorebook mit dem Namen `name` (ohne Angabe derselbe Name) mit einer Kopie jedes Eintrags des Lorebooks `lorebook` und fügt es als Unterbuch von `parent` hinzu (ohne Angabe das Wurzel-Lorebook). Die Unterbücher des Originals werden auch Unterbücher der Kopie; sie werden nicht kopiert. Ändert das Buch. Gibt das Handle der Kopie zurück.");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_RETURN, "JSON mit der Kopie (handle, Nummer, name, subbooks), dem Handle des Originals und der Zahl der kopierten Einträge");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "Führt ein Lorebook mit einem anderen zusammen und löscht es. Parameter: lorebook (Handle), from (Handle).");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "Führt das Lorebook `from` mit dem Lorebook `lorebook` zusammen: jeder Eintrag von `from` wandert nach `lorebook` (die Einträge bleiben, wie sie sind: führe Doppelte danach mit merge-lore-entries zusammen), die Unterbücher von `from` werden Unterbücher von `lorebook`, und `from` wird aus den Lorebooks genommen, die es hatten, und gelöscht (in den Papierkorb). Das Wurzel-Lorebook kann nicht `from` sein. Ändert das Buch; der Nutzer wird um Bestätigung gebeten, ein Agent folgt seinem destruktiven Modus.");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "JSON mit dem zusammengeführten Lorebook (handle, Nummer, name, subbooks), dem gelöschten (deleted, deletedName) und der Zahl der verschobenen Einträge");
     }
 }

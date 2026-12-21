@@ -16,6 +16,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   or to the global notes (`[[global:Title]]`); typing `[[` suggests the pages, the global notes and your books (with their folders), and picking a book puts in its uuid. Images can be uploaded to a page; they are listed under its text in the editor, and a click puts one into the text; the copy button on an image puts the picture into the clipboard. New entity `Page` (migration V35), the pages of a book are in its backups and
   copies and are purged with it; plugins can show the pages of their objects with `PagesBrowser` and `PageService`
   (platform: `JavascriptLibrary.resizableSideDrawer` and `linkClickEventData`).
+- **Lorebook agents** (experimental). An agent can work on a lorebook and its sub-lorebooks instead of a book: it runs on a
+  hidden copy of them, is offered only the lorebook commands, has a built-in prompt for lore work in every language, and its
+  changes are reviewed and taken over into the lorebook like a book agent's (the sync on resume included). They have a tab of
+  their own, **Lorebook agents**; the agents of books are now on **Book agents**. Migration V36 (`agents.lorebook_id`).
+  Plugins: a command suite marks itself for lorebook agents with `LorebookAgentCommands` (every suite that extends
+  `LorebookWriteSupport` already is), `CommandFunctions.admitted(agent)` and `CommandFunctions.create(..., cage, admit)` filter
+  the commands of an agent, `AgentPart(workspace, phone, lorebooks)`, `AgentDialog(boolean)`, `AgentCopyView.setLorebooksOnly`.
+- **Copying and merging lore.** New commands `copy-lore-entry`, `merge-lore-entries` (the keys, tags and texts of both into one,
+  the other deleted), `copy-lorebook` (with its entries) and `merge-lorebooks` (the entries and sub-lorebooks of one moved into
+  the other, which is then deleted), for the command bar and for agents.
 
 ### Changed
 

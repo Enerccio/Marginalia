@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.domain.service.impl.commands;
 
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read.*;
+import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LoreCopyMergeCommands;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LoreEntryWriteCommands;
 import com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.write.LorebookWriteCommands;
 import com.github.enerccio.marginalia.domain.service.impl.commands.manuscript.read.*;
@@ -38,6 +39,7 @@ public class BuiltInCommands {
         commandService.registerCommands(new RedraftCommands());
         commandService.registerCommands(new ImpersonateCommands());
         commandService.registerCommands(new LoreEntryWriteCommands());
+        commandService.registerCommands(new LoreCopyMergeCommands());
         commandService.registerCommands(new LorebookWriteCommands());
         commandService.registerCommands(new PlannerCommands());
     }

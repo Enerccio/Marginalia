@@ -827,6 +827,39 @@ public class ManuscriptServiceImpl extends ExtendableServiceImpl<Manuscript, Man
 
     @Override
     @CommonTx
+    public AgenticCopy createAgenticLorebookCopy(Lorebook original) throws Exception {
+        Lorebook source = original == null || original.getId() == null ? null : lorebookService.find(original.getId());
+        if (source == null || source.isDeleted()) {
+            throw new IllegalArgumentException("The lorebook does not exist");
+        }
+        if (source.isAgentic()) {
+            throw new IllegalArgumentException("A working copy of an agent is not copied");
+        }
+        // a lorebook has no folder: the carrier book is in none
+        return copyFromSnapshot(lorebookAgentSnapshot(source), null);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public JsonObject lorebookAgentSnapshot(Lorebook root) throws Exception {
+        Lorebook lorebook = root == null || root.getId() == null ? null : lorebookService.find(root.getId());
+        if (lorebook == null) {
+            throw new IllegalArgumentException("The lorebook does not exist");
+        }
+        JsonObject snapshot = new JsonObject();
+        snapshot.addProperty("name", lorebook.getName());
+        snapshot.addProperty("published", false);
+        JsonObject reference = new JsonObject();
+        reference.addProperty("uuid", lorebook.getUuid());
+        reference.addProperty("name", lorebook.getName());
+        snapshot.add("lorebook", reference);
+        snapshot.add("lorebooks", lorebookService.marshalLorebooks(lorebook, true));
+        snapshot.add("messages", new JsonArray());
+        return snapshot;
+    }
+
+    @Override
+    @CommonTx
     public AgenticCopy createAgenticCopyFromSnapshot(JsonObject snapshot) throws Exception {
         if (snapshot == null || !snapshot.has("messages") && !snapshot.has("name")) {
             throw new IllegalArgumentException("The snapshot is not the backup of a book");

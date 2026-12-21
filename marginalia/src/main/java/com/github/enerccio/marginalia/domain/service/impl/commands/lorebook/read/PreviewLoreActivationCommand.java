@@ -45,6 +45,15 @@ import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
  */
 public class PreviewLoreActivationCommand extends LorebookReadSupport {
 
+    /**
+     * The activation is tried on the parts of a story, which a lorebook agent does not have.
+     */
+    @Override
+    public boolean isForLorebookAgents(String commandName) {
+        return false;
+    }
+
+
     private static final Logger log = LoggerFactory.getLogger(PreviewLoreActivationCommand.class);
 
     static final String NAME = "preview-lore-activation";

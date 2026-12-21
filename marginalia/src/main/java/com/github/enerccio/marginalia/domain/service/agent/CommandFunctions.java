@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.agent;
 
+import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
+
 import com.github.enerccio.llm.commons.domain.service.agent.AgentFileTools;
 import com.github.enerccio.llm.commons.domain.service.agent.CommandResults;
 
@@ -32,6 +34,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * The commands an agent may call, as functions of the model: one function per command, with the parameters of all its
@@ -181,7 +184,16 @@ public final class CommandFunctions {
     public static FunctionSet forAgent(CommandService commands, Agent agent, Function<LocalizationKey, String> lookup, Approval approval,
                                        Function<String, String> files, CommandResults commandResults,
                                        Function<String, LLMAttachment> images, CommandCage cage) {
-        return create(commands, agent.getAllowedCommands(), agent.getDestructiveMode(), lookup, approval, files, commandResults, images, cage);
+        return create(commands, agent.getAllowedCommands(), agent.getDestructiveMode(), lookup, approval, files, commandResults, images, cage,
+                admitted(agent));
+    }
+
+    /**
+     * Which commands the agent can be given at all, whatever its list says: a lorebook agent only the commands of the
+     * suites that are {@link LorebookAgentCommands}, a book agent all.
+     */
+    public static Predicate<CommandDefinition> admitted(Agent agent) {
+        return agent != null && agent.isLorebookAgent() ? LorebookAgentCommands::isFor : _ -> true;
     }
 
     /**
@@ -231,11 +243,21 @@ public final class CommandFunctions {
     public static FunctionSet create(CommandService commands, Collection<String> allowed, DestructiveCommandMode mode,
                                      Function<LocalizationKey, String> lookup, Approval approval, Function<String, String> files,
                                      CommandResults commandResults, Function<String, LLMAttachment> images, CommandCage cage) {
+        return create(commands, allowed, mode, lookup, approval, files, commandResults, images, cage, _ -> true);
+    }
+
+    /**
+     * @param admit which commands may be offered at all, whatever {@code allowed} says, see {@link #admitted(Agent)}
+     */
+    public static FunctionSet create(CommandService commands, Collection<String> allowed, DestructiveCommandMode mode,
+                                     Function<LocalizationKey, String> lookup, Approval approval, Function<String, String> files,
+                                     CommandResults commandResults, Function<String, LLMAttachment> images, CommandCage cage,
+                                     Predicate<CommandDefinition> admit) {
         // the allowlist is completed with the linked commands, and a command that lacks one of them is not offered
         Set<String> names = CommandLinks.resolve(commands.getCommands(), allowed);
         Map<String, List<CommandDefinition>> byName = new TreeMap<>();
         for (CommandDefinition definition : commands.getCommands()) {
-            if (definition.availableForAgent() && names.contains(definition.commandName())) {
+            if (definition.availableForAgent() && names.contains(definition.commandName()) && admit.test(definition)) {
                 byName.computeIfAbsent(definition.commandName(), _ -> new ArrayList<>()).add(definition);
             }
         }

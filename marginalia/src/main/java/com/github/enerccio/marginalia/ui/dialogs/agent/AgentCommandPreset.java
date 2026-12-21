@@ -38,7 +38,7 @@ public enum AgentCommandPreset {
      */
     LORE_KEEPER(M_L.ENUM_COMMAND_PRESET_LORE_KEEPER,
             "create-lore-entry", "update-lore-entry", "move-lore-entry", "set-lore-entry-tags", "set-lore-entry-activation", "create-lorebook",
-            "set-lorebook", "add-subbook", "remove-subbook"),
+            "set-lorebook", "add-subbook", "remove-subbook", "copy-lore-entry", "copy-lorebook"),
 
     /**
      * Reads, and revises the written text: edits parts, fixes their fields, keeps the summaries and the book info.

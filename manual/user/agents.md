@@ -15,15 +15,16 @@ first runs in the [console](#the-console). Reports of what went wrong are welcom
 !!!
 
 An **agent** is a model that works on one of your books on its own, for a long time, calling the [commands](commands/index.md)
-you allow it as its tools: it can read the story, check it against the lorebook and report to you. The **Agents** tab is
+you allow it as its tools: it can read the story, check it against the lorebook and report to you. The **Book agents** tab is
 where you create them, set what each may do, start and stop their runs, talk to them in the [console](#the-console) and clone them.
+The **Lorebook agents** tab is the same for agents that work on a lorebook instead of a book, see [Lorebook agents](#lorebook-agents).
 
 **Start** runs the agent: it works in the background, one round at a time, calling the commands you allowed and its own file tools, until it
 finishes, asks you something, reaches a limit or you pause or stop it (see [A run](#a-run)). It works on a hidden [copy](#the-working-copy) of the
 book, so your book is never touched while it works (the book itself is [locked](#the-book-is-locked)); when it is done you
 [review its result](#reviewing-the-result) and take over what you want.
 
-The tab is there only if an administrator gave you the **Agents** [permission](administration/permissions.md) (administrators always
+The tabs are there only if an administrator gave you the **Agents** [permission](administration/permissions.md) (administrators always
 have it, but the limits are the same as for everybody: the defaults unless they fill in the settings of their own permission, so an administrator who needs more agents, runs or room in the workspace sets it there; a changed limit reaches a run that is working when it is paused and resumed). On a phone each agent is a card with the same buttons, see [On a phone](#on-a-phone).
 
 ## The table
@@ -468,7 +469,7 @@ of two thousand parts). You can restore while the agent does not work; the agent
 |---|---|
 | **Name** | Required. |
 | **Enabled** | A disabled agent can't be started; its runs that exist are not touched. |
-| **Book** | The book the agent works on, required. Only books that have no agent are offered, and the book of an agent can't be changed later. |
+| **Book** | The book the agent works on, required. Only books that have no agent are offered, and the book of an agent can't be changed later. A [lorebook agent](#lorebook-agents) has **Lorebook** here instead, with the same rules. |
 | **Model**, **Protocols** | The model and the protocol the agent talks with. Both, or neither; an agent without them can't be started. |
 | **Write the book with the model of the agent** | On (the default): the commands that have a model write something - the next turn, swipes, summaries, and the commands of extensions such as the Lore Generator and the Arc Outline - use the model above, whatever model your book has. Off: they use the model of your book (an extension command falls back to your default model from [Settings](account.md) when the book has none). That is how you mix models: a strong one that thinks and a cheaper or more fluent one that writes. A command can still name another model profile of the agent. |
 | **Calls in one answer** | How many of the calls the agent writes in one answer are made. *All together, ignore the batch policies*: every call (the fastest). *Together, commands marked Alone by themselves* (the default): the calls are made together, but a command whose **Batch** column says *Alone*, as one that makes a call to a model, is made in an answer of its own, and the agent is told. *One call per answer*: only the first call is made and the agent writes the next after it has read the result; slower (every call is a round of its own, with the thinking of the model) but it can react to each result. An **error always ends the answer**, in every mode: the calls after the failed one are not made (they are answered "not made because an earlier call failed") and the agent reads the error first. |
@@ -531,11 +532,33 @@ For long work with the transcript or the review a larger screen is still more co
 
 ## Cloning
 
-**Clone** asks for a name and a book that has no agent, and copies the definition of the agent and its files (not its runs) to a new
-agent of that book. You can have as many agents, clones included, as your administrator allows (five unless they set another number);
+**Clone** asks for a name and a book that has no agent (a lorebook that has none, for a lorebook agent), and copies the definition of the
+agent and its files (not its runs) to a new agent of that book. You can have as many agents, clones included, as your administrator allows (five unless they set another number);
 at the limit **New agent** and **Clone** are off and say why.
 
 ![Cloning an agent](../images/agent-clone.png)
+
+## Lorebook agents
+
+A **lorebook agent** works on one of your lorebooks and its sub-lorebooks, not on a book: it tidies the lore up, merges entries about the
+same subject, splits the ones that mix subjects, fills in what is missing from what you tell it, copies a lorebook to start a variant, and so
+on. You make and run it on the **Lorebook agents** tab, and everything else is as for an agent of a book: the run, the
+[console](#the-console), [checkpoints](#checkpoints), the [review](#reviewing-the-result) and the [lock](#the-book-is-locked).
+
+- **Its lorebook.** A lorebook has at most one agent, and the lorebook of an agent can't be changed later. It may be the lorebook of a book,
+  a sub-lorebook of one, or a lorebook no book uses; the agent works on it and on all its sub-lorebooks. A book agent of a book that uses
+  the lorebook and the lorebook agent can't run at the same time: the second is refused while the first locks it.
+- **Its copy.** The run works on a hidden copy of the lorebook and its sub-lorebooks. There is no story in it: the console's
+  **Lorebook copy** tab shows only the lorebooks.
+- **Its commands.** It is offered only the commands of the lorebooks: listing, reading, searching, creating, updating, moving, copying,
+  merging and deleting entries and lorebooks, their tags and sub-lorebooks, and the lorebook commands of extensions (such as those of the
+  Lore Generator). The list of **Allowed commands** in its window has only these.
+- **Its prompt.** An empty system prompt follows a built-in prompt written for lorebooks (the default prompts of your settings and of the
+  administrator are for book agents, so they do not apply); your default instructions do not apply either. It writes the entries in the
+  language of the entries that are there.
+- **Taking over the result.** The review lists the lorebooks and the entries it changed, added and deleted, and you take over what you
+  want into the lorebook. No backup of a book is made: an entry or a lorebook that is deleted goes to the trash.
+- **Deleting the lorebook** deletes its agent.
 
 ## Lore notes of an imported book
 
@@ -570,7 +593,7 @@ a paused, stopped or finished run does not lock it.
 
 The **lorebooks of the book** are locked with it: the lorebook the book uses and its sub-lorebooks. On the Lorebooks tab such a lorebook is
 shown the way it is on a phone, as plain text and without any editing, with a note that says which agent holds it; **Refresh** shows it for
-editing again after you paused or stopped the run. Other lorebooks are not affected.
+editing again after you paused or stopped the run. Other lorebooks are not affected. A run of a [lorebook agent](#lorebook-agents) locks its lorebook and the sub-lorebooks of it the same way.
 
 ### Agents and folders
 

@@ -892,6 +892,13 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_BEGINNING, "はじまり");
         setValue(M_L.LABEL_CHAPTER, "章");
         setValue(M_L.LABEL_COPY_IMAGE, "画像をコピー");
+        setValue(M_L.LABEL_BOOK_AGENTS, "本のエージェント");
+        setValue(M_L.LABEL_LOREBOOK_AGENTS, "ロアブックのエージェント");
+        setValue(M_L.LABEL_AGENT_LOREBOOK_COPY, "ロアブックのコピー");
+        setValue(M_L.LABEL_COMMAND_COPY_LORE_ENTRY, "ロアエントリをコピー");
+        setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "ロアエントリを統合");
+        setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "ロアブックをコピー");
+        setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "ロアブックを統合");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1139,6 +1146,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "このタイトルのページはすでにあります");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "タイトルは必須で、角かっこ、縦線、改行は使えません");
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "ブラウザーが画像のコピーを許可しませんでした");
+        setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "同じものどうしは統合できません。");
+        setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "ルートのロアブックは他のロアブックに統合できません。もう一方をルートに統合してください。");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "サブロアブックを選択できません：循環が検出されました。");
@@ -1544,6 +1553,9 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "保存されていない変更があります。破棄しますか？");
         setValue(M_L.MSG_DELETE_PAGE, "ページ %s を削除しますか？");
         setValue(M_L.MSG_PAGE_CHARACTERS, "%d 文字");
+        setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "すべてのロアブックにすでにエージェントがあります（1冊につき1つまで）。またはロアブックがまだありません。");
+        setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "エントリ「%s」を「%s」に統合して削除しますか？");
+        setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "ロアブック「%s」（エントリ%s件）を「%s」に統合して削除しますか？");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -2057,5 +2069,24 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.DESC_MACRO_REPLACED_PART, "再生成またはスワイプで置き換えられるパートのテキスト。新しいパートでは空です。");
         setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "式の結果を true または false で返します。比較（== != < <= > >= ~= contains has）を and、or、not、括弧で組み合わせられます。テキストは引用符で囲み、名前はテンプレートの値（povCharacter、presentCharacters、引数のないマクロ）、.name はローカル変数、$name はグローバル変数です。不明な名前や構文エラーは Error になります。== は完全一致（数値は値で比較）、~= は大文字小文字を無視、contains はテキスト内の検索、has はカンマ区切りのリストの項目を検索します。");
         setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "続きのためのプロット指定と指示。");
+        setValue(M_L.DESC_COMMAND_COPY_TARGET_LOREBOOK_PARAM, "コピーを入れるロアブックのハンドル。省略するとエントリのロアブック");
+        setValue(M_L.DESC_COMMAND_COPY_NAME_PARAM, "コピーの名前。省略すると元の名前");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_ENTRY_PARAM, "残って、もう一方を取り込むエントリのハンドル");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_ENTRY_PARAM, "統合された後に削除されるエントリのハンドル");
+        setValue(M_L.DESC_COMMAND_MERGE_PAYLOAD_PARAM, "統合後のエントリの本文。省略すると二つの本文を続けたもの");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_LOREBOOK_PARAM, "残って、もう一方のエントリとサブブックを取り込むロアブックのハンドル");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_LOREBOOK_PARAM, "統合された後に削除されるロアブックのハンドル。ルートのロアブックは不可");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY, "ロアエントリをコピーします。パラメータ：entry（ハンドル）、lorebook（ハンドル）、name。");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_LLM, "エントリのすべての項目、キー、タグ、有効化設定をそのままに、ロアブック `lorebook`（省略時はエントリのロアブック）にコピーを作り、名前を `name`（省略時は同じ名前）にします。エントリの別版（人物の過去の姿や別バージョン）を書き直さずに始めるときに使います。本を変更します。");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_RETURN, "新しいエントリ（handle、lorebook、番号、name）と、本文やフィルターの問題（あれば）を含む JSON");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES, "ロアエントリを別のエントリに統合し、削除します。パラメータ：entry（ハンドル）、from（ハンドル）、payload。");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_LLM, "エントリ `from` をエントリ `entry` に統合します。`entry` は残り（名前、ロアブック、設定）、両方のキーとタグ、続けたコメント、本文 `payload` を持ちます（省略時は二つの本文を続けたもの。内容が重なるときは、各事実を一度だけ述べる書き直した本文を渡してください）。その後 `from` は削除されます（ゴミ箱へ）。同じ対象についての二つのエントリに使います。本を変更します。ユーザーには確認が求められ、エージェントは破壊的モードに従います。");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_RETURN, "統合後のエントリ（handle、name）、削除されたエントリ（deleted、deletedName）、本文やフィルターの問題（あれば）を含む JSON");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK, "ロアブックをエントリごとコピーします。パラメータ：lorebook（ハンドル）、name、parent（ハンドル）。");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_LLM, "名前 `name`（省略時は同じ名前）の新しいロアブックを作り、ロアブック `lorebook` のすべてのエントリのコピーを入れ、`parent`（省略時はルートのロアブック）のサブブックとして追加します。元のサブブックはコピーのサブブックにもなりますが、コピーはされません。本を変更します。コピーのハンドルを返します。");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_RETURN, "コピー（handle、番号、name、subbooks）、元のハンドル、コピーしたエントリ数を含む JSON");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "ロアブックを別のロアブックに統合し、削除します。パラメータ：lorebook（ハンドル）、from（ハンドル）。");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "ロアブック `from` をロアブック `lorebook` に統合します。`from` のすべてのエントリは `lorebook` に移り（エントリはそのまま。重複は後で merge-lore-entries で統合してください）、`from` のサブブックは `lorebook` のサブブックになり、`from` はそれを持っていたロアブックから外されて削除されます（ゴミ箱へ）。ルートのロアブックは `from` にできません。本を変更します。ユーザーには確認が求められ、エージェントは破壊的モードに従います。");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "統合後のロアブック（handle、番号、name、subbooks）、削除されたロアブック（deleted、deletedName）、移したエントリ数を含む JSON");
     }
 }

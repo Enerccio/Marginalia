@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands.lorebook.read;
 
+import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
@@ -24,7 +25,7 @@ import java.util.*;
  * order of the entries in the lorebook, the first is 1). The options of a command are positional, as for the story.
  */
 @Configurable
-public abstract class LorebookReadSupport extends ManuscriptReadSupport {
+public abstract class LorebookReadSupport extends ManuscriptReadSupport implements LorebookAgentCommands {
 
     @Autowired
     protected LorebookService lorebookService;

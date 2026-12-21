@@ -60,8 +60,9 @@ import java.util.concurrent.Callable;
 import java.util.function.IntConsumer;
 
 /**
- * The tab with the agents of the user: a table of them with the state of their run and the buttons to start, pause or
- * stop the run, to edit, clone and delete the agent. The workspace shows it only to users who may use agents.
+ * A tab with the agents of the user: a table of them with the state of their run and the buttons to start, pause or
+ * stop the run, to edit, clone and delete the agent. There are two of them, one with the agents of books and one with the
+ * agents of lorebooks ({@link #isLorebooks()}). The workspace shows them only to users who may use agents.
  */
 @Configurable
 @Extendable
@@ -153,6 +154,10 @@ public class AgentPart implements WorkspaceComponent {
 
     // the phone shows each agent as a card (name, state, buttons) in a single column
     private final boolean phone;
+    // the tab of the lorebook agents, else the one of the book agents
+    private final boolean lorebooks;
+    // the uuids of all the agents of the kind of the tab, whatever the filters show
+    private final Set<String> ofKind = new HashSet<>();
 
     public AgentPart(Workspace workspace) {
         this(workspace, false);
@@ -162,8 +167,17 @@ public class AgentPart implements WorkspaceComponent {
      * @param phone whether the tab is the one of the phone workspace: a card for each agent in place of a table
      */
     public AgentPart(Workspace workspace, boolean phone) {
+        this(workspace, phone, false);
+    }
+
+    /**
+     * @param phone     whether the tab is the one of the phone workspace: a card for each agent in place of a table
+     * @param lorebooks whether the tab has the agents of lorebooks, else those of books
+     */
+    public AgentPart(Workspace workspace, boolean phone, boolean lorebooks) {
         this.workspace = workspace;
         this.phone = phone;
+        this.lorebooks = lorebooks;
         attentionBadge.getElement().getThemeList().add("badge error pill small");
         attentionBadge.setVisible(false);
     }
@@ -192,7 +206,31 @@ public class AgentPart implements WorkspaceComponent {
     @PublicAPI(from = "1.4.0",
             returns = @APIReturn(type = String.class))
     public String getName() {
-        return loc.getValue(M_L.LABEL_AGENTS);
+        return loc.getValue(title());
+    }
+
+    /**
+     * Whether the tab has the agents of lorebooks, else those of books.
+     */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = boolean.class))
+    public boolean isLorebooks() {
+        return lorebooks;
+    }
+
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = LocalizationKey.class))
+    private LocalizationKey title() {
+        return lorebooks ? M_L.LABEL_LOREBOOK_AGENTS : M_L.LABEL_BOOK_AGENTS;
+    }
+
+    /**
+     * What the agents of the tab work on, the header of its column and filter.
+     */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = LocalizationKey.class))
+    private LocalizationKey targetLabel() {
+        return lorebooks ? M_L.LABEL_LOREBOOK : M_L.LABEL_BOOK;
     }
 
     @PublicAPI(from = "1.4.0",
@@ -213,11 +251,11 @@ public class AgentPart implements WorkspaceComponent {
         headerLayout.setWidthFull();
         headerLayout.setAlignItems(FlexComponent.Alignment.CENTER);
 
-        Span titleSpan = new Span(loc.getValue(M_L.LABEL_AGENTS));
+        Span titleSpan = new Span(loc.getValue(title()));
         titleSpan.addClassName(CssStyles.SECTION_TITLE);
 
         addAgentButton = new Button(loc.getValue(M_L.LABEL_NEW_AGENT), event -> {
-            AgentDialog dialog = new AgentDialog();
+            AgentDialog dialog = new AgentDialog(lorebooks);
             dialog.setOnSave(this::refreshGrid);
             dialog.create();
             dialog.open();
@@ -230,7 +268,7 @@ public class AgentPart implements WorkspaceComponent {
         headerLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
 
         nameFilter = filterField(L.LABEL_NAME);
-        bookFilter = filterField(M_L.LABEL_BOOK);
+        bookFilter = filterField(targetLabel());
         HorizontalLayout filterLayout = new HorizontalLayout(nameFilter, bookFilter);
         filterLayout.setWidthFull();
         filterLayout.setWrap(true);
@@ -251,13 +289,13 @@ public class AgentPart implements WorkspaceComponent {
         grid.setItems(dataProvider);
         if (phone) {
             grid.addThemeVariants(GridVariant.LUMO_NO_BORDER, GridVariant.LUMO_ROW_STRIPES);
-            grid.addComponentColumn(this::createCard).setHeader(loc.getValue(M_L.LABEL_AGENTS));
+            grid.addComponentColumn(this::createCard).setHeader(loc.getValue(title()));
         } else {
             Comparator<String> collator = loc.createLocaleComparator();
             grid.addColumn(Agent::getUuid).setHeader(loc.getValue(M_L.LABEL_AGENT_ID)).setFlexGrow(2).setResizable(true);
             grid.addColumn(Agent::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(2)
                     .setComparator(Comparator.comparing(Agent::getName, collator));
-            grid.addColumn(this::bookName).setHeader(loc.getValue(M_L.LABEL_BOOK)).setFlexGrow(2)
+            grid.addColumn(this::bookName).setHeader(loc.getValue(targetLabel())).setFlexGrow(2)
                     .setComparator(Comparator.comparing(this::bookName, collator));
             grid.addColumn(this::statusText).setHeader(loc.getValue(L.LABEL_STATUS)).setFlexGrow(1)
                     .setComparator(Comparator.comparing(this::statusText, collator));
@@ -318,8 +356,9 @@ public class AgentPart implements WorkspaceComponent {
                     @APILocals(name = "content", type = HorizontalLayout.class)})
     void onAttention(Notice notice) {
         refreshGrid();
-        // the user is looking at that agent already, the console shows it
-        if (!notice.attention() || (console != null && console.isOpened() && console.isFor(notice.agentUuid()))) {
+        // the user is looking at that agent already, the console shows it; an agent of the other kind is told by the other tab
+        if (!notice.attention() || (console != null && console.isOpened() && console.isFor(notice.agentUuid()))
+                || !ofKind.contains(notice.agentUuid())) {
             return;
         }
         com.vaadin.flow.component.notification.Notification toast = new com.vaadin.flow.component.notification.Notification();
@@ -745,9 +784,10 @@ public class AgentPart implements WorkspaceComponent {
         refreshGrid();
     }
 
-    @PublicAPI(from = "1.4.0",
+    @PublicAPI(from = "1.12.1",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "found", type = List.class),
+                    @APILocals(name = "ids", type = Set.class),
                     @APILocals(name = "agent", type = Agent.class),
                     @APILocals(name = "run", type = AgentRun.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -756,8 +796,15 @@ public class AgentPart implements WorkspaceComponent {
             return;
         }
         try {
-            List<Agent> found = agentService.findAllForUser();
+            List<Agent> found = new ArrayList<>(agentService.findAllForUser().stream()
+                    .filter(agent -> agent.isLorebookAgent() == lorebooks).toList());
             found.sort(Comparator.comparing(Agent::getName, loc.createLocaleComparator()));
+            ofKind.clear();
+            Set<Long> ids = new HashSet<>();
+            for (Agent agent : found) {
+                ofKind.add(agent.getUuid());
+                ids.add(agent.getId());
+            }
             runs.clear();
             lastRuns.clear();
             for (Agent agent : found) {
@@ -769,7 +816,9 @@ public class AgentPart implements WorkspaceComponent {
                 agentRunService.findForAgent(agent).stream().map(AgentRun::getStartedAt).filter(Objects::nonNull).findFirst()
                         .ifPresent(started -> lastRuns.put(agent.getUuid(), started));
             }
-            waiting = agentRunService.findNeedingAttention().size();
+            // the id only: the agent of a run is a proxy here, outside of the transaction
+            waiting = (int) agentRunService.findNeedingAttention().stream()
+                    .filter(run -> run.getAgent() != null && ids.contains(run.getAgent().getId())).count();
             attentionBadge.setText(String.valueOf(waiting));
             attentionBadge.setVisible(waiting > 0);
             attentionListeners.forEach(listener -> listener.accept(waiting));
@@ -777,7 +826,7 @@ public class AgentPart implements WorkspaceComponent {
             addAgentButton.setEnabled(canCreate);
             addAgentButton.setTooltipText(canCreate ? null : loc.getValue(M_L.MSG_AGENT_LIMIT_REACHED));
             bookNames.clear();
-            bookNames.putAll(agentService.findBookNames(found));
+            bookNames.putAll(lorebooks ? agentService.findLorebookNames(found) : agentService.findBookNames(found));
             agents.clear();
             agents.addAll(found);
             dataProvider.refreshAll();
@@ -790,7 +839,7 @@ public class AgentPart implements WorkspaceComponent {
             returns = @APIReturn(type = String.class))
     @Override
     public String getLLMState() {
-        return WorkspaceLLMSupport.describeTable("agents", grid, addAgentButton);
+        return WorkspaceLLMSupport.describeTable(lorebooks ? "lorebook-agents" : "agents", grid, addAgentButton);
     }
 
     @PublicAPI(from = "1.4.0",

@@ -892,6 +892,13 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_BEGINNING, "Beginning");
         setValue(M_L.LABEL_CHAPTER, "Chapter");
         setValue(M_L.LABEL_COPY_IMAGE, "Copy image");
+        setValue(M_L.LABEL_BOOK_AGENTS, "Book agents");
+        setValue(M_L.LABEL_LOREBOOK_AGENTS, "Lorebook agents");
+        setValue(M_L.LABEL_AGENT_LOREBOOK_COPY, "Lorebook copy");
+        setValue(M_L.LABEL_COMMAND_COPY_LORE_ENTRY, "Copy a lore entry");
+        setValue(M_L.LABEL_COMMAND_MERGE_LORE_ENTRIES, "Merge lore entries");
+        setValue(M_L.LABEL_COMMAND_COPY_LOREBOOK, "Copy a lorebook");
+        setValue(M_L.LABEL_COMMAND_MERGE_LOREBOOKS, "Merge lorebooks");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1139,6 +1146,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_PAGE_TITLE_TAKEN, "Another page already has this title");
         setValue(M_L.ERROR_PAGE_TITLE_INVALID, "The title is required and can't have brackets, a bar or line breaks");
         setValue(M_L.ERROR_IMAGE_NOT_COPIED, "The browser did not let the image be copied");
+        setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "Something can't be merged into itself.");
+        setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "The root lorebook can't be merged into another one; merge the other one into it.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Cannot select sub lorebook: cycle detected.");
@@ -1544,6 +1553,9 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_DISCARD_UNSAVED_CHANGES, "There are unsaved changes. Discard them?");
         setValue(M_L.MSG_DELETE_PAGE, "Delete the page %s?");
         setValue(M_L.MSG_PAGE_CHARACTERS, "%d characters");
+        setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "Every lorebook already has an agent (a lorebook has at most one) or there is no lorebook yet.");
+        setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "Merge the entry \"%s\" into \"%s\" and delete it?");
+        setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "Merge the lorebook \"%s\" with its %s entries into \"%s\" and delete it?");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -2057,5 +2069,24 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.DESC_MACRO_REPLACED_PART, "The text of the part that Regenerate or a swipe replaces. Empty for a new part.");
         setValue(M_L.DESC_MACRO_EVAL_STORY_NAMES, "true or false for an expression: comparisons (== != < <= > >= ~= contains has) joined with and, or, not and parentheses. A text is written in quotes, a name is a value of the template (povCharacter, presentCharacters, a macro without arguments), .name is a local variable and $name a global one. An unknown name or a syntax error gives Error. == compares exactly (numbers by value), ~= ignores case, contains looks for a text in a text, has looks for an item in a list separated by commas.");
         setValue(M_L.DESC_TEMPLATE_PLOT_INSTRUCTIONS, "Plot specifications and instructions for continuation.");
+        setValue(M_L.DESC_COMMAND_COPY_TARGET_LOREBOOK_PARAM, "The handle of the lorebook the copy goes into; the lorebook of the entry when omitted");
+        setValue(M_L.DESC_COMMAND_COPY_NAME_PARAM, "The name of the copy; the name of the original when omitted");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_ENTRY_PARAM, "The handle of the entry that stays and gets the other one");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_ENTRY_PARAM, "The handle of the entry that is merged in and then deleted");
+        setValue(M_L.DESC_COMMAND_MERGE_PAYLOAD_PARAM, "The text of the merged entry; when omitted the two texts one after the other");
+        setValue(M_L.DESC_COMMAND_MERGE_INTO_LOREBOOK_PARAM, "The handle of the lorebook that stays and gets the entries and subbooks of the other one");
+        setValue(M_L.DESC_COMMAND_MERGE_FROM_LOREBOOK_PARAM, "The handle of the lorebook that is merged in and then deleted; not the root lorebook");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY, "Copies a lore entry. Parameters: entry (handle), lorebook (handle), name.");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_LLM, "Makes a copy of the entry, with all its fields, keys, tags and activation settings, in the lorebook `lorebook` (the lorebook of the entry when left out), named `name` (the same name when left out). Use it to start a variant of an entry (an older or alternate version of a character) without retyping it. Changes the book.");
+        setValue(M_L.DESC_COMMAND_COPY_LORE_ENTRY_RETURN, "JSON with the new entry (handle, lorebook, number, name) and the problems of its text or filter, if any");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES, "Merges one lore entry into another and deletes it. Parameters: entry (handle), from (handle), payload.");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_LLM, "Merges the entry `from` into the entry `entry`: `entry` stays (its name, lorebook and settings) and gets the keys and the tags of both, its comment and `from`'s one after the other, and the text `payload` (when left out, the two texts one after the other; give a rewritten text that says each fact once when they overlap). Then `from` is deleted (to the trash). Use it for two entries about the same subject. Changes the book; the user is asked to confirm, an agent is covered by its destructive mode.");
+        setValue(M_L.DESC_COMMAND_MERGE_LORE_ENTRIES_RETURN, "JSON with the merged entry (handle, name), the deleted one (deleted, deletedName) and the problems of its text or filter, if any");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK, "Copies a lorebook with its entries. Parameters: lorebook (handle), name, parent (handle).");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_LLM, "Makes a new lorebook named `name` (the same name when left out) with a copy of every entry of the lorebook `lorebook`, and adds it as a subbook of `parent` (the root lorebook when left out). The subbooks of the original become subbooks of the copy too; they are not copied. Changes the book. Returns the handle of the copy.");
+        setValue(M_L.DESC_COMMAND_COPY_LOREBOOK_RETURN, "JSON with the copy (handle, number, name, subbooks), the handle it was copied from and the number of entries copied");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS, "Merges one lorebook into another and deletes it. Parameters: lorebook (handle), from (handle).");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "Merges the lorebook `from` into the lorebook `lorebook`: every entry of `from` moves to `lorebook` (the entries stay as they are: merge the duplicates afterwards with merge-lore-entries), the subbooks of `from` become subbooks of `lorebook`, and `from` is taken out of the lorebooks that had it and deleted (to the trash). The root lorebook can't be `from`. Changes the book; the user is asked to confirm, an agent is covered by its destructive mode.");
+        setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "JSON with the merged lorebook (handle, number, name, subbooks), the deleted one (deleted, deletedName) and how many entries were moved");
     }
 }

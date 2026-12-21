@@ -7,6 +7,7 @@ import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
 import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.service.*;
@@ -45,7 +46,9 @@ import java.util.Objects;
 /**
  * Creates or edits an agent. The system prompt of a new agent is blank, which means it follows the default (the prompt
  * of the user's settings, the one of the application settings, then {@code Defaults.agentPrompt()}): the default
- * is the placeholder of the field and the info popover fills it in to edit a copy. A new agent picks the book it works on (a book has at most one agent, and the book of an agent is not changed). The main
+ * is the placeholder of the field and the info popover fills it in to edit a copy. A new agent picks the book it works on, or the
+ * lorebook for a lorebook agent (a book or a lorebook has at most one agent, and the target of an agent is not changed); the
+ * commands of a lorebook agent are only those of the lorebooks. The main
  * model is the AI and the protocol of the first model profile; the other profiles, the models of its sub-agents, are edited in the
  * table of {@link AgentModelsEditor}.
  */
@@ -68,6 +71,9 @@ public class AgentDialog extends Dialog implements LLMInteract {
     private ManuscriptService manuscriptService;
 
     @Autowired
+    private LorebookService lorebookService;
+
+    @Autowired
     private AIService aiService;
 
     @Autowired
@@ -77,11 +83,14 @@ public class AgentDialog extends Dialog implements LLMInteract {
     private TokenizerService tokenizerService;
 
     private final Agent source;
+    // an agent of a lorebook, else of a book
+    private final boolean lorebooks;
     private Runnable onSave;
 
     private TextField nameField;
     private Checkbox enabledCheckbox;
     private ComboBox<Manuscript> manuscriptCombo;
+    private ComboBox<Lorebook> lorebookCombo;
     private ModelProtocolPicker modelPicker;
     private Checkbox imagesCheckbox;
     private Checkbox useOwnModelCheckbox;
@@ -108,11 +117,25 @@ public class AgentDialog extends Dialog implements LLMInteract {
      * @param agent the agent to edit, null for a new one
      */
     public AgentDialog(Agent agent) {
-        this.source = agent;
+        this(agent, agent != null && agent.isLorebookAgent());
     }
 
     public AgentDialog() {
-        this(null);
+        this(null, false);
+    }
+
+    /**
+     * A new agent.
+     *
+     * @param lorebooks whether it is the agent of a lorebook, else of a book
+     */
+    public AgentDialog(boolean lorebooks) {
+        this(null, lorebooks);
+    }
+
+    private AgentDialog(Agent agent, boolean lorebooks) {
+        this.source = agent;
+        this.lorebooks = lorebooks;
     }
 
     @PublicAPI(from = "1.4.0",
@@ -146,7 +169,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         FormLayout form = new FormLayout();
         form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1));
         form.setWidthFull();
-        form.add(nameField, enabledCheckbox, manuscriptCombo, modelPicker, imagesCheckbox, useOwnModelCheckbox);
+        form.add(nameField, enabledCheckbox, lorebooks ? lorebookCombo : manuscriptCombo, modelPicker, imagesCheckbox, useOwnModelCheckbox);
         form.add(destructiveCombo, batchModeCombo, languageCombo, maxRoundsField, maxSubagentsField, tokenBudgetField, contextLimitField, autoCompactField);
         form.add(modelsEditor);
         form.add(systemPromptField, compactionPromptField, instructionsField, sizeLabel, commandsEditor);
@@ -181,6 +204,11 @@ public class AgentDialog extends Dialog implements LLMInteract {
         manuscriptCombo.setRequiredIndicatorVisible(true);
         new BookLabels().apply(manuscriptCombo);
         manuscriptCombo.setWidthFull();
+
+        lorebookCombo = new ComboBox<>(loc.getValue(M_L.LABEL_LOREBOOK));
+        lorebookCombo.setRequiredIndicatorVisible(true);
+        lorebookCombo.setItemLabelGenerator(Lorebook::getName);
+        lorebookCombo.setWidthFull();
 
         modelPicker = new ModelProtocolPicker();
 
@@ -258,7 +286,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         instructionsField.setWidthFull();
         ResizableTextArea.install(loc, instructionsField, "180px");
 
-        commandsEditor = new AgentCommandsEditor();
+        commandsEditor = new AgentCommandsEditor(UIUtils.isPhone(), lorebooks);
         commandsEditor.setWidthFull();
         modelsEditor = new AgentModelsEditor();
 
@@ -311,11 +339,12 @@ public class AgentDialog extends Dialog implements LLMInteract {
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "defaultCompaction", type = String.class)})
     private void showDefaultPrompt() throws Exception {
-        defaultPrompt = StringUtils.defaultString(agentService.getDefaultSystemPrompt());
+        // the defaults of the user and of the application are written for the agents of books
+        defaultPrompt = StringUtils.defaultString(lorebooks ? loc.getDefaults().agentLorebookPrompt() : agentService.getDefaultSystemPrompt());
         systemPromptField.setPlaceholder(defaultPrompt);
         systemPromptField.setPopoverContent(TemplateHints.create(loc, systemPromptField, systemPromptField.getPopover(),
                 null, defaultPrompt));
-        defaultInstructions = StringUtils.defaultString(agentService.getDefaultInstructions());
+        defaultInstructions = lorebooks ? "" : StringUtils.defaultString(agentService.getDefaultInstructions());
         instructionsField.setPlaceholder(defaultInstructions);
         instructionsField.setPopoverContent(TemplateHints.create(loc, instructionsField, instructionsField.getPopover(),
                 null, defaultInstructions));
@@ -338,8 +367,13 @@ public class AgentDialog extends Dialog implements LLMInteract {
         try {
             showDefaultPrompt();
             Agent agent = isEdit() ? agentService.findForUser(source.getUuid()) : null;
+            if (lorebooks) {
+                loadLorebooks(agent);
+            }
             List<Manuscript> books = new ArrayList<>();
-            if (agent != null) {
+            if (lorebooks) {
+                // the field of the book is not shown
+            } else if (agent != null) {
                 books.add(agentService.findManuscript(agent));
             } else {
                 for (Manuscript manuscript : manuscriptService.findAllRegularForUser()) {
@@ -355,7 +389,9 @@ public class AgentDialog extends Dialog implements LLMInteract {
                 // the defaults of a new agent; the prompt stays blank and follows the default
                 destructiveCombo.setValue(DestructiveCommandMode.ASK);
                 commandsEditor.select(AgentCommandPreset.NON_DESTRUCTIVE);
-                if (books.size() == 1) {
+                if (lorebooks) {
+                    // told by loadLorebooks
+                } else if (books.size() == 1) {
                     manuscriptCombo.setValue(books.getFirst());
                 } else if (books.isEmpty()) {
                     Notification.warning(loc.getValue(M_L.MSG_AGENT_NO_FREE_BOOK));
@@ -365,8 +401,10 @@ public class AgentDialog extends Dialog implements LLMInteract {
 
             nameField.setValue(agent.getName());
             enabledCheckbox.setValue(agent.isEnabled());
-            manuscriptCombo.setValue(books.getFirst());
-            manuscriptCombo.setReadOnly(true);
+            if (!lorebooks) {
+                manuscriptCombo.setValue(books.getFirst());
+                manuscriptCombo.setReadOnly(true);
+            }
             AgentModelProfile main = agent.getMainProfile();
             if (main != null) {
                 AI ai = aiService.findAllForUser().stream()
@@ -427,7 +465,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
                     @APILocals(name = "e", type = RuntimeException.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
-        if (StringUtils.isBlank(nameField.getValue()) || manuscriptCombo.getValue() == null
+        if (StringUtils.isBlank(nameField.getValue()) || (lorebooks ? lorebookCombo.getValue() : manuscriptCombo.getValue()) == null
                 || (modelPicker.getAi() == null) != (modelPicker.getProtocol() == null)
                 || fieldInvalid(maxRoundsField) || fieldInvalid(maxSubagentsField) || fieldInvalid(tokenBudgetField) || fieldInvalid(contextLimitField) || fieldInvalid(autoCompactField)
                 || instructionsField.getValue().length() > AgentService.MAX_INSTRUCTIONS_LENGTH) {
@@ -442,7 +480,11 @@ public class AgentDialog extends Dialog implements LLMInteract {
             agent.setName(nameField.getValue());
             agent.setEnabled(enabledCheckbox.getValue());
             if (!isEdit()) {
-                agent.setManuscript(manuscriptCombo.getValue());
+                if (lorebooks) {
+                    agent.setLorebook(lorebookCombo.getValue());
+                } else {
+                    agent.setManuscript(manuscriptCombo.getValue());
+                }
             }
             applyMainProfile(agent);
             modelsEditor.applyTo(agent);
@@ -526,6 +568,44 @@ public class AgentDialog extends Dialog implements LLMInteract {
             returns = @APIReturn(type = ComboBox.class))
     ComboBox<Manuscript> getManuscriptCombo() {
         return manuscriptCombo;
+    }
+
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = ComboBox.class))
+    ComboBox<Lorebook> getLorebookCombo() {
+        return lorebookCombo;
+    }
+
+    /**
+     * The lorebooks a lorebook agent can work on: the one of the agent, or for a new agent those that have none yet (not the
+     * working copies of runs).
+     */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "agent", type = Agent.class)},
+            locals = {@APILocals(name = "lorebooks", type = List.class),
+                    @APILocals(name = "lorebook", type = Lorebook.class)})
+    private void loadLorebooks(Agent agent) throws Exception {
+        List<Lorebook> lorebooks = new ArrayList<>();
+        if (agent != null) {
+            lorebooks.add(agentService.findLorebook(agent));
+            lorebookCombo.setItems(lorebooks);
+            lorebookCombo.setValue(lorebooks.getFirst());
+            lorebookCombo.setReadOnly(true);
+            return;
+        }
+        for (Lorebook lorebook : lorebookService.findAllRegularForUser()) {
+            if (!lorebook.isDeleted() && agentService.findForLorebook(lorebook) == null) {
+                lorebooks.add(lorebook);
+            }
+        }
+        lorebooks.sort(Comparator.comparing(Lorebook::getName, loc.createLocaleComparator()));
+        lorebookCombo.setItems(lorebooks);
+        if (lorebooks.size() == 1) {
+            lorebookCombo.setValue(lorebooks.getFirst());
+        } else if (lorebooks.isEmpty()) {
+            Notification.warning(loc.getValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK));
+        }
     }
 
     @PublicAPI(from = "1.10.0",

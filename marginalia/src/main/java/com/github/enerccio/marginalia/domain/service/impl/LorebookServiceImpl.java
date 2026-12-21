@@ -62,6 +62,10 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
     @Lazy
     private TrashService trashService;
 
+    @Autowired
+    @Lazy
+    private AgentService agentService;
+
     /**
      * The lorebooks of a book an agent works on can't be changed, see {@link AgentRunService#checkNotLocked(Lorebook)}.
      */
@@ -75,7 +79,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
     }
 
     /**
-     * A soft deleted lorebook takes its entries (with their tags) and its tags with it. Books that include it as a
+     * A soft deleted lorebook takes its entries (with their tags), its tags and its lorebook agent with it. Books that include it as a
      * subbook only lose the link when it is purged.
      */
     @Override
@@ -89,6 +93,8 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
                 lorebookEntryService.delete(entry, false);
             }
             tagRelationService.deleteForObject(lorebook, false);
+            // a lorebook agent goes with its lorebook, as a book agent with its book
+            agentService.deleteForLorebook(lorebook, false);
         }
         return super.delete(lorebook, hard);
     }

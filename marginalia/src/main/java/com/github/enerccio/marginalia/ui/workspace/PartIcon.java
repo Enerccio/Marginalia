@@ -25,6 +25,9 @@ public enum PartIcon {
     /** A robot head with an antenna. */
     AGENTS("<rect x='5' y='8' width='14' height='11' rx='3'/><path d='M12 8V5M9 13v.01M15 13v.01M9.5 16.5h5'/>"
             + "<circle cx='12' cy='3.8' r='1'/>"),
+    /** A small robot head over an open book: the agents of the lorebooks. */
+    LOREBOOK_AGENTS("<rect x='7.5' y='3' width='9' height='7.5' rx='2'/><path d='M10.5 6.8v.01M13.5 6.8v.01'/>"
+            + "<path d='M12 15c-1.3-1.2-3.5-1.6-8-1.2v6.2c4.5-.4 6.7 0 8 1 1.3-1 3.5-1.4 8-1v-6.2c-4.5-.4-6.7 0-8 1.2zM12 15v6'/>"),
     /** A picture: the files of the user. */
     RESOURCES("<rect x='3.5' y='4.5' width='17' height='15' rx='2'/><circle cx='9' cy='10' r='1.8'/>"
             + "<path d='M3.5 17l5-4.5 4 3.5 3-2.5 5 4'/>"),

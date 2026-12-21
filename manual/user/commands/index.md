@@ -214,6 +214,10 @@ describes): the answer lists them and says what to do, `/revalidate-summaries` i
 | `/set-lorebook <lorebook> [name] [enabled]` | Renames a lorebook or switches it on or off. |
 | `/add-subbook <lorebook> <subbook>`, `/remove-subbook <lorebook> <subbook>` | Changes which lorebooks a lorebook contains; a lorebook can't contain itself. For an [agent](../agents.md), `/add-subbook` also brings back a lorebook it deleted or took out of its parent earlier (it names it by the handle it had), with its entries. |
 | `/delete-lorebook <lorebook>` | Deletes a lorebook with its entries (not the root). Asks first. |
+| `/copy-lore-entry <entry> [lorebook] [name]` | Makes a copy of an entry with its fields, tags and the data of extensions, in `lorebook` (the lorebook of the entry when none is given) and named `name` (the same name when none is given). |
+| `/merge-lore-entries <entry> <from> [payload]` | Merges the entry `from` into `entry` and deletes `from`: `entry` keeps its name and settings and gets the keys and tags of both, and the text `payload` (when none is given, the two texts one after the other). Asks first. |
+| `/copy-lorebook <lorebook> [name] [parent]` | Makes a new lorebook with a copy of every entry of `lorebook`, as a subbook of `parent` (the root when none is given). The subbooks of the original become subbooks of the copy, they are not copied. |
+| `/merge-lorebooks <lorebook> <from>` | Moves every entry and subbook of `from` into `lorebook` and deletes `from` (not the root). The entries stay as they are; merge the duplicates with `/merge-lore-entries`. Asks first. |
 
 ### Annotations
 

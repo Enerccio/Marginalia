@@ -15,12 +15,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The definition of an agent: an LLM that works on one manuscript on its own for a long time and calls commands as its
- * tools. An agent belongs to one manuscript (and the manuscript has at most one agent), what it does is an
- * {@link AgentRun}.
+ * The definition of an agent: an LLM that works on its own for a long time and calls commands as its tools. A <b>book
+ * agent</b> belongs to one manuscript, a <b>lorebook agent</b> to one lorebook with its subbooks (exactly one of the two is
+ * set, and a manuscript or a lorebook has at most one agent); what it does is an {@link AgentRun}.
  * <p>
- * The manuscript is a real column, the rest is configuration read only by whoever starts or shows the agent, so it is
- * stored as extended attributes.
+ * The manuscript and the lorebook are real columns, the rest is configuration read only by whoever starts or shows the
+ * agent, so it is stored as extended attributes.
  */
 @Entity
 @Table(name = "agents")
@@ -41,6 +41,12 @@ public class Agent extends ExtendableEntity {
     @JoinColumn(name = "manuscript_id")
     @CleanupReference(Policy.OWNED_BY)
     private Manuscript manuscript;
+
+    // a lorebook agent: the lorebook and its subbooks are what it works on; a soft deleted lorebook takes its agent with it
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lorebook_id")
+    @CleanupReference(Policy.OWNED_BY)
+    private Lorebook lorebook;
 
     /**
      * Models of the agent, the first one is the main one. At least the main one is needed to start a run.
@@ -179,6 +185,24 @@ public class Agent extends ExtendableEntity {
 
     public void setManuscript(Manuscript manuscript) {
         this.manuscript = manuscript;
+    }
+
+    /**
+     * The lorebook of a lorebook agent, null for a book agent. Lazy, like the manuscript.
+     */
+    public Lorebook getLorebook() {
+        return lorebook;
+    }
+
+    public void setLorebook(Lorebook lorebook) {
+        this.lorebook = lorebook;
+    }
+
+    /**
+     * Whether the agent works on a lorebook and its subbooks instead of a book.
+     */
+    public boolean isLorebookAgent() {
+        return lorebook != null;
     }
 
     public List<AgentModelProfile> getModelProfiles() {

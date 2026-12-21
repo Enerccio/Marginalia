@@ -68,8 +68,10 @@ public class DesktopWorkspace implements Workspace {
     private Component aiPartComponent;
 
     // the tab exists only for users who may use agents
-    private final AgentPart agentPart = new AgentPart(this);
+    private final AgentPart agentPart = new AgentPart(this, false, false);
     private Component agentPartComponent;
+    private final AgentPart lorebookAgentPart = new AgentPart(this, false, true);
+    private Component lorebookAgentPartComponent;
 
     private final ResourcesPart resourcesPart = new ResourcesPart(this);
     private Component resourcesPartComponent;
@@ -106,7 +108,7 @@ public class DesktopWorkspace implements Workspace {
 
     }
 
-    @PublicAPI(from = "1.10.0",
+    @PublicAPI(from = "1.12.1",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
                     @APILocals(name = "user", type = User.class),
@@ -127,6 +129,8 @@ public class DesktopWorkspace implements Workspace {
                     @APILocals(name = "aiTab", type = Tab.class),
                     @APILocals(name = "agentsTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "agentsTab", type = Tab.class),
+                    @APILocals(name = "lorebookAgentsTabHeader", type = HorizontalLayout.class),
+                    @APILocals(name = "lorebookAgentsTab", type = Tab.class),
                     @APILocals(name = "resourcesTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "resourcesTab", type = Tab.class),
                     @APILocals(name = "trashTabHeader", type = HorizontalLayout.class),
@@ -150,6 +154,7 @@ public class DesktopWorkspace implements Workspace {
         boolean agentsAllowed = agentService.isAllowed();
         if (agentsAllowed) {
             agentPartComponent = agentPart.create();
+            lorebookAgentPartComponent = lorebookAgentPart.create();
         }
         resourcesPartComponent = resourcesPart.create();
         trashPartComponent = trashPart.create();
@@ -208,11 +213,21 @@ public class DesktopWorkspace implements Workspace {
             HorizontalLayout agentsTabHeader = new HorizontalLayout();
             agentsTabHeader.setAlignItems(Alignment.CENTER);
             agentsTabHeader.setSpacing(true);
-            agentsTabHeader.add(PartIcon.AGENTS.create(), new Span(loc.getValue(M_L.LABEL_AGENTS)), agentPart.getAttentionBadge());
+            agentsTabHeader.add(PartIcon.AGENTS.create(), new Span(loc.getValue(M_L.LABEL_BOOK_AGENTS)), agentPart.getAttentionBadge());
 
             Tab agentsTab = tabs.add(agentsTabHeader, agentPartComponent);
             tabToComponent.put(agentsTab, agentPart);
             partsByKey.put("agents", agentPart);
+
+            HorizontalLayout lorebookAgentsTabHeader = new HorizontalLayout();
+            lorebookAgentsTabHeader.setAlignItems(Alignment.CENTER);
+            lorebookAgentsTabHeader.setSpacing(true);
+            lorebookAgentsTabHeader.add(PartIcon.LOREBOOK_AGENTS.create(), new Span(loc.getValue(M_L.LABEL_LOREBOOK_AGENTS)),
+                    lorebookAgentPart.getAttentionBadge());
+
+            Tab lorebookAgentsTab = tabs.add(lorebookAgentsTabHeader, lorebookAgentPartComponent);
+            tabToComponent.put(lorebookAgentsTab, lorebookAgentPart);
+            partsByKey.put("lorebook-agents", lorebookAgentPart);
         }
 
         HorizontalLayout resourcesTabHeader = new HorizontalLayout();
@@ -308,6 +323,7 @@ public class DesktopWorkspace implements Workspace {
         parts.put(aiPart, aiPartComponent);
         if (agentPartComponent != null) {
             parts.put(agentPart, agentPartComponent);
+            parts.put(lorebookAgentPart, lorebookAgentPartComponent);
         }
         parts.put(resourcesPart, resourcesPartComponent);
         parts.put(trashPart, trashPartComponent);
@@ -488,6 +504,7 @@ public class DesktopWorkspace implements Workspace {
         aiPart.refresh();
         if (agentPartComponent != null) {
             agentPart.refresh();
+            lorebookAgentPart.refresh();
         }
         resourcesPart.refresh();
         trashPart.refresh();

@@ -49,7 +49,8 @@ import java.util.function.Supplier;
  * The working copy of the book of the run, to read: a branch of its story part by part (as the agent has left it, or as it is
  * now while it works) and its lorebooks with their entries. It is a view, not a window of the book: nothing in it can be changed,
  * no backup of the copy is made and no plugin sees a book open. It is made when the tab is shown and when <b>Refresh</b> is
- * pressed, not while the run works.
+ * pressed, not while the run works. The copy of a lorebook agent has no story: the view shows only its lorebooks
+ * ({@link #setLorebooksOnly}).
  */
 @Configurable
 @Extendable
@@ -66,6 +67,8 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
     private Span noCopyLabel;
     private VerticalLayout content;
     private TabSheet tabs;
+    // the copy of a lorebook agent: no story to show
+    private boolean lorebooksOnly;
     private ComboBox<CopyBranch> branchBox;
     private VerticalLayout partsBox;
     private Grid<Row> loreGrid;
@@ -169,8 +172,11 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
         tabs = new TabSheet();
         tabs.setSizeFull();
         tabs.addThemeVariants(TabSheetVariant.LUMO_NO_PADDING);
-        tabs.add(loc.getValue(M_L.LABEL_STORY_PART), story);
+        tabs.add(loc.getValue(M_L.LABEL_STORY_PART), story).setVisible(!lorebooksOnly);
         tabs.add(loc.getValue(M_L.LABEL_LOREBOOKS), lore);
+        if (lorebooksOnly) {
+            tabs.setSelectedIndex(1);
+        }
 
         content = new VerticalLayout(tabs);
         content.setSizeFull();
@@ -186,6 +192,16 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
         add(header, noCopyLabel, content);
         expand(content);
         showContent(false);
+    }
+
+    /**
+     * Whether the copy is the one of a lorebook agent, which has no story; set before {@code create}.
+     */
+    @PublicAPI(from = "1.12.1",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "lorebooksOnly", type = boolean.class)})
+    public void setLorebooksOnly(boolean lorebooksOnly) {
+        this.lorebooksOnly = lorebooksOnly;
     }
 
     @PublicAPI(from = "1.4.0",

@@ -72,7 +72,7 @@ After logging in you see the workspace. The tabs on the left are the main areas 
 | **Inference Providers** | Connections to models. See [Inference providers](inference-providers.md).                                   |
 | **Resources**           | The files you uploaded, such as pictures of parts. See [Resources](resources.md).                           |
 | **Trash**               | What you deleted, until an administrator cleans up. Restore it from here. See [Trash](trash.md).            |
-| **Agents**              | (Experimental) Your agents, their runs and the results to review. Only for users who may use agents. See [Agents](agents.md). |
+| **Book agents**, **Lorebook agents** | (Experimental) Your agents of books and of lorebooks, their runs and the results to review. Only for users who may use agents. See [Agents](agents.md). |
 
 At the bottom are **Change Password**, **Logout** and, for administrators, **Admin**. Extensions may add more tabs
 and buttons.

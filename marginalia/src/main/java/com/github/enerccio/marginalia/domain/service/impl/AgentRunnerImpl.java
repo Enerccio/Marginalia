@@ -62,6 +62,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton, DisposableBean {
@@ -376,9 +377,10 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
         names.add(COMPACT);
         names.add(CLEAR_WORKSPACE);
         Set<String> allowed = agent == null ? Set.of() : CommandLinks.resolve(commandService.getCommands(), agent.getAllowedCommands());
+        Predicate<CommandDefinition> admit = CommandFunctions.admitted(agent);
         commandService.getCommands().stream()
                 .filter(definition -> allowed.contains(definition.commandName()) && definition.availableForAgent()
-                        && !definition.dataSeverity().isDestructive())
+                        && !definition.dataSeverity().isDestructive() && admit.test(definition))
                 .map(CommandDefinition::commandName).distinct().sorted().forEach(names::add);
         return names;
     }
@@ -2478,7 +2480,7 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             // the commands that send images to their own model take them from the files, whether this model sees them or not
             return CommandFunctions.create(commandService, allowed, agent.getDestructiveMode(), l -> localization.getValue(l), approval,
                             path -> files.readText(VirtualPath.parse(path)), commandResults,
-                            path -> files.readImage(VirtualPath.parse(path)).toAttachment(path), cage)
+                            path -> files.readImage(VirtualPath.parse(path)).toAttachment(path), cage, CommandFunctions.admitted(agent))
                     .and(fileSystemService.getFileTools(files, commandResults))
                     .and(inferenceServices.getFunctionRegistry().bind(ManualTools.class, new ManualToolsImpl(manualService)));
         }
@@ -2703,6 +2705,9 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                         "# Instructions of the author\n\n" + instructions.strip()));
             }
             parts.add(new SystemPart(AgentContext.Kind.NOTE, "Note of the runner", defaults().agentRunnerNote().strip()));
+            if (agent.isLorebookAgent()) {
+                parts.add(new SystemPart(AgentContext.Kind.NOTE, "Note about the lorebook", defaults().agentLorebookNote().strip()));
+            }
             if (run.isInteractive()) {
                 parts.add(new SystemPart(AgentContext.Kind.NOTE, "Note for a conversation", defaults().agentInteractiveNote().strip()));
             }

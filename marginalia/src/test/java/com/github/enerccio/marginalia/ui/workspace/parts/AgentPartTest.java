@@ -42,6 +42,9 @@ class AgentPartTest extends AgentTestBase {
     private UI ui;
     private User user;
     private AgentPart part;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.enerccio.marginalia.domain.service.LorebookService lorebookService;
     // the runs the buttons handed to the runner; a real runner would work on them and change their status meanwhile
     private final List<AgentRun> takenUp = new ArrayList<>();
     // the first messages the runner was given with a run, null for a run started without one
@@ -163,6 +166,31 @@ class AgentPartTest extends AgentTestBase {
 
     private String statusOf(Agent agent) {
         return part.statusText(agent);
+    }
+
+    @Test
+    void theBookAndTheLorebookAgentsAreInTabsOfTheirOwn() throws Exception {
+        Agent bookAgent = agent();
+        com.github.enerccio.marginalia.domain.model.impl.Lorebook lore = new com.github.enerccio.marginalia.domain.model.impl.Lorebook();
+        lore.setName("Realm");
+        lore.setSubbooks(new ArrayList<>());
+        lore = lorebookService.save(lore);
+        Agent loreAgent = new Agent();
+        loreAgent.setName(uniqueName("lore-agent"));
+        loreAgent.setLorebook(lore);
+        loreAgent.getModelProfiles().add(profile("overseer"));
+        loreAgent = agentService.save(loreAgent);
+        AgentPart lorebookPart = new AgentPart(null, false, true);
+        lorebookPart.create();
+        part.refresh();
+
+        assertThat(rows()).extracting(Agent::getId).containsExactly(bookAgent.getId());
+        assertThat(lorebookPart.getGrid().getDataProvider().fetch(new Query<>()).toList()).extracting(Agent::getId)
+                .containsExactly(loreAgent.getId());
+        assertThat(lorebookPart.getGrid().getColumns().stream().map(Grid.Column::getHeaderText).toList())
+                .startsWith("Agent ID", "Name", "Lorebook");
+        assertThat(lorebookPart.getName()).isEqualTo("Lorebook agents");
+        assertThat(part.getName()).isEqualTo("Book agents");
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl.commands;
 
+import com.github.enerccio.marginalia.domain.service.command.LorebookAgentCommands;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -27,7 +28,7 @@ import java.util.concurrent.CancellationException;
  * lorebook.
  */
 @Configurable
-public class SearchReplaceLoreEntryCommand {
+public class SearchReplaceLoreEntryCommand implements LorebookAgentCommands {
 
     static final String NAME = "search-replace-lore-entries";
 
