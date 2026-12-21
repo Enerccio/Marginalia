@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.command;
 
+import com.github.enerccio.marginalia.domain.service.agent.AgentCommandBundles;
 import com.github.enerccio.marginalia.domain.service.impl.commands.BuiltInCommands;
 import org.springframework.test.util.ReflectionTestUtils;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.llm.commons.domain.service.command.CommandDefinition;
+import com.github.enerccio.llm.commons.domain.service.impl.CommandBundleServiceImpl;
 import com.github.enerccio.llm.commons.domain.service.impl.CommandServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.Command;
 import com.github.enerccio.llm.commons.domain.traits.CommandParameter;
@@ -235,11 +237,15 @@ class CommandDispatchTest {
     void theCommandsOfTheApplicationAreRegisteredAtStartup() {
         BuiltInCommands builtIn = new BuiltInCommands();
         ReflectionTestUtils.setField(builtIn, "commandService", commands);
+        CommandBundleServiceImpl bundles = new CommandBundleServiceImpl();
+        ReflectionTestUtils.setField(builtIn, "commandBundleService", bundles);
         builtIn.install();
 
         assertThat(commands.getCommands("take-backup")).isNotEmpty();
         assertThat(commands.getCommands("get-book-info")).isNotEmpty();
         assertThat(commands.getCommands("hello-world")).isEmpty();
+        assertThat(bundles.getBundle(AgentCommandBundles.BOOK)).isNotNull();
+        assertThat(bundles.getBundle(AgentCommandBundles.LOREBOOK)).isNotNull();
     }
 
     // ---- stopping a run
