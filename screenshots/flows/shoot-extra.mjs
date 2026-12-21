@@ -43,7 +43,8 @@ await main(async ({ page }) => {
     await llm('/_queue', { status: 401, message: 'Incorrect API key provided.' });
     await showToasts(page);
     await press(page, 'Generate', { exact: false, wait: 300 });
-    await sleep(3000);
+    await page.getByText('rejected the API key').first().waitFor({ timeout: 60000 });
+    await sleep(1000);   // the notification slides in
     await snap(page, 'error-dialog', { clip: { x: 0, y: 790, width: 700, height: 142 } });
   });
 

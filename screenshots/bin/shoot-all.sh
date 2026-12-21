@@ -102,9 +102,11 @@ run shoot-export.mjs
 run plugin-chinese.mjs
 echo "=== annotated UI maps"
 SP="${PILLOW_PATH:-$SHOT_ROOT/.run/pil}"
-[ -d "$SP" ] || pip3 install --quiet --target "$SP" pillow
+[ -d "$SP" ] || python3 -m pip install --quiet --target "$SP" pillow
+# Pillow is built for one version of Python: take the first python3 that can load the one in the folder
+PY=python3; for p in $(which -a python3); do PYTHONPATH="$SP" "$p" -c 'from PIL import Image' 2>/dev/null && { PY="$p"; break; }; done
 mkdir -p out/maps && cp out/dev-ui-map-workspace-not-annotated.png out/dev-ui-map-book-not-annotated.png out/maps/ \
-  && PYTHONPATH="$SP" python3 ../tools/annotate_ui_maps.py --images out/maps \
+  && PYTHONPATH="$SP" "$PY" ../tools/annotate_ui_maps.py --images out/maps \
   && cp out/maps/dev-ui-map-workspace.png out/maps/dev-ui-map-book.png out/
 on 21-chaptermarker
 echo done
