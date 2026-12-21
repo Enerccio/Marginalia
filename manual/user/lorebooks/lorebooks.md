@@ -113,13 +113,17 @@ under another one, and drag the splitters between them.
   - **Delete** (bin icon) deletes the entry after confirming, and closes its tab.
 
   An entry is open in one tab at most: opening it again shows the tab it already has.
-- An **entry tab** has, from the top: the **Name**, the **Order** and **Enabled**; **Settings**, a panel you can fold,
+- An **entry tab** has, from the top: the **Name**, the **Order**, the **Content rating** and **Enabled**; **Settings**, a panel you can fold,
   with the rest of the settings of the entry (filtering mode and filter, insertion mode, activation context and parts,
   tags and negative tags, the range of parts, the recursion check boxes and the condition, see
-  [Entries & activation](entries.md)); then the **content** in a Markdown editor (each tab keeps whether it shows the text, the
+  [Entries & activation](entries.md)); then the [sections](entries.md#sections) of the content (the tabs and **Add section**) and the
+  **content** of the open section in a Markdown editor (each tab keeps whether it shows the text, the
   text and the preview, or the preview, also when the window is opened again), and the **note** beside it when
   **Show note** is checked. The eye opens the [activation preview](entries.md#preview-activation) for this entry. The bottom line shows the estimated tokens of the content and, in red, what is wrong with its
   template (it is saved anyway). Close a tab with its **×**.
+
+  ![An entry tab with two sections: the second one, Diary, rated Mature, is open](../../images/lorebook-fullscreen-sections.png)
+
 - **Images in entries.** Paste an image into the content, drop one on it or pick one with the image button of the toolbar
   (PNG, JPEG, GIF or WebP, up to 10 MB). It is stored with your files (the *Resources* tab) and the content gets a
   line like `![Map](resource:…)` where the cursor was; the preview shows the image, and the text in brackets is its caption.

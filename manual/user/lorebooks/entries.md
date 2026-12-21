@@ -64,7 +64,6 @@ The ⌄ button opens the details:
 | Field | |
 |---|---|
 | **Content** | The text that goes into the prompt. A [template](#templates-in-entries): it can use variables and macros. Can be split into [sections](#sections). |
-| **Content rating** | **General**, **Mature** or **Explicit**: how explicit the entry is. A model whose limit is lower never gets the entry, see [Ratings of entries and sections](lorebooks.md#ratings-of-entries-and-sections). |
 | **Filtering Mode** | **Keywords (any)**, **Keywords (all)**, **Text** or **Regex**, how *Filtering Text/Pattern* is matched. |
 | **Filtering Text/Pattern** | The filter, see [Filters](#filters). Empty means no filter. |
 | **Insertion Mode** | **In Lore Block** or **Before User Prompt**, see [Order and insertion](#order-and-insertion). |
@@ -98,7 +97,13 @@ line; the filter of the entry and everything else work on the text of the sectio
 - Without sections an entry has one unnamed section, its content; delete the sections down to one and the entry is
   plain again.
 
-In the list of entries the content of an entry with sections can't be edited inline: open the entry to edit it.
+The entry itself has a **Content rating** too (**General**, **Mature** or **Explicit**): a model whose limit is lower never gets
+the entry, see [Ratings of entries and sections](lorebooks.md#ratings-of-entries-and-sections). The sections and the rating of the
+entry are edited in the [full-screen editor](lorebooks.md#editing-in-full-screen) and in the small edit window of the
+[Lorebook tab of the story editor](../books/story-editor.md); in the list of entries the content of an entry with sections or a
+rating is only shown.
+
+![An entry with a second section, rated Mature, in the edit dialog of the story editor](../../images/lorebook-entry-sections.png)
 
 ## Activation
 

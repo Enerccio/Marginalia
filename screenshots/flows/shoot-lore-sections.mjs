@@ -2,7 +2,7 @@
 // editor and the full-screen lorebook editor. An entry gets a second section, nothing is saved.
 // Pictures: lorebook-entry-sections (the dialog), lorebook-fullscreen-sections (the editor).
 // State: 13-db-backup (a copy is discarded).
-import {dialog, idle, login, main, openBook, bookTab, openTab, press, section, sleep, snap, snapDialog} from '../lib/shot.mjs';
+import {DESKTOP, dialog, idle, login, main, openBook, bookTab, openTab, press, section, sleep, snap, snapDialog} from '../lib/shot.mjs';
 import {widenSidebar} from '../lib/story.mjs';
 
 const NAME = 'Diary';
@@ -13,11 +13,12 @@ const TEXT = 'Mizuki keeps a diary in Japanese that nobody in the valley can rea
 async function addSection(page, scope, content) {
   await scope.getByRole('button', { name: 'Add section', exact: true }).click();
   await idle(page, 700);
-  const name = scope.locator('vaadin-text-field[aria-label="Section name"] input');
+  const name = scope.locator('input[placeholder="Section name"]');
   await name.fill(NAME);
   await name.press('Enter');
   await idle(page, 500);
-  const rating = scope.locator('vaadin-combo-box[aria-label="Content rating"] input');
+  // the rating of the section: the combo box beside the name, in the same row
+  const rating = name.locator('xpath=ancestor::vaadin-text-field[1]/following-sibling::vaadin-combo-box[1]').locator('input');
   await rating.click();
   await rating.fill('Mature');
   await page.getByRole('option', { name: 'Mature', exact: true }).first().click().catch(() => rating.press('Enter'));
@@ -45,15 +46,18 @@ await main(async ({ page }) => {
     await idle(page, 1000);
     const d = dialog(page);
     await addSection(page, d, d.getByLabel('Content', { exact: true }).and(d.locator('textarea')).first());
-    await sleep(400);
+    // a taller window: the whole dialog without scrolling
+    await page.setViewportSize({ width: DESKTOP.width, height: 1200 });
+    await idle(page, 800);
     await snapDialog(page, 'lorebook-entry-sections');
+    await page.setViewportSize(DESKTOP);
+    await idle(page, 500);
     await press(d, 'Cancel', { wait: 600 });
   });
 
   await section(page, 'fullscreen', async () => {
-    await page.reload();
-    await idle(page, 1500);
-    await login(page);
+    await page.getByRole('button', { name: 'Exit', exact: true }).last().click();
+    await idle(page, 1000);
     await openTab(page, 'Lorebooks');
     await idle(page, 900);
     await page.getByRole('button', { name: 'Full-screen editor', exact: true }).click();

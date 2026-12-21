@@ -63,7 +63,7 @@ At the top of the dialog:
 | **Name** | Your name for the provider, shown when you pick a model for a book. Include the model, e.g. `OpenRouter - Claude Sonnet`. |
 | **Type** | The kind of API: **OpenAI Compatible**, or **Extension** for a provider that an [extension](extensions/index.md) brings (it is offered only while such an extension is loaded, e.g. [Google Gemini](extensions/google-genai.md) or [Anthropic Claude](extensions/anthropic.md)). The type can't be changed after the provider is created. |
 | **Provider** | Only for the type **Extension**: which extension's provider this is. Its own settings fill the *Per Type Settings* tab. |
-| **Content rating limit** | Empty (no limit), **General**, **Mature** or **Explicit**: lorebooks rated above it, and their sub lorebooks, are never sent to this model. See [Content ratings](lorebooks/lorebooks.md#content-ratings). A clone keeps the limit. |
+| **Content rating limit** | Empty (no limit), **General**, **Mature** or **Explicit**: lorebooks rated above it, and their sub lorebooks, are never sent to this model, nor the entries and the sections of entries rated above it. See [Content ratings](lorebooks/lorebooks.md#content-ratings). A clone keeps the limit. |
 
 ### Per Type Settings
 

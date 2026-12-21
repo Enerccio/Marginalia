@@ -100,12 +100,22 @@ await main(async ({ page }) => {
     const cell = page.locator('vaadin-grid-cell-content').filter({ hasText: /^$/ }).first();
     const row = page.locator('vaadin-text-field input').filter({ hasText: '' });
     const nameInput = page.locator('input').filter({ has: page.locator('xpath=.') });
-    const y = await page.evaluate(() => {
+    // the chevron (angle down) among the buttons of the row
+    const at = await page.evaluate(() => {
       const inp = [...document.querySelectorAll('vaadin-text-field')].find(f => f.value === 'Mizuki Hayashida');
-      return inp ? inp.getBoundingClientRect().y + inp.getBoundingClientRect().height / 2 : null;
+      if (!inp) return null;
+      const r = inp.getBoundingClientRect();
+      const y = r.y + r.height / 2;
+      const b = [...document.querySelectorAll('vaadin-button')].find(b => {
+        const br = b.getBoundingClientRect();
+        return Math.abs(br.y + br.height / 2 - y) < 12 && b.querySelector('[icon="fas:angle-down"]');
+      });
+      if (!b) return null;
+      const br = b.getBoundingClientRect();
+      return { x: br.x + br.width / 2, y: br.y + br.height / 2 };
     });
-    if (y == null) throw new Error('entry row not found');
-    await page.mouse.click(1757, y);
+    if (at == null) throw new Error('entry row not found');
+    await page.mouse.click(at.x, at.y);
     await sleep(1000);
     await page.evaluate(() => document.activeElement && document.activeElement.blur());
     await snap(page, 'lorebook');
