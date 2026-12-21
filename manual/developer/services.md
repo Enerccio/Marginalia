@@ -1,7 +1,7 @@
 ---
 label: Services
 order: 940
-verified: e0da0ccf9
+verified: 1cc6a6840
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/security/service
