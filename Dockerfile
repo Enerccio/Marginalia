@@ -16,7 +16,7 @@ COPY marginalia /build/marginalia
 RUN find /build/marginalia -type f ! -name pom.xml -delete \
     && find /build/marginalia -depth -type d -empty -delete
 
-FROM maven:3.9-eclipse-temurin-26 AS builder
+FROM maven:3.10.2-eclipse-temurin-27 AS builder
 
 WORKDIR /build/marginalia
 
