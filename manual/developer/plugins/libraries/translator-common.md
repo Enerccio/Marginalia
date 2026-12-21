@@ -4,7 +4,7 @@ order: 50
 covers:
   - marginalia/libs/translator-common
   - marginalia/plugins/reallang-translator/src/main/java
-verified: e0da0ccf9
+verified: 007269e92
 ---
 
 # translator-common
