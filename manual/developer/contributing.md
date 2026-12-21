@@ -1,7 +1,7 @@
 ---
 label: Contributing
 order: 870
-verified: e0da0ccf9
+verified: 6cd7cd336
 covers:
   - CONTRIBUTING.md
   - CLAUDE.md

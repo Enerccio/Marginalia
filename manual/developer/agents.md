@@ -41,7 +41,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/dialogs/agent
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/ui/widgets/WorkspaceBrowser.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/workspace/parts/AgentPart.java
-verified: e0da0ccf9
+verified: 6cd7cd336
 ---
 
 # Agents
