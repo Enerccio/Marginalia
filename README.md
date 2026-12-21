@@ -23,7 +23,7 @@ Marginalia は、大規模言語モデル（LLM）と共同で長編小説を書
 - ブラウザで動作します。サーバー（Docker）としても、デスクトップアプリとしても使え、OpenAI 互換 API
   （OpenAI、OpenRouter、LiteLLM、llama.cpp、LM Studio、Ollama、vLLM など）に対応しています。
 - 画面は日本語に翻訳済みです。ワークスペース下部の「言語」セレクターで日本語を選ぶと、設定がアカウントに保存され、
-  次回ログイン時にも使われます。ログイン画面は英語です。
+  次回ログイン時にも使われます。ログイン画面はブラウザの言語で表示されます。
 - インストール方法は下の [Installation](#installation) を、日本語のマニュアルは [enerccio.github.io/Marginalia/ja](https://enerccio.github.io/Marginalia/ja/) をご覧ください。
 
 ## Français
@@ -36,7 +36,7 @@ les réglages de prompt qui façonnent le style.
 - Il fonctionne dans le navigateur, comme petit serveur (Docker) ou comme application de bureau, avec n'importe quelle API
   compatible OpenAI (OpenAI, OpenRouter, LiteLLM, llama.cpp, LM Studio, Ollama, vLLM, etc.).
 - L'interface est traduite en français. Choisissez le français dans le sélecteur **Langue** en bas de l'espace de travail :
-  le choix est enregistré dans votre compte et réutilisé à la prochaine connexion. L'écran de connexion reste en anglais.
+  le choix est enregistré dans votre compte et réutilisé à la prochaine connexion. L'écran de connexion est dans la langue de votre navigateur.
 - Pour l'installation, voir [Installation](#installation) plus bas ; le manuel en français est ici : [enerccio.github.io/Marginalia/fr](https://enerccio.github.io/Marginalia/fr/).
 
 ## Español
@@ -50,7 +50,7 @@ los ajustes de prompt que dan forma al estilo.
   con OpenAI (OpenAI, OpenRouter, LiteLLM, llama.cpp, LM Studio, Ollama, vLLM y otras).
 - La interfaz está traducida al español. Elige el español en el selector **Idioma** de la parte inferior del espacio de
   trabajo: la elección se guarda en tu cuenta y se usa en el próximo inicio de sesión. La pantalla de inicio de sesión
-  siempre está en inglés.
+  aparece en el idioma de tu navegador.
 - Para la instalación, consulta [Installation](#installation) más abajo; el manual en español está aquí: [enerccio.github.io/Marginalia/es](https://enerccio.github.io/Marginalia/es/).
 
 ## Deutsch
@@ -64,7 +64,7 @@ halten, und die Prompt-Einstellungen, die den Stil prägen.
   OpenRouter, LiteLLM, llama.cpp, LM Studio, Ollama, vLLM und weitere).
 - Die Oberfläche ist ins Deutsche übersetzt. Wählen Sie Deutsch im Auswahlfeld **Sprache** am unteren Rand des
   Arbeitsbereichs: Die Wahl wird in Ihrem Konto gespeichert und bei der nächsten Anmeldung wieder verwendet. Die
-  Anmeldeseite ist immer auf Englisch.
+  Anmeldeseite erscheint in der Sprache Ihres Browsers.
 - Die Installation steht unten unter [Installation](#installation); das Handbuch auf Deutsch finden Sie hier: [enerccio.github.io/Marginalia/de](https://enerccio.github.io/Marginalia/de/).
 
 ## 한국어
@@ -76,7 +76,7 @@ Marginalia는 대규모 언어 모델(LLM)과 함께 장편 소설을 쓰기 위
 - 브라우저에서 동작하며, 작은 서버(Docker) 또는 데스크톱 앱으로 사용할 수 있고, OpenAI 호환 API(OpenAI, OpenRouter,
   LiteLLM, llama.cpp, LM Studio, Ollama, vLLM 등)를 지원합니다.
 - 화면은 한국어로 번역되어 있습니다. 작업 공간 하단의 **언어** 선택기에서 한국어를 고르면 설정이 계정에 저장되어 다음
-  로그인 때도 사용됩니다. 로그인 화면은 영어입니다.
+  로그인 때도 사용됩니다. 로그인 화면은 브라우저의 언어로 표시됩니다.
 - 설치 방법은 아래 [Installation](#installation)을, 한국어 매뉴얼은 여기에서 볼 수 있습니다: [enerccio.github.io/Marginalia/ko](https://enerccio.github.io/Marginalia/ko/).
 
 ## Italiano
@@ -89,7 +89,7 @@ prompt che danno forma allo stile.
 - Funziona nel browser, come piccolo server (Docker) o come app desktop, con qualsiasi API compatibile con OpenAI (OpenAI,
   OpenRouter, LiteLLM, llama.cpp, LM Studio, Ollama, vLLM e altre).
 - L'interfaccia è tradotta in italiano. Scegli l'italiano nel selettore **Lingua** in fondo all'area di lavoro: la scelta
-  viene salvata nel tuo account e usata di nuovo al prossimo accesso. La schermata di accesso è sempre in inglese.
+  viene salvata nel tuo account e usata di nuovo al prossimo accesso. La schermata di accesso è nella lingua del browser.
 - Per l'installazione vedi [Installation](#installation) più sotto; il manuale in italiano è qui: [enerccio.github.io/Marginalia/it](https://enerccio.github.io/Marginalia/it/).
 
 ## 简体中文
@@ -101,7 +101,7 @@ Marginalia 则负责管理其余的一切：分支的故事、世界设定（Lor
 - 它在浏览器中运行，可以作为小型服务器（Docker）或桌面应用使用，支持任何与 OpenAI 兼容的 API（OpenAI、OpenRouter、
   LiteLLM、llama.cpp、LM Studio、Ollama、vLLM 等）。
 - 简体中文界面由扩展 *Chinese localization* 提供：管理员在 *Admin → Extensions* 中加载它（见 [Extensions](#extensions)）后，
-  在工作区底部的**语言**选择器中选择「中文（简体）」，设置会保存到你的账户，下次登录时继续使用。登录界面始终为英文。
+  在工作区底部的**语言**选择器中选择「中文（简体）」，设置会保存到你的账户，下次登录时继续使用。登录界面使用浏览器的语言。
 - 安装方法见下方的 [Installation](#installation)；中文手册请见此处：[enerccio.github.io/Marginalia/zh](https://enerccio.github.io/Marginalia/zh/)。
 
 ## Features
@@ -110,7 +110,8 @@ Marginalia 则负责管理其余的一切：分支的故事、世界设定（Lor
   edit the generated text, mark chapters.
 - **Lorebooks** - world and character notes inserted into the prompt when they matter: activation by book tags,
   text or regex filters, insertion into the lore block or right before the instructions, lorebooks nested in
-  lorebooks. SillyTavern world info can be imported.
+  lorebooks. Entries can have sections, and content ratings keep lore from the models that should not get it. SillyTavern world
+  info can be imported, with characters renamed on the way.
 - **Templates and macros** - prompts are Handlebars templates with SillyTavern-compatible macros (`{{user}}`,
   `{{getvar}}`, `{{random}}`, `{{if}}`...), so imported lore keeps working.
 - **Summaries** - older parts of the story are condensed so long books fit in the context window.
@@ -121,10 +122,11 @@ Marginalia 则负责管理其余的一切：分支的故事、世界设定（Lor
 - **Languages** - the interface is available in English, Japanese, French, Spanish, German, Korean and Italian; every user
   picks their own language, and extensions can add more (Simplified Chinese is included as a plugin). The manual is translated
   into all of them, and so are the built-in prompts (a separate *Prompt language* setting).
+- **Notes** - a small wiki of your own, open beside anything you do, with links between pages and books.
 - **Published books** - share a read-only view of a book.
 - **Search and replace, commands** - search and replace in the story and in lorebooks (also with regular
   expressions), and a command line in the story editor with commands that read and change the book.
-- **Agents (experimental)** - a model works on a book on its own, on a copy, through the same commands; you follow it in a console,
+- **Agents (experimental)** - a model works on a book or a lorebook on its own, on a copy, through the same commands; you follow it in a console,
   review what it changed and take over what you want. Needs the permission *Agents* (administrators have it).
 - **Permissions** - an administrator decides per user who creates models, uses the help assistant or uses agents.
 - **Extensions** - plugins add features at runtime (chapter markers, lorebook version history, AI reviews, side

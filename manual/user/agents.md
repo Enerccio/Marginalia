@@ -510,7 +510,7 @@ Every command ticked adds its definition to every request, so a role is also the
 
 ## On a phone
 
-The phone layout has an **Agents** tab in the drawer, for users who may use agents, with the count of the agents that need you beside its name. Each agent is a card with its name, its state and the buttons of the table (they wrap onto more lines). The windows - the console, the review, the agent's settings - fill the screen, and the review shows the table above the detail of the item. Everything works as on the desktop, only smaller. The console is laid out for a thumb:
+The phone layout has the **Book agents** and **Lorebook agents** tabs in the drawer, for users who may use agents, with the count of the agents that need you beside their names. Each agent is a card with its name, its state and the buttons of the table (they wrap onto more lines). The windows - the console, the review, the agent's settings - fill the screen, and the review shows the table above the detail of the item. Everything works as on the desktop, only smaller. The console is laid out for a thumb:
 
 ![The Agents tab on a phone](../images/phone-agents.png)
 
@@ -525,7 +525,7 @@ The phone layout has an **Agents** tab in the drawer, for users who may use agen
 - **The message box is one line** with the **Send** and **Attach image** icons beside it. The **command line** (the terminal icon) is hidden until you open it, so the keyboard does not cover the transcript for nothing. The messages of the transcript use the whole width.
 - **Tables are lists of cards**: a run, a checkpoint, a command of the agent's settings, an item of the review each show their name and state with the details under it and their buttons below, in place of columns. The files of the workspace show their size under the name, and the toolbar of the workspace is icons. The context table keeps the number, name and tokens; the type and share of a part are under the text of the part you pick.
 
-- **The top bar shows who waits for you.** While the drawer is closed, a red number in the top bar (next to the title of the open part) counts the agents that need you, as the badge on the **Agents** tab does in the drawer; tap it to go to the **Agents** tab. It is hidden when nobody waits, while the drawer is open and in the Agents tab itself.
+- **The top bar shows who waits for you.** While the drawer is closed, a red number in the top bar (next to the title of the open part) counts the agents that need you, as the badges on the **Book agents** and **Lorebook agents** tabs do in the drawer; tap it to go to the tab of the agents that wait (the book agents first). It is hidden when nobody waits, while the drawer is open and in the two tabs themselves.
 - **Swipe between the parts.** A swipe sideways over the content goes to the next part of the drawer (swipe to the left) or the previous one (to the right). It does nothing with the drawer open or while the application locks the navigation, and a touch that starts in a text field, a table or anything that scrolls sideways is left to it.
 
 For long work with the transcript or the review a larger screen is still more comfortable.

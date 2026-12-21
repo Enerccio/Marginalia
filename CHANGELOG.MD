@@ -16,7 +16,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `AgentCommandBundles.admitted(commandBundleService, agent)` (`CommandFunctions.forAgent(..., admit)` takes the filter);
   `LorebookAgentCommands` suites are the defaults of the lorebook bundle.
 - **Clear ended runs.** The closed panel of the runs has a button that closes all the runs that ended at once.
-
 - **Global notes.** A button in the corner of every screen opens your own notes beside whatever is open (the page and its
   dialogs make room for them; from the bottom on a phone; the width you drag them to is remembered). The notes are a small
   wiki: a page is shown to read with its `[[links]]` to follow and the pages that link to it, with tabs to edit it, to list
@@ -83,6 +82,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the names of the formats and of their templates in the Export dialog and the settings follow the interface. Names an
   import gives a lorebook or an entry that has none are in the user's language. Plugins: `ExportTemplate.label` is a
   `LocalizationKey`.
+
+### Fixed
+
+- **Keyboard shortcuts**: the table in the settings starts with the actions of the story editor again, not with those of its menus.
 
 ## [1.12.0] - 2026-12-14
 

@@ -49,6 +49,12 @@ class KeyBindingsTest extends MarginaliaTestBase {
     }
 
     @Test
+    void theActionsOfTheEditorAreListedBeforeThoseOfTheMenu() {
+        assertThat(ShortcutRegistry.getActions().stream().map(ShortcutAction::getId).toList())
+                .containsSubsequence(MarginaliaShortcuts.STORY_NEW_TURN, MarginaliaShortcuts.STORY_SEARCH, MarginaliaShortcuts.STORY_SEARCH_REPLACE);
+    }
+
+    @Test
     void navigationActionsHaveDefaultsThatTheBrowserDoesNotKeep() {
         KeyBindings bindings = KeyBindings.of(null);
         assertThat(bindings.get(MarginaliaShortcuts.STORY_COMMAND_BAR)).isEqualTo("/");

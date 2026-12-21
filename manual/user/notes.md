@@ -16,7 +16,7 @@ browsed and written the same way, and a link can lead from one to the other.
 The round button with the sticky note opens your global notes beside whatever you are doing: the book list, the story
 editor, a settings dialog. The page and its dialogs make room for them, so you can read a note and write at the same time.
 The same button closes them again. Drag the edge of the notes to make them wider or narrower; the width is remembered in
-your browser. On a phone the notes slide up from the bottom of the screen.
+your browser. On a phone the notes slide up from the bottom of the screen, and the button is hidden while the drawer with the tabs is open.
 
 The first time you open them you see the **Main page**, which is created empty for you: a good place for links to the pages
 you use most.

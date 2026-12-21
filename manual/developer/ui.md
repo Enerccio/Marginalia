@@ -699,7 +699,9 @@ page (`service.find(id)`) and wraps them in a `BackendTableItem` subclass. It al
 `GlobalNotesWidget` (added by `Main` after the workspace) is a round button in the bottom left corner that opens the user's
 global notes in a drawer on the right side of the window; the page and its dialogs make room for it
 (`JavascriptLibrary.resizableSideDrawer` of the platform), the width the user drags it to is kept in the browser, and on a
-phone it slides up from the bottom. The drawer holds a `PagesBrowser` (`ui.components.pages`) of the namespace `null`: a page
+phone it slides up from the bottom. The button steps aside for the panel of the runs and the help assistant's button
+(`JavascriptLibrary.keepClearOf` with both selectors); the last button of the desktop sidebar leaves its corner free
+(`MarginaliaCssStyles.BESIDE_GLOBAL_NOTES`), and the stylesheet hides it while the drawer of the phone workspace is open. The drawer holds a `PagesBrowser` (`ui.components.pages`) of the namespace `null`: a page
 to read (rendered, with its `[[links]]` and its backlinks), to edit, the list of all pages and a search over all the user's
 pages. `PageLinkHelper` suggests pages, the global notes and books when `[[` is typed, `PageImages` shows the pictures of a page
 under its text. The Story Notes plugin shows a `PagesBrowser` of the namespace of a book; a plugin can show one for any object

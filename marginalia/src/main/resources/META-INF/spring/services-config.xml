@@ -369,7 +369,10 @@
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.ToolServiceImpl" />
 
-    <bean class="com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry" />
+    <!-- before the menu registry: the key bindings table lists the actions in the order of registration, those of the menu items last -->
+    <bean id="marginaliaShortcuts" class="com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts" init-method="install" />
+
+    <bean class="com.github.enerccio.marginalia.ui.menu.StoryMenuRegistry" depends-on="marginaliaShortcuts" />
 
     <!-- the built in text styles of the books (the plain look and the book style), registered when the context starts -->
     <bean class="com.github.enerccio.marginalia.domain.styles.PartStyleRegistry" />
@@ -432,8 +435,6 @@
 
     <!-- the books and parts of the runs (Runs names no story class) -->
     <bean class="com.github.enerccio.marginalia.domain.service.impl.BookRunScope" init-method="install" />
-
-    <bean class="com.github.enerccio.marginalia.ui.shortcuts.MarginaliaShortcuts" init-method="install" />
 
     <bean class="com.github.enerccio.marginalia.domain.templates.StoryMacros" init-method="install" />
 </beans>

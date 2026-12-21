@@ -516,8 +516,8 @@ The window of the Knowledge and State Trackers is an entry of the panel too: clo
   takes it out of the list. A generation of the story and the runs you stopped are not kept.
 - On a computer you can move the panel by its grip (⋮ at its left); it stays where you leave it in this browser. In the lower half of
   the page it grows upwards when you open it, as in its corner, and it is always kept inside the page. When it stands where the round
-  button of the [help assistant](../administration/help-assistant.md) is (over a book both are in the bottom left corner), the button moves aside
-  and comes back when the place is free.
+  button of the [global notes](../notes.md) or of the [help assistant](../administration/help-assistant.md) is (over a book all are in the
+  bottom left corner), the buttons move aside and come back when the place is free.
 
 When a run you started ends after its page was closed, another open page of yours sends its [notification](../account.md#notifications)
 (for the runs that have one, such as the rewrite of the summaries).

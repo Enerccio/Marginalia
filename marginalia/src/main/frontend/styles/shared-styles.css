@@ -1455,6 +1455,13 @@ vaadin-dialog-overlay.agent-console-phone .help-message-user {
     box-shadow: var(--lumo-box-shadow-m);
 }
 
+/* the last button of the sidebar leaves the corner to the button of the notes */
+.beside-global-notes {
+    align-self: stretch;
+    margin-block-start: var(--lumo-space-s);
+    margin-inline-start: calc(var(--lumo-size-xl) + var(--lumo-space-m));
+}
+
 .global-notes-panel {
     position: fixed;
     top: 0;
@@ -1567,6 +1574,11 @@ html.global-notes-open .help-root > .help-panel:not([popover]) {
         bottom: calc(var(--lumo-size-xl) + var(--lumo-space-l));
         width: var(--lumo-size-l);
         height: var(--lumo-size-l);
+    }
+
+    /* the open drawer of the workspace has its own buttons down there */
+    html:has(vaadin-app-layout[drawer-opened][overlay]) .global-notes-fab {
+        display: none;
     }
 
     .global-notes-handle {

@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.ui.components;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.utils.BuildInfo;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
@@ -23,8 +24,8 @@ import org.springframework.beans.factory.annotation.Configurable;
  * ({@link PagesBrowser} of the namespace {@code null}) in a drawer at the right side of the window, which the page and the
  * dialogs make room for, so it splits the window with whatever is open. The drawer starts at a fifth of the window and keeps
  * the width the user drags it to (in the browser); on a phone it slides up from the bottom instead. The button opens and
- * closes it. While a dialog is open the button and the drawer stay usable above it, and the button steps aside when the help
- * assistant's button (which moves to the left then) would cover it.
+ * closes it. While a dialog is open the button and the drawer stay usable above it. The button steps aside when the panel of the
+ * runs or the help assistant's button (which moves to the left while a dialog is open) would cover it.
  */
 @Configurable(preConstruction = true)
 public class GlobalNotesWidget extends Div {
@@ -90,7 +91,7 @@ public class GlobalNotesWidget extends Div {
         ElementUtil.setIgnoreParentInert(getElement(), true);
         JavascriptLibrary.keepOnTopOfDialogs(getElement());
         JavascriptLibrary.resizableSideDrawer(panel.getElement(), handle.getElement(), BuildInfo.current().setting("globalNotesWidth"));
-        JavascriptLibrary.keepClearOf(getElement(), fab.getElement(), ".help-fab");
+        JavascriptLibrary.keepClearOf(getElement(), fab.getElement(), ".help-fab, ." + CssStyles.RUN_CORNER);
         roomFor(attachEvent.getUI().getPage());
     }
 

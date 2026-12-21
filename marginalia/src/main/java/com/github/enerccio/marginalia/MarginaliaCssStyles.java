@@ -236,4 +236,6 @@ public final class MarginaliaCssStyles {
     public static final String GLOBAL_NOTES_OPEN = "global-notes-open";
     public static final String GLOBAL_NOTES_HANDLE = "global-notes-handle";
     public static final String GLOBAL_NOTES_HEADER = "global-notes-header";
+    /** A button of the sidebar in the corner of the global notes button, which it leaves room for. */
+    public static final String BESIDE_GLOBAL_NOTES = "beside-global-notes";
 }

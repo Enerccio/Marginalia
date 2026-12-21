@@ -35,7 +35,7 @@ to it. The tab you are on fills the whole screen and its name is shown in the to
 ![The phone workspace with the drawer open](../images/phone-workspace-drawer.png)
 
 The drawer has the same tabs as the desktop - *Books*, *Lorebooks*, *Settings*, *Protocols*, *Inference Providers*,
-*Agents* (only for users who may use [agents](agents.md#on-a-phone)), *Resources* and *Trash* - and, for an administrator,
+*Book agents* and *Lorebook agents* (only for users who may use [agents](agents.md#on-a-phone)), *Resources* and *Trash* - and, for an administrator,
 *Admin* (the button of the desktop is a tab here). At the bottom are the **Language** selector, **Change Password** and **Logout**. Extensions may add buttons, but only
 to the places they know on the phone, see [Extensions](#extensions).
 
@@ -164,7 +164,7 @@ The story tab is one column of parts. The differences from the [story editor](bo
 ## Administration
 
 An administrator has the tab **Admin** in the drawer, with the same tabs as the [desktop page](administration/index.md) in a row you scroll sideways:
-*Users*, *Database Backups*, *Cleanup*, *Resource Files*, *Help assistant*, *Agents*, *Update* and *Extensions*. The lists (users, backups, extensions) are
+*Users*, *Database Backups*, *Cleanup*, *Resource Files*, *Help assistant*, *Agents*, *Agent commands*, *Update* and *Extensions*. The lists (users, backups, extensions) are
 cards with their buttons under the text, and the toolbars wrap onto a second line. Installing an extension (*Load Extension*) and uploading a database backup open the file chooser of the phone. Other users do not get the tab.
 
 ![The users of the Admin tab on a phone](../images/phone-admin-users.png)

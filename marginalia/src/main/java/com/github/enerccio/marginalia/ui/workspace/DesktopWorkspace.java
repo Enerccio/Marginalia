@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.workspace;
 
+import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.UserService;
@@ -386,7 +387,8 @@ public class DesktopWorkspace implements Workspace {
 
         if (onLogout != null) {
             logoutButton = new Button(loc.getValue(M_L.LABEL_LOGOUT), Solid.SIGN_OUT_ALT.create());
-            logoutButton.setWidthFull();
+            // the button of the global notes stands in the corner left of it
+            logoutButton.addClassName(MarginaliaCssStyles.BESIDE_GLOBAL_NOTES);
             logoutButton.addClickListener(e -> onLogout.run());
             footer.add(logoutButton);
         }
