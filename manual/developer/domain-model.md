@@ -784,6 +784,7 @@ extend `ExtendableEntity`. The services are in [Services](agents.md#the-services
 |---|---|
 | `name`, `enabled` | Real columns. A disabled agent can't start a run. |
 | `manuscript` | Column `manuscript_id`, `@CleanupReference(OWNED_BY)` and nullable (the cleanup nulls it before the purge). A manuscript has at most one agent (checked by `AgentService.save`) and the manuscript of an agent is not changed. |
+| `lorebook` | Column `lorebook_id` (V36), `OWNED_BY`, nullable: a **lorebook agent** (`isLorebookAgent()`) works on the lorebook and its subbooks instead of a book. An agent has either a manuscript or a lorebook, never both; a lorebook has at most one agent, which is not moved to another lorebook. |
 | `modelProfiles` | Extended attribute (a JSON array, `inject`): `AgentModelProfile` (`role`, `aiUuid`, `protocolUuid`, `description`, `tools`, `contextCap`, `concurrency`). The first one is the main model, the others are what it can delegate to. The AI and protocol are named by uuid and looked up when the agent runs (`AgentService.resolveProfile`, only the AIs and protocols the user can use), nothing keeps an AI from being purged while a profile names it. |
 | `systemPrompt`, `instructions` | Extended attributes. The instructions ("agents.md") are written by the user and are capped (`AgentService.MAX_INSTRUCTIONS_LENGTH`). |
 | `allowedCommands` | Extended attribute: the names of the commands the agent is offered, nothing else. |

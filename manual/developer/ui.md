@@ -59,7 +59,7 @@ flowchart TB
 | `ui.workspace.parts`, `.admin` | The workspace tabs and the admin panels. |
 | `ui.dialogs` | Entity dialogs, the book window and generic dialogs. |
 | `ui.dialogs.manuscript` | The tabs of the book window (`ManuscriptDialogPart`). |
-| `ui.components` | Larger reusable components: `LorebookView`, `PhoneLorebookView`, `LorebookPreview`, `InvalidExtensionsWarning`, `HelpAssistantWidget`, `RunCorner` and `PageRuns`, `RunsOnPage` and `LoreChangesOnPage`, `TreantTree`, `MessageImages`, `PartView`, `ThreadCopyRequestAttributes`. |
+| `ui.components` | Larger reusable components: `LorebookView`, `PhoneLorebookView`, `LorebookPreview`, `InvalidExtensionsWarning`, `HelpAssistantWidget`, `RunCorner` and `PageRuns`, `RunsOnPage` and `LoreChangesOnPage`, `TreantTree`, `MessageImages`, `PartView`, `ThreadCopyRequestAttributes`, `GlobalNotesWidget` (see [The global notes](#the-global-notes)); `ui.components.pages`: `PagesBrowser`, `PageLinkHelper`, `PageImages`. |
 | `ui.widgets` | Small reusable widgets, among them `TrashGrid` (see [Trash](#trash)) and `WindowRun` (the request of a window the author waits in as a run of the panel, see [the runs](services.md#the-runs-and-what-they-hold)). |
 
 ## The shell, routes and login
@@ -143,7 +143,8 @@ This shape is deliberate:
   variable names (`menu`, `toolbar`, `detailLayout`) are what make a class easy to extend.
 
 Dialogs (`AIDialog`, `ProtocolDialog`, `UserDialog`, `LorebookDialog`, `ManuscriptDialog`...) extend Vaadin's `Dialog`
-but follow the same pattern: construct with the entity, call `create()`, then `open()`.
+but follow the same pattern: construct with the entity, call `create()`, then `open()`. The models are edited in `MarginaliaAIDialog`, the platform's `AIDialog`
+with Marginalia's own fields (the content rating limit of the model, `ContentGate`).
 
 ### The workspace
 
@@ -247,8 +248,9 @@ check - the administrator-only services call `AdminGuard.requireAdmin()` themsel
 
 ### The agents tab
 
-`AgentPart` (`ui.workspace.parts`, a `WorkspaceComponent` like the others) is a table of the agents of the user (a card for each on the phone,
-`new AgentPart(workspace, true)`): the name, the book, the status of the unfinished run (`MarginaliaLocalization.getAgentRunStatus`) and when the newest run started (`AgentRunService.findForAgent`), with filter fields for the name and the book (every word must be contained, `AgentPart.containsWords`; a `ListDataProvider` filter), sortable columns (the phone has the `Sort` selector, `sortBy`), and a row of
+`AgentPart` (`ui.workspace.parts`, a `WorkspaceComponent` like the others) is a table of the agents of the user (a card for each on the phone):
+the workspace has two, **Book agents** and **Lorebook agents** (`new AgentPart(workspace, phone, lorebooks)`, `isLorebooks()`; the agents of
+books or of lorebooks). It shows the name, the book (the lorebook), the status of the unfinished run (`MarginaliaLocalization.getAgentRunStatus`) and when the newest run started (`AgentRunService.findForAgent`), with filter fields for the name and the book (every word must be contained, `AgentPart.containsWords`; a `ListDataProvider` filter), sortable columns (the phone has the `Sort` selector, `sortBy`), and a row of
 buttons whose visibility follows the status of the run (**Start** with *Start immediately* / *Start in console*, **Resume**, **Pause**,
 **Pause now**, **Stop**, the console, **Review changes**, **Edit**, **Clone**, **Delete**). They call `AgentRunService` and `AgentRunner`; the
 refusals of the service (`IllegalStateException`, `SecurityException`, `IllegalArgumentException`) are shown as a warning with the text of the
@@ -690,6 +692,27 @@ page (`service.find(id)`) and wraps them in a `BackendTableItem` subclass. It al
 | `ChartJs` | A [Chart.js](https://www.chartjs.org/) chart: `setChartConfig(json)` takes a Chart.js configuration (`type`, `data`, `options`) as JSON and draws it responsively into the element (height 320px, the `chart-js` style). Used by `TokenUsageDialog` (doughnut of the prompt sections, bar chart of the payload messages), opened from *Token Usage* in the part menu of the desktop and phone story editors, and by the statistics windows (`StatisticCharts`). |
 | `TrashGrid` | Deleted objects with a restore button and a button that deletes parts and entries for good, see [Trash](#trash). |
 | `Notification` | `Notification.success(...)` / `warning(...)` / `error(...)` with Marginalia's durations and variants; an error stays until the user closes it (its duration is ignored). |
+
+### The global notes
+
+`GlobalNotesWidget` (added by `Main` after the workspace) is a round button in the bottom left corner that opens the user's
+global notes in a drawer on the right side of the window; the page and its dialogs make room for it
+(`JavascriptLibrary.resizableSideDrawer` of the platform), the width the user drags it to is kept in the browser, and on a
+phone it slides up from the bottom. The drawer holds a `PagesBrowser` (`ui.components.pages`) of the namespace `null`: a page
+to read (rendered, with its `[[links]]` and its backlinks), to edit, the list of all pages and a search over all the user's
+pages. `PageLinkHelper` suggests pages, the global notes and books when `[[` is typed, `PageImages` shows the pictures of a page
+under its text. The Story Notes plugin shows a `PagesBrowser` of the namespace of a book; a plugin can show one for any object
+of its own. See [Domain model](domain-model.md#page-the-notes).
+
+### Editing a lore entry
+
+Both editors of an entry, `LorebookEntryEditDialog` (the small dialog of the Lorebook tab of the story editor) and
+`LorebookEntryEditor` (a tab of the full-screen lorebook editor), edit the content one section at a time: a `LoreSectionsBar`
+(`ui.widgets`) above the text shows a tab per section with its name, its content rating (`ContentRatingSelect`), buttons to
+move and delete it, and **Add section**; an entry without sections shows only the button. The text field edits the open
+section (`getOpenSection()` of the editor), the bar reports a change of the list (`onChange`) and of the open section
+(`onSelect`). The entry's own rating is a `ContentRatingSelect` beside the name. `LorebookView` and `PhoneLorebookView` edit
+the content inline only for an entry with one section; for the others the inline field is read only and points to the editors.
 
 ### Trash
 

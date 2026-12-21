@@ -1,0 +1,72 @@
+// The sections of a lore entry, each with its own content rating: the small edit dialog of the Lorebook tab of the story
+// editor and the full-screen lorebook editor. An entry gets a second section, nothing is saved.
+// Pictures: lorebook-entry-sections (the dialog), lorebook-fullscreen-sections (the editor).
+// State: 13-db-backup (a copy is discarded).
+import {dialog, idle, login, main, openBook, bookTab, openTab, press, section, sleep, snap, snapDialog} from '../lib/shot.mjs';
+import {widenSidebar} from '../lib/story.mjs';
+
+const NAME = 'Diary';
+const TEXT = 'Mizuki keeps a diary in Japanese that nobody in the valley can read. Its last pages are about Tomáš: what she '
+  + 'could not tell him, and why she stays.';
+
+/** Adds a section to the open entry inside `scope`: its name, the rating Mature and (when the content field is given) its text. */
+async function addSection(page, scope, content) {
+  await scope.getByRole('button', { name: 'Add section', exact: true }).click();
+  await idle(page, 700);
+  const name = scope.locator('vaadin-text-field[aria-label="Section name"] input');
+  await name.fill(NAME);
+  await name.press('Enter');
+  await idle(page, 500);
+  const rating = scope.locator('vaadin-combo-box[aria-label="Content rating"] input');
+  await rating.click();
+  await rating.fill('Mature');
+  await page.getByRole('option', { name: 'Mature', exact: true }).first().click().catch(() => rating.press('Enter'));
+  await idle(page, 500);
+  if (content) {
+    await content.click();
+    await content.fill(TEXT);
+    await content.press('Tab');
+    await idle(page, 500);
+  }
+}
+
+await main(async ({ page }) => {
+  await login(page);
+
+  await section(page, 'entry-dialog', async () => {
+    await openBook(page);
+    await bookTab(page, 'Story');
+    await widenSidebar(page, 700);
+    // the second tab of that name: the first is the Lorebook tab of the book window
+    await page.getByRole('tab', { name: 'Lorebook', exact: true }).nth(1).click();
+    await idle(page, 900);
+    await page.locator('vaadin-grid-cell-content').filter({ hasText: 'Mizuki Hayashida' })
+      .locator('vaadin-button[title="Edit entry"]').first().click();
+    await idle(page, 1000);
+    const d = dialog(page);
+    await addSection(page, d, d.getByLabel('Content', { exact: true }).and(d.locator('textarea')).first());
+    await sleep(400);
+    await snapDialog(page, 'lorebook-entry-sections');
+    await press(d, 'Cancel', { wait: 600 });
+  });
+
+  await section(page, 'fullscreen', async () => {
+    await page.reload();
+    await idle(page, 1500);
+    await login(page);
+    await openTab(page, 'Lorebooks');
+    await idle(page, 900);
+    await page.getByRole('button', { name: 'Full-screen editor', exact: true }).click();
+    await idle(page, 1500);
+    const d = dialog(page);
+    await page.getByRole('button', { name: 'Open in new tab' }).nth(3).click();        // Mizuki Hayashida
+    await idle(page, 1500);
+    await addSection(page, d, null);
+    // the text of the new section, in the editor of the content (a text area while it is edited)
+    const content = d.locator('textarea:visible').last();
+    await content.click();
+    await content.fill(TEXT);
+    await idle(page, 900);
+    await snap(page, 'lorebook-fullscreen-sections');
+  });
+});

@@ -173,6 +173,8 @@ To add one: implement `Migration`, register the bean in the `migrations` list of
 | V32 | `V32__gpu_lock_always_steps.sql` | New ordered join table `gpu_lock_always_steps` (`lock_id`, `step_id`, `ordinal`): the steps a [GPU lock](https://enerccio.github.io/llm-vaadin-commons/gpu-locks/#the-model) runs before every job, whether the GPU holds it or not (`GpuLock.alwaysSteps`). Copied into the platform's test schema as `V2__gpu_lock_always_steps.sql`. |
 | V33 | `V33__resource_extended.sql` | `resources.extendedContent` and `_fulltext`: a `Resource` is an `ExtendableEntity`, extensions keep their own data about a file in its attributes (`_fulltext` stays empty, files are not searched). |
 | V34 | `V34__gpu_card_arbiter.sql` | The card arbiter of a GPU (gpu-control's `/gpu/lease`, through which programs that share the card take turns): `gpus.arbiter_url` and `arbiter_token` (encrypted with the key of the installation); what the card must hold for a lock: `gpu_locks.card_models` (models of the `llama-server` router) and `card_containers`. |
+| V35 | `V35__pages.sql` | New table `pages` (`Page`, the notes: `title`, `objectUuid` (the namespace: a book's uuid, `null` for the global notes), `root`, the owner `userId`, extended content and `_fulltext`) with the index `ix_pages_namespace` (`userId`, `objectUuid`, `is_deleted`, `title`). |
+| V36 | `V36__lorebook_agents.sql` | `agents.lorebook_id` (nullable) with the index `ix_agents_lorebook`: a lorebook agent works on a lorebook and its subbooks instead of a book. |
 
 ### Rules
 

@@ -211,6 +211,12 @@ agents takes the book from the scope and does not go through the workspace or th
 (a part, a lorebook, an entry) is found with `CommandScope.of(context).resolveMessage(uuid)` and its siblings, which keep the command inside the book.
 Use the services for data; they check ownership of the current user.
 
+A command that reads or writes lore keeps to the content rating limit of its caller, `CommandScope.of(context).getRatingLimit()`
+(`null` for the user at the command bar): the lorebooks above it are not there for it (`ContentGate.visible`), of the entries it reads
+only those `visibleAt(limit)` and their text `getText(limit)`, and it writes a section by its name and leaves the sections it does not
+see as they are. The lorebook commands of the application do this in `LorebookReadSupport` / `LorebookWriteSupport` (the `Lore` of a
+call), see [The scope](index.md#the-scope).
+
 ## Failing
 
 A synchronous command can throw; the caller gets a `CommandException` with the exception as its cause. `fail` does the same

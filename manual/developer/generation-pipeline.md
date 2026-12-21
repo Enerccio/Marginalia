@@ -158,7 +158,9 @@ Skipped when the book has no lorebook. Otherwise:
 1. **Collect lorebooks**: the book's lorebook and, breadth-first, all its sub-lorebooks. Deleted and disabled
    lorebooks are skipped together with their sub-lorebooks, and so are the lorebooks rated above the content rating limit of
    the AI of the generation (`collectLorebooks(root, ai)`, see `ContentGate`); each lorebook is used once, so cycles are harmless. Each
-   is loaded with `LorebookService.fillEntries` (entries with their effective tags) and detached.
+   is loaded with `LorebookService.fillEntries` (entries with their effective tags) and detached. The entries rated above that limit are dropped, and every other
+   entry keeps only the sections of its content the limit allows (`LorebookEntry.limitTo`: a view that can't be saved); an entry with no
+   section left is dropped too. From here on the text of an entry is the text of those sections (`getText(null)`), joined by an empty line.
 2. **Order entries** of all collected lorebooks by `ordinal` (ascending), then by creation time.
 3. **Activate** each entry - an entry is active when all of these hold:
 

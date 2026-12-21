@@ -246,6 +246,12 @@ An agent sees only the lorebooks of its working copy that all of its models may 
 strictest limit (`ContentGate.strictest`) of the AIs of all its profiles, and of the model of the book when `useAgentModel` is off. The copy keeps the
 ratings (`rating` is written by `marshalLorebooks` and read by `importLorebooks`), the hidden lorebooks stay in it untouched, so the merge finds no change
 of them. `rating` is one of the `MergeDiff.LOREBOOK_FIELDS`: a lorebook the agent made (`/copy-lorebook` rates it) is taken over with its rating.
+The same holds for entries and the sections of their content: the commands see only the entries `visibleAt` the limit and their visible sections,
+write through the section names (`set-lore-section`, `rename-lore-section`, `delete-lore-section`; `update-lore-entry` with one visible section), and
+leave the hidden sections as they are, so the merge finds no change of them. An entry is compared by its `rating`, the list of its `sections` and
+each section (`MergeDiff.SECTION` + name: the text, editable in the review; `MergeDiff.SECTION_RATING` + name), so the user takes sections over one by one
+(`AgentMergeServiceImpl.setSections`: a taken section field sets that section, a new one is added at the end; when `sections` is taken, the
+list is put in the order of the copy and a section it does not name is removed).
 See [Commands](commands/index.md) for the cage.
 
 ## Lorebook agents

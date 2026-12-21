@@ -246,6 +246,7 @@ flowchart TB
     Main["Main (route /)<br/>LoginCheckRoute"] --> WS["DesktopWorkspace"]
     Main --> HW["HelpAssistantWidget<br/>robot button and chat"]
     Main --> RC["RunCorner<br/>panel of the runs"]
+    Main --> GN["GlobalNotesWidget<br/>the global notes"]
     Viewer["Viewer (route /view)<br/>read-only published books"]
     WS --> MP["ManuscriptPart<br/>Books"]
     WS --> LP["LorebookPart"]
@@ -273,7 +274,9 @@ flowchart TB
   `HelpAssistantWidget` (the round robot button with the chat panel, hidden while the
   [help assistant](services.md#the-help-assistant) is off). The classes of the UI describe themselves to the assistant's model
   through `LLMInteract`, see [Letting the help assistant see the UI](ui.md#letting-the-help-assistant-see-the-ui). After it
-  the `RunCorner`, the panel of the runs of the user (see [UI](ui.md), `FloatingWindow`, `PageRuns`, `RunCorner`).
+  the `RunCorner`, the panel of the runs of the user (see [UI](ui.md), `FloatingWindow`, `PageRuns`, `RunCorner`), and the `GlobalNotesWidget`, the
+  button and drawer of the user's global notes (see [The global notes](ui.md#the-global-notes)). After the login the language of the
+  session becomes the one of the user's settings; a user who never chose one keeps the language of the browser the login page was in.
 - `DesktopWorkspace` holds the left-hand tabs. Each tab is a `WorkspaceComponent` (`create`, `refresh`, `onTabSwitched`,
   `onTabClosed`) and is `Restorable` (it stores and restores its own state).
 - Opening a book opens `ManuscriptDialog`, whose tabs are `ManuscriptDialogPart`s. The story editor

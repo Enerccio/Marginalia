@@ -192,14 +192,15 @@ or prefix rather than replace where you can.
 `onMethodEnter` runs before the body with the method's own arguments, so a decorator can change what the method is about to
 store. The Lore Updater shows a book's own version of a lore entry in the text field of the book's Lore tab and keeps its
 edits away from the entry: `createEntryDetailLayout` (on leave) puts the version into `payloadField`, and `saveEntry` (on
-enter) takes a changed text into the book's data and puts the entry's stored text back before the view saves it:
+enter) takes a changed text into the book's data and puts the entry's stored text back before the view saves it (the versions
+follow the first section of the content, `MainText` of the plugin; the other sections are left as they are):
 
 ```java
 LorebookEntry entry = context.getMethodArgument("entry", LorebookEntry.class);
 LorebookEntry stored = lorebookEntryService.findForUser(entry.getUuid());
-if (!Objects.equals(stored.getPayload(), entry.getPayload())) {   // the text changed, not another field
-    keepInBook(entry.getPayload());
-    entry.setPayload(stored.getPayload());                         // the view stores the entry as it was
+if (!Objects.equals(MainText.of(stored), MainText.of(entry))) {   // the text changed, not another field
+    keepInBook(MainText.of(entry));
+    MainText.set(entry, MainText.of(stored));                      // the view stores the entry as it was
 }
 ```
 
