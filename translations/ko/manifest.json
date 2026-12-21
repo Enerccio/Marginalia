@@ -469,6 +469,12 @@
       "source_sha": "fabaace8a9bc37013a4a22b05672dab4c86683f02d3b913eb222ac068e8e78db",
       "translated_at": "2026-11-30T10:04:15Z"
     },
+    "user/notes.md": {
+      "chunks": 1,
+      "model": "haiku",
+      "source_sha": "80a53c36d3062b497c49dcb255bfab437a91da62e4ebbeca50cce9803a274a50",
+      "translated_at": "2026-12-21T15:05:07Z"
+    },
     "user/phone.md": {
       "chunks": 2,
       "model": "haiku",
