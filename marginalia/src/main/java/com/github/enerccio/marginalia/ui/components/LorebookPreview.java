@@ -452,7 +452,7 @@ public class LorebookPreview extends VerticalLayout implements LLMInteract {
         return open;
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = VerticalLayout.class),
             parameters = {@APIParameter(name = "row", type = LorebookPreview.Row.class)},
             locals = {@APILocals(name = "details", type = VerticalLayout.class),

@@ -801,7 +801,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
      * where the entry is used and the note. The first three are added to the layout, the others (to go under the content)
      * are returned. See {@link #createEntryDetailLayout}.
      */
-    @PublicAPI(from = "1.10.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = List.class),
             parameters = {@APIParameter(name = "detailsLayout", type = VerticalLayout.class),
                     @APIParameter(name = "entry", type = LorebookEntry.class)},
@@ -1043,7 +1043,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         return row;
     }
 
-    @PublicAPI(from = "1.10.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),

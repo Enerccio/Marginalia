@@ -286,7 +286,7 @@ public class PhoneWorkspace implements Workspace {
      * The tab of the agents, for a user who may use them: the same part as the desktop's, with a card for each agent, and the
      * count of the agents that need the user beside the name.
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "tab", type = Tab.class),
                     @APILocals(name = "lorebookTab", type = Tab.class)})

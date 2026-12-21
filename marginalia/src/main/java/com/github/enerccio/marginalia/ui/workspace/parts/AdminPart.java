@@ -107,7 +107,7 @@ public class AdminPart implements WorkspaceComponent {
         this.resourceGarbagePanel = new ResourceGarbagePanel(phone);
     }
 
-    @PublicAPI(from = "1.11.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "tabSheet", type = TabSheet.class),
                     @APILocals(name = "usersTab", type = Tab.class),

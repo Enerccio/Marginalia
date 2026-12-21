@@ -109,7 +109,7 @@ public class DesktopWorkspace implements Workspace {
 
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
                     @APILocals(name = "user", type = User.class),

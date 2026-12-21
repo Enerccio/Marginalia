@@ -202,7 +202,7 @@ public class AgentCommandsEditor extends VerticalLayout {
     }
 
     /** The commands of the bundle of the agent (Admin → Agent commands); none when the bundles can't be read. */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = Predicate.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private Predicate<CommandDefinition> bundleMembers() {
@@ -214,7 +214,7 @@ public class AgentCommandsEditor extends VerticalLayout {
         }
     }
 
-    @PublicAPI(from = "1.10.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "byName", type = Map.class),
                     @APILocals(name = "single", type = Set.class),

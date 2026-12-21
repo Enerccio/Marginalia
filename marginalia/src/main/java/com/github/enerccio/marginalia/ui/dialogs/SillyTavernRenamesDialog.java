@@ -83,7 +83,7 @@ public class SillyTavernRenamesDialog extends Dialog {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "addButton", type = Button.class),
                     @APILocals(name = "announce", type = Checkbox.class),
@@ -120,7 +120,7 @@ public class SillyTavernRenamesDialog extends Dialog {
     /**
      * Adds an empty row, Enter in its fields imports.
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = SillyTavernRenamesDialog.Row.class),
             locals = {@APILocals(name = "from", type = ComboBox.class),
                     @APILocals(name = "to", type = TextField.class),
@@ -162,7 +162,7 @@ public class SillyTavernRenamesDialog extends Dialog {
         return row;
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "announce", type = boolean.class)},
             locals = {@APILocals(name = "list", type = List.class),

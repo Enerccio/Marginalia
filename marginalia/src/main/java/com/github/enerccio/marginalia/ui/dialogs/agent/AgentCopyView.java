@@ -197,7 +197,7 @@ public class AgentCopyView extends VerticalLayout implements LLMInteract {
     /**
      * Whether the copy is the one of a lorebook agent, which has no story; set before {@code create}.
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "lorebooksOnly", type = boolean.class)})
     public void setLorebooksOnly(boolean lorebooksOnly) {

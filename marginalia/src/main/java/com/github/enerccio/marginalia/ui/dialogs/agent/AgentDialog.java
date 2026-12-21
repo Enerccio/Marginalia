@@ -570,7 +570,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
         return manuscriptCombo;
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = ComboBox.class))
     ComboBox<Lorebook> getLorebookCombo() {
         return lorebookCombo;
@@ -580,7 +580,7 @@ public class AgentDialog extends Dialog implements LLMInteract {
      * The lorebooks a lorebook agent can work on: the one of the agent, or for a new agent those that have none yet (not the
      * working copies of runs).
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "agent", type = Agent.class)},
             locals = {@APILocals(name = "lorebooks", type = List.class),

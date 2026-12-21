@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-22
+
 ### Added
 
 - **Agent commands (Admin).** A new tab maps commands to the kinds of agents: Book agents (every command by default) and
@@ -1098,7 +1100,8 @@ Initial release.
   Side Query plugins.
 - Docker image (amd64, arm64), WAR and desktop archives for five targets.
 
-[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.12.0...HEAD
+[Unreleased]: https://github.com/Enerccio/Marginalia/compare/v1.13.0...HEAD
+[1.13.0]: https://github.com/Enerccio/Marginalia/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/Enerccio/Marginalia/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/Enerccio/Marginalia/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/Enerccio/Marginalia/compare/v1.9.0...v1.10.0

@@ -172,7 +172,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     /**
      * The name of the section of the content the editor shows (the one its text editor edits).
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = String.class))
     public String getOpenSection() {
         return openSection;
@@ -305,7 +305,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         onChanged.run();
     }
 
-    @PublicAPI(from = "1.8.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "header", type = HorizontalLayout.class),
                     @APILocals(name = "contentColumn", type = VerticalLayout.class),
@@ -912,7 +912,7 @@ public class LorebookEntryEditor extends VerticalLayout {
      * @param after run after a save, before the dialog is told
      * @return whether it was saved
      */
-    @PublicAPI(from = "1.10.0",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "getter", type = Function.class),
                     @APIParameter(name = "setter", type = BiConsumer.class),

@@ -212,13 +212,13 @@ public class AgentPart implements WorkspaceComponent {
     /**
      * Whether the tab has the agents of lorebooks, else those of books.
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = boolean.class))
     public boolean isLorebooks() {
         return lorebooks;
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = LocalizationKey.class))
     private LocalizationKey title() {
         return lorebooks ? M_L.LABEL_LOREBOOK_AGENTS : M_L.LABEL_BOOK_AGENTS;
@@ -227,7 +227,7 @@ public class AgentPart implements WorkspaceComponent {
     /**
      * What the agents of the tab work on, the header of its column and filter.
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = LocalizationKey.class))
     private LocalizationKey targetLabel() {
         return lorebooks ? M_L.LABEL_LOREBOOK : M_L.LABEL_BOOK;
@@ -784,7 +784,7 @@ public class AgentPart implements WorkspaceComponent {
         refreshGrid();
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "found", type = List.class),
                     @APILocals(name = "ids", type = Set.class),

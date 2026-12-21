@@ -182,7 +182,7 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
         return manuscriptCombo;
     }
 
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = ComboBox.class))
     ComboBox<Lorebook> getLorebookCombo() {
         return lorebookCombo;
@@ -191,7 +191,7 @@ public class AgentCloneDialog extends Dialog implements LLMInteract {
     /**
      * A clone of a lorebook agent works on another lorebook: the lorebooks without an agent.
      */
-    @PublicAPI(from = "1.12.1",
+    @PublicAPI(from = "1.13.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "lorebooks", type = List.class),
                     @APILocals(name = "lorebook", type = Lorebook.class)})
