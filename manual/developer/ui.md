@@ -260,7 +260,7 @@ the next login); a count of the agents that wait for the user is in the tab and,
 off when `AgentService.canCreate()` is false. The dialogs (the editor of an agent with the roles of commands and the models for sub-agents, the
 console, the review of the result, the checkpoints...) are in `ui.dialogs.agent`; **they are described in [Agents](agents.md#the-screens)**,
 with the services they call. The administrator's settings of agents are `AgentSettingsPanel` (`ui.workspace.parts.admin`, the *Agents* tab of
-*Admin*: the default system prompt and compaction prompt of the application, and whether agents may send a message to a URL).
+*Admin*: the default system prompt and compaction prompt of the application, and whether agents may send a message to a URL). The *Agent commands* tab is `CommandBundlesPanel` (same package): a tab per command bundle of the platform's `CommandBundleService`, a check box per command (a value other than the default is the administrator's choice, `setChoice`; linked commands change together) and a reset button.
 
 The settings of the `AGENTS` permission are edited by `AgentsPermissionComponent`, see [Permissions dialog](#permissions-dialog).
 
