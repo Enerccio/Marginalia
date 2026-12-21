@@ -254,4 +254,26 @@ class SillyTavernEntryConverterTest {
         assertThat(SillyTavernEntryConverter.unsupportedSettings(entry("{\"probability\": 100, \"position\": 1}"))).isNull();
         assertThat(SillyTavernEntryConverter.unsupportedSettings(entry("{\"useProbability\": false, \"probability\": 10}"))).isNull();
     }
+
+    @Test
+    void namesToOfferForRenaming() {
+        JsonObject root = entry("""
+                {"entries": [
+                  {"uid": 2, "comment": "Bob", "key": ["bob", "/b.b/i", "Carl"], "characterFilter": {"names": ["Dana"]}},
+                  {"uid": 1, "comment": " Alice ", "key": "Alice, Ally"}
+                ]}
+                """);
+
+        assertThat(SillyTavernEntryConverter.entries(root)).extracting(e -> e.get("uid").getAsInt()).containsExactly(1, 2);
+        assertThat(SillyTavernEntryConverter.names(root)).containsExactly("Alice", "Ally", "Bob", "Carl", "Dana");
+    }
+
+    @Test
+    void parseRefusesWhatIsNotWorldInfo() {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> SillyTavernEntryConverter.parse(gson, "{}"))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> SillyTavernEntryConverter.parse(gson, " "))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

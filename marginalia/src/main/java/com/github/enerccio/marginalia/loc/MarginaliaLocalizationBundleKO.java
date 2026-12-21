@@ -910,6 +910,10 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "로어 항목의 섹션 설정");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "로어 항목의 섹션 이름 변경");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "로어 항목의 섹션 삭제");
+        setValue(M_L.LABEL_RENAME_NAMES, "이름 바꾸기");
+        setValue(M_L.LABEL_OLD_NAME, "원래 이름");
+        setValue(M_L.LABEL_ADD_RENAME, "이름 바꾸기 추가");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "바뀐 이름을 모델에 알리기");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "에이전트 명령");
         setValue(M_L.LABEL_OFFERED, "제공");
 
@@ -1584,6 +1588,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "이 모델에는 로어를 보낼 수 없습니다. 로어북의 등급이 모델의 콘텐츠 등급 한도보다 높습니다.");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "섹션 %s와(과) 그 내용을 삭제할까요?");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "섹션 %s(항목 %s)을(를) 삭제할까요?");
+        setValue(M_L.MSG_RENAME_NAMES, "새 로어북에서 바꿀 이름입니다. 원래 이름은 항목의 이름, 키, 내용에서 온전한 단어로 나오는 모든 곳(대소문자 무관)에서 바뀝니다. 파일을 그대로 가져오려면 목록을 비워 두세요.");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s의 예전 이름은 %1$s였습니다. %1$s라고 나오면 %2$s를 뜻합니다. 이름은 %2$s로 쓰세요.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");

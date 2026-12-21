@@ -452,10 +452,10 @@
       "translated_at": "2026-12-21T16:23:49Z"
     },
     "user/lorebooks/import-export.md": {
-      "chunks": 1,
-      "model": "haiku",
-      "source_sha": "e04e6abb562e8fe8fa29bc0493face91ad5a2c26a3a24ca63a05598d470026ee",
-      "translated_at": "2026-11-13T22:59:29Z"
+      "chunks": 2,
+      "model": "sonnet",
+      "source_sha": "9811c7cfb16a08a43dfac50f8567562c50025bd4c08652dadca97a5c038bf028",
+      "translated_at": "2026-12-21T18:49:35Z"
     },
     "user/lorebooks/index.md": {
       "chunks": 1,

@@ -59,6 +59,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `createEntryDetailLayout` (`LoreSectionsBar.addSelectListener`). The plugins that read lore follow the sections (the lore
   updater versions the first section and shows its bar only while that one is open, the Lorebook VCS keeps the sections and the rating in its revisions, the lore
   generator writes into the open section).
+- **Renaming characters while importing SillyTavern world info.** After the upload, a **Rename names** window takes old
+  name → new name pairs (the old name picked from the names of the file or typed); the import changes them as whole words
+  in the name of the lorebook and in the names, keys, contents and character filters of the entries, and, unless switched
+  off, adds an entry for each rename that tells the model the old name (brought in by either name). API:
+  `LorebookService.importFromSillytavern(json, name, NameRenames)`, `utils.NameRenames`, `SillyTavernRenamesDialog`,
+  `SillyTavernEntryConverter.parse` / `entries` / `keys` / `names`.
 
 ### Changed
 

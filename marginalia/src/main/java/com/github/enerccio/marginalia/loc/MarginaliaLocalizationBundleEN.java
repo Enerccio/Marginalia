@@ -910,6 +910,10 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Set a section of a lore entry");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Rename a section of a lore entry");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Delete a section of a lore entry");
+        setValue(M_L.LABEL_RENAME_NAMES, "Rename names");
+        setValue(M_L.LABEL_OLD_NAME, "Old name");
+        setValue(M_L.LABEL_ADD_RENAME, "Add rename");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Tell the model about the renames");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Agent commands");
         setValue(M_L.LABEL_OFFERED, "Offered");
 
@@ -1584,6 +1588,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "None of the lore may be sent to this model: the lorebooks are rated above its content rating limit.");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "Delete the section %s and its text?");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Delete the section %s of the entry %s?");
+        setValue(M_L.MSG_RENAME_NAMES, "Names to change in the new lorebook: each old name is replaced wherever it stands as a whole word (in any case) in the names, keys and contents of the entries. Leave the list empty to import the file as it is.");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s was called %1$s before. Whenever %1$s is mentioned, it means %2$s; call them %2$s.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");

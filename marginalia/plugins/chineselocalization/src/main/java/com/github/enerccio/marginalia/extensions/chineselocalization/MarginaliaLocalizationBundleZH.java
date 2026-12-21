@@ -911,6 +911,10 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "设置世界书条目的段落");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "重命名世界书条目的段落");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "删除世界书条目的段落");
+        setValue(M_L.LABEL_RENAME_NAMES, "重命名名称");
+        setValue(M_L.LABEL_OLD_NAME, "原名称");
+        setValue(M_L.LABEL_ADD_RENAME, "添加重命名");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "告知模型重命名");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "代理命令");
         setValue(M_L.LABEL_OFFERED, "提供");
 
@@ -1585,6 +1589,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "不能向此模型发送任何世界书内容：世界书的分级高于其内容分级上限。");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "删除段落 %s 及其文本？");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "删除段落 %s（条目 %s）？");
+        setValue(M_L.MSG_RENAME_NAMES, "要在新世界书中更改的名称:每个原名称在条目的名称、关键词和内容中作为完整单词出现的地方(不区分大小写)都会被替换。若要按原样导入文件,请将列表留空。");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s 以前叫 %1$s。凡是提到 %1$s,指的都是 %2$s;请称其为 %2$s。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");

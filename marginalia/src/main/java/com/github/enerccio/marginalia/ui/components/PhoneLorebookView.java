@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.ui.dialogs.SillyTavernRenamesDialog;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
 import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
@@ -340,7 +341,11 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
             importItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_IMPORT_LOREBOOK), _ ->
                     openImportDialog(loc.getValue(M_L.LABEL_IMPORT_LOREBOOK), lorebookService::importLorebook));
             importItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_IMPORT_FROM_SILLYTAVERN), _ ->
-                    openImportDialog(loc.getValue(M_L.LABEL_IMPORT_FROM_SILLYTAVERN), lorebookService::importFromSillytavern));
+                    openImportDialog(loc.getValue(M_L.LABEL_IMPORT_FROM_SILLYTAVERN), (json, name) -> {
+                        // the names to change come before the import
+                        SillyTavernRenamesDialog.show(json, name, this::showImported);
+                        return null;
+                    }));
             importItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_IMPORT_FROM_ARCHIVE), _ -> openArchiveImportDialog());
             importItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_IMPORT_FROM_OTHER_USER), _ ->
                     SharedImportDialog.forLorebooks(loc, lorebookService, this::showImported).open());
@@ -557,7 +562,9 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
                 }
                 Lorebook importedLorebook = importer.importLorebook(jsonContent, fileName);
                 dialog.close();
-                showImported(importedLorebook);
+                if (importedLorebook != null) {
+                    showImported(importedLorebook);
+                }
             } catch (IllegalArgumentException | JsonParseException e) {
                 Notification.warning(loc.getValue(M_L.MSG_INVALID_LOREBOOK_FILE));
             } catch (Exception e) {

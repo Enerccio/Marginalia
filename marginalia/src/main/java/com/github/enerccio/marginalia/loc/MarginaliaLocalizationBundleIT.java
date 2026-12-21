@@ -911,6 +911,10 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Imposta una sezione di una voce di lore");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Rinomina una sezione di una voce di lore");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Elimina una sezione di una voce di lore");
+        setValue(M_L.LABEL_RENAME_NAMES, "Rinomina nomi");
+        setValue(M_L.LABEL_OLD_NAME, "Vecchio nome");
+        setValue(M_L.LABEL_ADD_RENAME, "Aggiungi ridenominazione");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Informa il modello delle ridenominazioni");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandi degli agenti");
         setValue(M_L.LABEL_OFFERED, "Offerto");
 
@@ -1585,6 +1589,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "Niente del lore può essere inviato a questo modello: i lorebook sono classificati oltre il suo limite di classificazione dei contenuti.");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "Eliminare la sezione %s e il suo testo?");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Eliminare la sezione %s della voce %s?");
+        setValue(M_L.MSG_RENAME_NAMES, "Nomi da cambiare nel nuovo lorebook: ogni vecchio nome viene sostituito ovunque compaia come parola intera (maiuscole o minuscole) nei nomi, nelle chiavi e nei contenuti delle voci. Lascia l'elenco vuoto per importare il file così com'è.");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s prima si chiamava %1$s. Ogni menzione di %1$s si riferisce a %2$s; chiamalo %2$s.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");

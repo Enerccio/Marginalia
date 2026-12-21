@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.ui.dialogs.SillyTavernRenamesDialog;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
 import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
@@ -239,7 +240,11 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         importMenu.addItem(loc.getValue(M_L.LABEL_IMPORT_LOREBOOK), event ->
                 openImportDialog(loc.getValue(M_L.LABEL_IMPORT_LOREBOOK), lorebookService::importLorebook));
         importMenu.addItem(loc.getValue(M_L.LABEL_IMPORT_FROM_SILLYTAVERN), event ->
-                openImportDialog(loc.getValue(M_L.LABEL_IMPORT_FROM_SILLYTAVERN), lorebookService::importFromSillytavern));
+                openImportDialog(loc.getValue(M_L.LABEL_IMPORT_FROM_SILLYTAVERN), (json, name) -> {
+                    // the names to change come before the import
+                    SillyTavernRenamesDialog.show(json, name, this::showImported);
+                    return null;
+                }));
         importMenu.addItem(loc.getValue(M_L.LABEL_IMPORT_FROM_ARCHIVE), event -> openArchiveImportDialog());
         importMenu.addItem(loc.getValue(M_L.LABEL_IMPORT_FROM_OTHER_USER), event -> openImportFromOtherUser());
 
@@ -536,7 +541,9 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
 
                 Lorebook importedLorebook = importer.importLorebook(jsonContent, fileName);
                 dialog.close();
-                showImported(importedLorebook);
+                if (importedLorebook != null) {
+                    showImported(importedLorebook);
+                }
             } catch (IllegalArgumentException | JsonParseException e) {
                 Notification.warning(loc.getValue(M_L.MSG_INVALID_LOREBOOK_FILE));
             } catch (Exception e) {

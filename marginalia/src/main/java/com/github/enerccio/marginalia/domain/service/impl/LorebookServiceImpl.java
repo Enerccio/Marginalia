@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.domain.service.impl;
 
+import com.github.enerccio.marginalia.utils.NameRenames;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -427,17 +428,14 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
     @Override
     @CommonTx
     public Lorebook importFromSillytavern(String json, String name) throws Exception {
-        if (StringUtils.isBlank(json)) {
-            throw new IllegalArgumentException("JSON content cannot be empty");
-        }
-        JsonObject rootObj = gson.fromJson(json, JsonObject.class);
-        if (rootObj == null) {
-            throw new IllegalArgumentException("JSON content cannot be empty");
-        }
+        return importFromSillytavern(json, name, NameRenames.NONE);
+    }
 
-        if (!rootObj.has("entries")) {
-            throw new IllegalArgumentException("Format invalid");
-        }
+    @Override
+    @CommonTx
+    public Lorebook importFromSillytavern(String json, String name, NameRenames renames) throws Exception {
+        NameRenames names = renames == null ? NameRenames.NONE : renames;
+        JsonObject rootObj = SillyTavernEntryConverter.parse(gson, json);
 
         // world info name stored in the file wins over the uploaded file name
         String bookName = SillyTavernEntryConverter.string(rootObj, "name");
@@ -449,43 +447,22 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         } else if (bookName.toLowerCase().endsWith(".json")) {
             bookName = bookName.substring(0, bookName.length() - 5);
         }
-        bookName = bookName.trim();
+        bookName = names.apply(bookName.trim());
 
         Lorebook lorebook = new Lorebook();
         lorebook.setName(bookName);
         lorebook.setEnabled(true);
         lorebook = save(lorebook);
 
-        JsonElement entriesElement = rootObj.get("entries");
-        List<JsonObject> entryObjects = new ArrayList<>();
-
-        if (entriesElement.isJsonObject()) {
-            JsonObject entriesObj = entriesElement.getAsJsonObject();
-            for (Map.Entry<String, JsonElement> entry : entriesObj.entrySet()) {
-                if (entry.getValue() != null && entry.getValue().isJsonObject()) {
-                    entryObjects.add(entry.getValue().getAsJsonObject());
-                }
-            }
-        } else if (entriesElement.isJsonArray()) {
-            for (JsonElement item : entriesElement.getAsJsonArray()) {
-                if (item != null && item.isJsonObject()) {
-                    entryObjects.add(item.getAsJsonObject());
-                }
-            }
-        }
-
-        // Sort by uid
-        entryObjects.sort(Comparator.comparingInt(this::extractUid));
-
-        for (JsonObject entryObj : entryObjects) {
-            List<String> primaryKeys = extractStrings(entryObj, "key");
-            List<String> secondaryKeys = extractStrings(entryObj, "keysecondary");
+        for (JsonObject entryObj : SillyTavernEntryConverter.entries(rootObj)) {
+            List<String> primaryKeys = SillyTavernEntryConverter.keys(entryObj, "key").stream().map(names::applyToKey).toList();
+            List<String> secondaryKeys = SillyTavernEntryConverter.keys(entryObj, "keysecondary").stream().map(names::applyToKey).toList();
 
             LorebookEntry lorebookEntry = new LorebookEntry();
             lorebookEntry.setLorebook(lorebook);
-            lorebookEntry.setName(SillyTavernEntryConverter.name(entryObj, primaryKeys, loc.getValue(M_L.LABEL_ENTRY)));
+            lorebookEntry.setName(names.apply(SillyTavernEntryConverter.name(entryObj, primaryKeys, loc.getValue(M_L.LABEL_ENTRY))));
             lorebookEntry.setComment(SillyTavernEntryConverter.unsupportedSettings(entryObj));
-            lorebookEntry.setPayload(StringUtils.defaultString(SillyTavernEntryConverter.string(entryObj, "content")));
+            lorebookEntry.setPayload(names.apply(StringUtils.defaultString(SillyTavernEntryConverter.string(entryObj, "content"))));
             lorebookEntry.setOrder(SillyTavernEntryConverter.order(entryObj));
             lorebookEntry.setEnabled(SillyTavernEntryConverter.enabled(entryObj));
             lorebookEntry.setInsertionMode(SillyTavernEntryConverter.insertionMode(entryObj));
@@ -505,7 +482,7 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
                 boolean isExclude = getBoolean(filterObj, "isExclude", false);
 
                 List<String> filterTags = new ArrayList<>();
-                filterTags.addAll(extractStrings(filterObj, "names"));
+                filterTags.addAll(extractStrings(filterObj, "names").stream().map(names::apply).toList());
                 filterTags.addAll(extractStrings(filterObj, "tags"));
 
                 for (String tagStr : filterTags) {
@@ -514,6 +491,24 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
                         tagRelationService.createRelation(tag, lorebookEntry, isExclude);
                     }
                 }
+            }
+        }
+
+        if (names.announce()) {
+            int order = 0;
+            for (NameRenames.Rename rename : names.renames()) {
+                // the model may know the old name (from the story so far, or from the work the lore was written for)
+                LorebookEntry notice = new LorebookEntry();
+                notice.setLorebook(lorebook);
+                notice.setName(rename.from() + " → " + rename.to());
+                notice.setPayload(String.format(loc.getValue(M_L.MSG_RENAMED_NOTICE), rename.from(), rename.to()));
+                notice.setOrder(order++);
+                notice.setEnabled(true);
+                notice.setInsertionMode(InsertionMode.IN_LORE_BLOCK);
+                // brought in whenever either name comes up
+                notice.setFiltering(rename.from() + ", " + rename.to());
+                notice.setFilteringMode(FilteringMode.KEYWORDS_OR);
+                lorebookEntryService.save(notice);
             }
         }
 
@@ -1158,16 +1153,6 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             return defaultValue;
         }
         return parent.get(fieldName).getAsBoolean();
-    }
-
-    private int extractUid(JsonObject entryObj) {
-        if (entryObj != null && entryObj.has("uid") && !entryObj.get("uid").isJsonNull()) {
-            try {
-                return entryObj.get("uid").getAsInt();
-            } catch (Exception ignored) {
-            }
-        }
-        return 0;
     }
 
     private List<String> extractStrings(JsonObject parent, String fieldName) {

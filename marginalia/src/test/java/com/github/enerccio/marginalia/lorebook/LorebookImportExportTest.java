@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.lorebook;
 
+import com.github.enerccio.marginalia.utils.NameRenames;
 import com.github.enerccio.llm.commons.loc.Language;
 import com.github.enerccio.llm.commons.bound.SessionPoint;
 import com.github.enerccio.marginalia.domain.collections.ActivationContext;
@@ -644,6 +645,53 @@ class LorebookImportExportTest extends MarginaliaTestBase {
         assertThat(tags(entryNamed(imported, "excluded chars"), false)).isEmpty();
         assertThat(tags(entryNamed(imported, "included chars"), false)).containsExactly("Alice");
         assertThat(tagService.searchTagsForUser("Alice", 0, 10)).hasSize(1);
+    }
+
+    @Test
+    void sillyTavernRenamesChangeNamesKeysContentAndTellTheModel() throws Exception {
+        String file = """
+                {"name": "Alice's world", "entries": {
+                  "0": {"uid": 0, "comment": "Alice", "content": "Alice is a knight. ALICE never lies; Malice is a sword.",
+                        "key": ["Alice"], "characterFilter": {"names": ["Alice"]}},
+                  "1": {"uid": 1, "comment": "rivals", "content": "Bob hates Alice.", "key": ["Bob", "/alice|al/i"]}
+                }}
+                """;
+        NameRenames renames = new NameRenames(List.of(new NameRenames.Rename("Alice", "Beatrice"),
+                new NameRenames.Rename("Bob", "Carl")), true);
+
+        Lorebook imported = lorebookService.importFromSillytavern(file, "world", renames);
+
+        assertThat(imported.getName()).isEqualTo("Beatrice's world");
+        LorebookEntry beatrice = entryNamed(imported, "Beatrice");
+        assertThat(beatrice.getText(null)).isEqualTo("Beatrice is a knight. BEATRICE never lies; Malice is a sword.");
+        assertThat(beatrice.getFiltering()).isEqualTo("Beatrice");
+        assertThat(beatrice.getFilteringMode()).isEqualTo(FilteringMode.TEXT);
+        assertThat(tags(beatrice, false)).containsExactly("Beatrice");
+        LorebookEntry rivals = entryNamed(imported, "rivals");
+        assertThat(rivals.getText(null)).isEqualTo("Carl hates Beatrice.");
+        assertThat(rivals.getFiltering()).contains("Carl").contains("Beatrice|al").doesNotContain("Bob");
+
+        // one entry for each rename tells the model the old name, brought in by either name
+        LorebookEntry notice = entryNamed(imported, "Alice → Beatrice");
+        assertThat(notice.getFilteringMode()).isEqualTo(FilteringMode.KEYWORDS_OR);
+        assertThat(notice.getFiltering()).isEqualTo("Alice, Beatrice");
+        assertThat(notice.getText(null)).contains("Beatrice was called Alice before");
+        assertThat(notice.isEnabled()).isTrue();
+        assertThat(entryNamed(imported, "Bob → Carl").getText(null)).contains("Carl was called Bob before");
+        assertThat(lorebookEntryService.getEntriesForLorebook(imported)).hasSize(4);
+    }
+
+    @Test
+    void sillyTavernRenamesWithoutNotice() throws Exception {
+        String file = """
+                {"entries": {"0": {"uid": 0, "comment": "Alice", "content": "Alice."}}}
+                """;
+
+        Lorebook imported = lorebookService.importFromSillytavern(file, "world",
+                new NameRenames(List.of(new NameRenames.Rename("Alice", "Beatrice")), false));
+
+        assertThat(lorebookEntryService.getEntriesForLorebook(imported)).extracting(LorebookEntry::getName).containsExactly("Beatrice");
+        assertThat(entryNamed(imported, "Beatrice").getText(null)).isEqualTo("Beatrice.");
     }
 
     @Test

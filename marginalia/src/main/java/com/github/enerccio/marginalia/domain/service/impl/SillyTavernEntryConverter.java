@@ -2,12 +2,17 @@ package com.github.enerccio.marginalia.domain.service.impl;
 
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
 import com.github.enerccio.marginalia.domain.collections.InsertionMode;
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -52,6 +57,106 @@ public final class SillyTavernEntryConverter {
     }
 
     private SillyTavernEntryConverter() {
+    }
+
+    /**
+     * The world info file as JSON.
+     *
+     * @throws IllegalArgumentException when it is empty or has no {@code entries}
+     */
+    public static JsonObject parse(Gson gson, String json) {
+        if (StringUtils.isBlank(json)) {
+            throw new IllegalArgumentException("JSON content cannot be empty");
+        }
+        JsonObject root = gson.fromJson(json, JsonObject.class);
+        if (root == null) {
+            throw new IllegalArgumentException("JSON content cannot be empty");
+        }
+        if (!root.has("entries")) {
+            throw new IllegalArgumentException("Format invalid");
+        }
+        return root;
+    }
+
+    /**
+     * The entries of a world info file (an object keyed by uid or a list), sorted by uid.
+     */
+    public static List<JsonObject> entries(JsonObject root) {
+        JsonElement entriesElement = root.get("entries");
+        List<JsonObject> entries = new ArrayList<>();
+        if (entriesElement == null) {
+            return entries;
+        }
+        if (entriesElement.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : entriesElement.getAsJsonObject().entrySet()) {
+                if (entry.getValue() != null && entry.getValue().isJsonObject()) {
+                    entries.add(entry.getValue().getAsJsonObject());
+                }
+            }
+        } else if (entriesElement.isJsonArray()) {
+            for (JsonElement item : entriesElement.getAsJsonArray()) {
+                if (item != null && item.isJsonObject()) {
+                    entries.add(item.getAsJsonObject());
+                }
+            }
+        }
+        entries.sort(Comparator.comparingInt(entry -> {
+            Integer uid = integer(entry, "uid");
+            return uid == null ? 0 : uid;
+        }));
+        return entries;
+    }
+
+    /**
+     * The keys of an entry: a list, or one string of comma separated keys.
+     */
+    public static List<String> keys(JsonObject entry, String field) {
+        List<String> keys = new ArrayList<>();
+        JsonElement elem = entry == null ? null : entry.get(field);
+        if (elem == null || elem.isJsonNull()) {
+            return keys;
+        }
+        if (elem.isJsonArray()) {
+            for (JsonElement item : elem.getAsJsonArray()) {
+                if (item != null && item.isJsonPrimitive() && StringUtils.isNotBlank(item.getAsString())) {
+                    keys.add(item.getAsString().trim());
+                }
+            }
+        } else if (elem.isJsonPrimitive()) {
+            for (String part : elem.getAsString().split(",")) {
+                if (StringUtils.isNotBlank(part)) {
+                    keys.add(part.trim());
+                }
+            }
+        }
+        return keys;
+    }
+
+    /**
+     * Names worth offering to rename: the titles of the entries, their plain primary keys and the character names of
+     * their character filters, each once, in the order they come.
+     */
+    public static List<String> names(JsonObject root) {
+        Set<String> seen = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        List<String> names = new ArrayList<>();
+        for (JsonObject entry : entries(root)) {
+            List<String> candidates = new ArrayList<>();
+            String comment = string(entry, "comment");
+            if (StringUtils.isNotBlank(comment)) {
+                candidates.add(comment.trim());
+            }
+            keys(entry, "key").stream().filter(key -> !REGEX_KEY.matcher(key).matches()).forEach(candidates::add);
+            JsonElement characterFilter = entry.get("characterFilter");
+            if (characterFilter != null && characterFilter.isJsonObject()) {
+                candidates.addAll(keys(characterFilter.getAsJsonObject(), "names"));
+            }
+            for (String candidate : candidates) {
+                if (seen.add(candidate)) {
+                    names.add(candidate);
+                }
+            }
+        }
+        return names;
     }
 
     public static String name(JsonObject entry, List<String> primaryKeys, String fallback) {

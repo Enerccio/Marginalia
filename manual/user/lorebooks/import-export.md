@@ -108,6 +108,7 @@ To put the same files into a story as parts instead, see [Importing into the boo
 
 1. Click the **import** button and choose **Import from SillyTavern**.
 2. Upload the world info file (`.json`) exported from SillyTavern.
+3. In **Rename names**, add the names you want to change, if any (see below), and click **Import**.
 
 Marginalia creates a new lorebook named after the world info (or after the file) and converts each entry:
 
@@ -134,6 +135,26 @@ matching - becomes one *Regex* filter that does the same. For example, the keys 
 ```
 
 You don't need to read these expressions; edit them only if you know regular expressions.
+
+### Renaming characters
+
+World info written for someone else's story often has the right characters under the wrong names. The **Rename names**
+window that opens after the upload changes them during the import. Each row is an old name and its new name: pick the
+old name from the list (the titles, keys and character names found in the file) or type it, then type the new name.
+**Add rename** adds a row, the cross removes one. <kbd>Enter</kbd> in a field imports.
+
+An old name is replaced wherever it stands as a whole word, in any case: `Alice`, `alice` and `Alice's` become the new
+name, `Malice` stays, and `ALICE` becomes the new name in capitals. The renames change the name of the lorebook and the
+names, keys (also inside `/regex/` keys), contents and character filters of the entries. All renames are made at once,
+so two characters can swap names.
+
+With **Tell the model about the renames** checked (the default) the lorebook gets one more entry for each rename, named
+like `Alice → Beatrice`, saying that Beatrice was called Alice before and that a mention of Alice means Beatrice. Its
+filter is the two names (*Keywords (any)*), so it comes in whenever either name is in the request, for example when
+older parts of the story still use the old name or the model knows the character from the original. Delete these
+entries once nothing uses the old name any more.
+
+Leave the list empty to import the file as it is.
 
 ### What works differently
 

@@ -910,6 +910,10 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "ロアエントリのセクションを設定");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "ロアエントリのセクション名を変更");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "ロアエントリのセクションを削除");
+        setValue(M_L.LABEL_RENAME_NAMES, "名前の変更");
+        setValue(M_L.LABEL_OLD_NAME, "元の名前");
+        setValue(M_L.LABEL_ADD_RENAME, "名前の変更を追加");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "名前の変更をモデルに伝える");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "エージェントのコマンド");
         setValue(M_L.LABEL_OFFERED, "提供");
 
@@ -1584,6 +1588,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "このモデルにはロアを送れません。ロアブックのレーティングがモデルのコンテンツのレーティング上限を超えています。");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "セクション %s とその本文を削除しますか？");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "セクション %s（エントリ %s）を削除しますか？");
+        setValue(M_L.MSG_RENAME_NAMES, "新しいロアブックで変える名前です。元の名前は、エントリの名前・キー・内容の中で単語として現れるすべての箇所(大文字小文字を問わず)で置き換えられます。そのまま取り込むには一覧を空のままにしてください。");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s は以前 %1$s と呼ばれていました。%1$s と書かれていれば %2$s のことです。名前は %2$s と書いてください。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");

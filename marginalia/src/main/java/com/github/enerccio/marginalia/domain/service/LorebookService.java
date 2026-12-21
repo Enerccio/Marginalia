@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.repository.LorebookRepository;
 import com.github.enerccio.marginalia.domain.service.agent.UuidPair;
+import com.github.enerccio.marginalia.utils.NameRenames;
 
 import com.google.gson.JsonArray;
 
@@ -130,7 +131,20 @@ public interface LorebookService extends ExtendableService<Lorebook, LorebookRep
      */
     Lorebook share(Lorebook lorebook, boolean withSubbooks) throws Exception;
 
+    /**
+     * {@link #importFromSillytavern(String, String, NameRenames)} without renames.
+     */
     Lorebook importFromSillytavern(String json, String name) throws Exception;
+
+    /**
+     * Makes a new lorebook of a SillyTavern world info file ({@code SillyTavernEntryConverter} converts the entries).
+     * The renames change the names in the name of the lorebook, the names, keys, contents and character filters of the
+     * entries; when they are to be announced, an entry for each rename tells the model the old name (keywords: both names).
+     *
+     * @param renames the names to change, {@link NameRenames#NONE} for none
+     * @throws IllegalArgumentException when the file is not world info
+     */
+    Lorebook importFromSillytavern(String json, String name, NameRenames renames) throws Exception;
 
     String exportLorebook(Lorebook lorebook) throws Exception;
 

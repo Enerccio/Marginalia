@@ -910,6 +910,10 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Abschnitt eines Lore-Eintrags setzen");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Abschnitt eines Lore-Eintrags umbenennen");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Abschnitt eines Lore-Eintrags löschen");
+        setValue(M_L.LABEL_RENAME_NAMES, "Namen ändern");
+        setValue(M_L.LABEL_OLD_NAME, "Alter Name");
+        setValue(M_L.LABEL_ADD_RENAME, "Umbenennung hinzufügen");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Dem Modell die Umbenennungen mitteilen");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Befehle der Agenten");
         setValue(M_L.LABEL_OFFERED, "Angeboten");
 
@@ -1584,6 +1588,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "Nichts von der Lore darf an dieses Modell gesendet werden: die Lorebooks sind über seiner Grenze der Inhaltseinstufung eingestuft.");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "Den Abschnitt %s und seinen Text löschen?");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Den Abschnitt %s des Eintrags %s löschen?");
+        setValue(M_L.MSG_RENAME_NAMES, "Namen, die im neuen Lorebook geändert werden: Jeder alte Name wird überall ersetzt, wo er als ganzes Wort (in beliebiger Schreibweise) in den Namen, Schlüsseln und Inhalten der Einträge steht. Lass die Liste leer, um die Datei unverändert zu importieren.");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s hieß früher %1$s. Wo %1$s erwähnt wird, ist %2$s gemeint; nenne es %2$s.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");

@@ -910,6 +910,10 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_COMMAND_SET_LORE_SECTION, "Establecer una sección de una entrada de lore");
         setValue(M_L.LABEL_COMMAND_RENAME_LORE_SECTION, "Renombrar una sección de una entrada de lore");
         setValue(M_L.LABEL_COMMAND_DELETE_LORE_SECTION, "Eliminar una sección de una entrada de lore");
+        setValue(M_L.LABEL_RENAME_NAMES, "Cambiar nombres");
+        setValue(M_L.LABEL_OLD_NAME, "Nombre anterior");
+        setValue(M_L.LABEL_ADD_RENAME, "Añadir cambio de nombre");
+        setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Informar al modelo de los cambios de nombre");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandos de los agentes");
         setValue(M_L.LABEL_OFFERED, "Ofrecido");
 
@@ -1584,6 +1588,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_NO_LORE_FOR_MODEL, "Nada del lore puede enviarse a este modelo: los lorebooks están clasificados por encima de su límite de clasificación del contenido.");
         setValue(M_L.MSG_DELETE_SECTION_CONFIRM, "¿Eliminar la sección %s y su texto?");
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "¿Eliminar la sección %s de la entrada %s?");
+        setValue(M_L.MSG_RENAME_NAMES, "Nombres que cambiar en el nuevo lorebook: cada nombre anterior se sustituye allí donde aparece como palabra completa (en mayúsculas o minúsculas) en los nombres, las claves y el contenido de las entradas. Deja la lista vacía para importar el archivo tal cual.");
+        setValue(M_L.MSG_RENAMED_NOTICE, "%2$s se llamaba antes %1$s. Cada mención de %1$s se refiere a %2$s; llámalo %2$s.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");
