@@ -7,7 +7,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/dialogs/agent/AgentContextView.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/components/LorebookEntryEditor.java
   - marginalia/src/main/frontend
-verified: 5656be42e
+verified: 7fd8046d3
 ---
 
 # Custom components
