@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.sidequery.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
@@ -30,6 +31,9 @@ public class SideQueryService {
 
     /** The kind of work its requests belong to for the cache of the provider (see {@code InferenceSession}). */
     public static final String SESSION_KIND = "sidequery";
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private Localization loc;
@@ -248,7 +252,7 @@ public class SideQueryService {
         List<ChatMessage> branch = leaf != null ? chatMessageService.getBranchFromLeaf(leaf) : List.of();
 
         if (opts.isIncludeLorebook()) {
-            String lore = buildLore(current, branch);
+            String lore = buildLore(current, branch, resolveAI(setting, manuscript));
             if (StringUtils.isNotBlank(lore)) {
                 systemBuilder.append("Lorebook Context:\n").append(lore).append("\n\n");
             }
@@ -354,11 +358,13 @@ public class SideQueryService {
      * skipped), enabled entries whose tags match the book, entry payloads rendered as templates. Keyword filtering is
      * not applied - there is no story prompt to match, the side query gets all applicable lore.
      */
-    private String buildLore(Manuscript manuscript, List<ChatMessage> branch) throws Exception {
+    private String buildLore(Manuscript manuscript, List<ChatMessage> branch, AI ai) throws Exception {
         Lorebook root = manuscript.getLorebook() != null ? lorebookService.find(manuscript.getLorebook()) : null;
         if (root == null) {
             return "";
         }
+        // the lorebooks above the content rating limit of the model (and what is under them) are left out
+        Set<Long> hidden = contentGate.hidden(root, contentGate.limitOf(ai));
 
         List<Lorebook> lorebooks = new ArrayList<>();
         Set<Long> processed = new HashSet<>();
@@ -366,7 +372,7 @@ public class SideQueryService {
         toProcess.add(root);
         while (!toProcess.isEmpty()) {
             Lorebook l = toProcess.remove();
-            if (l.isDeleted() || !l.isEnabled() || !processed.add(l.getId())) {
+            if (l.isDeleted() || !l.isEnabled() || hidden.contains(l.getId()) || !processed.add(l.getId())) {
                 continue;
             }
             lorebooks.add(l);

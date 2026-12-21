@@ -1068,9 +1068,6 @@ From a look over the feature list for what a writer would miss. Numbers continue
 
 ## Proposed 2026-12-21 (not reviewed by the author yet)
 
-109. **Content ratings: the rest of the gate.** The core sends lore through `ContentGate` (generation, summaries, annotations,
-     redrafts, the `command` macro, agents). Still unlimited: the plugins that build lore for a model themselves (image-generator
-     and manga-generator `buildLore`, story-tracker-common `StoryLore`, sidequery, arc-outline, character-tracker,
-     lore-generator) should call `collectLorebooks(root, ai)` / `ContentGate.visible` with the AI they send to. Later: a rating on
-     entries (or an explicit addendum next to a clean text), a rating on story parts and chapters (the story text itself goes to
+109. **Content ratings: what is next.** The core and the plugins send lore through `ContentGate` (done 2026-12-21). Next: a
+     rating on entries (or an explicit addendum next to a clean text), a rating on story parts and chapters (the story text itself goes to
      the model too), and an auto-rating command for a local model.

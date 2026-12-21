@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
@@ -68,6 +70,9 @@ public class LoreGeneratorService {
 
     /** The logger of the extension (Admin → Extensions → Log), set when the extension loads. */
     private Logger log;
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private SettingService settingService;
@@ -204,6 +209,11 @@ public class LoreGeneratorService {
      *
      * @return null when the user has no default model
      */
+    /** The content rating limit of the AI (see {@link ContentGate}), for the {@code rating} of the prompt builders. */
+    public ContentRating limitOf(AI ai) {
+        return contentGate.limitOf(ai);
+    }
+
     public ModelSelection resolveModel() throws Exception {
         UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
         AI ai = userSetting.getDefaultModel() != null ? aiService.find(userSetting.getDefaultModel()) : null;
@@ -224,8 +234,8 @@ public class LoreGeneratorService {
      * @param tools what the model gets, {@link ToolSet#NONE} or null for none
      */
     public String buildGenerationPrompt(Lorebook current, LorebookEntry target, LoreScope scope, EntryLimit limit,
-                                        String generationPrompt, ToolSet tools) throws Exception {
-        String prompt = buildLoreBlock(current, target, scope, limit) + "\n\n" + generationPrompt;
+                                        ContentRating rating, String generationPrompt, ToolSet tools) throws Exception {
+        String prompt = buildLoreBlock(current, target, scope, limit, rating) + "\n\n" + generationPrompt;
         if (tools != null && !tools.isEmpty() && StringUtils.isNotBlank(tools.hint())) {
             prompt += "\n\n" + tools.hint();
         }
@@ -237,7 +247,7 @@ public class LoreGeneratorService {
      * of the user ({@link Defaults#compactionPrompt()} when blank) with the generated text in it.
      */
     public String buildCompactionPrompt(Lorebook current, LorebookEntry target, LoreScope scope, EntryLimit limit,
-                                        String generated) throws Exception {
+                                        ContentRating rating, String generated) throws Exception {
         String prompt = StringUtils.defaultIfBlank(getData().getCompactionPrompt(), T.defaults().compactionPrompt());
         // not a template: the generated text and the prompt may contain any braces
         if (prompt.contains(COMPACTION_PLACEHOLDER)) {
@@ -245,7 +255,7 @@ public class LoreGeneratorService {
         } else {
             prompt = prompt + "\n\n" + generated;
         }
-        return buildLoreBlock(current, target, scope, limit) + "\n\n" + prompt;
+        return buildLoreBlock(current, target, scope, limit, rating) + "\n\n" + prompt;
     }
 
     /** The prompt as the system message, with a short user turn some providers require. */
@@ -269,11 +279,11 @@ public class LoreGeneratorService {
      * The lore of the system prompt. Which entries are used depends only on the scope and the limit: enabled flags,
      * tags and filtering of lorebooks and entries are ignored, and so is the entry being generated.
      */
-    String buildLoreBlock(Lorebook current, LorebookEntry target, LoreScope scope, EntryLimit limit) throws Exception {
+    String buildLoreBlock(Lorebook current, LorebookEntry target, LoreScope scope, EntryLimit limit, ContentRating rating) throws Exception {
         StringBuilder lore = new StringBuilder(LORE_HEADER).append('\n');
         // one template data for all entries, like the generation does: variables set in an entry are visible in the next ones
         LorebookTemplateData templateData = new LorebookTemplateData();
-        for (LorebookEntry entry : collectEntries(current, target, scope, limit)) {
+        for (LorebookEntry entry : collectEntries(current, target, scope, limit, rating)) {
             String payload = render(entry, templateData);
             if (StringUtils.isNotBlank(payload)) {
                 lore.append('\n').append(payload.trim()).append('\n');
@@ -285,8 +295,13 @@ public class LoreGeneratorService {
     /**
      * The entries of the lore in the order of the generation (order, ties broken by the creation).
      */
-    List<LorebookEntry> collectEntries(Lorebook current, LorebookEntry target, LoreScope scope, EntryLimit limit) throws Exception {
-        List<Lorebook> lorebooks = scope == LoreScope.ALL_LORE ? withSubbooks(current) : List.of(current);
+    /**
+     * @param rating the content rating limit of the model the lore goes to (null for none): the lorebooks above it are left out
+     */
+    List<LorebookEntry> collectEntries(Lorebook current, LorebookEntry target, LoreScope scope, EntryLimit limit,
+                                       ContentRating rating) throws Exception {
+        List<Lorebook> visible = contentGate.visible(current, rating);
+        List<Lorebook> lorebooks = scope == LoreScope.ALL_LORE ? visible : visible.stream().limit(1).toList();
 
         Comparator<LorebookEntry> position = Comparator
                 .comparingInt(LorebookEntry::getOrder)
@@ -311,23 +326,6 @@ public class LoreGeneratorService {
         }
         entries.sort(position);
         return entries;
-    }
-
-    /** The lorebook and all its subbooks, transitively. */
-    private List<Lorebook> withSubbooks(Lorebook root) throws Exception {
-        List<Lorebook> result = new ArrayList<>();
-        Set<Long> visited = new HashSet<>();
-        Queue<Lorebook> queue = new ArrayDeque<>();
-        queue.add(root);
-        while (!queue.isEmpty()) {
-            Lorebook book = queue.remove();
-            if (!visited.add(book.getId())) {
-                continue;
-            }
-            result.add(book);
-            queue.addAll(lorebookService.getSubbooks(book));
-        }
-        return result;
     }
 
     private String render(LorebookEntry entry, LorebookTemplateData templateData) {

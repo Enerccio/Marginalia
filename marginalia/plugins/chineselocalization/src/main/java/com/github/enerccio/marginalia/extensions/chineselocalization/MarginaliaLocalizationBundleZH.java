@@ -1564,6 +1564,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "每本世界书都已有智能体（每本世界书最多一个），或者还没有世界书。");
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "将条目“%s”合并到“%s”并删除它吗？");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "将世界书“%s”（含 %s 个条目）合并到“%s”并删除它吗？");
+        setValue(M_L.MSG_NO_LORE_FOR_MODEL, "不能向此模型发送任何世界书内容：世界书的分级高于其内容分级上限。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");

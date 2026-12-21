@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator.commands;
 
+import com.github.enerccio.marginalia.domain.service.command.CommandScope;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
@@ -68,7 +69,7 @@ public class DesignerCommands extends ConlangCommandSupport {
         Integer count = context.get("count", Integer.class);
         Manuscript book = scopeBook(context);
         Request request = DesignerPrompts.words(language, context.get("category", String.class), count == null ? 10 : count,
-                StringUtils.defaultString(context.get("note", String.class)), designer.lore(language));
+                StringUtils.defaultString(context.get("note", String.class)), designer.lore(language, CommandScope.of(context).getRatingLimit()));
         propose(context, book, language, designer.propose(language, request));
     }
 
@@ -83,7 +84,7 @@ public class DesignerCommands extends ConlangCommandSupport {
             returns = @CommandReturn(name = "result", type = String.class, descriptionText = "JSON: what was added, or the numbered changes"))
     public void designRules(CommandContext context) throws Exception {
         Language language = language(context);
-        Request request = DesignerPrompts.section(language, required(context.get("topic", String.class), "the topic"), designer.lore(language));
+        Request request = DesignerPrompts.section(language, required(context.get("topic", String.class), "the topic"), designer.lore(language, CommandScope.of(context).getRatingLimit()));
         propose(context, scopeBook(context), language, designer.propose(language, request));
     }
 
@@ -122,7 +123,7 @@ public class DesignerCommands extends ConlangCommandSupport {
         String previous = language.getRules().stream().filter(section -> section.getTitle().equalsIgnoreCase(stage.title())).map(RuleSection::getText)
                 .findFirst().orElse("");
         Request request = DesignerPrompts.stage(language, stage, StringUtils.defaultString(context.get("brief", String.class)), previous,
-                StringUtils.defaultString(context.get("note", String.class)), designer.lore(language));
+                StringUtils.defaultString(context.get("note", String.class)), designer.lore(language, CommandScope.of(context).getRatingLimit()));
         propose(context, scopeBook(context), language, designer.propose(language, request));
     }
 
@@ -147,7 +148,7 @@ public class DesignerCommands extends ConlangCommandSupport {
             returns = @CommandReturn(name = "result", type = String.class, descriptionText = "JSON: the answer and the changes offered"))
     public void askDesigner(CommandContext context) throws Exception {
         Language language = language(context);
-        Request request = DesignerPrompts.ask(language, required(context.get("question", String.class), "the question"), List.of(), designer.lore(language));
+        Request request = DesignerPrompts.ask(language, required(context.get("question", String.class), "the question"), List.of(), designer.lore(language, CommandScope.of(context).getRatingLimit()));
         DesignerAnswer answer = designer.answer(request);
         JsonObject result = new JsonObject();
         result.addProperty("answer", answer.message());

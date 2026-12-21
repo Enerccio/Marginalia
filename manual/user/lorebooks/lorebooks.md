@@ -242,7 +242,10 @@ A cloud model with the limit **General** writes with *Saga*, *Characters* and *P
 gets *Characters (18+)* as well.
 
 The limit counts wherever lore goes to a model: the [generation](../books/story-editor.md), summaries, annotations and
-redrafts, templates that run a command, and [agents](../agents.md#content-ratings). An agent sees only what all of its
+redrafts, templates that run a command, [agents](../agents.md#content-ratings), and the extensions that send lore
+(the arc outline, the image and manga generators, the trackers, the lore generator, side queries, the reviewer, the
+SillyTavern converter, the conlang designer). An extension that would send only lore the model may not get says so
+instead. An agent sees only what all of its
 models may get: the lorebooks above that are not in its lists, its searches or its replaces, and it can't open them
 by their handle. It also can't delete or merge a lorebook that has such sub lorebooks.
 

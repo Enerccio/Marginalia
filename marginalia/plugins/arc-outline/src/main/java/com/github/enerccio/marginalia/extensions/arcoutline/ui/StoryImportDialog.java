@@ -272,7 +272,7 @@ public class StoryImportDialog extends GeneratorDialog {
 
     @Override
     protected String buildPrompt(String template, ToolSet tools) throws Exception {
-        return service.buildImportPrompt(manuscript, outline, template, selected(), exactCount(), mapParts.getValue());
+        return service.buildImportPrompt(manuscript, service.limitOf(selectedAi()), outline, template, selected(), exactCount(), mapParts.getValue());
     }
 
     @Override

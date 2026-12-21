@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.charactertracker.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.llm.commons.domain.service.AIService;
@@ -61,6 +63,9 @@ public class CharacterTrackerService {
 
     @Autowired
     private ManuscriptService manuscriptService;
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private LorebookService lorebookService;
@@ -243,6 +248,18 @@ public class CharacterTrackerService {
      * Empty when the book has no lorebook.
      */
     public List<LorebookEntry> collectLoreEntries(Manuscript manuscript) throws Exception {
+        return collectLoreEntries(manuscript, null, false);
+    }
+
+    /**
+     * {@link #collectLoreEntries(Manuscript)} that may be sent to the AI: the lorebooks above its content rating limit are left
+     * out (see {@link ContentGate}).
+     */
+    public List<LorebookEntry> collectLoreEntries(Manuscript manuscript, AI ai) throws Exception {
+        return collectLoreEntries(manuscript, ai, true);
+    }
+
+    private List<LorebookEntry> collectLoreEntries(Manuscript manuscript, AI ai, boolean gated) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         if (current == null) {
             current = manuscript;
@@ -253,17 +270,12 @@ public class CharacterTrackerService {
         }
 
         List<LorebookEntry> entries = new ArrayList<>();
-        Set<Long> processed = new HashSet<>();
-        Queue<Lorebook> toProcess = new LinkedList<>();
-        toProcess.add(root);
-        while (!toProcess.isEmpty()) {
-            Lorebook lorebook = toProcess.remove();
-            if (lorebook.isDeleted() || !processed.add(lorebook.getId())) {
+        for (Lorebook lorebook : gated ? contentGate.visibleTo(root, ai) : contentGate.visible(root, (ContentRating) null)) {
+            if (lorebook.isDeleted()) {
                 continue;
             }
             lorebookEntryService.getEntriesForLorebook(lorebook).stream()
                     .filter(entry -> !entry.isDeleted()).forEach(entries::add);
-            toProcess.addAll(lorebookService.getSubbooks(lorebook));
         }
         // a stable sort
         entries.sort(Comparator.comparingInt(LorebookEntry::getOrder));
@@ -275,6 +287,11 @@ public class CharacterTrackerService {
      */
     public List<LoreText> collectLoreTexts(Manuscript manuscript) throws Exception {
         return collectLoreEntries(manuscript).stream().map(entry -> new LoreText(entry.getName(), entry.getPayload())).toList();
+    }
+
+    /** {@link #collectLoreTexts(Manuscript)} that may be sent to the AI (its content rating limit, see {@link ContentGate}). */
+    public List<LoreText> collectLoreTexts(Manuscript manuscript, AI ai) throws Exception {
+        return collectLoreEntries(manuscript, ai).stream().map(entry -> new LoreText(entry.getName(), entry.getPayload())).toList();
     }
 
     // --- settings of the user ---

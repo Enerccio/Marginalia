@@ -77,6 +77,7 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
     public static final String MINUTES_AGO = "%dm ago";
     public static final String HOURS_AGO = "%dh ago";
     public static final String DAYS_AGO = "%dd ago";
+    public static final String STORED_PROMPT_HAS_RATED_LORE = "The prompt the part was written from may hold lore this model may not get (its content rating limit is lower than some lorebooks of the book). Turn off \"Use standard prompt info\" in the advanced options: the review then sends only the lore the model may get.";
 
     @Override
     protected void loadKeys() {
@@ -624,5 +625,12 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
         de(DAYS_AGO, "vor %d T.");
         ko(DAYS_AGO, "%d일 전");
         it(DAYS_AGO, "%d g fa");
+        ja(STORED_PROMPT_HAS_RATED_LORE, "このパートを書いたプロンプトには、このモデルに渡せないロアが含まれている可能性があります（モデルのコンテンツのレーティング上限が、このブックの一部のロアブックより低いため）。詳細オプションで「標準のプロンプト情報を使用」をオフにしてください。モデルが受け取れるロアだけが送られます。");
+        zh(STORED_PROMPT_HAS_RATED_LORE, "写出该段落的提示词可能包含此模型不应得到的世界书内容（模型的内容分级上限低于本书的部分世界书）。请在高级选项中关闭“使用标准提示词信息”：评论将只发送模型可以得到的内容。");
+        fr(STORED_PROMPT_HAS_RATED_LORE, "Le prompt dont la partie est issue peut contenir du lore que ce modèle ne doit pas recevoir (sa limite de classification du contenu est inférieure à certains lorebooks du livre). Désactivez « Utiliser les informations du prompt standard » dans les options avancées : la critique n'envoie alors que le lore que le modèle peut recevoir.");
+        es(STORED_PROMPT_HAS_RATED_LORE, "El prompt con el que se escribió la parte puede contener lore que este modelo no debe recibir (su límite de clasificación del contenido es menor que algunos lorebooks del libro). Desactiva «Usar la información estándar del prompt» en las opciones avanzadas: la crítica solo envía entonces el lore que el modelo puede recibir.");
+        de(STORED_PROMPT_HAS_RATED_LORE, "Der Prompt, aus dem der Teil geschrieben wurde, kann Lore enthalten, die dieses Modell nicht bekommen darf (seine Grenze der Inhaltseinstufung liegt unter einigen Lorebooks des Buchs). Schalten Sie in den erweiterten Optionen „Standard-Promptinfo verwenden“ aus: die Rezension sendet dann nur die Lore, die das Modell bekommen darf.");
+        ko(STORED_PROMPT_HAS_RATED_LORE, "이 파트를 쓴 프롬프트에는 이 모델이 받으면 안 되는 로어가 들어 있을 수 있습니다(모델의 콘텐츠 등급 한도가 이 책의 일부 로어북보다 낮습니다). 고급 옵션에서 \"표준 프롬프트 정보 사용\"을 끄세요. 그러면 리뷰는 모델이 받을 수 있는 로어만 보냅니다.");
+        it(STORED_PROMPT_HAS_RATED_LORE, "Il prompt da cui è stata scritta la parte può contenere lore che questo modello non deve ricevere (il suo limite di classificazione dei contenuti è più basso di alcuni lorebook del libro). Disattiva «Usa le informazioni standard del prompt» nelle opzioni avanzate: la recensione invia allora solo il lore che il modello può ricevere.");
     }
 }

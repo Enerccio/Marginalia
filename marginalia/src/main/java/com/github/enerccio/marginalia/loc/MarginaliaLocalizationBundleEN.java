@@ -1563,6 +1563,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "Every lorebook already has an agent (a lorebook has at most one) or there is no lorebook yet.");
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "Merge the entry \"%s\" into \"%s\" and delete it?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "Merge the lorebook \"%s\" with its %s entries into \"%s\" and delete it?");
+        setValue(M_L.MSG_NO_LORE_FOR_MODEL, "None of the lore may be sent to this model: the lorebooks are rated above its content rating limit.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");

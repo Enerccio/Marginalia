@@ -1563,6 +1563,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "すべてのロアブックにすでにエージェントがあります（1冊につき1つまで）。またはロアブックがまだありません。");
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "エントリ「%s」を「%s」に統合して削除しますか？");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "ロアブック「%s」（エントリ%s件）を「%s」に統合して削除しますか？");
+        setValue(M_L.MSG_NO_LORE_FOR_MODEL, "このモデルにはロアを送れません。ロアブックのレーティングがモデルのコンテンツのレーティング上限を超えています。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");

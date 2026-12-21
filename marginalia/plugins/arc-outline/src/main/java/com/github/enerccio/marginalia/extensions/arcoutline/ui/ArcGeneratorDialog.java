@@ -91,7 +91,7 @@ public class ArcGeneratorDialog extends GeneratorDialog {
 
     @Override
     protected String buildPrompt(String template, ToolSet tools) throws Exception {
-        return service.buildPrompt(manuscript, outline, template, specificationArea.getValue(), tools);
+        return service.buildPrompt(manuscript, service.limitOf(selectedAi()), outline, template, specificationArea.getValue(), tools);
     }
 
     @Override

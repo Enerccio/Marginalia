@@ -473,7 +473,7 @@ public class PlotWizardDialog extends Dialog {
         NumberFormat format = NumberFormat.getIntegerInstance();
         try {
             int capacity = ai == null ? 0 : TokenLimits.promptTokens(ai, modelPicker.getProtocol());
-            WizardPrompt prompt = service.buildWizardPrompt(manuscript, outline.get(), options, promptArea.getValue(), capacity);
+            WizardPrompt prompt = service.buildWizardPrompt(manuscript, service.limitOf(ai), outline.get(), options, promptArea.getValue(), capacity);
             String system = WizardContext.withSummary(prompt.system(), WizardContext.lastSummary(chat.getMessages()));
             long tokens = service.countTokens(system) + WizardContext.sinceSummary(chat.getMessages()).stream()
                     .mapToLong(m -> service.countTokens(m.getText())).sum();
@@ -850,7 +850,7 @@ public class PlotWizardDialog extends Dialog {
     private List<LLMChatMessage> payload(FunctionSet functions, ToolSet names) throws Exception {
         AI ai = modelPicker.getAi();
         int capacity = TokenLimits.promptTokens(ai, modelPicker.getProtocol());
-        WizardPrompt prompt = service.buildWizardPrompt(manuscript, outline.get(), options, promptArea.getValue(), capacity);
+        WizardPrompt prompt = service.buildWizardPrompt(manuscript, service.limitOf(ai), outline.get(), options, promptArea.getValue(), capacity);
         String system = WizardContext.withSummary(prompt.system(), WizardContext.lastSummary(chat.getMessages()));
         if (!functions.isEmpty()) {
             system = WizardContext.withTools(system, T.defaults().wizardToolsPrompt(), names.hint());

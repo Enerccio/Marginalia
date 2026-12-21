@@ -157,7 +157,7 @@ public class StateExtractionService {
             return Proposal.nothing(run, note.toString().strip(), leftParts);
         }
 
-        String lore = storyLore.lore(manuscript, settings.getLoreMode(), run, budget - tokens(service, request), service, note);
+        String lore = storyLore.lore(manuscript, settings.getLoreMode(), run, budget - tokens(service, request), model.ai(), service, note);
         request = StatePrompt.build(state, lore, run, separators, system);
 
         // an answer that can not be read is asked for again (the retries of the AI)

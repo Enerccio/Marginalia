@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.storytracker.llm;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.*;
@@ -47,15 +49,19 @@ public class StoryLore {
     @Autowired
     private SummaryService summaryService;
 
+    @Autowired
+    private ContentGate contentGate;
+
     /**
      * The lore for the request. {@link LoreMode#WHOLE} that does not fit becomes {@link LoreMode#RESOLVE}, and entries that do not fit
      * the budget are left out (the note says so).
      *
      * @param run    the parts of the run, in order
      * @param budget the tokens the lore may take
+     * @param ai     the model the lore is sent to: the lorebooks above its content rating limit are left out (see {@link ContentGate})
      * @param note   what the user should know is appended here
      */
-    public String lore(Manuscript manuscript, LoreMode mode, List<Part> run, long budget, InferenceService service, StringBuilder note)
+    public String lore(Manuscript manuscript, LoreMode mode, List<Part> run, long budget, AI ai, InferenceService service, StringBuilder note)
             throws Exception {
         if (mode == LoreMode.NONE || budget <= 0 || run.isEmpty()) {
             return "";
@@ -77,27 +83,22 @@ public class StoryLore {
         LorebookTemplateData data = templateData(book, upToRun);
 
         if (mode == LoreMode.WHOLE) {
-            String whole = wholeLore(root, data);
+            String whole = wholeLore(root, ai, data);
             if (service.countTokensApprox(whole) <= budget) {
                 return whole;
             }
             note.append("The whole lorebook does not fit the context, only the entries of these parts are sent. ");
         }
-        return resolvedLore(book, root, upToRun, data, budget, service, note);
+        return resolvedLore(book, root, upToRun, data, budget, ai, service, note);
     }
 
-    private String wholeLore(Lorebook root, LorebookTemplateData data) throws Exception {
+    private String wholeLore(Lorebook root, AI ai, LorebookTemplateData data) throws Exception {
         List<LorebookEntry> entries = new ArrayList<>();
-        Set<Long> seen = new HashSet<>();
-        Queue<Lorebook> queue = new ArrayDeque<>();
-        queue.add(root);
-        while (!queue.isEmpty()) {
-            Lorebook lorebook = queue.remove();
-            if (lorebook.isDeleted() || !seen.add(lorebook.getId())) {
+        for (Lorebook lorebook : contentGate.visibleTo(root, ai)) {
+            if (lorebook.isDeleted()) {
                 continue;
             }
             lorebookEntryService.getEntriesForLorebook(lorebook).stream().filter(e -> !e.isDeleted()).forEach(entries::add);
-            queue.addAll(lorebookService.getSubbooks(lorebook));
         }
         entries.sort(Comparator.comparingInt(LorebookEntry::getOrder));
         StringBuilder lore = new StringBuilder();
@@ -111,8 +112,8 @@ public class StoryLore {
     }
 
     private String resolvedLore(Manuscript book, Lorebook root, List<ChatMessage> upToRun, LorebookTemplateData data, long budget,
-                                InferenceService service, StringBuilder note) throws Exception {
-        List<Lorebook> books = activationService.collectLorebooks(root);
+                                AI ai, InferenceService service, StringBuilder note) throws Exception {
+        List<Lorebook> books = activationService.collectLorebooks(root, ai);
         List<String> tags = tagRelationService.getTagsForObject(book).stream().map(Tag::getValue).toList();
         StringBuilder matched = new StringBuilder();
         // the parts of the run are the ones after the cursor: the last ones of upToRun; matching on all of the run is enough

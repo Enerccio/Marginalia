@@ -865,7 +865,7 @@ public class ConverterView extends VerticalLayout {
         }
         if (baseTokens == null) {
             try {
-                String empty = service.buildPrompt(manuscript, data, service.promptTemplate(data), 1, 0);
+                String empty = service.buildPrompt(manuscript, ai, data, service.promptTemplate(data), 1, 0);
                 baseTokens = service.countTokens(ai, empty);
             } catch (Exception e) {
                 // an invalid template of the user: the counter does without the rest of the prompt
@@ -908,7 +908,7 @@ public class ConverterView extends VerticalLayout {
             return false;
         }
         try {
-            String prompt = service.buildPrompt(manuscript, data, service.promptTemplate(data), runFrom, runTo);
+            String prompt = service.buildPrompt(manuscript, ai, data, service.promptTemplate(data), runFrom, runTo);
             JsonNode schema = service.schema();
             output.setLength(0);
             showStatus(null);

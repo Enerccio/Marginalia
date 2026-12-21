@@ -305,6 +305,16 @@ put into every page, see [Styles of a plugin](ui-extensions.md#styles-of-a-plugi
 The older `ExtensionObserver` (`addSubscriber`) reports the start and stop of the whole framework, including the
 pauses during an upload or unload.
 
+### Lore sent to a model
+
+A model may have a content rating limit, and the lorebooks rated above it (with everything under them) must never reach
+it. A plugin that puts lore into a request collects it with the AI it sends to: `LorebookActivationService.collectLorebooks(root,
+ai)` for the activated entries, `ContentGate.visibleTo(root, ai)` for a walk over all the lorebooks of a book, and
+`currentBackgroundLore(book, part, ai)` for the lore of a part. A command takes also the limit of its caller,
+`ContentRating.stricter(contentGate.limitOf(ai), CommandScope.of(context).getRatingLimit())`, since an agent reads what the
+model answered. When nothing is left to send, say so (`M_L.MSG_NO_LORE_FOR_MODEL`). See `ContentGate` in
+[services](../services.md).
+
 ## Class loading
 
 Felix is started with `org.osgi.framework.bootdelegation=*` and the framework class loader as the bundle parent, which

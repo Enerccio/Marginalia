@@ -392,7 +392,7 @@ public class MangaService {
         if (limit > 0) {
             budget = Math.max(0, limit - service.countTokensApprox(fixed) - service.countTokensApprox(userPrompt));
         }
-        Lore lore = buildLore(manuscript, branch, matchedText, budget, service);
+        Lore lore = buildLore(manuscript, branch, matchedText, budget, ai, service);
 
         StringBuilder system = new StringBuilder();
         if (!head.isEmpty()) {
@@ -474,13 +474,14 @@ public class MangaService {
      * until the budget is spent; the rest are left out.
      */
     private Lore buildLore(Manuscript manuscript, List<ChatMessage> branch, String matchedText, long budget,
-                           InferenceService service) throws Exception {
+                           AI ai, InferenceService service) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         Lorebook root = current.getLorebook() != null ? lorebookService.find(current.getLorebook()) : null;
         if (root == null) {
             return new Lore("", 0, 0);
         }
-        List<Lorebook> books = activationService.collectLorebooks(root);
+        // only the lorebooks the model may be sent (its content rating limit)
+        List<Lorebook> books = activationService.collectLorebooks(root, ai);
         List<String> tags = tagRelationService.getTagsForObject(current).stream().map(Tag::getValue).toList();
         LorebookTemplateData data = createTemplateData(current, branch);
 

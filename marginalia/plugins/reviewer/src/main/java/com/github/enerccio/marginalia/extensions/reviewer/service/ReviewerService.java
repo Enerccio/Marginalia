@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.reviewer.service;
 
+import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
+import static com.github.enerccio.marginalia.extensions.reviewer.ReviewerLocalization.*;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
@@ -58,6 +60,15 @@ public class ReviewerService {
 
     @Autowired
     private SummaryService summaryService;
+
+    @Autowired
+    private ContentGate contentGate;
+
+    @Autowired
+    private LorebookActivationService activationService;
+
+    @Autowired
+    private LorebookService lorebookService;
 
     private static final String MANUSCRIPT_PROFILE_KEY = ReviewerSettings.KEY + ".profile";
 
@@ -262,6 +273,10 @@ public class ReviewerService {
         String prePrompt = setting.getReviewPromptPre();
 
         List<ChatMessage> branch = chatMessageService.getBranchFromLeaf(targetMessage);
+        // the model the review goes to, and its content rating limit (see ContentGate)
+        ChatMessage stored = chatMessageService.find(targetMessage.getId());
+        Manuscript book = stored == null || stored.getParentScript() == null ? null : manuscriptService.find(stored.getParentScript().getId());
+        AI ai = book == null ? null : resolveAI(setting, book);
 
         if (advancedOptions != null && !advancedOptions.isUsePromptInfo()) {
             int tokenLimit = advancedOptions.getTokenLimit();
@@ -275,7 +290,9 @@ public class ReviewerService {
             }
 
             // Lorebook background lore attached to target message
-            String lore = messagePromptService.getBackgroundLore(targetMessage);
+            // the lore as the lorebooks are now, without what the model may not get; the stored one only when the book has no lorebook
+            String current = book == null ? null : activationService.currentBackgroundLore(book, stored, ai);
+            String lore = current != null ? current : messagePromptService.getBackgroundLore(targetMessage);
             boolean includeLore = advancedOptions.isLorebook() && StringUtils.isNotBlank(lore);
             if (includeLore) {
                 currentTokens += countTokens(inferenceService, lore);
@@ -338,6 +355,10 @@ public class ReviewerService {
             }
 
             String buildPrompt = messagePromptService.getBuiltPrompt(targetMessage);
+            if (buildPrompt != null && hasHiddenLore(book, ai)) {
+                // the stored prompt carries the lore of its generation as text: it can't be filtered
+                throw new IllegalStateException(T.localized(STORED_PROMPT_HAS_RATED_LORE));
+            }
             if (buildPrompt != null) {
                 JsonArray originalChain = gson.fromJson(buildPrompt,JsonArray.class);
                 for (int i=0; i<originalChain.size() - 1; i++) {
@@ -360,6 +381,15 @@ public class ReviewerService {
      * Whether an extension (a translator) gives a model another text than the stored one, so that *sending the original text* makes a
      * difference.
      */
+    /** Whether the book has lorebooks above the content rating limit of the AI. */
+    private boolean hasHiddenLore(Manuscript book, AI ai) throws Exception {
+        if (book == null || book.getLorebook() == null) {
+            return false;
+        }
+        Lorebook root = lorebookService.find(book.getLorebook());
+        return root != null && !contentGate.hidden(root, contentGate.limitOf(ai)).isEmpty();
+    }
+
     public boolean hasModelTextTransformers() {
         return partTexts.isActive();
     }

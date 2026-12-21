@@ -191,7 +191,7 @@ public class ImageGeneratorService {
                 }
                 budget = Math.max(0, limit - fixed);
             }
-            lore = buildLore(manuscript, message, matchedText(message, details, partTexts.forModel(message)), budget, service);
+            lore = buildLore(manuscript, message, matchedText(message, details, partTexts.forModel(message)), budget, ai, service);
         }
         return new PromptRequest(compose(instruction, lore.text(), scene, details, style), lore.used(), lore.skipped());
     }
@@ -270,14 +270,15 @@ public class ImageGeneratorService {
      * The lore the part activates, like a generation: the lorebook of the book and its sub lorebooks, the entries whose filters are
      * found in the text, rendered as templates, in the order they are used. Entries are added until the budget is spent.
      */
-    private Lore buildLore(Manuscript manuscript, ChatMessage part, String matchedText, long budget, InferenceService service) throws Exception {
+    private Lore buildLore(Manuscript manuscript, ChatMessage part, String matchedText, long budget, AI ai, InferenceService service) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         Lorebook root = current != null && current.getLorebook() != null ? lorebookService.find(current.getLorebook()) : null;
         if (root == null) {
             return new Lore("", 0, 0);
         }
         List<ChatMessage> branch = chatMessageService.getBranchFromLeaf(part);
-        List<Lorebook> books = activationService.collectLorebooks(root);
+        // only the lorebooks the model may be sent (its content rating limit)
+        List<Lorebook> books = activationService.collectLorebooks(root, ai);
         List<String> tags = tagRelationService.getTagsForObject(current).stream().map(Tag::getValue).toList();
         LorebookTemplateData data = createTemplateData(current, branch);
 

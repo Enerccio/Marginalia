@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.charactertracker.ui;
 
+import com.github.enerccio.marginalia.loc.M_L;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -266,7 +267,13 @@ public class LoreImportDialog extends Dialog {
             InferenceService inference = inferenceServices.forAIOrThrow(ai);
             long budget = LoreCharacterImport.entryBudget(ai.getMaxContext(), ai.getMaxCompletionTokens(),
                     settings.getImportTokensPerRequest());
-            parts = LoreCharacterImport.split(entries, text -> {
+            // only the lore the model may be sent (its content rating limit)
+            List<LoreText> sent = service.collectLoreTexts(manuscript, ai);
+            if (sent.isEmpty()) {
+                Notification.warning(loc.getValue(M_L.MSG_NO_LORE_FOR_MODEL));
+                return;
+            }
+            parts = LoreCharacterImport.split(sent, text -> {
                 try {
                     return inference.countTokensApprox(text);
                 } catch (Exception e) {

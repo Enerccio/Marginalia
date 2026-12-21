@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.loregenerator.commands;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -296,7 +297,7 @@ public class LoreGeneratorCommands extends LorebookReadSupport {
         String generated;
         try {
             generated = service.complete(model, openBook.manuscript, service.toPayload(
-                    service.buildGenerationPrompt(book, entry, scope, limit, generationPrompt, null),
+                    service.buildGenerationPrompt(book, entry, scope, limit, rating(context, model), generationPrompt, null),
                     images == null ? List.of() : List.of(images)));
         } catch (CancellationException e) {
             return;
@@ -413,6 +414,14 @@ public class LoreGeneratorCommands extends LorebookReadSupport {
         }
     }
 
+    /**
+     * The content rating limit of the lore the command sends: the one of the model it asks, and of the caller (an agent gets what
+     * the model wrote from it), the stricter of the two.
+     */
+    private ContentRating rating(CommandContext context, ModelSelection model) throws Exception {
+        return ContentRating.stricter(service.limitOf(model.ai()), CommandScope.of(context).getRatingLimit());
+    }
+
     /** The compaction step shared by both commands; null when the command was cancelled or terminated. */
     private String compactText(CommandContext context, ModelSelection model, Manuscript story, Lorebook book, LorebookEntry entry, LoreScope scope,
                                EntryLimit limit, String source) throws Exception {
@@ -420,7 +429,7 @@ public class LoreGeneratorCommands extends LorebookReadSupport {
         String compacted;
         try {
             compacted = service.complete(model, story, service.toPayload(
-                    service.buildCompactionPrompt(book, entry, scope, limit, source)));
+                    service.buildCompactionPrompt(book, entry, scope, limit, rating(context, model), source)));
         } catch (CancellationException e) {
             return null;
         }

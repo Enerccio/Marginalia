@@ -437,6 +437,7 @@ public class LoreGeneratorDialog extends Dialog {
             // the hint about the tools is added only when the model gets them
             ToolSet tools = service.tools(toolsButton.getValue());
             String prompt = service.buildGenerationPrompt(lorebook, entry, scopeGroup.getValue(), limitGroup.getValue(),
+                    service.limitOf(modelPicker.getAi()),
                     promptArea.getValue(), tools);
             start(generationPane, prompt, attachmentPanel.getAttachments(), tools.functions());
         } catch (Exception e) {
@@ -448,7 +449,8 @@ public class LoreGeneratorDialog extends Dialog {
     private void runCompaction() {
         compactionPane.clear();
         try {
-            String prompt = service.buildCompactionPrompt(lorebook, entry, scopeGroup.getValue(), limitGroup.getValue(), generationPane.content());
+            String prompt = service.buildCompactionPrompt(lorebook, entry, scopeGroup.getValue(), limitGroup.getValue(),
+                    service.limitOf(modelPicker.getAi()), generationPane.content());
             // the compaction works on the generated text only
             start(compactionPane, prompt, List.of(), null);
         } catch (Exception e) {

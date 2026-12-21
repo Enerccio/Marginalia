@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.commands;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.service.command.CommandScope;
@@ -99,7 +100,7 @@ public class ArcGenerationCommands extends ArcOutlineCommandSupport {
         Book book = new Book(context);
         ArcOutline outline = outline(book);
         ModelSelection model = requireModel(context, book);
-        String prompt = service.buildPrompt(book.manuscript, outline,
+        String prompt = service.buildPrompt(book.manuscript, limit(context, model), outline,
                 service.generationPrompt(service.getSettings()), context.get("specification", String.class), null);
 
         context.setStatus("Generating an arc");
@@ -207,7 +208,7 @@ public class ArcGenerationCommands extends ArcOutlineCommandSupport {
         }
         ChapterContext chapterContext = option(ChapterContext.class, context.get("context", String.class), ChapterContext.EVERYTHING, "context");
         ModelSelection model = requireModel(context, book);
-        String prompt = service.buildChapterPrompt(book.manuscript, outline, arc, chapterContext,
+        String prompt = service.buildChapterPrompt(book.manuscript, limit(context, model), outline, arc, chapterContext,
                 service.chapterGenerationPrompt(service.getSettings()),
                 count != null ? "exactly " + count : "as many as the arc needs",
                 context.get("specification", String.class), "(nothing in particular, decide yourself)", null);
@@ -380,7 +381,7 @@ public class ArcGenerationCommands extends ArcOutlineCommandSupport {
         ModelSelection model = requireModel(context, book);
         boolean mapParts = Boolean.TRUE.equals(context.get("mapParts", Boolean.class));
         List<StoryMessage> sent = messages.subList(first - 1, last);
-        String prompt = service.buildImportPrompt(book.manuscript, outline, service.importPrompt(service.getSettings()), sent, count, mapParts);
+        String prompt = service.buildImportPrompt(book.manuscript, limit(context, model), outline, service.importPrompt(service.getSettings()), sent, count, mapParts);
         int available = TokenLimits.promptTokens(model.ai(), model.protocol());
         long tokens = service.countTokens(prompt);
         if (available > 0 && tokens > available) {
@@ -462,6 +463,14 @@ public class ArcGenerationCommands extends ArcOutlineCommandSupport {
     }
 
     // --- helpers ---
+
+    /**
+     * The content rating limit of the lore the command sends: the one of the model it asks, and of the caller (an agent gets what
+     * the model wrote from it), the stricter of the two.
+     */
+    private ContentRating limit(CommandContext context, ModelSelection model) throws Exception {
+        return ContentRating.stricter(service.limitOf(model.ai()), CommandScope.of(context).getRatingLimit());
+    }
 
     private ModelSelection requireModel(CommandContext context, Book book) throws Exception {
         // an agent works with the model its scope names, see CommandScope.getModel

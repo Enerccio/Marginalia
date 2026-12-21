@@ -193,6 +193,10 @@ class ContentRatingTest extends GenerationTestBase {
         assertThat(names(activationService.collectLorebooks(world))).containsExactlyInAnyOrder("World", "Romance", "Smut", "Shared", "Scenes");
         assertThat(names(activationService.collectLorebooks(world, limited(ContentRating.MATURE))))
                 .containsExactlyInAnyOrder("World", "Romance", "Shared", "Scenes");
+        // the walk plugins use: the same lorebooks, the root first
+        assertThat(names(contentGate.visibleTo(world, limited(ContentRating.GENERAL)))).containsExactly("World");
+        assertThat(names(contentGate.visibleTo(world, aiService.find(ai.getId())))).first().isEqualTo("World");
+        assertThat(contentGate.visibleTo(world, null)).hasSize(5);
     }
 
     @Test

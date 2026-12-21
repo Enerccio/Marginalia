@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.ModelClient;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
@@ -37,6 +39,9 @@ public class DesignerService {
     }
 
     @Autowired
+    private ContentGate contentGate;
+
+    @Autowired
     private LorebookService lorebookService;
     @Autowired
     private LorebookEntryService lorebookEntryService;
@@ -49,11 +54,29 @@ public class DesignerService {
      * lorebook is gone.
      */
     public String lore(Language language) throws Exception {
+        return lore(language, null);
+    }
+
+    /**
+     * Like {@link #lore(Language)}, the example lorebook is left out also when it is rated above {@code callerLimit} (the content
+     * rating limit of the caller, an agent; null for none), besides the limit of the designer's model.
+     */
+    public String lore(Language language, ContentRating callerLimit) throws Exception {
         if (language.getExampleLorebook() == null) {
             return "";
         }
         Lorebook lorebook = lorebookService.findForUser(language.getExampleLorebook());
         if (lorebook == null || lorebook.isDeleted()) {
+            return "";
+        }
+        ContentRating limit;
+        try {
+            limit = ContentRating.stricter(contentGate.limitOf(model().ai()), callerLimit);
+        } catch (DesignerException e) {
+            // no model: nothing is sent
+            limit = callerLimit;
+        }
+        if (contentGate.visible(lorebook, limit).isEmpty()) {
             return "";
         }
         StringBuilder text = new StringBuilder();

@@ -1563,6 +1563,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "모든 로어북에 이미 에이전트가 있거나 (로어북당 최대 하나) 아직 로어북이 없습니다.");
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "항목 \"%s\"을(를) \"%s\"에 병합하고 삭제할까요?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "로어북 \"%s\"(항목 %s개)을(를) \"%s\"에 병합하고 삭제할까요?");
+        setValue(M_L.MSG_NO_LORE_FOR_MODEL, "이 모델에는 로어를 보낼 수 없습니다. 로어북의 등급이 모델의 콘텐츠 등급 한도보다 높습니다.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");

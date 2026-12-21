@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.arcoutline.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
@@ -114,6 +116,9 @@ public class ArcOutlineService {
 
     @Autowired
     private LorebookEntryService lorebookEntryService;
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private TemplateService templateService;
@@ -405,11 +410,11 @@ public class ArcOutlineService {
      *                       their share of it unless the options give a limit
      * @throws Exception when the template is not valid
      */
-    public WizardPrompt buildWizardPrompt(Manuscript manuscript, ArcOutline outline, WizardOptions options, String template,
-                                          long promptCapacity) throws Exception {
+    public WizardPrompt buildWizardPrompt(Manuscript manuscript, ContentRating limit, ArcOutline outline, WizardOptions options,
+                                          String template, long promptCapacity) throws Exception {
         PlotWizardTemplateData data = new PlotWizardTemplateData();
         if (options.isLorebook()) {
-            data.setBackgroundLore(buildBackgroundLore(manuscript));
+            data.setBackgroundLore(buildBackgroundLore(manuscript, limit));
         }
         if (options.getOutline() != WizardOptions.OutlineDetail.NONE && !outline.arcs().isEmpty()) {
             data.setOutline(describe(outline, null, ChapterContext.EVERYTHING, options.getOutline() == WizardOptions.OutlineDetail.FULL));
@@ -672,10 +677,10 @@ public class ArcOutlineService {
      * @param tools         what the model gets, null for none
      * @throws Exception when the template is not valid
      */
-    public String buildPrompt(Manuscript manuscript, ArcOutline outline, String template, String specification,
+    public String buildPrompt(Manuscript manuscript, ContentRating limit, ArcOutline outline, String template, String specification,
                               ToolSet tools) throws Exception {
         ArcGenerationTemplateData data = new ArcGenerationTemplateData();
-        data.setBackgroundLore(buildBackgroundLore(manuscript));
+        data.setBackgroundLore(buildBackgroundLore(manuscript, limit));
         data.setExistingArcs(describeArcs(outline));
         data.setSpecification(StringUtils.defaultIfBlank(specification, "(nothing in particular, decide yourself)").strip());
 
@@ -747,11 +752,11 @@ public class ArcOutlineService {
      * @param chapterSpecification the numbered list of what the author wants from each chapter
      * @throws Exception when the template is not valid
      */
-    public String buildChapterPrompt(Manuscript manuscript, ArcOutline outline, Arc arc, ChapterContext context,
+    public String buildChapterPrompt(Manuscript manuscript, ContentRating limit, ArcOutline outline, Arc arc, ChapterContext context,
                                      String template, String numberOfChapters, String generalSpecification,
                                      String chapterSpecification, ToolSet tools) throws Exception {
         ChapterGenerationTemplateData data = new ChapterGenerationTemplateData();
-        data.setBackgroundLore(buildBackgroundLore(manuscript));
+        data.setBackgroundLore(buildBackgroundLore(manuscript, limit));
         data.setOutline(describeOutline(outline, arc, context));
         data.setNumberOfChapters(numberOfChapters);
         data.setGeneralSpecification(StringUtils.defaultIfBlank(generalSpecification, "(nothing in particular, decide yourself)").strip());
@@ -770,20 +775,20 @@ public class ArcOutlineService {
      * @param numberOfChapters how many chapters the author wants, null when the model decides
      * @throws Exception when the template is not valid
      */
-    public String buildImportPrompt(Manuscript manuscript, ArcOutline outline, String template,
+    public String buildImportPrompt(Manuscript manuscript, ContentRating limit, ArcOutline outline, String template,
                                     List<StoryMessage> messages, Integer numberOfChapters) throws Exception {
-        return buildImportPrompt(manuscript, outline, template, messages, numberOfChapters, false);
+        return buildImportPrompt(manuscript, limit, outline, template, messages, numberOfChapters, false);
     }
 
     /**
      * @param mapParts number the messages from 1 within the range sent, so the chapters can say where they begin
      *                 (see {@link #mapPart})
-     * @see #buildImportPrompt(Manuscript, ArcOutline, String, List, Integer)
+     * @see #buildImportPrompt(Manuscript, ContentRating, ArcOutline, String, List, Integer)
      */
-    public String buildImportPrompt(Manuscript manuscript, ArcOutline outline, String template,
+    public String buildImportPrompt(Manuscript manuscript, ContentRating limit, ArcOutline outline, String template,
                                     List<StoryMessage> messages, Integer numberOfChapters, boolean mapParts) throws Exception {
         ImportGenerationTemplateData data = new ImportGenerationTemplateData();
-        data.setBackgroundLore(buildBackgroundLore(manuscript));
+        data.setBackgroundLore(buildBackgroundLore(manuscript, limit));
         data.setExistingArcs(describeArcs(outline));
         data.setStory(storyText(messages, mapParts));
         data.setMapParts(mapParts);
@@ -1037,7 +1042,15 @@ public class ArcOutlineService {
      * them, sorted by their order. Empty when the book has no lorebook. Which entries are used does not depend on
      * their enabled flags, tags or filtering.
      */
-    public String buildBackgroundLore(Manuscript manuscript) throws Exception {
+    /** The content rating limit of the AI (see {@link ContentGate}), for the {@code limit} of the prompt builders. */
+    public ContentRating limitOf(AI ai) {
+        return contentGate.limitOf(ai);
+    }
+
+    /**
+     * @param limit the content rating limit of the model the lore goes to (null for none): the lorebooks above it are left out
+     */
+    public String buildBackgroundLore(Manuscript manuscript, ContentRating limit) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         if (current == null) {
             current = manuscript;
@@ -1048,17 +1061,12 @@ public class ArcOutlineService {
         }
 
         List<LorebookEntry> entries = new ArrayList<>();
-        Set<Long> processed = new HashSet<>();
-        Queue<Lorebook> toProcess = new ArrayDeque<>();
-        toProcess.add(root);
-        while (!toProcess.isEmpty()) {
-            Lorebook lorebook = toProcess.remove();
-            if (lorebook.isDeleted() || !processed.add(lorebook.getId())) {
+        for (Lorebook lorebook : contentGate.visible(root, limit)) {
+            if (lorebook.isDeleted()) {
                 continue;
             }
             lorebookEntryService.getEntriesForLorebook(lorebook).stream()
                     .filter(entry -> !entry.isDeleted()).forEach(entries::add);
-            toProcess.addAll(lorebookService.getSubbooks(lorebook));
         }
         // a stable sort
         entries.sort(Comparator.comparingInt(LorebookEntry::getOrder));

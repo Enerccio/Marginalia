@@ -1563,6 +1563,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_AGENT_NO_FREE_LOREBOOK, "Todos los lorebooks ya tienen un agente (un lorebook tiene como máximo uno) o todavía no hay ningún lorebook.");
         setValue(M_L.MSG_COMMAND_MERGE_LORE_ENTRIES_CONFIRM, "¿Fusionar la entrada \"%s\" en \"%s\" y eliminarla?");
         setValue(M_L.MSG_COMMAND_MERGE_LOREBOOKS_CONFIRM, "¿Fusionar el lorebook \"%s\" con sus %s entradas en \"%s\" y eliminarlo?");
+        setValue(M_L.MSG_NO_LORE_FOR_MODEL, "Nada del lore puede enviarse a este modelo: los lorebooks están clasificados por encima de su límite de clasificación del contenido.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");

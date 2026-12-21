@@ -202,7 +202,7 @@ public class ChapterGeneratorDialog extends GeneratorDialog {
 
     @Override
     protected String buildPrompt(String template, ToolSet tools) throws Exception {
-        return service.buildChapterPrompt(manuscript, outline, arc, contextGroup.getValue(), template, numberOfChapters(),
+        return service.buildChapterPrompt(manuscript, service.limitOf(selectedAi()), outline, arc, contextGroup.getValue(), template, numberOfChapters(),
                 generalSpecification.getValue(), chapterSpecification(), tools);
     }
 

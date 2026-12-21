@@ -30,7 +30,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   limit: lorebooks above the limit of a model, and everything under them, are never sent to it (the generation, summaries,
   annotations, redrafts, the `command` macro), and an agent sees only what all its models may get. Lore can't be moved,
   copied or merged into a lorebook rated lower. Plugins: `ContentGate`, `LorebookActivationService.collectLorebooks(root, ai)`
-  and `currentBackgroundLore(book, part, ai)` (use them for lore you send to a model), `CommandScope.getRatingLimit()`.
+  and `currentBackgroundLore(book, part, ai)` (use them for lore you send to a model), `ContentGate.visibleTo(root, ai)`,
+  `CommandScope.getRatingLimit()`. The plugins that send lore keep to the limit too: arc-outline, character-tracker,
+  conlang-translator (the designer), image-generator, knowledge-tracker, lore-generator, manga-generator, reviewer,
+  sidequery, sillytavern-converter, state-tracker (story-tracker-common `StoryLore.lore` takes the AI); their prompt
+  builders take the AI or the limit. The reviewer does not send the stored prompt of a part to a model that may not
+  get some lorebooks of the book.
 
 ### Changed
 

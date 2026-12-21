@@ -181,7 +181,7 @@ public class ExtractionService {
             return new Proposal(List.copyOf(run), new ChangeSet(List.of(), List.of()), false, note.toString().strip(), "", left);
         }
 
-        String lore = storyLore.lore(manuscript, settings.getLoreMode(), run, budget - tokens(service, request), service, note);
+        String lore = storyLore.lore(manuscript, settings.getLoreMode(), run, budget - tokens(service, request), model.ai(), service, note);
         request = ExtractionPrompt.build(state, lore, run, separators, readable, systemPrompt);
 
         // what is left of the context is what the reads may take: a part is cut to its share, and with no room for a useful read there is none

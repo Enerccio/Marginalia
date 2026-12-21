@@ -35,6 +35,12 @@ public interface ContentGate {
      */
     List<Lorebook> visible(Lorebook root, ContentRating limit) throws Exception;
 
+    /**
+     * {@link #visible(Lorebook, ContentRating)} with the limit of the AI: the lorebooks of the tree that may go into a request to
+     * it. A plugin that walks the lorebooks of a book to send their entries to a model uses this instead of its own walk.
+     */
+    List<Lorebook> visibleTo(Lorebook root, AI ai) throws Exception;
+
     /** The ids of the lorebooks of the tree from the root that a model with the limit does not see; empty with no limit. */
     Set<Long> hidden(Lorebook root, ContentRating limit) throws Exception;
 

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.stconverter.service;
 
+import com.github.enerccio.marginalia.domain.service.ContentGate;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
@@ -41,6 +42,9 @@ public class ConverterService {
     /** The model and the protocol the wand runs with. The protocol is optional. */
     public record ModelSelection(AI ai, Protocol protocol) {
     }
+
+    @Autowired
+    private ContentGate contentGate;
 
     @Autowired
     private ManuscriptService manuscriptService;
@@ -384,9 +388,9 @@ public class ConverterService {
      *
      * @throws Exception when the template is not valid
      */
-    public String buildPrompt(Manuscript manuscript, ConverterData data, String template, int from, int to) throws Exception {
+    public String buildPrompt(Manuscript manuscript, AI ai, ConverterData data, String template, int from, int to) throws Exception {
         ConverterTemplateData templateData = new ConverterTemplateData();
-        templateData.setBackgroundLore(buildBackgroundLore(manuscript));
+        templateData.setBackgroundLore(buildBackgroundLore(manuscript, ai));
         templateData.setChat(chatText(data.getChat(), from, to));
         templateData.setFirstMessage(from);
         templateData.setLastMessage(to);
@@ -444,7 +448,10 @@ public class ConverterService {
      * The entries of the book's lorebook and of its sub lorebooks (deleted ones are skipped) as the story would see them,
      * sorted by their order. Which entries are used does not depend on their enabled flags, tags or filtering.
      */
-    public String buildBackgroundLore(Manuscript manuscript) throws Exception {
+    /**
+     * @param ai the model the lore goes to: the lorebooks above its content rating limit are left out (see {@link ContentGate})
+     */
+    public String buildBackgroundLore(Manuscript manuscript, AI ai) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         if (current == null) {
             current = manuscript;
@@ -455,17 +462,12 @@ public class ConverterService {
         }
 
         List<LorebookEntry> entries = new ArrayList<>();
-        Set<Long> processed = new HashSet<>();
-        Queue<Lorebook> toProcess = new ArrayDeque<>();
-        toProcess.add(root);
-        while (!toProcess.isEmpty()) {
-            Lorebook lorebook = toProcess.remove();
-            if (lorebook.isDeleted() || !processed.add(lorebook.getId())) {
+        for (Lorebook lorebook : contentGate.visibleTo(root, ai)) {
+            if (lorebook.isDeleted()) {
                 continue;
             }
             lorebookEntryService.getEntriesForLorebook(lorebook).stream()
                     .filter(entry -> !entry.isDeleted()).forEach(entries::add);
-            toProcess.addAll(lorebookService.getSubbooks(lorebook));
         }
         // a stable sort
         entries.sort(Comparator.comparingInt(LorebookEntry::getOrder));

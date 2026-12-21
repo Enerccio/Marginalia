@@ -53,6 +53,11 @@ public class ContentGateImpl implements ContentGate {
     }
 
     @Override
+    public List<Lorebook> visibleTo(Lorebook root, AI ai) throws Exception {
+        return visible(root, limitOf(ai));
+    }
+
+    @Override
     public Set<Long> hidden(Lorebook root, ContentRating limit) throws Exception {
         return limit == null ? Set.of() : hidden(tree(root), limit);
     }
