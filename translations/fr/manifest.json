@@ -10,8 +10,8 @@
     "user/account.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "5c778d568177d275fc9f8a0f2ca15d4993207d573bbe7289203535ce675fc9d1",
-      "translated_at": "2026-12-21T16:05:02Z"
+      "source_sha": "c290d0b0b29b6e7f9e9b78e10d83dad8d7f2f546b2b058fe6ee8f03e932b1084",
+      "translated_at": "2026-12-21T21:59:11Z"
     },
     "user/administration/cleanup.md": {
       "chunks": 1,
@@ -46,8 +46,8 @@
     "user/administration/index.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "69455fff2584cd8b7462245d7f76812034e5cd98b6289ca13a1e36d60c124566",
-      "translated_at": "2026-12-07T22:28:31Z"
+      "source_sha": "2b3e267a2fa4be33aa112b81da17c1fa6feb86b0ffab9de82783d4c9d93ab35d",
+      "translated_at": "2026-12-21T21:59:14Z"
     },
     "user/administration/jobs.md": {
       "chunks": 1,
@@ -88,8 +88,8 @@
     "user/agents.md": {
       "chunks": 12,
       "model": "sonnet",
-      "source_sha": "7abff7725b3a5f06b74485c3a7e669cc218c154cfe0252c9b1d50c595945bda6",
-      "translated_at": "2026-12-21T16:06:17Z"
+      "source_sha": "1fc633ce409bc4ce788cd956a8a7b56491e1ccdef74566228e48541464de1a8a",
+      "translated_at": "2026-12-21T22:00:35Z"
     },
     "user/books/annotations.md": {
       "chunks": 3,
@@ -154,8 +154,8 @@
     "user/books/story-editor.md": {
       "chunks": 9,
       "model": "sonnet",
-      "source_sha": "e63fddcdc4623991bb8fd921f7e1dc00d8fe0c463b1295cb42e35f66cc4b75ac",
-      "translated_at": "2026-12-21T16:49:03Z"
+      "source_sha": "fd8258c307ba0a511acc89a3a11f2e4361e61b7810cad71f0adf6b6d4f830e0d",
+      "translated_at": "2026-12-21T22:01:42Z"
     },
     "user/books/styling-guide.md": {
       "chunks": 2,
@@ -400,8 +400,8 @@
     "user/getting-started/desktop-app.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "2fa93b63c3895b9c7e36d0254000b36ef6b3e9a84b44271161f77c3e69aaa1de",
-      "translated_at": "2026-12-15T11:31:36Z"
+      "source_sha": "5608f5c7cece2e850cf08a217178f42905d78ae38841b8964f148586fc501532",
+      "translated_at": "2026-12-21T22:01:42Z"
     },
     "user/getting-started/docker-server.md": {
       "chunks": 2,
@@ -471,15 +471,15 @@
     },
     "user/notes.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "80a53c36d3062b497c49dcb255bfab437a91da62e4ebbeca50cce9803a274a50",
-      "translated_at": "2026-12-21T15:03:57Z"
+      "model": "sonnet",
+      "source_sha": "bb8814ef3dec02351af7916db7599f66fde5ac93c55f029f1aa02aa2b8e075a3",
+      "translated_at": "2026-12-21T22:01:42Z"
     },
     "user/phone.md": {
       "chunks": 2,
-      "model": "haiku",
-      "source_sha": "cf2ec322fbdfe8c0ea352f8e7c37d666f358adb71429ab008690d80d8e34d4a3",
-      "translated_at": "2026-11-13T22:07:55Z"
+      "model": "sonnet",
+      "source_sha": "764e2d5376275db1c4f31eb9cd6a77503dd72be7f1e92b85311af186f19134f0",
+      "translated_at": "2026-12-21T22:02:05Z"
     },
     "user/prompt-cache.md": {
       "chunks": 3,

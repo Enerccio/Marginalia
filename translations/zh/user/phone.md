@@ -6,128 +6,131 @@ icon: device-mobile
 
 # 在手机上使用 Marginalia
 
-Marginalia 为手机准备了专门的布局。你可以在手机浏览器中写作、编辑和重新生成段落、编辑 lorebook、管理模型，以及（作为管理员）管理整个安装实例。手机布局**不是桌面布局的复制**：同样的功能被排成单列，部分窗口更简单，并且并非所有扩展都能在其中使用。本页列出这些差异。
+Marginalia 提供专为手机设计的布局。你可以在手机浏览器中写作、编辑和重新生成段落、编辑世界书、管理模型，管理员还可以管理整个安装。手机布局**并不是桌面布局的翻版**：相同的内容被排成了单列，少数窗口更为简化，也不是每个扩展都能在其中使用。本页列出这些差异。
 
-若要在手机上阅读书籍，还可以使用专为此设计的 [viewer](books/publishing.md)。
+如果只是想在手机上阅读一本书，还有专为此设计的[阅读器](books/publishing.md)。
 
 <a id="when-the-phone-layout-is-used"></a>
 
 ## 何时使用手机布局
 
-Marginalia 在**页面加载时**查看浏览器窗口的宽度。窄于 768 像素时使用手机布局，更宽则使用常规的 [workspace](index.md#the-workspace)。
+Marginalia 会在**页面加载时**检查浏览器窗口的宽度。窄于 768 像素时使用手机布局，更宽时则使用常规的[工作区](index.md#the-workspace)。
 
-- 横屏的平板和手机通常宽于 768 像素，会使用桌面布局。
-- 布局**不会在你工作时切换**。如果你把手机或平板侧放，或调整窗口大小，布局会保持原样，直到你**重新加载页面**。因此，若想在平板或转向的手机上获得较大的桌面布局，请转向后重新加载；若想回到手机布局，请再转回并重新加载。
-- 较窄的桌面浏览器窗口也会使用手机布局，这便于预览效果。
+- 平板电脑和横屏的手机通常宽于 768 像素，会得到桌面布局。
+- 布局**不会在你操作时自动切换**。如果你把手机或平板横过来，或者调整了窗口大小，布局会保持原样，直到你**重新加载页面**。因此，若想在平板或横屏的手机上使用较大的桌面布局，请先旋转设备，再重新加载；若想回到手机布局，请转回来，再重新加载一次。
+- 桌面浏览器的窗口如果很窄，也会得到手机布局，这很适合用来试一试。
 
-与桌面版一样，手机布局可以像应用一样添加到主屏幕（浏览器菜单中的 *Install app* / *Add to Home Screen*）。
+和桌面版一样，手机布局也可以像应用一样添加到主屏幕（在浏览器菜单中选择 *Install app* / *Add to Home Screen*）。
 
 <a id="the-workspace"></a>
 
 ## 工作区
 
-左侧的标签页被**抽屉**取代。点击顶栏中的菜单按钮即可打开抽屉，点击某个标签页即可切换。当前标签页会占满整个屏幕，其名称显示在顶栏中。
+左侧的标签页被一个**抽屉**取代。点按顶栏中的菜单按钮即可打开抽屉，点按某个标签页即可切换过去。当前的标签页占满整个屏幕，它的名称显示在顶栏中。
 
 ![打开抽屉的手机工作区](../images/phone-workspace-drawer.png)
 
-抽屉中的标签页与桌面版相同：*Books*、*Lorebooks*、*Settings*、*Protocols*、*Inference Providers*、*Agents*（仅限可以使用 [agents](agents.md#on-a-phone) 的用户）、*Resources* 和 *Trash*。对于管理员，还有 *Admin*（桌面版中的按钮在此处是一个标签页）。底部是 **Language** 选择器、**Change Password** 和 **Logout**。扩展可以添加按钮，但只能放在它们在手机上已知的位置，参见 [Extensions](#extensions)。
+抽屉中的标签页与桌面版相同：*书籍*、*世界书*、*设置*、*协议*、*推理提供方*、*书的智能体*和*世界书的智能体*（仅限获准使用[智能体](agents.md#on-a-phone)的用户）、*资源*和*回收站*；管理员还会看到*管理*（桌面版中的那个按钮在这里是一个标签页）。底部是**语言**选择器、**修改密码**和**退出登录**。扩展可以添加按钮，但只能添加到它们在手机上已知的位置，参见[扩展](#extensions)。
 
-当 *Settings* 标签页有未保存的更改时，抽屉会像桌面版一样被锁定：请先保存或放弃更改。
+当*设置*标签页中有未保存的更改时，抽屉会像桌面版一样被锁定：请先保存或放弃更改。
 
-### Books
+<a id="books"></a>
 
-书籍列表为单列。列表上方是名称过滤器、标签过滤器和排序按钮（*Last Modified*、*Created*、*Name*；再次点击当前激活的按钮可反转顺序），然后是 **Add Book**、放大镜（[高级搜索](books/managing-books.md#advanced-search)：包含和排除的标签、日期、部分数量和文本），以及刷新按钮。每本书都有按钮：星标将其设为收藏，**Move to folder** 将其放入[文件夹](books/folders.md)，铅笔打开它，垃圾桶将其删除（移入[回收站](trash.md)）。
+### 书籍
+
+书籍列表为单列。列表上方是名称筛选、标签筛选和排序按钮（*最后修改*、*创建时间*、*名称*；再次点按当前选中的按钮可反转顺序），然后是**添加书籍**、放大镜（即[高级搜索](books/managing-books.md#advanced-search)：要包含和排除的标签、日期、段落数量和文本）以及刷新。每本书都有几个按钮：星标可将其设为收藏，**移动到文件夹**可将其放入某个[文件夹](books/folders.md)，铅笔用于打开，垃圾桶用于删除（删除后进入[回收站](trash.md)）。
 
 ![手机上的书籍列表](../images/phone-book-list.png)
 
-与桌面版一样，列表每次只显示一个[文件夹](books/folders.md)：当前所在文件夹的路径以按钮形式显示，用于返回；然后是复选框 **Include subfolders**；接着是书籍上方的文件夹（点击进入，会显示其下的书籍数量），以及顶层的虚拟文件夹 **Favorites**。名称和标签过滤器搜索当前文件夹，若勾选 *Include subfolders*，则搜索其下的所有内容。**Add Book** 和各种导入会把新书放入当前所在的文件夹。当前所在的文件夹会被记住。
+与桌面版一样，列表每次只显示一个[文件夹](books/folders.md)：你所在文件夹的路径以按钮形式显示，可用来返回上一级；还有复选框**包含子文件夹**；书籍上方是各个文件夹（点按即可进入，并显示其中有多少本书），在顶层还有虚拟的**收藏**文件夹。名称和标签筛选会搜索当前文件夹；勾选*包含子文件夹*后，则搜索其下的全部内容。**添加书籍**和各种导入会把新书放进你当前所在的文件夹。你所在的文件夹会被记住。
 
 ![手机上的文件夹](../images/phone-folders.png)
 
 ![书籍列表的菜单](../images/phone-books-menu.png)
 
-文件夹通过标题栏的 **New folder** 按钮创建，并可通过其所在行的 **⋮** 按钮重命名、设置（描述、标签、语言，以及其书籍使用的模型和协议）或删除。标题栏中的 **⋮** 按钮包含可对多本书操作的窗口：**Organise**（在手机上，两个文件夹窗格上下排列，且没有键盘提示）、**Tag books**、**Tag folders`，以及[文件夹](books/folders.md)的批量更改（模型和协议、语言、重命名）。书籍的语言也可以在此从文件夹继承，*Prompts* 标签页会显示每个值的来源。
+文件夹通过页眉中的**新建文件夹**按钮创建，并可通过其所在行的 **⋮** 按钮重命名、设置（描述、标签、语言，以及其中书籍的模型和协议）或删除。页眉中的 **⋮** 按钮里有对多本书进行操作的窗口：**整理**（文件夹的两个窗格在手机上上下排列，没有键盘提示）、**为书籍添加标签**、**为文件夹添加标签**，以及对[文件夹](books/folders.md)的批量更改（模型和协议、语言、重命名）。在这里，书的语言同样可以继承自文件夹，*提示词*标签页会显示每个值的来源。
 
-### Lorebooks
+<a id="lorebooks"></a>
 
-手机上拥有桌面版的**完整 lorebook 编辑器**，以单列排布。Lorebook 在一个选择框中选取；其旁边的 **⋮** 按钮会打开 lorebook 菜单：**Add Lorebook**、**Clone**、**Delete**、**Import**（lorebook 文件、SillyTavern 文件、Markdown 文件的 zip 压缩包，或其他用户分享的 lorebook）、**Export**（lorebook 或 SillyTavern 格式）、**Tag lorebooks** 和 **Edit description**。在 *Enabled* 复选框下方，有 token 计数，以及 **Search and replace** 和 **activation preview** 按钮；然后是 **Settings** 部分，展开后可设置 lorebook 的名称、子 lorebook、标签、扫描深度，以及 *Share with other users*。参见 [Lorebooks](lorebooks/index.md)。
+### 世界书
 
-下方是 **Add Entry**（以及带有批量编辑和多条目标签功能的 **⋮**）、搜索框和条目列表。条目展开前，在一行中显示启用复选框和名称；展开后会出现一个表单：名称、顺序、标签、过滤模式与文本、插入模式、否定标签、激活上下文及其范围、*Also search the summaries*、*Prevent recursion*、*Only through other entries*、内容、备注和 **Delete entry**。所有更改都会立即保存，与桌面版一样。搜索框下方是用于限制列表的标签和状态选择框；**⋮** 菜单中的 **Select entries** 会在每个条目前放置复选框，并为已勾选的条目显示 **Delete selected**。此处没有的功能是复选框 *Only root lorebooks*。
+手机上有桌面版**完整的世界书编辑器**，只是排成了单列。世界书在一个选择框中选取；它旁边的 **⋮** 按钮会打开世界书的菜单：**添加世界书**、**Clone**、**删除**、**导入**（世界书文件、SillyTavern 文件、Markdown 文件的 zip 压缩包，或其他用户共享的世界书）、**导出**（世界书格式或 SillyTavern 格式）、**为设定集添加标签**和**编辑描述**。在*已启用*复选框、token 计数以及**搜索和替换**和**激活预览**的按钮下方，**设置**一节展开后包含世界书的名称、子世界书、标签、扫描深度和*与其他用户共享*。参见[世界书](lorebooks/index.md)。
 
-抽屉中故事的 **Lorebook** 标签页显示书籍的设定，与桌面版的标签页一样：搜索框、可展开查看内容的条目，以及用于编辑条目文本的笔形按钮。
+再往下是**添加条目**（以及其中的 **⋮**，里面有批量编辑和为多个条目添加标签）、搜索框和各个条目。每个条目在一行中显示其启用框和名称；展开后是一个表单：名称、顺序、标签、筛选模式和文本、插入模式、负面标签、激活上下文及其范围、*同时搜索摘要*、*Prevent recursion*、*仅通过其他条目*、内容、备注以及 **Delete entry**。所有更改都会立即保存，与桌面版相同。搜索框下方是用于限制列表的标签框和状态框；**⋮** 菜单中的**选择条目**会在每个条目前加上一个复选框，并为已勾选的条目显示**删除所选**。这里没有的是：复选框*仅显示根世界书*。
 
-同一编辑器也用于书籍的 *Lorebook* 标签页。当书籍的 lorebook 包含子 lorebook 时，其下方的 **Shown lorebook** 选择框可将该标签页切换到任一子 lorebook，也可切换回来，而不会改变书籍所使用的 lorebook。当某个 [agent](agents.md) 正在处理使用该 lorebook 的书籍时，该 lorebook 以文本形式显示，其中的内容都无法更改。
+故事抽屉中的**世界书**标签页与桌面版的标签页一样显示这本书的设定：一个搜索框、可展开查看内容的条目，以及用来编辑条目文本的笔。
 
-![手机上的 lorebook](../images/phone-lorebook.png)
+同一个编辑器也用于书籍的*世界书*标签页。当书所用的世界书带有子世界书时，其下方的**显示的世界书**框可以把该标签页切换到任意一个子世界书，也可以切换回来，而不会更改这本书的世界书。当某个[智能体](agents.md)正在处理使用该世界书的书时，世界书会以文本形式显示，其中的任何内容都无法更改。
 
-![lorebook 的菜单](../images/phone-lorebook-menu.png)
+![手机上的世界书](../images/phone-lorebook.png)
 
-![lorebook 的设置](../images/phone-lorebook-settings.png)
+![世界书的菜单](../images/phone-lorebook-menu.png)
+
+![世界书的设置](../images/phone-lorebook-settings.png)
 
 ![展开为表单的条目，上方是 Lorebook VCS 的修订记录](../images/phone-lorebook-entry.png)
 
-*Enabled* 复选框旁边的按钮会打开 lorebook 条目的 **Search and replace**，参见 [Entries](lorebooks/entries.md#search-and-replace)。
+*已启用*复选框旁边的按钮会为该世界书的条目打开**搜索和替换**，参见[条目](lorebooks/entries.md#search-and-replace)。
 
-![手机上 lorebook 的搜索和替换](../images/phone-lorebook-search-replace.png)
+![手机上世界书的搜索和替换](../images/phone-lorebook-search-replace.png)
 
 <a id="settings-protocols-providers-resources-trash"></a>
 
 ### 设置、协议、提供方、资源、回收站
 
-- **Settings** 与桌面版相同，排成较窄的一列；**Import Backup as New Book** 是位于 *Discard Changes* 上方的按钮。
-- **Protocols** 和 **Inference Providers** 以文本形式列出每一项，并在旁边配有按钮（对于提供方，按钮位于其下方，因为每项的按钮更多）。编辑对话框与桌面版相同，因此可以在手机上[分享](protocols.md#sharing-a-protocol)协议；列表上方的 **Import from other user** 按钮可导入其他用户分享的协议。
-- **Resources** 按使用它的对象对文件分组（点击箭头展开分组）。每个文件显示为一张卡片，包括图片、名称、类型、大小、日期，以及下载、替换和删除按钮；卡片旁边有用于 *Delete selected* 的复选框。勾选某个分组会删除其所有文件。
-- **Trash** 将每个已删除的对象显示为一张卡片（名称、类型、删除时间）。回收站的说明位于 *i* 按钮之后；过滤器按钮会换行到第二行。恢复操作的方式见 [Trash](trash.md)。
+- **设置**与桌面版相同，只是排成了窄窄的一列；**将备份导入为新书籍**是位于*放弃更改*上方的按钮。
+- **协议**和**推理提供方**把每一项显示为文本，按钮在其旁边（提供方的按钮较多，所以放在文本下方）。编辑对话框与桌面版相同，因此可以在手机上[共享](protocols.md#sharing-a-protocol)协议，列表上方的**从其他用户导入**按钮可以导入其他用户共享的协议。
+- **资源**按使用文件的对象对文件分组（点按箭头可展开一个分组），每个文件是一张卡片（一张图片，以及名称、类型、大小、日期和用于下载、替换和删除的按钮），并带有一个用于*删除所选*的复选框；勾选一个分组会删除其中的所有文件。
+- **回收站**把每个已删除的对象显示为一张卡片（名称、类型、删除时间）。回收站的说明在 *i* 按钮之后；筛选按钮会换到第二行。恢复的方式参见[回收站](trash.md)。
 
 ![手机上的资源](../images/phone-resources.png)
 
-![手机上的推理提供方，带有已分享提供方的信息按钮](../images/phone-providers.png)
+![手机上的推理提供方，带有共享提供方的信息按钮](../images/phone-providers.png)
 
 ![手机上的回收站](../images/phone-trash.png)
 <a id="the-book-window"></a>
 
 ## 书籍窗口
 
-打开一本书时，它会以**全屏**显示。关闭按钮是顶部角落的 **✕**，各个标签页——*About*、*Prompts*、*Lorebook*、*Story*、*Branch view*、*Backups*——排成一行，可以左右滚动。它们的功能与桌面版相同（参见 [书籍](books/index.md)），字段排成一列。
+打开一本书时,它会**全屏**显示。关闭按钮是右上角的 **✕**,而标签页——*简介*、*提示词*、*世界书*、*故事*、*分支视图*、*备份*——排成一行,可以左右滑动。它们的功能与桌面版相同(参见[书籍](books/index.md)),只是各字段排成一列。
 
 <a id="the-story"></a>
 
 ### 故事
 
-故事标签页是一列片段。与[故事编辑器](books/story-editor.md)的区别如下：
+故事标签页是由各个段落组成的一列。与[故事编辑器](books/story-editor.md)的不同之处如下:
 
-![手机上的一本书的故事](../images/phone-book-story.png)
+![手机上的书籍故事](../images/phone-book-story.png)
 
-- **大纲**（以及扩展在其旁边添加的标签页，例如 [作者注记](extensions/authors-note.md)）位于**抽屉**中。点击左上角的按钮即可打开。
-- **Summaries** 按钮和设置菜单（⚙，包含 *Change Styles For Text*、*Search and replace*、*Import*、*Mass delete* 和 *Export story*）位于顶部栏，而不是底部。
-- 用于新建片段的 **+** 按钮位于底部。
-- **Summaries** 窗口的菜单栏（*Search and replace*、*Create summaries...*、*Resummarize all summaries*、*Export Summaries*、*Import Summaries*）单独占一行；在窄屏上，各项位于 **⋯** 按钮之后。[导入摘要](books/summaries.md#export-and-import-of-the-summaries)与桌面版是同一个窗口，只是宽度为屏幕宽度。
+- **大纲**(以及扩展在它旁边添加的标签页,例如[作者备注](extensions/authors-note.md))位于**抽屉**中。点击左上角的按钮即可打开。
+- **摘要**按钮和设置菜单(⚙,包含*更改文本样式*、*搜索和替换*、*导入*、*批量删除*和*导出故事*)位于顶部栏,而不是底部。
+- 用于新建段落的 **+** 按钮位于底部。
+- **摘要**窗口的菜单栏(*搜索和替换*、*Create summaries...*、*重新生成所有摘要*、*导出摘要*、*导入摘要*)单独占一行;在窄屏幕上,这些菜单项收在 **⋯** 按钮后面。[导入摘要](books/summaries.md#export-and-import-of-the-summaries)与桌面版是同一个窗口,只是宽度适应屏幕。
 
-![手机上的 Import Summaries](../images/phone-summaries-import.png)
-
-- [批注](books/annotations.md)：**Annotations** 标签页位于大纲旁边的抽屉中；点击带下划线的段落即可打开其注释；**Annotate part** 和 **Annotate with AI** 位于片段的菜单中，**Annotate selection** 位于对选中文本长按后的菜单中。
-- **Search and replace** 打开的窗口与桌面版相同，字段和按钮上下排列：
+![手机上的导入摘要](../images/phone-summaries-import.png)
+- [批注](books/annotations.md):**批注**标签页位于大纲旁边的抽屉中;点按带下划线的文字即可打开它的批注;**为整段添加批注**和**用 AI 添加批注**在段落菜单中,**为选中文字添加批注**在长按选中文字后出现的菜单中。
+- **搜索和替换**打开的窗口与桌面版相同,只是字段和按钮上下排列:
 
   ![手机上的故事搜索和替换](../images/phone-search-replace.png)
 
-- 片段只显示其文本，下方有一行小字，带两个图标。第一个是片段的**菜单**（编辑、重新生成、滑动、分支、历史、显示提示词、图片、摘要、删除）；第二个会打开一个**弹出窗口**，其中显示桌面版在片段右侧一栏中显示的内容：ID、模型、协议、token、字数以及轮次详情。
-- 片段菜单中的 **History** 会以全屏页面打开[版本历史](books/version-history.md)：各个版本以卡片形式排列在所选版本上方，操作与桌面版相同。
+- 一个段落只显示它的文字,文字上方有一行小字,带两个图标。第一个是该段落的**菜单**(编辑、重新生成、滑动切换、分支、历史、显示提示词、图像、摘要、删除);第二个会打开一个**弹出窗口**,显示桌面版放在段落右侧栏中的内容:各种 id、模型、协议、token、字数以及回合详情。
+- 段落菜单中的**历史**会以全屏页面打开[版本历史](books/version-history.md):各个版本以卡片形式排列在所选版本的上方,可执行的操作与桌面版相同。
 
-  ![手机上片段的版本历史](../images/phone-history.png)
+  ![手机上的段落版本历史](../images/phone-history.png)
 
-- **Statistics** 位于故事的设置菜单中（本书的统计），也是书籍列表标题中的一个按钮（所有书籍）。该窗口为全屏页面；其日历显示最近 16 周（桌面版为一年），参见[写作统计](books/statistics.md)。
+- **统计**位于故事的设置菜单中(本书的统计),也有一个按钮位于书籍列表的页眉中(所有书籍的统计)。该窗口是全屏页面;其日历显示最近 16 周(桌面版为一年),参见[写作统计](books/statistics.md)。
 
   ![手机上所有书籍的统计](../images/phone-statistics.png)
 
-- [摘要](books/summaries.md)概览保持固定宽度，并可左右滚动。
+- [摘要](books/summaries.md)总览保持固定宽度,可以左右滑动。
 
 <a id="administration"></a>
 
 ## 管理
 
-管理员在抽屉中有 **Admin** 标签页，其中的标签与[桌面页面](administration/index.md)相同，排成一行并可左右滚动：*Users*、*Database Backups*、*Cleanup*、*Resource Files*、*Help assistant*、*Agents*、*Update* 和 *Extensions*。列表（用户、备份、扩展）是卡片形式，其按钮位于文字下方，工具栏会换行到第二行。安装扩展（*Load Extension*）和上传数据库备份会打开手机的文件选择器。其他用户看不到该标签页。
+管理员的抽屉中有 **管理** 标签页,其中的各个标签页与[桌面版页面](administration/index.md)相同,排成一行,可以左右滑动:*用户*、*数据库备份*、*清理*、*资源文件*、*帮助助手*、*智能体*、*代理命令*、*更新*和*扩展*。列表(用户、备份、扩展)以卡片形式显示,按钮位于文字下方,工具栏会折到第二行。安装扩展(*Load Extension*)和上传数据库备份时,会打开手机的文件选择器。其他用户看不到这个标签页。
 
-![手机上 Admin 标签页中的用户](../images/phone-admin-users.png)
+![手机上管理标签页的用户](../images/phone-admin-users.png)
 
 ![手机上的数据库备份](../images/phone-admin-backups.png)
 
@@ -135,47 +138,47 @@ Marginalia 在**页面加载时**查看浏览器窗口的宽度。窄于 768 像
 
 ## 缺少的功能
 
-手机版可以完成桌面版的所有操作，但有以下差异：
+手机版能做桌面版能做的事,但有以下差异:
 
 | 手机上缺少或不同的功能 | 在哪里操作 |
 |---|---|
-| 复选框 *Only root lorebooks* 以及一次选择多个 lorebook 条目进行删除的功能 | 桌面版界面。 |
-| 命令栏、键盘快捷键、重新生成片段的差异视图以及页边注释 | 桌面版界面，这些功能需要键盘或宽屏。 |
-| 列数很多或分为两个窗格的窗口（[摘要](books/summaries.md)概览、Beta Readers 对话、Manga Generator）显示较小 | 它们可以使用：横屏更便于操作。 |
+| 复选框*仅显示根世界书*,以及一次选择多个世界书条目进行删除 | 桌面布局。 |
+| 命令栏、键盘快捷键、重新生成段落的差异对比视图,以及页边批注 | 桌面布局,它们需要键盘或宽屏幕。 |
+| 列很多或分为两栏的窗口([摘要](books/summaries.md)总览、Beta Readers 对话、漫画生成器)显示得较小 | 它们可以使用:横屏更方便。 |
 
-本列表之外的所有功能都与桌面版相同：生成、编辑、重新生成、滑动和分支片段，摘要和元摘要，书籍提示词，分支树，书籍备份，导出，资源，回收站，lorebook 以及管理功能。
+此列表之外的所有功能都与桌面版相同:生成、编辑、重新生成、滑动切换和分支段落,摘要和元摘要,书籍提示词,分支树,书籍备份,导出,资源,回收站,世界书以及管理。
 
 <a id="extensions"></a>
 
 ## 扩展
 
-手机版布局有自己的类，因此扩展必须明确支持它。Marginalia 自带的扩展如下：
+手机布局有它自己的样式类,因此扩展必须明确支持手机布局。Marginalia 自带的扩展如下:
 
 | 扩展 | 在手机上 |
 |---|---|
 | [Arc Outline](extensions/arc-outline.md) | 可用。Arcs 标签页位于大纲抽屉中。 |
-| [Author's Note](extensions/authors-note.md) | 可用。注记位于故事的大纲抽屉中。 |
-| [Beta Readers](extensions/beta-readers.md) | 可用。Beta Readers 标签页位于大纲抽屉中；对话区域较小，横屏更便于操作。 |
-| [Book Description Generator](extensions/book-description-generator.md) | 可用。按钮位于 About 标签页的末尾；对话框将选项显示在结果上方。 |
+| [Author's Note](extensions/authors-note.md) | 可用。备注位于故事的大纲抽屉中。 |
+| [Beta Readers](extensions/beta-readers.md) | 可用。Beta Readers 标签页位于大纲抽屉中;对话的空间较小,横屏更方便。 |
+| [Book Description Generator](extensions/book-description-generator.md) | 可用。按钮位于*简介*标签页末尾;对话框把选项显示在结果上方。 |
 | [Chapter Marker](extensions/chapter-marker.md) | 可用。章节标题位于大纲抽屉中。 |
 | [Character Tracker](extensions/character-tracker.md) | 可用。Characters 标签页位于大纲抽屉中。 |
-| [Story Notes](extensions/story-notes.md) | 可用。Notes 标签页位于大纲抽屉中；页面对话框适应屏幕，编写较长页面时横屏更便于操作。 |
-| [Conlang Translator](extensions/conlang-translator.md) | 部分可用。*Settings → Extension Settings* 中的面板、编辑器、审阅和向导可以使用（词典网格可左右滚动），在查看器中点击译文对话也可以；故事部分（**Translate dialogs**、**Translate parts (constructed language)**、故事中的点击）未在手机上测试，参见[限制](extensions/conlang-translator.md#limits)。 |
-| [Converter](extensions/sillytavern-converter.md) | 可用。Converter 标签页位于大纲抽屉中；聊天的范围用两次点击选择，参见[在手机上](extensions/sillytavern-converter.md#on-a-phone)。 |
-| [Instruction Exporter](extensions/instruction-exporter.md) | 可用。**Export instructions** 位于故事的设置菜单中。 |
-| [Manga Generator](extensions/manga-generator.md) | 可用。**Manga Generator** 位于故事的设置菜单中；其窗口较大，横屏更便于操作。 |
-| [Reviewer](extensions/reviewer.md) | 可用。其项目位于片段的菜单中，其设置位于 *Settings → Extension Settings* 中。 |
+| [Story Notes](extensions/story-notes.md) | 可用。Notes 标签页位于大纲抽屉中;页面对话框适合屏幕大小,较长的页面在横屏下更便于书写。 |
+| [Conlang Translator](extensions/conlang-translator.md) | 部分可用。*Settings → Extension Settings* 中的面板、编辑器、审阅和向导都可使用(词库表格可左右滑动),在查看器中点按已翻译的发言也可使用;故事一侧(**Translate dialogs**、**翻译段落(人造语言)**、在故事中点击)尚未在手机上试过,参见[限制](extensions/conlang-translator.md#limits)。 |
+| [Converter](extensions/sillytavern-converter.md) | 可用。Converter 标签页位于大纲抽屉中;聊天范围通过两次点按来选择,参见[在手机上](extensions/sillytavern-converter.md#on-a-phone)。 |
+| [Instruction Exporter](extensions/instruction-exporter.md) | 可用。**导出指令**位于故事的设置菜单中。 |
+| [漫画生成器](extensions/manga-generator.md) | 可用。**漫画生成器**位于故事的设置菜单中;它的窗口较大,横屏更方便。 |
+| [Reviewer](extensions/reviewer.md) | 可用。它的各项位于段落菜单中,设置位于 *Settings → Extension Settings*。 |
 | [Side Query](extensions/side-query.md) | 可用。Side Query 标签页位于大纲抽屉中。 |
-| [Lore Generator](extensions/lore-generator.md) | 可用。魔杖按钮位于 lorebook 每个条目的行中；其窗口在结果上方显示提示词。 |
-| [Lorebook VCS](extensions/lorebook-vcs.md) | 可用。lorebook 的面板位于其 *Enabled* 行下方，条目的修订版本位于其表单顶部。 |
-| [Image Generator](extensions/image-generator.md) | 可用。**Generate image** 位于片段的菜单中。 |
+| [Lore Generator](extensions/lore-generator.md) | 可用。魔杖按钮位于世界书每个条目所在的行中;它的窗口把提示词显示在结果上方。 |
+| [Lorebook VCS](extensions/lorebook-vcs.md) | 可用。世界书的面板位于其*已启用*行下方,条目的修订版本位于其表单顶部。 |
+| [Image Generator](extensions/image-generator.md) | 可用。**生成图像**位于段落菜单中。 |
 
-来自其他来源的扩展在手机上的表现可能不同，或者完全没有内容；它们会在作者使其可用的地方出现。如果某个扩展似乎缺失，请在桌面版界面中查看。扩展如何支持手机版在[开发者手册](../developer/plugins/extendable.md#the-phone-twins)中有说明。
+来自其他来源的扩展在手机上可能表现不同,甚至什么都不添加;它们只会出现在其作者让它们生效的地方。如果某个扩展似乎不见了,请在桌面布局中查看。扩展如何支持手机,请参阅[开发者手册](../developer/plugins/extendable.md#the-phone-twins)。
 
 <a id="tips"></a>
 
-## 提示
+## 小贴士
 
-- 在手机上写长文本时，横屏更方便。转向后布局仍保持为手机版，直到你重新加载页面。
-- 如果需要手机上缺少的功能，请将手机横放并重新加载页面，或在更宽的窗口中打开 Marginalia；你的书籍和设置在各处都是相同的。
-- 要从手机访问 Marginalia，它必须以[服务器](getting-started/docker-server.md)形式运行：[桌面应用](getting-started/desktop-app.md)只在你的电脑上监听。
+- 在手机上写长文本时,横屏更方便。转屏之后,布局仍然是手机布局,直到你重新加载页面。
+- 如果你需要手机上缺少的功能,可以把手机横过来再重新加载,或者在更宽的窗口中打开 Marginalia;你的书籍和设置在各处都是一样的。
+- 要从手机访问 Marginalia,它必须以[服务器](getting-started/docker-server.md)方式运行:[桌面应用](getting-started/desktop-app.md)只在你的电脑上监听。
