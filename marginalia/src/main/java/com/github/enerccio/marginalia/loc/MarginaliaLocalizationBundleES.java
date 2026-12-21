@@ -1703,7 +1703,6 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "Lo explícita que es esta sección. Un modelo con un límite de clasificación del contenido menor recibe las demás secciones de la entrada, no esta.");
         setValue(M_L.HELP_LORE_SECTIONS, "Divide el contenido en secciones con nombre, cada una con su clasificación del contenido. Una entrada activada da a un modelo las secciones que puede recibir, en su orden.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Lo explícita que es toda la entrada. Un modelo con un límite de clasificación del contenido menor nunca recibe la entrada.");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "El contenido tiene secciones: edítalas en el editor de la entrada.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Muestra lo que recibe un modelo con este límite de clasificación del contenido; vacío: todo.");
 
         // --- DESC ---

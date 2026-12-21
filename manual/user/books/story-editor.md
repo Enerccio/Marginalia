@@ -66,13 +66,17 @@ changes you made in the book's *Lorebook* tab show at once.
   that lorebook. The tab is loaded again when you close the editor.
 
 - Every entry is a row with its name and the pen; the arrow opens it to show its **content** (rendered as Markdown) and the **text that activates it** (the
-  *Filtering Text/Pattern*, with a note when it is a regular expression).
+  *Filtering Text/Pattern*, with a note when it is a regular expression). An entry with
+  [sections](../lorebooks/entries.md#sections) shows each one under its name and content rating, and a rated entry its
+  **Content rating**.
 - **Include sub lorebooks** shows the lorebook and each of its sub lorebooks (and theirs, however deep) as rows of their own, with their entries
   under them; click the arrow of a lorebook to hide its entries. Without it only the entries of the book's lorebook are listed.
 - Entries and lorebooks that are switched off (they are not used for the story) are shown dimmed.
 - A book without a lorebook shows a note instead.
 
 ![The Lorebook tab with two entries opened](../../images/story-lorebook-tab.png)
+
+![An entry with two sections in the Lorebook tab: Unnamed and Diary, rated Mature](../../images/lorebook-tab-sections.png)
 
 Like every tab of the editor it can be dragged out into a panel of its own, see below.
 

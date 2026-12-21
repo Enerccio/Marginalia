@@ -1704,7 +1704,6 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "Quanto è esplicita questa sezione. Un modello con un limite di classificazione dei contenuti più basso riceve le altre sezioni della voce, non questa.");
         setValue(M_L.HELP_LORE_SECTIONS, "Divide il contenuto in sezioni con nome, ognuna con la sua classificazione dei contenuti. Una voce attivata dà a un modello le sezioni che può ricevere, nel loro ordine.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Quanto è esplicita l'intera voce. Un modello con un limite di classificazione dei contenuti più basso non riceve mai la voce.");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "Il contenuto ha sezioni: modificale nell'editor della voce.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Mostra cosa riceve un modello con questo limite di classificazione dei contenuti; vuoto: tutto.");
 
         // --- DESC ---

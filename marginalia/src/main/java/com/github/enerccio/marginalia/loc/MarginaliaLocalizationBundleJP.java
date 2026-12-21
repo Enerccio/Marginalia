@@ -1703,7 +1703,6 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "このセクションの露骨さ。コンテンツのレーティング上限がこれより低いモデルは、このエントリの他のセクションだけを受け取ります。");
         setValue(M_L.HELP_LORE_SECTIONS, "内容を名前付きのセクションに分け、それぞれにコンテンツのレーティングを付けます。発動したエントリは、モデルが受け取れるセクションを順番どおりに渡します。");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "エントリ全体の露骨さ。コンテンツのレーティング上限がこれより低いモデルは、このエントリを受け取りません。");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "内容にはセクションがあります。エントリのエディターで編集してください。");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "このコンテンツのレーティング上限のモデルが受け取るものを表示します。空欄ならすべて。");
 
         // --- DESC ---

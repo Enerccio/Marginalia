@@ -1704,7 +1704,6 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "此段落的露骨程度。内容分级上限更低的模型会得到条目的其他段落，但得不到这一段。");
         setValue(M_L.HELP_LORE_SECTIONS, "将内容分成带名称的段落，每段有自己的内容分级。被触发的条目会按顺序把模型可以得到的段落交给它。");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "整个条目的露骨程度。内容分级上限更低的模型永远得不到该条目。");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "内容包含段落：请在条目编辑器中编辑。");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "显示具有此内容分级上限的模型会得到什么；留空则显示全部。");
 
         // --- DESC ---

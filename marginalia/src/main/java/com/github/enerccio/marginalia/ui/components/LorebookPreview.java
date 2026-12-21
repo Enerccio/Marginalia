@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
+import com.github.enerccio.marginalia.domain.service.LoreSectionsJson;
+import com.github.enerccio.marginalia.domain.model.LoreSection;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.collections.FilteringMode;
@@ -457,6 +460,9 @@ public class LorebookPreview extends VerticalLayout implements LLMInteract {
                     @APILocals(name = "activation", type = Span.class),
                     @APILocals(name = "contentLabel", type = Span.class),
                     @APILocals(name = "content", type = Markdown.class),
+                    @APILocals(name = "section", type = LoreSection.class),
+                    @APILocals(name = "sectionLabel", type = Span.class),
+                    @APILocals(name = "text", type = Markdown.class),
                     @APILocals(name = "images", type = List.class)})
     private VerticalLayout createDetails(Row row) {
         VerticalLayout details = new VerticalLayout();
@@ -478,13 +484,34 @@ public class LorebookPreview extends VerticalLayout implements LLMInteract {
             }
             details.add(activation);
         }
+        if (entry.getRating() != null) {
+            details.add(infoSpan(M_L.LABEL_CONTENT_RATING, ContentRatingSelect.label(loc, entry.getRating(), "")));
+        }
         if (StringUtils.isNotBlank(entry.getText(null))) {
             Span contentLabel = new Span(loc.getValue(M_L.LABEL_CONTENT) + ":");
             contentLabel.addClassName(CssStyles.TEXT_SEMIBOLD);
-            // entries are often written in Markdown; the images are shown under the text (the Markdown can't load them)
-            Markdown content = new Markdown(StringUtils.defaultString(LoreImages.strip(entry.getText(null))));
-            content.addClassNames(CssStyles.MIN_WIDTH_0, CssStyles.MAX_WIDTH_FULL);
-            details.add(contentLabel, content);
+            details.add(contentLabel);
+            // an entry with sections shows each under its name and rating; a plain one its text
+            boolean plain = LoreSectionsJson.isPlain(entry);
+            Markdown content = null;
+            for (LoreSection section : entry.getSections()) {
+                if (StringUtils.isBlank(section.getContent())) {
+                    continue;
+                }
+                if (!plain) {
+                    Span sectionLabel = new Span(section.getRating() == null ? section.getName()
+                            : section.getName() + " · " + ContentRatingSelect.label(loc, section.getRating(), ""));
+                    sectionLabel.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.TEXT_SEMIBOLD);
+                    details.add(sectionLabel);
+                }
+                // entries are often written in Markdown; the images are shown under the text (the Markdown can't load them)
+                Markdown text = new Markdown(StringUtils.defaultString(LoreImages.strip(section.getContent())));
+                text.addClassNames(CssStyles.MIN_WIDTH_0, CssStyles.MAX_WIDTH_FULL);
+                details.add(text);
+                if (content == null) {
+                    content = text;
+                }
+            }
             List<LoreImages.Reference> images = LoreImages.references(entry.getText(null));
             if (!images.isEmpty()) {
                 details.add(new MessageImages(images.stream()

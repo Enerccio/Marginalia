@@ -1695,7 +1695,6 @@ public enum M_L implements LocalizationKey {
     HELP_LORE_SECTION_RATING,
     HELP_LORE_SECTIONS,
     HELP_LORE_ENTRY_RATING,
-    HELP_ENTRY_HAS_SECTIONS,
     HELP_ACTIVATION_PREVIEW_LIMIT,
 
     // --- DESC ---

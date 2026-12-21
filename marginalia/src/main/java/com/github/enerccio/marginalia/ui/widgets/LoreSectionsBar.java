@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.model.LoreSection;
+import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.LoreSections;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.vaadin.flow.component.button.Button;
@@ -51,6 +52,7 @@ public class LoreSectionsBar extends HorizontalLayout {
     };
     private Consumer<LoreSections> onChange = list -> {
     };
+    private final List<Consumer<String>> selectListeners = new ArrayList<>();
 
     public LoreSectionsBar(Localization loc) {
         this.loc = loc;
@@ -115,6 +117,38 @@ public class LoreSectionsBar extends HorizontalLayout {
     /** Called with the name of the section that is opened (also when the open one is gone and another takes its place). */
     public void onSelect(Consumer<String> listener) {
         this.onSelect = listener;
+    }
+
+    /**
+     * Also called with the name of the opened section, after the owner's {@link #onSelect} (for an extension that shows something
+     * of its own for some sections).
+     */
+    public void addSelectListener(Consumer<String> listener) {
+        selectListeners.add(listener);
+    }
+
+    /** The name of the first section, the main one (null when there is none). */
+    public String getFirstName() {
+        return sections.isEmpty() ? null : sections.getFirst().getName();
+    }
+
+    /** The text of the entry's section of the name; the first section when the name is null and there is none of it. */
+    public static String textOf(LorebookEntry entry, String name) {
+        LoreSection section = entry.getSections().named(name);
+        if (section == null && !entry.getSections().isEmpty() && name == null) {
+            section = entry.getSections().getFirst();
+        }
+        return section == null ? "" : section.getContent();
+    }
+
+    /** Sets the text of the entry's section of the name, which is added when the entry has not got it (another place removed it). */
+    public static void setText(LorebookEntry entry, String name, String text) {
+        LoreSection section = entry.getSections().named(name);
+        if (section == null) {
+            section = new LoreSection(name == null ? LoreSection.UNNAMED : name, null, "");
+            entry.getSections().add(section);
+        }
+        section.setContent(text);
     }
 
     /** Called with the new sections after a section was added, renamed, rated, moved or deleted. */
@@ -209,7 +243,14 @@ public class LoreSectionsBar extends HorizontalLayout {
     private void select(String name) {
         selected = name;
         show();
+        selected(name);
+    }
+
+    private void selected(String name) {
         onSelect.accept(name);
+        for (Consumer<String> listener : List.copyOf(selectListeners)) {
+            listener.accept(name);
+        }
     }
 
     private void changed() {
@@ -228,7 +269,7 @@ public class LoreSectionsBar extends HorizontalLayout {
         current().setName(name);
         selected = name;
         changed();
-        onSelect.accept(name);
+        selected(name);
     }
 
     private void move(int by) {
@@ -253,7 +294,7 @@ public class LoreSectionsBar extends HorizontalLayout {
             sections.remove(open);
             selected = sections.get(Math.min(at, sections.size() - 1)).getName();
             changed();
-            onSelect.accept(selected);
+            selected(selected);
         });
     }
 
@@ -262,6 +303,6 @@ public class LoreSectionsBar extends HorizontalLayout {
         sections.add(section);
         selected = section.getName();
         changed();
-        onSelect.accept(selected);
+        selected(selected);
     }
 }

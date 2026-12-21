@@ -706,13 +706,17 @@ of its own. See [Domain model](domain-model.md#page-the-notes).
 
 ### Editing a lore entry
 
-Both editors of an entry, `LorebookEntryEditDialog` (the small dialog of the Lorebook tab of the story editor) and
-`LorebookEntryEditor` (a tab of the full-screen lorebook editor), edit the content one section at a time: a `LoreSectionsBar`
+The editors of an entry, `LorebookEntryEditDialog` (the small dialog of the Lorebook tab of the story editor),
+`LorebookEntryEditor` (a tab of the full-screen lorebook editor) and the details of an entry in `LorebookView` and
+`PhoneLorebookView` (`createEntryDetailLayout`, locals `sectionsBar` and `entryRatingSelect`), edit the content one section at
+a time: a `LoreSectionsBar`
 (`ui.widgets`) above the text shows a tab per section with its name, its content rating (`ContentRatingSelect`), buttons to
 move and delete it, and **Add section**; an entry without sections shows only the button. The text field edits the open
 section (`getOpenSection()` of the editor), the bar reports a change of the list (`onChange`) and of the open section
-(`onSelect`). The entry's own rating is a `ContentRatingSelect` beside the name. `LorebookView` and `PhoneLorebookView` edit
-the content inline only for an entry with one section; for the others the inline field is read only and points to the editors.
+(`onSelect`; `addSelectListener` adds more listeners, called after it, for an extension). `LoreSectionsBar.textOf` /
+`setText` read and write the text of one section of an entry. The entry's own rating is a `ContentRatingSelect` beside the
+name (in the inline details, among the settings). The read-only cards of `LorebookPreview` (the Lorebook tab of the story
+editor) show each section under its name and rating.
 
 ### Trash
 

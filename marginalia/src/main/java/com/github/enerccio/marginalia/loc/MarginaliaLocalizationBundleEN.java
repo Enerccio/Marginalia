@@ -1703,7 +1703,6 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "How explicit this section is. A model whose content rating limit is lower gets the other sections of the entry, not this one.");
         setValue(M_L.HELP_LORE_SECTIONS, "Split the content into named sections, each with its own content rating. A triggered entry gives a model the sections it may get, in their order.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "How explicit the whole entry is. A model whose content rating limit is lower never gets the entry.");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "The content has sections: edit them in the editor of the entry.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Show what a model with this content rating limit gets; empty: everything.");
 
         // --- DESC ---

@@ -1,8 +1,8 @@
 package com.github.enerccio.marginalia.ui.components;
 
-import com.github.enerccio.marginalia.domain.service.LoreSectionsJson;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.ui.widgets.ContentRatingSelect;
+import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -779,8 +779,10 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),
+                    @APILocals(name = "sectionsBar", type = LoreSectionsBar.class),
                     @APILocals(name = "payloadField", type = TextAreaPopoverComponent.class),
                     @APILocals(name = "payloadTokensSpan", type = Span.class),
+                    @APILocals(name = "entryRatingSelect", type = ComboBox.class),
                     @APILocals(name = "settingsForm", type = FormLayout.class),
                     @APILocals(name = "filteringModeCombo", type = ComboBox.class),
                     @APILocals(name = "filteringField", type = TextField.class),
@@ -803,15 +805,14 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         detailsLayout.getThemeList().add("spacing-xs");
         detailsLayout.addClassName(CssStyles.SUBTLE_BOX);
 
+        // the sections of the content: the field below edits the open one
+        LoreSectionsBar sectionsBar = new LoreSectionsBar(loc);
+        sectionsBar.setSections(entry.getSections(), null);
+
         TextAreaPopoverComponent payloadField = new TextAreaPopoverComponent(loc.getValue(M_L.LABEL_CONTENT));
         payloadField.setWidthFull();
         ResizableTextArea.install(loc, payloadField, "160px");
-        payloadField.setValue(StringUtils.defaultString(entry.getText(null)));
-        if (!LoreSectionsJson.isPlain(entry)) {
-            // the content has sections (or a rated one): they are edited in the entry's editor, here they are only shown together
-            payloadField.setReadOnly(true);
-            payloadField.setHelperText(loc.getValue(M_L.HELP_ENTRY_HAS_SECTIONS));
-        }
+        payloadField.setValue(LoreSectionsBar.textOf(entry, sectionsBar.getSelected()));
         payloadField.setPopoverContent(TemplateHints.create(loc, payloadField, payloadField.getPopover(), LorebookTemplateData.class, null));
         validatePayload(payloadField);
 
@@ -822,13 +823,35 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             if (e.isFromClient()) {
                 // invalid templates are still saved (user may be in the middle of editing), generation uses them as plain text
                 validatePayload(payloadField);
-                if (!LoreSectionsJson.isPlain(entry)) {
-                    return;
-                }
-                entry.setPayload(e.getValue());
+                String section = sectionsBar.getSelected();
+                LoreSectionsBar.setText(entry, section, e.getValue());
                 saveEntry(entry);
+                // the bar's copy gets what the entry holds now (an extension may keep the typed text elsewhere)
+                sectionsBar.setSelectedContent(LoreSectionsBar.textOf(entry, section));
                 payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
                 updateLorebookTokens();
+            }
+        });
+        sectionsBar.onSelect(name -> {
+            payloadField.setValue(LoreSectionsBar.textOf(entry, name));
+            validatePayload(payloadField);
+        });
+        // a section added, renamed, rated, moved or deleted: the whole list is saved (the texts in it are the entry's)
+        sectionsBar.onChange(list -> {
+            entry.setSections(list.copy());
+            saveEntry(entry);
+            payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
+            updateLorebookTokens();
+        });
+
+        ComboBox<ContentRating> entryRatingSelect = ContentRatingSelect.forLorebook(loc);
+        entryRatingSelect.setWidthFull();
+        entryRatingSelect.setValue(entry.getRating() == null ? ContentRating.GENERAL : entry.getRating());
+        UIUtils.addTooltip(entryRatingSelect, loc.getValue(M_L.HELP_LORE_ENTRY_RATING));
+        entryRatingSelect.addValueChangeListener(e -> {
+            if (e.isFromClient() && e.getValue() != null) {
+                entry.setRating(e.getValue() == ContentRating.GENERAL ? null : e.getValue());
+                saveEntry(entry);
             }
         });
 
@@ -969,9 +992,9 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             }
         });
 
-        settingsForm.add(filteringModeCombo, filteringField, insertionModeCombo, negativeTagCombo, activationContextCombo, activationPartsField, fromMessageField, toMessageField, activationSummariesCheckbox, preventRecursionCheckbox, recursionOnlyCheckbox);
+        settingsForm.add(filteringModeCombo, filteringField, insertionModeCombo, entryRatingSelect, negativeTagCombo, activationContextCombo, activationPartsField, fromMessageField, toMessageField, activationSummariesCheckbox, preventRecursionCheckbox, recursionOnlyCheckbox);
 
-        detailsLayout.add(payloadField, payloadTokensSpan, settingsForm, conditionField, commentField);
+        detailsLayout.add(sectionsBar, payloadField, payloadTokensSpan, settingsForm, conditionField, commentField);
         return detailsLayout;
     }
 

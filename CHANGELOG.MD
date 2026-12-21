@@ -38,16 +38,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   get some lorebooks of the book.
 - **Sections of lore entries, ratings of entries.** The content of an entry can be split into named sections, each with
   its own content rating, and an entry can be rated itself: a model gets only the sections its limit allows, and never an
-  entry rated above it or with nothing left. Both editors of an entry (the dialog and the full-screen editor) have the
-  section tabs and the rating; *Preview activation* can preview a limit. New commands `set-lore-section`,
+  entry rated above it or with nothing left. The details of an entry in the lorebook list, the edit dialog and the
+  full-screen editor have the section tabs and the rating; the Lorebook tab of the story editor shows each section under its
+  name and rating; *Preview activation* can preview a limit. New commands `set-lore-section`,
   `rename-lore-section`, `delete-lore-section`; `get-lore-entry` lists the sections; an agent changes only the sections
   it sees, and its review takes the sections over one by one. Search and replace in lorebooks works in the sections.
   Exports and backups carry the sections and the rating (`sections`, `rating`; `payload` is still the whole text).
   Plugins: `LorebookEntry.getPayload()` is gone, read the content with `getText(limit)` (`null`: all of it) and
   `visibleAt(limit)`, write a section through `getSections()`; `renderPayload(entry, data, limit)` takes the limit;
   entries collected for a model are limited views that can't be saved; `LorebookReplaceService.plan(..., lorebookIds,
-  limit, progress)`; `LorebookEntryEditor.getOpenSection()`. The plugins that read lore follow the sections (the lore
-  updater versions the first section, the Lorebook VCS keeps the sections and the rating in its revisions, the lore
+  limit, progress)`; `LorebookEntryEditor.getOpenSection()`; the locals `sectionsBar` and `entryRatingSelect` of
+  `createEntryDetailLayout` (`LoreSectionsBar.addSelectListener`). The plugins that read lore follow the sections (the lore
+  updater versions the first section and shows its bar only while that one is open, the Lorebook VCS keeps the sections and the rating in its revisions, the lore
   generator writes into the open section).
 
 ### Changed

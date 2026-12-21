@@ -193,7 +193,8 @@ or prefix rather than replace where you can.
 store. The Lore Updater shows a book's own version of a lore entry in the text field of the book's Lore tab and keeps its
 edits away from the entry: `createEntryDetailLayout` (on leave) puts the version into `payloadField`, and `saveEntry` (on
 enter) takes a changed text into the book's data and puts the entry's stored text back before the view saves it (the versions
-follow the first section of the content, `MainText` of the plugin; the other sections are left as they are):
+follow the first section of the content, `MainText` of the plugin; the other sections are left as they are, and the bar of
+the plugin listens to the local `sectionsBar` with `addSelectListener`: it works only while the first section is open):
 
 ```java
 LorebookEntry entry = context.getMethodArgument("entry", LorebookEntry.class);

@@ -222,7 +222,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         ratingSelect.setValue(entry.getRating() == null ? ContentRating.GENERAL : entry.getRating());
         sectionsBar.setSections(entry.getSections(), openSection);
         openSection = sectionsBar.getSelected();
-        contentEditor.setValue(sectionText(entry, openSection));
+        contentEditor.setValue(LoreSectionsBar.textOf(entry, openSection));
         noteField.setValue(StringUtils.defaultString(entry.getComment()));
         filteringModeCombo.setValue(entry.getFilteringMode());
         filteringField.setValue(StringUtils.defaultString(entry.getFiltering()));
@@ -381,7 +381,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         openSection = sectionsBar.getSelected();
         sectionsBar.onSelect(name -> {
             openSection = name;
-            contentEditor.setValue(sectionText(entry, name));
+            contentEditor.setValue(LoreSectionsBar.textOf(entry, name));
         });
         // a section added, renamed, rated, moved or deleted: the whole list is saved (the texts in it are the ones of the tab)
         sectionsBar.onChange(list -> saveField(LorebookEntry::getSections, (target, value) -> target.setSections(value.copy()), list,
@@ -392,7 +392,7 @@ public class LorebookEntryEditor extends VerticalLayout {
 
         contentEditor = new MarkdownEditor();
         contentEditor.setSizeFull();
-        contentEditor.setValue(sectionText(entry, openSection));
+        contentEditor.setValue(LoreSectionsBar.textOf(entry, openSection));
         contentEditor.setMode(editorMode);
         contentEditor.localize(loc);
         contentEditor.addModeChangeListener(mode -> {
@@ -405,7 +405,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         contentEditor.addValueChangeListener(value -> {
             String section = openSection;
             sectionsBar.setSelectedContent(value);
-            saveField(target -> sectionText(target, section), (target, text) -> setSectionText(target, section, text), value, true,
+            saveField(target -> LoreSectionsBar.textOf(target, section), (target, text) -> LoreSectionsBar.setText(target, section, text), value, true,
                     () -> {
                         validate();
                         countTokens(true);
@@ -1021,25 +1021,6 @@ public class LorebookEntryEditor extends VerticalLayout {
                 && same(a.getToMessage(), b.getToMessage()) && a.isActivationSummaries() == b.isActivationSummaries()
                 && a.isPreventRecursion() == b.isPreventRecursion() && a.isRecursionOnly() == b.isRecursionOnly()
                 && same(a.getActivationCondition(), b.getActivationCondition());
-    }
-
-    /** The text of the section of the name; the first section when there is none of that name. */
-    private static String sectionText(LorebookEntry entry, String name) {
-        LoreSection section = entry.getSections().named(name);
-        if (section == null && !entry.getSections().isEmpty() && name == null) {
-            section = entry.getSections().getFirst();
-        }
-        return section == null ? "" : section.getContent();
-    }
-
-    /** Sets the text of the section of the name, which is added when the entry has not got it (another place removed it). */
-    private static void setSectionText(LorebookEntry entry, String name, String text) {
-        LoreSection section = entry.getSections().named(name);
-        if (section == null) {
-            section = new LoreSection(name == null ? LoreSection.UNNAMED : name, null, "");
-            entry.getSections().add(section);
-        }
-        section.setContent(text);
     }
 
     private static void copyFields(LorebookEntry from, LorebookEntry to) {

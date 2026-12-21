@@ -1703,7 +1703,6 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "Wie explizit dieser Abschnitt ist. Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt die anderen Abschnitte des Eintrags, nicht diesen.");
         setValue(M_L.HELP_LORE_SECTIONS, "Den Inhalt in benannte Abschnitte mit eigener Inhaltseinstufung teilen. Ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Wie explizit der ganze Eintrag ist. Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt den Eintrag nie.");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "Der Inhalt hat Abschnitte: bearbeiten Sie sie im Editor des Eintrags.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Zeigt, was ein Modell mit dieser Grenze der Inhaltseinstufung bekommt; leer: alles.");
 
         // --- DESC ---

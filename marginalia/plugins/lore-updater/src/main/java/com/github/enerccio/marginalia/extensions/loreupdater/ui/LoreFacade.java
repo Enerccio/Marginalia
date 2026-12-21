@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
 import com.github.enerccio.marginalia.extensions.loreupdater.service.LoreUpdaterService;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
@@ -49,19 +50,34 @@ public class LoreFacade extends HorizontalLayout {
     private final LorebookEntry entry;
     private final TextArea payload;
     private final Lorebook lorebook;
+    private final LoreSectionsBar sections;
 
+    /**
+     * @param sections the section tabs above the field (null when the view has none): the versions follow the main section, so
+     *                 the bar works only while that one is open and hides for the others
+     */
     public LoreFacade(LoreUpdaterService service, VerticalLayout lorebookView, Supplier<Manuscript> book, LorebookEntry entry,
-                      TextArea payload, Lorebook lorebook) {
+                      TextArea payload, Lorebook lorebook, LoreSectionsBar sections) {
         this.service = service;
         this.lorebookView = lorebookView;
         this.book = book;
         this.entry = entry;
         this.payload = payload;
         this.lorebook = lorebook;
+        this.sections = sections;
         setWidthFull();
         setAlignItems(FlexComponent.Alignment.CENTER);
         addClassName(CssStyles.FLEX_WRAP);
+        if (sections != null) {
+            // the view has put the text of the opened section into the field already
+            sections.addSelectListener(_ -> show());
+        }
         show();
+    }
+
+    /** Whether the field shows the main section (the one the versions follow). */
+    private boolean mainOpen() {
+        return sections == null || Objects.equals(sections.getSelected(), sections.getFirstName());
     }
 
     /** The view of the Lore tab of a book: its entries show the book's versions. */
@@ -112,6 +128,10 @@ public class LoreFacade extends HorizontalLayout {
 
     private void show() {
         removeAll();
+        setVisible(mainOpen());
+        if (!isVisible()) {
+            return;
+        }
         Manuscript manuscript = book.get();
         try {
             boolean tracked = manuscript != null && service.tracks(manuscript, entry.getUuid());
@@ -159,7 +179,9 @@ public class LoreFacade extends HorizontalLayout {
 
     /** The extension is unloaded: the field shows the entry's own text again and the bar goes. */
     public void detach() {
-        payload.setValue(MainText.of(entry));
+        if (mainOpen()) {
+            payload.setValue(MainText.of(entry));
+        }
         getParent().ifPresent(parent -> ((com.vaadin.flow.component.HasComponents) parent).remove(this));
     }
 }

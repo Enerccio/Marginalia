@@ -67,6 +67,7 @@ The ⌄ button opens the details:
 | **Filtering Mode** | **Keywords (any)**, **Keywords (all)**, **Text** or **Regex**, how *Filtering Text/Pattern* is matched. |
 | **Filtering Text/Pattern** | The filter, see [Filters](#filters). Empty means no filter. |
 | **Insertion Mode** | **In Lore Block** or **Before User Prompt**, see [Order and insertion](#order-and-insertion). |
+| **Content rating** | **General**, **Mature** or **Explicit**: how explicit the whole entry is. A model whose limit is lower never gets the entry, see [Ratings of entries and sections](lorebooks.md#ratings-of-entries-and-sections). |
 | **Activation Context** | Where the filter is looked for: **Instructions** (the request for the part, the default) or **Instructions and parts of the story**, see [Looking into the story](#looking-into-the-story). |
 | **Parts** | With *Instructions and parts of the story*: how many of the newest parts of the story are searched together with the request, at least 1. |
 | **From message** | The entry is used only from the part with this number on, see [Limiting an entry to some parts](#limiting-an-entry-to-some-parts). Empty: from the start. |
@@ -97,11 +98,11 @@ line; the filter of the entry and everything else work on the text of the sectio
 - Without sections an entry has one unnamed section, its content; delete the sections down to one and the entry is
   plain again.
 
-The entry itself has a **Content rating** too (**General**, **Mature** or **Explicit**): a model whose limit is lower never gets
-the entry, see [Ratings of entries and sections](lorebooks.md#ratings-of-entries-and-sections). The sections and the rating of the
-entry are edited in the [full-screen editor](lorebooks.md#editing-in-full-screen) and in the small edit window of the
-[Lorebook tab of the story editor](../books/story-editor.md); in the list of entries the content of an entry with sections or a
-rating is only shown.
+The sections and the rating of the entry are edited in the details of the entry in the list, in the
+[full-screen editor](lorebooks.md#editing-in-full-screen) and in the small edit window of the
+[Lorebook tab of the story editor](../books/story-editor.md), which also shows each section under its name and rating.
+
+![The details of an entry with two sections: the second one, Diary, rated Mature, is open](../../images/lorebook-entry-inline-sections.png)
 
 ![An entry with a second section, rated Mature, in the edit dialog of the story editor](../../images/lorebook-entry-sections.png)
 

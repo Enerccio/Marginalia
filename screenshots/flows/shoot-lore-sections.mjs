@@ -1,6 +1,8 @@
 // The sections of a lore entry, each with its own content rating: the small edit dialog of the Lorebook tab of the story
-// editor and the full-screen lorebook editor. An entry gets a second section, nothing is saved.
-// Pictures: lorebook-entry-sections (the dialog), lorebook-fullscreen-sections (the editor).
+// editor (not saved) and the full-screen lorebook editor (saved there), then the saved section in the entry's details in the
+// list and in its card in the Lorebook tab.
+// Pictures: lorebook-entry-sections (the dialog), lorebook-fullscreen-sections (the editor), lorebook-entry-inline-sections
+// (the details), lorebook-tab-sections (the card).
 // State: 13-db-backup (a copy is discarded).
 import {DESKTOP, dialog, idle, login, main, openBook, bookTab, openTab, press, section, sleep, snap, snapDialog} from '../lib/shot.mjs';
 import {widenSidebar} from '../lib/story.mjs';
@@ -72,5 +74,41 @@ await main(async ({ page }) => {
     await content.fill(TEXT);
     await idle(page, 900);
     await snap(page, 'lorebook-fullscreen-sections');
+    await press(d, 'Close', { wait: 900 });
+  });
+
+  // the full-screen editor saved the section: the details of the entry in the list show it too
+  await section(page, 'inline', async () => {
+    const at = await page.evaluate(() => {
+      const inp = [...document.querySelectorAll('vaadin-text-field')].find(f => f.value === 'Mizuki Hayashida');
+      if (!inp) return null;
+      const r = inp.getBoundingClientRect();
+      const y = r.y + r.height / 2;
+      const b = [...document.querySelectorAll('vaadin-button')].find(b => {
+        const br = b.getBoundingClientRect();
+        return Math.abs(br.y + br.height / 2 - y) < 12 && b.querySelector('[icon="fas:angle-down"]');
+      });
+      if (!b) return null;
+      const br = b.getBoundingClientRect();
+      return { x: br.x + br.width / 2, y: br.y + br.height / 2 };
+    });
+    if (at == null) throw new Error('entry row not found');
+    await page.mouse.click(at.x, at.y);
+    await idle(page, 1200);
+    await page.getByRole('tab', { name: /^Diary/ }).first().click();
+    await idle(page, 800);
+    await snap(page, 'lorebook-entry-inline-sections');
+  });
+
+  // and the Lorebook tab of the story editor lists them under their names
+  await section(page, 'story-tab', async () => {
+    await openBook(page);
+    await bookTab(page, 'Story');
+    await widenSidebar(page, 700);
+    await page.getByRole('tab', { name: 'Lorebook', exact: true }).nth(1).click();
+    await idle(page, 900);
+    await page.locator('vaadin-grid-cell-content').filter({ hasText: 'Mizuki Hayashida' }).first().click();
+    await idle(page, 1200);
+    await snap(page, 'lorebook-tab-sections');
   });
 });

@@ -22,6 +22,7 @@ import com.github.enerccio.marginalia.extensions.loreupdater.service.LoreUpdater
 import com.github.enerccio.marginalia.extensions.loreupdater.service.UpdatePrompt;
 import com.github.enerccio.marginalia.extensions.loreupdater.service.VcsBridge;
 import com.github.enerccio.marginalia.extensions.loreupdater.ui.LoreFacade;
+import com.github.enerccio.marginalia.ui.widgets.LoreSectionsBar;
 import com.github.enerccio.marginalia.extensions.loreupdater.ui.LoreUpdatesView;
 import com.github.enerccio.marginalia.ui.components.LorebookView;
 import com.github.enerccio.marginalia.ui.components.PhoneLorebookView;
@@ -154,7 +155,9 @@ public class LoreUpdaterExtension implements ApplicationExtension {
                     if (book == null || entry == null || details == null || payload == null || book.get() == null) {
                         return;
                     }
-                    LoreFacade facade = new LoreFacade(service, lorebookView, book, entry, payload, currentLorebookOf(lorebookView));
+                    LoreSectionsBar sections = context.getLocalVariable("sectionsBar", LoreSectionsBar.class);
+                    LoreFacade facade = new LoreFacade(service, lorebookView, book, entry, payload, currentLorebookOf(lorebookView), sections);
+                    // above the field, below the section tabs
                     int index = details.indexOf(payload);
                     details.addComponentAtIndex(Math.max(index, 0), facade);
                     activeDetails.add(details);

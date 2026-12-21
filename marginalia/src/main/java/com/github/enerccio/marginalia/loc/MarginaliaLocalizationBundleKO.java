@@ -1703,7 +1703,6 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "이 섹션이 얼마나 노골적인지입니다. 콘텐츠 등급 한도가 더 낮은 모델은 이 섹션을 빼고 항목의 다른 섹션만 받습니다.");
         setValue(M_L.HELP_LORE_SECTIONS, "내용을 이름 있는 섹션으로 나누고 섹션마다 콘텐츠 등급을 줍니다. 발동된 항목은 모델이 받을 수 있는 섹션을 순서대로 보냅니다.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "항목 전체가 얼마나 노골적인지입니다. 콘텐츠 등급 한도가 더 낮은 모델은 이 항목을 받지 않습니다.");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "내용에 섹션이 있습니다. 항목 편집기에서 편집하세요.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "이 콘텐츠 등급 한도를 가진 모델이 받는 것을 보여 줍니다. 비우면 전부.");
 
         // --- DESC ---

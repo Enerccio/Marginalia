@@ -20,14 +20,15 @@ Versions follow the [branches](../books/branches-and-story-tree.md) of the story
 branch or another swipe is kept, but holds only while that part is on the active branch. A regenerate or a swipe uses
 the versions of the parts before the part it replaces. An entry without a version uses its own text.
 
-Only the text of the entry has versions. Whether an entry is used (its filter, its tags, the range of parts) still
+Only the text of the entry has versions: of an entry with [sections](../lorebooks/entries.md#sections), the text of its first
+section. Whether an entry is used (its filter, its tags, the range of parts) still
 follows the entry's own settings, and a search of the content of used entries for other entries reads the entry's own
 text.
 
 ## In the Lore tab of the book
 
 The [Lore tab](../lorebooks/entries.md#entry-details) of a book shows, above the text of an opened entry, whether the book
-keeps versions of it:
+keeps versions of it (with sections, while the first section is open):
 
 - For an entry with versions, the text field shows the version that holds at the end of the active branch. Changing it
   changes the book's version, not the entry: the change becomes a version of the last part of the branch (or changes the

@@ -1704,7 +1704,6 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTION_RATING, "Le niveau explicite de cette section. Un modèle dont la limite de classification du contenu est plus basse reçoit les autres sections de l'entrée, pas celle-ci.");
         setValue(M_L.HELP_LORE_SECTIONS, "Divise le contenu en sections nommées, chacune avec sa classification du contenu. Une entrée déclenchée donne à un modèle les sections qu'il peut recevoir, dans leur ordre.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Le niveau explicite de toute l'entrée. Un modèle dont la limite de classification du contenu est plus basse ne reçoit jamais l'entrée.");
-        setValue(M_L.HELP_ENTRY_HAS_SECTIONS, "Le contenu a des sections : modifiez-les dans l'éditeur de l'entrée.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Montre ce que reçoit un modèle avec cette limite de classification du contenu ; vide : tout.");
 
         // --- DESC ---
