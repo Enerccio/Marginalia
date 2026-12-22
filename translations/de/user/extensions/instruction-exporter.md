@@ -5,18 +5,18 @@ order: 12
 
 # Instruction Exporter
 
-Kopiert die Anweisungen der Geschichte, mit Szenenrahmen, POV-Figur und anwesenden Figuren, in die Zwischenablage.
+Kopiert die Anweisungen der Geschichte samt Szenenumgebung, POV-Figur und anwesenden Figuren in die Zwischenablage.
 
 <a id="how-it-works"></a>
 
-## So funktioniert es
+## Funktionsweise
 
-Die Erweiterung fügt **Export instructions** zum Einstellungsmenü (⚙) des [Story-Editors](../books/story-editor.md) hinzu.
-Sie durchläuft die Teile des aktiven Zweigs, vom ersten Teil bis zum aktuellen Ende der Geschichte, sammelt die Felder,
-aus denen jeder Teil generiert wurde, und kopiert sie als einen Text. Jedes ausgefüllte Feld wird als sein Name, gefolgt von
-einem Doppelpunkt, und seinem Inhalt in der nächsten Zeile geschrieben; die Teile werden durch eine Leerzeile getrennt, in der Reihenfolge der Geschichte:
+Die Erweiterung fügt dem Einstellungsmenü (⚙) des [Story-Editors](../books/story-editor.md) den Eintrag **Anweisungen exportieren** hinzu.
+Sie geht die Abschnitte des aktiven Zweigs durch, vom ersten Abschnitt bis zum aktuellen Ende der Geschichte, sammelt die Felder,
+aus denen jeder Abschnitt generiert wurde, und kopiert sie als einen zusammenhängenden Text. Jedes ausgefüllte Feld wird als sein Name, gefolgt von einem
+Doppelpunkt, und seinem Inhalt in der nächsten Zeile geschrieben; die Abschnitte sind durch eine Leerzeile getrennt, in der Reihenfolge der Geschichte:
 
-![Export instructions im Einstellungsmenü](../../images/plugin-instructionexporter.png)
+![Anweisungen exportieren im Einstellungsmenü](../../images/plugin-instructionexporter.png)
 
 ```
 Scene Setting:
@@ -32,18 +32,19 @@ Scene Setting:
 ...
 ```
 
-Leere Felder werden weggelassen, ebenso Teile, in denen nichts ausgefüllt ist. Füge den Text überall ein - um den Handlungsüberblick des Buches zu bewahren,
-um die Anweisungen in einem anderen Buch wiederzuverwenden oder um sie an jemand anderen weiterzugeben.
+Leere Felder werden weggelassen, ebenso Abschnitte, in denen nichts ausgefüllt ist. Du kannst den Text überall einfügen – um die Handlungsskizze
+des Buchs aufzubewahren, um die Anweisungen in einem anderen Buch wiederzuverwenden oder um sie an jemand anderen weiterzugeben.
 
 <a id="usage"></a>
 
 ## Verwendung
 
-Es gibt nichts zu konfigurieren. Öffne ein Buch und wähle im Einstellungsmenü *Export instructions*; eine Meldung bestätigt,
-dass der Text in der Zwischenablage liegt. Wenn im Zweig keines dieser Felder ausgefüllt ist, wird nichts kopiert und du wirst entsprechend informiert.
+Es gibt nichts zu konfigurieren. Öffne ein Buch und wähle im Einstellungsmenü *Anweisungen exportieren*; eine Meldung bestätigt,
+dass der Text in der Zwischenablage liegt. Ist in keinem dieser Felder des Zweigs etwas ausgefüllt, wird nichts kopiert, und du wirst darauf hingewiesen.
 
-Nur der aktive Zweig wird exportiert - um einen anderen zu exportieren, wechsle zuerst zu ihm.
+Exportiert wird nur der aktive Zweig – um einen anderen zu exportieren, wechsle zuerst zu ihm.
 
 !!!
-Browser erlauben einer Seite nur dann, in die Zwischenablage zu schreiben, wenn sie über `https://` oder auf `localhost` geöffnet wurde. Über einfaches `http://` auf einer anderen Adresse hat der Eintrag keine Wirkung.
+Browser erlauben einer Seite nur dann, in die Zwischenablage zu schreiben, wenn sie über `https://` oder auf `localhost` geöffnet wird. Über einfaches
+`http://` auf einer anderen Adresse hat der Eintrag keine Wirkung.
 !!!

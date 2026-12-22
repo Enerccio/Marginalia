@@ -5,334 +5,405 @@ order: 27
 
 # Hörbuch
 
-Verwandelt ein Buch Teil für Teil in ein hörbares Buch, mit einem Text-to-Speech-Server: eine Stimme für den Erzähler und eine für jede Figur, gespeichert bei den Teilen des Buches und im Leser abgespielt. Sie können es laufen lassen (das Modell legt fest, wer spricht und wie, der Sprachserver liest vor), etwa für einen groben Entwurf, oder die Teile einzeln im **Audiobook studio** bearbeiten, genau sehen, was an den Sprachserver geschickt wird, und es von Hand ändern. Das Ergebnis lässt sich als mp3-Dateien mit Kapitelmarken exportieren.
+Verwandelt ein Buch mit einem Text-to-Speech-Server Teil für Teil in ein Hörbuch: eine Stimme für den Erzähler und eine für jede Figur, gespeichert
+bei den Teilen des Buches und im Reader abspielbar. Du kannst alles einfach durchlaufen lassen (das Modell kennzeichnet, wer spricht und wie, der
+Sprachserver liest vor) und erhältst so einen groben Entwurf. Oder du bearbeitest die Teile einzeln im **Hörbuch-Studio**, siehst dir genau an, was an den
+Sprachserver geschickt wird, änderst es von Hand und exportierst das Ergebnis als mp3-Dateien mit Kapitelmarken.
 
-Die Erweiterung erzeugt selbst keine Sprache: Sie spricht mit einem **Chatterbox-TTS-Server**, den Sie betreiben (siehe [Einrichten des Sprachservers](audiobook-server.md)). Der Text des Buches wird nie verändert und nur an die Server gesendet, die Sie angegeben haben. Das Audio wird in Ihrer eigenen Installation gespeichert, als Ressourcen, die mit den Teilen verknüpft sind.
+Die Erweiterung erzeugt die Sprache nicht selbst: Sie spricht mit einem **Chatterbox-TTS-Server**, den du selbst betreibst (siehe
+[Den Sprachserver einrichten](audiobook-server.md)). Der Text des Buches wird nie verändert und nur an die Server geschickt,
+die du angegeben hast; das Audio wird in deiner eigenen Installation gespeichert, als Ressourcen, die mit den Teilen verknüpft sind.
 
 <a id="what-you-need"></a>
 
-## Was Sie brauchen
+## Was du brauchst
 
-- Einen Sprachserver und, falls er sich die Grafikkarte mit Ihrem Sprachmodell teilt, die Anfragen, die Platz dafür schaffen und ihn danach wieder stoppen ([Einrichten des Sprachservers](audiobook-server.md)).
-- Stimmen: einen kurzen **Referenz-Clip** (12 bis 30 Sekunden einer Person, ohne Musik) für jede Stimme, die Sie klonen wollen, oder eine der Stimmdateien, die der Server bereitstellt. Ein Erzähler braucht eine ruhige, gleichmäßige Lesestimme.
-- Bei einem Buch mit mehreren Stimmen ein Sprachmodell, das den Text beschriften kann. Standardmäßig ist es das Modell des Buches.
-- **ffmpeg** ist optional. Ohne es funktioniert alles mit mp3. Mit ffmpeg auf dem Server (es ist im Docker-Image enthalten; auf einem Desktop wird es im `PATH` oder in den üblichen Ordnern wie `/opt/homebrew/bin` gefunden; die Variable `MARGINALIA_FFMPEG` nennt den Pfad, wenn es anderswo liegt) bekommt der Export das Format **m4b**, und ein Administrator kann das Audio als wav speichern.
+- Einen Sprachserver und, falls er sich die Grafikkarte mit deinem Sprachmodell teilt, die Anfragen, die Platz schaffen und ihn wieder stoppen
+  ([Den Sprachserver einrichten](audiobook-server.md)).
+- Stimmen: einen kurzen **Referenzclip** (12 bis 30 Sekunden einer einzelnen Person, ohne Musik) für jede Stimme, die du klonen möchtest, oder eine der Stimmdateien,
+  die der Server mitbringt. Ein Erzähler braucht eine ruhige, gleichmäßige Lesestimme.
+- Für ein Buch mit mehreren Stimmen ein Sprachmodell, das den Text auszeichnen kann. Standardmäßig ist das das Modell des Buches.
+- **ffmpeg** ist optional. Ohne es funktioniert alles mit mp3. Ist es auf dem Server vorhanden (im Docker-Image ist es enthalten, auf einem Desktop wird es im `PATH` oder in den üblichen
+  Ordnern wie `/opt/homebrew/bin` gefunden; die Variable `MARGINALIA_FFMPEG` benennt es, wenn es woanders liegt), bekommt der Export das Format **m4b**, und ein Administrator kann das Audio als wav speichern.
 
 <a id="the-settings"></a>
 
 ## Die Einstellungen
 
-*Settings → Extension Settings → Audiobook Settings* ist das Panel Ihres Kontos. Speichern Sie die Seite *Settings* nach einer Änderung.
+*Settings → Extension Settings → Audiobook Settings* ist das Panel deines Kontos; speichere die Seite *Einstellungen* nach einer Änderung.
 
 ![Das Panel mit einem Backend und den Sprechern](../../images/plugin-audiobook-settings.png)
 
 ### Backends
 
-Ein Backend ist ein Sprachserver und das Modell, mit dem er spricht. Fügen Sie eines mit **+** hinzu. **Duplicate** kopiert das gewählte Backend (Adresse, Schlüssel, GPU-Sperre, Stimme, Standardwerte und die Anfragen vor und nach einem Batch) unter einem neuen Namen. Das ist der schnelle Weg zu einem Backend mit einem anderen Modell auf derselben Maschine, zum Beispiel Higgs neben Chatterbox. Dort ändern Sie dann das Modell, die Adresse und die Start- und Stopp-Anfragen.
+Ein Backend ist ein Sprachserver und das Modell, mit dem er spricht. Mit **+** fügst du eines hinzu. **Duplicate** kopiert das ausgewählte Backend (Adresse, Schlüssel, GPU-Sperre,
+Stimme, Standardwerte und die Anfragen vor und nach einem Stapel) unter einem neuen Namen: der schnelle Weg zu einem Backend mit einem anderen Modell auf demselben Rechner,
+zum Beispiel Higgs neben Chatterbox, wobei du dann das Modell, die Adresse und die Start- und Stopp-Anfragen änderst.
 
-| Setting | What it does |
+| Einstellung | Was sie bewirkt |
 |---|---|
-| Name | Der Name, der im Dialog Convert angezeigt wird. |
+| Name | Der Name, der im Convert-Dialog angezeigt wird. |
 | Address | Die Basisadresse des Sprachservers oder dessen, was an ihn weiterleitet, zum Beispiel `http://localhost:8004`. |
-| Api key | Wird als Bearer-Token gesendet, falls der Server (oder Ihr Proxy) einen will. Er wird verschlüsselt gespeichert und nicht wieder angezeigt. Geben Sie einen neuen ein, um ihn zu ersetzen, oder nutzen Sie **Remove the key**. |
-| Speech model | **Chatterbox Turbo** (Englisch, mit Klangmarken wie `[sigh]`, das schnellste und der Standard), **Chatterbox** (Englisch, mit einer *exaggeration* der Betonung), **Chatterbox Multilingual** (23 Sprachen) oder **Higgs Audio v3 in ComfyUI** (viele Sprachen, Stimmen, die die Stimmung einer Zeile treffen, und Geräusche wie Weinen, Keuchen oder Stöhnen; siehe [unten](#higgs-audio-v3-emotions-and-sounds)). Die [GPU-Sperre](../administration/gpus.md) des Backends (oder die Anfragen vor einem Batch) muss dieses Modell geladen lassen. Ein Buch, das ein anderes Modell braucht, nutzt ein anderes Backend. |
-| GPU lock | Die [GPU-Sperre](../administration/gpus.md) der GPU, auf der der Server läuft, wenn er sich diese mit dem Sprachmodell oder anderen Servern teilt (auch der des [Image Generator](image-generator.md)): Jeder Batch und jede Probe wartet auf seinen Zug auf der GPU, und die Sperre lädt zuerst den Sprachserver. Wird nur angezeigt, wenn der Administrator GPU-Sperren eingerichtet hat. |
-| The server is on this machine or on my network | Erlaubt Adressen des lokalen Netzwerks. Lassen Sie es aus bei einem Server in der Cloud: Dann kann er nicht dazu gebracht werden, Ihren eigenen Rechner anzurufen. |
+| API-Schlüssel | Wird als Bearer-Token gesendet, wenn der Server (oder dein Proxy) einen verlangt. Er wird verschlüsselt gespeichert und nicht mehr angezeigt; gib einen neuen ein, um ihn zu ersetzen, oder wähle **Den Schlüssel entfernen**. |
+| Speech model | **Chatterbox Turbo** (Englisch, mit Klang-Tags wie `[sigh]`, am schnellsten und die Voreinstellung), **Chatterbox** (Englisch, mit einer *Exaggeration* des Vortrags), **Chatterbox Multilingual** (23 Sprachen) oder **Higgs Audio v3 in ComfyUI** (viele Sprachen, vertont die Stimmung einer Zeile und Geräusche wie Weinen, Keuchen oder Stöhnen; siehe [unten](#higgs-audio-v3-emotions-and-sounds)). Die [GPU-Sperre](../administration/gpus.md) des Backends (oder die Anfragen vor einem Stapel) muss dieses Modell geladen lassen. Ein Buch, das ein anderes Modell braucht, verwendet ein anderes Backend. |
+| GPU lock | Die [GPU-Sperre](../administration/gpus.md) der GPU, auf der der Server läuft, wenn er sie sich mit dem Sprachmodell oder anderen Servern teilt (auch mit dem [Image Generator](image-generator.md)): Jeder Stapel und jede Hörprobe kommt der Reihe nach auf der GPU an die Reihe, und die Sperre lädt zuerst den Sprachserver. Wird nur angezeigt, wenn der Administrator GPU-Sperren eingerichtet hat. |
+| The server is on this machine or on my network | Erlaubt Adressen des lokalen Netzwerks. Lass es für einen Server in der Cloud ausgeschaltet: Er kann dann nicht dazu gebracht werden, deinen eigenen Rechner anzusprechen. |
 | Timeout of a request | Wie lange auf ein Stück Sprache gewartet wird. |
-| Restart the server after (pieces) | Für einen Sprachserver, der Speicher verliert und bei einem langen Batch vom System beendet wird: Nach so vielen Teilen werden die Anfragen nach dem Batch und dann die davor mitten im Batch erneut gesendet (stoppen, starten, laden), und die Arbeit geht mit einem frischen Server weiter. 0 (der Standard) tut das nie. Ein Server, der abstürzt, wird unabhängig davon neu gestartet, siehe [Fehlerbehebung](audiobook-server.md#troubleshooting). |
-| Key of the requests around a batch | Der Schlüssel, den die Anfragen vor und nach einem Batch als `Authorization: Bearer` mitschicken. Er wird verschlüsselt gespeichert und nicht wieder angezeigt (**Remove the key** löscht ihn), sodass er nicht in die Header jeder Anfrage geschrieben werden muss, wo er lesbar wäre. Leer: Es wird der *Api key* oben verwendet, was Sie wollen, wenn ein Proxy wie LiteLLM alles bedient. Eine Anfrage mit einem eigenen `Authorization`-Header behält ihn. |
-| Narrator voice | Die Stimme des Erzählers eines Buches ohne Besetzung. Eine Stimmdatei des Servers schreibt man `predefined:Henry.wav`. |
-| Precision | Nur Higgs: die Genauigkeit, in der das Modell rechnet. **fp32** (der Standard) ist die sichere Wahl: Auf einer AMD-Karte haben **bf16** Teile in Kauderwelsch, Klangeffekte und falsche Stimmen verwandelt. bf16 braucht etwa die Hälfte des Grafikspeichers (etwa 8 GB statt 16) und ist schneller, wo es funktioniert. |
-| Send the text of the clip to Higgs | Nur Higgs, experimentell: Der [Text des Clips](#voices-and-clips) wird mitgeschickt. Lassen Sie es aus, denn in Tests hat es die Stimme verändert. |
-| Check the length of the pieces | Standardmäßig an. Ein Teil, das weit länger ist als sein Text (4 s plus 0.6 s pro Wort: Das Modell hat weitergeredet oder statt der Wörter einen Laut erzeugt), wird mit dem nächsten Seed neu erzeugt, bis zu **Retries** Mal. Die erste Fassung mit richtiger Länge wird behalten, sonst die kürzeste. |
-| Check the words with speech recognition | Standardmäßig aus; braucht die [Spracherkennung](#speech-recognition). Nach jedem Batch wird jedes Teil transkribiert und mit seinem Text verglichen. Ein Teil, das um mehr als **Max. word errors (%)** seiner Wörter abweicht, wird mit dem nächsten Seed neu erzeugt und erneut geprüft, bis zu **Retries** Runden. Die Fassung mit den wenigsten falschen Wörtern wird behalten. Die Konvertierung sagt, wie viele Teile neu erzeugt wurden und wie viele noch abweichen. |
-| Defaults of a segment | Temperatur, CFG-Gewicht, Geschwindigkeit und Chunk-Größe, mit denen ein Teil startet (das Studio kann sie für ein einzelnes Teil ändern). Higgs verwendet nur die Temperatur. |
-| Before a batch, After a batch | Anfragen, die um jeden Batch von Teilen (und jede Probe) herum gesendet werden, innerhalb der GPU-Sperre. Die Grafikkarte freizugeben und den Sprachserver zu starten ist Aufgabe der GPU-Sperre; siehe [Eine GPU für das Modell und die Sprache](audiobook-server.md#one-gpu-for-the-model-and-the-speech). Leer bedeutet: Es passiert nichts. |
+| Restart the server after (pieces) | Für einen Sprachserver, der Speicher verliert und in einem langen Stapel vom System beendet wird: Nach dieser Anzahl von Stücken werden die Anfragen nach dem Stapel und dann die Anfragen davor mitten im Stapel erneut gemacht (stoppen, starten, laden), und die Arbeit geht mit einem frischen Server weiter. 0 (die Voreinstellung) tut das nie. Ein Server, der abstürzt, wird unabhängig davon wieder gestartet, siehe [Fehlerbehebung](audiobook-server.md#troubleshooting). |
+| Key of the requests around a batch | Der Schlüssel, den die Anfragen vor und nach einem Stapel als `Authorization: Bearer` mitschicken. Er wird verschlüsselt gespeichert und nicht mehr angezeigt (mit **Den Schlüssel entfernen** wird er gelöscht), sodass er nicht in die Header jeder Anfrage geschrieben werden muss, wo er lesbar wäre. Leer: Es wird der *API-Schlüssel* von oben verwendet, was du willst, wenn ein Proxy wie LiteLLM alles bedient. Eine Anfrage mit einem eigenen `Authorization`-Header behält diesen. |
+| Narrator voice | Der Erzähler eines Buches ohne Besetzung. Eine Stimmdatei des Servers wird so geschrieben: `predefined:Henry.wav`. |
+| Precision | Nur Higgs: die Genauigkeit, mit der das Modell rechnet. **fp32** (die Voreinstellung) ist die sichere Wahl: Auf einer AMD-Karte machte **bf16** aus Stücken Kauderwelsch, Geräuscheffekte und falsche Stimmen. bf16 braucht etwa halb so viel Grafikspeicher (etwa 8 GB statt 16) und ist schneller, wo es funktioniert. |
+| Send the text of the clip to Higgs | Nur Higgs, experimentell: Der [Text des Clips](#voices-and-clips) wird mitgeschickt. Lass es ausgeschaltet: In Tests hat es die Stimme verändert. |
+| Check the length of the pieces | Standardmäßig eingeschaltet. Ein Stück, das weit länger ist als sein Text (4 s plus 0,6 s pro Wort: Das Modell hat weitergeredet oder ein Geräusch statt der Worte erzeugt), wird mit dem nächsten Seed neu erzeugt, bis zu **Wiederholungen** Mal; der erste Durchlauf mit passender Länge wird behalten, sonst der kürzeste. |
+| Check the words with speech recognition | Standardmäßig ausgeschaltet; braucht die [Spracherkennung](#speech-recognition). Nach jedem Stapel wird jedes Stück transkribiert und mit seinem Text verglichen. Weicht ein Stück um mehr als **Max. word errors (%)** seiner Wörter ab, wird es mit dem nächsten Seed neu erzeugt und erneut geprüft, bis zu **Wiederholungen** Runden; der Durchlauf mit den wenigsten falschen Wörtern wird behalten. Die Konvertierung meldet, wie viele Stücke neu erzeugt wurden und wie viele immer noch abweichen. |
+| Defaults of a segment | Temperature, CFG weight, Speed und Chunk size, mit denen ein Stück beginnt (das Studio kann sie für ein einzelnes Stück ändern). Higgs verwendet nur die Temperature. |
+| Before a batch, After a batch | Anfragen, die um jeden Stapel von Teilen (und jede Hörprobe) herum gemacht werden, innerhalb der GPU-Sperre. Die Grafikkarte freizugeben und den Sprachserver zu starten ist Aufgabe der GPU-Sperre; siehe [Eine GPU für das Modell und die Sprache](audiobook-server.md#one-gpu-for-the-model-and-the-speech). Leer tut nichts. |
 
-**Test connection** tut dasselbe wie ein Batch: Es nimmt die GPU-Sperre (damit ein gestoppter Sprachserver gestartet wird), sendet die Anfragen vor einem Batch, fragt den Server, ob er erreichbar ist und ein Modell geladen hat, und sendet dann die Anfragen nach dem Batch. Ohne Sperre oder Anfragen fragt es nur ab.
+**Verbindung testen** tut, was ein Stapel tut: Es nimmt die GPU-Sperre (damit ein angehaltener Sprachserver gestartet wird), macht die Anfragen vor einem Stapel, fragt den Server, ob er erreichbar ist und ein Modell geladen hat,
+und macht die Anfragen nach dem Stapel. Ohne Sperre oder Anfragen fragt es nur an.
 
-Ein Buch, das Teile in einer anderen Schrift hat (Japanisch in einem englischen Buch), schickt sie an das mehrsprachige Modell, falls Sie dafür ein Backend haben, mit ihrer Sprache. Ohne ein solches Backend bleiben sie beim Modell des Buches. Ein Higgs-Buch behält sie: Higgs liest sie selbst, in derselben Stimme.
+Ein Buch mit Stücken in einer anderen Schrift (Japanisch in einem englischen Buch) schickt sie mit ihrer Sprache an das mehrsprachige Modell, wenn du ein Backend
+dafür hast; ohne ein solches bleiben sie beim Modell des Buches. Ein Higgs-Buch behält sie: Higgs liest sie selbst, in derselben Stimme.
 <a id="higgs-audio-v3-emotions-and-sounds"></a>
 
 ### Higgs Audio v3: Emotionen und Geräusche
 
-Mit dem Backend **Higgs Audio v3 in ComfyUI** werden die Markierungen des Sprachmodells hörbar. Die Adresse des Backends ist Ihr ComfyUI
-(mit den Knoten des TTS Audio Suite, siehe [Einrichten des Sprachservers](audiobook-server.md#higgs-audio-v3-in-comfyui)).
+Bei einem Backend **Higgs Audio v3 in ComfyUI** sind die Labels des Sprachmodells zu hören. Die Adresse des Backends ist dein ComfyUI
+(mit den TTS-Audio-Suite-Nodes, siehe [Den Sprachserver einrichten](audiobook-server.md#higgs-audio-v3-in-comfyui)).
 
-- Die **Vortragsweise** einer Rede wird gesprochen: traurig, wütend, fröhlich, amüsiert, angespannt, ängstlich, überrascht, zärtlich, sarkastisch, flehend, verzweifelt,
-  angewidert, erregt, ein Flüstern oder ein Schrei. Eine starke (Intensität 0,8 und mehr) wirkt ausdrucksstärker, eine schwache (unter 0,2) wird neutral gelesen.
-  Der Erzähler liest neutral.
-- Das Sprachmodell darf mehr **Geräusche** in die Rede setzen als bei Chatterbox Turbo: Lachen, Kichern, Glucksen, Seufzen, Keuchen, Husten, Räuspern,
-  Schniefen, Niesen, Stöhnen, Weinen, Schluchzen, Schreien, Hecheln, Stöhnen vor Lust, Summen und Ruhe.
-- Das Programm liest auch die **Erzählung um jede Rede** (auf Englisch) und gibt der Rede das Geräusch, das sie nennt, sofern das Modell keines gesetzt hat:
-  *"You look funny," she giggled.* bekommt ein Kichern, *She burst out laughing. "Careful!"* ein Lachen, *a soft moan escaped her lips. "Yes..."* ein Stöhnen,
-  *panting* oder *out of breath* Hecheln, *cried quietly* oder *burst into tears* Weinen. Es lässt weg, was nur wie ein Geräusch aussieht: *"Stop!" she cried.*
-  (ein Ausruf), *moaned about the weather*, *the wind moaned*, *the floorboards groaned*, *stifled a giggle*, *didn't laugh*, sowie ein Geräusch, das die Erzählung
-  einer anderen benannten Figur zuschreibt. *"You look funny," he mocked her.* bekommt eine sarkastische oder amüsierte Vortragsweise und kein Geräusch. Die Erzählung selbst wird so gelesen, wie sie geschrieben ist.
-- **Der Erzähler wird immer neutral gelesen**: ohne Geräusche und ohne Stimmung, auch bei einer Rede, die das Modell dem Erzähler überlassen hat.
-- Higgs braucht für jede Stimmung keinen eigenen Clip: Ein Clip einer Stimme genügt. Es kopiert die Aufnahme des Clips, deshalb ist ein sauberer Clip wichtiger als bei Chatterbox
+- Der **Vortrag** eines Sprechtexts wird gesprochen: traurig, wütend, fröhlich, amüsiert, angespannt, ängstlich, überrascht, zärtlich, sarkastisch, flehend, verzweifelt,
+  angewidert, erregt, geflüstert oder geschrien. Ein starker Vortrag (Intensität 0,8 und mehr) klingt ausdrucksvoller, ein schwacher (unter 0,2) wird schlicht gelesen.
+  Der Erzähler liest schlicht.
+- Das Sprachmodell darf mehr **Geräusche** in die Sprache einbauen als bei Chatterbox Turbo: Lachen, leises Lachen, Kichern, Seufzen, Keuchen, Husten, Räuspern,
+  Schniefen, Niesen, Stöhnen, Weinen, Schluchzen, Schreien, Hecheln, Raunen, Summen und Pssst.
+- Das Programm liest außerdem die **Erzählung rund um jede Rede** (englisch) und gibt der Rede das Geräusch, das dort genannt wird, wenn das Modell keines gesetzt hat:
+  *"You look funny," she giggled.* bekommt ein Kichern, *She burst out laughing. "Careful!"* ein Lachen, *a soft moan escaped her lips. "Yes..."* ein Raunen,
+  *panting* oder *out of breath* ein Hecheln, *cried quietly* oder *burst into tears* ein Weinen. Es lässt aus, was nur wie ein Geräusch aussieht: *"Stop!" she cried.*
+  (ein Ausruf), *moaned about the weather*, *the wind moaned*, *the floorboards groaned*, *stifled a giggle*, *didn't laugh* sowie ein Geräusch, das die Erzählung
+  einer anderen benannten Figur zuschreibt. *"You look funny," he mocked her.* bekommt einen sarkastischen oder amüsierten Vortrag, aber kein Geräusch. Die Erzählung selbst wird so gelesen, wie sie geschrieben ist.
+- **Der Erzähler liest immer schlicht**: ohne Geräusche und ohne Stimmung, auch bei einer Rede, die das Modell dem Erzähler überlassen hat.
+- Higgs braucht keinen Clip pro Stimmung: Ein Clip einer Stimme genügt. Higgs übernimmt die Aufnahme des Clips, deshalb kommt es mehr als bei Chatterbox auf einen sauberen Clip an
   ([Ein guter Clip](#a-good-clip)).
-- Jedes Stück wird von ComfyUI erzeugt, und dessen Speicher wird danach geleert (einige Sekunden pro Stück). Das verhindert, dass manche Grafikkarten abstürzen.
-- Higgs spricht oft nach dem letzten Wort eines Stücks weiter (ein Atemzug, der Beginn eines anderen Geräuschs), und der Clip endet mitten darin. Das hört man als
-  kurzes „Wusch“ vor der Pause. Mit **ffmpeg** schneidet die Erweiterung diesen Ausklang ab und blendet jedes Stück aus; ohne ffmpeg bleiben die Stücke so, wie Higgs sie erzeugt hat.
-- Das Higgs-Audio-v3-Modell steht unter einer **Lizenz für Forschung und nicht-kommerzielle Nutzung**: Ein Hörbuch, das Sie verkaufen, braucht eine Lizenz von Boson AI.
+- Jedes Stück wird von ComfyUI erzeugt, und danach wird dessen Speicher geleert (einige Sekunden pro Stück). Das verhindert bei manchen Grafikkarten Abstürze.
+- Higgs spricht oft über das letzte Wort eines Stücks hinaus weiter (ein Atemzug, der Beginn eines weiteren Geräuschs), und der Clip endet mitten darin. Das ist als
+  kurzes „Whoosh“ vor der Pause zu hören. Mit **ffmpeg** schneidet die Erweiterung dieses Ende ab und blendet jedes Stück aus; ohne ffmpeg bleiben die Stücke so, wie Higgs sie erzeugt hat.
+- Das Modell Higgs Audio v3 steht unter einer **Forschungs- und Nicht-kommerziell-Lizenz**: Für ein Hörbuch, das du verkaufst, brauchst du eine Lizenz von Boson AI.
 
 <a id="speech-recognition"></a>
 
 ### Spracherkennung
 
-**Spracherkennung** schreibt auf, was eine Rede sagt. Sie prüft die Stücke eines Stapels (wenn ein Backend **Check the words with speech
-recognition** aktiviert hat) und erkennt den [Text eines Stimmclips](#voices-and-clips). Wählen Sie, wo sie läuft:
+Die **Spracherkennung** schreibt auf, was ein Sprechtext sagt. Sie prüft die Stücke eines Stapels (wenn bei einem Backend **Check the words with speech
+recognition** gesetzt ist) und erkennt den [Text eines Stimm-Clips](#voices-and-clips). Wähle, wo sie läuft:
 
-| Setting | What it does |
+| Einstellung | Was sie bewirkt |
 |---|---|
-| Speech recognition | **ComfyUI (Granite ASR)**: das Granite-Sprachmodell des TTS Audio Suite in Ihrem ComfyUI (die Adresse ist die von ComfyUI). **OpenAI-compatible (whisper)**: jeder Server mit `/v1/audio/transcriptions`, etwa ein Whisper-Server (faster-whisper, speaches) oder die OpenAI-API. |
-| Address, Api key | Die Adresse von ComfyUI oder die Basis der API (mit oder ohne `/v1`); der Schlüssel wird verschlüsselt gespeichert. Leere Adresse: keine Spracherkennung. |
-| GPU lock | Die [GPU-Sperre](../administration/gpus.md), die die Erkennung belegt. Bei einer einzigen Karte mit fp32-Higgs erhält sie eine eigene Sperre, deren Schritte ComfyUI neu starten: ComfyUI hält das Sprachmodell im Speicher des Servers, und das Laden der Erkennung daneben hat den Server aus dem Speicher laufen lassen. |
-| Model of the recognition | Leer: `granite-speech-4.1-2b` für ComfyUI, `whisper-1` für den OpenAI-kompatiblen Server. |
+| Spracherkennung | **ComfyUI (Granite ASR)**: das Granite-Sprachmodell der TTS Audio Suite in deinem ComfyUI (die Adresse ist die von ComfyUI). **OpenAI-kompatibel (whisper)**: jeder Server mit `/v1/audio/transcriptions`, etwa ein Whisper-Server (faster-whisper, speaches) oder die OpenAI API. |
+| Adresse, Api key | Die Adresse von ComfyUI oder die Basis der API (mit oder ohne `/v1`); der Schlüssel wird verschlüsselt gespeichert. Leere Adresse: keine Spracherkennung. |
+| GPU lock | Die [GPU-Sperre](../administration/gpus.md), die die Erkennung belegt. Gib ihr auf einer einzelnen Karte mit fp32-Higgs eine eigene Sperre, deren Schritte ComfyUI neu starten: ComfyUI hält das Sprachmodell im Speicher des Servers, und das Laden der Erkennung daneben ließ dem Server den Speicher ausgehen. |
+| Model of the recognition | Leer: `granite-speech-4.1-2b` bei ComfyUI, `whisper-1` bei der OpenAI-kompatiblen Variante. |
 | Timeout, The server is on this machine or on my network | Wie bei einem Backend. |
 
-**Test connection** prüft, ob ComfyUI die Knoten hat oder ob der Server antwortet. Die Stücke eines Stapels werden nach dem Stapel geprüft, wenn der Sprachserver
-wieder frei ist, sodass Erkennung und Sprachmodell nie gleichzeitig die Karte brauchen.
+**Verbindung testen** prüft, ob ComfyUI die Nodes hat oder ob der Server antwortet. Die Stücke eines Stapels werden nach dem Stapel geprüft, wenn der Sprachserver
+zurückgegeben wird, sodass die Erkennung und das Sprachmodell die Karte nie gleichzeitig brauchen.
 
 <a id="cleanup-of-clips"></a>
 
-### Bereinigung von Clips
+### Bereinigung der Clips
 
-**Cleanup of clips** bereinigt einen Referenzclip auf einem ComfyUI mit dem [TTS Audio Suite](audiobook-server.md#higgs-audio-v3-in-comfyui) (demselben
-wie für Higgs-Arbeiten). Das Ergebnis ist eine neue **Version** des Clips in [Stimmen und Clips](#voices-and-clips); der Clip selbst bleibt erhalten.
+Die **Bereinigung der Clips** säubert einen Referenz-Clip auf einem ComfyUI mit der [TTS Audio Suite](audiobook-server.md#higgs-audio-v3-in-comfyui) (dasselbe ComfyUI wie für Higgs funktioniert).
+Das Ergebnis ist eine neue **Version** des Clips unter [Stimmen und Clips](#voices-and-clips); der Clip selbst bleibt erhalten.
 
-| Setting | What it does |
+| Einstellung | Was sie bewirkt |
 |---|---|
-| Address, Api key | Die Adresse von ComfyUI; der Schlüssel wird verschlüsselt gespeichert. Leere Adresse: keine Bereinigung. |
-| GPU lock | Die [GPU-Sperre](../administration/gpus.md), die die Bereinigung belegt. Geben Sie ihr eine eigene Sperre, nicht die der Sprachausgabe oder der Spracherkennung, deren Schritte ComfyUI neu starten, damit die Bereinigungsmodelle nie neben dem Sprachmodell geladen werden. |
-| Timeout, The server is on this machine or on my network | Wie bei einem Backend (der Timeout gilt für eine Bereinigung und beträgt standardmäßig 10 Minuten, weil ComfyUI ein Modell beim ersten Einsatz herunterlädt). |
-| Cleanup | Die Bereinigungen (Voreinstellungen), die Sie in Stimmen und Clips nach Namen wählen. Jede ist eine Liste von Schritten, die nacheinander ausgeführt werden. **Default cleanups** stellt die mitgelieferten wieder her. |
+| Adresse, Api key | Die Adresse von ComfyUI; der Schlüssel wird verschlüsselt gespeichert. Leere Adresse: keine Bereinigung. |
+| GPU lock | Die [GPU-Sperre](../administration/gpus.md), die die Bereinigung belegt. Gib ihr eine eigene Sperre, nicht die der Sprachausgabe oder der Spracherkennung, deren Schritte ComfyUI neu starten, damit die Bereinigungsmodelle nie neben dem Sprachmodell geladen sind. |
+| Timeout, The server is on this machine or on my network | Wie bei einem Backend (das Timeout gilt für eine Bereinigung, standardmäßig 10 Minuten: ComfyUI lädt ein Modell bei der ersten Verwendung herunter). |
+| Cleanup | Die Bereinigungen (Presets), die unter „Stimmen und Clips“ zur Auswahl stehen, nach Namen. Jede ist eine Liste von Schritten, die nacheinander laufen. **Standard-Bereinigungen** stellt die mitgelieferten wieder her. |
 
-Ein Schritt ist einer der folgenden:
+Ein Schritt ist einer von diesen:
 
-- **Separation model**: ein Modell des Suite, das das Audio in zwei Teile trennt, den *extrahierten* und den *verbleibenden* Teil, und einen davon behält. Welcher Teil die Stimme enthält, hängt vom Modell ab: Ein Vocals-Modell (`MelBandRoformer`) extrahiert die Stimme, ein Entrauschungs- oder Enthallungsmodell extrahiert das Rauschen oder den Raum, daher behalten Sie den verbleibenden Teil. **Aggressiveness** (0 bis 20) bestimmt, wie viel entfernt wird.
-- **Voice fixer**: stellt eine beschädigte Stimme wieder her (ein Telefon, eine alte Aufnahme). Es verändert den Klang der Stimme stärker als eine Trennung.
-- **ffmpeg (here)**: der Filter von **Clean with ffmpeg**, den die Anwendung zwischen den Schritten auf ComfyUI ausführt.
-- **Normalize loudness (here)**: hebt (oder senkt) den Pegel des Clips auf die Lautheit, die Sie angeben (standardmäßig −18 LUFS, wie beim Hörbuch), mit
-  ffmpeg in der Anwendung. Nur der Pegel ändert sich, die Spitzen bleiben unter der Übersteuerung. Setzen Sie ihn ans Ende, nach die Schritte, die etwas entfernen (sie machen die Stimme leiser). Eine Bereinigung nur mit diesem Schritt (und dem ffmpeg-Filter) verwendet weder ComfyUI noch dessen GPU-Sperre.
+- **Trennmodell**: ein Modell der Suite, das das Audio in zwei Teile zerlegt, den *extrahierten* und den *übrigen* Teil, und einen davon behält. Welcher
+  Teil die Stimme enthält, hängt vom Modell ab: Ein Vocals-Modell (`MelBandRoformer`) extrahiert die Stimme, ein Denoise- oder De-Reverb-Modell extrahiert das Rauschen oder den
+  Raum, daher behältst du den übrigen Teil. Die **Aggressiveness** (0 bis 20) bestimmt, wie viel entfernt wird.
+- **Voice Fixer**: stellt eine verschlechterte Stimme wieder her (Telefon, alte Aufnahme). Er verändert den Klang der Stimme stärker als eine Trennung.
+- **ffmpeg (hier)**: der Filter von **Mit ffmpeg bereinigen**, den die Anwendung zwischen den Schritten auf ComfyUI ausführt.
+- **Lautheit normalisieren (hier)**: hebt (oder senkt) den Pegel des Clips auf die Lautheit, die du angibst (standardmäßig -18 LUFS, wie beim Hörbuch), mit
+  ffmpeg in der Anwendung. Nur der Pegel ändert sich, die Spitzen bleiben unterhalb der Übersteuerung. Setze ihn ans Ende, nach die Schritte, die etwas entfernen (sie
+  machen die Stimme leiser). Eine Bereinigung nur aus diesem Schritt (und dem ffmpeg-Filter) nutzt weder ComfyUI noch dessen GPU-Sperre.
 
-Die mitgelieferten Bereinigungen sind: *Voice from music* (die Stimme aus einem Film oder Lied), *Remove noise*, *Remove echo* (der Raum und das Echo),
-*Raise a quiet voice* (nur der Lautheitsschritt), *Restore the voice* und *Film or game clip* (die Stimme aus der Musik, dann der Raum, dann das Rauschen: Hätte man das Rauschen zuerst entfernt, wäre der Raum eines Filmclips hervorgetreten). *Remove echo* braucht in manchen ComfyUI-Einrichtungen eine Korrektur, siehe [den Sprachserver](audiobook-server.md#higgs-audio-v3-in-comfyui). **Test connection** prüft, ob ComfyUI die Knoten hat, und füllt die Liste der Modelle mit denen Ihres
-Servers. Die Modelle lädt ComfyUI beim ersten Einsatz einer Bereinigung herunter.
+Die mitgelieferten Bereinigungen: *Voice from music* (die Stimme aus einem Film oder Lied), *Remove noise*, *Remove echo* (der Raum und das Echo),
+*Raise a quiet voice* (allein der Lautheitsschritt), *Restore the voice* und *Film or game clip* (die Stimme aus der Musik, dann der Raum, dann das Rauschen: Wurde das Rauschen zuerst entfernt, trat der Raum
+eines Filmclips hervor). *Remove echo* braucht bei manchen ComfyUI-Einrichtungen eine Korrektur, siehe [den Sprachserver](audiobook-server.md#higgs-audio-v3-in-comfyui). **Verbindung testen** prüft, ob ComfyUI die Nodes hat, und füllt die Modellliste mit denen deines
+Servers. Die Modelle lädt ComfyUI bei der ersten Verwendung durch eine Bereinigung herunter.
 
 <a id="shared-speech-servers"></a>
 
-### Gemeinsame Sprachserver
+### Geteilte Sprachserver
 
-Auf einer Installation mit mehreren Benutzern kann der Administrator Sprachserver für alle bereitstellen, sodass eine GPU-Maschine nur einmal eingerichtet wird und niemand eine Adresse oder einen Schlüssel braucht. Der Administrator tut das im selben Bereich (den letzten Abschnitten, nur für Administratoren sichtbar): **Shared speech servers** öffnet ein Fenster mit denselben Feldern wie ein eigenes Backend sowie der Angabe, wer ihn nutzen darf: **alle Benutzer** oder die in der Liste ausgewählten Benutzer. Ein Schalter dort, **Users may add speech servers of their own**, entscheidet, ob die unten genannten Backends weiterhin erlaubt sind.
+Bei einer Installation mit mehreren Benutzern kann der Administrator Sprachserver für alle bereithalten, sodass eine GPU-Maschine einmal eingerichtet wird und niemand eine Adresse oder einen Schlüssel braucht. Der Administrator macht das im selben Bereich (die letzten Abschnitte, nur für Administratoren sichtbar): **Geteilte Sprachserver** öffnet ein Fenster mit denselben Feldern wie bei einem eigenen Backend, dazu die Angabe, wer ihn nutzen darf: **alle Benutzer** oder die in der Liste ausgewählten Benutzer. Ein Schalter dort, **Benutzer dürfen eigene Sprachserver hinzufügen**, legt fest, ob die Backends weiter unten noch erlaubt sind.
 
-Was Sie davon haben:
+Das bekommst du:
 
-- **Backend in use** oben im Bereich listet die gemeinsamen Server auf, die Sie nutzen dürfen (mit *(shared)* markiert), und Ihre eigenen. Das Fenster *Convert to audio* und das Studio verwenden denjenigen, den Sie wählen; die Befehle verwenden ihn ebenfalls.
-- Sie sehen nur den Namen eines gemeinsamen Servers, nie dessen Adresse, Schlüssel oder Anfragen. Die Stapel aller Benutzer auf einer Serveradresse warten aufeinander, sodass zwei Benutzer dieselbe GPU nicht gleichzeitig starten können.
-- Wenn der Administrator Ihnen einen Server entzieht, wird ein Auftrag, der ihn noch nennt, abgelehnt; wählen Sie dann einen anderen.
-- Wenn der Administrator Ihre eigenen Server abschaltet, zeigt der Bereich das an. Die von Ihnen hinzugefügten bleiben erhalten und werden wieder verwendet, wenn der Schalter wieder eingeschaltet wird.
-- Die *Narrator voice* eines gemeinsamen Servers sollte eine Stimmdatei des Servers sein (`predefined:Henry.wav`): Ein Referenzclip gehört einem einzelnen Benutzer und kann von den anderen nicht gelesen werden. Stimmen Ihrer Figuren funktionieren wie gewohnt.
+- **Verwendetes Backend** oben im Bereich listet die geteilten Server auf, die du nutzen darfst (mit *(shared)* markiert), und deine eigenen. Das Fenster *In Audio umwandeln* und das Studio verwenden den, den du auswählst; auch die Befehle verwenden ihn.
+- Du siehst nur den Namen eines geteilten Servers, nie seine Adresse, Schlüssel oder Anfragen. Die Stapel aller Benutzer auf einer Serveradresse warten aufeinander, sodass zwei Benutzer dieselbe GPU nicht zweimal starten können.
+- Wenn der Administrator dir einen Server entzieht, wird ein Auftrag, der ihn noch nennt, abgelehnt; wähle einen anderen.
+- Wenn der Administrator deine eigenen Server abschaltet, weist der Bereich darauf hin. Die von dir hinzugefügten bleiben erhalten und werden wieder verwendet, wenn der Schalter wieder eingeschaltet wird.
+- Die *Erzählerstimme* eines geteilten Servers sollte eine Stimmdatei des Servers sein (`predefined:Henry.wav`): Ein Referenz-Clip ist eine Ressource eines einzelnen Benutzers und kann von den anderen nicht gelesen werden. Stimmen deiner Schauspieler funktionieren wie immer.
 <a id="actors"></a>
 
-### Akteure
+### Sprecher
 
-Ein **Akteur** ist eine Stimme von dir: ein Referenzclip (eine deiner Audio-[Ressourcen](../resources.md) oder ein neuer, hier hochgeladener) oder eine Stimmdatei des Servers, mit eigenen Stimmen für eine **Stimmung** (ein Flüstern, ein Schreien) oder eine **Sprache** (ein Clip, der Japanisch spricht). Die Sprache hat Vorrang vor der Stimmung, und ohne eine Stimme für beides liest die Stimme des Akteurs. Deine Akteure werden in deinem Konto gespeichert; jedes Buch kann seinem Erzähler und seinen Figuren einen Akteur geben.
+Ein **Sprecher** ist eine Stimme von dir: ein Referenzclip (eine deiner Audio-[Ressourcen](../resources.md) oder ein hier neu hochgeladener) oder eine
+Stimmdatei des Servers, mit eigenen Stimmen für eine **Stimmung** (ein Flüstern, ein Schrei) oder eine **Sprache** (ein Clip, der
+Japanisch spricht). Die Sprache hat Vorrang vor der Stimmung, und gibt es keine Stimme dafür, liest die Stimme des Sprechers. Deine Sprecher werden in
+deinem Konto gespeichert; jedes Buch kann seinem Erzähler und seinen Figuren einen Sprecher zuweisen.
 
-Ein Akteur kann eine **Kurznotiz** haben, eine kurze Notiz von dir: die Figur, die er spielt, ein Buch, *deep and old*, jede Markierung, die dir hilft, die richtige Stimme zu finden. Die Auswahlfelder eines Akteurs (die Einstellungen, die Besetzung) zeigen sie unter dem Namen, und *Voices and clips* zeigt sie unter dem Namen in der Liste der Akteure. In der Besetzung tippst du in ein Akteurfeld, um einen Akteur über einen Teil seines Namens oder seiner Kurznotiz zu finden.
+Ein Sprecher kann eine **Kurzbeschreibung** haben, eine kurze eigene Notiz: die Figur, die er spielt, ein Buch, *tief und alt*, irgendein Stichwort, das dir hilft,
+den richtigen zu finden. Die Auswahlfelder für einen Sprecher (die Einstellungen, die Besetzung) zeigen sie unter dem Namen, und *Stimmen und Clips* zeigt sie unter dem Namen in
+der Liste der Sprecher. In der Besetzung kannst du in ein Sprecherfeld tippen, um einen Sprecher anhand eines Teils seines Namens oder seiner Kurzbeschreibung zu finden.
 
-**Preview** neben einer Stimme (im Akteur, in den Einstellungen und in der Besetzung) spricht ein paar Sätze mit ihr (bei einer Sprache ein kurzer Satz in der Sprache der Stimme) und spielt sie ab. Ist die GPU mit etwas anderem belegt, lädt die GPU-Sperre zuerst den Sprachserver. Der Pfeil daneben bietet andere Beispiele an: **with sounds** (ein Seufzer, ein Lachen, ein Keuchen) für die Modelle, die diese Stimme sprechen (Chatterbox Turbo, Higgs Audio v3), und bei Higgs jede **Stimmung** der Kennzeichnung (sad, whispered, sarcastic...). Ist die Stimme ein Clip, spielt der Knopf mit der Audiodatei den **Referenzclip** selbst ab, so wie er gespeichert ist, sofort (kein Sprachserver, keine GPU). Die Akteure sind nach Namen aufgelistet.
+**Vorschau** neben einer Stimme (beim Sprecher, in den Einstellungen und in der Besetzung) lässt einige Sätze mit ihr sprechen (bei einer Sprache einen kurzen Satz in der Sprache der Stimme) und spielt sie ab; wenn die GPU etwas anderes hält, lädt die GPU-Sperre zuerst den Sprachserver. Der Pfeil daneben bietet weitere Beispiele an: **mit Geräuschen** (ein Seufzer, ein Lachen, ein Keuchen) für die Modelle, die sie wiedergeben (Chatterbox Turbo, Higgs Audio v3), und bei Higgs jede **Stimmung** der Auszeichnung (traurig, geflüstert, sarkastisch ...). Ist die Stimme ein Clip, spielt die Schaltfläche mit der Audiodatei den
+**Referenzclip** selbst so ab, wie er gespeichert ist, sofort (kein Sprachserver, keine GPU). Die Sprecher sind nach Namen sortiert.
 
-Jede Probe nimmt die GPU nur für sich. Die GPU bleibt nach einer Probe mit dem Sprachserver geladen, sodass die nächsten Proben sofort kommen, bis eine Anfrage des Sprachmodells (oder eines anderen Servers) die GPU braucht.
+Jedes Beispiel belegt die GPU nur für sich. Nach einem Beispiel bleibt die GPU mit dem Sprachserver geladen, sodass die nächsten Beispiele sofort kommen, bis eine Anfrage des Sprachmodells (oder eines anderen Servers) die GPU braucht.
 
-![Ein Akteur mit einer Stimme für eine Stimmung](../../images/plugin-audiobook-actor.png)
+![Ein Sprecher mit einer Stimme für eine Stimmung](../../images/plugin-audiobook-actor.png)
 
 <a id="voices-and-clips"></a>
 
 ### Stimmen und Clips
 
-**Voices and clips** (neben den Akteuren) ist ein Fenster für deine Akteure und die Clips, aus denen ihre Stimmen geklont werden. Es hat drei Tabs, zunächst nebeneinander: **Actors**, **Clips** und **Clip**. Ziehe einen Tab, um ihn neben, unter oder zusammen mit einem anderen abzulegen; das Fenster öffnet sich wieder so, wie du es verlassen hast.
+**Stimmen und Clips** (neben den Sprechern) ist ein einziges Fenster für deine Sprecher und die Clips, von denen ihre Stimmen geklont werden. Es hat drei Tabs, zunächst
+nebeneinander: **Sprecher**, **Clips** und **Clip**. Ziehe einen Tab neben, unter oder zu einem anderen, um ihn dort anzuordnen; das Fenster öffnet sich wieder so,
+wie du es verlassen hast.
 
-- **Actors**: Jeder Akteur mit seiner Stimme, der Anzahl seiner weiteren Stimmen (Stimmungen, Sprachen) und der schlechtesten Qualität seiner Clips. Hinzufügen, bearbeiten oder löschen. Das Fadenkreuz eines Akteurs, dessen Stimme ein Clip ist, wählt diesen Clip in **Clips** aus und öffnet die Ordner darüber.
-  - **Clips**: deine Clips in **Ordnern** (zum Beispiel einer pro Figur), darunter die **Versionen**, die aus einem Clip gemacht wurden, jeweils mit ihrer Länge, ihrer **Qualität** und ihrer Verwendung (Akteure mit Stimmung oder Sprache und die Erzähler deiner Backends). **Add a clip** lädt einen Clip hoch. Die Ordner beginnen geschlossen; was du öffnest, bleibt offen, solange das Fenster offen ist, auch nach einer Änderung an einem Clip.
-    - Clips zum gleichzeitigen Bearbeiten ankreuzen (Ordner haben kein Kästchen). **Merge** macht aus den angekreuzten Clips einen neuen, einen nach dem anderen in der Reihenfolge der Liste, ohne Pause dazwischen: eine längere Referenz aus kurzen Aufnahmen einer Stimme. Er wird nach ihnen benannt, kommt in ihren Ordner, wenn sie einen gemeinsamen haben, und übernimmt ihre Texte, wenn jeder einen hat. Die angekreuzten Clips bleiben. Wav-Clips desselben Formats werden unverändert aneinandergefügt; mp3-Clips oder wavs verschiedener Formate brauchen ffmpeg. **Delete checked** löscht die angekreuzten Clips nach einer Rückfrage. Ein Clip, der noch verwendet wird, bleibt, und die Meldung nennt ihn.
+- **Sprecher**: jeder mit seiner Stimme, der Anzahl weiterer Stimmen (Stimmungen, Sprachen) und der schlechtesten Qualität seiner Clips; füge einen hinzu, bearbeite oder lösche ihn.
+  Das Fadenkreuz bei einem Sprecher, dessen Stimme ein Clip ist, wählt diesen Clip in **Clips** aus und öffnet die Ordner darüber.
+- **Clips**: deine Clips in **Ordnern** (zum Beispiel einer pro Figur), mit den aus einem Clip erstellten **Versionen** darunter, jeweils mit Länge,
+  **Qualität** und dem Ort, an dem sie verwendet werden (Sprecher, mit Stimmung oder Sprache, und die Erzähler deiner Backends). **Einen Clip hinzufügen** lädt einen hoch.
+  Die Ordner sind anfangs geschlossen; was du öffnest, bleibt offen, solange das Fenster geöffnet ist, auch nach einer Änderung an einem Clip.
+  - Hake Clips an (Ordner haben kein Kästchen), um mit mehreren gleichzeitig zu arbeiten. **Zusammenführen** erstellt aus den angehakten Clips einen neuen Clip, einen nach dem anderen, in der Reihenfolge
+    der Liste, ohne Pause dazwischen: eine längere Referenz aus kurzen Aufnahmen einer Stimme. Er wird nach ihnen benannt, kommt in ihren Ordner, wenn
+    sie sich einen teilen, und erhält ihre Texte, wenn jeder einen hat; die angehakten Clips bleiben erhalten. Wav-Clips im selben Format werden unverändert verbunden; mp3-Clips oder Wavs
+    in verschiedenen Formaten brauchen ffmpeg. **Angehakte löschen** löscht die angehakten Clips nach einer Rückfrage; ein Clip, der noch verwendet wird, bleibt erhalten, und die Meldung
+    nennt ihn.
 - **Clip**: der ausgewählte Clip.
-  - **Name** und **Folder**: den Clip umbenennen (die Datei behält ihren Namen) und ihn in einen Ordner legen, einen neuen, indem du dessen Namen eintippst. Eine Version bleibt im Ordner des Clips, aus dem sie gemacht wurde, und zeigt an, woraus und wie sie gemacht wurde.
-  - Seine **Wellenform**: Klicken setzt den Abspielkopf dorthin, **Play** startet die Wiedergabe. Ziehen über die Wellenform wählt einen Bereich aus (die Felder **From** und **To** folgen, auf die Hundertstelsekunde genau, und die Auswahl folgt ihnen). Die Lupe zoomt in die Auswahl für eine genaue Kante, die andere zeigt den ganzen Clip wieder. **Play the selection** spielt den Bereich ab, **Play around the cut** spielt je eineinhalb Sekunden auf beiden Seiten davon ohne ihn ab: so klingt der Clip, wenn der Bereich herausgeschnitten ist.
-  - **Download** des Clips (benannt nach dem Clip und seiner Version), Anzeige, was mit ihm nicht stimmt, **Replace...** oder **Delete** (nur wenn nichts ihn verwendet; seine Versionen wandern dann zu dem Clip, aus dem sie gemacht wurden).
-  - **Clean with ffmpeg** erstellt eine Version, in der ein gleichmäßiges Zischen oder Brummen leiser ist. Musik, Effekte oder andere Stimmen entfernt es nicht.
-  - **Clean with AI** erstellt eine Version mit der gewählten [Bereinigung](#cleanup-of-clips) auf ComfyUI. Sie läuft im Hintergrund: Du kannst weiterarbeiten, und eine Meldung sagt dir, wann die Version fertig ist.
-  - **Trim** erstellt eine Version nur mit dem ausgewählten Bereich des Clips (**Keep this part**) oder ohne ihn (**Cut this part out**), für einen Laut, den keine Bereinigung entfernt: ein Tier, ein Husten, eine Tür. Die Übergänge werden ausgeblendet, damit sie nicht knacken. Ein wav-Clip wird ohne ffmpeg gekürzt, eine mp3 braucht ffmpeg.
-  - **Use this version** setzt eine Version überall dort ein, wo der Clip, aus dem sie gemacht wurde, verwendet wird. Die Teile werden mit der neuen Stimme neu erzeugt, und der alte Clip bleibt, bis du ihn löschst.
-  - **Try the voice**: Text eintippen und **Speak**. Das Backend in Verwendung spricht ihn mit diesem Clip genau so, wie eingetippt (ohne Kennzeichnung, ohne hinzugefügte Laute), mit dem **Seed**, den du angibst (leer: 42, derselbe wie bei den Konvertierungen), und spielt ihn ab. Das ⓘ listet die Tags auf, die das Modell des Backends in seiner eigenen Syntax liest (`[cough]` für Chatterbox Turbo, `<|sfx:cough|>` oder `<|emotion:sadness|>` für Higgs); ein Klick setzt einen in den Text. Es nimmt die GPU-Sperre des Backends und erscheint in den Aufträgen wie eine Konvertierung. Bereinigung und Erkennung eines Clips sind ebenfalls Aufträge.
-  - **Text of the clip**: die im Clip gesprochenen Wörter. Tippe sie ein, oder drücke **Recognize**, damit die [Spracherkennung](#speech-recognition) sie aufschreibt; korrigiere sie und drücke **Save**. Der Akteur-Dialog zeigt dasselbe Feld für den Clip der Akteursstimme. Eine Version und ein Ersatz übernehmen den Text. Higgs erhält ihn nur, wenn das Backend ihn sendet (standardmäßig aus).
-- **Replace...** setzt einen anderen Clip, einen von dir oder einen, den du hier hochlädst, überall dort ein, wo der Clip verwendet wird.
+  - **Name** und **Ordner**: benenne den Clip um (die Datei behält ihren Namen) und lege ihn in einen Ordner, einen neuen durch Eingabe seines Namens. Eine Version bleibt im
+    Ordner des Clips, aus dem sie erstellt wurde, und gibt an, woraus und wie sie erstellt wurde.
+  - Seine **Wellenform**: Klicke, um den Abspielkopf dorthin zu setzen und **Abspielen** zu drücken, oder ziehe darüber, um einen Bereich auszuwählen (die Felder **Von** und **Bis** folgen auf die
+    Hundertstelsekunde genau, und die Auswahl folgt ihnen). Die Lupe zoomt in die Auswahl, für eine präzise Kante, die andere zeigt wieder den ganzen
+    Clip. **Auswahl abspielen** spielt den Bereich ab, **Um den Schnitt herum abspielen** spielt eineinhalb Sekunden auf jeder Seite davon ohne ihn ab: so klingt der
+    Clip, wenn der Bereich herausgeschnitten ist.
+  - **Herunterladen** (benannt nach dem Clip und seiner Version), nachlesen, was daran nicht stimmt, **Ersetzen...** oder **Löschen** (nur wenn ihn nichts verwendet; seine Versionen rücken zu dem Clip auf, aus dem er
+    erstellt wurde).
+  - **Mit ffmpeg bereinigen** erstellt eine Version mit weniger gleichmäßigem Rauschen und Brummen. Musik, Effekte oder andere Stimmen entfernt es nicht.
+  - **Mit KI säubern** erstellt eine Version mit der gewählten [Bereinigung](#cleanup-of-clips) auf ComfyUI. Sie läuft im Hintergrund: Du kannst weiterarbeiten,
+    und eine Meldung sagt, wann die Version fertig ist.
+  - **Schneiden** erstellt eine Version nur mit dem ausgewählten Bereich des Clips (**Diesen Teil behalten**) oder ohne ihn (**Diesen Teil herausschneiden**), für ein Geräusch, das keine
+    Bereinigung entfernt: ein Tier, ein Husten, eine Tür. Die Übergänge werden ausgeblendet, damit sie nicht knacken. Ein Wav-Clip wird ohne ffmpeg geschnitten, bei einem mp3 wird es benötigt.
+  - **Diese Version verwenden** setzt eine Version überall dort ein, wo der Clip, aus dem sie erstellt wurde, verwendet wird. Die Abschnitte werden mit der neuen Stimme neu erstellt, und der alte Clip bleibt
+    bestehen, bis du ihn löschst.
+  - **Stimme ausprobieren**: Tippe einen Text und **Sprechen**: Das verwendete Backend spricht ihn mit diesem Clip genau wie getippt (keine Auszeichnung, keine zusätzlichen Geräusche), mit
+    dem **Seed**, den du angibst (leer: 42, der der Umwandlungen), und spielt ihn ab. Das ⓘ listet die Tags auf, die das Modell des Backends liest, in seiner eigenen Syntax
+    (`[cough]` für Chatterbox Turbo, `<|sfx:cough|>` oder `<|emotion:sadness|>` für Higgs); ein Klick fügt eines in den Text ein. Es belegt die GPU-Sperre des Backends und erscheint in den Aufträgen wie eine Umwandlung. Auch Bereinigung und Erkennung eines Clips sind Aufträge.
+  - **Text des Clips**: die im Clip gesprochenen Worte. Tippe sie ein oder drücke **Erkennen**, damit die [Spracherkennung](#speech-recognition) sie aufschreibt,
+    korrigiere sie und **Speichern**. Der Sprecher-Dialog zeigt dasselbe Feld für den Clip der Stimme des Sprechers. Eine Version und eine Ersetzung übernehmen den
+    Text. Higgs bekommt ihn nur, wenn das Backend ihn sendet (standardmäßig aus).
+- **Ersetzen...** setzt einen anderen Clip, einen von dir oder einen dort hochgeladenen, überall ein, wo der Clip verwendet wird.
 
-Auswahlfelder einer Stimme (der Akteur, der Erzähler eines Backends) zeigen einen Clip als *folder / clip › version*.
+Auswahlfelder für eine Stimme (der Sprecher, der Erzähler eines Backends) zeigen einen Clip als *Ordner / Clip › Version*.
 
 <a id="a-good-clip"></a>
 
 #### Ein guter Clip
 
-Ein Stimmmodell kopiert die **Aufnahme**, nicht nur die Stimme: Der Raum, ein Zischen, die Musik unter einer Filmszene kehren in jeder Zeile zurück, oft als leises „Whoosh" unter den Wörtern, das kein Filter des Ergebnisses entfernt. Deshalb:
+Ein Stimmmodell kopiert die **Aufnahme**, nicht nur die Stimme: Der Raum, ein Rauschen, die Musik unter einer Filmszene kehren in jeder Zeile wieder, oft als leises
+„Wusch“ unter den Worten, das kein Filter des Ergebnisses entfernt. Also:
 
-- Verwende eine saubere Aufnahme eines Sprechers mit echten Pausen (eine Sprechprobe, eine zu Hause in einem ruhigen Raum gemachte Lesung), 12 bis 30 Sekunden. Ein aus einem Film oder einer Serie geschnittener Clip ist der schlimmste Fall.
-- Die Qualitätsmarken werden am Clip gemessen: **Clean** (die Pausen sind mindestens 45 dB unter der Sprache), **Fair** (35 bis 45 dB, oder länger als 30 s, was Chatterbox kürzt), **Poor** (Hintergrundgeräusch, unter 35 dB; verzerrt; kürzer als 8 s). Ein Clip, der nicht *Clean* ist, wird beim Hinzufügen gemeldet.
-- Ein Trennmodell behält, was wie eine Stimme klingt: Der Ruf einer Eule oder der Gesang eines Vogels bleibt (im Test mit mehreren Modellen). Schneide einen solchen Laut mit **Trim** heraus.
-- Bereinige einen Clip mit KI ([Bereinigung von Clips](#cleanup-of-clips)): Im Test hat die Bereinigung *Film or game clip* einen Clip mit Zischen, Brummen und Echo von *Poor* auf *Clean* gebracht (die Pausen gingen von 38 auf 89 dB unter der Sprache). Höre die Version an, bevor du sie verwendest: Ein Trennmodell kann auch einen Atemzug oder das Ende eines leisen Wortes entfernen. Die ffmpeg-Bereinigung senkt nur ein gleichmäßiges Rauschen: Bei einem Filmclip gewann sie etwa 3 dB, und der Clip blieb *Poor*.
-- Ohne ComfyUI bereinige einen Clip von Hand: die Rauschunterdrückung von [Audacity](https://www.audacityteam.org/) mit einem Rauschprofil aus einer Pause des Clips, oder ein Vocal-Remover wie [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) für einen Clip mit Musik.
+- Verwende eine saubere Aufnahme eines einzelnen Sprechers mit echten Pausen (die Probe eines Synchronsprechers, eine zu Hause in einem ruhigen Raum aufgenommene Lesung), 12 bis 30 Sekunden. Ein Clip, aus einem Film oder einer Serie
+  geschnitten, ist der schlimmste Fall.
+- Die Qualitätsstufen werden am Clip gemessen: **Sauber** (die Pausen liegen mindestens 45 dB unter der Sprache), **Brauchbar** (35 bis 45 dB oder länger als 30 s,
+  was Chatterbox abschneidet), **Mangelhaft** (Hintergrundgeräusche, unter 35 dB; verzerrt; kürzer als 8 s). Ein Clip, der nicht sauber ist, wird beim Hinzufügen gemeldet.
+- Ein Trennmodell behält, was wie eine Stimme klingt: Der Ruf einer Eule oder der Gesang eines Vogels bleibt erhalten (im Test mit mehreren Modellen). Schneide ein solches Geräusch
+  mit **Schneiden** heraus.
+- Säubere einen Clip mit KI ([Bereinigung von Clips](#cleanup-of-clips)): Im Test brachte die Bereinigung *Film- oder Spielclip* einen Clip mit Rauschen, Brummen und Echo von
+  *Mangelhaft* auf *Sauber* (die Pausen gingen von 38 auf 89 dB unter der Sprache). Höre dir die Version an, bevor du sie verwendest: Ein Trennmodell kann auch einen Atemzug oder das Ende eines leisen Wortes
+  entfernen. Die ffmpeg-Bereinigung senkt nur ein gleichmäßiges Rauschen: Bei einem Filmclip gewann sie etwa 3 dB, und der Clip blieb *Mangelhaft*.
+- Ohne ComfyUI säuberst du einen Clip von Hand: mit der Rauschunterdrückung von [Audacity](https://www.audacityteam.org/) mit einem Rauschprofil aus einer Pause
+  des Clips oder mit einem Vocal Remover wie dem [Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui) für einen Clip mit Musik.
 
 <a id="converting-new-parts-by-itself"></a>
 
-### Neue Teile selbst konvertieren
+### Neue Abschnitte von selbst umwandeln
 
-*Convert new parts to audio by itself* ist die Voreinstellung für alle deine Bücher; siehe [Automatische Konvertierung](#automatic-conversion).
+*Neue Abschnitte von selbst in Audio umwandeln* ist die Voreinstellung für alle deine Bücher; siehe [Automatische Umwandlung](#automatic-conversion).
 <a id="the-cast-and-the-pronunciation-of-a-book"></a>
 
-## Die Besetzung und die Aussprache eines Buches
+## Die Besetzung und die Aussprache eines Buchs
 
-Beide werden zusammen mit dem Buch gespeichert (sie sind in seinem Backup enthalten) und im Dialog **Convert to audio** bearbeitet.
+Beides wird zusammen mit dem Buch gespeichert (es ist Teil seines Backups) und im Dialog **In Audio umwandeln** bearbeitet.
 
-**Cast** legt fest, wer liest: einen Sprecher für den **narrator**, einen für **other speakers** (wer auch immer das Modell nennt und die Besetzung nicht kennt; leer: der Erzähler liest) und einen für jede **Figur**. Eine Figur hat einen Namen und weitere Namen, die der Text für sie verwenden darf (*Tom* für *Tomáš Novák*), durch Kommas getrennt. Eine Rede wird der Figur zugeordnet, wenn ihr Name, einer der weiteren Namen oder ein Wort des Namens, das keine andere Figur teilt, übereinstimmt. Dabei werden Groß- und Kleinschreibung sowie Akzente ignoriert. **Add the characters of the book** füllt die Liste mit den Figuren aus der Erzählperspektive und den vorkommenden Figuren der Teile.
+Die **Besetzung** legt fest, wer vorliest: ein Sprecher für den **Erzähler**, einer für **Andere Sprecher** (alle, die das Modell nennt und die in der Besetzung nicht vorkommen; leer: der Erzähler liest) und einer für jede **Figur**. Eine Figur hat einen Namen und weitere Namen, unter denen der Text sie ansprechen kann (*Tom* für *Tomáš Novák*), durch Kommas getrennt. Eine wörtliche Rede wird der Figur zugeordnet, wenn ihr Name, einer der weiteren Namen oder ein Wort des Namens, das keine andere Figur teilt, passt – unabhängig von Groß- und Kleinschreibung und von Akzenten. **Die Figuren des Buchs hinzufügen** füllt die Liste anhand der Erzählperspektive und der anwesenden Figuren der Teile.
 
-![Die Besetzung eines Buches](../../images/plugin-audiobook-cast.png)
+![Die Besetzung eines Buchs](../../images/plugin-audiobook-cast.png)
 
-**Unbenannte Sprecher** (der Wächter, der Wirt, das Mädchen am Fenster) können jeweils eine eigene Stimme aus einer oder zwei Aufnahmen erhalten. Lege für die Besetzung Basis-Sprecher fest: **Other men**, **Other women** und, falls gewünscht, **Children** (leer: die Frauenstimme, angehoben). Die Beschriftung gibt dann auch Geschlecht und Alter jedes Sprechers an, den die Besetzung nicht benennt. Jeder von ihnen spricht mit einer *Variante* des Basisclips seiner Art: etwas höher oder tiefer, mit anderen Formanten, schneller oder langsamer, dunkler oder heller. Ein jugendlicher Junge bekommt die Männerstimme, ein jugendliches Mädchen und ein Kind die Frauenstimme, ein alter Sprecher eine tiefere und langsamere. Die Variante stammt aus dem Namen des Sprechers und dem Buch. Deshalb klingt derselbe Sprecher in jedem Kapitel und bei jedem Durchlauf gleich. Lässt du alle drei leer, wird jeder unbenannte Sprecher wie bisher von **Other speakers** gelesen.
+**Unbenannte Sprecher** (die Wache, der Wirt, das Mädchen am Fenster) können jeweils eine eigene Stimme aus einer oder zwei Aufnahmen bekommen. Gib der Besetzung Basissprecher: **Andere Männer**, **Andere Frauen** und, wenn du magst, **Kinder** (leer: die Frauenstimme, erhöht). Die Kennzeichnung bestimmt dann auch Geschlecht und Alter jedes Sprechers, den die Besetzung nicht nennt, und jeder von ihnen spricht mit einer *Variation* des Basisclips seiner Art: etwas höher oder tiefer, andere Formanten, schneller oder langsamer, dunkler oder heller. Ein jugendlicher Junge bekommt die Männerstimme, ein jugendliches Mädchen und ein Kind die Frauenstimme, ein alter Sprecher eine tiefere und langsamere. Die Variation ergibt sich aus dem Namen des Sprechers und dem Buch, sodass derselbe Sprecher in jedem Kapitel und bei jedem Durchlauf gleich klingt. Lässt du alle drei leer, liest jeden unbenannten Sprecher wie bisher **Andere Sprecher**.
 
-Die bisher erkannten Sprecher sind unter den Basen aufgelistet, mit dem Geschlecht und Alter, die sie zuerst erhalten haben (ein späterer Teil ändert sie nicht). Du kannst Geschlecht oder Alter korrigieren, den Sprecher anhören, ihm **another variation** geben (der Würfel) oder ihn aus der Liste entfernen. Ein geänderter Sprecher wird beim nächsten Konvertieren der Teile neu erstellt.
+Die bisher aufgetretenen Sprecher stehen unter den Basissprechern, mit dem Geschlecht und dem Alter, die sie zuerst erhalten haben (ein späterer Teil ändert sie nicht). Du kannst Geschlecht oder Alter korrigieren, den Sprecher anhören, ihm **eine andere Variation** geben (der Würfel) oder ihn aus der Liste entfernen. Ein geänderter Sprecher wird beim nächsten Umwandeln der Teile neu erzeugt.
 
-Eine Variante benötigt **ffmpeg** mit dem Filter *rubberband* auf dem Server (die Debian- und Ubuntu-Pakete, die das Docker-Image installiert, sind normalerweise damit gebaut; `ffmpeg -filters | grep rubberband` zeigt, ob deine Installation ihn enthält). Jede Variante wird einmal erstellt, wenn sie erstmals gebraucht wird, und als versteckte Kopie ihres Clips gespeichert, sodass sie mit deinen Backups mitwandert. Ohne ffmpeg meldet die Besetzung das: unbenannte Sprecher teilen sich die Basisstimme ihrer Art, und die bereits erstellten Varianten werden weiterhin verwendet. Eine Variante verändert nur einen Clip von dir; ein Akteur, dessen Stimme eine Stimme des Sprachservers ist, wird unverändert verwendet.
+Eine Variation benötigt **ffmpeg** mit dem Filter *rubberband* auf dem Server (die Pakete für Debian und Ubuntu, die das Docker-Image installiert, sind normalerweise damit gebaut; `ffmpeg -filters | grep rubberband` zeigt, ob das bei deinem der Fall ist). Jede Variation wird einmal erzeugt, wenn sie zum ersten Mal gebraucht wird, und als verborgene Kopie ihres Clips aufbewahrt, sodass sie in deinen Backups enthalten ist. Ohne ffmpeg weist die Besetzung darauf hin: Unbenannte Sprecher teilen sich die Basisstimme ihrer Art, und bereits erzeugte Variationen werden weiterhin verwendet. Eine Variation verändert nur einen Clip von dir; ein Sprecher, dessen Stimme eine Stimme des Sprachservers ist, wird unverändert verwendet.
 
-**Pronunciation** legt fest, wie der Text *für die Stimme* geschrieben wird; das Buch selbst wird nie verändert. Das **dictionary** ersetzt ganze Wörter (Groß- und Kleinschreibung zählt) durch das, was für sie gesprochen wird: eine Umschreibung für einen Namen oder ein erfundenes Wort oder eine Lesung in Kana für Japanisch. Für ein englisches Buch lesen die Regeln auch die übrigen Dinge laut vor: Zahlen, Ordnungszahlen, Jahre, Uhrzeiten, Geldbeträge und Abkürzungen als Wörter. Eine Überschrift, die nur eine Zahl ist, wird als *Chapter four. The Arch* gelesen (das Wort vor der Zahl bestimmst du selbst). Markdown-Zeichen wie `*` werden weggelassen, und ein Szenenwechsel (`***`, `---`) wird nicht gelesen, sondern ergibt eine längere Pause. Schalte die Regeln für ein Buch in einer anderen Sprache aus; das Wörterbuch gilt trotzdem. **Try a text** zeigt, wie ein Textstück gelesen wird. Ein Stück, dessen gesprochener Text sich ändert, wird neu erstellt, die anderen bleiben erhalten.
+Die **Aussprache** legt fest, wie der Text *für die Stimme* geschrieben wird; das Buch selbst wird nie verändert. Das **Wörterbuch** ersetzt ganze Wörter (Groß- und Kleinschreibung zählt) durch das, was dafür gesprochen wird: eine Umschrift für einen Namen oder ein erfundenes Wort oder eine Lesung in Kana für Japanisch. Bei einem englischen Buch lesen die Regeln auch weitere Dinge vor: Zahlen, Ordnungszahlen, Jahreszahlen, Uhrzeiten, Geldbeträge und Abkürzungen als Wörter, eine Überschrift, die nur aus einer Zahl besteht, als *Chapter four. The Arch* (das Wort vor der Zahl bestimmst du), Markdown-Zeichen wie `*` werden weggelassen, und ein Szenenwechsel (`***`, `---`) wird nicht gelesen, sondern ist eine längere Pause. Schalte die Regeln für ein Buch in einer anderen Sprache aus; das Wörterbuch gilt weiterhin. **Einen Text ausprobieren** zeigt, als was ein Textstück gelesen wird. Ein Stück, dessen gesprochener Text sich ändert, wird neu erzeugt, die übrigen bleiben erhalten.
 
-![Die Aussprache eines Buches](../../images/plugin-audiobook-pronunciation.png)
+![Die Aussprache eines Buchs](../../images/plugin-audiobook-pronunciation.png)
 <a id="converting-a-book"></a>
 
-## Ein Buch konvertieren
+## Ein Buch umwandeln
 
-*Werkzeugmenü des Geschichtseditors (die Zahnrad-Schaltfläche) → **Convert to audio***.
+*Menü „Tools“ des Story-Editors (die Zahnrad-Schaltfläche) → **In Audio umwandeln***.
 
 ![Der Dialog vor dem Start](../../images/plugin-audiobook-convert.png)
 
-1. Wähle das **backend** und drücke **Load**. Die Teile mit Text des aktiven Zweigs werden aufgelistet (das erste ist 1), jeweils mit ihrem Status:
-   *Not generated*, *Labelled* (die Labels des Modells sind gespeichert, noch kein Audio), *Generated* (mit Wiedergabeknopf und Download) oder
-   *Generated (the text changed)* (das Audio wurde aus einem älteren Text erzeugt und wird neu erzeugt). Ein Teil, den das Studio als final markiert, erhält zusätzlich *(final)*.
-2. Lass **Label the parts with a language model** für die einfache Version ausgeschaltet: Der Erzähler liest jeden Absatz vor. Schalte es ein, damit das Modell festlegt, wer jede Rede spricht, wie (ruhig, flüsternd, schreiend ...) und wo ein Klangmarker passt. Die Besetzung liefert die Stimmen. Das Modell des Buchs ist ausgewählt; wähle bei Bedarf ein anderes. Die Teile werden zuerst beschriftet und danach gesprochen. Ein Teil, der bereits Labels für seinen Text hat, wird auch bei ausgeschaltetem Kästchen mit diesen Labels gelesen (das Modell wird nicht befragt). Wenn du ein beschriftetes Buch erneut ohne das Kästchen laufen lässt, wird seine wörtliche Rede also nicht zu einfacher Erzählung. **Remove labels** ist der Weg, um einfache Erzählung oder neue Labels anzufordern.
-3. Markiere die Teile (das Kästchen in der Kopfzeile markiert alle) und **plan**, was mit ihnen geschehen soll. Die Spalte **Plan** zeigt es an, es wird aber noch nichts ausgeführt:
-   **Generate** (erzeugt, was fehlt; ein Teil, der auf dem neuesten Stand ist, wird nicht erneut erzeugt), **Regenerate** (löscht das Audio, entfernt die Labels und erzeugt neu),
-   **Delete audio** (die Stücke und das zusammengefügte Audio des Teils; die Labels bleiben), **Remove labels** (das Modell wird beim nächsten Erzeugen des Teils erneut befragt),
-   **Clear the plan**. Schritte summieren sich bei einem Teil (Delete audio und Remove labels ohne Generate räumen nur auf). Ein als final markierter Teil wird aus jedem Plan ausgelassen.
-4. **Start** führt den Plan aus. Wenn dabei Audio oder Labels entfernt werden, fragt das Programm vorher nach. Was erzeugt werden soll, landet in deiner Warteschlange, die weiterläuft, wenn du das Fenster schließt oder die Seite verlässt. Ein Teil, der wartet oder in der Warteschlange läuft, bleibt aus einem Plan ausgeschlossen. Der Status, die bisher erzeugten Stücke und die Meldung des Auftrags werden in der Zeile des Teils angezeigt.
-   Während das Modell einen Teil beschriftet, zeigt seine Zeile etwa *Labelling pieces 17-32 of 120* (das Modell wird jeweils nach 16 Stücken gefragt). **Klicke auf den Status** eines beschrifteten Teils, um für jede Anfrage die Überlegungen und die Antwort des Modells zu lesen, sobald sie eintreffen. Wenn die Beschriftung eines Teils endet (auch wenn sie fehlschlägt oder gestoppt wird), wird alles beim Teil behalten, jeder Lauf nach den vorherigen. Lies es erneut oder lösche es mit **Reasoning** im Studio. Neue Labels und neues Audio lassen es unberührt, und es ist in den Sicherungen und Exporten des Buchs mit dem Audio enthalten.
+1. Wähle das **Backend** und klicke auf **Laden**: Die Teile mit Text der aktiven Verzweigung werden aufgelistet (der erste ist Nr. 1), jeweils mit ihrem Zustand:
+   *Nicht generiert*, *Etikettiert* (die Etiketten des Modells sind gespeichert, aber noch kein Audio), *Generiert* (mit einer Wiedergabe-Schaltfläche und einem Download) oder
+   *Generiert (der Text hat sich geändert)* (das Audio wurde aus einem älteren Text erzeugt und wird neu erzeugt); *(endgültig)* wird bei einem Teil ergänzt, den das Studio als endgültig markiert hat.
+2. Lass **Label the parts with a language model** für die schlichte Version ausgeschaltet: Der Erzähler liest jeden Absatz. Schalte die Option ein, damit
+   das Modell entscheidet, wer jedes Stück wörtlicher Rede spricht, wie (ruhig, flüsternd, schreiend ...) und wo ein Sound-Tag passt; die Besetzung liefert die
+   Stimmen. Das Modell des Buches ist vorausgewählt; wähle ein anderes, wenn du magst. Die Teile werden zuerst etikettiert, dann gesprochen. Ein Teil, der für seinen Text bereits Etiketten hat, wird
+   auch bei ausgeschaltetem Kästchen mit ihnen gelesen (das Modell wird nicht gefragt). Wenn du also ein etikettiertes Buch noch einmal ohne das Kästchen laufen lässt, wird sein Dialog nicht zu schlichter Erzählung; mit **Etiketten entfernen** forderst du schlichte Erzählung oder neue Etiketten an.
+3. Hake die Teile an (das Kästchen in der Kopfzeile wählt alle aus) und **plane**, was mit ihnen geschehen soll; die Spalte **Plan** zeigt es an, noch wird nichts ausgeführt:
+   **Generieren** (erzeugt, was fehlt; ein Teil, der auf dem neuesten Stand ist, wird nicht noch einmal erzeugt), **Neu generieren** (löscht das Audio, entfernt die Etiketten, generiert),
+   **Audio löschen** (die Stücke und das zusammengefügte Audio des Teils; die Etiketten bleiben), **Etiketten entfernen** (das Modell wird beim nächsten Erzeugen des Teils erneut gefragt),
+   **Den Plan leeren**. Schritte addieren sich bei einem Teil (Audio löschen und Etiketten entfernen ohne Generieren räumen nur auf); ein Teil, der als endgültig markiert ist, wird in jedem Plan ausgelassen.
+4. **Starten** führt den Plan aus. Wenn dabei Audio oder Etiketten entfernt werden, wird vorher nachgefragt. Was generiert werden soll, kommt in deine Warteschlange, die weiterläuft, wenn du das Fenster schließt
+   und wenn du die Seite verlässt; ein Teil, der in der Warteschlange wartet oder läuft, wird aus einem Plan ausgelassen. Der Zustand, die bisher erzeugten Stücke und die Meldung des Auftrags stehen in der Zeile des Teils.
+   Während das Modell einen Teil etikettiert, steht in seiner Zeile *Labelling pieces 17-32 of 120* (das Modell wird jeweils zu etwa 16 Stücken gefragt); **Klicke auf den Zustand** eines Teils, der etikettiert wurde, um für jede Anfrage die
+   Überlegungen des Modells und seine Antwort mitzulesen, während sie eintreffen. Wenn das Etikettieren des Teils endet (auch wenn es fehlschlägt oder gestoppt wird), wird alles beim Teil gespeichert, jeder Durchlauf nach den vorherigen;
+   lies es erneut oder lösche es mit **Reasoning** im Studio. Neue Etiketten und neues Audio lassen es unberührt, und es ist zusammen mit dem Audio in den Backups und Exporten des Buches enthalten.
 
 ![Die Warteschlange: bisher erzeugte Stücke und ein Download, wenn ein Teil fertig ist](../../images/plugin-audiobook-queue.png)
 
-So entsteht ein Teil, damit du weißt, was du erwarten kannst:
+Wie ein Teil entsteht, damit du weißt, was dich erwartet:
 
-- Der Text wird **vom Programm zerteilt**, niemals vom Modell, in Stücke mit Erzählung und Stücke mit wörtlicher Rede (zwischen geraden oder typografischen doppelten Anführungszeichen oder japanischen Eckklammern; eine Überschrift ist Erzählung). Das Modell **beschriftet** nur die nummerierten Stücke. Ein Text mit Klangmarkern wird nur verwendet, wenn es das Stück mit hinzugefügten Markern ist und sonst nichts geändert wurde, sodass das Modell dein Buch niemals verändern kann.
-- **Wer ein Stück spricht, entscheidet das Modell bei wörtlicher Rede; Erzählung gehört dem Erzähler.** Ein Brief, eine Notiz, eine Nachricht oder die Gedanken einer Figur haben keine Anführungszeichen, daher nennt das Programm sie Erzählung. Ein solches Stück wird nur dann von der Figur gelesen (der Stimme aus der Besetzung), wenn es **kursiv beginnt** (`*...*` oder `_..._`) und das Modell die Figur aus dem Kontext nennt (eine Unterschrift, „die Handschrift war unverkennbar“). Erzählung in der dritten Person, auch wenn sie aus der Sicht einer Figur erzählt wird („Sie sah zu, wie Percy durch den Raum ging“), gehört immer dem Erzähler: Das Programm ignoriert eine Figur, die das Modell einem nicht kursiven Stück zuweist. Kursivschrift zur Betonung, für Laute oder Fremdwörter gilt ebenfalls als Erzählung. Die Worte bleiben immer deine.
-- **Die Anweisung an das Modell ist eine Vorlage, die du ändern kannst.** *Settings → Extension Settings → Audiobook Settings → Labelling prompt* ist deine Voreinstellung; ein Buch (Reiter *Prompts* → *Extension Settings* → *Audiobook*) oder ein Ordner kann eine eigene haben. Leer bedeutet die des übergeordneten Ordners, dann deine, dann die eingebaute. Sie ist wie die anderen [Prompts](../books/prompts.md) geschrieben: Die Variablen sind `{{characters}}`, `{{deliveries}}`, `{{tags}}` und `{{wordsPerTag}}`, und das Hinweis-Popover enthält **Insert Default Template**. Eine geänderte Anweisung sorgt dafür, dass die Labels der betroffenen Teile beim nächsten Erzeugen erneut angefragt werden.
-- **Die Lautstärke der Teile wird angeglichen**, wenn das Programm ffmpeg installiert ist (dasselbe, das `.m4b` erzeugt): Das zusammengefügte Audio jedes Teils wird auf eine einheitliche Lautstärke gebracht (EBU R128, linear, damit die Dynamik erhalten bleibt; **-18 LUFS**, sofern du es nicht in *Settings → Extension Settings → Audiobook Settings* änderst, wo du es auch ausschalten kannst). Die Stücke bleiben so, wie der Server sie erzeugt hat; nur das zusammengefügte Teil wird angeglichen, damit ein Hörbuch von Teil zu Teil nicht in der Lautstärke springt. **Teile, die früher erzeugt wurden**, bleiben unberührt, bis du sie erneut konvertierst: Dann werden sie aus den gespeicherten Stücken neu zusammengefügt und angeglichen, ohne dass der Sprachserver etwas erhält (auch kein Entladen des Sprachmodells). Wenn du die Angleichung ausschaltest, bleiben die bereits angeglichenen Teile so, wie sie sind. Schlägt ffmpeg bei einem Teil fehl, behält er sein Audio wie zuvor, und das Ergebnis meldet dies.
-- Alle Teile eines Klicks werden in **einem Stapel pro Sprachmodell** erzeugt: Die Anfragen vor dem Stapel laufen einmal, dann werden alle Stücke gesprochen, dann laufen die Anfragen nach dem Stapel einmal. So wird verhindert, dass die Grafikkarte bei jedem Teil das Modell wechselt.
-- Jedes Stück wird **nach seinem Inhalt gespeichert** (Text, Stimme, Modell, Sprache, Einstellungen, Seed). Ein Teil, der bereits auf dem neuesten Stand ist, kostet nichts; ein geänderter Absatz ist das einzige Stück, das erneut erzeugt wird; und ein fehlgeschlagener Teil behält die bereits erzeugten Stücke, wenn du **Retry** drückst.
-- Die Stücke werden mit Pausen zusammengefügt, die von ihrer Stelle abhängen (nach einer Überschrift, zwischen Absätzen, vor *he said*) zu einer mp3-Datei pro Teil, die beim Teil behalten wird.
-- Solange eine Erzeugung von dir läuft, wartet die Sprachausgabe, damit das Sprachmodell nicht darunter entladen wird.
-- Ein Teil, das du im Studio als **final** markiert hast, bleibt unberührt, und der Dialog sagt, wie viele es waren.
-- **Das ganze Hörbuch** fügt jeden Teil mit aktuellem Audio zu einer mp3-Datei zusammen, mit einer Kapitelmarke für jeden Teil, und zeigt einen Download-Link unter der Liste (die ausgelassenen Teile werden genannt). Dieselbe Datei ist das Exportformat *one mp3 with chapter marks*.
-- **Stop all** bricht die wartenden Teile ab und stoppt das laufende sofort: Die Anfrage an das Sprachmodell (die Beschriftung) oder an den Sprachserver (das gerade gesprochene Stück) wird verworfen, nicht abgewartet. Ein Stapel, der gestoppt wird, bevor er beginnt, sendet die Anfragen davor nicht, sodass das Sprachmodell geladen bleibt. Ein Teil, dessen Stücke alle vor dem Stopp erzeugt wurden, erhält trotzdem sein Audio (es wird nur zusammengefügt); die anderen behalten die Stücke, die sie haben, und der nächste Lauf erzeugt nur die fehlenden. **Download** liefert die mp3-Datei eines fertigen Teils.
+- Der Text wird **vom Programm aufgeteilt**, nie vom Modell, und zwar in Erzählstücke und Stücke wörtlicher Rede (zwischen geraden oder
+  geschwungenen doppelten Anführungszeichen oder japanischen Eckklammern; eine Überschrift gehört zur Erzählung). Das Modell *etikettiert* nur die nummerierten Stücke. Ein Text
+  mit Sound-Tags wird nur verwendet, wenn er das Stück mit hinzugefügten Tags ist und sonst nichts verändert wurde, sodass das Modell dein Buch nie verändern kann.
+- **Wer ein Stück spricht, entscheidet bei wörtlicher Rede das Modell; die Erzählung gehört dem Erzähler.** Ein Brief, eine Notiz, eine Nachricht oder die Gedanken einer Figur haben keine Anführungszeichen, deshalb
+  zählt das Programm sie zur Erzählung. Ein solches Stück wird von der Figur (der Stimme der Besetzung) nur gelesen, wenn es **kursiv beginnt** (`*...*` oder `_..._`) und das Modell die
+  Figur aus dem Kontext benennt (eine Unterschrift, „die Handschrift war unverkennbar“). Erzählung in der dritten Person, auch wenn sie aus der Sicht einer Figur erzählt wird („She watched as
+  Percy crossed the room“), gehört immer dem Erzähler: Das Programm ignoriert eine Figur, die das Modell einem Stück ohne Kursivschrift zuweist. Kursivschrift für Betonung, Geräusche oder Fremdwörter ist
+  ebenfalls Erzählung. Die Worte bleiben immer deine.
+- **Die Anweisung an das Modell ist eine Vorlage, die du ändern kannst.** *Settings → Einstellungen der Erweiterung → Audiobook Settings → Labelling prompt* ist deine Standardeinstellung; ein Buch (Tab *Prompts* →
+  *Einstellungen der Erweiterung* → *Hörbuch*) oder ein Ordner kann eine eigene haben. Leer bedeutet: die des übergeordneten Ordners, dann deine, dann die eingebaute. Sie ist wie die anderen
+  [Prompts](../books/prompts.md) aufgebaut: Die Variablen sind `{{characters}}`, `{{deliveries}}`, `{{tags}}` und `{{wordsPerTag}}`, und im Hinweis-Popover gibt es **Standardvorlage einfügen**. Eine geänderte
+  Anweisung bewirkt, dass die Etiketten der Teile beim nächsten Erzeugen erneut angefragt werden.
+- **Die Lautstärke der Teile wird angeglichen**, wenn das Programm ffmpeg installiert ist (dasselbe, das die `.m4b` erzeugt): Das zusammengefügte Audio jedes Teils wird auf eine einheitliche Lautstärke gebracht
+  (EBU R128, linear, sodass die Dynamik erhalten bleibt; **-18 LUFS**, sofern du es nicht in *Settings → Einstellungen der Erweiterung → Audiobook Settings* änderst, wo du es auch ausschalten kannst). Die Stücke
+  bleiben so, wie der Server sie erzeugt hat; nur der zusammengefügte Teil wird angeglichen, sodass ein Hörbuch von Teil zu Teil nicht in der Lautstärke springt. **Teile, die früher erzeugt wurden**, bleiben unberührt, bis
+  du sie erneut umwandelst: Dadurch werden sie aus den gespeicherten Stücken erneut zusammengefügt und angeglichen, und der Sprachserver wird um nichts gebeten (das Sprachmodell wird ebenfalls nicht entladen). Wenn du die
+  Angleichung ausschaltest, bleiben die Teile, die angeglichen wurden, wie sie sind. Schlägt ffmpeg bei einem Teil fehl, behält er sein Audio, wie es war, und das Ergebnis weist darauf hin.
+- Alle Teile eines Klicks werden **in einem Stapel pro Sprachmodell** erzeugt: Die Anfragen vor dem Stapel laufen einmal, dann werden alle Stücke
+  gesprochen, dann laufen die Anfragen nach dem Stapel einmal. So muss die Grafikkarte nicht für jeden Teil die Modelle wechseln.
+- Jedes Stück wird **nach seinem Inhalt aufbewahrt** (Text, Stimme, Modell, Sprache, Einstellungen, Seed). Ein Teil, der bereits auf dem neuesten Stand ist, kostet
+  nichts, ein geänderter Absatz ist das einzige Stück, das neu erzeugt wird, und ein Teil, der fehlgeschlagen ist, behält die bereits erzeugten Stücke, wenn du
+  auf **Wiederholen** klickst.
+- Die Stücke werden mit Pausen zusammengefügt, die davon abhängen, wo sie stehen (nach einer Überschrift, zwischen Absätzen, vor *he said*), zu einer mp3 pro
+  Teil, die beim Teil aufbewahrt wird.
+- Solange eine Generierung von dir läuft, wartet die Sprachausgabe, damit das Sprachmodell nicht unter ihr entladen wird.
+- Ein Teil, den du im Studio als **endgültig** markiert hast, bleibt unberührt, und der Dialog nennt, wie viele es waren.
+- **Das gesamte Hörbuch** fügt jeden Teil mit aktuellem Audio zu einer mp3 mit je einer Kapitelmarke pro Teil zusammen und zeigt unter der Liste einen Download-Link an (die ausgelassenen Teile werden genannt). Dieselbe Datei ist das Exportformat *eine mp3 mit Kapitelmarken*.
+- **Alle stoppen** bricht die wartenden Teile ab und stoppt den laufenden sofort: Die Anfrage an das Sprachmodell (das Etikettieren) oder an den Sprachserver (das Stück, das gerade gesprochen wird) wird verworfen, nicht abgewartet. Ein Stapel, der vor seinem Beginn gestoppt wird, sendet die Anfragen davor nicht, sodass das Sprachmodell geladen bleibt. Ein Teil, dessen Stücke vor dem Stopp alle erzeugt waren, bekommt sein Audio trotzdem (es wird nur zusammengefügt); die anderen behalten die Stücke, die sie haben, und der nächste Durchlauf erzeugt nur die fehlenden. **Herunterladen** liefert die mp3 eines fertigen Teils.
 <a id="the-audiobook-studio"></a>
 
 ## Das Hörbuch-Studio
 
-*Tools menu → **Audiobook studio*** (die Stimme des ausgewählten Stücks mit einer Vorschau steht neben dessen Lautsprecher) ist der Ort, an dem das fertige Hörbuch entsteht, Teil für Teil: Sie sehen das Skript, ändern es, hören ein Stück an und erstellen den Teil.
+*Menü Tools → **Hörbuch-Studio*** (die Stimme des ausgewählten Stücks mit einer Vorschau steht neben dem jeweiligen Sprecher) ist der Ort, an dem das fertige Hörbuch entsteht, Abschnitt für Abschnitt: Du siehst das Skript, änderst es, hörst dir ein Stück an und erstellst den Abschnitt.
 
-![Das Studio mit einem ausgewählten Sprechstück](../../images/plugin-audiobook-studio.png)
+![Das Studio mit einer ausgewählten Rede](../../images/plugin-audiobook-studio.png)
 
-- Während der Teil annotiert oder erstellt wird, zeigt eine Leiste an, dass etwas läuft, und die Schaltflächen, die weitere Arbeit starten würden, warten.
-- **Annotate** erstellt das Skript des Teils (mit dem Sprachmodell, wenn Sie es verlangen, sonst mit dem Erzähler) und zeigt die Stücke in einer Tabelle: Sprecher, Vortrag, Intensität, den gesprochenen Text und eine Markierung für ein Stück, das Sie geändert haben. Während es läuft, erscheint daneben eine Schaltfläche **Stop**, die die Anfrage an das Sprachmodell beendet.
-- **Reasoning** zeigt, was das Sprachmodell jedes Mal sagte, wenn es den Teil beschriftete (das Datum des Laufs und die Stücke jeder Anfrage, seine Begründung und seine Antwort), damit Sie sehen, warum eine Zeile an einen Sprecher ging oder einen bestimmten Vortrag bekam. **Delete the reasoning** entfernt sie dort; die Beschriftungen und das Audio bleiben.
-- Wählen Sie ein Stück aus, um seinen **speaker**, den **spoken text**, die **delivery**, die **intensity** (die Übertreibung der Stimme, für die Modelle, die eine solche besitzen; bei Higgs sind Vortrag und Intensität die Markierungen wie `<|emotion:sadness|>` am Anfang des gesprochenen Textes, die ihnen folgen, wenn Sie sie ändern), die **language**, den **seed** und die **pause after** zu bearbeiten. **Apply** behält die Änderung und **sperrt** das Stück: Eine neue Annotation lässt ein gesperrtes Stück unverändert.
-  **Unlock** gibt es der Annotation zurück. *The request the speech server gets* zeigt die genaue Anfrage.
-- **Hear** erzeugt das Audio eines Stücks (nur dieses Stück; der Sprachserver wird dafür gestartet). **Another take** erzeugt es erneut mit einem neuen Seed, und die **takes** werden aufbewahrt, damit Sie die gewünschte auswählen können (*Use this take and hear it*). Eine gute Stimme ist oft eine Frage des Seeds.
-- **Make the part from this script** fügt die Stücke so zusammen, wie sie sind, ohne neue Annotation.
-- Der **status** des Teils ist *draft*, *reviewed* oder *final*. Ein *final* markierter Teil wird nicht erneut annotiert oder umgewandelt, und der Export kann auf die Teile beschränkt werden, die *final* sind.
+- Während der Abschnitt kommentiert oder erstellt wird, zeigt eine Leiste an, dass gerade etwas läuft, und die Schaltflächen, die weitere Arbeit starten würden, warten.
+- **Kommentieren / Annotieren** erstellt das Skript des Abschnitts (mit dem Sprachmodell, wenn du das wünschst, sonst mit dem Erzähler) und zeigt die Stücke in einer Tabelle: Sprecher, Vortragsweise, Intensität, den gesprochenen Text und eine Markierung für ein Stück, das du geändert hast. Solange es läuft, erscheint daneben eine Schaltfläche **Stopp**, die die Anfrage an das Sprachmodell beendet.
+- **Reasoning** zeigt, was das Sprachmodell jedes Mal gesagt hat, als es den Abschnitt gekennzeichnet hat (das Datum des Durchlaufs und die Stücke jeder Anfrage, sein Reasoning und seine Antwort), sodass du sehen kannst, warum eine Zeile an einen Sprecher ging oder eine Vortragsweise bekam. **Reasoning löschen** entfernt es dort; die Kennzeichnungen und das Audio bleiben erhalten.
+- Wähle ein Stück aus, um den **Sprecher**, den **gesprochenen Text**, die **Vortragsweise**, die **Intensität** (die Übertreibung der Stimme, bei den Modellen, die eine haben; bei Higgs sind Vortragsweise und Intensität die Markierungen wie `<|emotion:sadness|>` am Anfang des gesprochenen Textes, die ihnen folgen, wenn du sie änderst), die **Sprache**, den **Seed** und die **Pause danach** zu bearbeiten. **Anwenden** übernimmt die Änderung und **sperrt** das Stück: Eine neue Annotation lässt ein gesperrtes Stück unverändert.
+  **Entsperren** gibt es wieder an die Annotation zurück. *Die Anfrage, die der Sprachserver erhält* zeigt die genaue Anfrage.
+- **Anhören** erstellt das Audio eines Stücks (nur dieses Stücks, der Sprachserver wird dafür gestartet); **Ein anderer Take** erstellt es mit einem neuen Seed noch einmal, und die **Takes** werden aufbewahrt, sodass du den auswählen kannst, der dir gefällt (*Diesen Take verwenden und anhören*). Eine gute Stimme ist oft eine Frage des Seeds.
+- **Den Abschnitt aus diesem Skript erstellen** fügt die Stücke so zusammen, wie sie sind, ohne neue Annotation.
+- Der **Status** des Abschnitts ist *Entwurf*, *geprüft* oder *endgültig*. Ein endgültiger Abschnitt wird nicht erneut annotiert oder umgewandelt, und der Export kann auf die endgültigen Abschnitte beschränkt werden.
 
 <a id="exporting"></a>
 
 ## Exportieren
 
-Das Hörbuch ist ein Format des *Export story* des Buches: **Audiobook (one mp3 per chapter, in a zip)**, **Audiobook (one mp3 with chapter marks)** und, wenn ffmpeg installiert ist, **Audiobook (one m4b with chapters)**. Sie werden aus dem Audio der Teile erstellt, die auf dem neuesten Stand sind: Ein Teil ohne Audio oder mit Audio, das älter ist als sein Text oder als sein Skript im Studio, wird ausgelassen, und das Fenster sagt, welche Teile das betrifft. Die mp3-Dateien tragen ID3-Tags (den Titel des Buches, das Kapitel, die Spur), und die einzelne Datei hat Kapitelmarken, die Player wie VLC und die meisten Hörbuch-Apps anzeigen; die zip-Datei enthält eine Playlist. Das Kontrollkästchen **Audiobook: only the parts marked final** begrenzt den Export auf die Teile, die Sie im Studio fertiggestellt haben.
+Das Hörbuch ist ein Format von *Geschichte exportieren* des Buches: **Hörbuch (eine mp3 je Kapitel, in einer ZIP-Datei)**, **Hörbuch (eine mp3 mit Kapitelmarken)** und, wenn ffmpeg installiert ist, **Hörbuch (eine m4b mit Kapiteln)**. Sie werden aus dem Audio der Abschnitte erstellt, die auf dem neuesten Stand sind: Ein Abschnitt ohne Audio oder mit Audio, das älter ist als sein Text oder als sein Skript im Studio, wird ausgelassen, und das Fenster sagt dir, welcher. Die mp3-Dateien tragen ID3-Tags (den Titel des Buches, das Kapitel, die Titelnummer), und die einzelne Datei hat Kapitelmarken, die Player wie VLC und die meisten Hörbuch-Apps anzeigen; die ZIP-Datei enthält eine Playlist. Das Kontrollkästchen **Hörbuch: nur die als endgültig markierten Abschnitte** beschränkt den Export auf die Abschnitte, die du im Studio abgeschlossen hast.
 
-Das **m4b** ist das Format, das Apple Books und die meisten Hörbuch-Apps auf dem Telefon verlangen: AAC-Audio (64 kbit/s, für Sprache ausreichend) in einem MP4-Container mit den Kapiteln, dem Titel, dem Autor und dem Genre. ffmpeg erstellt es, daher wird das Format nur auf einem Server angeboten, der ffmpeg hat. Audio, das als mp3 gespeichert ist, wird dafür ein zweites Mal kodiert; Audio, das als wav gespeichert ist, wird nur einmal kodiert.
+Die **m4b** ist das Format, das Apple Books und die meisten Hörbuch-Apps auf dem Smartphone verlangen: AAC-Audio (64 kbit/s, genug für Sprache) in einem MP4-Container mit den Kapiteln, dem Titel, dem Autor und dem Genre. ffmpeg erstellt sie, deshalb wird das Format nur auf einem Server angeboten, auf dem ffmpeg vorhanden ist. Als mp3 gespeichertes Audio wird dafür ein zweites Mal kodiert; als wav gespeichertes Audio wird einmal kodiert.
 
 <a id="how-the-audio-is-stored"></a>
 
 ### Wie das Audio gespeichert wird
 
-Ein Administrator wählt es für die gesamte Installation unter *Settings → Extension Settings → Audiobook Settings* (der letzte Abschnitt, nur für Administratoren sichtbar):
+Ein Administrator legt das für die gesamte Installation fest, unter *Settings → Extension Settings → Audiobook Settings* (der letzte Abschnitt, der nur für Administratoren sichtbar ist):
 
-- **mp3** (Standard): klein, ohne Decoder zusammengefügt, kein ffmpeg nötig. Der m4b ist ein zweiter verlustbehafteter Schritt.
-- **wav**: verlustfrei, etwa zehnmal so groß (eine Stunde Sprache sind etwa 170 MB), benötigt ffmpeg. Die Stücke werden vom Sprachserver als wav angefordert und als wav zusammengefügt; der Browser spielt sie so ab, wie sie sind;
-  die mp3- und zip-Exporte werden von ffmpeg kodiert (96 kbit/s), und der m4b wird einmal kodiert.
+- **mp3** (Standard): klein, wird ohne Decoder zusammengefügt, ffmpeg ist nicht nötig. Die m4b ist ein zweiter verlustbehafteter Schritt.
+- **wav**: verlustfrei, etwa zehnmal so groß (eine Stunde Sprache sind etwa 170 MB), ffmpeg ist nötig. Die Stücke werden beim Sprachserver als wav angefordert und als wav zusammengefügt; der Browser spielt es unverändert ab; die mp3- und ZIP-Exporte werden von ffmpeg kodiert (96 kbit/s), und die m4b wird einmal kodiert.
 
-Die Wahl gilt für alles, was von da an erstellt wird. Früher erstellte Teile behalten ihr Audio und werden so verstanden, wie sie sind; ein Teil beider Arten (ein gesperrtes Stück aus dem Studio von früher) wird als wav zusammengefügt, und ein Export von Teilen beider Arten funktioniert, benötigt aber ffmpeg.
+Die Wahl gilt für alles, was ab dann erstellt wird. Früher erstellte Abschnitte behalten ihr Audio und werden so verstanden, wie sie sind; ein Abschnitt aus beiden Arten (ein gesperrtes Stück des Studios von früher) wird als wav zusammengefügt, und ein Export von Abschnitten beider Arten funktioniert, braucht aber ffmpeg.
 
-Ein Export des ganzen Buches wird aus den gespeicherten Dateien der Teile in temporäre Dateien des Servers erstellt und von dort heruntergeladen; seine Länge ist daher nicht durch den Arbeitsspeicher der Anwendung begrenzt, aber der temporäre Ordner braucht während der Erstellung Platz für etwa das Doppelte des Audios des Buches (bei wav etwa 350 MB pro Stunde).
+Ein Export des ganzen Buches wird aus den gespeicherten Dateien der Abschnitte in temporäre Dateien des Servers erstellt und von dort heruntergeladen, sodass seine Länge nicht durch den Speicher der Anwendung begrenzt ist; der temporäre Ordner braucht aber, solange der Export erstellt wird, Platz für etwa das Doppelte des Audios des Buches (bei wav etwa 350 MB pro Stunde).
 
-![Der Exportdialog mit den Hörbuchformaten](../../images/plugin-audiobook-export.png)
+![Der Export-Dialog mit den Hörbuch-Formaten](../../images/plugin-audiobook-export.png)
 
 <a id="automatic-conversion"></a>
 
 ## Automatische Umwandlung
 
-Ein Buch kann von selbst das Audio eines neuen Teils erzeugen, sobald der Teil *final* ist: nach der automatischen Annotation, Überarbeitung und den Übersetzungen, falls das Buch sie hat, als letzter Schritt von [was dem Teil folgt](../books/story-editor.md#what-follows-a-generated-part) (im Bereich der Läufe, bis das Audio erstellt ist; dessen **Stop** nimmt den Teil aus der Warteschlange). Sie ist standardmäßig **aus**. Wählen Sie sie im Reiter *Prompts* des Buches unter den Erweiterungseinstellungen, für einen Ordner von Büchern oder für alle Ihre Bücher in den Hörbuch-Einstellungen; die speziellste Einstellung gilt:
+Ein Buch kann das Audio eines neuen Abschnitts von selbst erstellen, sobald der Abschnitt endgültig ist: nach der automatischen Annotation, dem Redraft und den Übersetzungen, falls das Buch sie hat, als letzter Schritt von [dem, was auf den Abschnitt folgt](../books/story-editor.md#what-follows-a-generated-part) (im Panel der Durchläufe, bis das Audio erstellt ist; sein **Stopp** nimmt den Abschnitt aus der Warteschlange). Sie ist standardmäßig **aus**. Du wählst sie im Tab *Prompts* des Buches unter den Erweiterungseinstellungen, für einen Ordner mit Büchern oder für alle deine Bücher in den Hörbuch-Einstellungen; die nächstliegende Einstellung gilt:
 
-- **No**,
-- **Yes: the narrator reads the part**,
-- **Yes: labelled by the model of the book, the cast gives the voices**; ein Buch ohne Modell erhält die einfache Erzählung, und Sie werden darauf hingewiesen.
+- **Nein**,
+- **Ja: Der Erzähler liest den Abschnitt**,
+- **Yes: labelled by the model of the book, the cast gives the voices**; ein Buch ohne Modell bekommt die schlichte Erzählung, und du wirst darüber informiert.
 
 ![Die Einstellung in einem Buch](../../images/plugin-audiobook-auto.png)
 
-Der Teil kommt in Ihre Warteschlange, mit der Besetzung und der Aussprache des Buches. Eine Meldung teilt Ihnen mit, dass er eingereiht ist, und eine weitere, dass sein Audio fertig oder fehlgeschlagen ist; sie erscheinen nur auf der Seite, die die Erzeugung gestartet hat. Der Auftrag steht in jedem Fall im Fenster *Convert to audio*.
+Der Abschnitt kommt in deine Warteschlange, mit der Besetzung und der Aussprache des Buches. Ein Hinweis sagt dir, dass er eingereiht ist, und ein weiterer, dass sein Audio fertig ist oder fehlgeschlagen ist; sie erscheinen nur auf der Seite, die die Erzeugung gestartet hat, der Auftrag steht in jedem Fall im Fenster *In Audio umwandeln*.
 
 <a id="listening"></a>
 
-## Anhören
+## Zuhören
 
-Ein veröffentlichtes Buch (oder der Leser) mit Teilen, die Audio haben, erhält eine Player-Leiste: Abspielen, Pause, Stopp, die Geschwindigkeit und der gerade gehörte Teil, im Text markiert. Sie beginnt bei der Auswahl oder beim ersten Teil in der Ansicht, spielt die Teile in der Reihenfolge ab und lädt den nächsten, während der aktuelle läuft; die Medientasten des Geräts kennen das Buch. Audio, das aus einem älteren Text eines Teils erstellt wurde, wird nicht angeboten. Das Audio wird dem Besitzer des Buches und, solange das Buch veröffentlicht ist, allen ausgeliefert, die es öffnen können; ein Buch, das aus der Veröffentlichung zurückgezogen wird, wird sofort nicht mehr ausgeliefert (beim nächsten Teil, den der Player lädt).
+Ein veröffentlichtes Buch (oder der Reader) mit Abschnitten, die Audio haben, bekommt eine Player-Leiste: Wiedergabe, Pause, Stopp, die Geschwindigkeit, der gerade gehörte Abschnitt wird im Text markiert. Sie startet ab der Auswahl oder ab dem ersten sichtbaren Abschnitt, spielt die Abschnitte der Reihe nach ab und lädt den nächsten, während der aktuelle läuft, und die Medienbedienung des Geräts kennt das Buch. Audio, das aus einem älteren Text eines Abschnitts erstellt wurde, wird nicht angeboten. Das Audio wird dem Besitzer des Buches ausgeliefert und, solange das Buch veröffentlicht ist, allen, die es öffnen können; ein Buch, dessen Veröffentlichung zurückgenommen wird, wird sofort nicht mehr ausgeliefert (beim nächsten Abschnitt, den der Player lädt).
 
-![Der Player im Leser](../../images/plugin-audiobook-player.png)
+![Der Player im Reader](../../images/plugin-audiobook-player.png)
 
 <a id="a-part-without-audio"></a>
 
-### Ein Teil ohne Audio
+### Ein Abschnitt ohne Audio
 
-Der Player hält bei einem Teil ohne Audio an, damit kein Teil der Geschichte übersprungen wird, und sagt dies. Ist die Erweiterung [Read Aloud](tts-reader.md) installiert, zeigt die Leiste außerdem einen Lautsprecher-Button **Read this part (and the next ones without audio) with the voice of the browser**. Nichts wird mit einer Maschinenstimme gelesen, solange Sie es nicht drücken. Dann liest er diesen Teil und die folgenden Teile ohne Audio mit der Stimme Ihres Geräts, und sobald er einen Teil mit Audio erreicht, übernimmt der Player wieder. Spätere Teile ohne Audio in demselben Hördurchgang werden auf die gleiche Weise gelesen, ohne erneut zu fragen; **Stop** schaltet es stumm, und ein erneuter Start des Players fragt wieder. Stimme, Geschwindigkeit und Tonhöhe sind die von Read Aloud.
+Der Player hält bei einem Abschnitt ohne Audio an, damit kein Teil der Geschichte übersprungen wird, und sagt dir das. Ist die Erweiterung [Read Aloud](tts-reader.md) installiert, zeigt die Leiste außerdem eine Lautsprecher-Schaltfläche, **Read this part (and the next ones without audio) with the voice of the browser**. Nichts wird mit einer Computerstimme gelesen, solange du die Schaltfläche nicht drückst. Dann liest sie diesen Abschnitt und die folgenden Abschnitte ohne Audio mit der Stimme deines Geräts vor, und wenn sie einen Abschnitt mit Audio erreicht, übernimmt wieder der Player. Spätere Abschnitte ohne Audio im selben Hörvorgang werden auf dieselbe Weise gelesen, ohne dass erneut gefragt wird; **Stopp** bringt sie zum Schweigen, und wenn du den Player neu startest, wird wieder gefragt. Stimme, Geschwindigkeit und Tonhöhe sind die von Read Aloud.
 <a id="commands"></a>
 
 ## Befehle
 
-Dasselbe wie [Befehle](../commands/index.md) (die Befehlszeile des Story-Editors, das `command`-Makro einer Vorlage, ein Agent). Teile werden so nummeriert, wie der Convert-Dialog sie nummeriert, oder über ihren Namen (Handle) angesprochen.
+Dieselben Dinge als [Befehle](../commands/index.md) (die Befehlszeile des Story-Editors, das Makro `command` einer Vorlage, ein Agent). Teile werden so nummeriert, wie der Dialog „Convert" sie nummeriert, oder über ihr Kürzel benannt.
 
-| Befehl | Was er tut |
+| Befehl | Was er macht |
 |---|---|
-| `/audiobook-status [from [to]]` | Der verwendete Sprachserver, wie das Buch sich selbst konvertiert, wie viele Teile Audio haben (keines, fertig, älter als der Text, älter als das Skript), der Status jedes aufgelisteten Teils im Studio und die Warteschlange. Nur bei einem langen Buch langsam. |
-| `/audiobook-convert [from [to [labelling [what [wait]]]]]` | Stellt Teile in die Warteschlange (ohne Argumente das ganze Buch, ein einzelner Teil, wenn nur `from` angegeben ist). `labelling` `true` verwendet das Modell des Buchs; `what` ist `audio` oder `script` (nur das Skript für das Studio, es wird nichts gesprochen). Mit `wait` `true` bleibt der Befehl so lange aktiv, bis die Aufträge beendet sind, zeigt an, wie weit sie sind, und meldet, wie jeder ausgegangen ist. Wird er gestoppt, werden die Aufträge abgebrochen, die noch nicht begonnen haben. |
-| `/audiobook-stop` | Bricht die wartenden Teile ab; der laufende Teil hält nach seinem Stück an. |
+| `/audiobook-status [from [to]]` | Der verwendete Sprachserver, die Art, wie das Buch selbstständig umwandelt, wie viele Teile Audio haben (keines, fertig, älter als der Text, älter als das Skript), der Status jedes aufgeführten Teils im Studio und die Warteschlange. Nur langsam, wenn das Buch lang ist. |
+| `/audiobook-convert [from [to [labelling [what [wait]]]]]` | Stellt die Teile in die Warteschlange (ohne Argumente das ganze Buch, einen Teil, wenn nur `from` angegeben ist). `labelling` `true` verwendet das Modell des Buches; `what` ist `audio` oder `script` (nur das Skript für das Studio, es wird nichts gesprochen). Mit `wait` `true` bleibt der Befehl aktiv, bis die Aufträge beendet sind, zeigt an, wie weit sie sind, und meldet, wie jeder einzelne geendet hat; wenn du ihn abbrichst, werden die Aufträge abgebrochen, die noch nicht gestartet sind. |
+| `/audiobook-stop` | Bricht die wartenden Teile ab; der laufende Teil hält nach seinem Abschnitt an. |
 | `/audiobook-set-part-status part status` | `draft`, `reviewed` oder `final` im Studio; der Teil braucht ein Skript. |
-| `/audiobook-cast` | Der Erzähler, der Fallback und die Figuren der Besetzung mit ihren Sprechern, die Basissprecher unbenannter Sprecher und die bisher begegneten unbenannten Sprecher (Geschlecht, Alter, Variation). |
+| `/audiobook-cast` | Der Erzähler, der Ersatz und die Figuren der Besetzung mit ihren Sprechern, die Basissprecher für unbenannte Sprecher und die bisher aufgetretenen unbenannten Sprecher (Geschlecht, Alter, Variation). |
 
 ![Das Ergebnis eines Befehls](../../images/plugin-audiobook-command.png)
 
-Das Audio wird für **Ihr** Buch erstellt, nicht für die verborgene Arbeitskopie eines [Agenten](../agents.md): Ein Agent kann die Besetzung lesen und bekommt von den anderen Befehlen eine Absage mit dem Hinweis, dass
-Sie sie selbst ausführen müssen. Führen Sie sie über die Befehlszeile aus, oder geben Sie einem Agenten die Aufgabe, das Buch vorzubereiten (annotieren, prüfen), und konvertieren Sie es selbst.
+Das Audio wird für **dein** Buch erzeugt, nicht für die versteckte Arbeitskopie eines [Agenten](../agents.md): Ein Agent kann die Besetzung lesen und erhält von den anderen Befehlen eine Ablehnung mit dem Hinweis, dass du sie selbst ausführen musst. Führe sie in der Befehlszeile aus, oder gib einem Agenten die Aufgabe, das Buch vorzubereiten (annotieren, prüfen), und wandle es selbst um.
 
 <a id="notifications"></a>
 
 ## Benachrichtigungen
 
-Wenn eine Serie von Konvertierungen fertig ist, kann der Browser Sie benachrichtigen ([Benachrichtigungen](../account.md#notifications), damit Sie den Tab verlassen können, während der Sprachserver arbeitet). In der Benachrichtigungsliste der Seite *Settings* gibt es zwei Zeilen: **Convert to audio** (die Stapel, die Sie im Dialog oder mit dem Befehl starten) und **Convert to audio (automatic)** (ein neuer Teil, der von selbst in Audio umgewandelt wurde). Ein Stapel, den Sie abgebrochen haben, löst keine Benachrichtigung aus. Ein Stapel mit einem fehlgeschlagenen Teil meldet, dass er fehlgeschlagen ist.
+Wenn ein Stapel von Umwandlungen beendet ist, kann der Browser dich benachrichtigen ([Benachrichtigungen](../account.md#notifications), sodass du den Tab verlassen kannst, während der Sprachserver arbeitet). In der Benachrichtigungsliste auf der Seite *Einstellungen* gibt es zwei Zeilen: **In Audio umwandeln** (die Stapel, die du im Dialog oder mit dem Befehl startest) und **Convert to audio (automatic)** (ein neuer Teil, der selbstständig in Audio umgewandelt wurde). Ein Stapel, den du abgebrochen hast, löst keine Benachrichtigung aus, ein Stapel mit einem fehlgeschlagenen Teil meldet, dass er fehlgeschlagen ist.
 
 ![Die Benachrichtigungsliste](../../images/plugin-audiobook-notifications.png)
 
@@ -340,8 +411,8 @@ Wenn eine Serie von Konvertierungen fertig ist, kann der Browser Sie benachricht
 
 ## Was es (noch) nicht kann
 
-- Nur Mp3 und Wav (kein Opus); die Lautstärke der Teile ist das, was die Stimmen liefern.
-- Keine Soundeffekte oder Hintergrundatmosphäre.
-- Nur zwei Sprach-Engines: Chatterbox und Higgs Audio v3 (in ComfyUI).
+- Nur Mp3 und wav (kein opus); die Lautstärke der Abschnitte ist die, die die Stimmen liefern.
+- Keine Soundeffekte und keine Atmosphäre.
+- Zwei Sprach-Engines, Chatterbox und Higgs Audio v3 (in ComfyUI).
 - Das Vorhören einer Stimme außerhalb eines Segments.
-- Die Besetzung ist nicht Teil der Sicherung Ihrer *Sprecher* in einem Buch: Ein wiederhergestelltes Buch behält seine Besetzung, verweist aber auf Sprecher, die in Ihrem Konto bereits vorhanden sein müssen.
+- Die Besetzung ist nicht Teil der Sicherung eines Buches von deinen *Sprechern*: Ein wiederhergestelltes Buch behält seine Besetzung, nennt aber Sprecher, die in deinem Konto vorhanden sein müssen.

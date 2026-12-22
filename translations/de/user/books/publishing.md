@@ -1,93 +1,102 @@
 ---
-label: Veröffentlichung & Betrachter
+label: Veröffentlichen & Viewer
 order: 40
 ---
 
-# Veröffentlichung & Betrachter
+# Veröffentlichen & Viewer
 
-Der **Betrachter** ist eine Leseansicht Ihrer Bücher: nur der Text der Geschichte, ohne den Editor drumherum. Er funktioniert
-gut auf Handys und Tablets. **Veröffentlichen** eines Buches erlaubt anderen Benutzern derselben Marginalia-Installation, es im
-Betrachter zu lesen.
+Der **Viewer** ist eine Leseansicht deiner Bücher: nur der Text der Geschichte, ohne den Editor drumherum. Er funktioniert
+gut auf Smartphones und Tablets. Wenn du ein Buch **veröffentlichst**, können es andere Benutzer derselben Marginalia-Installation im
+Viewer lesen.
 
 <a id="opening-the-viewer"></a>
 
-## Den Betrachter öffnen
+## Den Viewer öffnen
 
-Der Betrachter befindet sich unter `/view` auf Ihrer Marginalia-Adresse, zum Beispiel:
+Den Viewer findest du unter `/view` an deiner Marginalia-Adresse, zum Beispiel:
 
 - Desktop-App: `http://127.0.0.1:8765/view`
 - Server: `https://marginalia.example.com/view`
 
 Er verwendet dieselbe Anmeldung wie Marginalia.
 
-![Die Buchliste des Betrachters](../../images/viewer-list.png)
+![Die Bücherliste des Viewers](../../images/viewer-list.png)
 
-Die Liste zeigt Ihre Bücher mit ihren Schlagwörtern und dem Zeitpunkt, zu dem Sie sie zuletzt geöffnet haben. Filtern Sie sie nach **Name** (Bücher, deren Name mit dem Text beginnt) und **Schlagwörtern** (Bücher mit allen ausgewählten Schlagwörtern). Sortieren Sie sie nach **Zuletzt geöffnet** oder **Name**; ein erneuter Klick auf die aktive Sortierschaltfläche kehrt die Reihenfolge um.
+Die Liste zeigt deine Bücher mit ihren Tags und dem Zeitpunkt, an dem du sie zuletzt geöffnet hast. Du kannst sie nach **Name** (Bücher, deren Name
+mit dem Text beginnt) und **Tags** (Bücher mit allen ausgewählten Tags) filtern. Sortiere sie nach **Zuletzt geöffnet** oder **Name**; ein Klick
+auf die aktive Sortierschaltfläche kehrt die Reihenfolge um.
 
-Klicken Sie auf ein Buch, um es zu lesen.
+Klicke auf ein Buch, um es zu lesen.
 
 <a id="folders-in-the-list"></a>
 
 ### Ordner in der Liste
 
-Die Liste zeigt Ihre [Ordner](folders.md) so, wie es die Telefonliste des Arbeitsbereichs tut: Zuerst kommen die Ordner, jeweils mit
-der Anzahl der Bücher darunter, dann die Bücher des aktuellen Ordners. Klicken Sie auf einen Ordner, um hineinzugehen. Der Pfad über
-den Filtern (`Books / Novels / Portal fantasy`) zeigt, wo Sie sich befinden; ein Klick auf einen Teil davon führt dorthin zurück.
+Die Liste zeigt deine [Ordner](folders.md) so wie die Smartphone-Liste des Arbeitsbereichs: zuerst die Ordner, jeweils mit
+der Anzahl der darin enthaltenen Bücher, danach die Bücher des aktuellen Ordners. Klicke auf einen Ordner, um ihn zu öffnen. Der Pfad über den
+Filtern (`Books / Novels / Portal fantasy`) zeigt, wo du dich befindest, und ein Klick auf einen Teil davon führt dich dorthin zurück.
 
-![Der Betrachter innerhalb eines Ordners](../../images/viewer-folder.png)
+![Der Viewer in einem Ordner](../../images/viewer-folder.png)
 
-- **Unterordner einbeziehen** listet jedes Buch unterhalb des aktuellen Ordners auf, in beliebiger Tiefe, mit dem Ordner jedes Buches unter dessen Namen.
-- **Favoriten**, der Ordner der obersten Ebene, der existiert, solange Sie ein Lieblingsbuch haben, listet die Favoritenbücher aller
-  Ordner auf. Favoriten werden in der [Liste der Bücher](folders.md#favorites) gesetzt, nicht im Betrachter.
-- Die Filter wirken innerhalb des aktuellen Ordners (oder darunter, mit *Unterordner einbeziehen*). Um alle Ihre Bücher zu durchsuchen, gehen Sie daher auf die oberste Ebene und setzen Sie das Häkchen. **Zuletzt geöffnet** sortiert die Ordner nach ihrer letzten Änderung.
-- Der Betrachter öffnet den Ordner, in dem Sie zuletzt waren: Nach dem Lesen eines Buches bringt Sie der Pfeil zurück in denselben Ordner, und beim nächsten Besuch oder nach einem Neuladen beginnt er dort ebenfalls. Die Stelle wird in einem Cookie Ihres Browsers gespeichert (`marginalia_viewer_folder`); der Server speichert sie nicht, daher beginnt ein anderer Browser auf der obersten Ebene. Ein gelöschter Ordner gilt als oberste Ebene.
+- **Unterordner einbeziehen** listet alle Bücher unterhalb des aktuellen Ordners in beliebiger Tiefe auf, wobei der Ordner jedes Buchs unter seinem Namen steht.
+- **Favoriten**, der Ordner der obersten Ebene, der existiert, solange du ein Lieblingsbuch hast, listet die Lieblingsbücher aller
+  Ordner auf. Favoriten legst du in der [Bücherliste](folders.md#favorites) fest, nicht im Viewer.
+- Die Filter wirken innerhalb des aktuellen Ordners (oder darunter mit *Unterordner einbeziehen*). Um alle deine Bücher zu durchsuchen, gehe also zur
+  obersten Ebene und setze das Häkchen. **Zuletzt geöffnet** sortiert die Ordner nach ihrer letzten Änderung.
+- Der Viewer öffnet sich in dem Ordner, in dem du aufgehört hast: Nach dem Lesen eines Buchs bringt dich der Pfeil zurück in denselben Ordner, und
+  beim nächsten Besuch oder nach einem Neuladen beginnst du ebenfalls dort. Die Stelle wird in einem Cookie deines Browsers gespeichert (`marginalia_viewer_folder`), der
+  Server speichert sie nicht, ein anderer Browser beginnt also auf der obersten Ebene. Ein gelöschter Ordner führt zur obersten Ebene.
 
 <a id="reading"></a>
 
 ## Lesen
 
-Die Leseansicht zeigt den [aktiven Zweig](branches-and-story-tree.md) des Buches vom ersten bis zum letzten Abschnitt,
-im Lesestil für Bücher (Blocksatz, mit Silbentrennung in der [Sprache](managing-books.md#the-about-tab) des Buches). Andere Zweige, die Schreibanweisungen und die Metadaten werden nicht angezeigt. Die Pfeilschaltfläche in
-der linken oberen Ecke führt zurück zur Liste.
+Die Leseansicht zeigt den [aktiven Zweig](branches-and-story-tree.md) des Buchs vom ersten bis zum letzten Abschnitt
+im Buchlesestil (Blocksatz, mit Silbentrennung für die [Sprache](managing-books.md#the-about-tab) des Buchs). Andere Zweige, die Anweisungen für die Züge und die Metadaten werden nicht angezeigt. Die Pfeilschaltfläche
+oben links bringt dich zurück zur Liste.
 
-Die runde Schaltfläche in der rechten oberen Ecke öffnet ein Menü der **Textstile**, in denen Sie lesen können: die Stile *Normal* und *Buch*
-sowie die Stile, die Sie unter [Einstellungen → Stile](../account.md#styles) angelegt haben (der angehakte wird angezeigt; bis Sie wählen, gilt der Stil Buch).
-Angeboten werden nur Ihre eigenen Stile, auch in einem veröffentlichten Buch eines anderen Benutzers: Was der Autor zum Schreiben verwendet, erreicht
-den Leser nicht. Die Wahl wird in einem Cookie Ihres Browsers gespeichert (`marginalia_reader_style`), gilt daher für jedes Buch, das Sie dort
-lesen, und der Server speichert sie nicht; ein Stil, der nicht Ihnen gehört (weil ein anderer Benutzer im selben Browser angemeldet war), wird ignoriert.
+Die runde Schaltfläche oben rechts öffnet ein Menü mit **Textstilen** zum Lesen: die Stile *Normal* und *Book* sowie
+die Stile, die du unter [Settings → Styles](../account.md#styles) erstellt hast (der mit dem Häkchen ist aktiv; bis du eine Wahl triffst, gilt der Stil Book).
+Angeboten werden nur deine eigenen Stile, auch bei einem veröffentlichten Buch eines anderen Benutzers: Was der Autor zum Schreiben verwendet,
+gelangt nicht zum Leser. Die Auswahl wird in einem Cookie deines Browsers gespeichert (`marginalia_reader_style`) und gilt daher für jedes Buch, das du
+dort liest; der Server speichert sie nicht. Ein Stil, der nicht dir gehört (etwa weil sich im selben Browser ein anderer Benutzer angemeldet hat), wird ignoriert.
 
-![Das Menü der Stile im Leser](../../images/viewer-style-menu.png)
+![Das Menü der Stile im Reader](../../images/viewer-style-menu.png)
 
 ![Ein Buch lesen](../../images/viewer-reading.png)
 
-Was Sie lesen, ist das Buch in seinem aktuellen Stand: Neue Abschnitte erscheinen beim nächsten Öffnen der Seite.
+Du liest das Buch so, wie es jetzt ist: Neue Abschnitte erscheinen, wenn die Seite das nächste Mal geöffnet wird.
 
-Ein langes Buch wird in Teilen geladen: Die Abschnitte um Ihre Position werden angezeigt, die nächsten (und vorherigen) werden beim Scrollen ergänzt,
-und die weit entfernten werden wieder verworfen; eine Markierung *Laden* am Rand erscheint, wenn Sie schneller scrollen, als sie eintreffen. Es werden nicht mehr als die Einstellung **Auf einmal geladene Abschnitte in der Geschichte** Ihres [Kontos](../account.md) gleichzeitig geladen;
-leer lädt das ganze Buch auf einmal.
+Ein langes Buch wird in Stücken gelesen: Die Abschnitte rund um deine Position werden angezeigt, die nächsten (und vorherigen) kommen beim
+Scrollen hinzu, und weit entfernte werden wieder entfernt; eine Markierung *Loading* am Rand erscheint, wenn du schneller scrollst, als sie
+eintreffen. Es werden höchstens so viele Abschnitte auf einmal geladen, wie die Einstellung **Auf einmal geladene Abschnitte in der Geschichte** in [deinem Konto](../account.md) festlegt; bleibt das Feld leer, wird das ganze Buch auf einmal geladen.
 
-Der Betrachter merkt sich, wo Sie bei jedem Buch aufgehört haben: Beim nächsten Mal öffnet er das Buch an dieser Stelle. Die Position wird nur im lokalen Speicher Ihres Browsers gehalten (je Buch), sie wird nicht auf dem Server gespeichert; ein anderer Browser oder ein geleerter Browserspeicher beginnt daher am Anfang.
+Der Viewer merkt sich, wo du bei jedem Buch aufgehört hast zu lesen: Beim nächsten Mal öffnet er das Buch an diesem Abschnitt. Die Position wird
+nur im lokalen Speicher deines Browsers (pro Buch) abgelegt, nicht auf dem Server. Ein anderer Browser oder ein geleerter
+Browser-Speicher beginnt also am Anfang.
 
-[Bilder der Abschnitte](story-editor.md#images) werden dort angezeigt, wo der Autor sie platziert hat (nach dem Text, sofern der Autor keine andere Stelle gewählt hat), Ihnen sowie den Lesern eines
-[veröffentlichten](#publishing-a-book) Buches, es sei denn, Sie entfernen das Häkchen bei **Die Bilder den Lesern zeigen** auf dem Reiter *Info* des Buches (es ist standardmäßig gesetzt). Ohne Häkchen sehen die Leser den Text ohne die Bilder. Die Bilder werden aus Ihrem Konto nur gelesen, solange das Buch veröffentlicht ist, und nicht, wenn Sie die Veröffentlichung zurücknehmen.
+[Bilder der Abschnitte](story-editor.md#images) werden dort angezeigt, wo der Autor sie platziert hat (nach dem Text, sofern der Autor keine andere Stelle gewählt hat), dir und den Lesern eines
+[veröffentlichten](#publishing-a-book) Buchs, es sei denn, du entfernst auf dem Tab *About* des Buchs das Häkchen bei **Die Bilder den Lesern zeigen** (standardmäßig ist es gesetzt). Ohne Häkchen sehen die Leser den Text ohne die Bilder. Die Bilder werden nur so lange aus deinem Konto gelesen, wie das Buch veröffentlicht ist, nicht mehr, wenn du die Veröffentlichung zurücknimmst.
 
 <a id="publishing-a-book"></a>
 
 ## Ein Buch veröffentlichen
 
-Standardmäßig können nur Sie Ihre Bücher im Betrachter öffnen. Damit andere Benutzer ein Buch lesen können:
+Standardmäßig kannst nur du deine Bücher im Viewer öffnen. So lässt du andere Benutzer ein Buch lesen:
 
-1. Öffnen Sie das Buch und setzen Sie auf dem Reiter *Info* das Häkchen bei **Veröffentlicht**.
-2. Kopieren Sie den Leselink, der unter dem Kontrollkästchen auf dem Reiter *Info* erscheint. Der Link ist die Adresse Ihrer
-   Installation (einschließlich ihres Kontextpfads, falls Marginalia nicht unter der Wurzel bereitgestellt wird), gefolgt von `/view/` und der
-   ID des Buches: `<address of Marginalia>/view/<book ID>`. In Docker, wo Marginalia als Root-Anwendung läuft, sieht er so aus: `https://marginalia.example.com/view/0b6f3c1e-...`; wird es unter einem Kontextpfad wie
-   `/marginalia` bereitgestellt, lautet der Link `https://example.com/marginalia/view/0b6f3c1e-...`. (Sie können dieselbe Adresse auch aus der Adressleiste des Browsers kopieren, wenn das Buch im Betrachter geöffnet ist.)
-3. Schicken Sie die Adresse an die anderen Benutzer.
+1. Öffne das Buch und setze auf dem Tab *About* das Häkchen bei **Veröffentlicht**.
+2. Kopiere den Leserlink, der auf dem Tab *About* unter dem Kontrollkästchen erscheint. Der Link ist die Adresse deiner
+   Installation (einschließlich ihres Kontextpfads, falls Marginalia nicht vom Stammverzeichnis aus bereitgestellt wird), gefolgt von `/view/` und der
+   ID des Buchs: `<address of Marginalia>/view/<book ID>`. In Docker, wo Marginalia als Root-Anwendung läuft, sieht er
+   so aus: `https://marginalia.example.com/view/0b6f3c1e-...`; wenn die Anwendung unter einem Kontextpfad wie
+   `/marginalia` bereitgestellt ist, lautet der Link `https://example.com/marginalia/view/0b6f3c1e-...`. (Du kannst dieselbe Adresse auch
+   aus der Adressleiste des Browsers kopieren, wenn das Buch im Viewer geöffnet ist.)
+3. Sende die Adresse an die anderen Benutzer.
 
-Andere Benutzer brauchen ein Konto auf derselben Marginalia-Installation; sie melden sich an und sehen das Buch. Veröffentlichte Bücher
-erscheinen nicht in ihrer Liste im Betrachter, nur die Adresse öffnet sie. Sie können das Buch nur lesen, nicht ändern.
+Andere Benutzer brauchen ein Konto in derselben Marginalia-Installation; sie melden sich an und sehen das Buch. Veröffentlichte Bücher erscheinen nicht
+in ihrer Viewer-Liste, nur die Adresse öffnet sie. Sie können das Buch nur lesen, nicht ändern.
 
-Die Veröffentlichung teilt das Buch so, wie es ist: Nur der Text der Abschnitte wird geteilt, die Bilder der Abschnitte bleiben privat.
+Beim Veröffentlichen wird das Buch so geteilt, wie es ist: Nur der Text der Abschnitte wird geteilt, die Bilder der Abschnitte bleiben privat.
 
-Entfernen Sie das Häkchen bei **Veröffentlicht**, um das Teilen zu beenden: Die Adresse zeigt dann allen außer Ihnen *Buch nicht gefunden* an. Gelöschte Bücher
-können überhaupt nicht geöffnet werden.
+Entferne das Häkchen bei **Veröffentlicht**, um das Teilen zu beenden: Die Adresse zeigt dann für alle außer dir *Book not found*. Gelöschte Bücher
+lassen sich gar nicht mehr öffnen.

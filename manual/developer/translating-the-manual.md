@@ -49,6 +49,9 @@ that was finished. Commit the translations; they are the source of the translate
   Chinese from the bundles of the two Chinese localization extensions and the plugins' `zh(...)`. A label that has the
   same English text in two places lists both translations. A label in none of them stays English. Add the words to the
   bundles, not to the translator.
+- A language can have rules of its own (`LANGUAGE_RULES` in `tools/manual_i18n.py`), added to the system prompt. German has one: the
+  reader is addressed with "du", as in the application. The chunks of a page are separate requests, so a choice that has to be the
+  same in the whole manual belongs there.
 - Every answer is checked against its chunk (same number of code fences and headings, same link and image targets, same front matter keys,
   a plausible length). A chunk that fails is asked again with the problems named (`--retries`, 2); a page with a failed chunk is not written and the run
   exits with 1.

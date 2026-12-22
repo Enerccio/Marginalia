@@ -1169,14 +1169,14 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.ERROR_COMMAND_MERGE_INTO_ITSELF, "Etwas kann nicht mit sich selbst zusammengeführt werden.");
         setValue(M_L.ERROR_COMMAND_CANNOT_MERGE_ROOT_LOREBOOK, "Das Wurzel-Lorebook kann nicht in ein anderes zusammengeführt werden; führe das andere in es zusammen.");
         setValue(M_L.ERROR_COMMAND_LOREBOOK_HAS_HIDDEN_SUBBOOKS, "Das Lorebook hat Unterbücher über der Grenze der Inhaltseinstufung des Modells; es kann hier nicht gelöscht oder zusammengeführt werden.");
-        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "Die Lore des Lorebooks %s (eingestuft als %s) kann nicht in das Lorebook %s, das als %s eingestuft ist: Modelle, die das erste nicht sehen dürfen, würden sie bekommen. Ändern Sie zuerst die Einstufung im Lorebook-Editor.");
+        setValue(M_L.ERROR_COMMAND_LOWER_RATING, "Die Lore des Lorebooks %s (eingestuft als %s) kann nicht in das Lorebook %s, das als %s eingestuft ist: Modelle, die das erste nicht sehen dürfen, würden sie bekommen. Ändere zuerst die Einstufung im Lorebook-Editor.");
         setValue(M_L.ERROR_SECTION_NAME_TAKEN, "Ein anderer Abschnitt hat diesen Namen.");
-        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "Der Inhalt des Eintrags %s hat die Abschnitte %s: ändern Sie einen mit /set-lore-section.");
+        setValue(M_L.ERROR_COMMAND_ENTRY_HAS_SECTIONS, "Der Inhalt des Eintrags %s hat die Abschnitte %s: ändere einen mit /set-lore-section.");
         setValue(M_L.ERROR_COMMAND_ENTRY_HAS_HIDDEN_SECTIONS, "Der Eintrag %s hat Abschnitte über der Grenze der Inhaltseinstufung des Modells; er kann hier nicht gelöscht werden.");
         setValue(M_L.ERROR_COMMAND_NO_SUCH_SECTION, "Im Eintrag %s gibt es keinen Abschnitt %s; seine Abschnitte: %s.");
         setValue(M_L.ERROR_COMMAND_SECTION_NAME_TAKEN, "Der Eintrag hat schon einen Abschnitt namens %s.");
-        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "Der Abschnitt wäre als %s eingestuft, über Ihrer Grenze der Inhaltseinstufung %s.");
-        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "Unbekannte Inhaltseinstufung %s: verwenden Sie GENERAL, MATURE oder EXPLICIT.");
+        setValue(M_L.ERROR_COMMAND_RATING_ABOVE_LIMIT, "Der Abschnitt wäre als %s eingestuft, über deiner Grenze der Inhaltseinstufung %s.");
+        setValue(M_L.ERROR_COMMAND_UNKNOWN_RATING, "Unbekannte Inhaltseinstufung %s: verwende GENERAL, MATURE oder EXPLICIT.");
 
         // --- MSG ---
         setValue(M_L.MSG_CYCLE_DETECTED, "Das Unter-Lorebook kann nicht ausgewählt werden: Zyklus erkannt.");
@@ -1556,7 +1556,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_NOT_USED, "„%s“ wird nicht verwendet: %s.");
         setValue(M_L.MSG_PHRASE_WATCH_NOTE, "Beobachtete Phrase: „{{match}}“");
         setValue(M_L.MSG_PHRASE_BUILTIN_NOTE, "Eingebaute Notiz");
-        setValue(M_L.MSG_PHRASE_WATCH_INFO, "Die Phrasen werden ohne Modell im Text eines Teils gesucht: Jeder Treffer wird zu einer Annotation der Stelle. Die Phrasen Ihrer Einstellungen, der Ordner über dem Buch und des Buchs selbst werden zusammengezählt. Die Suche in erzeugten Teilen läuft nach der automatischen Annotation; überarbeitet das Buch automatisch, berücksichtigt die Überarbeitung auch diese Notizen.");
+        setValue(M_L.MSG_PHRASE_WATCH_INFO, "Die Phrasen werden ohne Modell im Text eines Teils gesucht: Jeder Treffer wird zu einer Annotation der Stelle. Die Phrasen deiner Einstellungen, der Ordner über dem Buch und des Buchs selbst werden zusammengezählt. Die Suche in erzeugten Teilen läuft nach der automatischen Annotation; überarbeitet das Buch automatisch, berücksichtigt die Überarbeitung auch diese Notizen.");
         setValue(M_L.MSG_PHRASE_WATCH_SAVED, "Phrasen-Beobachtungsliste gespeichert.");
         setValue(M_L.MSG_PHRASE_WATCH_SCANNED, "Hinzugefügte Annotationen: %d");
         setValue(M_L.MSG_PHRASE_WATCH_RANGE_HINT, "Ohne Nummern wird der ganze aktive Zweig durchsucht.");
@@ -1566,7 +1566,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_CONFIRM_DELETE_PERMANENTLY_PARTS_MOVE, "%s ausgewählte Objekte endgültig löschen? Das kann nicht rückgängig gemacht werden. Abschnitte der Geschichte unterhalb eines gelöschten Abschnitts rücken zu dessen übergeordnetem Abschnitt auf.");
         setValue(M_L.MSG_PLANNER_RUN, "Geplante Szene %d von %d: %s");
         setValue(M_L.MSG_PLANNER_RUN_SUMMARIES, "Geplante Szene %d von %d: Zusammenfassungen");
-        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "Die Szenen können nicht automatisch geschrieben werden, diese Schritte nach einem Teil warten auf Sie: %s. Lassen Sie das Buch in der automatischen Annotation die Notizen ohne Rückfrage hinzufügen und die Überarbeitung anwenden, oder schalten Sie sie aus.");
+        setValue(M_L.MSG_PLANNER_RUN_WAITS_FOR_AUTHOR, "Die Szenen können nicht automatisch geschrieben werden, diese Schritte nach einem Teil warten auf dich: %s. Lass das Buch in der automatischen Annotation die Notizen ohne Rückfrage hinzufügen und die Überarbeitung anwenden, oder schalte sie aus.");
         setValue(M_L.MSG_PLANNER_RUN_NOTHING, "Alle Szenen des Planers sind erledigt.");
         setValue(M_L.MSG_PLANNER_RUN_BUSY, "Die geplanten Szenen dieses Buches werden bereits geschrieben.");
         setValue(M_L.MSG_PLANNER_RUN_FINISHED, "Geplante Szenen geschrieben: %d.");
@@ -1574,7 +1574,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_PLANNER_RUN_FAILED, "Das Schreiben der geplanten Szene „%s“ ist fehlgeschlagen: %s (%d von %d geschrieben).");
         setValue(M_L.MSG_PLANNER_RUN_AFTER_PART_FAILED, "Was auf den Teil folgt, ist fehlgeschlagen.");
         setValue(M_L.MSG_PLANNER_RUN_STARTED, "%d geplante Szenen werden geschrieben; das Feld der Läufe zeigt den Fortschritt.");
-        setValue(M_L.MSG_PLANNER_RUN_INFO, "Die nicht erledigten Szenen werden in ihrer Reihenfolge geschrieben. Jede wird aus ihren Angaben generiert, dann läuft, was auf einen generierten Teil folgt (Annotation, Überarbeitung, Übersetzungen, Tracker, Audio, wie das Buch es eingestellt hat), die Szene wird als erledigt markiert und die nächste beginnt. Mit Zusammenfassungen wird der Text ohne Zusammenfassung, sobald er über der Grenze liegt, bis zum Ende eines Teils zusammengefasst; mindestens der neueste Text bleibt, wie er ist. Stoppen Sie es im Feld der Läufe; das Schließen der Seite stoppt es ebenfalls.");
+        setValue(M_L.MSG_PLANNER_RUN_INFO, "Die nicht erledigten Szenen werden in ihrer Reihenfolge geschrieben. Jede wird aus ihren Angaben generiert, dann läuft, was auf einen generierten Teil folgt (Annotation, Überarbeitung, Übersetzungen, Tracker, Audio, wie das Buch es eingestellt hat), die Szene wird als erledigt markiert und die nächste beginnt. Mit Zusammenfassungen wird der Text ohne Zusammenfassung, sobald er über der Grenze liegt, bis zum Ende eines Teils zusammengefasst; mindestens der neueste Text bleibt, wie er ist. Stoppe es im Feld der Läufe; das Schließen der Seite stoppt es ebenfalls.");
         setValue(M_L.MSG_PAGE_DOES_NOT_EXIST, "Es gibt noch keine Seite %s.");
         setValue(M_L.MSG_PAGE_EMPTY, "Diese Seite ist leer. Mit Bearbeiten schreibst du sie.");
         setValue(M_L.MSG_PAGE_CHANGED_BY_COMMAND, "Durch einen Befehl geändert (ein Agent oder der Plot-Assistent), nicht von dir im Editor");
@@ -1702,7 +1702,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_ANNOTATION_TEMPLATES, "Was die Annotation eines Treffers der Phrasen-Beobachtungsliste sagt. In der Notiz ist {{match}} der gefundene Text und {{phrase}} der Eintrag der Liste. Ein Eintrag ohne Vorlage bekommt eine eingebaute Notiz.");
         setValue(M_L.HELP_MASS_EXTENDED_API_ONLY, "Aktiviere „Nur in der erweiterten API“, damit die Bücher nicht in der Bücherliste der HTTP-API stehen (Programme sehen sie, wenn sie nach allen Büchern fragen), oder deaktiviere es, um sie wieder aufzulisten; dann hake die Bücher an. Bücher, an denen ein Agent arbeitet, sind ausgegraut und können nicht geändert werden.");
         setValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY, "Schreibt die nächsten nicht erledigten Szenen nacheinander, jede mit allem, was auf einen generierten Teil folgt");
-        setValue(M_L.HELP_PAUSE_MINUTES, "Pausieren im Bereich der Läufe lässt, was auf einen generierten Abschnitt folgt (und Automatisch schreiben des Planers), den laufenden Schritt beenden und vor dem nächsten warten. Nach so vielen Minuten geht es von selbst weiter; 0 wartet, bis Sie auf Fortsetzen klicken.");
+        setValue(M_L.HELP_PAUSE_MINUTES, "Pausieren im Bereich der Läufe lässt, was auf einen generierten Abschnitt folgt (und Automatisch schreiben des Planers), den laufenden Schritt beenden und vor dem nächsten warten. Nach so vielen Minuten geht es von selbst weiter; 0 wartet, bis du auf Fortsetzen klickst.");
         setValue(M_L.HELP_VISIBLE_TO_ASSISTANTS, "Befehle, Agenten und der Plot-Assistent können diese Seite lesen und ändern. Schalte es für eine Seite aus, die nur du sehen sollst.");
         setValue(M_L.HELP_GLOBAL_NOTES, "Deine Notizen, neben allem, was du gerade tust");
         setValue(M_L.HELP_INSERT_IMAGE_INTO_TEXT, "%s: zum Einfügen in den Text klicken");
@@ -1712,9 +1712,9 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LORE_SECTIONS, "Den Inhalt in benannte Abschnitte mit eigener Inhaltseinstufung teilen. Ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge.");
         setValue(M_L.HELP_LORE_ENTRY_RATING, "Wie explizit der ganze Eintrag ist. Ein Modell mit niedrigerer Grenze der Inhaltseinstufung bekommt den Eintrag nie.");
         setValue(M_L.HELP_ACTIVATION_PREVIEW_LIMIT, "Zeigt, was ein Modell mit dieser Grenze der Inhaltseinstufung bekommt; leer: alles.");
-        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Welche Befehle jede Art von Agent erhalten kann. Einem Agenten werden nur die Befehle seiner Art angeboten, die seine eigene Liste erlaubt. Ein an- oder abgewählter Befehl bleibt so, wie Sie ihn eingestellt haben, auch wenn seine Erweiterung erneut installiert wird; die Schaltfläche zum Zurücksetzen stellt den Standard wieder her.");
+        setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Welche Befehle jede Art von Agent erhalten kann. Einem Agenten werden nur die Befehle seiner Art angeboten, die seine eigene Liste erlaubt. Ein an- oder abgewählter Befehl bleibt so, wie du ihn eingestellt hast, auch wenn seine Erweiterung erneut installiert wird; die Schaltfläche zum Zurücksetzen stellt den Standard wieder her.");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Die Agenten eines Buches. Standardmäßig alle Befehle.");
-        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Die Agenten eines Lorebooks, die keine Geschichte haben. Standardmäßig die Befehle der Lorebooks und der Erweiterungen, die mit Lorebooks arbeiten; wählen Sie weitere an, die sie ohne Geschichte nutzen können, etwa Namensgeneratoren.");
+        setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Die Agenten eines Lorebooks, die keine Geschichte haben. Standardmäßig die Befehle der Lorebooks und der Erweiterungen, die mit Lorebooks arbeiten; wähle weitere an, die sie ohne Geschichte nutzen können, etwa Namensgeneratoren.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");
@@ -2132,16 +2132,16 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_LLM, "Führt das Lorebook `from` mit dem Lorebook `lorebook` zusammen: jeder Eintrag von `from` wandert nach `lorebook` (die Einträge bleiben, wie sie sind: führe Doppelte danach mit merge-lore-entries zusammen), die Unterbücher von `from` werden Unterbücher von `lorebook`, und `from` wird aus den Lorebooks genommen, die es hatten, und gelöscht (in den Papierkorb). Das Wurzel-Lorebook kann nicht `from` sein. Ändert das Buch; der Nutzer wird um Bestätigung gebeten, ein Agent folgt seinem destruktiven Modus.");
         setValue(M_L.DESC_COMMAND_MERGE_LOREBOOKS_RETURN, "JSON mit dem zusammengeführten Lorebook (handle, Nummer, name, subbooks), dem gelöschten (deleted, deletedName) und der Zahl der verschobenen Einträge");
         setValue(M_L.DESC_COMMAND_SET_LORE_SECTION, "Setzt den Text eines Abschnitts eines Lore-Eintrags oder fügt den Abschnitt hinzu. Parameter: entry (Handle), section, content, rating, position.");
-        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "Der Inhalt eines Eintrags ist eine Liste benannter Abschnitte mit je einer Inhaltseinstufung; ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge (/get-lore-entry listet die, die Sie sehen). Setzt den Text des Abschnitts `section` auf `content` oder fügt einen Abschnitt dieses Namens hinzu. `rating` (GENERAL, MATURE, EXPLICIT; weggelassen: bleibt, für einen neuen allgemein) stuft ihn ein; ein Abschnitt ist nie niedriger eingestuft als sein Eintrag und sein Lorebook, und Sie können keinen über Ihrer eigenen Grenze einstufen. `position` (ab 1, unter den Abschnitten, die Sie sehen) setzt ihn vor diesen; ein neuer Abschnitt kommt nach den letzten, den Sie sehen. Ändert das Buch.");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SECTION_LLM, "Der Inhalt eines Eintrags ist eine Liste benannter Abschnitte mit je einer Inhaltseinstufung; ein ausgelöster Eintrag gibt einem Modell die Abschnitte, die es bekommen darf, in ihrer Reihenfolge (/get-lore-entry listet die, die du siehst). Setzt den Text des Abschnitts `section` auf `content` oder fügt einen Abschnitt dieses Namens hinzu. `rating` (GENERAL, MATURE, EXPLICIT; weggelassen: bleibt, für einen neuen allgemein) stuft ihn ein; ein Abschnitt ist nie niedriger eingestuft als sein Eintrag und sein Lorebook, und du kannst keinen über deiner eigenen Grenze einstufen. `position` (ab 1, unter den Abschnitten, die du siehst) setzt ihn vor diesen; ein neuer Abschnitt kommt nach dem letzten, den du siehst. Ändert das Buch.");
         setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION, "Benennt einen Abschnitt eines Lore-Eintrags um. Parameter: entry (Handle), section, name.");
         setValue(M_L.DESC_COMMAND_RENAME_LORE_SECTION_LLM, "Gibt dem Abschnitt `section` des Eintrags den Namen `name`, den kein anderer Abschnitt des Eintrags haben darf. Ändert das Buch.");
         setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION, "Löscht einen Abschnitt eines Lore-Eintrags. Parameter: entry (Handle), section.");
         setValue(M_L.DESC_COMMAND_DELETE_LORE_SECTION_LLM, "Löscht den Abschnitt `section` des Eintrags und seinen Text; die anderen Abschnitte bleiben. Fragt zuerst den Benutzer. Ändert das Buch.");
-        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "JSON mit dem Eintrag (handle, name), den Abschnitten, die Sie sehen, und den Problemen seines Textes, falls es welche gibt");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_RETURN, "JSON mit dem Eintrag (handle, name), den Abschnitten, die du siehst, und den Problemen seines Textes, falls es welche gibt");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_PARAM, "Der Name des Abschnitts");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_CONTENT_PARAM, "Der Text des Abschnitts (eine Vorlage, wie der Inhalt eines Eintrags)");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE oder EXPLICIT; leer behält die Einstufung");
-        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Den Abschnitt vor den an dieser Stelle setzen (ab 1, unter den Abschnitten, die Sie sehen)");
+        setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Den Abschnitt vor den an dieser Stelle setzen (ab 1, unter den Abschnitten, die du siehst)");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "Der neue Name des Abschnitts");
     }
 }

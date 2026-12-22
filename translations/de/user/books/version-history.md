@@ -5,21 +5,21 @@ order: 85
 
 # Versionsverlauf eines Abschnitts
 
-Jedes Mal, wenn sich der Text eines Abschnitts ändert, bewahrt Marginalia den Text, den er vorher hatte. Du kannst dir die früheren Versionen eines Abschnitts ansehen,
-sehen, was sich zwischen ihnen geändert hat, eine davon wiederherstellen, einer Version einen Namen geben, damit sie nie verloren geht, und im alten Text suchen.
+Jedes Mal, wenn sich der Text eines Abschnitts ändert, bewahrt Marginalia den bisherigen Text auf. Du kannst dir frühere Versionen eines Abschnitts ansehen,
+nachvollziehen, was sich zwischen ihnen geändert hat, eine Version wiederherstellen, einer Version einen Namen geben, damit sie nie verloren geht, und den alten Text durchsuchen.
 
-Ein Abschnitt wird geändert durch das Modell, das ihn schreibt (die erste Generierung, **Neu generieren**, **Variante**, [**Überarbeiten**](story-editor.md#redrafting-a-part)),
-durch dich (**Bearbeiten** und **Speichern**), durch eine Massenaktion (**Suchen und Ersetzen**, ein Import, ein Befehl), durch einen
+Ein Abschnitt wird verändert durch das Modell, das ihn schreibt (die erste Generierung, **Neu generieren**, **Variante**, [**Überarbeiten**](story-editor.md#redrafting-a-part)),
+durch dich (**Bearbeiten** und **Speichern**), durch eine Massenaktion (**Suchen und Ersetzen**, einen Import, einen Befehl), durch einen
 [Agenten](../agents.md), durch eine [Erweiterung](../extensions/index.md), durch das [Zusammenführen](story-editor.md#merging-a-part-into-the-previous-one)
-zweier Abschnitte und durch das Zurücksetzen auf eine Version. Jede dieser Änderungen erzeugt eine **Version** mit Zeitpunkt und Urheber:
+zweier Abschnitte und durch das Wiederherstellen einer Version. Jede dieser Änderungen erzeugt eine **Version** mit Zeitpunkt und Urheber:
 
 | Quelle | |
 |---|---|
-| **Generiert**, **Neu generiert**, **Überarbeitet** | Ein Modell hat den Text geschrieben. Die Version nennt Modell und Protokoll und behält die Begründung, die dazu gehörte. |
-| **Autor** | Du hast den Text eingegeben. Eine Änderung durch einen Befehl, eine Massenaktion, einen Import oder einen Agenten vermerkt die Zeile der Version (ein Agent ist markiert). |
+| **Generiert**, **Neu generiert**, **Überarbeitet** | Ein Modell hat den Text geschrieben. Die Version nennt Modell und Protokoll und behält die Überlegungen (Reasoning), die dazugehörten. |
+| **Autor** | Du hast den Text getippt. Eine Änderung durch einen Befehl, eine Massenaktion, einen Import oder einen Agenten wird in der Zeile der Version vermerkt (ein Agent ist gekennzeichnet). |
 | **Erweiterung** | Eine Erweiterung hat den Text geändert. |
-| **Zusammengeführt** | Der Text eines Abschnitts, der in diesen hinein zusammengeführt wurde. |
-| **Wiederhergestellt** | Eine Version, die obenauf zurückgesetzt wurde, eine Kopie der Version, die sie nennt. |
+| **Zusammengeführt** | Der Text eines Abschnitts, der mit diesem zusammengeführt wurde. |
+| **Wiederhergestellt** | Eine Version, die obenauf wiederhergestellt wurde, eine Kopie der Version, die sie nennt. |
 | **Gespeicherte Version** | Eine Version, die du von Hand mit einem Namen gespeichert hast. |
 
 Der Verlauf ist keine zweite Kopie des Buchs. Die Versionen werden getrennt von den Abschnitten gespeichert, sodass ein langer Verlauf die Geschichte
@@ -29,40 +29,41 @@ nicht langsamer macht, und ein Buch, das exportiert, veröffentlicht oder im Vie
 
 ## Den Verlauf ansehen
 
-Wähle **Verlauf** im Menü (☰) des Abschnitts. Die Zahl in Klammern ist die Anzahl der Versionen des Abschnitts. (Der Eintrag wird nicht angeboten, während der Text des Abschnitts bearbeitet wird, und auch nicht für einen Abschnitt, der noch nicht gespeichert ist.)
+Wähle **Verlauf** im Menü (☰) des Abschnitts. Die Zahl in Klammern gibt an, wie viele Versionen der Abschnitt hat. (Der Eintrag wird
+nicht angeboten, solange der Text des Abschnitts bearbeitet wird, und auch nicht für einen Abschnitt, der noch nicht gespeichert ist.)
 
 ![Das Menü eines Abschnitts mit dem Eintrag Verlauf](../../images/history-part-menu.png)
 
-![Der Verlauf eines Abschnitts: die Versionen links, die ausgewählte Version mit den Änderungen rechts](../../images/history-dialog.png)
+![Der Verlauf eines Abschnitts: links die Versionen, rechts die ausgewählte Version mit den Änderungen](../../images/history-dialog.png)
 
-Die Liste links zeigt die neueste Version oben. Jede Zeile enthält den Zeitpunkt, die Quelle, die Anzahl der Wörter und den
+In der Liste links steht die neueste Version oben. Jede Zeile zeigt den Zeitpunkt, die Quelle, die Anzahl der Wörter und den
 Namen der Version, falls sie einen hat; die neueste Version ist mit **Aktuell** markiert: Sie ist der Text, den der Abschnitt jetzt hat. Klicke auf eine Zeile,
-um diese Version rechts zu sehen. Oberhalb des Textes wählst du, womit sie verglichen wird:
+um diese Version rechts zu sehen. Über dem Text wählst du, womit sie verglichen wird:
 
 | | |
 |---|---|
-| **Vorherige Version** | Die Änderungen gegenüber der Version davor, Wort für Wort. |
-| **Aktueller Text** | Die Änderungen gegenüber dem Text des Abschnitts jetzt. |
+| **Vorherige Version** | Die Änderungen gegenüber der davorliegenden Version, Wort für Wort. |
+| **Aktueller Text** | Die Änderungen gegenüber dem Text, den der Abschnitt jetzt hat. |
 | **Nur Text** | Der Text, wie er war, ohne Vergleich. |
 
-Eine Version, die ein Modell geschrieben hat, zeigt ihre Begründung in einem Block, den du aufklappen kannst. Eine **Wiederhergestellte** Version sagt, welche Version sie
-als Kopie enthält.
+Bei einer Version, die ein Modell geschrieben hat, zeigt ein aufklappbarer Block die Überlegungen (Reasoning). Eine **Wiederhergestellt**-Version nennt, von welcher Version sie
+eine Kopie ist.
 
-Auf dem Handy füllt der Dialog den Bildschirm: Die Versionen sind Karten oberhalb der ausgewählten Version, und nichts benötigt die Maus.
+Auf dem Smartphone füllt der Dialog den Bildschirm: Die Versionen erscheinen als Karten über der ausgewählten Version, und es wird keine Maus benötigt.
 
 <a id="putting-a-version-back"></a>
 
-## Eine Version zurücksetzen
+## Eine Version zurückholen
 
-Es gibt zwei Wege, die sich darin unterscheiden, was mit den später entstandenen Versionen geschieht:
+Es gibt zwei Wege, und sie unterscheiden sich darin, was mit den nachfolgenden Versionen geschieht:
 
 | | |
 |---|---|
-| **Obenauf wiederherstellen** | Der Text der gewählten Version wird wieder der Text des Abschnitts, als neue **Wiederhergestellte** Version ganz oben. Nichts geht verloren: Die dazwischenliegenden Versionen bleiben in der Liste. Verwende es, um eine frühere Formulierung zurückzuholen. |
-| **Bis hierher zurücksetzen** | Der Abschnitt geht zur gewählten Version zurück, und **alle neueren Versionen wandern in den Papierkorb** des Verlaufs (du wirst gefragt und erfährst, wie viele es sind). Sie können aus dem Papierkorb wieder geholt werden. Verwende es, um eine ganze Reihe von Änderungen rückgängig zu machen. |
+| **Obenauf wiederherstellen** | Der Text der gewählten Version wird wieder zum Text des Abschnitts, und zwar als neue **Wiederhergestellt**-Version ganz oben. Nichts geht verloren: Die dazwischenliegenden Versionen bleiben in der Liste. Nutze es, um eine frühere Formulierung zurückzuholen. |
+| **Bis hierher zurücksetzen** | Der Abschnitt geht zur gewählten Version zurück, und **alle neueren Versionen kommen in den Papierkorb** des Verlaufs (du wirst gefragt und erfährst, wie viele es sind). Sie können wieder aus dem Papierkorb geholt werden. Nutze es, um eine ganze Reihe von Änderungen rückgängig zu machen. |
 
-Beides ändert den Abschnitt so, wie es eine Bearbeitung tut: Die [Zusammenfassungen](summaries.md), die den alten Text beschreiben, werden veraltet, und
-Marginalia sagt, wie viele es sind, und der Abschnitt gilt als bearbeitet. Die Geschichte zeigt den wiederhergestellten Text sofort an.
+Beides verändert den Abschnitt wie eine Bearbeitung: Die [Zusammenfassungen](summaries.md), die den alten Text beschreiben, gelten als veraltet,
+Marginalia nennt dir, wie viele es sind, und der Abschnitt gilt als bearbeitet. Die Geschichte zeigt den wiederhergestellten Text sofort an.
 
 <a id="naming-a-version"></a>
 
@@ -70,22 +71,27 @@ Marginalia sagt, wie viele es sind, und der Abschnitt gilt als bearbeitet. Die G
 
 Eine Version mit Namen ist eine **gespeicherte Version**, und der Verlauf entfernt sie nie von selbst.
 
-- **Version speichern** im Dialog speichert den Text, den der Abschnitt jetzt hat, unter einem Namen, den du vergibst.
-- **Bezeichnung …** gibt einer vorhandenen Version einen Namen oder ändert bzw. entfernt ihn.
+- **Version speichern** im Dialog speichert den Text, den der Abschnitt jetzt hat, mit einem Namen, den du vergibst.
+- **Bezeichnung …** gibt einer vorhandenen Version einen Namen oder ändert oder entfernt ihn.
 
-Verwende es, bevor du etwas Riskantes ausprobierst: *der Entwurf, der dem Lektor gefiel*, *vor dem Schnitt des Duells*.
+Nutze es, bevor du etwas Riskantes ausprobierst: *der Entwurf, der der Lektorin gefiel*, *vor der Kürzung des Duells*.
 
 <a id="deleting-versions"></a>
 
 ## Versionen löschen
 
-- **Löschen** verschiebt eine Version in den **Papierkorb des Verlaufs**. Setze **Gelöschte Versionen anzeigen**, um den Papierkorb zu sehen (die Zeilen sind ausgegraut); **Aus dem Papierkorb holen** setzt eine Version zurück an ihren Platz in der Liste, und **Endgültig löschen** entfernt eine für immer. Die neueste Version kann nicht gelöscht werden: Sie ist der Text des Abschnitts.
+- **Löschen** legt eine Version in den **Papierkorb des Verlaufs**. Setze einen Haken bei **Gelöschte Versionen anzeigen**, um den Papierkorb zu sehen (die Zeilen sind
+  ausgegraut); **Aus dem Papierkorb holen** setzt eine Version an ihren früheren Platz in der Liste zurück, und **Delete permanently** entfernt eine endgültig.
+  Die neueste Version kann nicht gelöscht werden: Sie ist der Text des Abschnitts.
 - **Papierkorb leeren** löscht alles im Papierkorb endgültig.
-- **Verlauf löschen** löscht alle Versionen des Abschnitts außer der aktuellen, endgültig. Der Dialog sagt, wie viele Versionen wegfallen und wie viel Platz sie belegen. **Gespeicherte Versionen und die erste generierte Version behalten** (zu Beginn angehakt) behält die, die du benannt hast, und das Erste, was das Modell für den Abschnitt geschrieben hat.
+- **Verlauf löschen** löscht alle Versionen des Abschnitts außer der aktuellen endgültig. Der Dialog nennt, wie viele Versionen entfernt werden und
+  wie viel Platz sie belegen. **Gespeicherte Versionen und die erste generierte Version behalten** (zunächst angehakt) behält die Versionen, die du benannt hast,
+  und das Erste, was das Modell für den Abschnitt geschrieben hat.
 
-![Was Verlauf löschen gleich entfernen wird](../../images/history-clear.png)
+![Was Verlauf löschen gleich löschen wird](../../images/history-clear.png)
 
-Das Einstellungsmenü (⚙) der Geschichte hat dasselbe für das ganze Buch: **Verlauf des Buchs löschen** und **Papierkorb des Verlaufs leeren**.
+Das Einstellungsmenü (⚙) der Geschichte bietet dasselbe für das ganze Buch: **Verlauf des Buchs löschen** und **Empty trash of the
+history**.
 
 ![Das Einstellungsmenü der Geschichte mit den Aktionen für den Verlauf des Buchs](../../images/history-menu.png)
 
@@ -93,42 +99,59 @@ Das Einstellungsmenü (⚙) der Geschichte hat dasselbe für das ganze Buch: **V
 
 ## Wie viele Versionen aufbewahrt werden
 
-Ein Abschnitt behält **50 Versionen**, sofern keine Grenze etwas anderes festlegt. Würde eine neue Version eine zu viel sein, entfernt der Verlauf zuerst die älteste Version im Papierkorb und danach die älteste Version, die nicht im Papierkorb liegt. Versionen im Papierkorb zählen zur Grenze, bis sie endgültig entfernt sind. Drei Versionen werden nie entfernt: die neueste, die benannten und das Erste, was das Modell für den Abschnitt generiert hat (auch sie zählen nicht zur Grenze).
+Ein Abschnitt behält **50 Versionen**, sofern keine Begrenzung etwas anderes vorgibt. Wenn eine neue Version eine zu viel wäre, entfernt der Verlauf
+zuerst die älteste Version im Papierkorb und danach die älteste Version, die nicht im Papierkorb liegt. Versionen im Papierkorb
+zählen zur Begrenzung, bis sie endgültig entfernt werden. Drei Versionen werden nie entfernt: die neueste, die mit einem Namen und
+das Erste, was das Modell für den Abschnitt generiert hat (sie zählen auch nicht zur Begrenzung).
 
-Die Grenze lässt sich auf vier Ebenen festlegen, und **die strengste gewinnt**:
+Die Begrenzung lässt sich auf vier Ebenen festlegen, und **die strengste gilt**:
 
 | Ebene | Wo |
 |---|---|
-| Das Buch | **Versionen je Abschnitt aufbewahrt** auf dem Reiter [Über](managing-books.md#the-about-tab) des Buchs. |
-| Die Ordner | **Aufbewahrte Versionen je Abschnitt** in den [Einstellungen des Ordners](folders.md#folder-settings); die Ordner oberhalb des Buchs werden alle berücksichtigt. |
-| Du | **Aufbewahrte Versionen je Abschnitt** im Reiter [Einstellungen](../account.md). |
-| Der Administrator | Die [Berechtigung](../administration/permissions.md) **Versionsverlauf**, eine Obergrenze für den Benutzer. |
+| Das Buch | **Aufbewahrte Versionen je Abschnitt** im Tab [About](managing-books.md#the-about-tab) des Buchs. |
+| Die Ordner | **Aufbewahrte Versionen je Abschnitt** in den [Einstellungen des Ordners](folders.md#folder-settings); alle Ordner oberhalb des Buchs werden berücksichtigt. |
+| Du | **Aufbewahrte Versionen je Abschnitt** im Tab [Settings](../account.md). |
+| Der Administrator | Die [Berechtigung](../administration/permissions.md) **Version history**, eine Obergrenze für den Benutzer. |
 
-Ein leeres Feld bedeutet, dass diese Ebene keine Grenze setzt. **0** behält gar keinen Verlauf (die vorhandenen Versionen bleiben, bis du sie löschst, aber es kommt nichts Neues hinzu). Das Feld zeigt als Hinweis die Grenze, die es erbt, und welche Ebene sie festlegt, zum Beispiel *Auf 20 durch den Ordner „Romane“ begrenzt*. Ein Buch kann eine Grenze nicht über eine darüberliegende hinaus anheben.
+Ein leeres Feld bedeutet, dass diese Ebene keine Begrenzung setzt. **0** bewahrt gar keinen Verlauf auf (die vorhandenen Versionen bleiben, bis du sie
+löschst, aber es kommt nichts Neues hinzu). Das Feld zeigt als Hinweis die Begrenzung, die es erbt, und welche Ebene sie setzt, zum
+Beispiel *Auf 20 begrenzt durch den Ordner „Novels“*. Ein Buch kann eine darüber gesetzte Begrenzung nicht erhöhen.
 
 <a id="searching-the-old-text"></a>
 
-## Im alten Text suchen
+## Den alten Text durchsuchen
 
-Die üblichen Suchen betrachten nur den aktuellen Text, sodass ein alter Satz, den du geändert hast, keinen Abschnitt auftauchen lässt. Um ihn zu finden, setze **Versionen einbeziehen** (zu Beginn aus, und nicht gemerkt, damit dich eine Suche nie mit altem Text überrascht):
+Die Hauptsuchen betrachten nur den aktuellen Text, sodass ein alter Satz, den du geändert hast, einen Abschnitt nicht als Treffer erscheinen lässt. Um ihn zu finden,
+setze einen Haken bei **Versionen einbeziehen** (zunächst aus und nicht gespeichert, damit dich eine Suche nie mit altem Text überrascht):
 
-- in der [erweiterten Suche der Bücher](managing-books.md#advanced-search): Ein Buch wird gefunden, wenn eine frühere Version eines seiner Abschnitte die Wörter enthält;
-- in der Suche der [Verzweigungsansicht](branches-and-story-tree.md#searching-all-branches): Ein Abschnitt, der die Wörter nur in einer früheren Version hat, wird markiert, der Treffer lautet *Gefunden in der Version vom 12.10.2026 14:05 (Generiert)*, und **Im Verlauf anzeigen** öffnet den Verlauf des Abschnitts an dieser Version.
+- in der [erweiterten Suche der Bücher](managing-books.md#advanced-search): Ein Buch wird gefunden, wenn eine frühere Version
+  eines seiner Abschnitte die Wörter enthält;
+- in der Suche der [Zweigansicht](branches-and-story-tree.md#searching-all-branches): Ein Abschnitt, der die Wörter nur in einer früheren Version hat, wird
+  markiert, der Treffer lautet *Gefunden in der Version vom 12 Oct 2026 14:05 (Generiert)*, und **Im Verlauf anzeigen** öffnet den Verlauf des
+  Abschnitts bei dieser Version.
 
 ![Ein Abschnitt, der über eine frühere Version gefunden wurde](../../images/history-search.png)
 
-Ein Agent kann dasselbe mit dem Befehl `search-parts` und seiner Option `includeVersions` tun; jeder Treffer sagt dann, aus welcher Version er stammt. Versionen im Papierkorb werden nicht durchsucht, und **Suchen und Ersetzen** verändert nie eine Version.
+Ein Agent kann dasselbe mit dem Befehl `search-parts` und seiner Option `includeVersions` tun; jeder Treffer nennt dann, aus welcher Version
+er stammt. Versionen im Papierkorb werden nicht durchsucht, und **Suchen und Ersetzen** ändert nie eine Version.
 
 <a id="backups-copies-and-the-trash"></a>
 
-## Sicherungen, Kopien und der Papierkorb
+## Backups, Kopien und der Papierkorb
 
-- Eine [Buchsicherung](backups.md#the-history-of-the-parts) kann den Verlauf mitnehmen (**Versionsverlauf einbeziehen**, zu Beginn nicht angehakt, weil er groß werden kann). Das Wiederherstellen einer solchen Sicherung, als Buch oder als Kopie, bringt die Versionen mit ihren Namen und dem Papierkorb zurück. Eine Sicherung ohne ihn gibt jedem Abschnitt eine erste Version.
-- Ein [Duplikat eines Buchs](managing-books.md#cloning-a-book) beginnt mit einem eigenen Verlauf: eine Version je Abschnitt, aus dem Text, mit dem es kopiert wurde.
-- Das Löschen eines Abschnitts oder eines Buchs nimmt dessen Versionen mit; sie liegen im [Papierkorb](../trash.md), solange der Abschnitt dort liegt, und werden mit ihm endgültig gelöscht.
-- Wenn ein Abschnitt in den vorherigen zusammengeführt wird, wird der Verlauf des zusammengeführten Abschnitts entfernt; der Text erscheint im Verlauf des verbleibenden Abschnitts als **Zusammengeführt**-Version.
+- Ein [Buch-Backup](backups.md#the-history-of-the-parts) kann den Verlauf mitnehmen (**Versionsverlauf einbeziehen**,
+  zunächst nicht angehakt, weil er groß sein kann). Das Wiederherstellen eines solchen Backups, als Buch oder als Kopie, bringt die Versionen zurück,
+  mit ihren Namen und dem Papierkorb. Ein Backup ohne Verlauf gibt jedem Abschnitt eine erste Version.
+- Ein [Duplikat eines Buchs](managing-books.md#cloning-a-book) beginnt seinen eigenen Verlauf: eine Version je Abschnitt, aus dem Text, mit dem er kopiert wurde.
+- Wird ein Abschnitt oder ein Buch gelöscht, gehen seine Versionen mit; sie liegen im [Papierkorb](../trash.md), solange der Abschnitt dort liegt, und
+  werden mit ihm endgültig gelöscht.
+- Wird ein Abschnitt mit dem vorherigen zusammengeführt, wird der Verlauf des zusammengeführten Abschnitts entfernt; der Text erscheint im Verlauf
+  des bestehenden Abschnitts als **Zusammengeführt**-Version.
 <a id="books-from-before-the-history"></a>
 
 ## Bücher aus der Zeit vor dem Verlauf
 
-Als Marginalia aktualisiert wurde, erhielt jeder Teil, der bereits existierte, seine ersten Fassungen: Ein Teil, den ein Modell geschrieben hat, beginnt mit einer **Generiert**-Fassung des Textes, so wie das Modell ihn geschrieben hat (mit seiner Begründung und dem verwendeten Modell), und hat eine **Autor**-Fassung, wenn du ihn seitdem bearbeitet hast; jeder andere Teil beginnt mit einer **Autor**-Fassung. Die früheren Bearbeitungen dieser Teile sind nicht bekannt und stehen nicht in der Liste.
+Als Marginalia aktualisiert wurde, haben alle bereits vorhandenen Abschnitte ihre ersten Versionen erhalten: Ein Abschnitt, den ein Modell geschrieben hat, beginnt mit einer
+**Generiert**-Version des Textes, so wie das Modell ihn geschrieben hat (mit seinem Reasoning und dem verwendeten Modell), und hat eine **Autor**-Version,
+wenn du ihn seitdem bearbeitet hast; jeder andere Abschnitt beginnt mit einer **Autor**-Version. Die früheren Bearbeitungen dieser Abschnitte
+sind nicht bekannt und stehen nicht in der Liste.

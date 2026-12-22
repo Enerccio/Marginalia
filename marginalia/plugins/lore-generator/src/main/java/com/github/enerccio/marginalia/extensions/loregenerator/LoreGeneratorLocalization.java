@@ -445,7 +445,7 @@ public class LoreGeneratorLocalization extends PluginLocalizationBundle {
         zh(GENERATION_PROMPTS_HINT, "设定生成器窗口提供的提示词。更改会在保存设置时保存。");
         fr(GENERATION_PROMPTS_HINT, "Les prompts proposés par la fenêtre du générateur de lore. Les modifications sont enregistrées quand vous enregistrez les paramètres.");
         es(GENERATION_PROMPTS_HINT, "Los prompts que ofrece la ventana del generador de lore. Los cambios se guardan al guardar los ajustes.");
-        de(GENERATION_PROMPTS_HINT, "Die Prompts, die das Fenster des Lore-Generators anbietet. Änderungen werden gespeichert, wenn Sie die Einstellungen speichern.");
+        de(GENERATION_PROMPTS_HINT, "Die Prompts, die das Fenster des Lore-Generators anbietet. Änderungen werden gespeichert, wenn du die Einstellungen speicherst.");
         ko(GENERATION_PROMPTS_HINT, "로어 생성기 창에서 제공하는 프롬프트입니다. 변경 내용은 설정을 저장할 때 저장됩니다.");
         it(GENERATION_PROMPTS_HINT, "I prompt offerti dalla finestra del generatore di lore. Le modifiche vengono salvate quando salvi le impostazioni.");
 

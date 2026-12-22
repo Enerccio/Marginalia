@@ -75,6 +75,14 @@ LANGUAGES = {
 }
 CJK = {'ja', 'ko', 'zh'}
 
+# rules of one language, added to the rules of the system prompt: every page is translated in chunks by separate requests, so what
+# must be the same in the whole manual (the form of address) has to be said here
+LANGUAGE_RULES = {
+    'de': 'Address the reader informally with "du" (du, dich, dir, dein; imperatives like "Klicke", "Öffne", "Wähle"), written in lower case inside a '
+          'sentence, everywhere, in tables, notes and headings too. Never use the formal "Sie", "Ihnen", "Ihr" for the reader. A label from the glossary '
+          'is copied as it is, even when it uses "Sie".',
+}
+
 # what is translated: manual/index.md and everything under manual/user (the developer manual stays English)
 def source_pages():
     pages = []
@@ -483,7 +491,7 @@ original text afterwards. A placeholder inside a sentence may move when the gram
 of a label in {name}, use exactly that text, because the screens of the application show it. A label that is not in the glossary stays in English.
 6. Write natural, clear documentation prose in {name} for readers who write fiction, not programmers; keep the tone of the source. Keep terms consistent \
 inside the text. Do not add, remove or reorder content.
-7. The text you get can be one part of a longer page: translate only what you are given, and do not add front matter or a title that is not there.{glossary}"""
+7. The text you get can be one part of a longer page: translate only what you are given, and do not add front matter or a title that is not there.{rules}{glossary}"""
 
 
 def system_prompt(lang, chunk):
@@ -492,7 +500,8 @@ def system_prompt(lang, chunk):
     if gl:
         block = '\n\nGlossary (English label -> text on the screens in %s):\n%s' % (
             LANGUAGES[lang][0], '\n'.join('%s -> %s' % (k, ' / '.join(v)) for k, v in gl.items()))
-    return SYSTEM.format(name=LANGUAGES[lang][0], glossary=block)
+    rules = '\n8. ' + LANGUAGE_RULES[lang] if lang in LANGUAGE_RULES else ''
+    return SYSTEM.format(name=LANGUAGES[lang][0], rules=rules, glossary=block)
 
 
 def call_claude(system, text, model, effort, timeout):

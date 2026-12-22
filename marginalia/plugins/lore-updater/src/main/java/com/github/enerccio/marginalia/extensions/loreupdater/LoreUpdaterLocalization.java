@@ -165,7 +165,7 @@ public class LoreUpdaterLocalization extends PluginLocalizationBundle {
         zh(CHOOSE_A_MODEL_FOR_THE_READING, "请在此标签页的设置中为阅读选择模型，或为本书设置模型");
         fr(CHOOSE_A_MODEL_FOR_THE_READING, "Choisissez un modèle pour la lecture dans les paramètres de l'onglet, ou donnez un modèle au livre");
         es(CHOOSE_A_MODEL_FOR_THE_READING, "Elija un modelo para la lectura en los ajustes de la pestaña o asigne un modelo al libro");
-        de(CHOOSE_A_MODEL_FOR_THE_READING, "Wählen Sie in den Einstellungen des Tabs ein Modell für das Lesen oder geben Sie dem Buch ein Modell");
+        de(CHOOSE_A_MODEL_FOR_THE_READING, "Wähle in den Einstellungen des Tabs ein Modell für das Lesen oder gib dem Buch ein Modell");
         ko(CHOOSE_A_MODEL_FOR_THE_READING, "탭 설정에서 읽기용 모델을 고르거나 책에 모델을 지정하세요");
         it(CHOOSE_A_MODEL_FOR_THE_READING, "Scegli un modello per la lettura nelle impostazioni della scheda, oppure assegna un modello al libro");
 
@@ -205,7 +205,7 @@ public class LoreUpdaterLocalization extends PluginLocalizationBundle {
         zh(D_PARTS_ARE_LEFT_TO_READ, "还有 %d 个部分未读：请再次阅读故事");
         fr(D_PARTS_ARE_LEFT_TO_READ, "Il reste %d parties à lire : relancez la lecture de l'histoire");
         es(D_PARTS_ARE_LEFT_TO_READ, "Quedan %d partes por leer: vuelva a leer la historia");
-        de(D_PARTS_ARE_LEFT_TO_READ, "%d Teile sind noch zu lesen: lesen Sie die Geschichte erneut");
+        de(D_PARTS_ARE_LEFT_TO_READ, "%d Teile sind noch zu lesen: lies die Geschichte erneut");
         ko(D_PARTS_ARE_LEFT_TO_READ, "읽을 파트가 %d개 남았습니다. 스토리를 다시 읽으세요");
         it(D_PARTS_ARE_LEFT_TO_READ, "Restano %d parti da leggere: rileggi la storia");
 
@@ -325,7 +325,7 @@ public class LoreUpdaterLocalization extends PluginLocalizationBundle {
         zh(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "本书中还没有任何条目有版本。请在上方选择一个，或在设定标签页的条目中保留版本，或让模型阅读故事。");
         fr(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "Aucune entrée n'a encore de versions dans ce livre. Choisissez-en une ci-dessus, gardez des versions depuis une entrée de l'onglet Lore, ou laissez le modèle lire l'histoire.");
         es(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "Ninguna entrada tiene versiones en este libro todavía. Elija una arriba, guarde versiones desde una entrada de la pestaña Lore o deje que el modelo lea la historia.");
-        de(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "Noch kein Eintrag hat Versionen in diesem Buch. Wählen Sie oben einen, führen Sie Versionen von einem Eintrag im Lore-Tab aus, oder lassen Sie das Modell die Geschichte lesen.");
+        de(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "Noch kein Eintrag hat Versionen in diesem Buch. Wähle oben einen, führe Versionen von einem Eintrag im Lore-Tab aus, oder lass das Modell die Geschichte lesen.");
         ko(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "이 책에서 버전이 있는 항목이 아직 없습니다. 위에서 고르거나, 로어 탭의 항목에서 버전을 유지하거나, 모델이 스토리를 읽게 하세요.");
         it(NO_ENTRY_HAS_VERSIONS_IN_THIS_BOOK_YET, "Nessuna voce ha ancora versioni in questo libro. Scegline una qui sopra, tieni versioni da una voce nella scheda Lore, oppure lascia che il modello legga la storia.");
 
@@ -629,7 +629,7 @@ public class LoreUpdaterLocalization extends PluginLocalizationBundle {
         zh(YOU_EDIT_THE_ENTRY_ITSELF, "您正在编辑条目本身：所有使用它的书都会得到此更改");
         fr(YOU_EDIT_THE_ENTRY_ITSELF, "Vous modifiez l'entrée elle-même : tous les livres qui l'utilisent reçoivent la modification");
         es(YOU_EDIT_THE_ENTRY_ITSELF, "Está editando la entrada misma: todos los libros que la usan reciben el cambio");
-        de(YOU_EDIT_THE_ENTRY_ITSELF, "Sie bearbeiten den Eintrag selbst: jedes Buch, das ihn verwendet, erhält die Änderung");
+        de(YOU_EDIT_THE_ENTRY_ITSELF, "Du bearbeitest den Eintrag selbst: jedes Buch, das ihn verwendet, erhält die Änderung");
         ko(YOU_EDIT_THE_ENTRY_ITSELF, "항목 자체를 편집하고 있습니다. 이 항목을 쓰는 모든 책에 변경이 반영됩니다");
         it(YOU_EDIT_THE_ENTRY_ITSELF, "Stai modificando la voce stessa: ogni libro che la usa riceve la modifica");
     }
