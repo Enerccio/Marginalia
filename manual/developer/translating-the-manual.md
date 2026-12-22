@@ -1,7 +1,7 @@
 ---
 label: Translating the manual
 order: 150
-verified: 1cc6a6840
+verified: 5c56f6923
 covers:
   - tools/manual_i18n.py
   - tools/retype_build.sh
