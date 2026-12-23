@@ -120,6 +120,13 @@ public class STConverterLocalization extends PluginLocalizationBundle {
     public static final String THE_STORED_SOURCE = "The stored source of the book can't be read";
     public static final String THE_STORED_SOURCE_OF_THE_BOOK = "The stored source of the book is from a newer version of the plugin";
     public static final String CONVERTER_CONVERT_THE_CHAT = "Converter: convert the chat into turn details";
+    public static final String GIVE_THE_CHARACTERS_OTHER_NAMES = "Give the characters of the chat the names they have in your story";
+    public static final String NAMES_TO_CHANGE_IN_THE_MESSAGES = "Names to change in the messages and the turn details: each old name (as the file has it) is replaced wherever it stands as a whole word. The file stays as it is; remove a row to get the old name back.";
+    public static final String ADD_THE_RENAMES_OF_THE_LOREBOOK = "Add the renames of the lorebook";
+    public static final String THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE = "All renames of the lorebook are in the list already";
+    public static final String START_OVER = "Start over";
+    public static final String DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN = "Delete all turn details to convert the chat again";
+    public static final String DELETE_ALL_TURN_DETAILS = "Delete all turn details, also the checked ones, to convert the chat again? The chat stays.";
 
     @Override
     protected void loadKeys() {
@@ -873,5 +880,61 @@ public class STConverterLocalization extends PluginLocalizationBundle {
         de(CONVERTER_CONVERT_THE_CHAT, "Konverter: den Chat in Zugdetails konvertieren");
         ko(CONVERTER_CONVERT_THE_CHAT, "변환기: 채팅을 턴 상세 정보로 변환");
         it(CONVERTER_CONVERT_THE_CHAT, "Convertitore: converti la chat in dettagli del turno");
+
+        ja(GIVE_THE_CHARACTERS_OTHER_NAMES, "チャットのキャラクターに、あなたの物語での名前を付けます");
+        zh(GIVE_THE_CHARACTERS_OTHER_NAMES, "将聊天中的角色改为你故事里的名称");
+        fr(GIVE_THE_CHARACTERS_OTHER_NAMES, "Donner aux personnages de la discussion les noms qu'ils ont dans votre histoire");
+        es(GIVE_THE_CHARACTERS_OTHER_NAMES, "Da a los personajes del chat los nombres que tienen en tu historia");
+        de(GIVE_THE_CHARACTERS_OTHER_NAMES, "Gib den Charakteren des Chats die Namen, die sie in deiner Geschichte haben");
+        ko(GIVE_THE_CHARACTERS_OTHER_NAMES, "채팅의 캐릭터에게 이야기에서 쓰는 이름을 붙입니다");
+        it(GIVE_THE_CHARACTERS_OTHER_NAMES, "Dai ai personaggi della chat i nomi che hanno nella tua storia");
+
+        ja(NAMES_TO_CHANGE_IN_THE_MESSAGES, "メッセージとターン詳細で変える名前です。元の名前(ファイルにあるとおり)は、単語として現れるすべての箇所で置き換えられます。ファイル自体は変わりません。行を削除すると元の名前に戻ります。");
+        zh(NAMES_TO_CHANGE_IN_THE_MESSAGES, "要在消息和回合详情中更改的名称:每个原名称(以文件中的为准)在作为完整单词出现的地方都会被替换。文件保持不变;删除一行即可恢复原名称。");
+        fr(NAMES_TO_CHANGE_IN_THE_MESSAGES, "Noms à changer dans les messages et les détails de tour : chaque ancien nom (tel qu'il est dans le fichier) est remplacé partout où il apparaît comme mot entier. Le fichier reste tel quel ; retirez une ligne pour retrouver l'ancien nom.");
+        es(NAMES_TO_CHANGE_IN_THE_MESSAGES, "Nombres que cambiar en los mensajes y los detalles de turno: cada nombre anterior (tal como está en el archivo) se sustituye allí donde aparece como palabra completa. El archivo no cambia; quita una fila para recuperar el nombre anterior.");
+        de(NAMES_TO_CHANGE_IN_THE_MESSAGES, "Namen, die in den Nachrichten und den Zugdetails geändert werden: Jeder alte Name (wie er in der Datei steht) wird überall ersetzt, wo er als ganzes Wort steht. Die Datei bleibt, wie sie ist; entferne eine Zeile, um den alten Namen zurückzubekommen.");
+        ko(NAMES_TO_CHANGE_IN_THE_MESSAGES, "메시지와 턴 상세 정보에서 바꿀 이름입니다. 원래 이름(파일에 있는 그대로)은 온전한 단어로 나오는 모든 곳에서 바뀝니다. 파일은 그대로 유지되며, 행을 제거하면 원래 이름으로 돌아갑니다.");
+        it(NAMES_TO_CHANGE_IN_THE_MESSAGES, "Nomi da cambiare nei messaggi e nei dettagli del turno: ogni vecchio nome (come compare nel file) viene sostituito ovunque compaia come parola intera. Il file resta com'è; rimuovi una riga per riavere il vecchio nome.");
+
+        ja(ADD_THE_RENAMES_OF_THE_LOREBOOK, "ロアブックでの名前の変更を追加");
+        zh(ADD_THE_RENAMES_OF_THE_LOREBOOK, "添加世界书中的重命名");
+        fr(ADD_THE_RENAMES_OF_THE_LOREBOOK, "Ajouter les renommages du lorebook");
+        es(ADD_THE_RENAMES_OF_THE_LOREBOOK, "Añadir los cambios de nombre del lorebook");
+        de(ADD_THE_RENAMES_OF_THE_LOREBOOK, "Umbenennungen des Lorebooks hinzufügen");
+        ko(ADD_THE_RENAMES_OF_THE_LOREBOOK, "로어북의 이름 바꾸기 추가");
+        it(ADD_THE_RENAMES_OF_THE_LOREBOOK, "Aggiungi le ridenominazioni del lorebook");
+
+        ja(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "ロアブックでの名前の変更は、すべて一覧にあります");
+        zh(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "世界书中的重命名已全部在列表中");
+        fr(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "Tous les renommages du lorebook sont déjà dans la liste");
+        es(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "Todos los cambios de nombre del lorebook ya están en la lista");
+        de(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "Alle Umbenennungen des Lorebooks sind schon in der Liste");
+        ko(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "로어북의 이름 바꾸기가 모두 이미 목록에 있습니다");
+        it(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE, "Tutte le ridenominazioni del lorebook sono già nell'elenco");
+
+        ja(START_OVER, "最初からやり直す");
+        zh(START_OVER, "重新开始");
+        fr(START_OVER, "Recommencer");
+        es(START_OVER, "Empezar de nuevo");
+        de(START_OVER, "Neu beginnen");
+        ko(START_OVER, "처음부터 다시");
+        it(START_OVER, "Ricomincia");
+
+        ja(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "チャットをもう一度変換するために、すべてのターン詳細を削除します");
+        zh(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "删除全部回合详情,以便重新转换聊天");
+        fr(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "Supprimer tous les détails de tour pour convertir à nouveau la discussion");
+        es(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "Eliminar todos los detalles de turno para convertir el chat otra vez");
+        de(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "Alle Zugdetails löschen, um den Chat noch einmal umzuwandeln");
+        ko(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "채팅을 다시 변환하기 위해 모든 턴 상세 정보를 삭제합니다");
+        it(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN, "Elimina tutti i dettagli del turno per convertire di nuovo la chat");
+
+        ja(DELETE_ALL_TURN_DETAILS, "チャットをもう一度変換するために、チェック済みのものも含めてすべてのターン詳細を削除しますか？チャットは残ります。");
+        zh(DELETE_ALL_TURN_DETAILS, "要删除全部回合详情(包括已勾选的)以重新转换聊天吗?聊天会保留。");
+        fr(DELETE_ALL_TURN_DETAILS, "Supprimer tous les détails de tour, même ceux qui sont cochés, pour convertir à nouveau la discussion ? La discussion est conservée.");
+        es(DELETE_ALL_TURN_DETAILS, "¿Eliminar todos los detalles de turno, también los marcados, para convertir el chat otra vez? El chat se conserva.");
+        de(DELETE_ALL_TURN_DETAILS, "Alle Zugdetails löschen, auch die abgehakten, um den Chat noch einmal umzuwandeln? Der Chat bleibt.");
+        ko(DELETE_ALL_TURN_DETAILS, "채팅을 다시 변환하기 위해 체크한 것을 포함해 모든 턴 상세 정보를 삭제하시겠습니까? 채팅은 유지됩니다.");
+        it(DELETE_ALL_TURN_DETAILS, "Eliminare tutti i dettagli del turno, anche quelli spuntati, per convertire di nuovo la chat? La chat resta.");
     }
 }

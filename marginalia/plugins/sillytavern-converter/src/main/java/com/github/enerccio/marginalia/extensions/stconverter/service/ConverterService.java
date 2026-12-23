@@ -15,6 +15,7 @@ import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
 import com.github.enerccio.marginalia.extensions.stconverter.STConverterLog;
 import com.github.enerccio.marginalia.extensions.stconverter.model.*;
 import com.github.enerccio.marginalia.utils.LmStudioChats;
+import com.github.enerccio.marginalia.utils.NameRenames;
 import com.github.enerccio.marginalia.utils.SillyTavernChats;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -104,11 +105,13 @@ public class ConverterService {
                 }
                 byte[] file = resourceService.getResourceData(resource);
                 List<ChatLine> lines;
+                NameRenames names = namesOf(data);
                 if (data.isBookSource()) {
                     // the turn details are the instructions of the parts, the author's ticks are all the book keeps of them
                     BookSource source = BookSourceReader.read(file);
                     lines = BookSourceReader.toLines(source);
                     List<TurnItem> turns = BookSourceReader.toTurns(source);
+                    turns.forEach(turn -> turn.rename(names));
                     applyJoined(turns, data.getJoinedTurns());
                     Set<Integer> reviewedTurns = new HashSet<>(data.getReviewedTurns());
                     for (int i = 0; i < turns.size(); i++) {
@@ -118,6 +121,7 @@ public class ConverterService {
                 } else {
                     lines = readLines(file, data.getFileName());
                 }
+                lines.forEach(line -> line.rename(names));
                 Set<Integer> reviewed = new HashSet<>(data.getReviewed());
                 for (int i = 0; i < lines.size(); i++) {
                     lines.get(i).setReviewed(reviewed.contains(i + 1));
@@ -190,6 +194,7 @@ public class ConverterService {
     public int importChat(Manuscript manuscript, ConverterData data, byte[] file, String fileName) throws Exception {
         String name = StringUtils.defaultIfBlank(fileName, "chat.jsonl");
         List<ChatLine> lines = readLines(file, name);
+        lines.forEach(line -> line.rename(namesOf(data)));
 
         Resource resource = resourceService.upload(name, file, LmStudioChats.isConversation(new String(file, StandardCharsets.UTF_8)) ? "application/json" : CHAT_MIME_TYPE);
         if (manuscript.getId() != null) {
@@ -258,11 +263,14 @@ public class ConverterService {
         data.setSourceKind(ConverterData.SOURCE_BOOK);
         data.setFileName(StringUtils.defaultIfBlank(source.getName(), name));
         data.setResourceUuid(resource.getUuid());
+        NameRenames names = namesOf(data);
         data.setChat(BookSourceReader.toLines(source));
+        data.getChat().forEach(line -> line.rename(names));
         data.setReviewed(new ArrayList<>());
         data.setReviewedTurns(new ArrayList<>());
         data.setJoinedTurns(new ArrayList<>());
         data.setTurns(BookSourceReader.toTurns(source));
+        data.getTurns().forEach(turn -> turn.rename(names));
         return source.getParts().size();
     }
 
@@ -336,6 +344,115 @@ public class ConverterService {
                     .append(line.getText().strip()).append("\n\n");
         }
         return text.toString().stripTrailing();
+    }
+
+    // --- the names ---
+
+    private static NameRenames namesOf(ConverterData data) {
+        return new NameRenames(data.getRenames(), false);
+    }
+
+    /**
+     * Changes the names of the characters: in the turn details the book has, and in the messages, which are read again. The file stays
+     * as it is, so the renames can be changed or taken back later. Saves the data.
+     *
+     * @param renames all the renames, the old names as the source has them; replaces the ones there were
+     * @return the data as it is now, to use instead of the one given
+     */
+    public ConverterData changeNames(Manuscript manuscript, ConverterData data, List<NameRenames.Rename> renames) throws Exception {
+        NameRenames names = new NameRenames(renames, false);
+        NameRenames change = changeOf(namesOf(data), names);
+        // a merged turn of a book is in both lists
+        Set<TurnItem> turns = Collections.newSetFromMap(new IdentityHashMap<>());
+        turns.addAll(data.getTurns());
+        turns.addAll(data.getJoinedTurns());
+        turns.forEach(turn -> turn.rename(change));
+        data.setRenames(new ArrayList<>(names.renames()));
+        save(manuscript, data);
+        return load(manuscript);
+    }
+
+    /**
+     * What to change in a text that has the new names of {@code before} for it to have those of {@code after}: a name that was changed
+     * gets its other new name, or its old one back when it is not renamed any more.
+     */
+    static NameRenames changeOf(NameRenames before, NameRenames after) {
+        Map<String, String> wanted = new HashMap<>();
+        after.renames().forEach(rename -> wanted.put(rename.from().toLowerCase(Locale.ROOT), rename.to()));
+        Map<String, NameRenames.Rename> changes = new LinkedHashMap<>();
+        for (NameRenames.Rename rename : before.renames()) {
+            String to = wanted.getOrDefault(rename.from().toLowerCase(Locale.ROOT), rename.from());
+            // also when nothing changes: the name in the text is a new name then, a rename of an old name that is the same must not take it
+            changes.putIfAbsent(rename.to().toLowerCase(Locale.ROOT), new NameRenames.Rename(rename.to(), to));
+        }
+        for (NameRenames.Rename rename : after.renames()) {
+            changes.putIfAbsent(rename.from().toLowerCase(Locale.ROOT), rename);
+        }
+        return new NameRenames(new ArrayList<>(changes.values()), false);
+    }
+
+    /**
+     * The names to offer for a rename: who speaks in the source (and each word of a name of several words, a story mostly uses the first
+     * name alone) and the characters of the turn details that are not a new name already.
+     */
+    public static List<String> namesToOffer(ConverterData data) {
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (ChatLine line : data.getChat()) {
+            offer(names, line.getSourceName());
+        }
+        Set<String> changed = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        data.getRenames().forEach(rename -> changed.add(rename.to()));
+        for (TurnItem turn : data.getTurns()) {
+            for (String field : List.of(StringUtils.defaultString(turn.getPovCharacter()), StringUtils.defaultString(turn.getPresentCharacters()))) {
+                for (String name : field.replaceAll("\\([^)]*\\)", "").split("[,;\\n、，]")) {
+                    if (!changed.contains(name.strip())) {
+                        offer(names, name);
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(names);
+    }
+
+    private static void offer(Set<String> names, String name) {
+        String stripped = StringUtils.strip(name);
+        // longer than a name is a description
+        if (StringUtils.isBlank(stripped) || stripped.length() > 50) {
+            return;
+        }
+        names.add(stripped);
+        for (String word : stripped.split("\\s+")) {
+            if (word.length() > 2 && Character.isUpperCase(word.charAt(0))) {
+                names.add(word);
+            }
+        }
+    }
+
+    /**
+     * The renames made when the lore of the book was imported, read from the entries that tell the model about them (see
+     * {@link LorebookService#importFromSillytavern(String, String, NameRenames)}).
+     */
+    public List<NameRenames.Rename> renamesOfLore(Manuscript manuscript) throws Exception {
+        Manuscript current = manuscriptService.find(manuscript);
+        Manuscript book = current != null ? current : manuscript;
+        Lorebook root = book.getLorebook() != null ? lorebookService.find(book.getLorebook()) : null;
+        if (root == null) {
+            return List.of();
+        }
+        List<NameRenames.Rename> renames = new ArrayList<>();
+        for (Lorebook lorebook : contentGate.visible(root, null)) {
+            if (!lorebook.isDeleted()) {
+                lorebookEntryService.getEntriesForLorebook(lorebook).stream().filter(entry -> !entry.isDeleted())
+                        .map(entry -> renameOf(entry.getName(), entry.getFiltering())).filter(Objects::nonNull).forEach(renames::add);
+            }
+        }
+        return new NameRenames(renames, false).renames();
+    }
+
+    /** The rename an entry tells about: its name is {@code old → new} and its filter the two names; null for any other entry. */
+    static NameRenames.Rename renameOf(String entryName, String filtering) {
+        String[] names = StringUtils.defaultString(entryName).split(" → ", -1);
+        return names.length == 2 && (names[0] + ", " + names[1]).equals(filtering) ? new NameRenames.Rename(names[0], names[1]) : null;
     }
 
     // --- the model ---

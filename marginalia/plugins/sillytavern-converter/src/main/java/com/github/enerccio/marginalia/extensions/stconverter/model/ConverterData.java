@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.stconverter.model;
 
+import com.github.enerccio.marginalia.utils.NameRenames;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,6 +47,11 @@ public class ConverterData {
     private Long protocolId;
     /** The prompt template of the user, null for the default one. */
     private String prompt;
+    /**
+     * The names the author changes: the old one as the source has it, the new one as the story has it. The messages are read with the new
+     * names, the turn details are stored with them.
+     */
+    private List<NameRenames.Rename> renames = new ArrayList<>();
     /** Whether the range snaps to the boundaries of the turns, and how many messages the auto mode sends at once. */
     private boolean align;
     private int batchSize = DEFAULT_BATCH_SIZE;
@@ -160,6 +167,17 @@ public class ConverterData {
 
     public void setPrompt(String prompt) {
         this.prompt = prompt;
+    }
+
+    public List<NameRenames.Rename> getRenames() {
+        if (renames == null) {
+            renames = new ArrayList<>();
+        }
+        return renames;
+    }
+
+    public void setRenames(List<NameRenames.Rename> renames) {
+        this.renames = renames;
     }
 
     public boolean isAlign() {

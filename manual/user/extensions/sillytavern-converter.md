@@ -65,8 +65,8 @@ tab opens. A batch whose answer can't be used (empty, or not matching what was a
 ### What a range continues from
 
 The prompt tells the model the details of the last turn that ends before the range (its scene setting, POV character, present
-characters and instructions, in `{{previousTurn}}`), so the turns of the range keep the same point of view and scene until
-the chat changes them. This is how a batch of the auto mode continues from the one before it: the turn details of
+characters and instructions, in `{{previousTurn}}`), so the turns of the range stay in the same scene until
+the chat changes it. The point of view character is chosen for every turn from its messages: the one whose thoughts they tell. This is how a batch of the auto mode continues from the one before it: the turn details of
 a batch are stored before the next one is sent. When there is no turn before the range the part of the prompt is left out.
 
 ## The chat
@@ -86,9 +86,26 @@ text (the messages of the user are marked with `»`).
   top at the end).
 - **Click** a message to make it the range, **Shift+click** another to extend the range up to it. The range is
   highlighted and the token count follows.
+- **Rename names** gives the characters other names, see below.
 - The button with the cross above the table removes the chat and the turn details from the book (after asking).
 
 ![The Converter tab with a chat and the range chosen](../../images/plugin-stconverter-chat.png)
+
+### Rename names
+
+When the characters have other names in your story than in the chat (for example because you changed them while
+[importing the lore](../lorebooks/import-export.md#renaming-characters)), press **Rename names** above the messages. Each row is an old name,
+picked from the list (who speaks in the chat, and the characters of the turn details) or typed, and its new name. **Save** changes the names
+at once in the messages and in the turn details you have, the ticked ones too, and the model gets the messages with the new names; nothing
+has to be uploaded or converted again.
+
+- An old name is replaced wherever it stands as a whole word, in any case. Add a row for each form the chat uses (*Alice Liddell* and *Alice*).
+- **Add the renames of the lorebook** adds the renames made when the lore of the book was imported. The button is there when the lorebook of the
+  book (or one of its sub lorebooks) has the entries that the import makes with **Tell the model about the renames**.
+- The old names are always those of the file, which stays as it is: change a row to give a character another name, remove it to get the
+  old name back.
+
+The renames are kept with the book, also for the next chat you load. They work the same for the parts of a book.
 
 ## Turn details
 
@@ -108,6 +125,8 @@ The model is told to cover every message of the range exactly once; numbers outs
   keeps the messages it covers). Turns made from the parts of a book can't be moved, their order is that of the parts.
 - Running the wand again for a range **replaces** the earlier turns that touch the range, except the ticked ones; the new
   turns go to their place in the order of the chat and the order you made by moving turns is kept.
+- **Start over** deletes all the turn details, the ticked ones too (after asking), and chooses the whole chat as the range, to convert it
+  again, for example with another prompt or model. The chat with its ticks, the renames, the prompt and the model stay.
 
 ![The turn details the model prepared](../../images/plugin-stconverter-turns.png)
 
@@ -154,7 +173,7 @@ drawer with the button at the top left of the story). Everything above works the
 
 The uploaded file is stored as a [resource](../resources.md) of yours (a chat of SillyTavern can be megabytes, with all
 that SillyTavern adds to the messages), linked to the book. The parts of a book are stored the same way as a small JSON
-file (`<book name>.redraft.json`) with the instructions and the text; the book keeps only the ticks. The ticks, the turn details, the model and the prompt are stored in
+file (`<book name>.redraft.json`) with the instructions and the text; the book keeps only the ticks. The ticks, the turn details, the renames, the model and the prompt are stored in
 the attributes of the book, so they are in [book backups](../books/backups.md) and copies.
 
 !!!warning

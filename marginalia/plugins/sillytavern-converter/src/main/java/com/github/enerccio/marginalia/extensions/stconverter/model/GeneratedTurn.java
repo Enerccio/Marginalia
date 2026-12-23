@@ -15,10 +15,11 @@ public record GeneratedTurn(
                 + "when the turn is made from one message", minimum = 1) int lastMessage,
         @LLMField(description = "Where and when the turn happens, who and what is there: the place, the time, the mood, the "
                 + "things that matter. A few sentences", minLength = 1) String sceneSetting,
-        @LLMField(description = "The name of the one character whose point of view the turn is written from", minLength = 1) String povCharacter,
+        @LLMField(description = "The name of the one character through whose eyes the messages of the turn are told, chosen for each turn", minLength = 1) String povCharacter,
         @LLMField(description = "The names of the characters who are present in the scene, separated by commas",
                 minLength = 1) String presentCharacters,
         @LLMField(description = "What the writer is told to write for the turn: the events that happen, in order, what the "
-                + "characters do, say and feel, how the turn ends. Everything the messages tell, in the words of an instruction",
+                + "characters do, say and feel, the last event told like the others. Everything the messages tell, in full sentences "
+                + "in the present tense",
                 minLength = 1) String instructions) {
 }

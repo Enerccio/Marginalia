@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **sillytavern-converter**: **Rename names** gives the characters of the chat (or of the parts of a book) the names they have in your
+  story, in the messages, in the turn details and for the model; it can take the renames made when the lorebook was imported, and they can
+  be changed later without loading the chat again. **Start over** deletes all the turn details to convert the chat again.
+
 ### Changed
 
 - **German**: the texts of the application and its plugins address you with "du" everywhere.
@@ -15,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   (not `localhost` or an IP address), set its public address.
 - **Webhooks**: an attempt ends after 20 seconds, and a slow receiver holds back only the deliveries of its own user.
 - Extensions: the retries of `anthropic`, `google-genai` and `grok` are 0 to 10.
+- **sillytavern-converter**: the default prompt asks for the point of view character of every turn anew instead of keeping the one before, and
+  for instructions in plain sentences that don't describe how the turn ends. A prompt you edited stays as it is.
+- Plugin API: the rows of `SillyTavernRenamesDialog` are the widget `ui.widgets.NameRenamesField` (its `addRow` is gone), which plugins can use.
 
 ### Fixed
 

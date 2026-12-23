@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.stconverter.model;
 
+import com.github.enerccio.marginalia.utils.NameRenames;
+
 /**
  * The turn details the model prepared for a stretch of the chat: what the new turn form of the story takes (scene setting,
  * POV character, present characters, instructions) and the messages of the chat the turn is made from.
@@ -28,6 +30,14 @@ public class TurnItem {
         this.povCharacter = povCharacter;
         this.presentCharacters = presentCharacters;
         this.instructions = instructions;
+    }
+
+    /** Changes the names in the four fields. */
+    public void rename(NameRenames renames) {
+        sceneSetting = renames.apply(sceneSetting);
+        povCharacter = renames.apply(povCharacter);
+        presentCharacters = renames.apply(presentCharacters);
+        instructions = renames.apply(instructions);
     }
 
     /** The messages the turn covers, like {@code 12-15} ({@code 12} for one). */

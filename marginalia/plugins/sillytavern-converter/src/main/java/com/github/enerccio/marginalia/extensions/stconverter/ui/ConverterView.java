@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.extensions.stconverter.ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.github.enerccio.marginalia.utils.NameRenames;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -132,6 +133,8 @@ public class ConverterView extends VerticalLayout {
     private Tab turnsTab;
     private VerticalLayout chatPanel;
     private Span chatSummary;
+    private Button renameButton;
+    private Button startOverButton;
     private Grid<Row> chatGrid;
     private Span turnSummary;
     private VerticalLayout turnList;
@@ -360,7 +363,13 @@ public class ConverterView extends VerticalLayout {
         turnSummary = new Span();
         turnSummary.addClassNames(CssStyles.TEXT_SECONDARY, STConverterStyles.ELLIPSIS);
         Button nextTurn = nextUncheckedButton(this::nextUncheckedTurn);
-        HorizontalLayout turnHeader = new HorizontalLayout(turnSummary, nextTurn);
+        startOverButton = new Button(T.localized(START_OVER), Solid.ROTATE_LEFT.create(),
+                e -> ConfirmDialog.show(T.localized(DELETE_ALL_TURN_DETAILS), this::startOver));
+        startOverButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        startOverButton.setTooltipText(T.localized(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN));
+        HorizontalLayout turnButtons = new HorizontalLayout(startOverButton, nextTurn);
+        turnButtons.setSpacing(false);
+        HorizontalLayout turnHeader = new HorizontalLayout(turnSummary, turnButtons);
         turnHeader.setWidthFull();
         turnHeader.setSpacing(false);
         turnHeader.setAlignItems(FlexComponent.Alignment.CENTER);
@@ -523,6 +532,7 @@ public class ConverterView extends VerticalLayout {
         if (data.getChat().isEmpty()) {
             chatGrid = null;
             chatSummary = null;
+            renameButton = null;
             Upload chatUpload = upload(Solid.UPLOAD, T.localized(UPLOAD_A_CHAT), (bytes, fileName) -> uploadChat(bytes, fileName),
                     ".jsonl", ".json", "application/json", "application/x-ndjson");
             Upload backupUpload = upload(Solid.BOX_ARCHIVE, T.localized(LOAD_A_BACKUP), (bytes, fileName) -> uploadBackup(bytes, fileName),
@@ -548,7 +558,11 @@ public class ConverterView extends VerticalLayout {
                 : T.localized(REMOVE_THE_CHAT_AND_THE_TURN), this::removeChat));
         remove.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
         remove.setTooltipText(data.isBookSource() ? T.localized(REMOVE_THE_SOURCE) : T.localized(REMOVE_THE_CHAT));
-        HorizontalLayout buttons = new HorizontalLayout(next, remove);
+        renameButton = new Button(loc.getValue(M_L.LABEL_RENAME_NAMES), Solid.USER_TAG.create(), e -> openRenameDialog());
+        renameButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        renameButton.setTooltipText(T.localized(GIVE_THE_CHARACTERS_OTHER_NAMES));
+        renameButton.setEnabled(!generating);
+        HorizontalLayout buttons = new HorizontalLayout(renameButton, next, remove);
         buttons.setSpacing(false);
         HorizontalLayout header = new HorizontalLayout(chatSummary, buttons);
         header.setWidthFull();
@@ -682,6 +696,66 @@ public class ConverterView extends VerticalLayout {
         refreshAll();
     }
 
+    /** The names to change in the messages and the turn details; what the author changes here is seen at once in both. */
+    private void openRenameDialog() {
+        Dialog dialog = new Dialog();
+        dialog.setCloseOnOutsideClick(false);
+        dialog.setHeaderTitle(loc.getValue(M_L.LABEL_RENAME_NAMES));
+        dialog.setWidth("min(640px, 95vw)");
+        Button save = new Button(T.localized(SAVE));
+        save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        NameRenamesField field = new NameRenamesField(loc, ConverterService.namesToOffer(data), save);
+        field.addRenames(data.getRenames());
+        save.addClickListener(e -> {
+            try {
+                data = service.changeNames(manuscript, data, field.getRenames());
+                dialog.close();
+                lineTokens = null;
+                baseTokens = null;
+                refreshAll();
+            } catch (Exception ex) {
+                UIUtils.internalServerError(loc, ex);
+            }
+        });
+        VerticalLayout content = new VerticalLayout(new Span(T.localized(NAMES_TO_CHANGE_IN_THE_MESSAGES)), field);
+        content.setPadding(false);
+        try {
+            List<NameRenames.Rename> ofLore = service.renamesOfLore(manuscript);
+            if (!ofLore.isEmpty()) {
+                Button fromLore = new Button(T.localized(ADD_THE_RENAMES_OF_THE_LOREBOOK), Solid.BOOK.create(), e -> {
+                    if (field.addRenames(ofLore) == 0) {
+                        Notification.success(T.localized(THE_RENAMES_OF_THE_LOREBOOK_ARE_HERE));
+                    }
+                });
+                fromLore.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+                content.add(fromLore);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        dialog.add(content);
+        dialog.getFooter().add(new Button(T.localized(CANCEL), e -> dialog.close()), save);
+        DialogFocus.onOpen(dialog, field.getFirstField());
+        dialog.open();
+    }
+
+    /** Deletes all the turn details, the ticked ones too, and opens the wand for the whole chat. */
+    private void startOver() {
+        if (generating) {
+            return;
+        }
+        data.getTurns().clear();
+        turnCursor = 0;
+        persist();
+        baseTokens = null;
+        resetRange();
+        refreshTurns();
+        rangeChanged();
+        updateControls();
+        convertDetails.setOpened(true);
+        tabs.setSelectedTab(chatTab);
+    }
+
     /** The button that goes to the next row that is not checked. */
     private static Button nextUncheckedButton(Runnable action) {
         Button button = new Button(Solid.ANGLES_DOWN.create(), e -> action.run());
@@ -763,6 +837,8 @@ public class ConverterView extends VerticalLayout {
         turnSummary.setText(data.getTurns().isEmpty()
                 ? T.localized(NO_TURN_DETAILS_YET_CHOOSE)
                 : T.localized(TURNS_CHECKED_CLICK_ONE).formatted(data.getTurns().size(), reviewed));
+        // the turn details of a book are its instructions, there is nothing to convert again
+        startOverButton.setVisible(!data.getTurns().isEmpty() && !data.isBookSource() && !data.getChat().isEmpty());
         turnsTab.setLabel(T.localized(TURN_DETAILS_D).formatted(data.getTurns().size()));
     }
 
@@ -1237,6 +1313,10 @@ public class ConverterView extends VerticalLayout {
     /** Freezes the controls while the model runs; the wand then stops it. */
     private void updateControls() {
         picker.setEnabled(!generating);
+        startOverButton.setEnabled(!generating);
+        if (renameButton != null) {
+            renameButton.setEnabled(!generating);
+        }
         fromField.setEnabled(!generating);
         toField.setEnabled(!generating);
         promptButton.setEnabled(!generating);
