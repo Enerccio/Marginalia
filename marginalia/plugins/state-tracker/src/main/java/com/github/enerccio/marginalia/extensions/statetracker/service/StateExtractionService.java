@@ -56,6 +56,11 @@ public class StateExtractionService {
         this.processService = processService;
     }
 
+    /** The models and protocols of the user, for the settings. */
+    public TrackerModels models() {
+        return models;
+    }
+
     /**
      * What the model proposed for the next parts.
      *
@@ -90,16 +95,6 @@ public class StateExtractionService {
         public int dropped() {
             return left.size();
         }
-    }
-
-    /** The models of the user, for the settings. */
-    public List<AI> availableModels() throws Exception {
-        return models.availableModels();
-    }
-
-    /** The protocols of the user, for the settings. */
-    public List<Protocol> availableProtocols() throws Exception {
-        return models.availableProtocols();
     }
 
     /**
@@ -200,14 +195,11 @@ public class StateExtractionService {
             StateBook state = stateService.load(manuscript);
             StateProcessService.Before before = processService.before(state);
             List<Part> branch = processService.branch(manuscript);
-            List<Part> next = BranchProcessor.pending(state, branch, branch.size(), proposal.parts().size());
-            if (!BranchProcessor.sameParts(next, proposal.parts())) {
+            if (!BranchProcessor.readRun(state, branch, proposal.parts(), StateBlockBuilder.effectiveSeparators(state),
+                    System.currentTimeMillis())) {
                 throw new StaleProposalException("The story changed while the changes were being reviewed");
             }
             if (!proposal.parts().isEmpty()) {
-                int end = BranchProcessor.indexOf(branch, proposal.parts().getLast().uuid()) + 1;
-                BranchProcessor.process(state, branch, end, StateBlockBuilder.effectiveSeparators(state), System.currentTimeMillis(),
-                        proposal.parts().size());
                 state.partsRead(proposal.parts().size());
                 // the clock first: the values the run sets remember the story day of their part
                 ClockBuilder.commit(state, proposal.parts(), proposal.clock());

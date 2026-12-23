@@ -40,13 +40,10 @@ public final class KnowledgeTrackerStyles {
     public static final String REVIEW_KIND = "knowledge-tracker-review-kind";
     public static final String PROGRESS = "knowledge-tracker-progress";
     public static final String PANEL = "knowledge-tracker-panel";
-    public static final String STALE = "knowledge-tracker-stale";
     public static final String REASONING = "knowledge-tracker-reasoning";
     public static final String LOCKED = "knowledge-tracker-locked";
     public static final String SETTINGS = "knowledge-tracker-settings";
     public static final String SETTINGS_TITLE = "knowledge-tracker-settings-title";
-    public static final String TOOLBAR = "knowledge-tracker-toolbar";
-    public static final String DOCK = "knowledge-tracker-dock";
     public static final String MET_DIALOG = "knowledge-tracker-met-dialog";
     public static final String MET_DIALOG_CONTENT = "knowledge-tracker-met-dialog-content";
     public static final String MET_DIALOG_CHARACTERS = "knowledge-tracker-met-dialog-characters";

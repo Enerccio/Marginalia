@@ -31,12 +31,9 @@ public final class RunCommit {
      */
     public static ChangeApplier.Result commit(KnowledgeState state, List<Part> branch, List<Part> run, ChangeSet changes,
                                               Collection<String> separators, long now, boolean logged) {
-        List<Part> pending = BranchProcessor.pending(state, branch, branch.size(), run.size());
-        if (!BranchProcessor.sameParts(pending, run)) {
+        if (!BranchProcessor.readRun(state, branch, run, separators, now)) {
             return null;
         }
-        int end = BranchProcessor.indexOf(branch, run.getLast().uuid()) + 1;
-        BranchProcessor.process(state, branch, end, separators, now, run.size());
         state.partsRead(run.size());
         return ChangeApplier.apply(state, changes, logged, now);
     }

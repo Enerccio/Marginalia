@@ -128,7 +128,7 @@
     overflow-wrap: anywhere;
 }
 
-/* Where the reading of the story stands: folded to one line; what is in it scrolls, so the list below keeps its place */
+/* Where the reading of the story stands, folded to one line (a panel that is always open has the card of its plugin instead) */
 .story-tracker-panel {
     box-sizing: border-box;
     width: 100%;
@@ -162,6 +162,22 @@
 
 .story-tracker-panel-buttons vaadin-button {
     margin: 0;
+}
+
+.story-tracker-panel-body > vaadin-button {
+    margin: 0;
+}
+
+/* The icon-only copies of the buttons in the bar of the tab: shown only while the buttons of the panel are scrolled out of sight
+   (the panel's observer sets the attribute "docked" on the bar) */
+.story-tracker-dock {
+    display: none;
+    margin-inline-start: auto;
+    align-items: center;
+}
+
+.story-tracker-toolbar[docked] .story-tracker-dock {
+    display: flex;
 }
 
 .story-tracker-settings {

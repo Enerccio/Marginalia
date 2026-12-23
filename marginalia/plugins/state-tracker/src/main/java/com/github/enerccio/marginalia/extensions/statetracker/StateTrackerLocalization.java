@@ -123,31 +123,7 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
     public static final String MOOD = "Mood";
     public static final String MOOD_INSTRUCTION = "How the character feels right now, in a few words. It fades: change it when the scene shows another mood.";
     public static final String PROCESSING = "Processing";
-    public static final String PROCESSED_UP_TO_PART = "Processed up to part %d of %d";
-    public static final String NOTHING_IS_PROCESSED_YET = "Nothing is processed yet (%d parts)";
-    public static final String THE_BOOK_HAS_NO_PARTS_YET = "The book has no parts yet";
-    public static final String PROCESS_NOW = "Process now";
-    public static final String PROCESS_NEXT_PART = "Process next part";
-    public static final String READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED = "Read only the first part that is not processed yet, for one step at a time";
-    public static final String START_POINT = "Start point";
-    public static final String START_OF_THE_BOOK = "Start of the book";
-    public static final String PARTS_BEFORE_THE_START_POINT = "Parts before it are never processed";
-    public static final String REPROCESS_FROM_HERE = "Reprocess from here";
     public static final String PART_N = "Part %d";
-    public static final String PROCESSING_THE_STORY = "Processing the story";
-    public static final String CHANGES_TO_REVIEW = "%d changes to review";
-    public static final String THE_STORY_CHANGED_WHILE_YOU_REVIEWED = "The story changed while you reviewed the changes; process again";
-    public static final String LAST_RUN_WHAT_THE_MODEL_THOUGHT = "Last run: what the model thought";
-    public static final String PROCESS_NEW_PARTS_AUTOMATICALLY = "Process new parts automatically";
-    public static final String ASK_BEFORE_APPLYING = "Ask before applying";
-    public static final String PARTS_PER_RUN = "Parts per run";
-    public static final String LOREBOOK_FOR_THE_MODEL = "Lorebook for the model";
-    public static final String ENTRIES_THE_PARTS_ACTIVATE = "Entries the parts activate";
-    public static final String THE_WHOLE_LOREBOOK = "The whole lorebook";
-    public static final String NO_LOREBOOK = "No lorebook";
-    public static final String MODEL_FOR_THE_EXTRACTION = "Model for the extraction";
-    public static final String PROTOCOL_FOR_THE_EXTRACTION = "Protocol for the extraction";
-    public static final String THE_MODEL_OF_THE_BOOK = "The model of the book";
     public static final String REVIEW_THE_CHANGES_OF_RUN = "Review the changes (run %d)";
     public static final String ADD = "Add";
     public static final String READ_THE_STORY_FOR_THE_STATE = "State Tracker: read the story";
@@ -161,18 +137,10 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
     public static final String SHOW_THE_CHANGES_FOR_REVIEW_FIRST = "Show what the model found for review before anything is applied. Off: it is applied at once; the history of a value shows the part it came from.";
     public static final String READ_N_PARTS_WITH_THE_MODEL = "Read %d parts with the model in %d requests? The story text alone is about %d tokens; the instructions, the lorebook and the state of the characters are sent with every request on top of it.";
     public static final String REPROCESS_FROM_PART_N = "Reprocess from part %d? What was read from it and from the later parts is taken back and read again.";
-    public static final String THE_STORY_IS_BEING_PROCESSED_ALREADY = "The story is being processed already";
     public static final String READ_FROM_THE_STORY_IN_PART_N = "Read from the story in part %d; a reprocess from that part takes it back";
-    public static final String PROCESSED_PARTS = "Processed parts (%d)";
-    public static final String CHANGED_SINCE_PROCESSED = "Changed since processed";
-    public static final String NOTHING_NEW_TO_PROCESS = "Nothing new to process";
     public static final String ENDED_BY_THE_STORY_IN_PART_N = "Ended by the story in part %d; a reprocess from that part brings it back";
     public static final String TIDY_THE_STATE = "Tidy the state";
     public static final String ASK_THE_MODEL_WHICH_VALUES_FADED = "Ask the model which current values faded, moved on or are listed twice, from the last parts; locked values stay";
-    public static final String TIDY_AUTOMATICALLY = "Tidy automatically";
-    public static final String AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES = "At the end of a run that applies its changes without asking, when enough parts were read since the last tidy";
-    public static final String TIDY_AFTER_N_PARTS = "Tidy after this many parts";
-    public static final String THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS = "The tidy also reads this many of the last processed parts";
     public static final String REVIEW_THE_TIDY = "Review the tidy";
     public static final String AN_UNCHECKED_TIDY_CHANGE_KEEPS_THE_VALUE = "An unchecked change keeps the value as it is";
     public static final String REPLACE = "Replace";
@@ -225,11 +193,7 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
     public static final String THE_SYSTEM_MESSAGE_OF_THE_TIDY = "The system message of the tidy, which drops, updates and merges values that faded. Keep the JSON answer format, the plugin reads it. Empty = the inherited one, else the built-in text.";
     public static final String SHOW_THE_STATE_OF_THE_CHARACTER = "Show the state of the character";
 
-    public static final String USE_THESE_SETTINGS_FOR_NEW_BOOKS = "Use these settings for new books";
     public static final String A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM = "A book where the tracker was never used starts with the settings of this book, the model and the reading with it included (the separators stay with this book)";
-    public static final String NEW_BOOKS_START_WITH_THESE_SETTINGS = "New books start with these settings";
-    public static final String FORGET_THE_SETTINGS_FOR_NEW_BOOKS = "Forget the settings for new books";
-    public static final String NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS = "New books start with the built-in settings";
 
     @Override
     protected void loadKeys() {
@@ -1001,85 +965,15 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         ko(PROCESSING, "처리");
         it(PROCESSING, "Elaborazione");
 
-        ja(PROCESSED_UP_TO_PART, "%d / %d パートまで処理済み");
-        zh(PROCESSED_UP_TO_PART, "已处理到第 %d 部分（共 %d 部分）");
-        fr(PROCESSED_UP_TO_PART, "Traité jusqu'à la partie %d sur %d");
-        es(PROCESSED_UP_TO_PART, "Procesado hasta la parte %d de %d");
-        de(PROCESSED_UP_TO_PART, "Verarbeitet bis Abschnitt %d von %d");
-        ko(PROCESSED_UP_TO_PART, "파트 %d / %d까지 처리됨");
-        it(PROCESSED_UP_TO_PART, "Elaborato fino alla parte %d di %d");
 
-        ja(NOTHING_IS_PROCESSED_YET, "まだ何も処理されていません（%d パート）");
-        zh(NOTHING_IS_PROCESSED_YET, "尚未处理任何内容（共 %d 部分）");
-        fr(NOTHING_IS_PROCESSED_YET, "Rien n'est encore traité (%d parties)");
-        es(NOTHING_IS_PROCESSED_YET, "Todavía no se ha procesado nada (%d partes)");
-        de(NOTHING_IS_PROCESSED_YET, "Noch nichts verarbeitet (%d Abschnitte)");
-        ko(NOTHING_IS_PROCESSED_YET, "아직 처리된 것이 없습니다 (파트 %d개)");
-        it(NOTHING_IS_PROCESSED_YET, "Non è ancora elaborato nulla (%d parti)");
 
-        ja(THE_BOOK_HAS_NO_PARTS_YET, "この本にはまだパートがありません");
-        zh(THE_BOOK_HAS_NO_PARTS_YET, "这本书还没有任何部分");
-        fr(THE_BOOK_HAS_NO_PARTS_YET, "Le livre n'a pas encore de parties");
-        es(THE_BOOK_HAS_NO_PARTS_YET, "El libro todavía no tiene partes");
-        de(THE_BOOK_HAS_NO_PARTS_YET, "Das Buch hat noch keine Abschnitte");
-        ko(THE_BOOK_HAS_NO_PARTS_YET, "책에 아직 파트가 없습니다");
-        it(THE_BOOK_HAS_NO_PARTS_YET, "Il libro non ha ancora parti");
 
-        ja(PROCESS_NOW, "今すぐ処理");
-        zh(PROCESS_NOW, "立即处理");
-        fr(PROCESS_NOW, "Traiter maintenant");
-        es(PROCESS_NOW, "Procesar ahora");
-        de(PROCESS_NOW, "Jetzt verarbeiten");
-        ko(PROCESS_NOW, "지금 처리");
-        it(PROCESS_NOW, "Elabora ora");
 
-        ja(PROCESS_NEXT_PART, "次のパートを処理");
-        zh(PROCESS_NEXT_PART, "处理下一部分");
-        fr(PROCESS_NEXT_PART, "Traiter la partie suivante");
-        es(PROCESS_NEXT_PART, "Procesar la parte siguiente");
-        de(PROCESS_NEXT_PART, "Nächsten Abschnitt verarbeiten");
-        ko(PROCESS_NEXT_PART, "다음 파트 처리");
-        it(PROCESS_NEXT_PART, "Elabora la parte successiva");
 
-        ja(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "まだ処理されていない最初のパートだけを読みます。一度に一歩ずつ進めたいときに使います");
-        zh(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "只读取第一个尚未处理的部分，便于一步一步来");
-        fr(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "Lire seulement la première partie non encore traitée, pour avancer pas à pas");
-        es(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "Lee solo la primera parte que todavía no está procesada, para ir paso a paso");
-        de(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "Nur den ersten noch nicht verarbeiteten Abschnitt lesen, für einen Schritt nach dem anderen");
-        ko(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "한 번에 한 단계씩, 아직 처리되지 않은 첫 파트만 읽습니다");
-        it(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED, "Legge solo la prima parte non ancora elaborata, un passo alla volta");
 
-        ja(START_POINT, "開始位置");
-        zh(START_POINT, "起点");
-        fr(START_POINT, "Point de départ");
-        es(START_POINT, "Punto de inicio");
-        de(START_POINT, "Startpunkt");
-        ko(START_POINT, "시작 지점");
-        it(START_POINT, "Punto di partenza");
 
-        ja(START_OF_THE_BOOK, "本の最初");
-        zh(START_OF_THE_BOOK, "书的开头");
-        fr(START_OF_THE_BOOK, "Début du livre");
-        es(START_OF_THE_BOOK, "Inicio del libro");
-        de(START_OF_THE_BOOK, "Anfang des Buchs");
-        ko(START_OF_THE_BOOK, "책의 시작");
-        it(START_OF_THE_BOOK, "Inizio del libro");
 
-        ja(PARTS_BEFORE_THE_START_POINT, "これより前のパートは処理されません");
-        zh(PARTS_BEFORE_THE_START_POINT, "此前的部分永远不会被处理");
-        fr(PARTS_BEFORE_THE_START_POINT, "Les parties d'avant ne sont jamais traitées");
-        es(PARTS_BEFORE_THE_START_POINT, "Las partes anteriores nunca se procesan");
-        de(PARTS_BEFORE_THE_START_POINT, "Abschnitte davor werden nie verarbeitet");
-        ko(PARTS_BEFORE_THE_START_POINT, "그 앞의 파트는 처리되지 않습니다");
-        it(PARTS_BEFORE_THE_START_POINT, "Le parti prima di esso non vengono mai elaborate");
 
-        ja(REPROCESS_FROM_HERE, "ここから再処理");
-        zh(REPROCESS_FROM_HERE, "从此处重新处理");
-        fr(REPROCESS_FROM_HERE, "Retraiter à partir d'ici");
-        es(REPROCESS_FROM_HERE, "Volver a procesar desde aquí");
-        de(REPROCESS_FROM_HERE, "Ab hier neu verarbeiten");
-        ko(REPROCESS_FROM_HERE, "여기서부터 다시 처리");
-        it(REPROCESS_FROM_HERE, "Rielabora da qui");
 
         ja(PART_N, "パート %d");
         zh(PART_N, "第 %d 部分");
@@ -1089,117 +983,19 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         ko(PART_N, "파트 %d");
         it(PART_N, "Parte %d");
 
-        ja(PROCESSING_THE_STORY, "物語を処理中");
-        zh(PROCESSING_THE_STORY, "正在处理故事");
-        fr(PROCESSING_THE_STORY, "Traitement de l'histoire");
-        es(PROCESSING_THE_STORY, "Procesando la historia");
-        de(PROCESSING_THE_STORY, "Die Geschichte wird verarbeitet");
-        ko(PROCESSING_THE_STORY, "이야기를 처리하는 중");
-        it(PROCESSING_THE_STORY, "Elaborazione della storia");
 
-        ja(CHANGES_TO_REVIEW, "確認待ちの変更 %d 件");
-        zh(CHANGES_TO_REVIEW, "%d 项更改待审阅");
-        fr(CHANGES_TO_REVIEW, "%d modifications à examiner");
-        es(CHANGES_TO_REVIEW, "%d cambios que revisar");
-        de(CHANGES_TO_REVIEW, "%d Änderungen zu prüfen");
-        ko(CHANGES_TO_REVIEW, "검토할 변경 %d건");
-        it(CHANGES_TO_REVIEW, "%d modifiche da rivedere");
 
-        ja(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "確認中に物語が変更されました。もう一度処理してください");
-        zh(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "您审阅期间故事发生了变化，请重新处理");
-        fr(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "L'histoire a changé pendant votre examen des modifications ; traitez de nouveau");
-        es(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "La historia cambió mientras revisabas los cambios; procesa de nuevo");
-        de(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "Die Geschichte hat sich geändert, während du die Änderungen geprüft hast; verarbeite erneut");
-        ko(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "변경 사항을 검토하는 동안 이야기가 변경되었습니다. 다시 처리하세요");
-        it(THE_STORY_CHANGED_WHILE_YOU_REVIEWED, "La storia è cambiata mentre rivedevi le modifiche; elabora di nuovo");
 
-        ja(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "前回の実行：モデルの考え");
-        zh(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "上次运行：模型的思考");
-        fr(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "Dernier traitement : ce que le modèle a pensé");
-        es(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "Última ejecución: lo que pensó el modelo");
-        de(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "Letzter Lauf: was das Modell gedacht hat");
-        ko(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "마지막 실행: 모델의 생각");
-        it(LAST_RUN_WHAT_THE_MODEL_THOUGHT, "Ultima esecuzione: cosa ha pensato il modello");
 
-        ja(PROCESS_NEW_PARTS_AUTOMATICALLY, "新しいパートを自動で処理");
-        zh(PROCESS_NEW_PARTS_AUTOMATICALLY, "自动处理新的部分");
-        fr(PROCESS_NEW_PARTS_AUTOMATICALLY, "Traiter automatiquement les nouvelles parties");
-        es(PROCESS_NEW_PARTS_AUTOMATICALLY, "Procesar las partes nuevas automáticamente");
-        de(PROCESS_NEW_PARTS_AUTOMATICALLY, "Neue Abschnitte automatisch verarbeiten");
-        ko(PROCESS_NEW_PARTS_AUTOMATICALLY, "새 파트를 자동으로 처리");
-        it(PROCESS_NEW_PARTS_AUTOMATICALLY, "Elabora automaticamente le nuove parti");
 
-        ja(ASK_BEFORE_APPLYING, "適用前に確認する");
-        zh(ASK_BEFORE_APPLYING, "应用前先确认");
-        fr(ASK_BEFORE_APPLYING, "Demander avant d'appliquer");
-        es(ASK_BEFORE_APPLYING, "Preguntar antes de aplicar");
-        de(ASK_BEFORE_APPLYING, "Vor dem Anwenden fragen");
-        ko(ASK_BEFORE_APPLYING, "적용 전에 묻기");
-        it(ASK_BEFORE_APPLYING, "Chiedi prima di applicare");
 
-        ja(PARTS_PER_RUN, "1回あたりのパート数");
-        zh(PARTS_PER_RUN, "每轮处理的部分数");
-        fr(PARTS_PER_RUN, "Parties par passe");
-        es(PARTS_PER_RUN, "Partes por ejecución");
-        de(PARTS_PER_RUN, "Abschnitte je Lauf");
-        ko(PARTS_PER_RUN, "실행당 파트 수");
-        it(PARTS_PER_RUN, "Parti per esecuzione");
 
-        ja(LOREBOOK_FOR_THE_MODEL, "モデルに渡すロアブック");
-        zh(LOREBOOK_FOR_THE_MODEL, "提供给模型的设定集");
-        fr(LOREBOOK_FOR_THE_MODEL, "Lorebook pour le modèle");
-        es(LOREBOOK_FOR_THE_MODEL, "Lorebook para el modelo");
-        de(LOREBOOK_FOR_THE_MODEL, "Lorebook für das Modell");
-        ko(LOREBOOK_FOR_THE_MODEL, "모델용 로어북");
-        it(LOREBOOK_FOR_THE_MODEL, "Lorebook per il modello");
 
-        ja(ENTRIES_THE_PARTS_ACTIVATE, "パートが有効にするエントリ");
-        zh(ENTRIES_THE_PARTS_ACTIVATE, "这些部分触发的条目");
-        fr(ENTRIES_THE_PARTS_ACTIVATE, "Entrées activées par les parties");
-        es(ENTRIES_THE_PARTS_ACTIVATE, "Entradas que activan las partes");
-        de(ENTRIES_THE_PARTS_ACTIVATE, "Einträge, die die Abschnitte aktivieren");
-        ko(ENTRIES_THE_PARTS_ACTIVATE, "파트가 활성화하는 항목");
-        it(ENTRIES_THE_PARTS_ACTIVATE, "Voci che le parti attivano");
 
-        ja(THE_WHOLE_LOREBOOK, "ロアブック全体");
-        zh(THE_WHOLE_LOREBOOK, "整个设定集");
-        fr(THE_WHOLE_LOREBOOK, "Tout le lorebook");
-        es(THE_WHOLE_LOREBOOK, "Todo el lorebook");
-        de(THE_WHOLE_LOREBOOK, "Das gesamte Lorebook");
-        ko(THE_WHOLE_LOREBOOK, "로어북 전체");
-        it(THE_WHOLE_LOREBOOK, "L'intero lorebook");
 
-        ja(NO_LOREBOOK, "ロアブックなし");
-        zh(NO_LOREBOOK, "不使用设定集");
-        fr(NO_LOREBOOK, "Pas de lorebook");
-        es(NO_LOREBOOK, "Sin lorebook");
-        de(NO_LOREBOOK, "Kein Lorebook");
-        ko(NO_LOREBOOK, "로어북 없음");
-        it(NO_LOREBOOK, "Nessun lorebook");
 
-        ja(MODEL_FOR_THE_EXTRACTION, "読み取りに使うモデル");
-        zh(MODEL_FOR_THE_EXTRACTION, "用于读取的模型");
-        fr(MODEL_FOR_THE_EXTRACTION, "Modèle pour l'extraction");
-        es(MODEL_FOR_THE_EXTRACTION, "Modelo para la extracción");
-        de(MODEL_FOR_THE_EXTRACTION, "Modell für die Extraktion");
-        ko(MODEL_FOR_THE_EXTRACTION, "추출용 모델");
-        it(MODEL_FOR_THE_EXTRACTION, "Modello per l'estrazione");
 
-        ja(PROTOCOL_FOR_THE_EXTRACTION, "読み取りに使うプロトコル");
-        zh(PROTOCOL_FOR_THE_EXTRACTION, "用于读取的协议");
-        fr(PROTOCOL_FOR_THE_EXTRACTION, "Protocole pour l'extraction");
-        es(PROTOCOL_FOR_THE_EXTRACTION, "Protocolo para la extracción");
-        de(PROTOCOL_FOR_THE_EXTRACTION, "Protokoll für die Extraktion");
-        ko(PROTOCOL_FOR_THE_EXTRACTION, "추출용 프로토콜");
-        it(PROTOCOL_FOR_THE_EXTRACTION, "Protocollo per l'estrazione");
 
-        ja(THE_MODEL_OF_THE_BOOK, "本のモデル");
-        zh(THE_MODEL_OF_THE_BOOK, "本书的模型");
-        fr(THE_MODEL_OF_THE_BOOK, "Le modèle du livre");
-        es(THE_MODEL_OF_THE_BOOK, "El modelo del libro");
-        de(THE_MODEL_OF_THE_BOOK, "Das Modell des Buchs");
-        ko(THE_MODEL_OF_THE_BOOK, "책의 모델");
-        it(THE_MODEL_OF_THE_BOOK, "Il modello del libro");
 
         ja(REVIEW_THE_CHANGES_OF_RUN, "変更の確認（%d 回目）");
         zh(REVIEW_THE_CHANGES_OF_RUN, "审阅更改（第 %d 轮）");
@@ -1305,13 +1101,6 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         ko(REPROCESS_FROM_PART_N, "파트 %d부터 다시 처리할까요? 그 파트와 이후 파트에서 읽은 내용은 취소되고 다시 읽힙니다.");
         it(REPROCESS_FROM_PART_N, "Rielaborare dalla parte %d? Ciò che è stato letto in essa e nelle parti successive viene annullato e riletto.");
 
-        ja(THE_STORY_IS_BEING_PROCESSED_ALREADY, "物語はすでに処理中です");
-        zh(THE_STORY_IS_BEING_PROCESSED_ALREADY, "故事已在处理中");
-        fr(THE_STORY_IS_BEING_PROCESSED_ALREADY, "L'histoire est déjà en cours de traitement");
-        es(THE_STORY_IS_BEING_PROCESSED_ALREADY, "La historia ya se está procesando");
-        de(THE_STORY_IS_BEING_PROCESSED_ALREADY, "Die Geschichte wird bereits verarbeitet");
-        ko(THE_STORY_IS_BEING_PROCESSED_ALREADY, "이야기를 이미 처리하고 있습니다");
-        it(THE_STORY_IS_BEING_PROCESSED_ALREADY, "La storia è già in elaborazione");
 
         ja(READ_FROM_THE_STORY_IN_PART_N, "パート %d で物語から読み取った値。そのパートからの再処理で取り消されます");
         zh(READ_FROM_THE_STORY_IN_PART_N, "在第 %d 部分从故事中读取；从该部分重新处理会撤回它");
@@ -1321,29 +1110,8 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         ko(READ_FROM_THE_STORY_IN_PART_N, "파트 %d에서 이야기로부터 읽은 값. 그 파트부터 다시 처리하면 취소됩니다");
         it(READ_FROM_THE_STORY_IN_PART_N, "Letto dalla storia nella parte %d; una rielaborazione da quella parte lo annulla");
 
-        ja(PROCESSED_PARTS, "処理済みのパート（%d）");
-        zh(PROCESSED_PARTS, "已处理的部分（%d）");
-        fr(PROCESSED_PARTS, "Parties traitées (%d)");
-        es(PROCESSED_PARTS, "Partes procesadas (%d)");
-        de(PROCESSED_PARTS, "Verarbeitete Abschnitte (%d)");
-        ko(PROCESSED_PARTS, "처리된 파트 (%d)");
-        it(PROCESSED_PARTS, "Parti elaborate (%d)");
 
-        ja(CHANGED_SINCE_PROCESSED, "処理後に変更されました");
-        zh(CHANGED_SINCE_PROCESSED, "处理后已更改");
-        fr(CHANGED_SINCE_PROCESSED, "Modifiée depuis le traitement");
-        es(CHANGED_SINCE_PROCESSED, "Modificada desde que se procesó");
-        de(CHANGED_SINCE_PROCESSED, "Seit der Verarbeitung geändert");
-        ko(CHANGED_SINCE_PROCESSED, "처리 후 변경됨");
-        it(CHANGED_SINCE_PROCESSED, "Modificato dopo l'elaborazione");
 
-        ja(NOTHING_NEW_TO_PROCESS, "処理するものはありません");
-        zh(NOTHING_NEW_TO_PROCESS, "没有需要处理的内容");
-        fr(NOTHING_NEW_TO_PROCESS, "Rien de nouveau à traiter");
-        es(NOTHING_NEW_TO_PROCESS, "No hay nada nuevo que procesar");
-        de(NOTHING_NEW_TO_PROCESS, "Nichts Neues zu verarbeiten");
-        ko(NOTHING_NEW_TO_PROCESS, "처리할 새 파트가 없습니다");
-        it(NOTHING_NEW_TO_PROCESS, "Niente di nuovo da elaborare");
 
         ja(ENDED_BY_THE_STORY_IN_PART_N, "パート %d で物語により終了。そのパートから再処理すると元に戻ります");
         zh(ENDED_BY_THE_STORY_IN_PART_N, "在第 %d 部分被故事结束；从该部分重新处理会将其恢复");
@@ -1369,37 +1137,9 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         ko(ASK_THE_MODEL_WHICH_VALUES_FADED, "최근 파트를 바탕으로 사라졌거나 바뀌었거나 두 번 적힌 현재 값을 모델에게 묻습니다. 잠긴 값은 그대로 둡니다");
         it(ASK_THE_MODEL_WHICH_VALUES_FADED, "Chiedere al modello, in base alle ultime parti, quali valori attuali sono svaniti, sono cambiati o compaiono due volte; i valori bloccati restano");
 
-        ja(TIDY_AUTOMATICALLY, "自動で整理する");
-        zh(TIDY_AUTOMATICALLY, "自动整理");
-        fr(TIDY_AUTOMATICALLY, "Ranger automatiquement");
-        es(TIDY_AUTOMATICALLY, "Ordenar automáticamente");
-        de(TIDY_AUTOMATICALLY, "Automatisch aufräumen");
-        ko(TIDY_AUTOMATICALLY, "자동으로 정리");
-        it(TIDY_AUTOMATICALLY, "Riordina automaticamente");
 
-        ja(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "確認なしで変更を適用する実行の最後に、前回の整理から十分なパートを読んだ場合に整理します");
-        zh(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "在不经确认就应用更改的运行结束时，若自上次整理后读取了足够多的部分，则自动整理");
-        fr(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "À la fin d'un traitement qui applique ses modifications sans demander, quand assez de parties ont été lues depuis le dernier rangement");
-        es(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "Al final de una ejecución que aplica sus cambios sin preguntar, cuando se han leído suficientes partes desde la última ordenación");
-        de(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "Am Ende eines Laufs, der seine Änderungen ohne Rückfrage anwendet, wenn seit dem letzten Aufräumen genug Teile gelesen wurden");
-        ko(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "묻지 않고 변경을 적용하는 실행이 끝날 때, 마지막 정리 이후 충분한 파트를 읽었으면 실행합니다");
-        it(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES, "Alla fine di un'esecuzione che applica le sue modifiche senza chiedere, quando sono state lette abbastanza parti dall'ultimo riordino");
 
-        ja(TIDY_AFTER_N_PARTS, "整理するまでのパート数");
-        zh(TIDY_AFTER_N_PARTS, "每隔多少部分整理一次");
-        fr(TIDY_AFTER_N_PARTS, "Ranger après ce nombre de parties");
-        es(TIDY_AFTER_N_PARTS, "Ordenar tras esta cantidad de partes");
-        de(TIDY_AFTER_N_PARTS, "Aufräumen nach so vielen Teilen");
-        ko(TIDY_AFTER_N_PARTS, "이 파트 수 후에 정리");
-        it(TIDY_AFTER_N_PARTS, "Riordina dopo questo numero di parti");
 
-        ja(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "整理では、処理済みの直近のパートもこの数だけ読みます");
-        zh(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "整理时也会读取这么多最近处理过的部分");
-        fr(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "Le rangement lit aussi ce nombre de dernières parties traitées");
-        es(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "La ordenación también lee esta cantidad de las últimas partes procesadas");
-        de(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "Das Aufräumen liest auch so viele der zuletzt verarbeiteten Teile");
-        ko(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "정리는 마지막으로 처리된 파트도 이만큼 읽습니다");
-        it(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS, "Il riordino legge anche questo numero di ultime parti elaborate");
 
         ja(REVIEW_THE_TIDY, "整理を確認");
         zh(REVIEW_THE_TIDY, "审阅整理");
@@ -1809,13 +1549,6 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         ko(SHOW_THE_STATE_OF_THE_CHARACTER, "캐릭터의 상태 보기");
         it(SHOW_THE_STATE_OF_THE_CHARACTER, "Mostra lo stato del personaggio");
 
-        ja(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "これらの設定を新しい本に使う");
-        zh(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "将这些设置用于新书");
-        fr(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "Utiliser ces réglages pour les nouveaux livres");
-        es(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "Usar estos ajustes para los libros nuevos");
-        de(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "Diese Einstellungen für neue Bücher verwenden");
-        ko(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "이 설정을 새 책에 사용");
-        it(USE_THESE_SETTINGS_FOR_NEW_BOOKS, "Usa queste impostazioni per i nuovi libri");
         ja(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM, "トラッカーを一度も使っていない本は、この本の設定（モデルとモデルでの読み取りを含む）で始まります（区切り文字はこの本に残ります）");
         zh(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM, "从未使用过追踪器的书将以本书的设置开始，包括模型和用模型读取（分隔符留在本书）");
         fr(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM, "Un livre où le suivi n'a jamais servi commence avec les réglages de ce livre, le modèle et la lecture avec lui compris (les séparateurs restent avec ce livre)");
@@ -1823,26 +1556,5 @@ public class StateTrackerLocalization extends PluginLocalizationBundle {
         de(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM, "Ein Buch, in dem der Tracker nie benutzt wurde, beginnt mit den Einstellungen dieses Buchs, samt Modell und Lesen mit ihm (die Trennzeichen bleiben bei diesem Buch)");
         ko(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM, "추적기를 한 번도 쓰지 않은 책은 모델과 모델로 읽기를 포함한 이 책의 설정으로 시작합니다(구분 기호는 이 책에 남습니다)");
         it(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM, "Un libro in cui il tracciatore non è mai stato usato parte con le impostazioni di questo libro, compresi il modello e la lettura con esso (i separatori restano a questo libro)");
-        ja(NEW_BOOKS_START_WITH_THESE_SETTINGS, "新しい本はこれらの設定で始まります");
-        zh(NEW_BOOKS_START_WITH_THESE_SETTINGS, "新书将以这些设置开始");
-        fr(NEW_BOOKS_START_WITH_THESE_SETTINGS, "Les nouveaux livres commencent avec ces réglages");
-        es(NEW_BOOKS_START_WITH_THESE_SETTINGS, "Los libros nuevos empiezan con estos ajustes");
-        de(NEW_BOOKS_START_WITH_THESE_SETTINGS, "Neue Bücher beginnen mit diesen Einstellungen");
-        ko(NEW_BOOKS_START_WITH_THESE_SETTINGS, "새 책은 이 설정으로 시작합니다");
-        it(NEW_BOOKS_START_WITH_THESE_SETTINGS, "I nuovi libri partono con queste impostazioni");
-        ja(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "新しい本用の設定を消去");
-        zh(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "清除新书的设置");
-        fr(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "Oublier les réglages des nouveaux livres");
-        es(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "Olvidar los ajustes de los libros nuevos");
-        de(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "Einstellungen für neue Bücher vergessen");
-        ko(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "새 책용 설정 지우기");
-        it(FORGET_THE_SETTINGS_FOR_NEW_BOOKS, "Dimentica le impostazioni per i nuovi libri");
-        ja(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "新しい本は組み込みの設定で始まります");
-        zh(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "新书将以内置设置开始");
-        fr(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "Les nouveaux livres commencent avec les réglages intégrés");
-        es(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "Los libros nuevos empiezan con los ajustes integrados");
-        de(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "Neue Bücher beginnen mit den eingebauten Einstellungen");
-        ko(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "새 책은 기본 제공 설정으로 시작합니다");
-        it(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS, "I nuovi libri partono con le impostazioni predefinite");
     }
 }

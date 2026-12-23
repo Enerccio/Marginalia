@@ -1,9 +1,11 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
-import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.marginalia.extensions.storytracker.process.RunSettings;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.ProcessingPanel;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.RunSettingsForm;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
-import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.KnowledgeTrackerExtension;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.extract.ChangeApplier;
@@ -16,20 +18,12 @@ import com.github.enerccio.marginalia.extensions.storytracker.process.TrackerPro
 import com.github.enerccio.marginalia.extensions.knowledgetracker.service.KnowledgeStateService;
 import com.github.enerccio.marginalia.extensions.storytracker.process.StaleProposalException;
 import com.github.enerccio.marginalia.extensions.storytracker.characters.CharacterTrackerCharacters;
-import com.github.enerccio.marginalia.extensions.storytracker.llm.LoreMode;
-import com.github.enerccio.marginalia.extensions.storytracker.log.TrackerChangeLog;
 import com.github.enerccio.marginalia.extensions.storytracker.process.BranchProcessor.Report;
 import com.github.enerccio.marginalia.extensions.storytracker.process.Part;
 import com.github.enerccio.marginalia.extensions.storytracker.process.RunEstimate;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
-import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun.Phase;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRuns;
 import com.github.enerccio.marginalia.extensions.storytracker.scene.SeparatorText;
-import com.github.enerccio.marginalia.extensions.storytracker.checkpoint.Checkpoint;
-import com.github.enerccio.marginalia.extensions.storytracker.checkpoint.TrackerCheckpoints;
-import com.github.enerccio.marginalia.extensions.storytracker.ui.ChangeLogPanel;
-import com.github.enerccio.marginalia.extensions.storytracker.ui.CheckpointsPanel;
-import com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerLocalization;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ImportCharactersDialog;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ProgressPanel;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.UiAccess;
@@ -44,7 +38,6 @@ import com.vaadin.flow.component.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -60,6 +53,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.knowledgetracker.KnowledgeTrackerLocalization.*;
 
@@ -82,9 +76,6 @@ public class KnowledgeTrackerView extends VerticalLayout {
     /** The story tab this one belongs to, to scroll it to a part; {@code null} when there is none. */
     private final StoryEditor story;
     private KnowledgeState state;
-    /** The parts of the active branch by uuid, as the last refresh read them (the number of a part is its position in the branch). */
-    private final Map<String, Integer> positions = new HashMap<>();
-    private final Map<String, Long> messageIds = new HashMap<>();
 
     /** Ids of the characters that are shown open and of those whose old knowledge is open; kept over a refresh. */
     private final Set<String> open = new HashSet<>();
@@ -93,39 +84,10 @@ public class KnowledgeTrackerView extends VerticalLayout {
     private final Map<String, Set<String>> selecting = new HashMap<>();
 
     private final VerticalLayout list = new VerticalLayout();
+    /** What the shared panel and the shared settings need of this tracker. */
+    private final Processing processing = new Processing();
+    private ProcessingPanel<KnowledgeState, Proposal, ChangeLogEntry> panel;
     private Button settingsButton;
-    /** The bar at the top and the list's scroller: the bar shows {@link #dock} while the buttons of the Processing panel are scrolled away. */
-    private HorizontalLayout toolbar;
-    private Scroller scroller;
-    /** Icon-only copies of Process now, Process next part and Tidy knowledge, in the top bar. */
-    private final Div dock = new Div();
-    private final Button dockProcess = iconButton(Solid.PLAY, T.localized(PROCESS_NOW), _ -> processNow());
-    private final Button dockNext = iconButton(Solid.FORWARD_STEP, T.localized(PROCESS_NEXT_PART), _ -> processNext());
-    private final Button dockTidy = iconButton(Solid.BROOM, T.localized(TIDY_KNOWLEDGE), _ -> tidy());
-    /** The row of the processing buttons the last refresh made, {@code null} when it has none. */
-    private Div processButtons;
-    private boolean processedOpen;
-    private boolean logOpen;
-    private boolean checkpointsOpen;
-    /** The progress panel of the run that is shown, and the listener that keeps this view in line with that run. */
-    private ProgressPanel<Proposal> progressPanel;
-    private TrackerRun<Proposal> watched;
-    /** At most one reload of the tab waits at a time, however fast the run reports. */
-    private final Runnable runRefresh = UiAccess.coalesced(this, () -> {
-        state = loadState();
-        refresh();
-        reloadMassChanges();
-    });
-    /**
-     * The tab shows the state, which a run changes only when it applies something (the {@code onChange} below tells) and the buttons
-     * that depend on whether a run goes on: so it is rebuilt when the run waits for a review or ends, not at every phase. A rebuild reads
-     * the whole branch of the story and the whole state, which is slow in a long book.
-     */
-    private final java.util.function.Consumer<TrackerRun.Status<Proposal>> runListener = status -> {
-        if (status.phase().isFinished() || status.phase() == TrackerRun.Phase.REVIEW) {
-            runRefresh.run();
-        }
-    };
     /** A command or a run stored the state: one reload however many commits come in a row. */
     private final Runnable changeRefresh = UiAccess.coalesced(this, () -> {
         state = loadState();
@@ -139,13 +101,6 @@ public class KnowledgeTrackerView extends VerticalLayout {
     private MassChangesDialog massChanges;
     /** Removes the listener that reads the state again when a command changes it, set while the view is attached. */
     private Runnable changeRegistration;
-
-    /** An entry of the start point selector: a part, or {@code null} for the start of the book. */
-    private record StartOption(String uuid, String label) {
-    }
-
-    /** How many of the processed parts the list shows, the latest first. */
-    private static final int SHOWN_PROCESSED = 30;
 
     public KnowledgeTrackerView(Manuscript manuscript, StoryEditor story, KnowledgeStateService service,
                                 KnowledgeProcessService processService, ExtractionService extractionService, TrackerRuns<Proposal> runs) {
@@ -168,11 +123,6 @@ public class KnowledgeTrackerView extends VerticalLayout {
         super.onAttach(attachEvent);
         // a command (the command bar, an agent) stores the state behind the back of the view, which keeps it in memory
         changeRegistration = service.onChange(manuscript, changeRefresh);
-        watchProcessButtons();
-        TrackerRun<Proposal> running = runs.running(manuscript);
-        if (running != null) {
-            watch(running);
-        }
     }
 
     @Override
@@ -180,14 +130,6 @@ public class KnowledgeTrackerView extends VerticalLayout {
         if (changeRegistration != null) {
             changeRegistration.run();
             changeRegistration = null;
-        }
-        if (watched != null) {
-            watched.removeListener(runListener);
-            watched = null;
-        }
-        if (progressPanel != null) {
-            progressPanel.close();
-            progressPanel = null;
         }
         super.onDetach(detachEvent);
     }
@@ -236,52 +178,26 @@ public class KnowledgeTrackerView extends VerticalLayout {
         metCharacters.setAriaLabel(T.localized(WHO_HAS_MET_WHOM));
         metCharacters.setTooltipText(T.localized(WHO_HAS_MET_WHOM));
 
-        dock.add(dockProcess, dockNext, dockTidy);
-        dock.addClassName(KnowledgeTrackerStyles.DOCK);
-        toolbar = new HorizontalLayout(add, importCharacters, metCharacters, mass, reload, settingsButton, dock);
+        HorizontalLayout toolbar = new HorizontalLayout(add, importCharacters, metCharacters, mass, reload, settingsButton);
         toolbar.setAlignItems(Alignment.CENTER);
         toolbar.setPadding(true);
         toolbar.setSpacing(false);
         toolbar.setWidthFull();
-        toolbar.addClassName(KnowledgeTrackerStyles.TOOLBAR);
 
         list.setPadding(false);
         list.addClassName(KnowledgeTrackerStyles.LIST);
         list.setSpacing(false);
-        scroller = new Scroller(list);
+        Scroller scroller = new Scroller(list);
         scroller.setSizeFull();
+
+        panel = new ProcessingPanel<>(manuscript, processService, runs, processing);
+        panel.addClassNames(KnowledgeTrackerStyles.CARD, KnowledgeTrackerStyles.PANEL);
+        panel.setReload(changeRefresh);
+        panel.dockInto(toolbar, scroller);
+        list.add(panel);
 
         add(toolbar, scroller);
         setFlexGrow(1, scroller);
-    }
-
-    /**
-     * Docks the processing buttons into the top bar while their row in the Processing panel is scrolled out of sight above the
-     * list: an observer in the browser sets the attribute {@code docked} on the bar and the CSS shows the icon buttons then, so
-     * scrolling sends nothing to the server. Called after every refresh (the panel is made again) and when the view is attached.
-     */
-    private void watchProcessButtons() {
-        if (toolbar == null) {
-            return;
-        }
-        if (processButtons == null) {
-            toolbar.getElement().executeJs("""
-                    if (this.__ktDock) { this.__ktDock.disconnect(); this.__ktDock = null; }
-                    this.removeAttribute('docked');""");
-            return;
-        }
-        toolbar.getElement().executeJs("""
-                const bar = this, row = $0, root = $1;
-                if (bar.__ktDock) { bar.__ktDock.disconnect(); }
-                bar.removeAttribute('docked');
-                if (!row || typeof IntersectionObserver === 'undefined') { bar.__ktDock = null; return; }
-                bar.__ktDock = new IntersectionObserver(entries => {
-                    for (const e of entries) {
-                        const top = e.rootBounds ? e.rootBounds.top : 0;
-                        bar.toggleAttribute('docked', !e.isIntersecting && e.boundingClientRect.bottom <= top + 1);
-                    }
-                }, {root: root, threshold: 0});
-                bar.__ktDock.observe(row);""", processButtons.getElement(), scroller.getElement());
     }
 
     // --- settings ---
@@ -333,15 +249,6 @@ public class KnowledgeTrackerView extends VerticalLayout {
             }
         });
 
-        Checkbox autoProcess = new Checkbox(T.localized(PROCESS_NEW_PARTS_AUTOMATICALLY), settings.isAutoProcess());
-        autoProcess.setTooltipText(T.localized(BEFORE_A_GENERATION_THE_NEW_PARTS));
-        autoProcess.addValueChangeListener(e -> {
-            state.getSettings().setAutoProcess(e.getValue());
-            saveState();
-        });
-
-        VerticalLayout extraction = createExtractionSettings(settings);
-
         Checkbox closedWorld = new Checkbox(T.localized(SAY_THAT_NOTHING_ELSE_IS_KNOWN), settings.isClosedWorld());
         closedWorld.setTooltipText(T.localized(THE_CHARACTER_HAS_NEVER_MET_OR_HEARD));
         closedWorld.addValueChangeListener(e -> {
@@ -372,180 +279,71 @@ public class KnowledgeTrackerView extends VerticalLayout {
             }
         });
 
-        VerticalLayout controls = new VerticalLayout(inPrompt, depth, role, closedWorld, annotationFacts, autoProcess, extraction, bookSeparators, mySeparators);
+        VerticalLayout controls = new VerticalLayout(inPrompt, depth, role, closedWorld, annotationFacts,
+                createRunSettings(settings), bookSeparators, mySeparators);
         controls.addClassName(KnowledgeTrackerStyles.SETTINGS);
         controls.setPadding(false);
         controls.setSpacing(false);
         return controls;
     }
 
-    /** What the model reads: on or off, review or not, parts per run, the lorebook, the model. */
-    private VerticalLayout createExtractionSettings(BookSettings settings) {
+    /** How the story is read: the shared settings, with what only the Knowledge Tracker has. */
+    private RunSettingsForm createRunSettings(BookSettings settings) {
+        RunSettingsForm form = new RunSettingsForm(settings, extractionService.models(), processing);
+        form.tidyEvery().setHelperText(null);
+
         Checkbox extract = new Checkbox(T.localized(READ_WHAT_THE_CHARACTERS_LEARN), settings.isExtractWithModel());
         extract.setTooltipText(T.localized(ASK_THE_MODEL_WHAT_EACH_TRACKED));
-        Checkbox ask = new Checkbox(T.localized(ASK_BEFORE_APPLYING), settings.isAskBeforeApplying());
-        ask.setTooltipText(T.localized(SHOW_WHAT_THE_MODEL_FOUND));
         Checkbox readBack = new Checkbox(T.localized(LET_THE_MODEL_READ_EARLIER_PARTS), settings.isReadEarlierParts());
         readBack.setTooltipText(T.localized(WHEN_AN_ITEM_CAME_FROM_AN_EARLIER_PART));
-        IntegerField parts = new IntegerField(T.localized(PARTS_PER_RUN));
-        parts.setMin(1);
-        parts.setStepButtonsVisible(true);
-        parts.setValue(settings.getPartsPerRun());
-        parts.setWidthFull();
+        readBack.addValueChangeListener(e -> {
+            state.getSettings().setReadEarlierParts(e.getValue());
+            saveState();
+        });
         IntegerField tidyParts = new IntegerField(T.localized(TIDY_PARTS_OF_CONTEXT));
         tidyParts.setMin(1);
         tidyParts.setStepButtonsVisible(true);
         tidyParts.setValue(settings.getTidyContextParts());
         tidyParts.setHelperText(T.localized(THE_LAST_PROCESSED_PARTS_THE_TIDY_PASS_READS));
         tidyParts.setWidthFull();
-        Checkbox autoTidy = new Checkbox(T.localized(TIDY_AUTOMATICALLY), settings.isAutoTidy());
-        autoTidy.setTooltipText(T.localized(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES));
-        IntegerField tidyEvery = new IntegerField(T.localized(TIDY_AFTER_N_PARTS));
-        tidyEvery.setMin(1);
-        tidyEvery.setStepButtonsVisible(true);
-        tidyEvery.setValue(settings.getTidyEveryParts());
-        tidyEvery.setWidthFull();
-        IntegerField tidyMin = new IntegerField(T.localized(TIDY_FROM_N_ITEMS));
-        tidyMin.setMin(2);
-        tidyMin.setStepButtonsVisible(true);
-        tidyMin.setValue(settings.getTidyMinItems());
-        tidyMin.setHelperText(T.localized(A_CHARACTER_WITH_FEWER_ITEMS_IS_NOT_TIDIED));
-        tidyMin.setWidthFull();
-        Select<LoreMode> lore = new Select<>();
-        lore.setLabel(T.localized(LOREBOOK_FOR_THE_MODEL));
-        lore.setItems(LoreMode.RESOLVE, LoreMode.WHOLE, LoreMode.NONE);
-        lore.setItemLabelGenerator(m -> T.localized(m == LoreMode.RESOLVE ? ENTRIES_THE_PARTS_ACTIVATE
-                : m == LoreMode.WHOLE ? THE_WHOLE_LOREBOOK : NO_LOREBOOK));
-        lore.setValue(settings.getLoreMode());
-        lore.setWidthFull();
-
-        ComboBox<AI> model = new ComboBox<>(T.localized(MODEL_FOR_THE_EXTRACTION));
-        ComboBox<Protocol> protocol = new ComboBox<>(T.localized(PROTOCOL_FOR_THE_EXTRACTION));
-        model.setPlaceholder(T.localized(THE_MODEL_OF_THE_BOOK));
-        protocol.setPlaceholder(T.localized(THE_MODEL_OF_THE_BOOK));
-        try {
-            List<AI> models = extractionService.availableModels();
-            model.setItems(models);
-            model.setItemLabelGenerator(AI::getName);
-            models.stream().filter(ai -> ai.getUuid().equals(settings.getAiUuid())).findFirst().ifPresent(model::setValue);
-            List<Protocol> protocols = extractionService.availableProtocols();
-            protocol.setItems(protocols);
-            protocol.setItemLabelGenerator(Protocol::getName);
-            protocols.stream().filter(p -> p.getUuid().equals(settings.getProtocolUuid())).findFirst().ifPresent(protocol::setValue);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        model.setWidthFull();
-        protocol.setWidthFull();
-
-        Runnable enable = () -> {
-            boolean on = extract.getValue();
-            ask.setEnabled(on);
-            readBack.setEnabled(on);
-            parts.setEnabled(on);
-            tidyParts.setEnabled(on);
-            tidyMin.setEnabled(on);
-            autoTidy.setEnabled(on);
-            tidyEvery.setEnabled(on && autoTidy.getValue());
-            lore.setEnabled(on);
-            model.setEnabled(on);
-            protocol.setEnabled(on);
-        };
-        extract.addValueChangeListener(e -> {
-            state.getSettings().setExtractWithModel(e.getValue());
-            enable.run();
-            saveState();
-        });
-        ask.addValueChangeListener(e -> {
-            state.getSettings().setAskBeforeApplying(e.getValue());
-            saveState();
-        });
-        readBack.addValueChangeListener(e -> {
-            state.getSettings().setReadEarlierParts(e.getValue());
-            saveState();
-        });
-        parts.addValueChangeListener(e -> {
-            if (e.getValue() != null && e.getValue() >= 1) {
-                state.getSettings().setPartsPerRun(e.getValue());
-                saveState();
-            }
-        });
         tidyParts.addValueChangeListener(e -> {
             if (e.getValue() != null && e.getValue() >= 1) {
                 state.getSettings().setTidyContextParts(e.getValue());
                 saveState();
             }
         });
-        autoTidy.addValueChangeListener(e -> {
-            state.getSettings().setAutoTidy(e.getValue());
-            tidyEvery.setEnabled(extract.getValue() && e.getValue());
-            saveState();
-        });
-        tidyEvery.addValueChangeListener(e -> {
-            if (e.getValue() != null && e.getValue() >= 1) {
-                state.getSettings().setTidyEveryParts(e.getValue());
-                saveState();
-            }
-        });
+        IntegerField tidyMin = new IntegerField(T.localized(TIDY_FROM_N_ITEMS));
+        tidyMin.setMin(2);
+        tidyMin.setStepButtonsVisible(true);
+        tidyMin.setValue(settings.getTidyMinItems());
+        tidyMin.setHelperText(T.localized(A_CHARACTER_WITH_FEWER_ITEMS_IS_NOT_TIDIED));
+        tidyMin.setWidthFull();
         tidyMin.addValueChangeListener(e -> {
             if (e.getValue() != null && e.getValue() >= 2) {
                 state.getSettings().setTidyMinItems(e.getValue());
                 saveState();
             }
         });
-        lore.addValueChangeListener(e -> {
-            if (e.getValue() != null) {
-                state.getSettings().setLoreMode(e.getValue());
-                saveState();
-            }
-        });
-        model.addValueChangeListener(e -> {
-            state.getSettings().setAiUuid(e.getValue() == null ? null : e.getValue().getUuid());
+        form.insertAfter(form.automatic(), extract);
+        form.insertAfter(form.ask(), readBack);
+        form.insertAfter(form.tidyEvery(), tidyParts, tidyMin);
+
+        Runnable enable = () -> {
+            boolean on = extract.getValue();
+            form.setReadsWithModel(on);
+            form.tidyEvery().setEnabled(on && form.tidyAutomatically().getValue());
+            readBack.setEnabled(on);
+            tidyParts.setEnabled(on);
+            tidyMin.setEnabled(on);
+        };
+        extract.addValueChangeListener(e -> {
+            state.getSettings().setExtractWithModel(e.getValue());
+            enable.run();
             saveState();
         });
-        protocol.addValueChangeListener(e -> {
-            state.getSettings().setProtocolUuid(e.getValue() == null ? null : e.getValue().getUuid());
-            saveState();
-        });
+        form.tidyAutomatically().addValueChangeListener(_ -> enable.run());
         enable.run();
-
-        VerticalLayout box = new VerticalLayout(extract, ask, readBack, parts, autoTidy, tidyEvery, tidyParts, tidyMin, lore, model, protocol);
-        box.add(createBookDefaults());
-        box.setPadding(false);
-        box.setSpacing(false);
-        return box;
-    }
-
-    /**
-     * Saves the settings of this book as the ones a book starts with where the tracker was never used, or forgets them: without it every
-     * new book starts with the built-in settings (no model) and the first run reads nothing with the model.
-     */
-    private Component createBookDefaults() {
-        Button use = new Button(T.localized(USE_THESE_SETTINGS_FOR_NEW_BOOKS), Solid.FLOPPY_DISK.create());
-        use.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-        use.setTooltipText(T.localized(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM));
-        Button forget = new Button(T.localized(FORGET_THE_SETTINGS_FOR_NEW_BOOKS), Solid.XMARK.create());
-        forget.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-        forget.setEnabled(service.getBookDefaults() != null);
-        use.addClickListener(_ -> {
-            try {
-                service.saveBookDefaults(state.getSettings());
-                forget.setEnabled(true);
-                Notification.success(T.localized(NEW_BOOKS_START_WITH_THESE_SETTINGS));
-            } catch (Exception e) {
-                UIUtils.internalServerError(loc, e);
-            }
-        });
-        forget.addClickListener(_ -> {
-            try {
-                service.clearBookDefaults();
-                forget.setEnabled(false);
-                Notification.success(T.localized(NEW_BOOKS_START_WITH_THE_BUILT_IN_SETTINGS));
-            } catch (Exception e) {
-                UIUtils.internalServerError(loc, e);
-            }
-        });
-        return new Div(use, forget);
+        return form;
     }
 
     private static TextArea separatorsField(String label, String value) {
@@ -569,361 +367,170 @@ public class KnowledgeTrackerView extends VerticalLayout {
 
     // --- processing ---
 
-    /**
-     * Where the processing stands, the start point, the button that processes now and the parts that were processed.
-     */
-    private Component createProcessingPanel() {
-        Div panel = new Div();
-        panel.addClassNames(KnowledgeTrackerStyles.CARD, KnowledgeTrackerStyles.PANEL);
-        Div title = new Div(new Span(T.localized(PROCESSING)));
-        title.addClassName(KnowledgeTrackerStyles.NAME);
-        panel.add(title);
+    /** What the shared panel ({@link ProcessingPanel}) and the shared settings ({@link RunSettingsForm}) need of the Knowledge Tracker. */
+    private class Processing implements ProcessingPanel.Tracker<KnowledgeState, Proposal, ChangeLogEntry>, RunSettingsForm.Tracker {
 
-        List<Part> branch;
-        Status status;
-        positions.clear();
-        messageIds.clear();
-        try {
-            branch = processService.branch(manuscript);
-            status = processService.status(manuscript);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-            return panel;
-        }
-        for (int i = 0; i < branch.size(); i++) {
-            positions.put(branch.get(i).uuid(), i + 1);
-            if (branch.get(i).id() != null) {
-                messageIds.put(branch.get(i).uuid(), branch.get(i).id());
-            }
-        }
-        String line = branch.isEmpty() ? T.localized(THE_BOOK_HAS_NO_PARTS_YET)
-                : status.cursor() > 0 ? T.localized(PROCESSED_UP_TO_PART).formatted(status.cursor(), status.parts())
-                : T.localized(NOTHING_IS_PROCESSED_YET).formatted(status.parts());
-        Div info = new Div(new Span(line));
-        info.addClassName(KnowledgeTrackerStyles.COUNTS);
-        panel.add(info);
-        if (branch.isEmpty()) {
-            dockProcess.setEnabled(false);
-            dockNext.setEnabled(false);
-            dockTidy.setEnabled(false);
-            return panel;
+        @Override
+        public KnowledgeState load() {
+            // the view has read it: the panel and the cards show the same state
+            return state;
         }
 
-        Button process = new Button(T.localized(PROCESS_NOW), Solid.PLAY.create(), _ -> processNow());
-        process.addThemeVariants(ButtonVariant.LUMO_SMALL);
-        process.setTooltipText(T.localized(READ_THE_PARTS_THAT_ARE_NOT_PROCESSED));
-        TrackerRun<Proposal> running = runs.running(manuscript);
-        process.setEnabled(status.unread() > 0 && running == null);
-        Button tidyButton = new Button(T.localized(TIDY_KNOWLEDGE), Solid.BROOM.create(), _ -> tidy());
-        tidyButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
-        tidyButton.setTooltipText(T.localized(DROP_OR_MERGE_ITEMS_THAT_ARE_NOT_WORTH_KEEPING));
-        tidyButton.setEnabled(running == null && state.getSettings().isExtractWithModel());
-        Button next = new Button(T.localized(PROCESS_NEXT_PART), Solid.FORWARD_STEP.create(), _ -> processNext());
-        next.addThemeVariants(ButtonVariant.LUMO_SMALL);
-        next.setTooltipText(T.localized(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED));
-        next.setEnabled(status.unread() > 0 && running == null);
-        processButtons = new Div(process, next, tidyButton);
-        panel.add(processButtons);
-        dockProcess.setEnabled(process.isEnabled());
-        dockNext.setEnabled(next.isEnabled());
-        dockTidy.setEnabled(tidyButton.isEnabled());
-        if (running != null) {
-            panel.add(createRunButton(running));
+        @Override
+        public boolean folds() {
+            return false;
         }
-        TrackerRun<Proposal> last = runs.latest(manuscript);
-        if (last != null && last.getStatus().phase().isFinished() && !last.getThoughts().isEmpty()) {
-            // the reasoning of the last run, also when it proposed nothing and no review ever opened
-            Button lastRun = new Button(T.localized(LAST_RUN_WHAT_THE_MODEL_THOUGHT), Solid.LIGHTBULB.create(), _ -> showProgress(last));
-            lastRun.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-            panel.add(lastRun);
-        }
-        ExtractionService.Proposal held = runs.peekHeld(manuscript);
-        if (held != null) {
-            panel.add(createHeldButton(held));
-        }
-        panel.add(createStartSelect(branch));
 
-        Component processed = createProcessedParts(branch, status);
-        if (processed != null) {
-            panel.add(processed);
+        @Override
+        public String title() {
+            return T.localized(PROCESSING);
         }
-        Component log = createChangeLog(branch);
-        if (log != null) {
-            panel.add(log);
+
+        @Override
+        public String processHint() {
+            return T.localized(READ_THE_PARTS_THAT_ARE_NOT_PROCESSED);
         }
-        Component checkpoints = createCheckpoints(branch, running == null);
-        if (checkpoints != null) {
-            panel.add(checkpoints);
+
+        @Override
+        public String tidyLabel() {
+            return T.localized(TIDY_KNOWLEDGE);
         }
-        return panel;
-    }
 
-    /** The checkpoints the runs took whose part is on the active branch, each with a button that returns the tracker to it. */
-    private Component createCheckpoints(List<Part> branch, boolean enabled) {
-        try {
-            return CheckpointsPanel.create(processService.checkpoints(manuscript, branch), true, enabled, this::restoreCheckpoint,
-                    checkpointsOpen, opened -> checkpointsOpen = opened);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-            return null;
+        @Override
+        public String tidyHint() {
+            return T.localized(DROP_OR_MERGE_ITEMS_THAT_ARE_NOT_WORTH_KEEPING);
         }
-    }
 
-    private void restoreCheckpoint(Checkpoint checkpoint) {
-        try {
-            if (runs.running(manuscript) != null) {
-                return;
-            }
-            TrackerCheckpoints.Restore outcome = processService.restoreCheckpoint(manuscript, checkpoint.id());
-            switch (outcome) {
-                case RESTORED -> Notification.success(CheckpointsPanel.restoredMessage(checkpoint, positions.getOrDefault(checkpoint.partUuid(), 0)));
-                case NOT_ON_BRANCH -> Notification.warning(StoryTrackerLocalization.T.localized(
-                        StoryTrackerLocalization.THE_PART_OF_THE_CHECKPOINT_IS_NOT_ON_THE_ACTIVE_BRANCH));
-                case GONE -> Notification.warning(StoryTrackerLocalization.T.localized(StoryTrackerLocalization.THE_CHECKPOINT_CAN_NOT_BE_READ));
-            }
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
+        @Override
+        public boolean canTidy(Status status) {
+            return readsWithModel();
         }
-        state = loadState();
-        showSettingsState();
-        refresh();
-        reloadMassChanges();
-    }
 
-    /**
-     * What the command {@code knowledge-process} with {@code ask true} found and holds: the same review as a run of the tab has, so that
-     * the author who typed the command can look at it and apply it here.
-     */
-    private Button createHeldButton(ExtractionService.Proposal held) {
-        Button button = new Button(T.localized(CHANGES_FROM_A_COMMAND_TO_REVIEW).formatted(held.changes().changes().size()));
-        button.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
-        button.addClickListener(_ -> KnowledgeRunScreens.review(1, held, () -> applyHeld(held), () -> discardHeld(held)).open());
-        return button;
-    }
-
-    private void applyHeld(ExtractionService.Proposal held) {
-        try {
-            runs.takeHeld(manuscript);
-            if (held.tidy()) {
-                ChangeApplier.Result result = extractionService.commitTidy(manuscript, held, false);
-                Notification.success(T.localized(TIDY_DONE).formatted(result.retracted(), result.added()));
-            } else {
-                ChangeApplier.Result result = extractionService.commit(manuscript, held);
-                Notification.success(T.localized(DONE_PARTS_ADDED_RETRACTED).formatted(held.parts().size(), result.added(), result.retracted()));
-            }
-        } catch (StaleProposalException e) {
-            Notification.warning(T.localized(THE_STORY_CHANGED_RUN_THE_COMMAND_AGAIN));
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
+        @Override
+        public String confirmSeries(RunEstimate estimate) {
+            return T.localized(READ_N_PARTS_IN_N_REQUESTS).formatted(estimate.parts(), estimate.runs(), estimate.storyTokens());
         }
-        state = loadState();
-        refresh();
-    }
 
-    private void discardHeld(ExtractionService.Proposal held) {
-        if (runs.peekHeld(manuscript) == held) {
-            runs.takeHeld(manuscript);
+        @Override
+        public boolean readsWithModel() {
+            return state.getSettings().isExtractWithModel();
         }
-        refresh();
-    }
 
-    /** A run is going on: a button to show its panel, or, when its proposal waits, to review it. */
-    private Button createRunButton(TrackerRun<Proposal> run) {
-        TrackerRun.Status<Proposal> status = run.getStatus();
-        boolean review = status.phase() == Phase.REVIEW && status.proposal() != null;
-        Button button = new Button(review ? T.localized(CHANGES_TO_REVIEW).formatted(status.proposal().changes().changes().size())
-                : T.localized(PROCESSING_THE_STORY));
-        button.addThemeVariants(ButtonVariant.LUMO_SMALL);
-        if (review) {
-            button.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        /** Only notes who has met whom, which is quick. */
+        @Override
+        public void readWithoutModel(int maxParts) throws Exception {
+            Report report = processService.process(manuscript, true, null, maxParts > 0 ? maxParts : KnowledgeProcessService.NO_LIMIT);
+            Notification.success(report.processed() > 0 ? T.localized(PROCESSED_N_PARTS).formatted(report.processed())
+                    : T.localized(NOTHING_NEW_TO_PROCESS));
         }
-        button.addClickListener(_ -> {
-            if (progressPanel == null || !progressPanel.isOpened()) {
-                showProgress(run);
-            }
-            if (review) {
-                progressPanel.openReview();
-            }
-        });
-        return button;
-    }
 
-    private Component createStartSelect(List<Part> branch) {
-        List<StartOption> options = new ArrayList<>();
-        StartOption startOfBook = new StartOption(null, T.localized(START_OF_THE_BOOK));
-        options.add(startOfBook);
-        StartOption selected = startOfBook;
-        for (int i = 0; i < branch.size(); i++) {
-            StartOption option = new StartOption(branch.get(i).uuid(), partLabel(i + 1, branch.get(i)));
-            options.add(option);
-            if (option.uuid().equals(state.getStartMessage())) {
-                selected = option;
-            }
+        @Override
+        public void reprocessWithoutModel(Part part) throws Exception {
+            processService.reprocessFrom(manuscript, part.uuid(), true);
         }
-        ComboBox<StartOption> start = new ComboBox<>(T.localized(START_POINT));
-        start.setItems(options);
-        start.setItemLabelGenerator(StartOption::label);
-        start.setHelperText(T.localized(PARTS_BEFORE_THE_START_POINT));
-        start.setValue(selected);
-        start.setAllowCustomValue(false);
-        start.setWidthFull();
-        start.addValueChangeListener(e -> {
-            if (e.isFromClient() && e.getValue() != null) {
-                run(() -> processService.setStart(manuscript, e.getValue().uuid()));
-            }
-        });
-        return start;
-    }
 
-    /**
-     * The latest processed parts, each with a button to reprocess from it, and a note on the ones whose text changed
-     * since they were processed. Nothing is reprocessed by itself because of a change.
-     */
-    private Component createProcessedParts(List<Part> branch, Status status) {
-        Set<String> processed = new HashSet<>();
-        state.getProcessed().forEach(p -> processed.add(p.getUuid()));
-        Set<String> changed = new HashSet<>(status.changed());
-        List<Integer> positions = new ArrayList<>();
-        for (int i = 0; i < branch.size(); i++) {
-            if (processed.contains(branch.get(i).uuid())) {
-                positions.add(i + 1);
-            }
+        @Override
+        public String reprocessQuestion(int position) {
+            return T.localized(REPROCESS_FROM_PART).formatted(position);
         }
-        if (positions.isEmpty()) {
-            return null;
-        }
-        VerticalLayout rows = new VerticalLayout();
-        rows.setPadding(false);
-        rows.setSpacing(false);
-        for (int n = positions.size() - 1; n >= 0 && positions.size() - n <= SHOWN_PROCESSED; n--) {
-            int position = positions.get(n);
-            Part part = branch.get(position - 1);
-            Div text = new Div(new Span(partLabel(position, part)));
-            text.addClassName(KnowledgeTrackerStyles.ITEM_TEXT);
-            Div row = new Div(text);
-            row.addClassName(KnowledgeTrackerStyles.ITEM);
-            if (changed.contains(part.uuid())) {
-                Span stale = new Span(T.localized(CHANGED_SINCE_PROCESSED));
-                stale.addClassName(KnowledgeTrackerStyles.STALE);
-                row.add(stale);
-            }
-            row.add(iconButton(Solid.ARROWS_ROTATE, T.localized(REPROCESS_FROM_HERE), _ ->
-                    ConfirmDialog.show(T.localized(REPROCESS_FROM_PART).formatted(position), () -> reprocessFrom(part))));
-            rows.add(row);
-        }
-        Details details = new Details(T.localized(PROCESSED_PARTS).formatted(positions.size()), rows);
-        details.setOpened(processedOpen);
-        details.addOpenedChangeListener(e -> processedOpen = e.isOpened());
-        return details;
-    }
 
-    /** What automatic runs applied without asking, newest first, each with a button that takes it back (the shared log panel). */
-    private Component createChangeLog(List<Part> branch) {
-        Map<String, Integer> positions = new HashMap<>();
-        for (int i = 0; i < branch.size(); i++) {
-            positions.put(branch.get(i).uuid(), i + 1);
-        }
-        return ChangeLogPanel.create(state.getChangeLog(), entry -> {
-            boolean added = entry.getType() == ChangeLogEntry.Type.ADDED;
-            Integer position = positions.get(entry.getMessageUuid());
-            return (added ? T.localized(ADDED_TO) : T.localized(RETRACTED_FROM)).formatted(entry.getCharacterName())
-                    + (position == null ? "" : " (" + T.localized(PART_N).formatted(position) + ")") + ": " + entry.getText();
-        }, entry -> ChangeLog.canRevert(state, entry), this::revertChange, logOpen, opened -> logOpen = opened);
-    }
-
-    private void revertChange(ChangeLogEntry entry) {
-        try {
-            TrackerChangeLog.Outcome outcome = processService.revertChange(manuscript, entry.getId());
-            if (outcome != TrackerChangeLog.Outcome.REVERTED) {
-                Notification.warning(T.localized(THE_ITEM_HAS_BEEN_CHANGED_SINCE));
-            }
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        state = loadState();
-        refresh();
-    }
-
-    /**
-     * <b>Process now</b>. Without the model it only notes who has met whom, which is quick and done here. With the model a run
-     * starts on a worker thread and the progress panel shows it; the story can be read and edited meanwhile.
-     */
-    private void processNow() {
-        process(0);
-    }
-
-    /** <b>Process the next part</b>: only the first part that is not processed yet, to try the settings or look at one step. */
-    private void processNext() {
-        process(1);
-    }
-
-    /** @param maxParts how many parts at most, 0 = all that are waiting */
-    private void process(int maxParts) {
-        try {
-            if (!state.getSettings().isExtractWithModel()) {
-                Report report = processService.process(manuscript, true, null, maxParts > 0 ? maxParts : KnowledgeProcessService.NO_LIMIT);
-                Notification.success(report.processed() > 0 ? T.localized(PROCESSED_N_PARTS).formatted(report.processed())
-                        : T.localized(NOTHING_NEW_TO_PROCESS));
-            } else {
-                RunEstimate estimate = maxParts == 0 && runs.running(manuscript) == null ? processService.estimate(manuscript) : null;
-                if (estimate != null && estimate.isLong()) {
-                    // a long series is many requests to the model: the user is told before it starts
-                    ConfirmDialog.show(T.localized(READ_N_PARTS_IN_N_REQUESTS).formatted(estimate.parts(), estimate.runs(),
-                            estimate.storyTokens()), this::startRunAndRefresh);
-                    return;
-                }
-                startRun(maxParts);
-            }
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        state = loadState();
-        showSettingsState();
-        refresh();
-    }
-
-    /** <b>Tidy knowledge</b>: the model drops or merges what is not worth keeping; reviewed or logged like any run. */
-    private void tidy() {
-        try {
-            TrackerRun<Proposal> run = runs.running(manuscript);
-            if (run == null) {
-                run = runs.startTidy(manuscript, null);
-                notifyWhenOver(run);
-            }
-            watch(run);
-            showProgress(run);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        state = loadState();
-        showSettingsState();
-        refresh();
-    }
-
-    private void startRunAndRefresh() {
-        try {
-            startRun(0);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        state = loadState();
-        showSettingsState();
-        refresh();
-    }
-
-    /** Starts a run with the model (or shows the one that is going on) and its progress panel. */
-    private void startRun() throws Exception {
-        startRun(0);
-    }
-
-    private void startRun(int maxParts) throws Exception {
-        TrackerRun<Proposal> run = runs.running(manuscript);
-        if (run == null) {
-            run = runs.start(manuscript, null, null, maxParts);
+        @Override
+        public void started(TrackerRun<Proposal> run) {
             notifyWhenOver(run);
         }
-        watch(run);
-        showProgress(run);
+
+        @Override
+        public List<ChangeLogEntry> changeLog(KnowledgeState knowledge) {
+            return knowledge.getChangeLog();
+        }
+
+        @Override
+        public String describe(ChangeLogEntry entry) {
+            Integer position = panel.positionOf(entry.getMessageUuid());
+            return T.localized(entry.getType() == ChangeLogEntry.Type.ADDED ? ADDED_TO : RETRACTED_FROM).formatted(entry.getCharacterName())
+                    + (position == null ? "" : " (" + T.localized(PART_N).formatted(position) + ")") + ": " + entry.getText();
+        }
+
+        @Override
+        public boolean canRevert(KnowledgeState knowledge, ChangeLogEntry entry) {
+            return ChangeLog.canRevert(knowledge, entry);
+        }
+
+        @Override
+        public String changedSince() {
+            return T.localized(THE_ITEM_HAS_BEEN_CHANGED_SINCE);
+        }
+
+        @Override
+        public boolean countsRetracted() {
+            return true;
+        }
+
+        @Override
+        public ProgressPanel<Proposal> progress(TrackerRun<Proposal> run) {
+            return KnowledgeRunScreens.panel(run);
+        }
+
+        @Override
+        public String heldLabel(Proposal held) {
+            return T.localized(CHANGES_FROM_A_COMMAND_TO_REVIEW).formatted(held.changeCount());
+        }
+
+        @Override
+        public Dialog review(Proposal held, Runnable apply, Runnable cancel) {
+            return KnowledgeRunScreens.review(1, held, apply, cancel);
+        }
+
+        @Override
+        public void commitHeld(Proposal held) throws Exception {
+            try {
+                if (held.tidy()) {
+                    ChangeApplier.Result result = extractionService.commitTidy(manuscript, held, false);
+                    Notification.success(T.localized(TIDY_DONE).formatted(result.retracted(), result.added()));
+                } else {
+                    ChangeApplier.Result result = extractionService.commit(manuscript, held);
+                    Notification.success(T.localized(DONE_PARTS_ADDED_RETRACTED).formatted(held.parts().size(), result.added(), result.retracted()));
+                }
+            } catch (StaleProposalException e) {
+                Notification.warning(T.localized(THE_STORY_CHANGED_RUN_THE_COMMAND_AGAIN));
+            }
+        }
+
+        @Override
+        public void change(Consumer<RunSettings> change) {
+            change.accept(state.getSettings());
+            saveState();
+        }
+
+        @Override
+        public String automaticHint() {
+            return T.localized(BEFORE_A_GENERATION_THE_NEW_PARTS);
+        }
+
+        @Override
+        public String askHint() {
+            return T.localized(SHOW_WHAT_THE_MODEL_FOUND);
+        }
+
+        @Override
+        public String bookDefaultsHint() {
+            return T.localized(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM);
+        }
+
+        @Override
+        public boolean hasBookDefaults() {
+            return service.getBookDefaults() != null;
+        }
+
+        @Override
+        public void saveBookDefaults() throws Exception {
+            service.saveBookDefaults(state.getSettings());
+        }
+
+        @Override
+        public void clearBookDefaults() throws Exception {
+            service.clearBookDefaults();
+        }
     }
 
     /**
@@ -952,39 +559,6 @@ public class KnowledgeTrackerView extends VerticalLayout {
         });
     }
 
-    /**
-     * Takes back what came from the part and the later ones. Without the model they are read again at once (who has met whom);
-     * with the model a run reads them.
-     */
-    private void reprocessFrom(Part part) {
-        try {
-            if (state.getSettings().isExtractWithModel()) {
-                if (processService.dropFrom(manuscript, part.uuid()) >= 0) {
-                    state = loadState();
-                    startRun();
-                }
-            } else {
-                processService.reprocessFrom(manuscript, part.uuid(), true);
-            }
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        state = loadState();
-        refresh();
-    }
-
-    /** Keeps this view in line with the run: its changes of the state and its phases show up in the tab. */
-    private void watch(TrackerRun<Proposal> run) {
-        if (watched == run) {
-            return;
-        }
-        if (watched != null) {
-            watched.removeListener(runListener);
-        }
-        watched = run;
-        run.addListener(runListener);
-    }
-
     /** Whether the tab is the one of this book. */
     public boolean isFor(Manuscript book) {
         return book != null && manuscript.getUuid().equals(book.getUuid());
@@ -992,49 +566,15 @@ public class KnowledgeTrackerView extends VerticalLayout {
 
     /** Shows the run (the panel of the runs was clicked): its progress, and the review when its proposal waits. */
     public void showRun(TrackerRun<Proposal> run) {
-        watch(run);
-        showProgress(run);
-        progressPanel.openReview();
-    }
-
-    private void showProgress(TrackerRun<Proposal> run) {
-        if (progressPanel != null) {
-            progressPanel.close();
-        }
-        progressPanel = KnowledgeRunScreens.panel(run);
-        progressPanel.open();
-    }
-
-    /** Runs a change of the processing state and shows the state as it is stored afterwards. */
-    private void run(ThrowingRunnable action) {
-        try {
-            action.run();
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        state = loadState();
-        refresh();
-    }
-
-    @FunctionalInterface
-    private interface ThrowingRunnable {
-        void run() throws Exception;
-    }
-
-    /** "Part 12: the first words of the part", one line. */
-    private static String partLabel(int position, Part part) {
-        String text = part.text() == null ? "" : part.text().replaceAll("\\s+", " ").strip();
-        String preview = text.length() > 50 ? text.substring(0, 50) + "…" : text;
-        return T.localized(PART_N).formatted(position) + (preview.isEmpty() ? "" : ": " + preview);
+        panel.showRun(run);
     }
 
     // --- characters ---
 
     private void refresh() {
-        list.removeAll();
-        processButtons = null;
-        list.add(createProcessingPanel());
-        watchProcessButtons();
+        // the panel stays: taking it off the page would close the window of its run
+        list.getChildren().filter(child -> child != panel).toList().forEach(list::remove);
+        panel.refresh();
         if (state.getCharacters().isEmpty()) {
             Div empty = new Div(new Span(T.localized(NO_CHARACTER_IS_TRACKED_YET)));
             empty.addClassName(KnowledgeTrackerStyles.EMPTY);
@@ -1048,7 +588,7 @@ public class KnowledgeTrackerView extends VerticalLayout {
 
     /** <b>Mass changes</b>: the items of all the characters in grids with check boxes, export and import. */
     private void openMassChanges() {
-        massChanges = new MassChangesDialog(manuscript.getName(), () -> state, this::persist, positions::get, clipboard);
+        massChanges = new MassChangesDialog(manuscript.getName(), () -> state, this::persist, panel::positionOf, clipboard);
         massChanges.addOpenedChangeListener(e -> {
             if (!e.isOpened()) {
                 massChanges = null;
@@ -1342,8 +882,8 @@ public class KnowledgeTrackerView extends VerticalLayout {
      * only show the parts of the active branch.
      */
     private Component createSourceLink(String messageUuid) {
-        Integer position = messageUuid == null ? null : positions.get(messageUuid);
-        Long id = messageUuid == null ? null : messageIds.get(messageUuid);
+        Integer position = messageUuid == null ? null : panel.positionOf(messageUuid);
+        Long id = position == null ? null : panel.partOf(messageUuid).id();
         if (position == null) {
             return null;
         }

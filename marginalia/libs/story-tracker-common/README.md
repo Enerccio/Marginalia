@@ -29,8 +29,8 @@ Packages:
   through the tracker's `Undo`).
 - `ui`: `UiAccess` (changes a component from a worker thread through `ui.access` and a push), `ProgressPanel`, `ReviewDialog`, `ImportCharactersDialog` (the
   import from the Character Tracker, with the tracker's options), `ChangeLogPanel` (the *Applied automatically* list with its revert buttons),
-  `ProcessingPanel` (the whole Processing panel, folded to a line) and `RunSettingsForm` (the fields of `RunSettings`; both used by the Character
-  Tracker), their CSS
+  `ProcessingPanel` (the whole Processing panel, folded to a line or always open, with its buttons docked into the bar of the tab) and
+  `RunSettingsForm` (the fields of `RunSettings`), their CSS
   (`StoryTrackerStyles`, `storytracker.css`) and texts (`StoryTrackerLocalization`).
 
 Build: `mvn install -DskipTests` here (a plugin needs it in the local repository first). The root `Dockerfile` and the workflows do it

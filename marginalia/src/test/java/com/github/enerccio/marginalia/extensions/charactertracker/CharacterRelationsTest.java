@@ -224,6 +224,19 @@ class CharacterRelationsTest extends GenerationTestBase {
     }
 
     @Test
+    void aPartEditedDuringTheReviewIsShownAsChanged() throws Exception {
+        ChatMessage part = write(null, "Alice slapped Bob.");
+        readings.put("slapped Bob", replaceFriends("enemies", "slapped Bob"));
+        command("character-relations-process", Map.of("parts", 1, "ask", true));
+        chatMessageService.updateResponse(manuscriptService.find(book.getId()), part, "Alice kissed Bob.");
+
+        command("apply-character-relation-changes", Map.of());
+
+        assertThat(map()).as("the review is not thrown away").containsExactly("enemies");
+        assertThat(command("character-relations-status", Map.of()).get("changedSinceProcessed").getAsInt()).isEqualTo(1);
+    }
+
+    @Test
     void aBookDoesNotReadByItselfUnlessTheAuthorSaysSo() throws Exception {
         generate(GenerationRequest.newMessage(), "Alice slapped Bob.");
         generate(GenerationRequest.newMessage(), "Bob left.");

@@ -59,14 +59,9 @@ public class ExtractionService {
         this.processService = processService;
     }
 
-    /** The models of the user, for the settings. */
-    public List<AI> availableModels() throws Exception {
-        return models.availableModels();
-    }
-
-    /** The protocols of the user, for the settings. */
-    public List<Protocol> availableProtocols() throws Exception {
-        return models.availableProtocols();
+    /** The models and protocols of the user, for the settings. */
+    public TrackerModels models() {
+        return models;
     }
 
     /**

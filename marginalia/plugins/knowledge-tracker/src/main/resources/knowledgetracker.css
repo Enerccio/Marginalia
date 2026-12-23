@@ -200,13 +200,6 @@
     margin-bottom: var(--lumo-space-s);
 }
 
-.knowledge-tracker-stale {
-    flex: none;
-    color: var(--lumo-error-text-color);
-    font-size: var(--lumo-font-size-xs);
-    white-space: nowrap;
-}
-
 /* The list in the scroller: room at the sides, little above */
 .knowledge-tracker-list {
     padding: 0 var(--lumo-space-m) var(--lumo-space-m) var(--lumo-space-m);
@@ -295,18 +288,6 @@
     overflow-wrap: anywhere;
     color: var(--lumo-secondary-text-color);
     font-size: var(--lumo-font-size-s);
-}
-
-/* The icon-only Process now / Process next part / Tidy knowledge in the top bar: shown only while the buttons of the Processing
-   panel are scrolled out of sight (the view's observer sets the attribute "docked" on the bar) */
-.knowledge-tracker-dock {
-    display: none;
-    margin-inline-start: auto;
-    align-items: center;
-}
-
-.knowledge-tracker-toolbar[docked] .knowledge-tracker-dock {
-    display: flex;
 }
 
 /* Who has met whom: the tracked characters on the left, the others with check boxes on the right; one under the other on a

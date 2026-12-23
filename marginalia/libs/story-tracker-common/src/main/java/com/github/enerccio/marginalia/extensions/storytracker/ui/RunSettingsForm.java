@@ -9,6 +9,8 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.LoreMode;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.TrackerModels;
 import com.github.enerccio.marginalia.extensions.storytracker.process.RunSettings;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasEnabled;
 import com.vaadin.flow.component.ItemLabelGenerator;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -29,7 +31,8 @@ import static com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTra
 
 /**
  * The settings of how a tracker reads the story of a book ({@link RunSettings}): by itself or not, reviewed or not, how many parts at
- * once, the tidy, the lorebook, the model; and the settings new books start with. Every change is stored at once.
+ * once, the tidy, the lorebook, the model; and the settings new books start with. Every change is stored at once. A tracker with
+ * more settings puts its fields among these ({@link #insertAfter}); the view gives the form (or what it is in) its width.
  */
 @Configurable(preConstruction = true)
 public class RunSettingsForm extends VerticalLayout {
@@ -46,6 +49,11 @@ public class RunSettingsForm extends VerticalLayout {
         /** The tooltip of <b>Ask before applying</b>. */
         String askHint();
 
+        /** The tooltip of <b>Use these settings for new books</b>. */
+        default String bookDefaultsHint() {
+            return T.localized(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM);
+        }
+
         /** Whether the user saved settings for new books. */
         boolean hasBookDefaults();
 
@@ -59,25 +67,31 @@ public class RunSettingsForm extends VerticalLayout {
     private Localization loc;
 
     private final Tracker tracker;
+    private final Checkbox auto;
+    private final Checkbox ask;
+    private final IntegerField parts;
+    private final Checkbox autoTidy;
+    private final IntegerField tidyEvery;
+    private final Select<LoreMode> lore = new Select<>();
+    private final ComboBox<AI> model;
+    private final ComboBox<Protocol> protocol;
 
     /** @param settings the settings of the book now */
     public RunSettingsForm(RunSettings settings, TrackerModels models, Tracker tracker) {
         this.tracker = tracker;
         setPadding(false);
         setSpacing(false);
-        addClassName(StoryTrackerStyles.SETTINGS);
 
-        Checkbox auto = checkbox(PROCESS_NEW_PARTS_AUTOMATICALLY, settings.isAutoProcess(), RunSettings::setAutoProcess);
+        auto = checkbox(PROCESS_NEW_PARTS_AUTOMATICALLY, settings.isAutoProcess(), RunSettings::setAutoProcess);
         auto.setTooltipText(tracker.automaticHint());
-        Checkbox ask = checkbox(ASK_BEFORE_APPLYING, settings.isAskBeforeApplying(), RunSettings::setAskBeforeApplying);
+        ask = checkbox(ASK_BEFORE_APPLYING, settings.isAskBeforeApplying(), RunSettings::setAskBeforeApplying);
         ask.setTooltipText(tracker.askHint());
-        IntegerField parts = number(PARTS_PER_RUN, settings.getPartsPerRun(), RunSettings::setPartsPerRun);
-        Checkbox autoTidy = checkbox(TIDY_AUTOMATICALLY, settings.isAutoTidy(), RunSettings::setAutoTidy);
+        parts = number(PARTS_PER_RUN, settings.getPartsPerRun(), RunSettings::setPartsPerRun);
+        autoTidy = checkbox(TIDY_AUTOMATICALLY, settings.isAutoTidy(), RunSettings::setAutoTidy);
         autoTidy.setTooltipText(T.localized(AT_THE_END_OF_A_RUN_THAT_APPLIES_ITS_CHANGES));
-        IntegerField tidyEvery = number(TIDY_AFTER_N_PARTS, settings.getTidyEveryParts(), RunSettings::setTidyEveryParts);
+        tidyEvery = number(TIDY_AFTER_N_PARTS, settings.getTidyEveryParts(), RunSettings::setTidyEveryParts);
         tidyEvery.setHelperText(T.localized(THE_TIDY_READS_THIS_MANY_OF_THE_LAST_PARTS));
 
-        Select<LoreMode> lore = new Select<>();
         lore.setLabel(T.localized(LOREBOOK_FOR_THE_MODEL));
         lore.setItems(LoreMode.RESOLVE, LoreMode.WHOLE, LoreMode.NONE);
         lore.setItemLabelGenerator(mode -> T.localized(switch (mode) {
@@ -93,8 +107,8 @@ public class RunSettingsForm extends VerticalLayout {
             }
         });
 
-        ComboBox<AI> model = new ComboBox<>(T.localized(MODEL_FOR_THE_EXTRACTION));
-        ComboBox<Protocol> protocol = new ComboBox<>(T.localized(PROTOCOL_FOR_THE_EXTRACTION));
+        model = new ComboBox<>(T.localized(MODEL_FOR_THE_EXTRACTION));
+        protocol = new ComboBox<>(T.localized(PROTOCOL_FOR_THE_EXTRACTION));
         try {
             fill(model, models.availableModels(), AI::getName, ai -> ai.getUuid().equals(settings.getAiUuid()));
             fill(protocol, models.availableProtocols(), Protocol::getName, p -> p.getUuid().equals(settings.getProtocolUuid()));
@@ -105,6 +119,37 @@ public class RunSettingsForm extends VerticalLayout {
         protocol.addValueChangeListener(e -> tracker.change(s -> s.setProtocolUuid(e.getValue() == null ? null : e.getValue().getUuid())));
 
         add(auto, ask, parts, autoTidy, tidyEvery, lore, model, protocol, createBookDefaults());
+    }
+
+    public Checkbox automatic() {
+        return auto;
+    }
+
+    public Checkbox ask() {
+        return ask;
+    }
+
+    public Checkbox tidyAutomatically() {
+        return autoTidy;
+    }
+
+    public IntegerField tidyEvery() {
+        return tidyEvery;
+    }
+
+    /** Puts the fields of a tracker after one of the form, in this order. */
+    public void insertAfter(Component field, Component... fields) {
+        int at = indexOf(field) + 1;
+        for (Component added : fields) {
+            addComponentAtIndex(at++, added);
+        }
+    }
+
+    /** Whether the story is read with the model: without it only <b>Process new parts automatically</b> means something. */
+    public void setReadsWithModel(boolean reads) {
+        for (HasEnabled field : List.<HasEnabled>of(ask, parts, autoTidy, tidyEvery, lore, model, protocol)) {
+            field.setEnabled(reads);
+        }
     }
 
     private interface Setter<V> {
@@ -145,7 +190,7 @@ public class RunSettingsForm extends VerticalLayout {
     private Div createBookDefaults() {
         Button use = new Button(T.localized(USE_THESE_SETTINGS_FOR_NEW_BOOKS), Solid.FLOPPY_DISK.create());
         use.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
-        use.setTooltipText(T.localized(A_BOOK_WHERE_THE_TRACKER_WAS_NEVER_USED_STARTS_WITH_THEM));
+        use.setTooltipText(tracker.bookDefaultsHint());
         Button forget = new Button(T.localized(FORGET_THE_SETTINGS_FOR_NEW_BOOKS), Solid.XMARK.create());
         forget.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
         forget.setEnabled(tracker.hasBookDefaults());

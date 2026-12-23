@@ -14,6 +14,7 @@ import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRuns;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ProcessingPanel;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.RunSettingsForm;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerStyles;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.UiAccess;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -251,7 +252,9 @@ public class CharacterTrackerView extends VerticalLayout implements BookEditor {
             // the settings as they are stored now, each time it opens
             popover.removeAll();
             if (e.isOpened()) {
-                popover.add(new RunSettingsForm(book.getSettings(), extraction.models(), tracker));
+                RunSettingsForm form = new RunSettingsForm(book.getSettings(), extraction.models(), tracker);
+                form.addClassName(StoryTrackerStyles.SETTINGS);
+                popover.add(form);
             }
         });
         return button;

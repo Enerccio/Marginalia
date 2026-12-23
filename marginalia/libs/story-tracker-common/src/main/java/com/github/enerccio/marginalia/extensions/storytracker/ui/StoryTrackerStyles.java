@@ -33,6 +33,8 @@ public final class StoryTrackerStyles {
     public static final String PANEL_SUMMARY = "story-tracker-panel-summary";
     public static final String PANEL_BODY = "story-tracker-panel-body";
     public static final String PANEL_BUTTONS = "story-tracker-panel-buttons";
+    public static final String TOOLBAR = "story-tracker-toolbar";
+    public static final String DOCK = "story-tracker-dock";
     public static final String SETTINGS = "story-tracker-settings";
 
     private static final String RESOURCE = "/storytracker.css";

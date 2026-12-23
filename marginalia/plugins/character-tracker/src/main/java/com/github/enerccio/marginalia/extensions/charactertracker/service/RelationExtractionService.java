@@ -173,13 +173,10 @@ public class RelationExtractionService {
             CharacterBook book = service.load(manuscript);
             Before before = processService.before(book);
             List<Part> branch = processService.branch(manuscript);
-            List<Part> next = BranchProcessor.pending(book, branch, branch.size(), proposal.parts().size());
-            if (!BranchProcessor.sameParts(next, proposal.parts())) {
+            if (!BranchProcessor.readRun(book, branch, proposal.parts(), List.of(), System.currentTimeMillis())) {
                 throw new StaleProposalException("The story changed while the changes were being reviewed");
             }
             if (!proposal.parts().isEmpty()) {
-                int end = BranchProcessor.indexOf(branch, proposal.parts().getLast().uuid()) + 1;
-                BranchProcessor.process(book, branch, end, List.of(), System.currentTimeMillis(), proposal.parts().size());
                 book.getTracking().partsRead(proposal.parts().size());
             }
             RelationApplier.Result result = RelationApplier.apply(book, proposal.changes(), System.currentTimeMillis(), logged);

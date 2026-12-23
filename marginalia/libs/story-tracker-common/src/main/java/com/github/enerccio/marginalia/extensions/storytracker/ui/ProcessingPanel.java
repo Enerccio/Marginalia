@@ -29,6 +29,7 @@ import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -44,10 +45,12 @@ import java.util.function.Consumer;
 import static com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerLocalization.*;
 
 /**
- * Where the reading of the story stands in a book, folded into one line: the buttons that process and tidy, the start point, the
- * processed parts, what was applied without asking and the checkpoints. The button of a run that works, or of changes that wait for a
- * review, stays in sight while the panel is folded. The view that holds it calls {@link #refresh} when the state of the book was
- * stored; the panel follows the runs itself.
+ * Where the reading of the story stands in a book: the buttons that process and tidy, the start point, the
+ * processed parts, what was applied without asking and the checkpoints. It is folded into one line ({@link Tracker#folds}; the button of
+ * a run that works, or of changes that wait for a review, stays in sight then) or always open. The view that holds it calls
+ * {@link #refresh} when the state of the book was stored; the panel follows the runs itself. A view that shows more of the state than
+ * the panel gives {@link #setReload} what to do when the panel changed it. {@link #dockInto} puts copies of the buttons into the bar
+ * of the view.
  *
  * @param <S> the state of the tracker
  * @param <P> its proposal
@@ -94,6 +97,57 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
 
         /** Applies a proposal that a command held. */
         void commitHeld(P held) throws Exception;
+
+        /** Whether the panel is folded into one line until it is opened; else it is always open. */
+        default boolean folds() {
+            return true;
+        }
+
+        /** A line under where the reading stands, {@code null} for none. */
+        default Component extraLine() {
+            return null;
+        }
+
+        /** Adds what the tracker says about a processed part to its text, and its buttons to the row. */
+        default void decorate(Part part, Div text, Div row) {
+        }
+
+        default boolean canTidy(Status status) {
+            return status.cursor() > 0;
+        }
+
+        /** Whether the parts are read with the model; else the two methods below read them at once. */
+        default boolean readsWithModel() {
+            return true;
+        }
+
+        /** Reads the parts that wait without the model. @param maxParts at most, 0 = all */
+        default void readWithoutModel(int maxParts) throws Exception {
+            throw new UnsupportedOperationException();
+        }
+
+        /** Takes back what came from the part and the later ones and reads them again without the model. */
+        default void reprocessWithoutModel(Part part) throws Exception {
+            throw new UnsupportedOperationException();
+        }
+
+        /** The user started a run here. */
+        default void started(TrackerRun<P> run) {
+        }
+
+        default String reprocessQuestion(int position) {
+            return T.localized(REPROCESS_FROM_PART_N).formatted(position);
+        }
+
+        /** The button that opens the review of a proposal that a command held. */
+        default String heldLabel(P held) {
+            return T.localized(CHANGES_TO_REVIEW).formatted(held.changeCount());
+        }
+
+        /** Whether a checkpoint tells what its run added and retracted, instead of one number of changes. */
+        default boolean countsRetracted() {
+            return false;
+        }
     }
 
     @Autowired
@@ -104,11 +158,25 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
     private final TrackerRuns<P> runs;
     private final Tracker<S, P, E> tracker;
 
+    /** What to do when the panel changed the state or the run went on. */
+    private Runnable reload = this::refresh;
+
     private final Span standing = new Span();
+    private final Div extra = new Div();
     private final Div body = new Div();
     private final Div waiting = new Div();
     /** The positions of the parts of the active branch by uuid (the first part is 1), as the last refresh read them. */
     private final Map<String, Integer> positions = new HashMap<>();
+    private final Map<String, Part> parts = new HashMap<>();
+    /** The icon-only copies of the buttons in the bar of the view, and what the view scrolls. */
+    private final Div dock = new Div();
+    private Button dockNow;
+    private Button dockNext;
+    private Button dockTidy;
+    private Component bar;
+    private Component scroller;
+    /** The row of the buttons the last refresh made, {@code null} when it has none. */
+    private Div buttons;
     private boolean processedOpen;
     private boolean logOpen;
     private boolean checkpointsOpen;
@@ -117,7 +185,7 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
     private ProgressPanel<P> progressPanel;
     private TrackerRun<P> watched;
     /** At most one refresh waits at a time, however fast the run reports. */
-    private final Runnable runRefresh = UiAccess.coalesced(this, this::refresh);
+    private final Runnable runRefresh = UiAccess.coalesced(this, () -> reload.run());
     private final Consumer<TrackerRun.Status<P>> runListener = status -> {
         if (status.phase().isFinished() || status.phase() == Phase.REVIEW) {
             runRefresh.run();
@@ -129,23 +197,86 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         this.process = process;
         this.runs = runs;
         this.tracker = tracker;
-        addClassName(StoryTrackerStyles.PANEL);
 
         Span title = new Span(tracker.title());
         title.addClassName(StoryTrackerStyles.NAME);
         standing.addClassName(StoryTrackerStyles.COUNTS);
+        body.addClassName(StoryTrackerStyles.PANEL_BODY);
+        if (!tracker.folds()) {
+            add(new Div(title), new Div(standing), extra, body);
+            return;
+        }
+        addClassName(StoryTrackerStyles.PANEL);
         Div summary = new Div(title, standing);
         summary.addClassName(StoryTrackerStyles.PANEL_SUMMARY);
-        body.addClassName(StoryTrackerStyles.PANEL_BODY);
         Details details = new Details(summary, body);
         details.addClassName(StoryTrackerStyles.PANEL_DETAILS);
         waiting.addClassName(StoryTrackerStyles.PANEL_BUTTONS);
         add(details, waiting);
     }
 
+    /** The view shows more of the state than this panel: what it does instead of {@link #refresh}, which it then calls itself. */
+    public void setReload(Runnable reload) {
+        this.reload = reload;
+    }
+
+    /**
+     * Docks icon-only copies of the buttons into the bar of the view while their row is scrolled out of sight above the list: an
+     * observer in the browser sets the attribute {@code docked} on the bar and the CSS shows them then, so scrolling sends nothing to
+     * the server.
+     */
+    public void dockInto(HorizontalLayout bar, Component scroller) {
+        this.bar = bar;
+        this.scroller = scroller;
+        dockNow = iconButton(T.localized(PROCESS_NOW), Solid.PLAY, this::processNow);
+        dockNext = iconButton(T.localized(PROCESS_NEXT_PART), Solid.FORWARD_STEP, () -> process(1));
+        dockTidy = iconButton(tracker.tidyLabel(), Solid.BROOM, this::tidy);
+        dock.add(dockNow, dockNext, dockTidy);
+        dock.addClassName(StoryTrackerStyles.DOCK);
+        bar.addClassName(StoryTrackerStyles.TOOLBAR);
+        bar.add(dock);
+        updateDock(false, false, false);
+    }
+
+    /** The buttons are made again by every refresh, and the observer is lost when the view leaves the page. */
+    private void updateDock(boolean now, boolean next, boolean tidy) {
+        if (bar == null) {
+            return;
+        }
+        dockNow.setEnabled(now);
+        dockNext.setEnabled(next);
+        dockTidy.setEnabled(tidy);
+        watchButtons();
+    }
+
+    private void watchButtons() {
+        if (bar == null) {
+            return;
+        }
+        if (buttons == null) {
+            bar.getElement().executeJs("""
+                    if (this.__trackerDock) { this.__trackerDock.disconnect(); this.__trackerDock = null; }
+                    this.removeAttribute('docked');""");
+            return;
+        }
+        bar.getElement().executeJs("""
+                const bar = this, row = $0, root = $1;
+                if (bar.__trackerDock) { bar.__trackerDock.disconnect(); }
+                bar.removeAttribute('docked');
+                if (!row || typeof IntersectionObserver === 'undefined') { bar.__trackerDock = null; return; }
+                bar.__trackerDock = new IntersectionObserver(entries => {
+                    for (const e of entries) {
+                        const top = e.rootBounds ? e.rootBounds.top : 0;
+                        bar.toggleAttribute('docked', !e.isIntersecting && e.boundingClientRect.bottom <= top + 1);
+                    }
+                }, {root: root, threshold: 0});
+                bar.__trackerDock.observe(row);""", buttons.getElement(), scroller.getElement());
+    }
+
     @Override
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
+        watchButtons();
         TrackerRun<P> running = runs.running(manuscript);
         if (running != null) {
             watch(running);
@@ -170,11 +301,19 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         return partUuid == null ? null : positions.get(partUuid);
     }
 
+    /** The part of the active branch, {@code null} when it is not on it. */
+    public Part partOf(String partUuid) {
+        return partUuid == null ? null : parts.get(partUuid);
+    }
+
     /** Reads the state, the branch and the runs again. */
     public void refresh() {
         body.removeAll();
         waiting.removeAll();
+        extra.removeAll();
         positions.clear();
+        parts.clear();
+        buttons = null;
         S state;
         List<Part> branch;
         Status status;
@@ -188,11 +327,18 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         }
         for (int i = 0; i < branch.size(); i++) {
             positions.put(branch.get(i).uuid(), i + 1);
+            parts.put(branch.get(i).uuid(), branch.get(i));
         }
         standing.setText(branch.isEmpty() ? T.localized(THE_BOOK_HAS_NO_PARTS_YET)
                 : status.cursor() > 0 ? T.localized(PROCESSED_UP_TO_PART).formatted(status.cursor(), status.parts())
                 : T.localized(NOTHING_IS_PROCESSED_YET).formatted(status.parts()));
+        Component line = tracker.extraLine();
+        extra.setVisible(line != null);
+        if (line != null) {
+            extra.add(line);
+        }
         if (branch.isEmpty()) {
+            updateDock(false, false, false);
             return;
         }
 
@@ -202,6 +348,10 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
             watch(running);
         }
         body.add(createButtons(status, running == null));
+        Div review = tracker.folds() ? waiting : body;
+        if (running != null) {
+            review.add(createRunButton(running));
+        }
         TrackerRun<P> last = runs.latest(manuscript);
         if (last != null && last.getStatus().phase().isFinished() && !last.getThoughts().isEmpty()) {
             // the reasoning of the last run, also when it proposed nothing and no review ever opened
@@ -209,22 +359,17 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
             lastRun.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
             body.add(lastRun);
         }
+        P held = runs.peekHeld(manuscript);
+        if (held != null) {
+            Button open = new Button(tracker.heldLabel(held), _ -> tracker.review(held, () -> applyHeld(held), () -> discardHeld(held)).open());
+            open.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
+            review.add(open);
+        }
         body.add(createStartSelect(state, branch));
         addIfAny(createProcessedParts(state, branch, status));
         addIfAny(ChangeLogPanel.create(tracker.changeLog(state), tracker::describe, entry -> tracker.canRevert(state, entry), this::revert,
                 logOpen, opened -> logOpen = opened));
         addIfAny(createCheckpoints(branch, running == null));
-
-        if (running != null) {
-            waiting.add(createRunButton(running));
-        }
-        P held = runs.peekHeld(manuscript);
-        if (held != null) {
-            Button review = new Button(T.localized(CHANGES_TO_REVIEW).formatted(held.changeCount()),
-                    _ -> tracker.review(held, () -> applyHeld(held), () -> discardHeld(held)).open());
-            review.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_PRIMARY);
-            waiting.add(review);
-        }
     }
 
     private void addIfAny(Component component) {
@@ -237,12 +382,13 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         Button now = button(T.localized(PROCESS_NOW), Solid.PLAY, tracker.processHint(), this::processNow);
         now.setEnabled(status.unread() > 0 && idle);
         Button next = button(T.localized(PROCESS_NEXT_PART), Solid.FORWARD_STEP, T.localized(READ_ONLY_THE_NEXT_PART_THAT_IS_NOT_PROCESSED),
-                () -> startRun(1));
+                () -> process(1));
         next.setEnabled(status.unread() > 0 && idle);
         Button tidy = button(tracker.tidyLabel(), Solid.BROOM, tracker.tidyHint(), this::tidy);
-        tidy.setEnabled(status.cursor() > 0 && idle);
-        Div buttons = new Div(now, next, tidy);
+        tidy.setEnabled(tracker.canTidy(status) && idle);
+        buttons = new Div(now, next, tidy);
         buttons.addClassName(StoryTrackerStyles.PANEL_BUTTONS);
+        updateDock(now.isEnabled(), next.isEnabled(), tidy.isEnabled());
         return buttons;
     }
 
@@ -250,6 +396,14 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         Button button = new Button(text, icon.create(), _ -> action.run());
         button.addThemeVariants(ButtonVariant.LUMO_SMALL);
         button.setTooltipText(hint);
+        return button;
+    }
+
+    private static Button iconButton(String label, Solid icon, Runnable action) {
+        Button button = new Button(icon.create(), _ -> action.run());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL);
+        button.setAriaLabel(label);
+        button.setTooltipText(label);
         return button;
     }
 
@@ -328,17 +482,14 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
             text.addClassName(StoryTrackerStyles.LOG_TEXT);
             Div row = new Div(text);
             row.addClassName(StoryTrackerStyles.LOG_ROW);
+            tracker.decorate(part, text, row);
             if (changed.contains(part.uuid())) {
                 Span stale = new Span(T.localized(CHANGED_SINCE_PROCESSED));
                 stale.addClassName(StoryTrackerStyles.STALE);
                 row.add(stale);
             }
-            Button again = new Button(Solid.ARROWS_ROTATE.create(), _ ->
-                    ConfirmDialog.show(T.localized(REPROCESS_FROM_PART_N).formatted(position), () -> reprocessFrom(part)));
-            again.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL);
-            again.setAriaLabel(T.localized(REPROCESS_FROM_HERE));
-            again.setTooltipText(T.localized(REPROCESS_FROM_HERE));
-            row.add(again);
+            row.add(iconButton(T.localized(REPROCESS_FROM_HERE), Solid.ARROWS_ROTATE, () ->
+                    ConfirmDialog.show(tracker.reprocessQuestion(position), () -> reprocessFrom(part))));
             rows.add(row);
         }
         Details details = new Details(T.localized(PROCESSED_PARTS).formatted(done.size()), rows);
@@ -366,8 +517,8 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
 
     private Component createCheckpoints(List<Part> branch, boolean enabled) {
         try {
-            return CheckpointsPanel.create(process.checkpoints(manuscript, branch), false, enabled, this::restoreCheckpoint, checkpointsOpen,
-                    opened -> checkpointsOpen = opened);
+            return CheckpointsPanel.create(process.checkpoints(manuscript, branch), tracker.countsRetracted(), enabled, this::restoreCheckpoint,
+                    checkpointsOpen, opened -> checkpointsOpen = opened);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
             return null;
@@ -393,8 +544,17 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
 
     /** <b>Process now</b>: reads every part that waits; a long series is many requests, the user is told before it starts. */
     public void processNow() {
+        process(0);
+    }
+
+    /** @param maxParts how many parts at most, 0 = all that are waiting */
+    private void process(int maxParts) {
         try {
-            if (runs.running(manuscript) == null) {
+            if (!tracker.readsWithModel()) {
+                attempt(() -> tracker.readWithoutModel(maxParts));
+                return;
+            }
+            if (maxParts == 0 && runs.running(manuscript) == null) {
                 RunEstimate estimate = process.estimate(manuscript);
                 if (estimate.parts() == 0) {
                     Notification.success(T.localized(NOTHING_NEW_TO_PROCESS));
@@ -405,7 +565,7 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
                     return;
                 }
             }
-            startRun(0);
+            startRun(maxParts);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -429,6 +589,7 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
             TrackerRun<P> run = runs.running(manuscript);
             if (run == null) {
                 run = starter.start();
+                tracker.started(run);
             }
             watch(run);
             showProgress(run);
@@ -437,13 +598,15 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
-        refresh();
+        reload.run();
     }
 
     /** Takes back what came from the part and the later ones, then a run reads them again. */
     private void reprocessFrom(Part part) {
         attempt(() -> {
-            if (process.dropFrom(manuscript, part.uuid()) >= 0) {
+            if (!tracker.readsWithModel()) {
+                tracker.reprocessWithoutModel(part);
+            } else if (process.dropFrom(manuscript, part.uuid()) >= 0) {
                 startRun(0);
             }
         });
@@ -461,7 +624,7 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         if (runs.peekHeld(manuscript) == held) {
             runs.takeHeld(manuscript);
         }
-        refresh();
+        reload.run();
     }
 
     /** Keeps this panel in line with the run. */
@@ -503,6 +666,6 @@ public class ProcessingPanel<S extends TrackerProgress, P extends TrackerRun.Pro
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
-        refresh();
+        reload.run();
     }
 }

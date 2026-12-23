@@ -164,10 +164,6 @@
     gap: var(--lumo-space-xs);
 }
 
-.state-tracker-panel vaadin-button {
-    margin: 0 var(--lumo-space-xs) 0 0;
-}
-
 /* The part a value was read in: tiny, after the text */
 .state-tracker-source {
     margin-left: var(--lumo-space-xs);
@@ -175,16 +171,4 @@
     font-size: var(--lumo-font-size-xxs);
     white-space: nowrap;
     text-decoration: none;
-}
-
-/* The icon-only Process now / Process next part / Tidy the state in the top bar: shown only while the buttons of the Processing
-   panel are scrolled out of sight (the view's observer sets the attribute "docked" on the bar) */
-.state-tracker-dock {
-    display: none;
-    margin-inline-start: auto;
-    align-items: center;
-}
-
-.state-tracker-toolbar[docked] .state-tracker-dock {
-    display: flex;
 }

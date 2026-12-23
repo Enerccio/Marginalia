@@ -87,6 +87,30 @@ public final class BranchProcessor {
     }
 
     /**
+     * Moves the cursor over the parts a run read, when they are still the next ones in line. A part whose text was changed since the
+     * model read it (while it worked, or during the review) is kept with the text the model read, so {@link #changedSinceProcessed}
+     * names it and the user can have it read again; what they reviewed is not thrown away for it.
+     *
+     * @param run the parts as the model read them, may be empty
+     * @return {@code false} when they are not the next ones in line (another branch, a part deleted, the cursor moved); then nothing
+     * was read
+     */
+    public static boolean readRun(TrackerProgress state, List<Part> branch, List<Part> run, Collection<String> separators, long now) {
+        if (!sameParts(pending(state, branch, branch.size(), run.size()), run)) {
+            return false;
+        }
+        if (run.isEmpty()) {
+            return true;
+        }
+        process(state, branch, indexOf(branch, run.getLast().uuid()) + 1, separators, now, run.size());
+        Map<String, String> texts = new HashMap<>();
+        run.forEach(p -> texts.put(p.uuid(), p.text()));
+        state.getProcessed().replaceAll(p -> texts.containsKey(p.getUuid())
+                ? new ProcessedPart(p.getUuid(), TextHash.of(texts.get(p.getUuid())), now) : p);
+        return true;
+    }
+
+    /**
      * Takes back everything that came from this part and the parts after it (and from parts that are not on the branch)
      * and puts the cursor just before it, so the next {@link #process} reads it again. What the user made by hand
      * stays.
@@ -160,7 +184,7 @@ public final class BranchProcessor {
     }
 
     /** Whether the two lists are the same parts in the same order (the texts are not compared). */
-    public static boolean sameParts(List<Part> a, List<Part> b) {
+    private static boolean sameParts(List<Part> a, List<Part> b) {
         return a.stream().map(Part::uuid).toList().equals(b.stream().map(Part::uuid).toList());
     }
 
