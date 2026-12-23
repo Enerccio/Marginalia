@@ -4,8 +4,17 @@ import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterBook;
+import com.github.enerccio.marginalia.extensions.charactertracker.model.RelationLogEntry;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.StoryCharacter;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationExtractionService;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationExtractionService.Proposal;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationProcessService;
+import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
+import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRuns;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.ProcessingPanel;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.RunSettingsForm;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.UiAccess;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
@@ -25,6 +34,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.popover.Popover;
 import com.vaadin.flow.component.select.Select;
@@ -34,26 +44,33 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.*;
 
 /**
  * The Characters tab of the story sidebar: the characters of the book ordered by name, each on its own color, with the
- * dialogs to edit them and the relationship map. The characters are kept in memory while the tab is open and stored
- * in the book after every change.
+ * dialogs to edit them, the relationship map and where the reading of the relationships from the story stands. The tab shows
+ * a copy of the stored characters; every change goes through {@link #edit}, which changes and stores what is stored now.
  */
 @Configurable(preConstruction = true)
-public class CharacterTrackerView extends VerticalLayout {
+public class CharacterTrackerView extends VerticalLayout implements BookEditor {
 
     @Autowired
     private Localization loc;
 
     private final CharacterTrackerService service;
     private final Manuscript manuscript;
+    private final RelationExtractionService extraction;
+    private final RelationTracker tracker;
+    private final ProcessingPanel<CharacterBook, Proposal, RelationLogEntry> processing;
     private CharacterBook book;
+    /** The open dialogs that show the characters; told after the view read them again. */
+    private final List<Runnable> listeners = new ArrayList<>();
     /** Removes the listener that reads the characters again when a command changes them, set while the view is attached. */
     private Runnable changeRegistration;
     /**
@@ -63,16 +80,30 @@ public class CharacterTrackerView extends VerticalLayout {
 
     private final Grid<StoryCharacter> grid = new Grid<>();
 
-    public CharacterTrackerView(Manuscript manuscript, CharacterTrackerService service) {
+    public CharacterTrackerView(Manuscript manuscript, CharacterTrackerService service, RelationProcessService processService,
+                                RelationExtractionService extraction, TrackerRuns<Proposal> runs) {
         this.manuscript = manuscript;
         this.service = service;
+        this.extraction = extraction;
         this.book = loadBook();
+        this.tracker = new RelationTracker(manuscript, service, extraction, this);
+        this.processing = new ProcessingPanel<>(manuscript, processService, runs, tracker);
 
         setSizeFull();
         // the grid goes to the edges of the tab, the buttons above it keep their padding
         setPadding(false);
         buildUI();
-        refreshGrid();
+        show();
+    }
+
+    /** Whether the view shows the characters of the book. */
+    public boolean isFor(Manuscript other) {
+        return manuscript.getUuid().equals(other.getUuid());
+    }
+
+    /** Shows a run over the relationships (its entry in the panel of the runs was clicked). */
+    public void showRun(TrackerRun<Proposal> run) {
+        processing.showRun(run);
     }
 
     @Override
@@ -81,14 +112,10 @@ public class CharacterTrackerView extends VerticalLayout {
         if (!attachEvent.isInitialAttach()) {
             // a detached view hears of no change (a minimized tab, a dock that was arranged anew): what was stored meanwhile, by a
             // command of the plot wizard or of an agent, is read again
-            book = loadBook();
-            refreshGrid();
+            reload();
         }
-        // a command (the command bar, an agent) stores the characters behind the back of the view, which keeps them in memory
-        changeRegistration = service.onChange(manuscript, () -> UIUtils.accessComponent(this, () -> {
-            book = loadBook();
-            refreshGrid();
-        }));
+        // a run or a command (the command bar, an agent) stores the characters behind the back of the view
+        changeRegistration = service.onChange(manuscript, UiAccess.coalesced(this, this::reload));
     }
 
     @Override
@@ -98,6 +125,52 @@ public class CharacterTrackerView extends VerticalLayout {
             changeRegistration = null;
         }
         super.onDetach(detachEvent);
+    }
+
+    @Override
+    public CharacterBook book() {
+        return book;
+    }
+
+    @Override
+    public boolean edit(Consumer<CharacterBook> change) {
+        boolean stored = true;
+        try {
+            service.edit(manuscript, now -> {
+                change.accept(now);
+                return null;
+            });
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            stored = false;
+        }
+        reload();
+        return stored;
+    }
+
+    @Override
+    public Integer positionOf(String partUuid) {
+        return processing.positionOf(partUuid);
+    }
+
+    @Override
+    public Runnable onChange(Runnable listener) {
+        listeners.add(listener);
+        return () -> listeners.remove(listener);
+    }
+
+    /** Reads the characters again and shows them, here and in the open dialogs. */
+    private void reload() {
+        book = loadBook();
+        show();
+        List.copyOf(listeners).forEach(Runnable::run);
+    }
+
+    private void show() {
+        refreshGrid();
+        // there is nothing to follow without two characters
+        processing.setVisible(book.sortedCharacters().size() > 1);
+        processing.refresh();
     }
 
     private CharacterBook loadBook() {
@@ -114,7 +187,7 @@ public class CharacterTrackerView extends VerticalLayout {
         Button add = new Button(T.localized(ADD), Solid.PLUS.create(), _ -> openDialog(null));
         add.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
         add.setTooltipText(T.localized(ADD_NEW_CHARACTER));
-        Button map = new Button(Solid.SITEMAP.create(), _ -> new RelationshipMapDialog(book).open());
+        Button map = new Button(Solid.SITEMAP.create(), _ -> new RelationshipMapDialog(this, processing::processNow).open());
         map.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
         map.setTooltipText(T.localized(RELATIONSHIP_MAP));
         map.getElement().setAttribute("aria-label", T.localized(RELATIONSHIP_MAP));
@@ -127,7 +200,7 @@ public class CharacterTrackerView extends VerticalLayout {
         toolsItem.getSubMenu().addItem(T.localized(IMPORT_LORE_ENTRIES_AS_CHARACTERS), _ -> openImportDialog());
         toolsItem.getSubMenu().addItem(T.localized(IMPORT_CHARACTERS_FROM_LORE_WITH_AI), _ -> openLoreImportDialog());
 
-        HorizontalLayout buttons = new HorizontalLayout(add, tools, map, prompt);
+        HorizontalLayout buttons = new HorizontalLayout(add, tools, map, prompt, createSettingsButton());
         buttons.setAlignItems(Alignment.CENTER);
         buttons.setPadding(true);
         buttons.setSpacing(false);
@@ -136,10 +209,14 @@ public class CharacterTrackerView extends VerticalLayout {
         grid.setDetailsVisibleOnClick(false);
         grid.addComponentColumn(this::createCard);
         grid.setItemDetailsRenderer(new ComponentRenderer<>(this::createDetails));
-        grid.setSizeFull();
+        grid.setWidthFull();
+        // the panel of the relationships can be longer than the tab: it and the list scroll together
+        grid.setAllRowsVisible(true);
 
-        add(buttons, grid);
-        setFlexGrow(1, grid);
+        Scroller scroller = new Scroller(new Div(processing, grid), Scroller.ScrollDirection.VERTICAL);
+        scroller.setSizeFull();
+        add(buttons, scroller);
+        setFlexGrow(1, scroller);
     }
 
     /**
@@ -160,6 +237,26 @@ public class CharacterTrackerView extends VerticalLayout {
         return button;
     }
 
+    /** The button that opens the settings of the reading of the relationships from the story. */
+    private Button createSettingsButton() {
+        Button button = new Button(Solid.GEAR.create());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON);
+        button.setAriaLabel(T.localized(SETTINGS));
+        button.setTooltipText(T.localized(SETTINGS));
+
+        Popover popover = new Popover();
+        popover.setTarget(button);
+        popover.setModal(false);
+        popover.addOpenedChangeListener(e -> {
+            // the settings as they are stored now, each time it opens
+            popover.removeAll();
+            if (e.isOpened()) {
+                popover.add(new RunSettingsForm(book.getSettings(), extraction.models(), tracker));
+            }
+        });
+        return button;
+    }
+
     private void showPromptState(Button button) {
         if (book.isPromptEnabled()) {
             button.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
@@ -172,9 +269,8 @@ public class CharacterTrackerView extends VerticalLayout {
         Checkbox enabled = new Checkbox(T.localized(IN_PROMPT), book.isPromptEnabled());
         enabled.setTooltipText(T.localized(INSERT_THE_CHARACTERS_AND_THEIR));
         enabled.addValueChangeListener(e -> {
-            book.setPromptEnabled(e.getValue());
+            edit(b -> b.setPromptEnabled(e.getValue()));
             showPromptState(button);
-            persist();
         });
 
         IntegerField depth = new IntegerField();
@@ -186,8 +282,7 @@ public class CharacterTrackerView extends VerticalLayout {
         depth.setWidth("11em");
         depth.addValueChangeListener(e -> {
             if (e.getValue() != null && e.getValue() >= 0) {
-                book.setPromptDepth(e.getValue());
-                persist();
+                edit(b -> b.setPromptDepth(e.getValue()));
             }
         });
 
@@ -204,8 +299,7 @@ public class CharacterTrackerView extends VerticalLayout {
         role.setWidth("11em");
         role.addValueChangeListener(e -> {
             if (e.getValue() != null) {
-                book.setPromptRole(e.getValue());
-                persist();
+                edit(b -> b.setPromptRole(e.getValue()));
             }
         });
 
@@ -225,7 +319,7 @@ public class CharacterTrackerView extends VerticalLayout {
     }
 
     private void openDialog(StoryCharacter character) {
-        new CharacterDialog(book, character, this::persist).open();
+        new CharacterDialog(this, character).open();
     }
 
     private void openImportDialog() {
@@ -237,11 +331,11 @@ public class CharacterTrackerView extends VerticalLayout {
     }
 
     /**
-     * The import with a model: it changes the characters of this view and stores them.
+     * The import with a model.
      */
     private void openLoreImportDialog() {
         try {
-            new LoreImportDialog(service, manuscript, service.collectLoreTexts(manuscript), () -> book, this::persist).open();
+            new LoreImportDialog(service, manuscript, service.collectLoreTexts(manuscript), this).open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -251,25 +345,16 @@ public class CharacterTrackerView extends VerticalLayout {
      * Creates a character with the name of each lore entry.
      */
     private void importCharacters(List<String> names) {
-        for (String name : names) {
-            StoryCharacter character = new StoryCharacter();
-            character.setName(name.trim());
-            book.put(character);
+        boolean stored = edit(b -> {
+            for (String name : names) {
+                StoryCharacter character = new StoryCharacter();
+                character.setName(name.trim());
+                b.put(character);
+            }
+        });
+        if (stored) {
+            Notification.success(T.localized(IMPORTED_CHARACTERS).formatted(names.size()));
         }
-        persist();
-        Notification.success(T.localized(IMPORTED_CHARACTERS).formatted(names.size()));
-    }
-
-    /**
-     * Stores the book after a change and shows it.
-     */
-    private void persist() {
-        try {
-            service.save(manuscript, book);
-        } catch (Exception e) {
-            UIUtils.internalServerError(loc, e);
-        }
-        refreshGrid();
     }
 
     private Component createCard(StoryCharacter character) {
@@ -353,9 +438,8 @@ public class CharacterTrackerView extends VerticalLayout {
 
     private void confirmDelete(StoryCharacter character) {
         ConfirmDialog.show(T.localized(DELETE_THE_CHARACTER_AND_ALL).formatted(character.getName()), () -> {
-            book.delete(character);
             expanded.remove(character.getUuid());
-            persist();
+            edit(b -> b.delete(character));
         });
     }
 }

@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.BookSettings;
 import com.github.enerccio.marginalia.extensions.knowledgetracker.model.KnowledgeState;
 import com.github.enerccio.marginalia.extensions.storytracker.characters.CharacterTrackerCharacters;
+import com.github.enerccio.marginalia.extensions.storytracker.process.TrackerStore;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -26,7 +27,7 @@ import java.util.concurrent.CopyOnWriteArraySet;
  * Reads and saves the state of a book (in the book's attributes) and the separators of the user (in the user settings).
  */
 @Configurable
-public class KnowledgeStateService {
+public class KnowledgeStateService implements TrackerStore<KnowledgeState> {
 
     /** Key of the separators in the attributes of the user settings. */
     static final String USER_SEPARATORS_KEY = KnowledgeState.KEY + ".separators";
@@ -65,6 +66,7 @@ public class KnowledgeStateService {
     /**
      * Tells the views of the book that its state was stored by someone else than the view (a command).
      */
+    @Override
     public void changed(Manuscript manuscript) {
         Set<Runnable> listeners = changeListeners.get(manuscript.getUuid());
         if (listeners != null) {
@@ -137,6 +139,7 @@ public class KnowledgeStateService {
      * The state of the book as it is stored now: a running generation holds the book it was started with, the state
      * may have been edited since.
      */
+    @Override
     public KnowledgeState load(Manuscript manuscript) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         return read(current != null ? current : manuscript);
@@ -151,6 +154,7 @@ public class KnowledgeStateService {
     }
 
     /** The state as it is stored in the book, for a checkpoint. */
+    @Override
     public JsonElement toJson(KnowledgeState state) {
         return gson.toJsonTree(state);
     }
@@ -161,6 +165,14 @@ public class KnowledgeStateService {
         return state != null ? state : new KnowledgeState();
     }
 
+    @Override
+    public KnowledgeState restored(KnowledgeState current, JsonElement checkpoint) {
+        KnowledgeState state = fromJson(checkpoint);
+        state.keepSetupOf(current);
+        return state;
+    }
+
+    @Override
     public void save(Manuscript manuscript, KnowledgeState state) throws Exception {
         manuscriptService.update(manuscript, current -> {
             JsonObject attrs = current.getAttributes();

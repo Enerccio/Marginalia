@@ -11,6 +11,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.Events;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
+import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
@@ -18,9 +19,21 @@ import com.github.enerccio.marginalia.extensions.charactertracker.ui.CharacterTr
 import com.github.enerccio.marginalia.extensions.charactertracker.commands.CharacterTrackerCommands;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterTrackerData;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationExtractionService;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationExtractionService.Proposal;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationInherited;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationProcessService;
+import com.github.enerccio.marginalia.extensions.charactertracker.service.RelationSteps;
+import com.github.enerccio.marginalia.extensions.charactertracker.ui.RelationRunScreens;
 import com.github.enerccio.marginalia.extensions.charactertracker.ui.CharacterTrackerStyles;
 import com.github.enerccio.marginalia.extensions.charactertracker.ui.CharacterTrackerView;
 import com.github.enerccio.marginalia.extensions.charactertracker.ui.TurnCharacterPicker;
+import com.github.enerccio.marginalia.extensions.storytracker.run.StoryFollower;
+import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
+import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRuns;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.ProgressPanel;
+import com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerStyles;
+import com.github.enerccio.marginalia.ui.dialogs.BookWindows;
 import com.github.enerccio.marginalia.ui.dialogs.story.NewTurnForm;
 import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
 import com.github.enerccio.marginalia.ui.main.Main;
@@ -28,6 +41,7 @@ import com.github.enerccio.llm.commons.ui.widgets.TabDock;
 import com.github.enerccio.llm.commons.ui.widgets.TabDockIcon;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import org.osgi.framework.Bundle;
@@ -42,10 +56,12 @@ import java.util.WeakHashMap;
 
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.CHARACTERS;
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.CHARACTER_TRACKER;
+import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.RELATIONSHIPS;
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.T;
 
 /**
- * Adds the Characters tab to the left sidebar of the story view and the lists of the characters to the new turn form.
+ * Adds the Characters tab to the left sidebar of the story view and the lists of the characters to the new turn form, puts the characters
+ * into the prompt and follows their relationships in the story.
  */
 @Configurable
 public class CharacterTrackerExtension implements ApplicationExtension, ExtensionHasCss {
@@ -54,6 +70,7 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
     private static final TabDockIcon CHARACTERS_ICON = TabDockIcon.glyph(
             "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/>");
 
+    private static final String TAB_ID = "character-tracker";
     private static final String VIEW_KEY = CharacterTrackerData.KEY + ".view";
     private static final String SETTINGS_PANEL_KEY = CharacterTrackerData.KEY + ".settingsPanel";
 
@@ -69,14 +86,23 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
     @Autowired
     private StoryGenerationService storyGenerationService;
 
+    @Autowired
+    private InheritedSettingRegistry inheritedSettingRegistry;
+
     private final CharacterTrackerService service = new CharacterTrackerService();
+    private final RelationProcessService processService = new RelationProcessService(service);
+    private final RelationExtractionService extraction = new RelationExtractionService(service, processService);
+    private final TrackerRuns<Proposal> runs = RelationSteps.runs(extraction, processService, service);
 
     /** Kept to unregister it, the service takes the object. */
     private CharacterTrackerCommands commands;
 
+    private StoryFollower<Proposal> follower;
     private ExtensionDecorator storyPartDecorator;
     private Registration reserveRegistration;
     private Registration payloadRegistration;
+    private Registration afterPartRegistration;
+    private Registration cleanupRegistration;
 
     private final Set<TabDock> activeTabSheets = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
     /** The POV field of every new turn form with a picker, with its present characters field. */
@@ -101,8 +127,8 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
                             return;
                         }
 
-                        CharacterTrackerView view = new CharacterTrackerView(currentManuscript, service);
-                        leftBar.add("character-tracker", T.localized(CHARACTERS), CHARACTERS_ICON, view);
+                        CharacterTrackerView view = new CharacterTrackerView(currentManuscript, service, processService, extraction, runs);
+                        leftBar.add(TAB_ID, T.localized(CHARACTERS), CHARACTERS_ICON, view);
 
                         ComponentUtil.setData(leftBar, VIEW_KEY, view);
                         activeTabSheets.add(leftBar);
@@ -133,12 +159,40 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
                     "renderStoryContent"
             );
 
-            // the prompt of the import from the lore with a model is a panel of Settings → Extension Settings
+            // what books and folders inherit (their dialogs get the fields); the user level is in the section of the settings
+            RelationInherited.register(inheritedSettingRegistry, bundle.getSymbolicName(), service::getUserPrompt);
+
+            // the prompts (the import from the lore with a model, the relationships) are a panel of Settings → Extension Settings
             userExtensions.register(bundle.getSymbolicName(), new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY,
                     _ -> T.localized(CHARACTER_TRACKER), () -> new CharacterTrackerSettingsForm(service)));
 
+            // a click on a run in the panel of the runs shows it in the page of the click
+            runs.setOpener(this::openRun);
+
+            // after a generated part, just before a prompt and after a regenerate the relationships follow the story by themselves
+            follower = new StoryFollower<>(runs, processService, new StoryFollower.Book() {
+                @Override
+                public boolean isTracked(Manuscript book) throws Exception {
+                    return service.load(book).sortedCharacters().size() > 1;
+                }
+
+                @Override
+                public boolean readsByItself(Manuscript book) throws Exception {
+                    return service.load(book).getSettings().readsByItself();
+                }
+
+                @Override
+                public void changed(Manuscript book) {
+                    service.changed(book);
+                }
+            }, log);
+            afterPartRegistration = storyGenerationService.addAfterPartBinding(
+                    follower.afterPart(CharacterTrackerData.KEY + ".afterPart", () -> T.localized(RELATIONSHIPS)));
+            // a regenerated part has a new text: what was read from the old one is taken back
+            cleanupRegistration = storyGenerationService.addEventListener(Events.AFTER_CLEANUP, follower::dropRegenerated);
+
             // the characters for the command bar and for agents
-            commands = new CharacterTrackerCommands(service);
+            commands = new CharacterTrackerCommands(service, processService, extraction, runs);
             commandService.registerCommands(commands);
 
             // the context budget is computed in PREPARE_CONTENT - reserve room for the characters before it
@@ -153,10 +207,47 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
         }
     }
 
+    /**
+     * Shows a run in the page of the click on its entry in the panel of the runs: in the Characters tab of its book (selected, with the
+     * progress and the review that waits). A book that is not open in the page is opened first.
+     */
+    private void openRun(TrackerRun<Proposal> run) {
+        UI ui = UI.getCurrent();
+        if (ui == null || showInTab(ui, run)) {
+            return;
+        }
+        BookWindows.openHere(run.getManuscript(), _ -> {
+            if (!showInTab(ui, run)) {
+                ProgressPanel<Proposal> panel = RelationRunScreens.panel(run);
+                panel.open();
+                panel.openReview();
+            }
+        });
+    }
+
+    /** Selects the Characters tab of the run's book in the page and shows the run there; false when the page has no such tab. */
+    private boolean showInTab(UI ui, TrackerRun<Proposal> run) {
+        synchronized (activeTabSheets) {
+            for (TabDock leftBar : activeTabSheets) {
+                CharacterTrackerView view = (CharacterTrackerView) ComponentUtil.getData(leftBar, VIEW_KEY);
+                if (view != null && leftBar.getUI().orElse(null) == ui && view.isFor(run.getManuscript())) {
+                    leftBar.select(TAB_ID);
+                    view.showRun(run);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private void reserveCharacters(GenerationControllerEvent event, EventChain chain) {
         try {
             // listeners are global - every generation of every user comes here, the characters are per book
             Manuscript manuscript = event.getManuscript();
+            if (manuscript != null) {
+                // the relationships are brought in line with the story before they go into the prompt
+                follower.beforePrompt(manuscript, event.getRequest());
+            }
             if (manuscript != null && event.getPrePromptData() != null) {
                 CharacterTrackerService.PromptInsertion insertion = service.promptInsertion(service.load(manuscript));
                 if (insertion != null) {
@@ -193,12 +284,22 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
     @Override
     public String getCss(ApplicationEntryPoint entryPoint) {
         // the Characters tab lives in the workspace only
-        return entryPoint instanceof Main ? CharacterTrackerStyles.css() : null;
+        return entryPoint instanceof Main ? CharacterTrackerStyles.css() + "\n" + StoryTrackerStyles.css() : null;
     }
 
     @Override
     public void onExtensionUnload(Bundle b, OsgiService osgiService, ExtensionService extensionService) {
         userExtensions.unregister(SETTINGS_PANEL_KEY);
+        runs.setOpener(null);
+        inheritedSettingRegistry.unregisterAll(b.getSymbolicName());
+        if (afterPartRegistration != null) {
+            afterPartRegistration.unregister();
+            afterPartRegistration = null;
+        }
+        if (cleanupRegistration != null) {
+            cleanupRegistration.unregister();
+            cleanupRegistration = null;
+        }
         if (commands != null) {
             commandService.unregisterCommands(commands);
             commands = null;

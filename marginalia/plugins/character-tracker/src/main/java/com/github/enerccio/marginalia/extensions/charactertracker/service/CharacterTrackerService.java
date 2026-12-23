@@ -4,6 +4,7 @@ import com.github.enerccio.marginalia.domain.service.ContentGate;
 import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.ProtocolService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
@@ -19,7 +20,10 @@ import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.*;
+import com.github.enerccio.marginalia.extensions.storytracker.process.RunSettings;
+import com.github.enerccio.marginalia.extensions.storytracker.process.TrackerStore;
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +45,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Configurable
-public class CharacterTrackerService {
+public class CharacterTrackerService implements TrackerStore<CharacterBook> {
 
     /**
      * Icons are scaled down to fit into this many pixels (width and height).
@@ -90,7 +94,12 @@ public class CharacterTrackerService {
      */
     private static final long MESSAGE_BUFFER_TOKENS = 100;
 
+    @Autowired
+    private User currentUser;
+
     private final Gson gson = new Gson();
+
+    private final Map<String, Object> locks = new ConcurrentHashMap<>();
 
     /**
      * What a generation inserts into its prompt: the text of the characters and where it goes. Taken once when the
@@ -118,8 +127,9 @@ public class CharacterTrackerService {
     }
 
     /**
-     * Tells the views of the book that its characters were stored by someone else than the view (a command).
+     * Tells the views of the book that its characters were stored (by a view, a command or a run).
      */
+    @Override
     public void changed(Manuscript manuscript) {
         Set<Runnable> listeners = changeListeners.get(manuscript.getUuid());
         if (listeners != null) {
@@ -131,6 +141,7 @@ public class CharacterTrackerService {
      * The characters of the book as they are stored now - the story view keeps the book it was opened with, the
      * characters may have been saved since.
      */
+    @Override
     public CharacterBook load(Manuscript manuscript) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         return read(current != null ? current : manuscript);
@@ -142,9 +153,57 @@ public class CharacterTrackerService {
         if (attrs != null && attrs.has(CharacterTrackerData.KEY)) {
             data = gson.fromJson(attrs.get(CharacterTrackerData.KEY), CharacterTrackerData.class);
         }
-        return new CharacterBook(data);
+        CharacterBook book = new CharacterBook(data);
+        if (data == null) {
+            // the tracker was never used in the book: it starts with what the user saved for new books
+            RunSettings defaults = readUserSettings().getBookDefaults();
+            if (defaults != null) {
+                book.startWith(defaults);
+            }
+        }
+        return book;
     }
 
+    /** A change of the characters or the relationships of a book. */
+    @FunctionalInterface
+    public interface Edit<R> {
+        R apply(CharacterBook book) throws Exception;
+    }
+
+    /**
+     * Changes the book as it is stored now and stores it, then tells the open views. Everything that changes the characters goes through
+     * here: a view may show an older copy than a run or a command stored, so a change names what it changes by uuid.
+     */
+    public <R> R edit(Manuscript manuscript, Edit<R> edit) throws Exception {
+        R result;
+        synchronized (lockOf(manuscript)) {
+            CharacterBook book = load(manuscript);
+            result = edit.apply(book);
+            save(manuscript, book);
+        }
+        changed(manuscript);
+        return result;
+    }
+
+    /** The lock of the book: whoever loads, changes and stores its characters holds it. */
+    Object lockOf(Manuscript manuscript) {
+        return locks.computeIfAbsent(manuscript.getUuid(), _ -> new Object());
+    }
+
+    /** What a checkpoint keeps: the relationships and where they stand in the story, not the characters (their icons are large). */
+    @Override
+    public JsonElement toJson(CharacterBook book) {
+        CharacterTrackerData data = book.toData();
+        data.setCharacters(null);
+        return gson.toJsonTree(data);
+    }
+
+    @Override
+    public CharacterBook restored(CharacterBook current, JsonElement checkpoint) {
+        return current.withRelationsOf(gson.fromJson(checkpoint, CharacterTrackerData.class));
+    }
+
+    @Override
     public void save(Manuscript manuscript, CharacterBook book) throws Exception {
         manuscriptService.update(manuscript, current -> {
             JsonObject attrs = current.getAttributes();
@@ -310,6 +369,33 @@ public class CharacterTrackerService {
             settings = gson.fromJson(attrs.get(CharacterTrackerSettings.KEY), CharacterTrackerSettings.class);
         }
         return settings != null ? settings : new CharacterTrackerSettings();
+    }
+
+    /**
+     * The settings of the current user without storing any: asked while a book is read, inside a read-only transaction too. Empty ones
+     * when they can't be read (the built-in ones apply then).
+     */
+    public CharacterTrackerSettings readUserSettings() {
+        try {
+            UserSetting userSetting = settingService.find(UserSetting.class, currentUser);
+            return userSetting == null ? new CharacterTrackerSettings() : getSettings(userSetting);
+        } catch (Exception e) {
+            return new CharacterTrackerSettings();
+        }
+    }
+
+    /** What the user saved as the prompt {@code key} (see {@link RelationInherited}), {@code null} for nothing. */
+    public String getUserPrompt(String key) {
+        CharacterTrackerSettings settings = readUserSettings();
+        String text = RelationInherited.TIDY_PROMPT.equals(key) ? settings.getRelationsTidyPrompt() : settings.getRelationsPrompt();
+        return StringUtils.isBlank(text) ? null : text;
+    }
+
+    /** Stores the settings a book starts with where the tracker was never used; {@code null} for the built-in ones. */
+    public void saveBookDefaults(RunSettings settings) throws Exception {
+        CharacterTrackerSettings all = getSettings();
+        all.setBookDefaults(settings);
+        saveSettings(all);
     }
 
     public void saveSettings(CharacterTrackerSettings settings) throws Exception {

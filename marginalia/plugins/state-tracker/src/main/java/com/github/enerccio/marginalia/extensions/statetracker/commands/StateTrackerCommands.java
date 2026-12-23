@@ -9,7 +9,7 @@ import com.github.enerccio.marginalia.extensions.statetracker.extract.ClockChang
 import com.github.enerccio.marginalia.extensions.statetracker.extract.StateApplier;
 import com.github.enerccio.marginalia.extensions.statetracker.extract.StateChange;
 import com.github.enerccio.marginalia.extensions.statetracker.model.*;
-import com.github.enerccio.marginalia.extensions.statetracker.service.StaleProposalException;
+import com.github.enerccio.marginalia.extensions.storytracker.process.StaleProposalException;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateExtractionService;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateExtractionService.Proposal;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateProcessService;

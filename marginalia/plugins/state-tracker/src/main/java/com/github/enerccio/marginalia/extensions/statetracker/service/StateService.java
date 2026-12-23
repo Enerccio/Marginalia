@@ -11,6 +11,7 @@ import com.github.enerccio.marginalia.extensions.statetracker.model.CategoryCata
 import com.github.enerccio.marginalia.extensions.statetracker.model.CategoryKind;
 import com.github.enerccio.marginalia.extensions.statetracker.model.StateBook;
 import com.github.enerccio.marginalia.extensions.storytracker.characters.CharacterTrackerCharacters;
+import com.github.enerccio.marginalia.extensions.storytracker.process.TrackerStore;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -29,7 +30,7 @@ import static com.github.enerccio.marginalia.extensions.statetracker.StateTracke
  * Reads and saves the state of a book (in the book's attributes) and the user's categories and prompts (in the user settings).
  */
 @Configurable
-public class StateService {
+public class StateService implements TrackerStore<StateBook> {
 
     /** Key of the settings new books start with in the attributes of the user settings, see {@link #getBookDefaults}. */
     static final String BOOK_DEFAULTS_KEY = StateBook.KEY + ".bookDefaults";
@@ -78,6 +79,7 @@ public class StateService {
     }
 
     /** Tells the views of the book that its state was stored by someone else (a command). */
+    @Override
     public void changed(Manuscript manuscript) {
         Set<Runnable> listeners = changeListeners.get(manuscript.getUuid());
         if (listeners != null) {
@@ -147,6 +149,7 @@ public class StateService {
 
 
     /** The state of the book as it is stored now (a running generation holds the book it was started with). */
+    @Override
     public StateBook load(Manuscript manuscript) throws Exception {
         Manuscript current = manuscriptService.find(manuscript);
         return read(current != null ? current : manuscript);
@@ -159,6 +162,7 @@ public class StateService {
     }
 
     /** The state as it is stored in the book, for a checkpoint. */
+    @Override
     public JsonElement toJson(StateBook state) {
         return gson.toJsonTree(state);
     }
@@ -169,6 +173,14 @@ public class StateService {
         return state != null ? state : new StateBook();
     }
 
+    @Override
+    public StateBook restored(StateBook current, JsonElement checkpoint) {
+        StateBook state = fromJson(checkpoint);
+        state.keepSetupOf(current);
+        return state;
+    }
+
+    @Override
     public void save(Manuscript manuscript, StateBook state) throws Exception {
         manuscriptService.update(manuscript, current -> {
             JsonObject attrs = current.getAttributes();

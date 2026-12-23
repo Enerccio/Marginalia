@@ -18,7 +18,7 @@ Extensions add features to Marginalia without changing the application itself. T
 | [Beta Readers](beta-readers.md) | Readers you invent (personas) and a chat with them about the book, alone or in a group. |
 | [Book Description Generator](book-description-generator.md) | Writes the name and the description of the book with the model from a range of its story, with the About tab's button. |
 | [Chapter Marker](chapter-marker.md) | Chapter titles in the story outline, from Markdown headings in the parts. |
-| [Character Tracker](character-tracker.md) | The characters of the book with their relationships, and a map of them. |
+| [Character Tracker](character-tracker.md) | The characters of the book with their relationships, which a model can update from the story, and a map of them. |
 | [Conlang Translator](conlang-translator.md) | The speech of your characters in a constructed language you describe, with the English kept behind it for the models and a click for the reader. |
 | [Gemma 4 tools fix](gemma-4-tools-fix.md) | Makes function calling work with old Gemma 4 models whose API wants another role for tool results; not needed with a current chat template. |
 | [Google Gemini](google-genai.md) | Google's Gemini models as an inference provider, over Google's own API, with the thinking summaries shown as reasoning. |

@@ -1,6 +1,11 @@
 package com.github.enerccio.marginalia.extensions.charactertracker;
 
 import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
+import com.github.enerccio.marginalia.extensions.charactertracker.relations.*;
+
+import com.github.enerccio.llm.commons.loc.Language;
+
+import java.util.Map;
 
 /**
  * Texts of the Character Tracker in the languages besides English; the English text is the key.
@@ -8,6 +13,17 @@ import com.github.enerccio.llm.commons.extensions.PluginLocalizationBundle;
 public class CharacterTrackerLocalization extends PluginLocalizationBundle {
 
     public static final CharacterTrackerLocalization T = new CharacterTrackerLocalization();
+
+    // the built-in prompts of the relationships, one object per prompt language
+    private final RelationDefaults englishDefaults = new RelationDefaults();
+    private final Map<Language, RelationDefaults> translatedDefaults = Map.of(JA, new RelationDefaultsJA(), ZH, new RelationDefaultsZH(),
+            FR, new RelationDefaultsFR(), ES, new RelationDefaultsES(), DE, new RelationDefaultsDE(), IT, new RelationDefaultsIT(),
+            KO, new RelationDefaultsKO());
+
+    /** The built-in prompts of the relationships in the prompt language of the user. */
+    public RelationDefaults defaults() {
+        return forPromptLanguage(englishDefaults, translatedDefaults);
+    }
 
     public static final String CHARACTERS = "Characters";
     public static final String RELATIONSHIP_MAP = "Relationship map";
@@ -95,6 +111,48 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
     public static final String THE_PROMPT_OF_IMPORT_CHARACTERS_WITH = "Tells the model what to read from the lorebook entries in Import characters from lore with AI; empty uses the built-in prompt. The plugin adds the format of the answer after it.";
     public static final String LORE_TOKENS_PER_REQUEST = "Tokens of lore per request";
     public static final String AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK = "At most this many tokens of lorebook entries go into one request of the import; empty sends as many as the model's context takes. Smaller parts make shorter answers but more requests.";
+    public static final String READ_THE_STORY_FOR_THE_RELATIONSHIPS = "Character Tracker: read the story for the relationships";
+    public static final String RELATIONSHIPS_PROMPT = "Prompt of the relationships";
+    public static final String RELATIONSHIPS_TIDY_PROMPT = "Prompt of the tidy of the relationships";
+    public static final String THE_SYSTEM_MESSAGE_OF_THE_READING = "The system message that tells the model how to read the story for what changed between the characters. Keep the JSON answer format, the plugin reads it. Empty = the inherited one, else the built-in text.";
+    public static final String THE_SYSTEM_MESSAGE_OF_THE_TIDY = "The system message of the tidy, which drops, rewords and merges relationships. Keep the JSON answer format, the plugin reads it. Empty = the inherited one, else the built-in text.";
+    public static final String SETTINGS = "Settings";
+    public static final String LOCK = "Lock";
+    public static final String UNLOCK = "Unlock";
+    public static final String REMOVE = "Remove";
+    public static final String RESTORE = "Restore";
+    public static final String MAKE_IT_CURRENT_AGAIN = "Make it current again";
+    public static final String HISTORY_N = "History (%d)";
+    public static final String REPLACED = "replaced";
+    public static final String REMOVED = "removed";
+    public static final String PART_N = "Part %d";
+    public static final String DONE_PARTS_CHANGES_APPLIED = "Done: %d parts read, %d changes applied";
+    public static final String STOPPED_PARTS_CHANGES_APPLIED = "Stopped: %d parts read, %d changes applied";
+    public static final String REVIEW_THE_CHANGES_OF_RUN = "Review the changes (run %d)";
+    public static final String REVIEW_THE_TIDY = "Review the tidy";
+    public static final String AN_UNCHECKED_CHANGE_IS_NOT_APPLIED = "A change you uncheck is not applied.";
+    public static final String REPLACE = "Replace";
+    public static final String TIDIED = "tidied";
+    public static final String TIDIED_AFTER_PART_N = "Tidied after part %d; a reprocess from that part brings it back";
+    public static final String ENDED_BY_THE_STORY_IN_PART_N = "Ended by the story in part %d; a reprocess from that part brings it back";
+    public static final String READ_FROM_THE_STORY_IN_PART_N = "Read from the story in part %d; a reprocess from that part takes it back";
+    public static final String BY_THE_TIDY_PART_N = "by the tidy, part %d";
+    public static final String WRITTEN_BY_THE_TIDY_AFTER_PART_N = "Written by the tidy after part %d, not stated by the story; a reprocess from that part takes it back";
+    public static final String REPROCESS_FROM_PART_N = "Reprocess from part %d? What was read from it and from the later parts is taken back and read again.";
+    public static final String RELATIONSHIPS_FROM_THE_STORY = "Relationships from the story";
+    public static final String UPDATE_FROM_THE_STORY = "Update from the story";
+    public static final String ASK_THE_MODEL_WHAT_CHANGED_BETWEEN = "Ask the model what changed between the characters in the parts that are not processed yet";
+    public static final String TIDY_THE_RELATIONSHIPS = "Tidy the relationships";
+    public static final String ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER = "Ask the model which relationships are over, are worded badly or are listed twice, from the last parts; locked ones stay";
+    public static final String READ_N_PARTS_FOR_THE_RELATIONSHIPS = "Read %d parts with the model in %d requests? The story text alone is about %d tokens; the instructions, the lorebook and the characters are sent with every request on top of it.";
+    public static final String WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ = "When a part is final, the model reads it for changes of the relationships (at the latest before the next generation)";
+    public static final String SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST = "Show what the model found for review before anything is applied. Off: it is applied at once; a relationship shows the part it came from.";
+    public static final String THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE = "The relationship has been changed since, it was not touched";
+    public static final String AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP = "An unchecked change keeps the relationship as it is";
+    public static final String THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE = "The tidy leaves a locked relationship alone";
+    public static final String NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP = "Not true any more: keep it in the history, out of the map and the prompt";
+    public static final String DELETE_THIS_RELATIONSHIP_FOR_GOOD = "Delete this relationship for good?";
+    public static final String EDIT_RELATIONSHIP = "Edit relationship";
 
     @Override
     protected void loadKeys() {
@@ -785,5 +843,341 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
         de(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "Höchstens so viele Tokens an Lorebook-Einträgen gehen in eine Anfrage des Imports; leer schickt so viele, wie der Kontext des Modells fasst. Kleinere Teile geben kürzere Antworten, aber mehr Anfragen.");
         ko(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "가져오기의 요청 하나에 들어가는 로어북 항목은 최대 이 토큰 수까지입니다. 비워 두면 모델의 컨텍스트에 들어가는 만큼 보냅니다. 작게 나누면 답변은 짧아지지만 요청이 늘어납니다.");
         it(AT_MOST_THIS_MANY_TOKENS_OF_LOREBOOK, "Al massimo questi token di voci del lorebook in una richiesta dell'importazione; se vuoto, quanti ne entrano nel contesto del modello. Parti più piccole danno risposte più brevi ma più richieste.");
+
+        ja(SETTINGS, "設定");
+        zh(SETTINGS, "设置");
+        fr(SETTINGS, "Paramètres");
+        es(SETTINGS, "Ajustes");
+        de(SETTINGS, "Einstellungen");
+        ko(SETTINGS, "설정");
+        it(SETTINGS, "Impostazioni");
+
+        ja(LOCK, "ロック");
+        zh(LOCK, "锁定");
+        fr(LOCK, "Verrouiller");
+        es(LOCK, "Bloquear");
+        de(LOCK, "Sperren");
+        ko(LOCK, "잠금");
+        it(LOCK, "Blocca");
+
+        ja(UNLOCK, "ロック解除");
+        zh(UNLOCK, "解锁");
+        fr(UNLOCK, "Déverrouiller");
+        es(UNLOCK, "Desbloquear");
+        de(UNLOCK, "Entsperren");
+        ko(UNLOCK, "잠금 해제");
+        it(UNLOCK, "Sblocca");
+
+        ja(REMOVE, "外す");
+        zh(REMOVE, "移除");
+        fr(REMOVE, "Retirer");
+        es(REMOVE, "Quitar");
+        de(REMOVE, "Entfernen");
+        ko(REMOVE, "제거");
+        it(REMOVE, "Rimuovi");
+
+        ja(RESTORE, "復元");
+        zh(RESTORE, "恢复");
+        fr(RESTORE, "Restaurer");
+        es(RESTORE, "Restaurar");
+        de(RESTORE, "Wiederherstellen");
+        ko(RESTORE, "복원");
+        it(RESTORE, "Ripristina");
+
+        ja(MAKE_IT_CURRENT_AGAIN, "再び現在の値にする");
+        zh(MAKE_IT_CURRENT_AGAIN, "重新设为当前值");
+        fr(MAKE_IT_CURRENT_AGAIN, "La rendre actuelle à nouveau");
+        es(MAKE_IT_CURRENT_AGAIN, "Volver a hacerlo actual");
+        de(MAKE_IT_CURRENT_AGAIN, "Wieder aktuell machen");
+        ko(MAKE_IT_CURRENT_AGAIN, "다시 현재 값으로");
+        it(MAKE_IT_CURRENT_AGAIN, "Rendilo di nuovo attuale");
+
+        ja(HISTORY_N, "履歴（%d）");
+        zh(HISTORY_N, "历史（%d）");
+        fr(HISTORY_N, "Historique (%d)");
+        es(HISTORY_N, "Historial (%d)");
+        de(HISTORY_N, "Verlauf (%d)");
+        ko(HISTORY_N, "기록 (%d)");
+        it(HISTORY_N, "Cronologia (%d)");
+
+        ja(REPLACED, "置き換え");
+        zh(REPLACED, "已替换");
+        fr(REPLACED, "remplacé");
+        es(REPLACED, "reemplazado");
+        de(REPLACED, "ersetzt");
+        ko(REPLACED, "교체됨");
+        it(REPLACED, "sostituito");
+
+        ja(REMOVED, "外した");
+        zh(REMOVED, "已移除");
+        fr(REMOVED, "retiré");
+        es(REMOVED, "quitado");
+        de(REMOVED, "entfernt");
+        ko(REMOVED, "제거됨");
+        it(REMOVED, "rimosso");
+
+        ja(PART_N, "パート %d");
+        zh(PART_N, "第 %d 部分");
+        fr(PART_N, "Partie %d");
+        es(PART_N, "Parte %d");
+        de(PART_N, "Abschnitt %d");
+        ko(PART_N, "파트 %d");
+        it(PART_N, "Parte %d");
+
+        ja(DONE_PARTS_CHANGES_APPLIED, "完了：%d パートを読み、%d 件の変更を適用");
+        zh(DONE_PARTS_CHANGES_APPLIED, "完成：读取了 %d 个部分，应用了 %d 项更改");
+        fr(DONE_PARTS_CHANGES_APPLIED, "Terminé : %d parties lues, %d changements appliqués");
+        es(DONE_PARTS_CHANGES_APPLIED, "Hecho: %d partes leídas, %d cambios aplicados");
+        de(DONE_PARTS_CHANGES_APPLIED, "Fertig: %d Teile gelesen, %d Änderungen übernommen");
+        ko(DONE_PARTS_CHANGES_APPLIED, "완료: 파트 %d개를 읽고 변경 %d개를 적용함");
+        it(DONE_PARTS_CHANGES_APPLIED, "Fatto: %d parti lette, %d modifiche applicate");
+
+        ja(STOPPED_PARTS_CHANGES_APPLIED, "停止：%d パートを読み、%d 件の変更を適用");
+        zh(STOPPED_PARTS_CHANGES_APPLIED, "已停止：读取了 %d 个部分，应用了 %d 项更改");
+        fr(STOPPED_PARTS_CHANGES_APPLIED, "Arrêté : %d parties lues, %d changements appliqués");
+        es(STOPPED_PARTS_CHANGES_APPLIED, "Detenido: %d partes leídas, %d cambios aplicados");
+        de(STOPPED_PARTS_CHANGES_APPLIED, "Angehalten: %d Teile gelesen, %d Änderungen übernommen");
+        ko(STOPPED_PARTS_CHANGES_APPLIED, "중지됨: 파트 %d개를 읽고 변경 %d개를 적용함");
+        it(STOPPED_PARTS_CHANGES_APPLIED, "Fermato: %d parti lette, %d modifiche applicate");
+
+        ja(REVIEW_THE_CHANGES_OF_RUN, "変更の確認（%d 回目）");
+        zh(REVIEW_THE_CHANGES_OF_RUN, "审阅更改（第 %d 轮）");
+        fr(REVIEW_THE_CHANGES_OF_RUN, "Examiner les modifications (passe %d)");
+        es(REVIEW_THE_CHANGES_OF_RUN, "Revisar los cambios (ejecución %d)");
+        de(REVIEW_THE_CHANGES_OF_RUN, "Die Änderungen prüfen (Lauf %d)");
+        ko(REVIEW_THE_CHANGES_OF_RUN, "변경 사항 검토 (실행 %d)");
+        it(REVIEW_THE_CHANGES_OF_RUN, "Rivedi le modifiche (esecuzione %d)");
+
+        ja(REVIEW_THE_TIDY, "整理を確認");
+        zh(REVIEW_THE_TIDY, "审阅整理");
+        fr(REVIEW_THE_TIDY, "Vérifier le rangement");
+        es(REVIEW_THE_TIDY, "Revisar la ordenación");
+        de(REVIEW_THE_TIDY, "Aufräumen prüfen");
+        ko(REVIEW_THE_TIDY, "정리 검토");
+        it(REVIEW_THE_TIDY, "Rivedi il riordino");
+
+        ja(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "チェックを外した変更は適用されません。");
+        zh(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "取消勾选的更改不会被应用。");
+        fr(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "Un changement que vous décochez n'est pas appliqué.");
+        es(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "Un cambio que desmarques no se aplica.");
+        de(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "Eine Änderung, deren Haken du entfernst, wird nicht übernommen.");
+        ko(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "체크를 해제한 변경은 적용되지 않습니다.");
+        it(AN_UNCHECKED_CHANGE_IS_NOT_APPLIED, "Una modifica che deselezioni non viene applicata.");
+
+        ja(REPLACE, "置き換え");
+        zh(REPLACE, "替换");
+        fr(REPLACE, "Remplacer");
+        es(REPLACE, "Reemplazar");
+        de(REPLACE, "Ersetzen");
+        ko(REPLACE, "교체");
+        it(REPLACE, "Sostituisci");
+
+        ja(TIDIED, "整理済み");
+        zh(TIDIED, "已整理");
+        fr(TIDIED, "rangé");
+        es(TIDIED, "ordenado");
+        de(TIDIED, "aufgeräumt");
+        ko(TIDIED, "정리됨");
+        it(TIDIED, "riordinato");
+
+        ja(TIDIED_AFTER_PART_N, "パート %d の後に整理されました。そのパートから再処理すると元に戻ります");
+        zh(TIDIED_AFTER_PART_N, "在第 %d 部分之后被整理；从该部分重新处理会将其恢复");
+        fr(TIDIED_AFTER_PART_N, "Rangé après la partie %d ; un retraitement depuis cette partie le rétablit");
+        es(TIDIED_AFTER_PART_N, "Ordenado después de la parte %d; reprocesar desde esa parte lo restablece");
+        de(TIDIED_AFTER_PART_N, "Nach Teil %d aufgeräumt; eine Neuverarbeitung ab diesem Teil stellt es wieder her");
+        ko(TIDIED_AFTER_PART_N, "파트 %d 이후에 정리됨. 그 파트부터 다시 처리하면 되돌아옵니다");
+        it(TIDIED_AFTER_PART_N, "Riordinato dopo la parte %d; una rielaborazione da quella parte lo ripristina");
+
+        ja(ENDED_BY_THE_STORY_IN_PART_N, "パート %d で物語により終了。そのパートから再処理すると元に戻ります");
+        zh(ENDED_BY_THE_STORY_IN_PART_N, "在第 %d 部分被故事结束；从该部分重新处理会将其恢复");
+        fr(ENDED_BY_THE_STORY_IN_PART_N, "Terminé par l'histoire dans la partie %d ; un retraitement depuis cette partie le rétablit");
+        es(ENDED_BY_THE_STORY_IN_PART_N, "Terminado por la historia en la parte %d; reprocesar desde esa parte lo restablece");
+        de(ENDED_BY_THE_STORY_IN_PART_N, "In Teil %d von der Geschichte beendet; eine Neuverarbeitung ab diesem Teil stellt es wieder her");
+        ko(ENDED_BY_THE_STORY_IN_PART_N, "파트 %d에서 이야기에 의해 끝남. 그 파트부터 다시 처리하면 되돌아옵니다");
+        it(ENDED_BY_THE_STORY_IN_PART_N, "Terminato dalla storia nella parte %d; una rielaborazione da quella parte lo ripristina");
+
+        ja(READ_FROM_THE_STORY_IN_PART_N, "パート %d で物語から読み取った値。そのパートからの再処理で取り消されます");
+        zh(READ_FROM_THE_STORY_IN_PART_N, "在第 %d 部分从故事中读取；从该部分重新处理会撤回它");
+        fr(READ_FROM_THE_STORY_IN_PART_N, "Lu dans l'histoire, partie %d ; un retraitement depuis cette partie le retire");
+        es(READ_FROM_THE_STORY_IN_PART_N, "Leído de la historia en la parte %d; volver a procesar desde esa parte lo deshace");
+        de(READ_FROM_THE_STORY_IN_PART_N, "Aus der Geschichte gelesen in Teil %d; eine Neuverarbeitung ab diesem Teil nimmt es zurück");
+        ko(READ_FROM_THE_STORY_IN_PART_N, "파트 %d에서 이야기로부터 읽은 값. 그 파트부터 다시 처리하면 취소됩니다");
+        it(READ_FROM_THE_STORY_IN_PART_N, "Letto dalla storia nella parte %d; una rielaborazione da quella parte lo annulla");
+
+        ja(BY_THE_TIDY_PART_N, "整理による・パート %d");
+        zh(BY_THE_TIDY_PART_N, "由整理写入，第 %d 部分");
+        fr(BY_THE_TIDY_PART_N, "par le rangement, partie %d");
+        es(BY_THE_TIDY_PART_N, "por la ordenación, parte %d");
+        de(BY_THE_TIDY_PART_N, "vom Aufräumen, Teil %d");
+        ko(BY_THE_TIDY_PART_N, "정리에 의해, 파트 %d");
+        it(BY_THE_TIDY_PART_N, "dal riordino, parte %d");
+
+        ja(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "パート %d の後に整理が書いた値で、物語に書かれたものではありません。そのパートから再処理すると元に戻ります");
+        zh(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "由整理在第 %d 部分之后写入，并非故事中所述；从该部分重新处理会将其撤回");
+        fr(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "Écrit par le rangement après la partie %d, l'histoire ne le dit pas ; un retraitement depuis cette partie le retire");
+        es(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "Escrito por la ordenación después de la parte %d, la historia no lo dice; reprocesar desde esa parte lo retira");
+        de(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "Vom Aufräumen nach Teil %d geschrieben, nicht von der Geschichte genannt; eine Neuverarbeitung ab diesem Teil nimmt es zurück");
+        ko(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "파트 %d 이후 정리가 쓴 값으로, 이야기에 나온 것이 아닙니다. 그 파트부터 다시 처리하면 되돌려집니다");
+        it(WRITTEN_BY_THE_TIDY_AFTER_PART_N, "Scritto dal riordino dopo la parte %d, non detto dalla storia; una rielaborazione da quella parte lo ritira");
+
+        ja(REPROCESS_FROM_PART_N, "パート %d から再処理しますか？そのパート以降から読み取った内容は取り消され、もう一度読まれます。");
+        zh(REPROCESS_FROM_PART_N, "要从第 %d 部分重新处理吗？从该部分及之后读取的内容会被撤回并重新读取。");
+        fr(REPROCESS_FROM_PART_N, "Retraiter à partir de la partie %d ? Ce qui a été lu dans celle-ci et dans les suivantes est retiré et relu.");
+        es(REPROCESS_FROM_PART_N, "¿Volver a procesar desde la parte %d? Lo leído en ella y en las siguientes se deshace y se vuelve a leer.");
+        de(REPROCESS_FROM_PART_N, "Ab Teil %d neu verarbeiten? Was in ihm und den späteren Teilen gelesen wurde, wird zurückgenommen und neu gelesen.");
+        ko(REPROCESS_FROM_PART_N, "파트 %d부터 다시 처리할까요? 그 파트와 이후 파트에서 읽은 내용은 취소되고 다시 읽힙니다.");
+        it(REPROCESS_FROM_PART_N, "Rielaborare dalla parte %d? Ciò che è stato letto in essa e nelle parti successive viene annullato e riletto.");
+
+        ja(RELATIONSHIPS_FROM_THE_STORY, "物語からの関係");
+        zh(RELATIONSHIPS_FROM_THE_STORY, "来自故事的关系");
+        fr(RELATIONSHIPS_FROM_THE_STORY, "Relations tirées de l'histoire");
+        es(RELATIONSHIPS_FROM_THE_STORY, "Relaciones de la historia");
+        de(RELATIONSHIPS_FROM_THE_STORY, "Beziehungen aus der Geschichte");
+        ko(RELATIONSHIPS_FROM_THE_STORY, "이야기에서 읽은 관계");
+        it(RELATIONSHIPS_FROM_THE_STORY, "Relazioni dalla storia");
+
+        ja(UPDATE_FROM_THE_STORY, "物語から更新");
+        zh(UPDATE_FROM_THE_STORY, "根据故事更新");
+        fr(UPDATE_FROM_THE_STORY, "Mettre à jour depuis l'histoire");
+        es(UPDATE_FROM_THE_STORY, "Actualizar desde la historia");
+        de(UPDATE_FROM_THE_STORY, "Aus der Geschichte aktualisieren");
+        ko(UPDATE_FROM_THE_STORY, "이야기에서 업데이트");
+        it(UPDATE_FROM_THE_STORY, "Aggiorna dalla storia");
+
+        ja(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "まだ処理していないパートでキャラクターの間に何が変わったかをモデルに尋ねます");
+        zh(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "询问模型在尚未处理的部分中角色之间发生了什么变化");
+        fr(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "Demander au modèle ce qui a changé entre les personnages dans les parties pas encore traitées");
+        es(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "Pregunta al modelo qué cambió entre los personajes en las partes que aún no se han procesado");
+        de(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "Frag das Modell, was sich zwischen den Figuren in den noch nicht verarbeiteten Teilen geändert hat");
+        ko(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "아직 처리하지 않은 파트에서 캐릭터 사이에 무엇이 바뀌었는지 모델에게 묻습니다");
+        it(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN, "Chiedi al modello cosa è cambiato tra i personaggi nelle parti non ancora elaborate");
+
+        ja(TIDY_THE_RELATIONSHIPS, "関係を整理");
+        zh(TIDY_THE_RELATIONSHIPS, "整理关系");
+        fr(TIDY_THE_RELATIONSHIPS, "Ranger les relations");
+        es(TIDY_THE_RELATIONSHIPS, "Ordenar las relaciones");
+        de(TIDY_THE_RELATIONSHIPS, "Beziehungen aufräumen");
+        ko(TIDY_THE_RELATIONSHIPS, "관계 정리");
+        it(TIDY_THE_RELATIONSHIPS, "Riordina le relazioni");
+
+        ja(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "最後のパートをもとに、終わった関係、表現のよくない関係、重複している関係をモデルに尋ねます。ロックした関係はそのまま残ります");
+        zh(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "根据最后几个部分询问模型哪些关系已经结束、措辞不当或重复列出；锁定的关系会保留");
+        fr(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "Demander au modèle, d'après les dernières parties, quelles relations sont finies, mal formulées ou en double ; celles qui sont verrouillées restent");
+        es(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "Pregunta al modelo, según las últimas partes, qué relaciones han terminado, están mal redactadas o aparecen dos veces; las bloqueadas se quedan");
+        de(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "Frag das Modell anhand der letzten Teile, welche Beziehungen vorbei, schlecht formuliert oder doppelt sind; gesperrte bleiben");
+        ko(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "마지막 파트를 바탕으로 끝났거나 표현이 좋지 않거나 중복된 관계를 모델에게 묻습니다. 잠긴 관계는 그대로 남습니다");
+        it(ASK_THE_MODEL_WHICH_RELATIONSHIPS_ARE_OVER, "Chiedi al modello, dalle ultime parti, quali relazioni sono finite, scritte male o elencate due volte; quelle bloccate restano");
+
+        ja(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "%dパートをモデルで%d回のリクエストに分けて読みますか？物語の本文だけで約%dトークンです。各リクエストにはさらに指示、ロアブック、キャラクターが加わります。");
+        zh(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "要用模型读取 %d 个部分（共 %d 次请求）吗？仅故事文本就约 %d 个词元；每次请求还会附加指令、世界书和角色。");
+        fr(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "Lire %d parties avec le modèle en %d requêtes ? Le texte de l'histoire seul fait environ %d tokens ; les instructions, le lorebook et les personnages s'y ajoutent à chaque requête.");
+        es(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "¿Leer %d partes con el modelo en %d solicitudes? Solo el texto de la historia son unos %d tokens; las instrucciones, el lorebook y los personajes se envían además con cada solicitud.");
+        de(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "%d Teile mit dem Modell in %d Anfragen lesen? Allein der Text der Geschichte sind etwa %d Tokens; die Anweisungen, das Lorebook und die Figuren kommen bei jeder Anfrage dazu.");
+        ko(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "%d개 파트를 모델로 %d번의 요청에 나누어 읽을까요? 이야기 본문만 약 %d 토큰이며, 요청마다 지시문, 로어북, 캐릭터가 추가로 전송됩니다.");
+        it(READ_N_PARTS_FOR_THE_RELATIONSHIPS, "Leggere %d parti con il modello in %d richieste? Il solo testo della storia è di circa %d token; le istruzioni, il lorebook e i personaggi si aggiungono a ogni richiesta.");
+
+        ja(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "パートが確定すると、モデルがそれを読んで関係の変化を探します（遅くとも次の生成の前まで）");
+        zh(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "某个部分定稿后，模型会读取它以查找关系的变化（最迟在下一次生成之前）");
+        fr(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "Quand une partie est définitive, le modèle la lit pour y trouver les changements des relations (au plus tard avant la génération suivante)");
+        es(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "Cuando una parte es definitiva, el modelo la lee en busca de cambios en las relaciones (a más tardar antes de la siguiente generación)");
+        de(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "Wenn ein Teil fertig ist, liest das Modell ihn auf Änderungen der Beziehungen (spätestens vor der nächsten Generierung)");
+        ko(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "파트가 확정되면 모델이 읽고 관계의 변화를 찾습니다(늦어도 다음 생성 전까지)");
+        it(WHEN_A_PART_IS_FINAL_THE_RELATIONSHIPS_ARE_READ, "Quando una parte è definitiva, il modello la legge per trovare i cambiamenti delle relazioni (al più tardi prima della generazione successiva)");
+
+        ja(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "適用する前に、モデルが見つけた内容を確認用に表示します。オフの場合はすぐに適用され、関係には読み取ったパートが表示されます。");
+        zh(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "在应用任何内容之前先显示模型的发现以供审阅。关闭：立即应用；关系会显示其来源部分。");
+        fr(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "Montrer ce que le modèle a trouvé pour relecture avant d'appliquer quoi que ce soit. Désactivé : c'est appliqué aussitôt ; une relation indique la partie d'où elle vient.");
+        es(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "Muestra lo que encontró el modelo para revisarlo antes de aplicar nada. Desactivado: se aplica al momento; una relación muestra la parte de la que viene.");
+        de(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "Zeig dir, was das Modell gefunden hat, zur Prüfung, bevor etwas angewendet wird. Aus: Es wird sofort angewendet; eine Beziehung zeigt den Teil, aus dem sie stammt.");
+        ko(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "적용하기 전에 모델이 찾은 내용을 검토용으로 보여 줍니다. 끄면 바로 적용되며, 관계에는 읽어 온 파트가 표시됩니다.");
+        it(SHOW_THE_RELATIONSHIPS_FOR_REVIEW_FIRST, "Mostra ciò che il modello ha trovato per la revisione prima di applicare qualcosa. Disattivato: si applica subito; una relazione mostra la parte da cui viene.");
+
+        ja(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "関係はその後変更されているため、手を加えませんでした");
+        zh(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "该关系此后已被更改，未作改动");
+        fr(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "La relation a changé depuis, elle n'a pas été touchée");
+        es(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "La relación ha cambiado desde entonces, no se ha tocado");
+        de(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "Die Beziehung wurde seitdem geändert, sie blieb unberührt");
+        ko(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "관계가 그 후 변경되어 그대로 두었습니다");
+        it(THE_RELATIONSHIP_HAS_BEEN_CHANGED_SINCE, "La relazione è cambiata da allora, non è stata toccata");
+
+        ja(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "チェックを外した変更では関係はそのまま残ります");
+        zh(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "未勾选的更改会让关系保持原样");
+        fr(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "Un changement décoché laisse la relation telle quelle");
+        es(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "Un cambio sin marcar deja la relación como está");
+        de(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "Eine abgewählte Änderung lässt die Beziehung, wie sie ist");
+        ko(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "선택을 해제한 변경은 관계를 그대로 둡니다");
+        it(AN_UNCHECKED_CHANGE_KEEPS_THE_RELATIONSHIP, "Una modifica non selezionata lascia la relazione com'è");
+
+        ja(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "整理はロックした関係に手を加えません");
+        zh(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "整理时不会改动锁定的关系");
+        fr(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "Le rangement ne touche pas à une relation verrouillée");
+        es(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "La ordenación no toca una relación bloqueada");
+        de(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "Das Aufräumen lässt eine gesperrte Beziehung in Ruhe");
+        ko(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "정리는 잠긴 관계를 건드리지 않습니다");
+        it(THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, "Il riordino non tocca una relazione bloccata");
+
+        ja(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "もう当てはまらない：履歴に残し、マップとプロンプトからは外します");
+        zh(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "不再成立：保留在历史中，不再出现在关系图和提示词里");
+        fr(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "Ce n'est plus vrai : la garder dans l'historique, hors de la carte et du prompt");
+        es(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "Ya no es cierta: se guarda en el historial, fuera del mapa y del prompt");
+        de(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "Stimmt nicht mehr: im Verlauf behalten, nicht mehr in der Karte und im Prompt");
+        ko(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "더 이상 사실이 아님: 기록에는 남기고 관계도와 프롬프트에서는 뺍니다");
+        it(NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, "Non è più vera: resta nella cronologia, fuori dalla mappa e dal prompt");
+
+        ja(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "この関係を完全に削除しますか？");
+        zh(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "要彻底删除此关系吗？");
+        fr(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "Supprimer définitivement cette relation ?");
+        es(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "¿Eliminar esta relación definitivamente?");
+        de(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "Diese Beziehung endgültig löschen?");
+        ko(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "이 관계를 완전히 삭제할까요?");
+        it(DELETE_THIS_RELATIONSHIP_FOR_GOOD, "Eliminare definitivamente questa relazione?");
+
+        ja(EDIT_RELATIONSHIP, "関係を編集");
+        zh(EDIT_RELATIONSHIP, "编辑关系");
+        fr(EDIT_RELATIONSHIP, "Modifier la relation");
+        es(EDIT_RELATIONSHIP, "Editar la relación");
+        de(EDIT_RELATIONSHIP, "Beziehung bearbeiten");
+        ko(EDIT_RELATIONSHIP, "관계 편집");
+        it(EDIT_RELATIONSHIP, "Modifica la relazione");
+
+        ja(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker：物語から関係を読み取る");
+        zh(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker：从故事中读取关系");
+        fr(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker : lire l'histoire pour les relations");
+        es(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker: leer la historia para las relaciones");
+        de(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker: die Geschichte nach Beziehungen lesen");
+        ko(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker: 이야기에서 관계 읽기");
+        it(READ_THE_STORY_FOR_THE_RELATIONSHIPS, "Character Tracker: leggere la storia per le relazioni");
+
+        ja(RELATIONSHIPS_PROMPT, "関係のプロンプト");
+        zh(RELATIONSHIPS_PROMPT, "关系的提示词");
+        fr(RELATIONSHIPS_PROMPT, "Prompt des relations");
+        es(RELATIONSHIPS_PROMPT, "Prompt de las relaciones");
+        de(RELATIONSHIPS_PROMPT, "Prompt der Beziehungen");
+        ko(RELATIONSHIPS_PROMPT, "관계 프롬프트");
+        it(RELATIONSHIPS_PROMPT, "Prompt delle relazioni");
+
+        ja(RELATIONSHIPS_TIDY_PROMPT, "関係の整理のプロンプト");
+        zh(RELATIONSHIPS_TIDY_PROMPT, "整理关系的提示词");
+        fr(RELATIONSHIPS_TIDY_PROMPT, "Prompt du rangement des relations");
+        es(RELATIONSHIPS_TIDY_PROMPT, "Prompt de la ordenación de las relaciones");
+        de(RELATIONSHIPS_TIDY_PROMPT, "Prompt für das Aufräumen der Beziehungen");
+        ko(RELATIONSHIPS_TIDY_PROMPT, "관계 정리 프롬프트");
+        it(RELATIONSHIPS_TIDY_PROMPT, "Prompt del riordino delle relazioni");
+
+        ja(THE_SYSTEM_MESSAGE_OF_THE_READING, "キャラクターの間に何が変わったかを物語からどう読み取るかをモデルに伝えるシステムメッセージです。JSONの回答形式は残してください。プラグインがそれを読み取ります。空の場合は継承されたもの、それもなければ組み込みの文章を使います。");
+        zh(THE_SYSTEM_MESSAGE_OF_THE_READING, "告诉模型如何从故事中读取角色之间变化的系统消息。请保留 JSON 回答格式，插件会读取它。留空 = 使用继承的内容，否则使用内置文本。");
+        fr(THE_SYSTEM_MESSAGE_OF_THE_READING, "Le message système qui dit au modèle comment lire dans l'histoire ce qui a changé entre les personnages. Gardez le format de réponse JSON, l'extension le lit. Vide = celui qui est hérité, sinon le texte intégré.");
+        es(THE_SYSTEM_MESSAGE_OF_THE_READING, "El mensaje de sistema que indica al modelo cómo leer en la historia lo que cambió entre los personajes. Conserva el formato de respuesta JSON, el plugin lo lee. Vacío = el heredado o, si no hay, el texto integrado.");
+        de(THE_SYSTEM_MESSAGE_OF_THE_READING, "Die Systemnachricht, die dem Modell sagt, wie es in der Geschichte liest, was sich zwischen den Figuren geändert hat. Behalte das JSON-Antwortformat bei, das Plugin liest es. Leer = die geerbte, sonst der eingebaute Text.");
+        ko(THE_SYSTEM_MESSAGE_OF_THE_READING, "캐릭터 사이에 무엇이 바뀌었는지 이야기에서 어떻게 읽을지 모델에게 알려 주는 시스템 메시지입니다. JSON 답변 형식은 플러그인이 읽으므로 그대로 두세요. 비워 두면 상속된 메시지를, 없으면 내장 텍스트를 사용합니다.");
+        it(THE_SYSTEM_MESSAGE_OF_THE_READING, "Il messaggio di sistema che dice al modello come leggere nella storia cosa è cambiato tra i personaggi. Mantieni il formato di risposta JSON, il plugin lo legge. Vuoto = quello ereditato, altrimenti il testo integrato.");
+
+        ja(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "関係を取り除き、言い換え、統合する整理のシステムメッセージです。JSONの回答形式は残してください。プラグインがそれを読み取ります。空の場合は継承されたもの、それもなければ組み込みの文章を使います。");
+        zh(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "整理用的系统消息，它会删除、改写和合并关系。请保留 JSON 回答格式，插件会读取它。留空 = 使用继承的内容，否则使用内置文本。");
+        fr(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "Le message système du rangement, qui retire, reformule et fusionne des relations. Gardez le format de réponse JSON, l'extension le lit. Vide = celui qui est hérité, sinon le texte intégré.");
+        es(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "El mensaje de sistema de la ordenación, que quita, reformula y une relaciones. Conserva el formato de respuesta JSON, el plugin lo lee. Vacío = el heredado o, si no hay, el texto integrado.");
+        de(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "Die Systemnachricht des Aufräumens, das Beziehungen entfernt, umformuliert und zusammenführt. Behalte das JSON-Antwortformat bei, das Plugin liest es. Leer = die geerbte, sonst der eingebaute Text.");
+        ko(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "관계를 빼고, 고쳐 쓰고, 합치는 정리의 시스템 메시지입니다. JSON 답변 형식은 플러그인이 읽으므로 그대로 두세요. 비워 두면 상속된 메시지를, 없으면 내장 텍스트를 사용합니다.");
+        it(THE_SYSTEM_MESSAGE_OF_THE_TIDY, "Il messaggio di sistema del riordino, che toglie, riformula e unisce le relazioni. Mantieni il formato di risposta JSON, il plugin lo legge. Vuoto = quello ereditato, altrimenti il testo integrato.");
     }
 }

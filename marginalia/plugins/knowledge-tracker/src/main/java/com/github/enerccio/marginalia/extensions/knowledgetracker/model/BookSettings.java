@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker.model;
 
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
-import com.github.enerccio.marginalia.extensions.storytracker.llm.LoreMode;
+import com.github.enerccio.marginalia.extensions.storytracker.process.RunSettings;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * The settings of the book, saved in the state.
  */
-public class BookSettings {
+public class BookSettings extends RunSettings {
 
     /** Whether the block is inserted into the prompt by the plugin (the macro works either way). */
     private boolean inPrompt = false;
@@ -24,11 +24,6 @@ public class BookSettings {
      */
     private boolean factsForAnnotation = true;
     /**
-     * Whether the parts written since the last time are processed by themselves, just before the prompt of the next
-     * generation is built. Off: nothing runs by itself (the state that exists is still inserted).
-     */
-    private boolean autoProcess = false;
-    /**
      * Whether processing asks the model what the tracked characters learned. Off (the default): processing only notes who
      * has met whom, which costs nothing.
      */
@@ -38,24 +33,17 @@ public class BookSettings {
      * an item came from. Each read is one more round to the model, so it is off by default.
      */
     private boolean readEarlierParts = false;
-    /** Parts read by one run of the extraction. */
-    private int partsPerRun = 1;
-    /** Whether the changes the model proposes are shown for review (guided) or applied at once and only logged. */
-    private boolean askBeforeApplying = true;
     /** The tidy pass reads this many of the last processed parts for context. */
     private int tidyContextParts = 10;
-    /** The tidy pass runs by itself at the end of a run that applies its changes without asking, every {@link #tidyEveryParts} parts. */
-    private boolean autoTidy = false;
-    private int tidyEveryParts = 10;
     /** A character with fewer items that the tidy pass may touch is left alone. */
     private int tidyMinItems = 8;
-    private LoreMode loreMode = LoreMode.RESOLVE;
-    /** The model for the extraction (uuid), {@code null} = the book's model. */
-    private String aiUuid;
-    /** The protocol for the extraction (uuid), {@code null} = the book's protocol. */
-    private String protocolUuid;
     /** Separators of the present characters field; empty = the user's setting, then the built-in ones. */
     private List<String> separators = new ArrayList<>();
+
+    /** The tidy does not run by itself where the book does not say. */
+    public BookSettings() {
+        super(false);
+    }
 
     public boolean isInPrompt() {
         return inPrompt;
@@ -81,44 +69,12 @@ public class BookSettings {
         this.role = role;
     }
 
-    public boolean isAutoProcess() {
-        return autoProcess;
-    }
-
-    public void setAutoProcess(boolean autoProcess) {
-        this.autoProcess = autoProcess;
-    }
-
     public boolean isExtractWithModel() {
         return extractWithModel;
     }
 
     public void setExtractWithModel(boolean extractWithModel) {
         this.extractWithModel = extractWithModel;
-    }
-
-    public int getPartsPerRun() {
-        return Math.max(1, partsPerRun);
-    }
-
-    public void setPartsPerRun(int partsPerRun) {
-        this.partsPerRun = Math.max(1, partsPerRun);
-    }
-
-    public boolean isAutoTidy() {
-        return autoTidy;
-    }
-
-    public void setAutoTidy(boolean autoTidy) {
-        this.autoTidy = autoTidy;
-    }
-
-    public int getTidyEveryParts() {
-        return Math.max(1, tidyEveryParts == 0 ? 10 : tidyEveryParts);
-    }
-
-    public void setTidyEveryParts(int tidyEveryParts) {
-        this.tidyEveryParts = Math.max(1, tidyEveryParts);
     }
 
     public int getTidyContextParts() {
@@ -143,38 +99,6 @@ public class BookSettings {
 
     public void setReadEarlierParts(boolean readEarlierParts) {
         this.readEarlierParts = readEarlierParts;
-    }
-
-    public boolean isAskBeforeApplying() {
-        return askBeforeApplying;
-    }
-
-    public void setAskBeforeApplying(boolean askBeforeApplying) {
-        this.askBeforeApplying = askBeforeApplying;
-    }
-
-    public LoreMode getLoreMode() {
-        return loreMode == null ? LoreMode.RESOLVE : loreMode;
-    }
-
-    public void setLoreMode(LoreMode loreMode) {
-        this.loreMode = loreMode;
-    }
-
-    public String getAiUuid() {
-        return aiUuid;
-    }
-
-    public void setAiUuid(String aiUuid) {
-        this.aiUuid = aiUuid;
-    }
-
-    public String getProtocolUuid() {
-        return protocolUuid;
-    }
-
-    public void setProtocolUuid(String protocolUuid) {
-        this.protocolUuid = protocolUuid;
     }
 
     public boolean isClosedWorld() {

@@ -86,6 +86,46 @@
     padding-top: var(--lumo-space-m);
 }
 
+/* The relationships in the character dialog, one line each: who, what, where it was read, the buttons */
+.character-tracker-relations {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.character-tracker-relation {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    border-bottom: 1px solid var(--lumo-contrast-5pct);
+}
+
+.character-tracker-relation vaadin-button {
+    flex: none;
+    margin: 0;
+}
+
+.character-tracker-relation-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--lumo-space-s);
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.character-tracker-relation-character {
+    font-weight: 600;
+}
+
+.character-tracker-relation-source {
+    display: inline-flex;
+    column-gap: var(--lumo-space-xs);
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
 /* Content of a lorebook entry in the popover of the import dialog */
 .character-tracker-lore-preview {
     box-sizing: border-box;

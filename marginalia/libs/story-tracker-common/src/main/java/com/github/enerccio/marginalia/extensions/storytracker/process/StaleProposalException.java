@@ -1,4 +1,4 @@
-package com.github.enerccio.marginalia.extensions.knowledgetracker.service;
+package com.github.enerccio.marginalia.extensions.storytracker.process;
 
 /**
  * The story changed (another branch, a part deleted, the cursor moved) while the changes of a run were being reviewed, so

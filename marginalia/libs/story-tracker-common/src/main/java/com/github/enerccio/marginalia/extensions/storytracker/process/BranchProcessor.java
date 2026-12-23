@@ -149,6 +149,21 @@ public final class BranchProcessor {
         return count;
     }
 
+    /** The index of the part on the branch, -1 when it is not on it. */
+    public static int indexOf(List<Part> branch, String uuid) {
+        for (int i = 0; i < branch.size(); i++) {
+            if (branch.get(i).uuid().equals(uuid)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Whether the two lists are the same parts in the same order (the texts are not compared). */
+    public static boolean sameParts(List<Part> a, List<Part> b) {
+        return a.stream().map(Part::uuid).toList().equals(b.stream().map(Part::uuid).toList());
+    }
+
     // --- internals ---
 
     private static void read(TrackerProgress state, Part part, Collection<String> separators, long now) {

@@ -6,13 +6,15 @@ order: 19
 # Character Tracker
 
 The cast of your book in the sidebar: a list of characters with a tagline, a note, an icon and a color, the
-relationships between them, and a map of those relationships.
+relationships between them, and a map of those relationships. A model can keep the relationships up to date from the text of the story.
 
 ## The Characters tab
 
 The left sidebar of the [story editor](../books/story-editor.md) gets a **Characters** tab next to *Outline*. Above the
-list is one line of buttons: **Add** (a new character), a menu with the import of lore entries, the **Relationship map**
-and a speech-bubble button for the prompt (hover for the names).
+list is one line of buttons: **Add** (a new character), a menu with the import of lore entries, the **Relationship map**,
+a speech-bubble button for the prompt and a gear with the settings of [following the story](#following-the-story) (hover for the
+names). Below them, **Relationships from the story** says how far the story was read for the relationships; click it to open the
+panel. It is there when the book has two or more characters.
 
 The speech-bubble button opens a popover with **In prompt**, **Depth** and a role, like the [Author's Note](authors-note.md);
 the button is green while the characters are in the prompt. When *In prompt* is checked, every generation gets the characters as a message: a line with the name, the tagline in brackets
@@ -70,13 +72,94 @@ relationship you filled in but did not add yet, you are asked whether to discard
 ### Relationships
 
 When you open an existing character, the dialog also lists its relationships: the ones the character points to (`→`),
-the ones that point to it (`←`) and the unidirectional ones (`↔`), each with a name and a tagline. The trash button
-deletes a relationship.
+the ones that point to it (`←`) and the unidirectional ones (`↔`), each with a name and a tagline. A relationship the model read
+from the story also shows the part it came from.
+
+| Button | |
+|---|---|
+| lock | Locks the relationship: the [tidy](#tidying-the-relationships) leaves it alone. |
+| pen | Corrects the name, the tagline or the direction. What you correct is yours: reading the part again does not take it back. |
+| × | Not true any more: the relationship goes to the history, out of the map and the prompt. |
+
+**History** lists the relationships that were replaced, removed or tidied, with the part the story ended them in. The arrow makes one
+current again, the trash deletes it for good.
 
 To add one, search for the other character, choose the **Direction** (*this character → other*, *other → this
 character* or *both ways*), enter a **Name** (e.g. *employs*, *friends*) and optionally a **Tagline**, and press **Add
 relationship** (the button is above these fields). Relationships are saved at once. A new character can get relationships
 after it has been saved.
+
+## Following the story
+
+The **Relationships from the story** panel lets a model read the story and work out what changed between the characters:
+strangers who became friends, an engagement that was broken off, a new employer, trust that turned into suspicion. It reads the parts
+of the active branch in order, from the **Start point** (the start of the book by default; parts before it are never read), and
+remembers how far it got.
+
+- **Process now** reads the parts that are not processed yet, **Process next part** only the next one. A long series asks first how many
+  requests it will take. **Update from the story** in the [relationship map](#the-relationship-map) does the same as *Process now*, and
+  the map shows the changes as they are applied.
+- The model gets all characters of the book with their taglines, the current relationships and the parts, and answers with what to add,
+  change or end. Only characters of the list get relationships: add a character first when the story brings a new one. Every change needs
+  a quote from the part. Changes that do not fit (an unknown character, a relationship that is there already) are left out. Parts in which
+  no character of the list is mentioned are not sent.
+- It looks for what lasts (family, love, friendship, enmity, work, rank, debts, promises, trust), not for a quarrel or a mood.
+- A panel shows the progress and what the model writes while it writes; you can go on reading and writing. With **Ask before applying** on
+  (the default) the run waits for you: **Review changes** shows the changes for each two characters, with the relationship that ends struck
+  through and the new name and tagline, which you can correct, and the quote. Untick what is wrong and press **Apply**; **Cancel** leaves
+  everything as it was, and the same parts are proposed again next time.
+- A relationship that changes is not overwritten: the old one, also one you wrote, goes to the **History** in the dialog of its characters,
+  where you can restore it.
+- **Processed parts** lists the parts that were read; **Reprocess from here** takes back everything read from that part and the later ones
+  (relationships you wrote or corrected stay) and reads them again. Do it after you rewrote an earlier part. A regenerated part, a swipe or
+  another branch take back what came from the parts that are no longer there by themselves, and bring back what those parts had ended.
+
+### The log of automatic changes
+
+What is applied without a review (a run with **Ask before applying** off, the automatic tidy, a command without `ask`) is written to
+**Applied automatically** in the panel: which characters, from which part (or *tidied*) and what changed (*friends → rivals*). **Revert**
+takes a change back as if you had unticked it in the review. A row is left alone when you changed the relationship by hand since.
+
+### Returning to an earlier point
+
+Before every run that applies changes the plugin takes a **checkpoint** of the relationships and of the place it had read up to.
+**Checkpoints** in the panel lists those on the active branch, newest first. **Return to this point** undoes that run and everything after
+it, the changes you made to relationships by hand since then too; what you had is kept as a checkpoint. The characters themselves and the
+settings stay as they are now. The last 20 checkpoints of a book are kept among your files (*Resources*), not in the book, so backups and
+copies of the book do not include them.
+
+### Tidying the relationships
+
+The map is filled part by part, so it can say the same thing twice or keep what the story has moved past. **Tidy the relationships** asks the
+model about the relationships of the characters who are mentioned in the last processed parts. It can **drop** one that is over or was never a
+relationship, **update** one that moved on or is worded badly, and **merge** those of the same two characters that say the same thing. Each
+change comes with a reason and is reviewed like any other. Locked relationships stay, and so do those of characters who are not in the last
+parts. What the tidy ends goes to the history as *tidied*; a relationship it writes is marked *by the tidy*.
+
+### Settings
+
+The gear holds the settings of the book:
+
+- **Process new parts automatically** (off by default): when a part is final, the model reads it (at the latest before the next generation), as
+  a step of [what follows the part](../books/story-editor.md#what-follows-a-generated-part). With **Ask before applying** on, the story is read
+  only when you press **Process now**: a review is never forced on you in the middle of writing. So switch *Ask before applying* off to have
+  the map kept up to date by itself.
+- **Ask before applying**: off, the changes are applied at once and written to the log.
+- **Parts per run**: how many parts one request reads.
+- **Tidy automatically** and **Tidy after this many parts**: the tidy also runs by itself at the end of a run that applies its changes without
+  asking, once that many parts have been read since the last one. It reads that many of the last parts.
+- **Lorebook for the model**: the entries the parts activate (default), the whole lorebook, or none.
+- **Model for the extraction** and **Protocol for the extraction**: empty means the model of the book.
+- **Use these settings for new books** saves them as the ones a book starts with where the Character Tracker was never used; **Forget the
+  settings for new books** goes back to the built-in ones. Books that have characters keep their own settings.
+
+### Prompts
+
+The system messages of the reading (**Prompt of the relationships**) and of the tidy (**Prompt of the tidy of the relationships**) are
+[inherited settings](../books/prompts.md#inherited-settings): a book uses its own, else the nearest folder above it that sets one, else yours,
+else the built-in text in your prompt language. Set them in the *Prompts* tab of the book, under *Extension Settings*, in the dialog of a folder,
+or for all your books in *Settings → Extension Settings → Character Tracker*. Keep the JSON answer format of the built-in text: the plugin reads
+the answer by it.
 
 ## Importing characters from the lorebook
 
@@ -138,7 +221,8 @@ tokens). A smaller number makes more requests with shorter answers, which helps 
 **Relationship map** shows all relationships of the book as a graph. Every character that has a relationship is a
 circle with its icon (or a box without one) on its color, with its name and tagline; every relationship is an arrow
 between two characters with its name and tagline. An arrow points at the target; a unidirectional relationship has an
-arrow at both ends. Characters without relationships are not in the map.
+arrow at both ends. Characters without relationships are not in the map. **Update from the story** reads the parts that are not processed
+yet for changes, see [Following the story](#following-the-story).
 
 ![The relationship map](../../images/plugin-charactertracker-map.png)
 
@@ -166,6 +250,12 @@ dialog.
 | `/add-character-relation source target name [tagline [bidirectional]]` | Adds a relationship from `source` to `target` (*employs*), or with `bidirectional` `true` one in which they are equal (*friends*). |
 | `/update-character-relation relationship [name [tagline]]` | Changes the name or the tagline of a relationship. |
 | `/delete-character-relation relationship` | Deletes a relationship, after a confirmation. |
+| `/character-relations-status` | How the relationships follow the story: the settings, how far it was read. Reads only. |
+| `/character-relations-process [parts [ask]]` | Reads the parts that are not processed yet (at most `parts`) and applies what changed. With `ask` `true` it returns the changes as a numbered list instead. |
+| `/apply-character-relation-changes [changes]` | Applies the changes that wait for a review, all or the numbers you give (`1,3`). |
+| `/character-relations-tidy [ask]` | [Tidies](#tidying-the-relationships) the relationships. |
+| `/character-relations-reprocess part` | Takes back what was read from the part and the later ones, after a confirmation. |
+| `/character-relations-set-start [part]` | Sets the start point; without a part, the start of the book. |
 | `/character-tracker-map` | The characters and their relationships as the text the prompt gets. Reads only. |
 
 `character-tracker-map` is made for the [{%{`{{command::character-tracker-map}}`}%} macro](../templates/macros.md#commands): put it into the
@@ -173,7 +263,7 @@ master template, the user prompt or a lorebook entry to place the characters whe
 besides) the automatic insertion of the Characters tab. It is always the current state of the characters, whether or not the
 insertion is switched on.
 
-Adding and changing is not destructive; only the `delete` commands are, which an agent may be set to ask you about.
+Adding and changing is not destructive; only the `delete` commands and the reprocess are, which an agent may be set to ask you about.
 
 The [plot wizard](arc-outline.md) of the Arc Outline uses the same commands when you tick its **Characters** tools, so you can develop the cast while you talk about the plot.
 

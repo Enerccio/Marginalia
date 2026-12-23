@@ -128,6 +128,49 @@
     overflow-wrap: anywhere;
 }
 
+/* Where the reading of the story stands: folded to one line; what is in it scrolls, so the list below keeps its place */
+.story-tracker-panel {
+    box-sizing: border-box;
+    width: 100%;
+    flex: none;
+    padding: 0 var(--lumo-space-m) var(--lumo-space-xs) var(--lumo-space-m);
+}
+
+.story-tracker-panel-details {
+    margin: 0;
+}
+
+.story-tracker-panel-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--lumo-space-s);
+}
+
+.story-tracker-panel-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--lumo-space-xs);
+}
+
+.story-tracker-panel-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-xs);
+}
+
+.story-tracker-panel-buttons vaadin-button {
+    margin: 0;
+}
+
+.story-tracker-settings {
+    width: 20em;
+    max-width: 80vw;
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
 /* The review on a phone (the dialog is as wide as the screen): the tick and the label share a line, the body uses the whole width */
 @media (max-width: 640px) {
     .story-tracker-review-row {

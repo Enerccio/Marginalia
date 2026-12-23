@@ -489,7 +489,7 @@ the command bar that takes a while (*Draft instructions*, a summary...: its wind
 windows in which you wait for an answer are listed too while the model answers: **Impersonate**, the help assistant, a quick
 translation, the Conlang designer, a chat of Side Query (and its naming of the tab), Beta Readers or the plot wizard. It lists your
 runs from **all your open pages** (another tab, the phone), not only the ones started on this page. Nothing running, nothing shown.
-The window of the Knowledge and State Trackers is an entry of the panel too: closed while the model works, it folds into it.
+The window of the Knowledge, State and Character Trackers is an entry of the panel too: closed while the model works, it folds into it.
 
 ![The panel of the runs opened: the redraft folded into it, with the end of the model's text, Open and Stop](../../images/runs-panel.png)
 

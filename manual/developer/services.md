@@ -616,7 +616,7 @@ object is in (`containerOf`) and the title of a book come from a `RunScope`, set
   the steps of the generation (`executeNextStep`, its event listeners and continuations), the work session of an agent
   (`AgentRunnerImpl.Worker`, source `Runs.AGENT`, its Stop pauses the run), the summary batches and the resummary, `PartRuns` and `RangeRuns` of
   `translator-common`, the annotate and redraft windows when they start a request (`FloatingWindow.bind`), the `TrackerRun` of
-  `story-tracker-common` (the Knowledge Tracker, the State Tracker). `Runs.addTextListener` is told of every piece (on the thread of the
+  `story-tracker-common` (the Knowledge Tracker, the State Tracker, the Character Tracker). `Runs.addTextListener` is told of every piece (on the thread of the
   request; `RunsOnPage.listenText` throttles it for a page). A plain change of a run (`addListener`) is not a piece of text.
 - **Waiting for the user** (`setWaitingForUser`: a proposal of the Knowledge Tracker to review), **stopping** (`isStopping()` from
   `stop()` until the end), `setOnStop` for a run whose stop exists only after it started (a batch makes its token later).

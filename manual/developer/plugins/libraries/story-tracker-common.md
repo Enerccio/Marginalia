@@ -8,9 +8,8 @@ verified: a1be6cc41
 
 # story-tracker-common
 
-`marginalia/libs/story-tracker-common` is what the plugins that **follow the story** share: the **Knowledge Tracker** and the **State Tracker** (which uses
-the present characters reading, the payload insertion and `UiAccess` so far; the processor comes with its extraction), and the
-**Lore Updater**, which uses the branch, the model selection and call, the review dialog, the change log and the checkpoints. Read [Libraries for plugins](index.md) first for how a library is embedded and what that implies (a copy per
+`marginalia/libs/story-tracker-common` is what the plugins that **follow the story** share: the **Knowledge Tracker**, the **State Tracker**, the
+**Character Tracker** (for the relationships of the characters) and the **Lore Updater**, which uses the branch, the model selection and call, the review dialog, the change log and the checkpoints. Read [Libraries for plugins](index.md) first for how a library is embedded and what that implies (a copy per
 plugin, no shared state, parameters instead of constants).
 
 ## The idea
@@ -35,12 +34,15 @@ flowchart LR
 | `process` | `Part`, `StoryBranch` | A part as a tracker sees it (uuid, POV and present characters fields, the text the model reads, the id); `StoryBranch.read` loads the active branch of a book with the services the plugin has. |
 | `process` | `TrackerProgress` | What the tracker's state offers the processor: start point, cursor, the list of `ProcessedPart`s, `rewind(dropped)` (take back what came from those parts, keep what the user made by hand) and `read(part, separators)`, what the tracker notes without a model (the Knowledge Tracker's "has met" pass; nothing by default). |
 | `process` | `BranchProcessor` | Pure logic, no Spring: `align` (in line with the branch), `process` (read the settled parts after the cursor), `pending` (what the next run would read), `reprocessFrom`, `changedSinceProcessed` (by the `TextHash` of the text), `settledCount`, `cursorPosition`. |
+| `process` | `TrackerProcess`, `TrackerStore`, `RunSettings`, `StaleProposalException` | The service around the processor, which a tracker extends: the lock of a book (`lockOf`), `process`, `align`, `dropFrom` (reprocess), `setStart`, `status`, `estimate`, `revertChange` and the checkpoints, over the tracker's `TrackerStore` (`load`, `save`, `changed`, `toJson`, `restored`). The settings of the reading every tracker has (automatic, ask, parts per run, tidy, lorebook, model); a tracker with more extends them. What a commit throws when the story changed during the review. |
 | `process` | `RunEstimate`, `PartReader` | The cost of a series of runs before it starts; what a model may read of the earlier parts during a request (a function the plugin registers with its own description). |
 | `scene` | `PresentCharacters`, `SeparatorText` | The lenient reading of the present characters field (brackets and notes dropped, separators of the user and the book, accents and case ignored); the separators as the user edits them. |
 | `block` | `PayloadInsertion` | Puts the tracker's block into the messages of the prompt at a depth, like the Author's Note, never before the leading system prompt. |
 | `process` | `Evidence` | Whether a quote the model gave is in the text of a part (case, spacing, quotation marks and "..." do not matter). |
 | `llm` | `TrackerModels`, `ModelCall`, `StoryLore`, `Live`, `LoreMode` | Which model a tracker asks (its settings, else the book's, else the user's defaults) and how much of the context a request may take; one streamed request with the reasoning kept, an optional function to read earlier parts (`Reading`: the plugin gives the interface with its own descriptions); `askAndRead` with a `Reader` asks again when the answer can't be read (the reader throws), as many times as the AI's `maxRetries` (2 by default), but never after a failed or stopped request; the lorebook text of a run (the entries the parts activate, or the whole lorebook when it fits; `StoryLore.lore` takes the AI it goes to and leaves out the lorebooks above its content rating limit, `ContentGate`); what the model writes while it writes. |
 | `run` | `TrackerRun`, `TrackerRuns` | One run of a book on a worker thread: a series of requests of N parts, each reviewed by the user (guided) or applied at once, the automatic tidy at the end, cancel, the live text and the thoughts of every request, the entry in the core's panel of the runs. What the tracker proposes and applies is its `TrackerRun.Steps` (and its `Proposal`); `TrackerRuns` keeps one run per book and a proposal a command holds for an agent. |
+| `run` | `StoryFollower` | How a tracker follows the generation by itself: `afterPart` (the `EXTRACT` step to bind with `addAfterPartBinding`), `beforePrompt` (from the tracker's `BEFORE_PREPARE_CONTENT` listener: in line with the branch, then what waits is read), `dropRegenerated` (the listener of `AFTER_CLEANUP`). The tracker's `Book` says whether a book is tracked and reads by itself. |
+| `ui` | `ProcessingPanel`, `RunSettingsForm` | The whole Processing panel (process, tidy, start point, processed parts, log, checkpoints, the run and the held review), folded to a line, and the fields of `RunSettings` with the settings for new books; the tracker gives its texts and actions (`Tracker`). The Character Tracker uses them; the Knowledge and State Trackers have panels of their own with more in them. |
 | `ui` | `ProgressPanel`, `ReviewDialog`, `StoryTrackerStyles`, `StoryTrackerLocalization` | The non-modal progress panel of a run (the plugin gives its texts for done and stopped, and makes the review); the review of the changes, grouped by character, a row per change whose body the plugin makes (`ReviewDialog.Row`); their CSS (`storytracker.css`, the plugin returns it from `getCss` with its own) and texts. |
 | `log` | `LogEntry`, `TrackerChangeLog` | The log of what runs applied without asking: the shared fields of an entry (character, item, text, part, quote, reverted; a tracker extends it, stored with Gson in its state), `add` (the newest `KEEP` = 200), `canRevert` and `revert` (once, and only when the tracker's `Undo.check` says the state is still as the run left it; `Undo.undo` does it). |
 | `ui` | `ChangeLogPanel` | The collapsible *Applied automatically* list of the Processing panel: the newest 30 entries, each with the line the tracker writes and a revert button (enabled when it can still be reverted) or *Reverted*. |
@@ -53,9 +55,11 @@ flowchart LR
 ## Using it in a tracker
 
 1. The plugin's state implements `TrackerProgress` (with Gson, the fields `startMessage`, `cursor`, `processed` are plain fields of the state).
-2. A service loads the state and the branch (`StoryBranch.read`), calls `BranchProcessor` under a lock per book and saves the state.
+2. The service that stores the state implements `TrackerStore`; a subclass of `TrackerProcess` (`@Configurable` itself) keeps it in line with the branch
+   under a lock per book. When the author edits the same data, the edits take the same lock (`lockOf`, see `CharacterTrackerService.edit`).
 3. The model step reads `BranchProcessor.pending(...)`, asks the model and commits: move the cursor over the run first (`BranchProcessor.process` with the end
    of the run as the settled count), then apply the changes, so the alignment does not take them back (the Knowledge Tracker's `RunCommit`).
+4. The extension makes the `TrackerRuns` and a `StoryFollower`, and binds its three hooks.
 
 ## Checkpoints
 

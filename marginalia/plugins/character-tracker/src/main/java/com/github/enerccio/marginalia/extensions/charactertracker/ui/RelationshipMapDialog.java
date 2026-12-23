@@ -8,6 +8,9 @@ import com.github.enerccio.marginalia.extensions.charactertracker.service.Charac
 import com.github.enerccio.llm.commons.ui.widgets.GraphView;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.vaadin.flow.component.AttachEvent;
+import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Span;
@@ -23,14 +26,19 @@ import static com.github.enerccio.marginalia.extensions.charactertracker.Charact
  * Map of all relationships of the characters: a node for every character that has a relationship (its icon, name,
  * tagline and color) and an edge for every relationship (name and tagline, an arrow at the target, at both ends when
  * the relationship is unidirectional). The characters are arranged in rings around the character with most
- * relationships; a double click on a character arranges them around it.
+ * relationships; a double click on a character arranges them around it. The map follows the changes of a run while it is open.
  */
 public class RelationshipMapDialog extends Dialog {
 
-    private final CharacterBook book;
+    private final BookEditor editor;
+    private final VerticalLayout content = new VerticalLayout();
+    private Runnable changeRegistration;
+    /** The graph that is shown: it is only arranged anew when it changed. */
+    private String shown;
 
-    public RelationshipMapDialog(CharacterBook book) {
-        this.book = book;
+    /** @param processNow reads the relationships from the parts of the story that were not read yet */
+    public RelationshipMapDialog(BookEditor editor, Runnable processNow) {
+        this.editor = editor;
 
         setHeaderTitle(T.localized(RELATIONSHIP_MAP));
         setWidth("90vw");
@@ -38,10 +46,40 @@ public class RelationshipMapDialog extends Dialog {
         setResizable(true);
         setDraggable(true);
 
-        JsonObject config = buildGraph();
-        VerticalLayout content = new VerticalLayout();
         content.setSizeFull();
         content.setPadding(false);
+        add(content);
+        refresh();
+
+        Button process = new Button(T.localized(UPDATE_FROM_THE_STORY), Solid.PLAY.create(), _ -> processNow.run());
+        process.setTooltipText(T.localized(ASK_THE_MODEL_WHAT_CHANGED_BETWEEN));
+        process.setEnabled(editor.book().sortedCharacters().size() > 1);
+        getFooter().add(process, new Button(T.localized(CLOSE), _ -> close()));
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        changeRegistration = editor.onChange(this::refresh);
+    }
+
+    @Override
+    protected void onDetach(DetachEvent detachEvent) {
+        if (changeRegistration != null) {
+            changeRegistration.run();
+            changeRegistration = null;
+        }
+        super.onDetach(detachEvent);
+    }
+
+    private void refresh() {
+        JsonObject config = buildGraph(editor.book());
+        String graphJson = config.toString();
+        if (graphJson.equals(shown)) {
+            return;
+        }
+        shown = graphJson;
+        content.removeAll();
         if (config.getAsJsonArray("nodes").isEmpty()) {
             Span empty = new Span(T.localized(THERE_ARE_NO_RELATIONSHIPS));
             empty.addClassName(CharacterTrackerStyles.MAP_EMPTY);
@@ -50,18 +88,16 @@ public class RelationshipMapDialog extends Dialog {
             Span hint = new Span(T.localized(DOUBLE_CLICK_A_CHARACTER));
             hint.addClassName(CharacterTrackerStyles.MAP_HINT);
             GraphView graph = new GraphView();
-            graph.setGraph(config.toString());
+            graph.setGraph(graphJson);
             content.add(hint, graph);
             content.setFlexGrow(1, graph);
         }
-        add(content);
-        getFooter().add(new Button(T.localized(CLOSE), _ -> close()));
     }
 
     /**
      * The graph for {@link GraphView}: characters with a relationship, and the relationships between them.
      */
-    JsonObject buildGraph() {
+    static JsonObject buildGraph(CharacterBook book) {
         List<CharacterRelation> relations = book.allRelations();
         relations.sort(Comparator.comparing((CharacterRelation r) -> StringUtils.defaultString(r.getName()),
                 String.CASE_INSENSITIVE_ORDER).thenComparing(CharacterRelation::getUuid));

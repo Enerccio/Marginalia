@@ -28,6 +28,11 @@ class BranchProcessorTest {
         }
 
         @Override
+        public void setStartMessage(String startMessage) {
+            this.start = startMessage;
+        }
+
+        @Override
         public String getCursor() {
             return cursor;
         }

@@ -36,7 +36,8 @@ characters of the book by name: a click on a name puts it into *POV character* (
 ### Relationships
 
 The dialog of an existing character lists the relationships it is part of: those it points to (`→`), those that point
-to it (`←`) and the unidirectional ones (`↔`), each with a name and a tagline, and has a trash button to delete one.
+to it (`←`) and the unidirectional ones (`↔`), each with a name and a tagline, the part it was read in, and buttons to lock it, correct
+it (`RelationDialog`) and move it to the history; the *History* below restores one or deletes it for good.
 **Add relationship** searches for the other character, takes the direction (this → other, other → this, both ways), a
 name and a tagline. Relationships are saved at once; the fields of the character itself when you press *Save*. A new
 character can get relationships after it has been saved.
@@ -65,9 +66,42 @@ Characters without relationships are not in the map.
 `/delete-character`, `/list-character-relations`, `/add-character-relation`, `/update-character-relation` and
 `/delete-character-relation` for the command bar and for agents (see the user manual for the arguments). They work on
 `CommandContext.getScope().getManuscript()` (the open book, or the working copy of an agent). A character is addressed by its
-name (or its number in the list), a relationship by its number; no uuid leaves the plugin. They store the book with
-`CharacterTrackerService.save`, then `changed(manuscript)` tells the open `CharacterTrackerView` of the book to read the
-characters again (`onChange`). Deleting is the only `DESTRUCTIVE` kind and asks `context.confirm`.
+name (or its number in the list), a relationship by its number; no uuid leaves the plugin. They change the book with
+`CharacterTrackerService.edit`, which tells the open `CharacterTrackerView` of the book to read the characters again
+(`onChange`). Deleting (and reprocessing) is the only `DESTRUCTIVE` kind and asks `context.confirm`.
+
+`/character-relations-status`, `-process`, `-tidy`, `-reprocess`, `-set-start` and `/apply-character-relation-changes` follow the story, see
+below.
+
+## Following the story
+
+The relationships are kept up to date by a model the way the State Tracker keeps its state, on the shared library
+[`story-tracker-common`](../../libs/story-tracker-common/README.md), embedded in the bundle.
+
+- **State.** `CharacterBook` is the `TrackerProgress`. `relations` holds the current relationships only (other plugins and older versions read
+  it), `pastRelations` the replaced, removed and tidied ones, `RelationTracking` (`tracking`) the settings (`RunSettings`), the start point, the
+  cursor, the processed parts and the log; it is missing in a book that never used it, which then has the built-in settings. A relationship
+  knows the part it was read in (`sourceMessage`) and the one that ended it (`endedBy`, `endReason`, `replacedBy`). An edit by the author
+  clears `sourceMessage`, so `rewind` never takes it back, and what such a relationship replaced stays in the history.
+- **Reading.** `RelationExtractionService.propose` / `commit` (and `proposeTidy` / `commitTidy`): `relations.RelationPrompt` writes the request
+  (the cast, the numbered relationships, the parts), `RelationChangeBuilder` and `RelationTidyBuilder` check the answer
+  (`RelationAnswer`, `RelationTidyAnswer`) into `RelationChange`s, `RelationApplier` applies them, `RelationLog` reverts what was applied
+  without a review. A change of a relationship the author changed since the request is skipped. `Cast` finds who a name means and who is
+  mentioned in a part; without anybody of the map in the parts the model is not asked, the cursor moves on.
+- **Runs.** `RelationSteps` is what a `TrackerRun` does here, `StoryFollower` binds it to the generation (after a part, before a prompt, after a
+  regenerate), `RelationRunScreens` is the review, `RelationTracker` what the library's `ProcessingPanel` and `RunSettingsForm` need.
+- **Storing.** Every change of the characters goes through `CharacterTrackerService.edit(manuscript, change)`: it loads what is stored now,
+  changes it, stores it under the lock of the book (the one of the runs) and tells the open views, so a view that shows an older copy never
+  overwrites a run. The dialogs get a `BookEditor`, not the book.
+- **Checkpoints** hold the relationships and the tracking, not the characters (their icons are large).
+- **Prompts.** `RelationDefaults` with a subclass per prompt language; the inherited settings `charactertracker.relationsPrompt` and
+  `charactertracker.relationsTidyPrompt` (`RelationInherited`), their user level in `CharacterTrackerSettings`.
+
+**The prompts on a real model** (`tools/LocalLlm.java`, `gemma-4-31b-it-MTP-MM`, the English prompts, invented scenes, 263 to 1959
+completion tokens with the reasoning, 16 s to 2 min 16 s): two parts with a broken engagement, distrust that turned into trust and a new
+guardianship, next to a passing quarrel and a plan: 2 of 2 samples gave exactly the three changes. A part in which nothing lasting changes: 2 of 2
+gave none. A tidy with a duplicate, an outdated and a momentary relationship: 2 of 2 merged, updated and dropped the right ones. The prompts of
+the other languages were not tried on a model.
 
 ## How it works
 
@@ -79,8 +113,7 @@ counted, even if the characters change during the generation.
 The plugin decorates `renderStoryContent` of `ManuscriptStoryPart` and `PhoneManuscriptStoryPart` and adds the tab to
 their `leftBar`; in the same place it reads their `newTurnForm` and gives its POV and present characters fields a suffix
 button (`TurnCharacterPicker`, a `ContextMenu` filled when it opens) that calls `NewTurnForm.setPovCharacter` /
-`setPresentCharacters`. The characters are loaded into memory (`CharacterBook`) when the tab is created and the whole book of
-characters is stored after every change.
+`setPresentCharacters`. The tab shows a copy of the stored characters (`CharacterBook`) and reads it again after every change.
 
 ## Import from the lore with a model
 
@@ -107,7 +140,7 @@ characters is stored after every change.
   new characters, fills only the empty fields of the existing ones, and adds the chosen relationships whose ends are in the
   book afterwards (`RelationDirection.UNIDIRECTIONAL` for `mutual`).
 - **Settings.** `CharacterTrackerSettings` in the user settings (key `...charactertracker.settings`): `importPrompt` and
-  `importRelations` (the last choice of the checkbox); the prompt is the panel `CharacterTrackerSettingsForm` of *Settings →
+  `importRelations` (the last choice of the checkbox), the user level of the prompts of the relationships and `bookDefaults`; the prompt is the panel `CharacterTrackerSettingsForm` of *Settings →
   Extension Settings* (`UserExtensionContainer`, `UserSettingsForm`).
 
 **The default prompt on a real model** (`tools/LocalLlm.java`, `gemma-4-31b-it-MTP-MM`, the system and user messages and the
@@ -122,5 +155,5 @@ another entry), no place, guild or event; taglines and notes only from the lore,
 ## Storage
 
 Characters and relationships are stored with the book (`com.github.enerccio.marginalia.extensions.charactertracker` in
-its attributes: `characters` and `relations`, and `promptEnabled`, `promptDepth`, `promptRole`), so they are included in book backups and copies. A relationship refers
+its attributes: `characters`, `relations`, `pastRelations` and `tracking`, and `promptEnabled`, `promptDepth`, `promptRole`), so they are included in book backups and copies. A relationship refers
 to its characters by `sourceUuid` and `targetUuid`.

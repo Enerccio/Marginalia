@@ -13,7 +13,12 @@ public class CharacterTrackerData {
     public static final String KEY = "com.github.enerccio.marginalia.extensions.charactertracker";
 
     private List<StoryCharacter> characters = new ArrayList<>();
+    /** The current relationships. Other plugins read this list, so a past one is never in it. */
     private List<CharacterRelation> relations = new ArrayList<>();
+    /** The relationships that were replaced or ended. */
+    private List<CharacterRelation> pastRelations = new ArrayList<>();
+    /** How the relationships follow the story; {@code null} in a book where that was never used. */
+    private RelationTracking tracking;
 
     /**
      * Whether the characters and their relationships are inserted into the prompt of every generation.
@@ -40,6 +45,22 @@ public class CharacterTrackerData {
 
     public void setRelations(List<CharacterRelation> relations) {
         this.relations = relations;
+    }
+
+    public List<CharacterRelation> getPastRelations() {
+        return pastRelations;
+    }
+
+    public void setPastRelations(List<CharacterRelation> pastRelations) {
+        this.pastRelations = pastRelations;
+    }
+
+    public RelationTracking getTracking() {
+        return tracking;
+    }
+
+    public void setTracking(RelationTracking tracking) {
+        this.tracking = tracking;
     }
 
     public boolean isPromptEnabled() {

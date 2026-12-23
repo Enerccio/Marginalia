@@ -28,6 +28,13 @@ public final class StoryTrackerStyles {
     public static final String LOG_ROW = "story-tracker-log-row";
     public static final String LOG_TEXT = "story-tracker-log-text";
 
+    public static final String PANEL = "story-tracker-panel";
+    public static final String PANEL_DETAILS = "story-tracker-panel-details";
+    public static final String PANEL_SUMMARY = "story-tracker-panel-summary";
+    public static final String PANEL_BODY = "story-tracker-panel-body";
+    public static final String PANEL_BUTTONS = "story-tracker-panel-buttons";
+    public static final String SETTINGS = "story-tracker-settings";
+
     private static final String RESOURCE = "/storytracker.css";
 
     private static volatile String css;

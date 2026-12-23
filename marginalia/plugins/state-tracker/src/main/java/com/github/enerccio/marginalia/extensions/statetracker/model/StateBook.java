@@ -136,6 +136,7 @@ public class StateBook implements TrackerProgress {
         return startMessage;
     }
 
+    @Override
     public void setStartMessage(String startMessage) {
         this.startMessage = startMessage;
     }

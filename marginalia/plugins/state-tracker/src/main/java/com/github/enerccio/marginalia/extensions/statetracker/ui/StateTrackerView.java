@@ -11,7 +11,7 @@ import com.github.enerccio.marginalia.extensions.statetracker.model.*;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateExtractionService;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateExtractionService.Proposal;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateProcessService;
-import com.github.enerccio.marginalia.extensions.statetracker.service.StateProcessService.Status;
+import com.github.enerccio.marginalia.extensions.storytracker.process.TrackerProcess.Status;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateService;
 import com.github.enerccio.marginalia.extensions.storytracker.characters.CharacterTrackerCharacters;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.LoreMode;
@@ -868,7 +868,7 @@ public class StateTrackerView extends VerticalLayout {
                     extractionService.commit(manuscript, held, false);
                 }
             }
-        } catch (com.github.enerccio.marginalia.extensions.statetracker.service.StaleProposalException e) {
+        } catch (com.github.enerccio.marginalia.extensions.storytracker.process.StaleProposalException e) {
             Notification.warning(T.localized(THE_STORY_CHANGED_WHILE_YOU_REVIEWED));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);

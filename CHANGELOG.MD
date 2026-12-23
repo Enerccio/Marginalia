@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Character Tracker**: a model reads the story and keeps the relationships of the characters up to date, on demand or
+  automatically after each part, with a review or a log, a tidy, checkpoints and commands, like the Knowledge and State Trackers.
+  Relationships can be edited and locked, and the ones that ended stay in a history.
 - **sillytavern-converter**: **Rename names** gives the characters of the chat (or of the parts of a book) the names they have in your
   story, in the messages, in the turn details and for the model; it can take the renames made when the lorebook was imported, and they can
   be changed later without loading the chat again. **Start over** deletes all the turn details to convert the chat again.

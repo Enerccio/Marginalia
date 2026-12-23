@@ -1,8 +1,11 @@
 package com.github.enerccio.marginalia.extensions.charactertracker.model;
 
+import com.github.enerccio.marginalia.extensions.storytracker.process.RunSettings;
+
 /**
  * What is stored in the attributes of the user settings under {@link #KEY}: the prompt of the import of characters from the
- * lore with a model (blank means the built-in one) and what its dialog opens with.
+ * lore with a model (blank means the built-in one) and what its dialog opens with, the user level of the prompts of the relationships, and
+ * how a new book follows the story.
  */
 public class CharacterTrackerSettings {
 
@@ -14,6 +17,37 @@ public class CharacterTrackerSettings {
     private boolean importRelations;
     /** Tokens of lorebook entries in one request of the import at most; null: as many as the model's context takes. */
     private Integer importTokensPerRequest;
+
+    /** The user level of the system message that reads the relationships from the story; blank means the built-in one. */
+    private String relationsPrompt;
+    /** The user level of the system message of their tidy; blank means the built-in one. */
+    private String relationsTidyPrompt;
+    /** The settings of the reading that a book starts with where the tracker was never used; {@code null} for the built-in ones. */
+    private RunSettings bookDefaults;
+
+    public String getRelationsPrompt() {
+        return relationsPrompt;
+    }
+
+    public void setRelationsPrompt(String relationsPrompt) {
+        this.relationsPrompt = relationsPrompt;
+    }
+
+    public String getRelationsTidyPrompt() {
+        return relationsTidyPrompt;
+    }
+
+    public void setRelationsTidyPrompt(String relationsTidyPrompt) {
+        this.relationsTidyPrompt = relationsTidyPrompt;
+    }
+
+    public RunSettings getBookDefaults() {
+        return bookDefaults;
+    }
+
+    public void setBookDefaults(RunSettings bookDefaults) {
+        this.bookDefaults = bookDefaults;
+    }
 
     public String getImportPrompt() {
         return importPrompt;

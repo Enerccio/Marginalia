@@ -25,7 +25,6 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.extensions.charactertracker.lore.ExtractedCastWithRelations;
 import com.github.enerccio.marginalia.extensions.charactertracker.lore.LoreCharacterImport;
 import com.github.enerccio.marginalia.extensions.charactertracker.lore.LoreCharacterImport.*;
-import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterBook;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterTrackerSettings;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
 import com.vaadin.flow.component.Component;
@@ -48,7 +47,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.*;
 
@@ -72,10 +71,8 @@ public class LoreImportDialog extends Dialog {
 
     private final CharacterTrackerService service;
     private final Manuscript manuscript;
-    /** The characters of the view, read when the findings are compared and imported (the view may have read them again). */
-    private final Supplier<CharacterBook> book;
-    /** Stores the book of the view and shows it. */
-    private final Runnable persist;
+    /** The characters of the view, read when the findings are compared (the view may have read them again), and the way to add to them. */
+    private final BookEditor editor;
     private final List<LoreText> entries;
 
     private final ModelProtocolPicker modelPicker = new ModelProtocolPicker();
@@ -102,12 +99,11 @@ public class LoreImportDialog extends Dialog {
     private boolean withRelations;
 
     public LoreImportDialog(CharacterTrackerService service, Manuscript manuscript, List<LoreText> entries,
-                            Supplier<CharacterBook> book, Runnable persist) {
+                            BookEditor editor) {
         this.service = service;
         this.manuscript = manuscript;
         this.entries = entries;
-        this.book = book;
-        this.persist = persist;
+        this.editor = editor;
 
         setHeaderTitle(T.localized(IMPORT_CHARACTERS_FROM_LORE_WITH_AI));
         setWidth("min(900px, 95vw)");
@@ -326,7 +322,7 @@ public class LoreImportDialog extends Dialog {
         try {
             InferenceService inference = inferenceServices.forAIOrThrow(ai);
             List<LLMChatMessage> payload = LoreCharacterImport.payload(service.getSettings().getImportPrompt(),
-                    instructions.getValue(), relations, findings.known(book.get()), current);
+                    instructions.getValue(), relations, findings.known(editor.book()), current);
             JsonNode schema = LoreCharacterImport.schema(relations);
 
             InferenceService.InferenceAsyncCallback callback = new InferenceService.InferenceAsyncCallback() {
@@ -449,7 +445,7 @@ public class LoreImportDialog extends Dialog {
         if (findings == null) {
             return;
         }
-        Proposal proposal = LoreCharacterImport.propose(book.get(), findings);
+        Proposal proposal = LoreCharacterImport.propose(editor.book(), findings);
         characterGrid.setItems(proposal.characters());
         characterGrid.asMultiSelect().select(proposal.characters());
         characterGrid.setVisible(!proposal.characters().isEmpty());
@@ -481,8 +477,11 @@ public class LoreImportDialog extends Dialog {
         if (characters.isEmpty() && relations.isEmpty()) {
             return;
         }
-        Applied applied = LoreCharacterImport.apply(book.get(), characters, relations);
-        persist.run();
+        AtomicReference<Applied> result = new AtomicReference<>();
+        if (!editor.edit(book -> result.set(LoreCharacterImport.apply(book, characters, relations)))) {
+            return;
+        }
+        Applied applied = result.get();
         Notification.success(T.localized(IMPORTED_D_NEW_D_UPDATED_D_RELATIONSHIPS)
                 .formatted(applied.created(), applied.updated(), applied.relations()));
         close();

@@ -4,6 +4,7 @@ import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterBook;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterRelation;
+import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterRelation.EndReason;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.RelationDirection;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.StoryCharacter;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
@@ -11,13 +12,15 @@ import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.grid.Grid;
-import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Input;
@@ -36,12 +39,13 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.*;
 
 /**
  * Creates a character or edits one. The fields are applied when the character is saved; relationships (shown for an
- * existing character) are added and deleted right away.
+ * existing character) are added, corrected, locked and moved to the history right away.
  */
 public class CharacterDialog extends Dialog {
 
@@ -62,10 +66,9 @@ public class CharacterDialog extends Dialog {
         }
     }
 
-    private final CharacterBook book;
+    private final BookEditor editor;
     private final StoryCharacter character;
     private final boolean isNew;
-    private final Runnable onChanged;
 
     private String icon;
     private String color;
@@ -76,19 +79,16 @@ public class CharacterDialog extends Dialog {
     private Image iconPreview;
     private Button removeIcon;
 
-    private Grid<CharacterRelation> relationsGrid;
+    private final Div relations = new Div();
+    private boolean historyOpen;
+    private Runnable changeRegistration;
     private ComboBox<StoryCharacter> relationOther;
     private TextField relationName;
     private TextField relationTagline;
 
-    /**
-     * @param existing  the character to edit, {@code null} to create a new one
-     * @param onChanged called after the book changed (a character saved, a relationship added or deleted) so the
-     *                  owner stores it and refreshes what it shows
-     */
-    public CharacterDialog(CharacterBook book, StoryCharacter existing, Runnable onChanged) {
-        this.book = book;
-        this.onChanged = onChanged;
+    /** @param existing the character to edit, {@code null} to create a new one */
+    public CharacterDialog(BookEditor editor, StoryCharacter existing) {
+        this.editor = editor;
         this.isNew = existing == null;
         this.character = isNew ? new StoryCharacter() : existing;
         this.icon = character.getIcon();
@@ -117,6 +117,23 @@ public class CharacterDialog extends Dialog {
         Button cancel = new Button(T.localized(CANCEL), _ -> requestClose());
         getFooter().add(cancel, save);
         DialogShortcuts.submitWith(save, name, tagline, note);
+    }
+
+    @Override
+    protected void onAttach(AttachEvent attachEvent) {
+        super.onAttach(attachEvent);
+        if (!isNew) {
+            changeRegistration = editor.onChange(this::refreshRelations);
+        }
+    }
+
+    @Override
+    protected void onDetach(DetachEvent detachEvent) {
+        if (changeRegistration != null) {
+            changeRegistration.run();
+            changeRegistration = null;
+        }
+        super.onDetach(detachEvent);
     }
 
     private Component buildFields() {
@@ -199,28 +216,17 @@ public class CharacterDialog extends Dialog {
     }
 
     private Component buildRelations() {
-        relationsGrid = new Grid<>();
-        relationsGrid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_NO_BORDER);
-        relationsGrid.setAllRowsVisible(true);
-        relationsGrid.addColumn(this::describeRelation).setHeader(T.localized(CHARACTER)).setFlexGrow(2);
-        relationsGrid.addColumn(CharacterRelation::getName).setHeader(T.localized(NAME)).setFlexGrow(2);
-        relationsGrid.addColumn(CharacterRelation::getTagline).setHeader(T.localized(TAGLINE)).setFlexGrow(2);
-        relationsGrid.addComponentColumn(relation -> {
-            Button delete = new Button(Solid.TRASH.create(), _ -> deleteRelation(relation));
-            delete.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR, ButtonVariant.LUMO_SMALL);
-            delete.setAriaLabel(T.localized(DELETE_RELATIONSHIP));
-            return delete;
-        }).setFlexGrow(0).setWidth("4rem");
+        relations.addClassName(CharacterTrackerStyles.RELATIONS);
         refreshRelations();
 
-        VerticalLayout layout = new VerticalLayout(new H4(T.localized(RELATIONSHIPS)), relationsGrid, buildNewRelation());
+        VerticalLayout layout = new VerticalLayout(new H4(T.localized(RELATIONSHIPS)), relations, buildNewRelation());
         layout.setPadding(false);
         layout.addClassName(CharacterTrackerStyles.DIALOG_SECTION);
         return layout;
     }
 
     private Component buildNewRelation() {
-        List<StoryCharacter> others = book.sortedCharacters().stream()
+        List<StoryCharacter> others = editor.book().sortedCharacters().stream()
                 .filter(c -> !c.getUuid().equals(character.getUuid())).toList();
 
         relationOther = new ComboBox<>(T.localized(SEARCH_CHARACTER));
@@ -286,19 +292,96 @@ public class CharacterDialog extends Dialog {
                 relation.setTargetUuid(otherCharacter.getUuid());
             }
         }
-        book.put(relation);
-        onChanged.run();
-        refreshRelations();
-    }
-
-    private void deleteRelation(CharacterRelation relation) {
-        book.delete(relation);
-        onChanged.run();
-        refreshRelations();
+        editor.edit(book -> book.put(relation));
     }
 
     private void refreshRelations() {
-        relationsGrid.setItems(book.relationsOf(character));
+        relations.removeAll();
+        CharacterBook book = editor.book();
+        for (CharacterRelation relation : book.relationsOf(character)) {
+            relations.add(currentRow(relation));
+        }
+        List<CharacterRelation> past = book.pastRelationsOf(character);
+        if (!past.isEmpty()) {
+            Div rows = new Div();
+            rows.addClassName(CharacterTrackerStyles.RELATIONS);
+            past.forEach(relation -> rows.add(pastRow(relation)));
+            Details history = new Details(T.localized(HISTORY_N).formatted(past.size()), rows);
+            history.setOpened(historyOpen);
+            history.addOpenedChangeListener(e -> historyOpen = e.isOpened());
+            relations.add(history);
+        }
+    }
+
+    private Component currentRow(CharacterRelation relation) {
+        Integer position = editor.positionOf(relation.getSourceMessage());
+        Span source = position == null ? null
+                : source(relation.isFromTidy() ? BY_THE_TIDY_PART_N : PART_N,
+                relation.isFromTidy() ? WRITTEN_BY_THE_TIDY_AFTER_PART_N : READ_FROM_THE_STORY_IN_PART_N, position);
+        Button lock = iconButton(relation.isLocked() ? Solid.LOCK : Solid.LOCK_OPEN, relation.isLocked() ? UNLOCK : LOCK,
+                THE_TIDY_LEAVES_A_LOCKED_RELATIONSHIP_ALONE, () -> change(relation, (_, r) -> r.setLocked(!relation.isLocked())));
+        if (!relation.isLocked()) {
+            lock.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+        }
+        Button edit = iconButton(Solid.PEN, EDIT_RELATIONSHIP, EDIT_RELATIONSHIP, () -> new RelationDialog(editor, relation).open());
+        Button remove = iconButton(Solid.XMARK, REMOVE, NOT_TRUE_ANY_MORE_KEEP_THE_RELATIONSHIP, () -> change(relation,
+                (book, r) -> book.end(r, EndReason.REMOVED, System.currentTimeMillis(), null, null)));
+        return row(relation, source, lock, edit, remove);
+    }
+
+    private Component pastRow(CharacterRelation relation) {
+        boolean tidied = relation.getEndReason() == EndReason.TIDIED;
+        Span why = new Span(T.localized(tidied ? TIDIED : relation.getEndReason() == EndReason.REPLACED ? REPLACED : REMOVED));
+        why.addClassName(CharacterTrackerStyles.RELATION_SOURCE);
+        Integer position = editor.positionOf(relation.getEndedBy());
+        if (position != null) {
+            why.add(source(PART_N, tidied ? TIDIED_AFTER_PART_N : ENDED_BY_THE_STORY_IN_PART_N, position));
+        }
+        Button restore = iconButton(Solid.ROTATE_LEFT, RESTORE, MAKE_IT_CURRENT_AGAIN, () -> change(relation, CharacterBook::restore));
+        Button delete = iconButton(Solid.TRASH, DELETE_RELATIONSHIP, DELETE_RELATIONSHIP, () -> ConfirmDialog.show(
+                T.localized(DELETE_THIS_RELATIONSHIP_FOR_GOOD), () -> change(relation, CharacterBook::delete)));
+        return row(relation, why, restore, delete);
+    }
+
+    /** Changes the relationship as it is stored now; nothing happens when it is not in the book any more. */
+    private void change(CharacterRelation relation, BiConsumer<CharacterBook, CharacterRelation> change) {
+        editor.edit(book -> {
+            CharacterRelation current = book.relation(relation.getUuid());
+            CharacterRelation stored = current != null ? current : book.pastRelation(relation.getUuid());
+            if (stored != null) {
+                change.accept(book, stored);
+            }
+        });
+    }
+
+    /** "→ Bob: friends, since the war", where it came from and the buttons. */
+    private Component row(CharacterRelation relation, Span origin, Button... buttons) {
+        Span other = new Span(describeRelation(relation));
+        other.addClassName(CharacterTrackerStyles.RELATION_CHARACTER);
+        Div text = new Div(other, new Span(relation.describe()));
+        text.addClassName(CharacterTrackerStyles.RELATION_TEXT);
+        if (origin != null) {
+            text.add(origin);
+        }
+        Div row = new Div(text);
+        row.add(buttons);
+        row.addClassName(CharacterTrackerStyles.RELATION);
+        return row;
+    }
+
+    private static Span source(String label, String title, int position) {
+        Span source = new Span(T.localized(label).formatted(position));
+        source.addClassName(CharacterTrackerStyles.RELATION_SOURCE);
+        source.setTitle(T.localized(title).formatted(position));
+        return source;
+    }
+
+    private static Button iconButton(Solid icon, String label, String hint, Runnable action) {
+        Button button = new Button(icon.create(), _ -> action.run());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL);
+        button.setAriaLabel(T.localized(label));
+        button.setTooltipText(T.localized(hint));
+        return button;
     }
 
     /**
@@ -306,7 +389,7 @@ public class CharacterDialog extends Dialog {
      * character, ↔ unidirectional.
      */
     private String describeRelation(CharacterRelation relation) {
-        StoryCharacter other = book.get(relation.otherEnd(character.getUuid()));
+        StoryCharacter other = editor.book().get(relation.otherEnd(character.getUuid()));
         String otherName = other != null ? other.getName() : "?";
         if (relation.getDirection() == RelationDirection.UNIDIRECTIONAL) {
             return "↔ " + otherName;
@@ -316,7 +399,7 @@ public class CharacterDialog extends Dialog {
 
     /**
      * True when a field differs from the stored character or a relationship was filled in but not added yet.
-     * Relationships already added or deleted are applied right away and are not counted.
+     * Relationships already added or changed are applied right away and are not counted.
      */
     private boolean hasUnsavedChanges() {
         if (!name.getValue().equals(StringUtils.defaultString(character.getName()))
@@ -345,13 +428,19 @@ public class CharacterDialog extends Dialog {
             name.setErrorMessage(T.localized(THE_NAME_IS_REQUIRED));
             return;
         }
-        character.setName(name.getValue().trim());
-        character.setTagline(StringUtils.trimToEmpty(tagline.getValue()));
-        character.setNote(StringUtils.defaultString(note.getValue()));
-        character.setIcon(icon);
-        character.setColor(color);
-        book.put(character);
-        onChanged.run();
-        close();
+        boolean saved = editor.edit(book -> {
+            // the relationships and the other characters may have changed meanwhile, the fields are the author's
+            StoryCharacter stored = book.get(character.getUuid());
+            StoryCharacter target = stored != null ? stored : character;
+            target.setName(name.getValue().trim());
+            target.setTagline(StringUtils.trimToEmpty(tagline.getValue()));
+            target.setNote(StringUtils.defaultString(note.getValue()));
+            target.setIcon(icon);
+            target.setColor(color);
+            book.put(target);
+        });
+        if (saved) {
+            close();
+        }
     }
 }

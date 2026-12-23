@@ -32,6 +32,7 @@ public class PluginHost {
 
     static {
         KNOWN.put("knowledge", "com.github.enerccio.marginalia.extensions.knowledgetracker.KnowledgeTrackerExtension");
+        KNOWN.put("characters", "com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerExtension");
         KNOWN.put("reallang", "com.github.enerccio.marginalia.extensions.reallangtranslator.ReallangTranslatorExtension");
         KNOWN.put("conlang", "com.github.enerccio.marginalia.extensions.conlangtranslator.ConlangTranslatorExtension");
         KNOWN.put("audiobook", "com.github.enerccio.marginalia.extensions.audiobook.AudiobookExtension");

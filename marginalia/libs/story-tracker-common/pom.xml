@@ -15,7 +15,7 @@
     <artifactId>story-tracker-common</artifactId>
     <packaging>jar</packaging>
     <name>story-tracker-common</name>
-    <description>What the plugins that follow the story share (the Knowledge Tracker and the State Tracker): the parts of the active branch,
+    <description>What the plugins that follow the story share (the Knowledge Tracker, the State Tracker, the Character Tracker and the Lore Updater): the parts of the active branch,
         the cursor and the processor that keeps a tracker's state in line with the branch, the reading of the present characters field, the
         insertion of a block into the prompt and the reading of earlier parts by the model. It is a plain jar that each plugin embeds in its
         bundle (plugins do not see each other's classes), never installed as an extension.</description>

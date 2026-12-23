@@ -151,6 +151,7 @@ public class KnowledgeState implements TrackerProgress {
         return startMessage;
     }
 
+    @Override
     public void setStartMessage(String startMessage) {
         this.startMessage = startMessage;
     }

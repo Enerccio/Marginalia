@@ -1,7 +1,6 @@
 package com.github.enerccio.marginalia.extensions.statetracker;
 
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
-import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.extensions.ExtensionService;
@@ -12,12 +11,10 @@ import com.github.enerccio.marginalia.domain.service.StoryGenerationService;
 import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
-import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationOutcome;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.statetracker.commands.StateTrackerCommands;
-import com.github.enerccio.marginalia.extensions.statetracker.model.BookSettings;
 import com.github.enerccio.marginalia.extensions.statetracker.model.StateBook;
 import com.github.enerccio.marginalia.extensions.statetracker.service.*;
 import com.github.enerccio.marginalia.extensions.statetracker.service.StateExtractionService.Proposal;
@@ -27,6 +24,7 @@ import com.github.enerccio.marginalia.extensions.statetracker.ui.StateSettingsFo
 import com.github.enerccio.marginalia.extensions.statetracker.ui.StateTrackerStyles;
 import com.github.enerccio.marginalia.extensions.statetracker.ui.StateTrackerView;
 import com.github.enerccio.marginalia.extensions.storytracker.block.PayloadInsertion;
+import com.github.enerccio.marginalia.extensions.storytracker.run.StoryFollower;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRuns;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.ProgressPanel;
@@ -94,6 +92,7 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
     /** Kept to unregister it, the service takes the object. */
     private StateTrackerCommands commands;
 
+    private StoryFollower<Proposal> follower;
     private ExtensionDecorator storyPartDecorator;
     private Registration reserveRegistration;
     private Registration payloadRegistration;
@@ -142,24 +141,25 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
             // a click on a run in the panel of the runs shows it in the page of the click
             runs.setOpener(this::openRun);
 
-            // after a generated part, once its text is final (annotation, redraft, translations): read it then, while the author reads
-            // it, instead of making the next generation wait
-            afterPartRegistration = storyGenerationService.addAfterPartBinding(new AfterPart.Binding(StateBook.KEY + ".afterPart",
-                    () -> T.localized(STATE), AfterPart.Stage.EXTRACT, AfterPart.Mode.PARALLEL,
-                    new AfterPart.Handler() {
-                        @Override
-                        public boolean appliesTo(Manuscript book) throws Exception {
-                            // the open tabs of the book show how many parts wait: a new part is one more
-                            stateService.changed(book);
-                            BookSettings settings = stateService.load(book).getSettings();
-                            return settings.isAutoProcess() && !settings.isAskBeforeApplying() && !stateService.load(book).getCharacters().isEmpty();
-                        }
+            // after a generated part, just before a prompt and after a regenerate the tracker follows the story by itself
+            follower = new StoryFollower<>(runs, processService, new StoryFollower.Book() {
+                @Override
+                public boolean isTracked(Manuscript book) throws Exception {
+                    return !stateService.load(book).getCharacters().isEmpty();
+                }
 
-                        @Override
-                        public void run(AfterPart.Context context) throws Exception {
-                            readFinishedPart(context);
-                        }
-                    }));
+                @Override
+                public boolean readsByItself(Manuscript book) throws Exception {
+                    return stateService.load(book).getSettings().readsByItself();
+                }
+
+                @Override
+                public void changed(Manuscript book) {
+                    stateService.changed(book);
+                }
+            }, log);
+            afterPartRegistration = storyGenerationService.addAfterPartBinding(
+                    follower.afterPart(StateBook.KEY + ".afterPart", () -> T.localized(STATE)));
 
             commands = new StateTrackerCommands(stateService, processService, extractionService, runs);
             commandService.registerCommands(commands);
@@ -169,90 +169,11 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
             // the payload is complete after PREPARE_PAYLOAD, what the listener sets is sent to the model
             payloadRegistration = storyGenerationService.addEventListener(Events.AFTER_PREPARE_PAYLOAD, this::insertBlock);
             // a regenerated part has a new text: what was read from the old one is taken back
-            cleanupRegistration = storyGenerationService.addEventListener(Events.AFTER_CLEANUP, this::dropRegenerated);
+            cleanupRegistration = storyGenerationService.addEventListener(Events.AFTER_CLEANUP, follower::dropRegenerated);
             log.info("State Tracker loaded");
         } catch (Exception e) {
             throw new IllegalStateException("Failed to load the State Tracker extension", e);
         }
-    }
-
-    /**
-     * The step after a generated part (the book reads with the model and applies at once): a run reads what waits, on its own thread;
-     * the step waits for it. A book that is being read already reads the part with that run.
-     */
-    private void readFinishedPart(AfterPart.Context context) throws Exception {
-        TrackerRun<Proposal> run;
-        try {
-            run = runs.start(context.getManuscript(), false, null);
-        } catch (IllegalStateException e) {
-            log.debug("The story is being processed already: {}", e.getMessage());
-            context.skip();
-            return;
-        }
-        context.onStop(run::cancel);
-        context.await(run.whenFinished());
-        TrackerRun.Status<Proposal> status = run.getStatus();
-        if (status.phase() == TrackerRun.Phase.FAILED) {
-            throw new IllegalStateException(status.message());
-        }
-        if (status.phase() == TrackerRun.Phase.CANCELLED) {
-            throw new AfterPart.Stopped();
-        }
-    }
-
-    /**
-     * Just in time: a generation that starts proves the parts before it are final, so the ones not read yet are read now (when the
-     * book applies without asking), before the block is built. A part that this generation replaces and the ones after it are left
-     * alone. A review is never forced on the user in the middle of a generation: a guided book only keeps the state in line with the
-     * branch here and is read from the tab. A failure only means the block is built from the state as it is.
-     */
-    private void processBeforePrompt(Manuscript manuscript, GenerationRequest request) {
-        try {
-            StateBook state = stateService.load(manuscript);
-            if (state.getCharacters().isEmpty()) {
-                return;
-            }
-            // a swipe or another branch takes back what came from the parts that are not on it any more
-            processService.align(manuscript);
-            BookSettings settings = state.getSettings();
-            if (!settings.isAutoProcess() || settings.isAskBeforeApplying()) {
-                return;
-            }
-            String replaced = request != null && request.getRequestType() != GenerationRequestType.NEW_MESSAGE && request.getNode() != null
-                    ? request.getNode().getUuid() : null;
-            TrackerRun<Proposal> run = runs.start(manuscript, false, replaced);
-            run.whenFinished().get();
-        } catch (IllegalStateException e) {
-            // a run of the tab is going on: the generation does not start another
-            log.debug("The story is being processed already: {}", e.getMessage());
-        } catch (Exception e) {
-            log.warn("Failed to process the story before the prompt: {}", e.getMessage(), e);
-        }
-    }
-
-    private void dropRegenerated(GenerationControllerEvent event, EventChain chain) {
-        try {
-            GenerationRequest request = event.getRequest();
-            if (request != null && request.getRequestType() == GenerationRequestType.REGENERATE && request.getNode() != null
-                    && event.getManuscript() != null && producedNewText(event)) {
-                processService.dropFrom(event.getManuscript(), request.getNode().getUuid());
-            }
-        } catch (Exception e) {
-            log.warn("Failed to take back the state of a regenerated part: {}", e.getMessage(), e);
-        } finally {
-            chain.next();
-        }
-    }
-
-    /** A regenerate that was stopped or failed before any text came leaves the old text: nothing is taken back then. */
-    private static boolean producedNewText(GenerationControllerEvent event) {
-        if (event.getProperty(GenerationProperties.OUTCOME) == GenerationOutcome.COMPLETED) {
-            return true;
-        }
-        ChatMessage original = event.getProperty(GenerationProperties.ORIGINAL_MESSAGE);
-        ChatMessage now = event.getMessage();
-        String text = now == null ? null : now.getResponse();
-        return text != null && !text.isBlank() && (original == null || !text.equals(original.getResponse()));
     }
 
     /**
@@ -296,7 +217,7 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
             // listeners are global - every generation of every user comes here, the state is per book
             Manuscript manuscript = event.getManuscript();
             if (manuscript != null) {
-                processBeforePrompt(manuscript, event.getRequest());
+                follower.beforePrompt(manuscript, event.getRequest());
             }
             if (manuscript != null && event.getPrePromptData() != null && event.getInput() != null) {
                 Prepared prepared = promptService.prepare(manuscript, event.getInput().presentCharacters());

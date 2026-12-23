@@ -18,6 +18,7 @@ import com.github.enerccio.marginalia.extensions.storytracker.llm.TrackerModels;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.TrackerModels.ModelSelection;
 import com.github.enerccio.marginalia.extensions.storytracker.process.BranchProcessor;
 import com.github.enerccio.marginalia.extensions.storytracker.process.Part;
+import com.github.enerccio.marginalia.extensions.storytracker.process.StaleProposalException;
 import com.github.enerccio.marginalia.extensions.storytracker.process.PartReader;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
 import org.springframework.beans.factory.annotation.Autowired;

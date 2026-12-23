@@ -22,6 +22,11 @@ public final class CharacterTrackerStyles {
     public static final String NOTE = "character-tracker-note";
     public static final String COLOR_INPUT = "character-tracker-color-input";
     public static final String DIALOG_SECTION = "character-tracker-dialog-section";
+    public static final String RELATIONS = "character-tracker-relations";
+    public static final String RELATION = "character-tracker-relation";
+    public static final String RELATION_TEXT = "character-tracker-relation-text";
+    public static final String RELATION_CHARACTER = "character-tracker-relation-character";
+    public static final String RELATION_SOURCE = "character-tracker-relation-source";
     public static final String LORE_PREVIEW = "character-tracker-lore-preview";
     public static final String IMPORT_NAME = "character-tracker-import-name";
 

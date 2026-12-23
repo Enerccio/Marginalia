@@ -32,33 +32,12 @@ public final class RunCommit {
     public static ChangeApplier.Result commit(KnowledgeState state, List<Part> branch, List<Part> run, ChangeSet changes,
                                               Collection<String> separators, long now, boolean logged) {
         List<Part> pending = BranchProcessor.pending(state, branch, branch.size(), run.size());
-        if (!sameParts(pending, run)) {
+        if (!BranchProcessor.sameParts(pending, run)) {
             return null;
         }
-        int end = indexOf(branch, run.getLast().uuid()) + 1;
+        int end = BranchProcessor.indexOf(branch, run.getLast().uuid()) + 1;
         BranchProcessor.process(state, branch, end, separators, now, run.size());
         state.partsRead(run.size());
         return ChangeApplier.apply(state, changes, logged, now);
-    }
-
-    private static boolean sameParts(List<Part> a, List<Part> b) {
-        if (a.size() != b.size()) {
-            return false;
-        }
-        for (int i = 0; i < a.size(); i++) {
-            if (!a.get(i).uuid().equals(b.get(i).uuid())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static int indexOf(List<Part> branch, String uuid) {
-        for (int i = 0; i < branch.size(); i++) {
-            if (branch.get(i).uuid().equals(uuid)) {
-                return i;
-            }
-        }
-        return -1;
     }
 }

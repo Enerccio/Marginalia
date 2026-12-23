@@ -452,6 +452,17 @@ mvn clean test -Dtest=PluginSmokeTest -Dmarginalia.plugins=plugins -Dmarginalia.
 The `plugins` job of `desktop.yml` runs it on the JARs it built, so a change of the application that breaks a plugin fails the build. The context is thrown away after
 the class (`@DirtiesContext`): what the plugins registered does not reach other tests.
 
+### A plugin against the real pipeline
+
+`CharacterRelationsTest` (`extensions.charactertracker`) runs the Character Tracker without OSGi (`PluginHost` of the workset harness) on real
+generations with the mock LLM: the relationships read on demand, after a generated part, over swipes and regenerated parts, and around what the
+author wrote. A plugin can't be a dependency of the application, so the test is skipped unless the classes of the plugin and
+of its library are on the classpath. After `mvn install` in the library and `mvn package` in the plugin:
+
+```sh
+mvn clean test -Dtest=CharacterRelationsTest -Dmaven.test.additionalClasspath=$PWD/plugins/character-tracker/target/classes,$PWD/libs/story-tracker-common/target/classes
+```
+
 ## Coverage
 
 `mvn clean test -Pcoverage` runs the tests with the JaCoCo agent (the `coverage` profile of `marginalia/pom.xml`; the agent goes in through the `argLine` property,

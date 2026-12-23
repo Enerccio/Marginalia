@@ -14,6 +14,8 @@ public interface TrackerProgress {
     /** The part (uuid) processing begins at; {@code null} = the start of the book. */
     String getStartMessage();
 
+    void setStartMessage(String startMessage);
+
     /** The last part (uuid) that was processed; {@code null} = none yet. */
     String getCursor();
 

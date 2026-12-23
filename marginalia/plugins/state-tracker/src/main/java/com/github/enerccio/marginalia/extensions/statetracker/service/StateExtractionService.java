@@ -19,6 +19,7 @@ import com.github.enerccio.marginalia.extensions.storytracker.llm.TrackerModels;
 import com.github.enerccio.marginalia.extensions.storytracker.llm.TrackerModels.ModelSelection;
 import com.github.enerccio.marginalia.extensions.storytracker.process.BranchProcessor;
 import com.github.enerccio.marginalia.extensions.storytracker.process.Part;
+import com.github.enerccio.marginalia.extensions.storytracker.process.StaleProposalException;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -167,11 +168,11 @@ public class StateExtractionService {
         StateAnswer answer = read.value();
         StateChangeBuilder.Result checked = StateChangeBuilder.build(state, request, answer);
         for (StateChange change : checked.changes()) {
-            change.setPartNumber(indexOf(branch, change.getPart()) + 1);
+            change.setPartNumber(BranchProcessor.indexOf(branch, change.getPart()) + 1);
         }
         ClockBuilder.Result time = ClockBuilder.build(request, answer == null ? null : answer.clock());
         for (ClockChange change : time.changes()) {
-            change.setPartNumber(indexOf(branch, change.getMark().getPart()) + 1);
+            change.setPartNumber(BranchProcessor.indexOf(branch, change.getMark().getPart()) + 1);
         }
         List<String> left = new java.util.ArrayList<>(time.dropped());
         left.addAll(checked.dropped());
@@ -200,11 +201,11 @@ public class StateExtractionService {
             StateProcessService.Before before = processService.before(state);
             List<Part> branch = processService.branch(manuscript);
             List<Part> next = BranchProcessor.pending(state, branch, branch.size(), proposal.parts().size());
-            if (!sameParts(next, proposal.parts())) {
+            if (!BranchProcessor.sameParts(next, proposal.parts())) {
                 throw new StaleProposalException("The story changed while the changes were being reviewed");
             }
             if (!proposal.parts().isEmpty()) {
-                int end = indexOf(branch, proposal.parts().getLast().uuid()) + 1;
+                int end = BranchProcessor.indexOf(branch, proposal.parts().getLast().uuid()) + 1;
                 BranchProcessor.process(state, branch, end, StateBlockBuilder.effectiveSeparators(state), System.currentTimeMillis(),
                         proposal.parts().size());
                 state.partsRead(proposal.parts().size());
@@ -213,7 +214,7 @@ public class StateExtractionService {
             }
             StateApplier.Result result = StateApplier.apply(state, proposal.changes(), System.currentTimeMillis(), logged);
             stateService.save(manuscript, state);
-            processService.checkpoint(manuscript, before, Checkpoint.Kind.RUN, result.applied(), runStart);
+            processService.checkpoint(manuscript, before, Checkpoint.Kind.RUN, result.applied(), 0, runStart);
             stateService.changed(manuscript);
             return result;
         }
@@ -290,7 +291,7 @@ public class StateExtractionService {
             state.tidied();
             StateApplier.Result result = StateApplier.apply(state, proposal.changes(), System.currentTimeMillis(), logged);
             stateService.save(manuscript, state);
-            processService.checkpoint(manuscript, before, Checkpoint.Kind.TIDY, result.applied(), runStart);
+            processService.checkpoint(manuscript, before, Checkpoint.Kind.TIDY, result.applied(), 0, runStart);
             stateService.changed(manuscript);
             return result;
         }
@@ -309,27 +310,6 @@ public class StateExtractionService {
     public static boolean tidyDue(StateBook state, boolean guided) {
         BookSettings settings = state.getSettings();
         return !guided && settings.isAutoTidy() && state.getPartsSinceTidy() >= settings.getTidyEveryParts();
-    }
-
-    private static boolean sameParts(List<Part> a, List<Part> b) {
-        if (a.size() != b.size()) {
-            return false;
-        }
-        for (int i = 0; i < a.size(); i++) {
-            if (!a.get(i).uuid().equals(b.get(i).uuid())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static int indexOf(List<Part> branch, String uuid) {
-        for (int i = 0; i < branch.size(); i++) {
-            if (branch.get(i).uuid().equals(uuid)) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private static long tokens(InferenceService service, StatePrompt.Request request) throws Exception {
