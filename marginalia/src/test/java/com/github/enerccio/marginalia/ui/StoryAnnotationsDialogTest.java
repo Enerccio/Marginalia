@@ -21,6 +21,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.markdown.Markdown;
+import com.vaadin.flow.component.popover.Popover;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -242,6 +243,32 @@ class StoryAnnotationsDialogTest extends MarginaliaTestBase {
         assertThat(cardAnnotations(card).getMargin().isVisible()).isFalse();
         assertThat(cardAnnotations(card).getMargin().getComponentCount()).isZero();
         assertThat(settingService.getOrCreate(UserSetting.class).isAnnotationsInMargin()).isFalse();
+    }
+
+    /**
+     * With a target a popover is in the page as long as its card, as a child of the book's window, which lays out its whole content for
+     * each child it gets: a story of hundreds of parts froze Firefox.
+     */
+    @Test
+    void theCardsPutTheirPopoversInThePageOnlyWhenTheyAreOpened() throws Exception {
+        annotate("Anna", "who is she?");
+        Object card = cards(opened()).getFirst();
+        Popover details = (Popover) field(card, "detailsPopover");
+        Popover notes = (Popover) field(cardAnnotations(card), "popover");
+
+        assertThat(details.getTarget()).isNull();
+        assertThat(notes.getTarget()).isNull();
+
+        Button detailsButton = (Button) field(card, "turnDetailsBtn");
+        detailsButton.click();
+        assertThat(details.getTarget()).isSameAs(detailsButton);
+        assertThat(details.isOpened()).isTrue();
+        detailsButton.click();
+        assertThat(details.isOpened()).isFalse();
+
+        cardAnnotations(card).show(null);
+        assertThat(notes.getTarget()).isSameAs(badge(card));
+        assertThat(notes.isOpened()).isTrue();
     }
 
     @Test

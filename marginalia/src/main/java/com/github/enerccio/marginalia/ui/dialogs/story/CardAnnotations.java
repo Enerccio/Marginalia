@@ -92,7 +92,8 @@ public class CardAnnotations {
         badge.addClickListener(event -> show(null));
 
         anchor.addClassName(MarginaliaCssStyles.ANNOTATION_ANCHOR);
-        popover.setTarget(anchor);
+        // no target until it is shown (see show): with one the popover is in the page as long as the card, as a child of the window of
+        // the book, which lays out its whole content for each child it gets; a story of hundreds of parts freezes Firefox
         popover.setOpenOnClick(false);
         margin.setPadding(false);
         margin.setSpacing(false);

@@ -10,6 +10,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - **German**: the texts of the application and its plugins address you with "du" everywhere.
+- **Pair a device** names the device that scanned the code and asks you to approve it before it is connected.
+- **An installation without a login for API calls** answers only calls of the server itself; when it is reached under a name
+  (not `localhost` or an IP address), set its public address.
+- **Webhooks**: an attempt ends after 20 seconds, and a slow receiver holds back only the deliveries of its own user.
+- Extensions: the retries of `anthropic`, `google-genai` and `grok` are 0 to 10.
+
+### Fixed
+
+- **A long book froze the page in Firefox** for up to half a minute each time its story was shown: on opening the book, on
+  changing to the **Story** tab, and when a page that reloaded itself (after a restart of the server, or when the session
+  ended) opened the book again.
+- `anthropic`, `google-genai`: a round that has to answer in text keeps the functions in the request and forbids the calls.
+- `google-genai`: a conversation with calls made by another provider is sent, and an answer that is cut off is an error.
 
 ## [1.13.0] - 2026-12-22
 

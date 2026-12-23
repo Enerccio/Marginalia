@@ -1846,12 +1846,15 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
             turnDetailsBtn.setWidthFull();
 
             detailsPopover = new Popover();
-            detailsPopover.setTarget(turnDetailsBtn);
             // opened here, not by the click in the browser, so the content is in the popover before it is positioned (a
             // popover that grows after it opened can end up on the wrong side of its button and be cut off)
             detailsPopover.setOpenOnClick(false);
             turnDetailsBtn.addClickListener(event -> {
                 createDetails();
+                if (detailsPopover.getTarget() == null) {
+                    // only now: with a target the popover is in the page as long as the card (see CardAnnotations)
+                    detailsPopover.setTarget(turnDetailsBtn);
+                }
                 detailsPopover.setOpened(!detailsPopover.isOpened());
             });
 

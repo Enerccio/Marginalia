@@ -1326,12 +1326,15 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
                 returns = @APIReturn(type = void.class))
         private void createInfoPopover() {
             infoPopover = new Popover();
-            infoPopover.setTarget(infoBtn);
             // opened here, not by the click in the browser, so the content is in the popover before it is positioned (a
             // popover that grows after it opened can end up on the wrong side of its button and be cut off)
             infoPopover.setOpenOnClick(false);
             infoBtn.addClickListener(event -> {
                 createDetails();
+                if (infoPopover.getTarget() == null) {
+                    // only now: with a target the popover is in the page as long as the card (see CardAnnotations)
+                    infoPopover.setTarget(infoBtn);
+                }
                 infoPopover.setOpened(!infoPopover.isOpened());
             });
 
