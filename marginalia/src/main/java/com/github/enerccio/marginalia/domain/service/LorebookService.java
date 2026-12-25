@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 
+import com.github.enerccio.marginalia.domain.collections.ContentRating;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.repository.LorebookRepository;
 import com.github.enerccio.marginalia.domain.service.agent.UuidPair;
@@ -156,6 +157,19 @@ public interface LorebookService extends ExtendableService<Lorebook, LorebookRep
      * the subbooks have no counterpart and are left out.
      */
     String exportToSillytavern(Lorebook lorebook) throws Exception;
+
+    /**
+     * The lorebook as one Markdown text for reading: a heading for each lorebook, entry and named section, with the tags, the filter
+     * and the note of an entry. Disabled lorebooks and entries are in it, marked as disabled; images are left out.
+     *
+     * @param limit    what is rated above it is left out (see {@link ContentGate#visible} and {@link
+     *                 com.github.enerccio.marginalia.domain.model.impl.LorebookEntry#sectionsAt}): lorebooks with everything under
+     *                 them, entries, sections; an entry with no text left is not mentioned, one that lost a section has no filter, tags
+     *                 and note. Null for everything
+     * @param subbooks whether the sub lorebooks, however deep, go after the lorebook
+     * @throws IllegalArgumentException when the lorebook is not the user's, or is rated above the limit itself
+     */
+    String exportToMarkdown(Lorebook lorebook, ContentRating limit, boolean subbooks) throws Exception;
 
     Lorebook importLorebook(String json, String name) throws Exception;
 

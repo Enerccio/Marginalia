@@ -355,6 +355,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         exportItem = lorebookMenu.addItem(loc.getValue(M_L.LABEL_EXPORT_LOREBOOK));
         exportItem.getSubMenu().addItem(createExportLink(loc.getValue(M_L.LABEL_EXPORT_LOREBOOK), lorebookService::exportLorebook));
         exportItem.getSubMenu().addItem(createExportLink(loc.getValue(M_L.LABEL_EXPORT_TO_SILLYTAVERN), lorebookService::exportToSillytavern));
+        exportItem.getSubMenu().addItem(loc.getValue(M_L.LABEL_EXPORT_TO_MARKDOWN), _ -> openMarkdownExport());
 
         if (!pinnedLorebook) {
             lorebookMenuItems.add(lorebookMenu.addItem(loc.getValue(M_L.LABEL_TAG_LOREBOOKS), _ -> openTagDialog(false)));
@@ -531,6 +532,20 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         }), text);
         link.getElement().setAttribute("download", true);
         return link;
+    }
+
+    /**
+     * Asks what goes into the Markdown file of the lorebook and downloads it.
+     */
+    @PublicAPI(from = "1.13.1",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void openMarkdownExport() {
+        try {
+            new LorebookMarkdownExportDialog(loc, lorebookService, currentLorebook).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     @FunctionalInterface

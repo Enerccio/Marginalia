@@ -916,6 +916,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_ANNOUNCE_RENAMES, "名前の変更をモデルに伝える");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "エージェントのコマンド");
         setValue(M_L.LABEL_OFFERED, "提供");
+        setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Markdown へエクスポート");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1590,6 +1591,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "セクション %s（エントリ %s）を削除しますか？");
         setValue(M_L.MSG_RENAME_NAMES, "新しいロアブックで変える名前です。元の名前は、エントリの名前・キー・内容の中で単語として現れるすべての箇所(大文字小文字を問わず)で置き換えられます。そのまま取り込むには一覧を空のままにしてください。");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s は以前 %1$s と呼ばれていました。%1$s と書かれていれば %2$s のことです。名前は %2$s と書いてください。");
+        setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "ロアブック自体のレーティングがこの上限を超えているため、エクスポートするものがありません。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1715,6 +1717,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "各種類のエージェントに与えられるコマンド。エージェントには、その種類のコマンドのうち自身のリストが許可するものだけが提供されます。チェックを付けた・外したコマンドは、拡張機能を再インストールしても設定どおりのままです。リセットボタンで既定に戻ります。");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "本のエージェント。既定ではすべてのコマンド。");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "ロアブックのエージェント（ストーリーはありません）。既定ではロアブックのコマンドと、ロアブックを扱う拡張機能のコマンド。名前ジェネレーターなど、ストーリーなしで使えるほかのコマンドはチェックしてください。");
+        setValue(M_L.HELP_EXPORT_RATING_LIMIT, "ファイルに含めるコンテンツのレーティングの上限です。これを超えるサブロアブック、エントリ、セクションは除かれます。空欄ならすべてエクスポートします。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

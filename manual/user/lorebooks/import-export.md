@@ -20,8 +20,8 @@ on the entries the import creates; the extension has its own export for them.
 
 ### Exporting for SillyTavern
 
-The **export** button opens a menu with two items: **Export Lorebook** (the file above) and **Export to SillyTavern**,
-which downloads the lorebook as a SillyTavern world info file that SillyTavern can import. It is the reverse of the
+The **export** button opens a menu: **Export Lorebook** (the file above), **Export to Markdown**
+([a file for reading](#exporting-as-markdown)) and **Export to SillyTavern**, which downloads the lorebook as a SillyTavern world info file that SillyTavern can import. It is the reverse of the
 [import](#importing-sillytavern-world-info):
 
 | Marginalia | SillyTavern |
@@ -46,6 +46,31 @@ entry, negative tags together with tags, the data of extensions. SillyTavern mat
 A regular expression is written in the Java syntax. SillyTavern uses JavaScript, so simple expressions work, but
 something Java-only (possessive quantifiers, `\p{...}` classes) does not match there.
 !!!
+
+### Exporting as Markdown
+
+**Export to Markdown** in the menu of the **export** button makes one text file, `<lorebook name>.md`, to read, print or give to
+somebody who has no Marginalia. It can't be imported back as a lorebook with its settings; use **Export Lorebook** for that.
+A window asks for:
+
+- **Content rating limit**: the highest [content rating](lorebooks.md#content-ratings) that goes into the file. Empty means
+  everything is exported.
+- **Include sub lorebooks**: whether the sub lorebooks, every level of them, follow the lorebook in the file (shown when it has any).
+
+The file has a heading for the lorebook, one for each entry in their order, and one for each named section of an entry. Under
+the heading of an entry are its filter, tags and negative tags, its note, and its content as you wrote it, with
+[macros](../templates/macros.md) unchanged. Headings inside a content are moved down so that they stay under the heading of their
+entry. Disabled lorebooks and entries are in the file, marked *Disabled*. Images are left out.
+
+With a limit, everything rated above it is missing from the file without a trace:
+
+- a sub lorebook above the limit, with its entries and every sub lorebook under it (also one that another lorebook includes too);
+- an entry above the limit, or one whose sections are all above it;
+- a section above the limit. The filter, the tags and the note of its entry are left out too, as they may tell what the section is
+  about.
+
+The names and descriptions of what stays are exported as they are, so check that they don't mention what you want to keep out. A
+lorebook that is itself rated above the limit can't be exported with it.
 
 ## Importing a Marginalia lorebook
 

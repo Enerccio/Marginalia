@@ -916,6 +916,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Dem Modell die Umbenennungen mitteilen");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Befehle der Agenten");
         setValue(M_L.LABEL_OFFERED, "Angeboten");
+        setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Nach Markdown exportieren");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1590,6 +1591,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Den Abschnitt %s des Eintrags %s löschen?");
         setValue(M_L.MSG_RENAME_NAMES, "Namen, die im neuen Lorebook geändert werden: Jeder alte Name wird überall ersetzt, wo er als ganzes Wort (in beliebiger Schreibweise) in den Namen, Schlüsseln und Inhalten der Einträge steht. Lass die Liste leer, um die Datei unverändert zu importieren.");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s hieß früher %1$s. Wo %1$s erwähnt wird, ist %2$s gemeint; nenne es %2$s.");
+        setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "Das Lorebook selbst ist über dieser Grenze eingestuft: Es gibt nichts zu exportieren.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -1715,6 +1717,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Welche Befehle jede Art von Agent erhalten kann. Einem Agenten werden nur die Befehle seiner Art angeboten, die seine eigene Liste erlaubt. Ein an- oder abgewählter Befehl bleibt so, wie du ihn eingestellt hast, auch wenn seine Erweiterung erneut installiert wird; die Schaltfläche zum Zurücksetzen stellt den Standard wieder her.");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Die Agenten eines Buches. Standardmäßig alle Befehle.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Die Agenten eines Lorebooks, die keine Geschichte haben. Standardmäßig die Befehle der Lorebooks und der Erweiterungen, die mit Lorebooks arbeiten; wähle weitere an, die sie ohne Geschichte nutzen können, etwa Namensgeneratoren.");
+        setValue(M_L.HELP_EXPORT_RATING_LIMIT, "Die höchste Inhaltseinstufung, die in die Datei kommt: Unter-Lorebooks, Einträge und Abschnitte darüber werden weggelassen. Leer: Alles wird exportiert.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");

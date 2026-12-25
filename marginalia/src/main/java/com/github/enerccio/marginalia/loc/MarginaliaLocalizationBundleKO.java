@@ -916,6 +916,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_ANNOUNCE_RENAMES, "바뀐 이름을 모델에 알리기");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "에이전트 명령");
         setValue(M_L.LABEL_OFFERED, "제공");
+        setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Markdown으로 내보내기");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1590,6 +1591,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "섹션 %s(항목 %s)을(를) 삭제할까요?");
         setValue(M_L.MSG_RENAME_NAMES, "새 로어북에서 바꿀 이름입니다. 원래 이름은 항목의 이름, 키, 내용에서 온전한 단어로 나오는 모든 곳(대소문자 무관)에서 바뀝니다. 파일을 그대로 가져오려면 목록을 비워 두세요.");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s의 예전 이름은 %1$s였습니다. %1$s라고 나오면 %2$s를 뜻합니다. 이름은 %2$s로 쓰세요.");
+        setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "로어북 자체의 등급이 이 한도보다 높아 내보낼 것이 없습니다.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1715,6 +1717,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "각 종류의 에이전트가 받을 수 있는 명령입니다. 에이전트에게는 그 종류의 명령 중 자신의 목록이 허용하는 것만 제공됩니다. 체크하거나 해제한 명령은 확장 기능을 다시 설치해도 설정한 대로 유지되며, 초기화 버튼으로 기본값으로 돌아갑니다.");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "책의 에이전트. 기본값은 모든 명령입니다.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "이야기가 없는 로어북의 에이전트. 기본값은 로어북 명령과 로어북을 다루는 확장 기능의 명령입니다. 이름 생성기처럼 이야기 없이 쓸 수 있는 다른 명령은 체크하세요.");
+        setValue(M_L.HELP_EXPORT_RATING_LIMIT, "파일에 들어갈 가장 높은 콘텐츠 등급입니다. 등급이 이보다 높은 하위 로어북, 항목, 섹션은 제외됩니다. 비우면 전부 내보냅니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

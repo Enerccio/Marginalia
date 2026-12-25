@@ -68,6 +68,10 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
     @Lazy
     private AgentService agentService;
 
+    @Autowired
+    @Lazy
+    private ContentGate contentGate;
+
     /**
      * The lorebooks of a book an agent works on can't be changed, see {@link AgentRunService#checkNotLocked(Lorebook)}.
      */
@@ -587,6 +591,33 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         root.addProperty("name", book.getName());
         root.add("entries", entries);
         return gson.toJson(root);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public String exportToMarkdown(Lorebook lorebook, ContentRating limit, boolean subbooks) throws Exception {
+        Lorebook root = own(lorebook);
+        List<Lorebook> books = contentGate.visible(root, limit);
+        if (books.isEmpty()) {
+            throw new IllegalArgumentException("The lorebook is rated above the limit");
+        }
+        if (!subbooks) {
+            books = List.of(root);
+        }
+        Set<Long> exported = books.stream().map(Lorebook::getId).collect(Collectors.toSet());
+
+        LorebookMarkdownWriter writer = new LorebookMarkdownWriter(loc, limit);
+        for (Lorebook book : books) {
+            writer.book(book, tagValues(book, false), getSubbooks(book).stream().filter(sub -> exported.contains(sub.getId())).toList());
+            for (LorebookEntry entry : lorebookEntryService.getEntriesForLorebook(book)) {
+                writer.entry(entry, tagValues(entry, false), tagValues(entry, true));
+            }
+        }
+        return writer.toString();
+    }
+
+    private List<String> tagValues(ExtendableEntity object, boolean negative) throws Exception {
+        return tagRelationService.getTagsForObject(object, negative).stream().map(Tag::getValue).toList();
     }
 
     private JsonObject marshalSillytavernEntry(LorebookEntry entry, int uid) throws Exception {

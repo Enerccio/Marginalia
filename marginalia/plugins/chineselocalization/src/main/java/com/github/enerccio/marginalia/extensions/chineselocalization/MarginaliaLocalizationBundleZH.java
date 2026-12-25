@@ -917,6 +917,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_ANNOUNCE_RENAMES, "告知模型重命名");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "代理命令");
         setValue(M_L.LABEL_OFFERED, "提供");
+        setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "导出到 Markdown");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1591,6 +1592,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "删除段落 %s（条目 %s）？");
         setValue(M_L.MSG_RENAME_NAMES, "要在新世界书中更改的名称:每个原名称在条目的名称、关键词和内容中作为完整单词出现的地方(不区分大小写)都会被替换。若要按原样导入文件,请将列表留空。");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s 以前叫 %1$s。凡是提到 %1$s,指的都是 %2$s;请称其为 %2$s。");
+        setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "世界书本身的分级高于此上限：没有可导出的内容。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1716,6 +1718,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "每种代理可以获得哪些命令。代理只会获得其类型中自身列表允许的命令。勾选或取消勾选的命令会保持你的设置，即使其扩展重新安装也是如此；重置按钮可恢复默认。");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "书籍的代理。默认包含所有命令。");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "世界书的代理，它们没有故事。默认包含世界书的命令以及处理世界书的扩展的命令；请勾选它们无需故事也能使用的其他命令，例如名字生成器。");
+        setValue(M_L.HELP_EXPORT_RATING_LIMIT, "可写入文件的最高内容分级：分级高于它的子世界书、条目和段落会被略去。留空则全部导出。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

@@ -917,6 +917,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Informa il modello delle ridenominazioni");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandi degli agenti");
         setValue(M_L.LABEL_OFFERED, "Offerto");
+        setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Esporta in Markdown");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1591,6 +1592,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Eliminare la sezione %s della voce %s?");
         setValue(M_L.MSG_RENAME_NAMES, "Nomi da cambiare nel nuovo lorebook: ogni vecchio nome viene sostituito ovunque compaia come parola intera (maiuscole o minuscole) nei nomi, nelle chiavi e nei contenuti delle voci. Lascia l'elenco vuoto per importare il file così com'è.");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s prima si chiamava %1$s. Ogni menzione di %1$s si riferisce a %2$s; chiamalo %2$s.");
+        setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "Il lorebook stesso è classificato oltre questo limite: non c'è niente da esportare.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");
@@ -1716,6 +1718,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Quali comandi può ricevere ogni tipo di agente. A un agente vengono offerti solo i comandi del suo tipo che la sua lista consente. Un comando selezionato o deselezionato resta come lo hai impostato, anche quando la sua estensione viene reinstallata; il pulsante di ripristino lo riporta al valore predefinito.");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Gli agenti di un libro. Per impostazione predefinita tutti i comandi.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Gli agenti di un lorebook, che non hanno una storia. Per impostazione predefinita i comandi dei lorebook e delle estensioni che lavorano sui lorebook; seleziona altri che possono usare senza storia, come i generatori di nomi.");
+        setValue(M_L.HELP_EXPORT_RATING_LIMIT, "La classificazione dei contenuti più alta che entra nel file: i sotto-lorebook, le voci e le sezioni classificati oltre vengono omessi. Vuoto: si esporta tutto.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

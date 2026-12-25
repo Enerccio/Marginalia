@@ -916,6 +916,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_ANNOUNCE_RENAMES, "Tell the model about the renames");
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Agent commands");
         setValue(M_L.LABEL_OFFERED, "Offered");
+        setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Export to Markdown");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1590,6 +1591,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_COMMAND_DELETE_LORE_SECTION_CONFIRM, "Delete the section %s of the entry %s?");
         setValue(M_L.MSG_RENAME_NAMES, "Names to change in the new lorebook: each old name is replaced wherever it stands as a whole word (in any case) in the names, keys and contents of the entries. Leave the list empty to import the file as it is.");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s was called %1$s before. Whenever %1$s is mentioned, it means %2$s; call them %2$s.");
+        setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "The lorebook itself is rated above this limit: there is nothing to export.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1715,6 +1717,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_AGENT_COMMAND_BUNDLES, "Which commands each kind of agent can be given. An agent is offered only the commands of its kind that its own list allows. A checked or unchecked command stays as you set it, also when its extension is installed again; the reset button returns it to the default.");
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "The agents of a book. By default every command.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "The agents of a lorebook, which have no story. By default the commands of the lorebooks and of the extensions that work on lorebooks; check others they can use without a story, such as name generators.");
+        setValue(M_L.HELP_EXPORT_RATING_LIMIT, "The highest content rating that goes into the file: sub lorebooks, entries and sections rated above it are left out. Empty: everything is exported.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");
