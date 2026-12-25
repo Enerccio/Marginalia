@@ -144,6 +144,7 @@ under another one, and drag the splitters between them.
   a *Text* filter, what a regular expression matches), as whole words, upper or lower case alike. This is close to what
   [recursion](entries.md) follows but not the same: recursion also finds a keyword inside a longer word, needs all the
   keywords of an *AND* filter and checks the tags and the condition.
+- The preview shows every line of the text on a line of its own; the two spaces at the end of a line that Markdown asks for are not needed.
 - The Markdown editor has a toolbar (bold, italic, strikethrough, a line, headings, quote, code, code block, table and the
   three kinds of lists) and, on the right, the views *edit*, *edit with preview* (the default) and *preview*. The usual
   keys work (Ctrl+B, Ctrl+I...); Tab moves to the next field instead of indenting. What you type is saved when you stop

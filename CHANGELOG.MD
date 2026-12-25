@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **sillytavern-converter**: the default prompt asks for the point of view character of every turn anew instead of keeping the one before, and
   for instructions in plain sentences that don't describe how the turn ends. A prompt you edited stays as it is.
 - Plugin API: the rows of `SillyTavernRenamesDialog` are the widget `ui.widgets.NameRenamesField` (its `addRow` is gone), which plugins can use.
+- **Lorebook editor**: the preview of the Markdown editor shows every line on a line of its own, without two spaces at the end of the line.
 
 ### Fixed
 
