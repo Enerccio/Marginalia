@@ -201,10 +201,11 @@ too, so you can read what they did or delete them; the **Run** tab shows them on
 **Workspace** shows the files of the agent: its notes and reports, which it keeps between runs. Click a folder to go in (**Up** goes back), click a
 text file to read it, use the arrows to download a file or the bin to delete it, and **Clear** deletes everything (stale notes mislead a fresh run).
 **New folder** creates a folder in the open one and **Upload file** puts a file from your computer there, so you can hand the agent
-a brief, a style guide or a draft. The same rules hold as for the agent's own files: names can't have `\ < > : " | ? *`, a trailing dot
+a brief, a style guide or a draft. **New text file** lets you write one here instead: give it a name (with folders if you like, `notes/plot.md`; missing ones are made)
+and its content, and **Save** puts it in the open folder. If it can't be saved, the dialog says why and keeps your text. The same rules hold as for the agent's own files: names can't have `\ < > : " | ? *`, a trailing dot
 or space, or be too long or too deep, the limits of file size and number of files apply, and an uploaded file must be text (UTF-8),
 because the agent can only read text, an image (PNG, JPEG, GIF or WebP, recognised by what the file contains, not by its name;
-up to 5 MB, and it counts against the total and the number of files like any file) or a zip file (up to 10 MB, kept as it is; the agent unpacks it, see [below](#unpacking-a-zip-file)). A file is never replaced by an upload: delete the old one first.
+up to 5 MB, and it counts against the total and the number of files like any file) or a zip file (up to 10 MB, kept as it is; the agent unpacks it, see [below](#unpacking-a-zip-file)). A file is never replaced by an upload or a new file: delete the old one first.
 Files can't be changed while the agent works, pause it first. The workspace has a limit of size, file size and number of files, which your administrator can set in your [permission](administration/permissions.md#settings-of-a-permission); the line
 under the table says how much is used. The name `AGENTS.md` at the top is taken by your instructions, which the agent sees there (the file can't be written or deleted).
 
