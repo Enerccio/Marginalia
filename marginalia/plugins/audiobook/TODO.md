@@ -192,6 +192,31 @@ Tested on the author's ComfyUI (R9700, ROCm 7.2, TTS Audio Suite), seed 42 unles
   share the RAM.
 - The suite caches identical requests even with `enable_audio_cache: false` ("Using cached Higgs Audio v3 audio"): vary the text or seed when testing.
 
+## DramaBox (2026-12-26)
+
+Third engine, in ComfyUI: `DramaBoxComfyBackend` (shares `ComfySpeechBackend` with Higgs), `DramaBoxText` (the direction and the quoted speech), `EdgeTrim`.
+
+- **Tried on the real server, before the code** (26 clips made by hand with the same nodes, R9700): the settings of the node, the clip as the voice, and of the
+  plugin's directions word for word only the narrator's, "reads aloud in an even, unhurried voice" and "shouts". 3 of the 26 had nonsense before the speech, most with freely written directions ("A woman snaps angrily,"), so the directions are a fixed set.
+- **`EdgeTrim` ran over those 26 clips**: 0.5 to 4 s cut at the start, up to 1.7 s of hiss at the end. `BreathTrim` (Higgs) is not usable: it cut the last word
+  of "Wait, what?". The user listened to clips trimmed at the start by a script with nearly the same rule and heard no more noise; the cut at the end was only
+  judged by the levels.
+- **Only against the fake server**: the plugin's own requests, the word check with a new seed, long speech in several generations (240 characters each, 0.2 s
+  between them), the change of engine on one ComfyUI (`unload_models`), the mixed book.
+
+**ComfyUI 0.50.0 (updated from 0.34.0 on 2026-12-26, reported by the session that runs the server):** 18 Higgs pieces in a row had the right words (fp32, `/free`
+after each), 4 of 5 DramaBox pieces too; "snaps angrily" with seed 42 gave the same nonsense as before. Higgs ran right after DramaBox without a restart; its first
+piece then peaked at 19.4 GiB of the container's memory. Fish, the UVR/MelBand presets and image generation were not tried again. These were not requests of the plugin.
+
+Open:
+
+- A part made by the plugin on the real server: a DramaBox book, and Higgs with DramaBox for the emotional lines.
+- Whether the voices of the two engines sound like the same person from line to line, and whether 0.4 is the right intensity for the change.
+- Higgs and DramaBox in one ComfyUI in a long mixed batch of the plugin: is `unload_models` enough, or does it need two GPU locks.
+- Listen to the other directions ("says angrily", "says sadly", "whispers"...): the tests used richer wordings of most moods, so whether the plain ones are
+  acted strongly enough is not known. Also the joints of a long speech.
+- A whispered first word that is more than 25 dB below the loudest of its piece would be cut (the word check would notice it).
+
 ## Cleanup of clips on ComfyUI (2026-11-15)
 
 Done: clips have a name, a folder and versions (`ClipInfo` in the user settings, keyed by the resource uuid); a version is made with ffmpeg or with a

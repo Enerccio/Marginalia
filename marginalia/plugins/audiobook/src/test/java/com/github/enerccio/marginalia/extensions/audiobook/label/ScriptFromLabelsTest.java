@@ -326,4 +326,64 @@ class ScriptFromLabelsTest {
         assertNotEquals(build(labels, new BackendConfig(), Set.of()).joinKey(),
                 build(labels(label(2, "Jonas", Delivery.CALM, 0.4, "")), new BackendConfig(), Set.of()).joinKey(), "another speaker, another voice");
     }
+
+    private static final ScriptFromLabels.VoiceChooser CLIPS = (speaker, delivery, language) -> VoiceRef.clip(speaker);
+
+    private static BackendConfig backend(String model) {
+        BackendConfig config = new BackendConfig();
+        config.setModel(model);
+        return config;
+    }
+
+    private static List<ScriptEntry> made(String text, Map<Integer, PieceLabel> labels, BackendConfig backend, ScriptFromLabels.VoiceChooser voice,
+                                          Set<String> models, boolean emotions) {
+        return ScriptFromLabels.studio(text, PieceSplitter.split(text), labels, backend, voice, models, 1, SpokenForm.DEFAULT, emotions).segments().stream()
+                .map(com.github.enerccio.marginalia.extensions.audiobook.studio.StudioSegment::entry).toList();
+    }
+
+    @Test
+    void onDramaBoxEveryPieceIsADirectionAndQuotedSpeech() {
+        List<ScriptEntry> entries = made("It rained.\n\n\"Get out!\"", labels(new PieceLabel(1, "Marta", Delivery.ANGRY, 0.8, "[sigh] Get out!", Gender.FEMALE, null)),
+                backend(BackendConfig.MODEL_DRAMABOX), CLIPS, Set.of(), false);
+
+        assertEquals("A narrator reads in an even, unhurried voice, \"It rained.\"", entries.get(0).text());
+        assertEquals("A woman says angrily, \"Get out!\"", entries.get(1).text());
+        assertTrue(entries.stream().allMatch(e -> e.model().equals(BackendConfig.MODEL_DRAMABOX)));
+    }
+
+    @Test
+    void anotherScriptGoesFromDramaBoxToTheMultilingualModel() {
+        List<ScriptEntry> entries = made("\"\u3053\u3093\u306b\u3061\u306f\u3002\"", labels(label(0, "Marta", Delivery.ANGRY, 0.8, "")),
+                backend(BackendConfig.MODEL_DRAMABOX), CLIPS, Set.of(BackendConfig.MODEL_MULTILINGUAL), false);
+
+        assertEquals(BackendConfig.MODEL_MULTILINGUAL, entries.getFirst().model());
+        assertEquals("ja", entries.getFirst().language());
+        assertFalse(entries.getFirst().text().contains("says"), entries.getFirst().text());
+    }
+
+    @Test
+    void withABackendForTheEmotionsOnlyEmotionalSpeechOfCharactersGoesToDramaBox() {
+        String text = "It rained.\n\n\"Get out!\"\n\n\"Fine.\"\n\n\"Hm.\"\n\n\"Ha, no!\"";
+        Map<Integer, PieceLabel> labels = labels(label(0, "Narrator", Delivery.SAD, 0.9, ""), label(1, "Marta", Delivery.ANGRY, 0.8, ""),
+                label(2, "Marta", Delivery.CALM, 0.9, ""), label(3, "Marta", Delivery.SAD, 0.3, ""), label(4, "Marta", Delivery.AMUSED, 0.9, "[laugh] Ha, no!"));
+        String higgs = BackendConfig.MODEL_HIGGS;
+
+        assertEquals(List.of(higgs, BackendConfig.MODEL_DRAMABOX, higgs, higgs, higgs),
+                made(text, labels, backend(higgs), CLIPS, Set.of(), true).stream().map(ScriptEntry::model).toList(),
+                "not the narrator, a calm or faint mood, or a line with a laugh in it");
+        assertTrue(made(text, labels, backend(higgs), CLIPS, Set.of(), false).stream().allMatch(e -> e.model().equals(higgs)));
+        assertTrue(made(text, labels, backend(higgs), VOICE, Set.of(), true).stream().allMatch(e -> e.model().equals(higgs)),
+                "a voice of the other server is not there");
+    }
+
+    @Test
+    void theNumbersOfTheBackendDoNotMakeTheDramaBoxPiecesAgain() {
+        Map<Integer, PieceLabel> labels = labels(label(0, "Marta", Delivery.ANGRY, 0.8, ""));
+        BackendConfig one = backend(BackendConfig.MODEL_TURBO);
+        BackendConfig two = backend(BackendConfig.MODEL_TURBO);
+        two.setTemperature(0.4);
+        two.setCfgWeight(0.2);
+
+        assertEquals(made("\"Out!\"", labels, one, CLIPS, Set.of(), true).getFirst().key(), made("\"Out!\"", labels, two, CLIPS, Set.of(), true).getFirst().key());
+    }
 }

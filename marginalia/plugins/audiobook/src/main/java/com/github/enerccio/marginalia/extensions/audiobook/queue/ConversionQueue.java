@@ -5,6 +5,7 @@ import com.github.enerccio.marginalia.extensions.audiobook.audio.AudioKind;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Mp3Joiner;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.WavJoiner;
+import com.github.enerccio.marginalia.extensions.audiobook.label.DramaBoxText;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionJob.ScriptSource;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionJob.State;
@@ -571,7 +572,7 @@ public class ConversionQueue implements AutoCloseable {
      */
     private byte[] withinLength(SpeechBackend speaker, BackendConfig backend, SpeechRequest request, byte[] audio, BooleanSupplier stop)
             throws BackendException {
-        int words = WordMatch.count(request.text());
+        int words = WordMatch.count(said(backend.getModel(), request.text()));
         double limit = BackendConfig.maxSecondsFor(words);
         double seconds = seconds(audio, request.format());
         if (seconds <= limit) {
@@ -598,6 +599,11 @@ public class ConversionQueue implements AutoCloseable {
         AudiobookLog.get().warn("A piece of {} words is still {} s long after {} takes: the shortest is kept", words, Math.round(bestSeconds * 10) / 10.0,
                 backend.getRetries() + 1);
         return best;
+    }
+
+    /** The words of a text as they are to be heard: the text of DramaBox is a prompt, only what is quoted in it is spoken. */
+    static String said(String model, String text) {
+        return BackendConfig.MODEL_DRAMABOX.equals(model) ? DramaBoxText.speech(text) : text;
     }
 
     /** The length of a piece; 0 when it can't be read (the piece is then not checked). */
@@ -638,7 +644,7 @@ public class ConversionQueue implements AutoCloseable {
                         Made piece = take.getKey();
                         ScriptEntry entry = piece.need().entry();
                         String heard = recognizer.transcribe(take.getValue(), piece.request().format(), entry.language(), stop::getAsBoolean);
-                        double error = WordMatch.errorRate(entry.text(), heard);
+                        double error = WordMatch.errorRate(said(entry.model(), entry.text()), heard);
                         Double before = bestError.get(piece);
                         if (before == null || error < before) {
                             bestError.put(piece, error);

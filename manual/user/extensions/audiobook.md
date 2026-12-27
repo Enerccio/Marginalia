@@ -41,7 +41,7 @@ for example Higgs next to Chatterbox, where you then change the model, the addre
 | Name | The name shown in the Convert dialog. |
 | Address | The base address of the speech server, or of what forwards to it, for example `http://localhost:8004`. |
 | Api key | Sent as a bearer token if the server (or your proxy) wants one. It is stored encrypted and not shown again; type a new one to replace it, or **Remove the key**. |
-| Speech model | **Chatterbox Turbo** (English, with sound tags such as `[sigh]`, the fastest and the default), **Chatterbox** (English, with an *exaggeration* of the delivery), **Chatterbox Multilingual** (23 languages) or **Higgs Audio v3 in ComfyUI** (many languages, voices the mood of a line and sounds such as crying, panting or a moan; see [below](#higgs-audio-v3-emotions-and-sounds)). The [GPU lock](../administration/gpus.md) of the backend (or the requests before a batch) must leave this model loaded. A book that needs another model uses another backend. |
+| Speech model | **Chatterbox Turbo** (English, with sound tags such as `[sigh]`, the fastest and the default), **Chatterbox** (English, with an *exaggeration* of the delivery), **Chatterbox Multilingual** (23 languages), **DramaBox in ComfyUI** (English, strong emotions; see [below](#dramabox-acted-emotions)) or **Higgs Audio v3 in ComfyUI** (many languages, voices the mood of a line and sounds such as crying, panting or a moan; see [below](#higgs-audio-v3-emotions-and-sounds)). The [GPU lock](../administration/gpus.md) of the backend (or the requests before a batch) must leave this model loaded. A book that needs another model uses another backend. |
 | GPU lock | The [GPU lock](../administration/gpus.md) of the GPU the server runs on, when it shares it with the language model or other servers (the [Image Generator](image-generator.md)'s too): every batch and sample takes its turn on the GPU and the lock loads the speech server first. Shown only when the administrator set up GPU locks. |
 | The server is on this machine or on my network | Allows addresses of the local network. Leave it off for a server in the cloud: it then cannot be made to call your own machine. |
 | Timeout of a request | How long to wait for one piece of speech. |
@@ -51,15 +51,15 @@ for example Higgs next to Chatterbox, where you then change the model, the addre
 | Precision | Higgs only: the precision the model computes in. **fp32** (the default) is the safe choice: on an AMD card **bf16** turned pieces into gibberish, sound effects and wrong voices. bf16 needs about half the graphics memory (about 8 GB instead of 16) and is quicker where it works. |
 | Send the text of the clip to Higgs | Higgs only, experimental: the [text of the clip](#voices-and-clips) goes with it. Leave it off: in tests it changed the voice. |
 | Check the length of the pieces | On by default. A piece far longer than its text (4 s plus 0.6 s per word: the model went on talking, or made a sound instead of the words) is made again with the next seed, up to **Retries** times; the first take of a right length is kept, else the shortest. |
-| Check the words with speech recognition | Off by default; needs the [speech recognition](#speech-recognition). After each batch every piece is transcribed and compared with its text. A piece off by more than **Max. word errors (%)** of its words is made again with the next seed and checked again, up to **Retries** rounds; the take with the fewest wrong words is kept. The conversion says how many pieces were made again and how many still differ. |
-| Defaults of a segment | Temperature, CFG weight, speed and chunk size that a piece starts with (the studio can change them for one piece). Higgs uses only the temperature. |
+| Check the words with speech recognition | Off by default, on for DramaBox; needs the [speech recognition](#speech-recognition). After each batch every piece is transcribed and compared with its text. A piece off by more than **Max. word errors (%)** of its words is made again with the next seed and checked again, up to **Retries** rounds; the take with the fewest wrong words is kept. The conversion says how many pieces were made again and how many still differ. |
+| Defaults of a segment | Temperature, CFG weight, speed and chunk size that a piece starts with (the studio can change them for one piece). Higgs uses only the temperature, DramaBox none of them. |
 | Before a batch, After a batch | Requests made around each batch of parts (and each sample), inside the GPU lock. Freeing the graphics card and starting the speech server is the job of the GPU lock; see [One GPU for the model and the speech](audiobook-server.md#one-gpu-for-the-model-and-the-speech). Empty does nothing. |
 
 **Test connection** does what a batch does: it takes the GPU lock (so a speech server that is stopped is started), makes the requests before a batch, asks the server whether it is there and has a model loaded,
 and makes the requests after the batch. Without a lock or requests it only asks.
 
 A book that has pieces in another script (Japanese in an English book) sends them to the multilingual model, if you have a backend
-for it, with their language; they stay on the model of the book when you have none. A Higgs book keeps them: Higgs reads them itself, in the same voice.
+for it, with their language; they stay on the model of the book when you have none (DramaBox speaks English only and reads them badly). A Higgs book keeps them: Higgs reads them itself, in the same voice.
 
 ### Higgs Audio v3: emotions and sounds
 
@@ -83,6 +83,38 @@ With a **Higgs Audio v3 in ComfyUI** backend the labels of the language model ar
 - Higgs often goes on after the last word of a piece (a breath, the start of another sound) and the clip ends in the middle of it, which is heard as
   a short "whoosh" before the pause. With **ffmpeg** the extension cuts that tail and fades each piece out; without it the pieces stay as Higgs made them.
 - The Higgs Audio v3 model is under a **research and non-commercial licence**: an audiobook you sell needs a licence from Boson AI.
+
+### DramaBox: acted emotions
+
+**DramaBox in ComfyUI** acts a line more strongly than the other models: a shout, a sob in the voice, a trembling whisper. It speaks **English only**, and
+its address is your ComfyUI with the TTS Audio Suite nodes, as for Higgs (see [Setting up the speech server](audiobook-server.md#dramabox-in-comfyui)).
+
+- DramaBox is told in words how to speak. The extension writes a short direction before each piece and puts the text in quotation marks:
+  `A woman says angrily, "Get out."` Only what is in the quotation marks is spoken. The direction follows the speaker, the delivery and the intensity (below 0.2: just
+  *says*); you see it in the spoken text of the piece in the studio and can write your own there, which then stays as you wrote it.
+- *A man*, *A woman* or *A person* comes from the **Gender** of the [actor](#actors) that is heard, or from what the labelling says of an unnamed speaker. Set it
+  on your actors. The narrator is always read evenly.
+- There are **no sounds**: a sound tag such as a laugh is left out.
+- It needs voices made from a **clip**, of which it uses the first 10 seconds, or a voice of the suite.
+- It sometimes says something that is not in the text, mostly before the first word. **Check the words with speech recognition** is therefore on for a DramaBox
+  backend and makes such a piece again; set up the [speech recognition](#speech-recognition), without it nothing is checked.
+- Its clips begin and end with silence, a hiss or breaths. With **ffmpeg** the extension cuts them off; without it they stay.
+- A long speech is made in several shorter pieces with the same direction and joined.
+- **Licence:** the LTX-2 Community License. A company with a yearly revenue of 10 million US dollars or more needs a paid licence, what you publish has to
+  say that it is machine-generated, and you may not imitate a person without their consent. Read the licence before you publish an audiobook made with it.
+
+#### DramaBox for the emotional lines only
+
+A book can use two engines. When you have a DramaBox backend and another backend is in use, choose the DramaBox one in **Backend for emotional speech** under
+*Backend in use*. DramaBox then speaks a line when all of this is true; the backend in use reads everything else:
+
+- a character speaks it, not the narrator;
+- it has a delivery other than neutral or calm, with an intensity of 0.4 or more, so the part has to be labelled;
+- it is in Latin script and has no sound in it;
+- the voice of the speaker is a clip.
+
+Don't use it for a book in another language than English. A conversion makes all the pieces of one engine first and then those of the other, so the graphics card changes
+the model once in a batch, not at every line. Parts that are already annotated keep their engines until you annotate them again.
 
 ### Speech recognition
 
@@ -151,7 +183,9 @@ An actor can have a **tagline**, a short note of your own: the character they pl
 pick the right one. The pickers of an actor (the settings, the cast) show it under the name, and *Voices and clips* under the name in
 the list of actors. In the cast, type into an actor box to find an actor by a part of its name or of its tagline.
 
-**Preview** next to a voice (in the actor, the settings and the cast) has a few sentences spoken with it (a short one in the language of the voice for a language) and plays it; when the GPU holds something else, the GPU lock loads the speech server first. The arrow beside it offers other samples: **with sounds** (a sigh, a laugh, a gasp) for the models that voice them (Chatterbox Turbo, Higgs Audio v3), and for Higgs every **mood** of the labelling (sad, whispered, sarcastic...). When the voice is a clip, the button with the audio file plays the
+**Gender** says whether the voice is a man's or a woman's. [DramaBox](#dramabox-acted-emotions) is told with every line; the other models don't need it.
+
+**Preview** next to a voice (in the actor, the settings and the cast) has a few sentences spoken with it (a short one in the language of the voice for a language) and plays it; when the GPU holds something else, the GPU lock loads the speech server first. The arrow beside it offers other samples: **with sounds** (a sigh, a laugh, a gasp) for the models that voice them (Chatterbox Turbo, Higgs Audio v3), and for Higgs and DramaBox every **mood** of the labelling (sad, whispered, sarcastic...). When the voice is a clip, the button with the audio file plays the
 **reference clip** itself as it is stored, at once (no speech server, no GPU). The actors are listed by name.
 
 Each sample takes the GPU for itself only. The GPU stays loaded with the speech server after a sample, so the next samples come at once, until a request of the language model (or another server) needs the GPU.
@@ -329,7 +363,7 @@ piece and make the part.
   table: speaker, delivery, intensity, the spoken text and a mark for a piece you changed. While it runs a **Stop** button appears beside it and ends the request to the language model.
 - **Reasoning** shows what the language model said each time it labelled the part (the date of the run and the pieces of each request, its reasoning and its answer), so you can see why a line went to a speaker or got a delivery. **Delete the reasoning** there removes it; the labels and the audio stay.
 - Select a piece to edit its **speaker**, the **spoken text**, the **delivery**, the **intensity** (the exaggeration of the voice, for the models
-  that have one; on Higgs the delivery and the intensity are the marks such as `<|emotion:sadness|>` at the start of the spoken text, which follow them when you change them), the **language**, the **seed**, the **pause after** it. **Apply** keeps the change and **locks** the piece: a new annotation leaves a locked piece as it is.
+  that have one; on Higgs the delivery and the intensity are the marks such as `<|emotion:sadness|>` at the start of the spoken text, on DramaBox the direction before the quoted speech, which follow them when you change them), the **language**, the **seed**, the **pause after** it. **Apply** keeps the change and **locks** the piece: a new annotation leaves a locked piece as it is.
   **Unlock** gives it back to the annotation. *The request the speech server gets* shows the exact request.
 - **Hear** makes the audio of a piece (only that piece, the speech server is started for it); **Another take** makes it again with a new
   seed, and the **takes** are kept so you can choose the one you like (*Use this take and hear it*). A good voice is often a matter of
@@ -423,6 +457,6 @@ list of the *Settings* page there are two lines: **Convert to audio** (the batch
 
 - Mp3 and wav only (no opus); the loudness of the pieces is what the voices give.
 - No sound effects or ambience.
-- Two speech engines, Chatterbox and Higgs Audio v3 (in ComfyUI).
+- Three speech engines: Chatterbox, and Higgs Audio v3 and DramaBox in ComfyUI.
 - The audition of a voice outside a segment.
 - The cast is not part of a book's backup of your *actors*: a restored book keeps its cast, but names actors that must exist in your account.

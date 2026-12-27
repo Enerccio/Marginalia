@@ -29,7 +29,7 @@ import static com.github.enerccio.marginalia.extensions.audiobook.AudiobookLocal
 
 /**
  * A button that has a sample spoken with a voice and plays it, so a voice is heard before it is used, and a menu of other samples: with sounds
- * (for the models that voice them) and in a mood (Higgs Audio v3). The first sample takes a while when the GPU holds something else (the GPU lock
+ * (for the models that voice them) and in a mood (Higgs Audio v3, DramaBox). The first sample takes a while when the GPU holds something else (the GPU lock
  * loads the speech server first); the next ones are quick. The button is off until the sample is there. For a voice that is a reference clip, a
  * second button plays the clip itself as it is stored (no synthesis).
  */
@@ -130,7 +130,7 @@ public class VoicePreview extends Composite<HorizontalLayout> {
         more.removeAll();
         String model = service.sampleModel(language.get());
         boolean sounds = model != null && !Tags.forModel(model).isEmpty();
-        boolean moods = BackendConfig.MODEL_HIGGS.equals(model);
+        boolean moods = BackendConfig.inComfyUi(model);
         more.setVisible(sounds || moods);
         if (!sounds && !moods) {
             return;

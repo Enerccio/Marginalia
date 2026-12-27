@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.extensions.audiobook.ui;
 
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
+import com.github.enerccio.marginalia.extensions.audiobook.label.Gender;
 import com.github.enerccio.marginalia.extensions.audiobook.model.Actor;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
@@ -32,6 +33,7 @@ public class ActorDialog extends Dialog {
 
     private final TextField name = new TextField(T.localized(NAME));
     private final TextField tagline = new TextField(T.localized(TAGLINE));
+    private final Select<Gender> gender = new Select<>();
     private final RoleEditor role;
     private final ClipTextField clipText;
 
@@ -56,6 +58,13 @@ public class ActorDialog extends Dialog {
         tagline.setPlaceholder(T.localized(A_CHARACTER_THEY_PLAY_OR_ANY_TAG));
         HorizontalLayout names = new HorizontalLayout(name, tagline);
         names.setPadding(false);
+        names.setWrap(true);
+        gender.setLabel(T.localized(GENDER));
+        gender.setItems(Gender.values());
+        gender.setItemLabelGenerator(g -> T.localized(g == Gender.MALE ? MALE : g == Gender.FEMALE ? FEMALE : UNKNOWN));
+        gender.setHelperText(T.localized(GENDER_OF_THE_VOICE_HELP));
+        gender.setWidth("20em");
+        gender.setValue(this.actor.getGender());
         role = new RoleEditor(this.actor, new VoiceChoices(service));
         Span help = new Span(T.localized(THE_ACTOR_HELP));
         help.addClassName(CssStyles.HINT_TEXT);
@@ -65,7 +74,7 @@ public class ActorDialog extends Dialog {
         clipText.show(this.actor.getVoice());
         role.onVoiceChange(clipText::show);
 
-        VerticalLayout content = new VerticalLayout(names, help, role, clipText);
+        VerticalLayout content = new VerticalLayout(names, gender, help, role, clipText);
         content.setPadding(false);
         add(content);
 
@@ -79,6 +88,7 @@ public class ActorDialog extends Dialog {
     private void save() {
         actor.setName(name.getValue().strip().isEmpty() ? T.localized(NEW_ACTOR) : name.getValue().strip());
         actor.setTagline(tagline.getValue().strip());
+        actor.setGender(gender.getValue());
         role.read(actor);
         try {
             service.saveActor(actor);

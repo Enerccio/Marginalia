@@ -85,6 +85,21 @@ for a 16-second clip. The UVR models first did not:
 The **Fish Audio S2 Pro** engine of the suite did not work on that card: its audio came out as invalid numbers (NaN). The Higgs Audio v3 weights are under a
 research and non-commercial licence.
 
+## DramaBox in ComfyUI
+
+A backend with the speech model **DramaBox in ComfyUI** uses the same ComfyUI and the same [TTS Audio Suite](https://github.com/diodiogod/TTS-Audio-Suite) as Higgs
+(steps 1 and 2 above). What differs:
+
+- **The model** is downloaded by the suite the first time it is used (about 16 GB) and needs about 24 GB of the graphics card, so it does not fit next to
+  Higgs on a card with 32 GB. It needs a card with CUDA or ROCm.
+- **Test connection** says *the server answers* with the model when ComfyUI has the node `DramaBoxEngineNode`.
+- The extension sends its own prompt with the default settings of the node (`duration_multiplier` 1.1, `memory_mode` fast, `precision` auto) and frees the memory
+  after every generation, as for Higgs.
+- **Higgs and DramaBox on one ComfyUI**: when the engine changes, the extension has ComfyUI unload the models first. Give each backend a
+  [GPU lock](../administration/gpus.md) of its own whose release stops ComfyUI, as described [below](#one-gpu-for-the-model-and-the-speech): ComfyUI may keep
+  an unloaded model in the memory of the server.
+- The model is under the **LTX-2 Community License**, see [DramaBox](audiobook.md#dramabox-acted-emotions).
+
 ## One GPU for the model and the speech
 
 A card that holds the language model has no room for the speech model. The administrator sets up the swap once under
@@ -108,9 +123,9 @@ step of the speech lock (stop the server) and goes on. Several batches and sampl
 list, so nothing starts on a full card; and when a release step fails, the next lock is not loaded at all (the GPU may still be full) and the
 job fails with the error. The release steps all run, whatever happens to one of them.
 
-**Higgs, the speech recognition and the cleanup of clips on one ComfyUI** each get a lock of their own, all three with the same steps (unload the
+**Higgs, DramaBox, the speech recognition and the cleanup of clips on one ComfyUI** each get a lock of their own, all with the same steps (unload the
 language model, start ComfyUI; release: stop ComfyUI). ComfyUI keeps a model it unloaded in the server's memory (fp32 Higgs is about 16 GB), and loading
-the speech recognition next to it ran the server out of memory in the test; with three locks every switch restarts ComfyUI, so only one of them is ever
+the speech recognition next to it ran the server out of memory in the test; with a lock for each every switch restarts ComfyUI, so only one of them is ever
 loaded.
 
 Why *stop* the container instead of unloading the model inside the server: an unload inside the server left about 1 GB of the card taken after

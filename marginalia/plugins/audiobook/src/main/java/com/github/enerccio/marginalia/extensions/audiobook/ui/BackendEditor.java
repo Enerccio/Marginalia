@@ -44,6 +44,8 @@ public class BackendEditor extends VerticalLayout {
 
     private final AudiobookService service;
     private BackendConfig current;
+    private Runnable modelListener = () -> {
+    };
 
     private final TextField name = new TextField(T.localized(NAME));
     private final TextField baseUrl = new TextField(T.localized(ADDRESS));
@@ -68,6 +70,7 @@ public class BackendEditor extends VerticalLayout {
     private final IntegerField maxWordErrors = new IntegerField(T.localized(MAX_WORD_ERRORS));
     private final IntegerField retries = new IntegerField(T.localized(RETRIES));
     private final Checkbox sendClipText = new Checkbox(T.localized(SEND_THE_CLIP_TEXT));
+    private final Details defaultsDetails = new Details();
     private final HookListEditor before;
     private final HookListEditor after;
     private final Button test = new Button(T.localized(TEST_CONNECTION), Solid.PLUG.create(), e -> testConnection());
@@ -98,7 +101,17 @@ public class BackendEditor extends VerticalLayout {
         model.setItemLabelGenerator(BackendEditor::modelLabel);
         model.setWidth("22em");
         model.setHelperText(T.localized(THE_MODEL_THE_SERVER_IS_ASKED_TO_LOAD));
-        model.addValueChangeListener(e -> showFieldsOf(e.getValue()));
+        model.addValueChangeListener(e -> {
+            showFieldsOf(e.getValue());
+            if (e.isFromClient() && BackendConfig.MODEL_DRAMABOX.equals(e.getValue())) {
+                // it says something else now and then: the check is on unless the user turns it off
+                checkWords.setValue(true);
+            }
+            if (e.isFromClient() && current != null) {
+                current.setModel(e.getValue());
+                modelListener.run();
+            }
+        });
         test.setTooltipText(T.localized(TEST_HELP));
         local.getElement().setProperty("title", T.localized(ALLOWS_ADDRESSES_OF_THE_LOCAL_NETWORK));
         narratorVoice.setWidthFull();
@@ -145,7 +158,8 @@ public class BackendEditor extends VerticalLayout {
         checkNumbers.setWrap(true);
         HorizontalLayout defaults = new HorizontalLayout(temperature, cfgWeight, speed, chunkSize);
         defaults.setWrap(true);
-        Details defaultsDetails = new Details(T.localized(DEFAULTS_OF_A_SEGMENT), defaults);
+        defaultsDetails.setSummaryText(T.localized(DEFAULTS_OF_A_SEGMENT));
+        defaultsDetails.add(defaults);
 
         Details beforeDetails = new Details(T.localized(BEFORE_A_BATCH), before);
         Details afterDetails = new Details(T.localized(AFTER_A_BATCH), after);
@@ -161,15 +175,22 @@ public class BackendEditor extends VerticalLayout {
         addClassName(AudiobookStyles.SECTION);
     }
 
-    /** Higgs (ComfyUI) has none of the speech server's cfg weight, speed and chunk size, and its address is the one of ComfyUI. */
+    /**
+     * The models in ComfyUI have none of the speech server's cfg weight, speed and chunk size, and their address is the one of ComfyUI; DramaBox has no
+     * temperature either.
+     */
     private void showFieldsOf(String chosen) {
         boolean higgs = BackendConfig.MODEL_HIGGS.equals(chosen);
-        cfgWeight.setVisible(!higgs);
-        speed.setVisible(!higgs);
-        chunkSize.setVisible(!higgs);
+        boolean comfy = BackendConfig.inComfyUi(chosen);
+        boolean drama = BackendConfig.MODEL_DRAMABOX.equals(chosen);
+        cfgWeight.setVisible(!comfy);
+        speed.setVisible(!comfy);
+        chunkSize.setVisible(!comfy);
+        defaultsDetails.setVisible(!drama);
+        model.setHelperText(T.localized(drama ? DRAMABOX_HELP : THE_MODEL_THE_SERVER_IS_ASKED_TO_LOAD));
         precision.setVisible(higgs);
         sendClipText.setVisible(higgs);
-        baseUrl.setHelperText(T.localized(higgs ? COMFYUI_ADDRESS_HELP : BASE_ADDRESS_OF_THE_SPEECH_SERVER));
+        baseUrl.setHelperText(T.localized(comfy ? COMFYUI_ADDRESS_HELP : BASE_ADDRESS_OF_THE_SPEECH_SERVER));
     }
 
     /**
@@ -183,6 +204,11 @@ public class BackendEditor extends VerticalLayout {
                 listener.run();
             }
         });
+    }
+
+    /** Calls the listener when the user picks another model for the open backend; the model is already in it. */
+    public void onModelChange(Runnable listener) {
+        modelListener = listener;
     }
 
     /** The first field, for the focus of a dialog. */
@@ -205,6 +231,7 @@ public class BackendEditor extends VerticalLayout {
             case BackendConfig.MODEL_ORIGINAL -> T.localized(MODEL_ORIGINAL);
             case BackendConfig.MODEL_MULTILINGUAL -> T.localized(MODEL_MULTILINGUAL);
             case BackendConfig.MODEL_HIGGS -> T.localized(MODEL_HIGGS);
+            case BackendConfig.MODEL_DRAMABOX -> T.localized(MODEL_DRAMABOX);
             default -> T.localized(MODEL_TURBO);
         };
     }

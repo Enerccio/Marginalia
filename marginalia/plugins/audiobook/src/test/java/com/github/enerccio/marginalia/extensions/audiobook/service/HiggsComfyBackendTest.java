@@ -304,7 +304,7 @@ class HiggsComfyBackendTest {
     @Test
     void theEngineComputesInThePrecisionOfTheBackendFp32ByDefault() {
         SpeechRequest request = new SpeechRequest("Hello.", SpeechRequest.VoiceMode.CLONE, "m-x.wav", null, 0.5, 0.5, 0.8, 1.0, 42, "mp3", 240);
-        assertEquals("fp32", HiggsComfyBackend.workflow(request, "m", false).getAsJsonObject("engine").getAsJsonObject("inputs").get("dtype").getAsString());
+        assertEquals("fp32", HiggsComfyBackend.workflow(request, "m", false, null).getAsJsonObject("engine").getAsJsonObject("inputs").get("dtype").getAsString());
         for (var precision : com.github.enerccio.marginalia.extensions.audiobook.model.HiggsPrecision.values()) {
             assertEquals(precision.wire(), HiggsComfyBackend.workflow(request, "m", false, precision).getAsJsonObject("engine")
                     .getAsJsonObject("inputs").get("dtype").getAsString());
@@ -316,9 +316,9 @@ class HiggsComfyBackendTest {
     @Test
     void theTextOfTheClipGoesWithTheClipOnlyWhenTheRequestHasIt() {
         SpeechRequest request = new SpeechRequest("Hello.", SpeechRequest.VoiceMode.CLONE, "m-x.wav", null, 0.5, 0.5, 0.8, 1.0, 42, "mp3", 240);
-        assertEquals("", HiggsComfyBackend.workflow(request, "m", false).getAsJsonObject("voice").getAsJsonObject("inputs")
+        assertEquals("", HiggsComfyBackend.workflow(request, "m", false, null).getAsJsonObject("voice").getAsJsonObject("inputs")
                 .get("reference_text").getAsString());
-        assertEquals("I stalked toward her.", HiggsComfyBackend.workflow(request.withReferenceText(" I stalked toward her. "), "m", false)
+        assertEquals("I stalked toward her.", HiggsComfyBackend.workflow(request.withReferenceText(" I stalked toward her. "), "m", false, null)
                 .getAsJsonObject("voice").getAsJsonObject("inputs").get("reference_text").getAsString());
     }
 }

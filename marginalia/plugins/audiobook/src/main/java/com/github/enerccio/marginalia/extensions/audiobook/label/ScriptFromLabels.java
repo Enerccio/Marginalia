@@ -15,7 +15,8 @@ import java.util.regex.Pattern;
  * Makes the script of a part from its pieces and their labels. This is where the book is protected from the model: the words of a piece are the
  * words of the book, a tagged text is taken only when it is the piece plus allowed tags, and a label that is missing or odd becomes the narrator
  * reading neutrally. Who speaks a piece is the model's call, also for narration (a letter in its writer's voice). What the labelling says is turned into what the engine has: the sound tags only for the models that voice them
- * (Turbo, Higgs), the intensity into {@code exaggeration} only for the models that have one, the delivery into Higgs's emotion tokens ({@link HiggsText}).
+ * (Turbo, Higgs), the intensity into {@code exaggeration} only for the models that have one, the delivery into Higgs's emotion tokens ({@link HiggsText}) or the direction DramaBox reads
+ * ({@link DramaBoxText}). With an emotion model ({@link #emotional}) the emotional speech of a book read by another model is spoken by DramaBox.
  */
 public final class ScriptFromLabels {
 
@@ -40,6 +41,11 @@ public final class ScriptFromLabels {
         default VoiceRef choose(String speaker, Delivery delivery, String language, PieceLabel label) {
             return choose(speaker, delivery, language);
         }
+
+        /** Whether a man or a woman is heard for the speaker, for the models that are told (DramaBox). */
+        default Gender gender(String speaker, PieceLabel label) {
+            return Gender.orUnknown(label == null ? null : label.gender());
+        }
     }
 
     /**
@@ -62,6 +68,28 @@ public final class ScriptFromLabels {
     /** The same script with what the studio keeps of each segment: the words of the piece, the delivery and the intensity. */
     public static StudioScript studio(String text, List<Piece> pieces, Map<Integer, PieceLabel> labels, BackendConfig backend, VoiceChooser voice,
                                       Set<String> availableModels, int seed, SpokenForm form) {
+        return studio(text, pieces, labels, backend, voice, availableModels, seed, form, false);
+    }
+
+    /** From this intensity a speech with a mood is emotional: the model for the emotions speaks it. */
+    static final double EMOTIONAL_INTENSITY = 0.4;
+
+    /**
+     * Whether DramaBox speaks the piece in a book read by another model: direct speech of a character with a mood (not neutral or calm) that is more
+     * than a hint, in Latin script (DramaBox speaks English only), with no sound in it (DramaBox has none) and in the voice of a clip (the voices of one
+     * server are not on another).
+     */
+    static boolean emotional(Piece piece, String speaker, Delivery delivery, double intensity, boolean sound, VoiceRef voice) {
+        return piece.kind() == Piece.Kind.SPEECH && !NARRATOR.equals(speaker) && delivery != Delivery.NEUTRAL && delivery != Delivery.CALM
+                && intensity >= EMOTIONAL_INTENSITY && !sound && Languages.ofScript(piece.text()) == null
+                && voice != null && voice.kind() == VoiceRef.Kind.CLIP;
+    }
+
+    /**
+     * @param emotions whether the user has a DramaBox backend for the emotional speech of books read by another model
+     */
+    public static StudioScript studio(String text, List<Piece> pieces, Map<Integer, PieceLabel> labels, BackendConfig backend, VoiceChooser voice,
+                                      Set<String> availableModels, int seed, SpokenForm form, boolean emotions) {
         List<StudioSegment> entries = new ArrayList<>();
         // Higgs only: Turbo books keep the script (and the audio) they had
         Map<Integer, String> cues = backend.isHiggs() ? SoundCues.find(pieces, labels, Tags.HIGGS) : Map.of();
@@ -79,9 +107,15 @@ public final class ScriptFromLabels {
             } else {
                 language = null;
             }
+            Delivery delivery = label == null || label.delivery() == null ? Delivery.NEUTRAL : label.delivery();
+            VoiceRef chosen = voice.choose(speaker, delivery, language, label);
+            if (emotions && language == null && emotional(piece, speaker, delivery, intensity,
+                    cues.containsKey(piece.id()) || Tags.count(spoken(piece, label, Tags.forModel(model)), Tags.ALL) > 0, chosen)) {
+                model = BackendConfig.MODEL_DRAMABOX;
+            }
             boolean turbo = BackendConfig.MODEL_TURBO.equals(model);
             boolean higgs = BackendConfig.MODEL_HIGGS.equals(model);
-            Delivery delivery = label == null || label.delivery() == null ? Delivery.NEUTRAL : label.delivery();
+            boolean drama = BackendConfig.MODEL_DRAMABOX.equals(model);
             // on Higgs whatever the narrator reads is read plainly: no sounds, no mood (also a speech the model left to the narrator)
             boolean plain = higgs && NARRATOR.equals(speaker);
             String said = form.apply(plain ? piece.text() : withCue(spoken(piece, label, Tags.forModel(model)), higgs ? cues.get(piece.id()) : null),
@@ -89,6 +123,10 @@ public final class ScriptFromLabels {
             if (higgs && !said.isEmpty()) {
                 // Higgs voices the delivery and the sounds as tokens in the text
                 said = HiggsText.render(said, piece.kind() == Piece.Kind.SPEECH && !plain, delivery, intensity);
+            }
+            if (drama && !said.isEmpty()) {
+                // DramaBox is told in words, before the quoted speech
+                said = DramaBoxText.render(said, NARRATOR.equals(speaker), voice.gender(speaker, label), piece.kind() == Piece.Kind.SPEECH, delivery, intensity);
             }
             if (said.isEmpty()) {
                 // a scene break: nothing is read, the pause before it is longer (and none when nothing follows)
@@ -100,10 +138,13 @@ public final class ScriptFromLabels {
                 }
                 continue;
             }
-            entries.add(StudioSegment.made(new ScriptEntry(speaker, said, voice.choose(speaker, delivery, language, label), model, language,
-                    // Turbo and Higgs have no exaggeration: a constant keeps the cache from missing for a value that changes nothing
-                    turbo || higgs ? 0.5 : exaggeration(intensity), backend.getCfgWeight(), backend.getTemperature(),
-                    backend.getSpeed(), seed, backend.getChunkSize(), backend.getFormat(), pause(pieces, i)), piece.text(), delivery.name(), intensity));
+            entries.add(StudioSegment.made(new ScriptEntry(speaker, said, chosen, model, language,
+                    // Turbo, Higgs and DramaBox have no exaggeration: a constant keeps the cache from missing for a value that changes nothing
+                    turbo || higgs || drama ? 0.5 : exaggeration(intensity),
+                    // DramaBox takes none of these: the same for every backend, so that a change of theirs does not make its pieces again
+                    drama ? BackendConfig.DEFAULT_CFG_WEIGHT : backend.getCfgWeight(), drama ? BackendConfig.DEFAULT_TEMPERATURE : backend.getTemperature(),
+                    drama ? BackendConfig.DEFAULT_SPEED : backend.getSpeed(), seed, drama ? BackendConfig.DEFAULT_CHUNK_SIZE : backend.getChunkSize(),
+                    backend.getFormat(), pause(pieces, i)), piece.text(), delivery.name(), intensity));
         }
         return new StudioScript(entries, Hashes.sha256(text == null ? "" : text), StudioScript.Status.DRAFT);
     }

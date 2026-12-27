@@ -175,4 +175,12 @@ class BackendConfigTest {
         recognizer.setType(RecognizerConfig.Type.OPENAI);
         assertEquals(RecognizerConfig.DEFAULT_OPENAI_MODEL, recognizer.getModel());
     }
+
+    @Test
+    void theWordsAreCheckedByDefaultOnDramaBoxOnlyAndASavedChoiceIsKept() {
+        assertFalse(GSON.fromJson("{}", BackendConfig.class).isCheckWords());
+        assertTrue(GSON.fromJson("{\"model\": \"dramabox\"}", BackendConfig.class).isCheckWords());
+        assertFalse(GSON.fromJson("{\"model\": \"dramabox\", \"checkWords\": false}", BackendConfig.class).isCheckWords());
+        assertTrue(GSON.fromJson("{\"checkWords\": true}", BackendConfig.class).isCheckWords());
+    }
 }

@@ -203,6 +203,40 @@ public class Cast {
         return fallback;
     }
 
+    /**
+     * Whether a man or a woman is heard for a speaker, for the models that are told: what is known of an unnamed speaker whose voice is picked by it,
+     * else what the actor that is heard says of their voice, else what the label says.
+     *
+     * @param gender what the label says of the speaker, null when nothing
+     */
+    public Gender genderOf(String speaker, Gender gender, Function<String, Actor> actors) {
+        Gender said = Gender.orUnknown(gender);
+        boolean extra = isExtra(speaker);
+        if (extra && usesExtras()) {
+            CastExtra known = findExtra(speaker);
+            Gender kept = known != null && known.getGender() != Gender.UNKNOWN ? known.getGender() : said;
+            if (kept != Gender.UNKNOWN) {
+                return kept;
+            }
+        }
+        List<String> chain = new ArrayList<>();
+        if (speaker != null && !speaker.isBlank() && !NARRATOR.equalsIgnoreCase(speaker.strip())) {
+            CastMember member = extra ? null : find(speaker);
+            if (member != null) {
+                chain.add(member.getActorId());
+            }
+            chain.add(fallbackActorId);
+        }
+        chain.add(narratorActorId);
+        for (String id : chain) {
+            Actor actor = id == null ? null : actors.apply(id);
+            if (actor != null) {
+                return actor.getGender() != Gender.UNKNOWN ? actor.getGender() : said;
+            }
+        }
+        return said;
+    }
+
     /** The base voices for an unnamed speaker, best first: a child the children's (else the women's), a teenage boy the men's, else by gender. */
     private List<String> basesOf(Gender gender, Age age) {
         List<String> bases = new ArrayList<>();

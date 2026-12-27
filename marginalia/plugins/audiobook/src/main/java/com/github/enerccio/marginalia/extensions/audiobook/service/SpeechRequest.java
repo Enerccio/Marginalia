@@ -42,6 +42,10 @@ public record SpeechRequest(String text, VoiceMode voiceMode, String voice, Stri
                 config.getFormat(), config.getChunkSize());
     }
 
+    public SpeechRequest withText(String text) {
+        return new SpeechRequest(text, voiceMode, voice, language, exaggeration, cfgWeight, temperature, speed, seed, format, chunkSize, referenceText);
+    }
+
     public SpeechRequest withLanguage(String language) {
         return new SpeechRequest(text, voiceMode, voice, language, exaggeration, cfgWeight, temperature, speed, seed, format, chunkSize, referenceText);
     }

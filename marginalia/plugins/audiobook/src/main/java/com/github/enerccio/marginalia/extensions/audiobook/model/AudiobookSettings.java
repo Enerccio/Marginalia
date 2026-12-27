@@ -12,6 +12,8 @@ public class AudiobookSettings {
 
     private List<BackendConfig> backends = new ArrayList<>();
     private String selectedBackendId;
+    /** The DramaBox backend that speaks the emotional speech of the books read by another backend; null: none, one backend reads all. */
+    private String emotionBackendId;
     /** The id of the {@link AutoMode} for the books that neither they nor a folder say (the user level of the inherited setting). */
     private String autoMode;
     /** The labelling instruction of the user (a template, see {@code LabelPrompt}), the user level of the inherited setting; blank: the built-in one. */
@@ -48,6 +50,14 @@ public class AudiobookSettings {
 
     public void setSelectedBackendId(String selectedBackendId) {
         this.selectedBackendId = selectedBackendId;
+    }
+
+    public String getEmotionBackendId() {
+        return emotionBackendId;
+    }
+
+    public void setEmotionBackendId(String emotionBackendId) {
+        this.emotionBackendId = emotionBackendId;
     }
 
     /** The loudness of an audiobook (EBU R128) that players and the platforms aim at: speech at about -18 LUFS. */

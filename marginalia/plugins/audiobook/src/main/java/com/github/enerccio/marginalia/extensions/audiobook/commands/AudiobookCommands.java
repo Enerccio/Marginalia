@@ -101,6 +101,10 @@ public class AudiobookCommands {
         result.addProperty("book", book.getName());
         result.addProperty("parts", parts.size());
         result.addProperty("backend", backend == null ? null : backend.getName() + " (" + backend.getModel() + ")");
+        BackendConfig emotions = backend == null || backend.isDramaBox() ? null : service.emotionBackend();
+        if (emotions != null) {
+            result.addProperty("emotionBackend", emotions.getName() + " (" + emotions.getModel() + ")");
+        }
         result.addProperty("narrator", backend != null && (hasNarrator(cast, settings) || hasText(backend.getNarratorVoice())));
         result.addProperty("auto", service.autoModeOf(book).id());
 

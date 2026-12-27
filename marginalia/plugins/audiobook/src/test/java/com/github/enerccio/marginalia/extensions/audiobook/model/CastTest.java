@@ -267,4 +267,16 @@ class CastTest {
         assertEquals(1, settings.getActors().size());
         assertEquals("b", settings.findActor(one.getId()).getName());
     }
+
+    @Test
+    void theVoiceThatIsHeardSaysWhetherItIsAManOrAWoman() {
+        Cast cast = cast();
+        actors.get("marta").setGender(Gender.FEMALE);
+        actors.get("stranger").setGender(Gender.MALE);
+
+        assertEquals(Gender.FEMALE, cast.genderOf("Mrs Kovar", Gender.MALE, actors::get), "the actor before the label");
+        assertEquals(Gender.UNKNOWN, cast.genderOf("Tom\u00e1\u0161 Nov\u00e1k", null, actors::get));
+        assertEquals(Gender.FEMALE, cast.genderOf("Tom\u00e1\u0161 Nov\u00e1k", Gender.FEMALE, actors::get), "the actor says nothing: the label");
+        assertEquals(Gender.MALE, cast.genderOf("Somebody", null, actors::get), "the fallback voice is heard");
+    }
 }

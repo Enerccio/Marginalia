@@ -51,6 +51,8 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
     public static final String MODEL_ORIGINAL = "Chatterbox (English, exaggeration)";
     public static final String MODEL_MULTILINGUAL = "Chatterbox Multilingual (23 languages)";
     public static final String MODEL_HIGGS = "Higgs Audio v3 in ComfyUI (emotions, sounds; non-commercial license)";
+    public static final String MODEL_DRAMABOX = "DramaBox in ComfyUI (strong emotions; English only; LTX-2 Community License)";
+    public static final String DRAMABOX_HELP = "DramaBox speaks English only. It says something else than the text now and then, so keep the check of the words on; it needs the speech recognition below.";
     public static final String COMFYUI_ADDRESS_HELP = "The address of ComfyUI with the TTS Audio Suite nodes, for example http://gpu-server:8188";
     public static final String THE_MODEL_THE_SERVER_IS_ASKED_TO_LOAD = "The model the requests before a batch have to leave loaded; a book that needs another one picks another backend";
     public static final String THE_SERVER_IS_LOCAL = "The server is on this machine or on my network";
@@ -307,6 +309,8 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
 
     public static final String BACKEND_IN_USE = "Backend in use";
     public static final String BACKEND_IN_USE_HELP = "The speech server your conversions use. A shared one belongs to the administrator; its address and keys are not shown to you.";
+    public static final String BACKEND_FOR_EMOTIONS = "Backend for emotional speech";
+    public static final String BACKEND_FOR_EMOTIONS_HELP = "For books in English: this DramaBox backend speaks the lines of the characters that are said with a clear emotion, the backend in use reads the rest. Only for voices made from a clip. The pieces of a conversion are made one backend after the other.";
     public static final String SHARED_MARK = " (shared)";
     public static final String OWN_SPEECH_SERVERS_ARE_OFF = "The administrator does not let users use speech servers of their own. The ones you added before are kept and are not used.";
     public static final String SHARED_SPEECH_SERVERS = "Shared speech servers";
@@ -427,6 +431,7 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
     public static final String MALE = "Male";
     public static final String FEMALE = "Female";
     public static final String UNKNOWN = "Unknown";
+    public static final String GENDER_OF_THE_VOICE_HELP = "Whether the voice is a man's or a woman's. DramaBox is told with every line; the other models don't need it.";
     public static final String CHILD = "Child";
     public static final String TEENAGER = "Teenager";
     public static final String ADULT = "Adult";
@@ -610,6 +615,22 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
         de(MODEL_HIGGS, "Higgs Audio v3 in ComfyUI (Emotionen, Geräusche; nicht-kommerzielle Lizenz)");
         ko(MODEL_HIGGS, "ComfyUI의 Higgs Audio v3 (감정, 소리; 비상업용 라이선스)");
         it(MODEL_HIGGS, "Higgs Audio v3 in ComfyUI (emozioni, suoni; licenza non commerciale)");
+
+        ja(MODEL_DRAMABOX, "ComfyUI の DramaBox (強い感情。英語のみ。LTX-2 Community License)");
+        zh(MODEL_DRAMABOX, "ComfyUI 中的 DramaBox（强烈情感；仅限英语；LTX-2 Community License）");
+        fr(MODEL_DRAMABOX, "DramaBox dans ComfyUI (émotions fortes ; anglais uniquement ; LTX-2 Community License)");
+        es(MODEL_DRAMABOX, "DramaBox en ComfyUI (emociones intensas; solo inglés; LTX-2 Community License)");
+        de(MODEL_DRAMABOX, "DramaBox in ComfyUI (starke Emotionen; nur Englisch; LTX-2 Community License)");
+        ko(MODEL_DRAMABOX, "ComfyUI의 DramaBox (강한 감정, 영어 전용, LTX-2 Community License)");
+        it(MODEL_DRAMABOX, "DramaBox in ComfyUI (emozioni forti; solo inglese; LTX-2 Community License)");
+
+        ja(DRAMABOX_HELP, "DramaBox が話せるのは英語だけです。ときどきテキストと違うことを話すため、単語の確認をオンにしておいてください。確認には音声認識の設定が必要です。");
+        zh(DRAMABOX_HELP, "DramaBox 只会说英语。它偶尔会说出与文本不同的内容，因此请保持单词检查开启；该检查需要设置语音识别。");
+        fr(DRAMABOX_HELP, "DramaBox ne parle qu'anglais. Il dit parfois autre chose que le texte : laissez activée la vérification des mots, qui a besoin de la reconnaissance vocale.");
+        es(DRAMABOX_HELP, "DramaBox solo habla inglés. A veces dice algo distinto del texto, así que deja activada la comprobación de las palabras, que necesita el reconocimiento de voz.");
+        de(DRAMABOX_HELP, "DramaBox spricht nur Englisch. Es sagt ab und zu etwas anderes als den Text, lass die Prüfung der Wörter also an; sie braucht die Spracherkennung.");
+        ko(DRAMABOX_HELP, "DramaBox는 영어만 말합니다. 가끔 텍스트와 다른 말을 하므로 단어 확인을 켜 두세요. 이 확인에는 음성 인식 설정이 필요합니다.");
+        it(DRAMABOX_HELP, "DramaBox parla solo inglese. Ogni tanto dice qualcosa di diverso dal testo: lascia attivo il controllo delle parole, che ha bisogno del riconoscimento vocale.");
 
         ja(COMFYUI_ADDRESS_HELP, "TTS Audio Suite のノードがある ComfyUI のアドレス。例: http://gpu-server:8188");
         zh(COMFYUI_ADDRESS_HELP, "装有 TTS Audio Suite 节点的 ComfyUI 地址，例如 http://gpu-server:8188");
@@ -2554,6 +2575,22 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
         ko(BACKEND_IN_USE_HELP, "변환에 사용하는 음성 서버. 공유 서버는 관리자의 것이며, 주소와 키는 표시되지 않습니다.");
         it(BACKEND_IN_USE_HELP, "Il server vocale che usano le tue conversioni. Uno condiviso appartiene all'amministratore; il suo indirizzo e le sue chiavi non ti vengono mostrati.");
 
+        ja(BACKEND_FOR_EMOTIONS, "感情的なセリフ用のバックエンド");
+        zh(BACKEND_FOR_EMOTIONS, "用于情感对白的后端");
+        fr(BACKEND_FOR_EMOTIONS, "Moteur pour les répliques chargées d'émotion");
+        es(BACKEND_FOR_EMOTIONS, "Backend para el diálogo emocional");
+        de(BACKEND_FOR_EMOTIONS, "Backend für emotionale Rede");
+        ko(BACKEND_FOR_EMOTIONS, "감정적인 대사용 백엔드");
+        it(BACKEND_FOR_EMOTIONS, "Backend per i dialoghi emotivi");
+
+        ja(BACKEND_FOR_EMOTIONS_HELP, "英語の本向け: はっきりした感情のある登場人物のセリフをこの DramaBox バックエンドが話し、残りは使用中のバックエンドが読みます。クリップから作った声だけが対象です。変換ではバックエンドごとにまとめて音声を作ります。");
+        zh(BACKEND_FOR_EMOTIONS_HELP, "适用于英语书籍：由此 DramaBox 后端说出人物带有明显情感的台词，其余内容由使用中的后端朗读。仅适用于用片段制作的声音。转换时会按后端依次生成各个片段。");
+        fr(BACKEND_FOR_EMOTIONS_HELP, "Pour les livres en anglais : ce moteur DramaBox dit les répliques des personnages marquées par une émotion nette, le moteur utilisé lit le reste. Seulement pour les voix faites à partir d'un extrait. Les morceaux d'une conversion sont faits un moteur après l'autre.");
+        es(BACKEND_FOR_EMOTIONS_HELP, "Para libros en inglés: este backend de DramaBox dice las frases de los personajes con una emoción clara y el backend en uso lee el resto. Solo para voces hechas a partir de un clip. Los fragmentos de una conversión se hacen un backend tras otro.");
+        de(BACKEND_FOR_EMOTIONS_HELP, "Für Bücher auf Englisch: Dieses DramaBox-Backend spricht die Sätze der Figuren mit einer deutlichen Emotion, das verwendete Backend liest den Rest. Nur für Stimmen aus einem Clip. Die Teile einer Umwandlung werden ein Backend nach dem anderen gemacht.");
+        ko(BACKEND_FOR_EMOTIONS_HELP, "영어 책용: 이 DramaBox 백엔드가 뚜렷한 감정이 담긴 등장인물의 대사를 말하고, 나머지는 사용 중인 백엔드가 읽습니다. 클립으로 만든 목소리에만 쓰입니다. 변환할 때는 백엔드별로 차례대로 만듭니다.");
+        it(BACKEND_FOR_EMOTIONS_HELP, "Per i libri in inglese: questo backend DramaBox dice le battute dei personaggi con un'emozione chiara, il backend in uso legge il resto. Solo per le voci fatte da una clip. I pezzi di una conversione sono fatti un backend dopo l'altro.");
+
         ja(SHARED_MARK, "（共有）");
         zh(SHARED_MARK, "（共享）");
         fr(SHARED_MARK, " (partagé)");
@@ -3545,6 +3582,14 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
         de(UNKNOWN, "Unbekannt");
         ko(UNKNOWN, "알 수 없음");
         it(UNKNOWN, "Sconosciuto");
+
+        ja(GENDER_OF_THE_VOICE_HELP, "男性の声か女性の声か。DramaBox には各セリフで伝えます。ほかのモデルには必要ありません。");
+        zh(GENDER_OF_THE_VOICE_HELP, "声音是男声还是女声。DramaBox 的每句台词都会附上此信息；其他模型不需要。");
+        fr(GENDER_OF_THE_VOICE_HELP, "Si la voix est celle d'un homme ou d'une femme. DramaBox le reçoit avec chaque réplique ; les autres modèles n'en ont pas besoin.");
+        es(GENDER_OF_THE_VOICE_HELP, "Si la voz es de hombre o de mujer. DramaBox lo recibe con cada frase; los demás modelos no lo necesitan.");
+        de(GENDER_OF_THE_VOICE_HELP, "Ob die Stimme die eines Mannes oder einer Frau ist. DramaBox bekommt es mit jedem Satz gesagt; die anderen Modelle brauchen es nicht.");
+        ko(GENDER_OF_THE_VOICE_HELP, "남성 목소리인지 여성 목소리인지. DramaBox에는 대사마다 전달되며, 다른 모델에는 필요하지 않습니다.");
+        it(GENDER_OF_THE_VOICE_HELP, "Se la voce è di un uomo o di una donna. DramaBox lo riceve con ogni battuta; gli altri modelli non ne hanno bisogno.");
 
         ja(CHILD, "子ども");
         zh(CHILD, "儿童");

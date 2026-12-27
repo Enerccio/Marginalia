@@ -892,7 +892,8 @@ public class AudiobookService {
     /** The backend for the settings of a server; its key is opened here. */
     public SpeechBackend createBackend(BackendConfig config) {
         String key = config.getProtectedApiKey() == null ? null : reveal(config.getProtectedApiKey());
-        return config.isHiggs() ? new HiggsComfyBackend(config, key) : new ChatterboxBackend(config, key);
+        return config.isHiggs() ? new HiggsComfyBackend(config, key)
+                : config.isDramaBox() ? new DramaBoxComfyBackend(config, key) : new ChatterboxBackend(config, key);
     }
 
     /**
@@ -1119,6 +1120,9 @@ public class AudiobookService {
         if (BackendConfig.MODEL_HIGGS.equals(model)) {
             return HiggsText.render(text, true, mood == null ? Delivery.NEUTRAL : mood, SAMPLE_MOOD_INTENSITY);
         }
+        if (BackendConfig.MODEL_DRAMABOX.equals(model)) {
+            return DramaBoxText.render(text, false, Gender.UNKNOWN, true, mood == null ? Delivery.NEUTRAL : mood, SAMPLE_MOOD_INTENSITY);
+        }
         return Tags.forModel(model).isEmpty() ? Tags.strip(text) : text;
     }
 
@@ -1326,7 +1330,16 @@ public class AudiobookService {
         if (picked != null && picked.getModel().equals(model)) {
             return picked;
         }
+        if (BackendConfig.MODEL_DRAMABOX.equals(model) && emotionBackend() != null) {
+            return emotionBackend();
+        }
         return backends().stream().filter(b -> b.getModel().equals(model)).findFirst().orElse(null);
+    }
+
+    /** The DramaBox backend the user picked for the emotional speech of books read by another backend, null for none (or when it is gone). */
+    public BackendConfig emotionBackend() {
+        BackendConfig picked = findBackend(getSettings().getEmotionBackendId());
+        return picked != null && picked.isDramaBox() ? picked : null;
     }
 
     /** The parts of the active branch of the book that have text, in order: what {@link #convert} counts. */
@@ -1599,6 +1612,11 @@ public class AudiobookService {
         return castOf(manuscript).voice(speaker, delivery, language, null, null, manuscript.getUuid(), settings::findActor, own, shiftable());
     }
 
+    /** Whether a man or a woman is heard for a speaker of the book, for the models that are told. */
+    public Gender genderFor(Manuscript manuscript, String speaker) {
+        return castOf(manuscript).genderOf(speaker, null, getSettings()::findActor);
+    }
+
     /** The voice an unnamed speaker of the cast gets (for the cast window: hearing the speaker), null when no actor has a voice for them. */
     public VoiceRef extraVoice(Manuscript manuscript, Cast cast, CastExtra extra) {
         return cast.voice(extra.getName(), Delivery.NEUTRAL.name(), null, extra.getGender(), extra.getAge(), manuscript.getUuid(),
@@ -1779,7 +1797,9 @@ public class AudiobookService {
                 clip ? clipName.apply(entry.voice().id()) : entry.voice().id(), entry.language(), entry.exaggeration(), entry.cfgWeight(),
                 entry.temperature(), entry.speed(), entry.seed(), entry.format(), entry.chunkSize());
         return new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(com.google.gson.JsonParser.parseString(
-                BackendConfig.MODEL_HIGGS.equals(entry.model()) ? HiggsComfyBackend.workflowOf(request) : ChatterboxBackend.bodyOf(request, entry.model())));
+                BackendConfig.MODEL_HIGGS.equals(entry.model()) ? HiggsComfyBackend.workflowOf(request)
+                        : BackendConfig.MODEL_DRAMABOX.equals(entry.model()) ? DramaBoxComfyBackend.workflowOf(request)
+                        : ChatterboxBackend.bodyOf(request, entry.model())));
     }
 
     /** The names of the characters the book tells: the point of view and the present characters of its parts. */
@@ -1931,8 +1951,13 @@ public class AudiobookService {
                     }
                     return cast.voice(speaker, delivery.name(), language, gender, age, bookId, actors, narrator, shiftable);
                 }
+
+                @Override
+                public Gender gender(String speaker, PieceLabel label) {
+                    return cast.genderOf(speaker, label == null ? null : label.gender(), actors);
+                }
             };
-            fresh = ScriptFromLabels.studio(text, pieces, labels, backend, chooser, models, SEED, form);
+            fresh = ScriptFromLabels.studio(text, pieces, labels, backend, chooser, models, SEED, form, !backend.isDramaBox() && emotionBackend() != null);
             if (learned[0]) {
                 keepExtras(bookId, cast);
             }

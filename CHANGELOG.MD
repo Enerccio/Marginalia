@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   be changed later without loading the chat again. **Start over** deletes all the turn details to convert the chat again.
 - **Export to Markdown** in the export menu of a lorebook: one readable `.md` file with its entries and, if you want, its sub lorebooks.
   A content rating limit leaves out the lorebooks, entries and sections rated above it. Plugins: `LorebookService.exportToMarkdown`.
+- **Audiobook**: **DramaBox** in ComfyUI as a third speech engine (English only, strong emotions, LTX-2 Community License), for a whole
+  book or only for the emotional lines of a book another engine reads (**Backend for emotional speech**); actors can have a gender.
 - **New text file** in the workspace of an agent: write a file for the agent, its name and content, without uploading one.
 
 ### Changed

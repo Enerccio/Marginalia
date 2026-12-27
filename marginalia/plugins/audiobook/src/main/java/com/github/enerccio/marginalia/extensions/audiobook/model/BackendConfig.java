@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One speech server (Chatterbox-TTS-Server, or ComfyUI for Higgs Audio v3) with the requests that make room for it on the GPU. Kept in the settings of the user; the api
+ * One speech server (Chatterbox-TTS-Server, or ComfyUI for Higgs Audio v3 and DramaBox) with the requests that make room for it on the GPU. Kept in the settings of the user; the api
  * key is stored protected ({@code InferenceServices.protectSecret}), never in plain text. One backend is one model: a book that needs
  * another model (a language Turbo can't read) picks another backend, whose start requests load that model.
  */
@@ -23,7 +23,10 @@ public class BackendConfig implements Cloneable {
      */
     public static final String MODEL_HIGGS = "higgs-audio-v3";
 
-    public static final List<String> MODELS = List.of(MODEL_TURBO, MODEL_ORIGINAL, MODEL_MULTILINGUAL, MODEL_HIGGS);
+    /** DramaBox in ComfyUI (the same nodes): English only, the delivery is a direction before the quoted speech ({@code DramaBoxText}). */
+    public static final String MODEL_DRAMABOX = "dramabox";
+
+    public static final List<String> MODELS = List.of(MODEL_TURBO, MODEL_ORIGINAL, MODEL_MULTILINGUAL, MODEL_HIGGS, MODEL_DRAMABOX);
     /** Mp3 (joined without decoding, see {@code Mp3Joiner}) or wav (lossless, see {@code WavJoiner}); opus can't be joined. */
     public static final List<String> FORMATS = List.of("mp3", "wav");
 
@@ -59,8 +62,11 @@ public class BackendConfig implements Cloneable {
     private HiggsPrecision precision;
     /** Remake a piece that is far longer than its text (the model went on babbling): see {@link #maxSecondsFor}. Null: on. */
     private Boolean checkLength;
-    /** After the batch, transcribe every piece with the speech recognition of the settings and remake the ones whose words are off. */
-    private boolean checkWords;
+    /**
+     * After the batch, transcribe every piece with the speech recognition of the settings and remake the ones whose words are off. Null: on for DramaBox
+     * (it put nonsense before the speech in 3 of 26 test pieces), off for the others.
+     */
+    private Boolean checkWords;
     /** The share of words a transcription may get wrong before the piece is made again, in percent. */
     private int maxWordErrorPercent = DEFAULT_MAX_WORD_ERROR_PERCENT;
     /** How often a piece that failed a check is made again, each time with the next seed. */
@@ -144,6 +150,16 @@ public class BackendConfig implements Cloneable {
     /** True when the server is a ComfyUI with Higgs Audio v3, not a Chatterbox-TTS-Server. */
     public boolean isHiggs() {
         return MODEL_HIGGS.equals(getModel());
+    }
+
+    /** True when the server is a ComfyUI with DramaBox. */
+    public boolean isDramaBox() {
+        return MODEL_DRAMABOX.equals(getModel());
+    }
+
+    /** Whether the model runs in ComfyUI (the address is the one of ComfyUI). */
+    public static boolean inComfyUi(String model) {
+        return MODEL_HIGGS.equals(model) || MODEL_DRAMABOX.equals(model);
     }
 
     /** The uuid of the GPU lock, null for none. */
@@ -287,7 +303,7 @@ public class BackendConfig implements Cloneable {
     }
 
     public boolean isCheckWords() {
-        return checkWords;
+        return checkWords == null ? isDramaBox() : checkWords;
     }
 
     public void setCheckWords(boolean checkWords) {

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.audiobook.script;
 
+import com.github.enerccio.marginalia.extensions.audiobook.label.DramaBoxText;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
 
 import com.github.enerccio.marginalia.extensions.audiobook.studio.StudioScript;
@@ -56,8 +57,12 @@ public final class ScriptBuilder {
                 }
                 continue;
             }
-            segments.add(StudioSegment.made(new ScriptEntry("Narrator", said, narrator, defaults.getModel(), null, 0.5, defaults.getCfgWeight(),
-                    defaults.getTemperature(), defaults.getSpeed(), seed, defaults.getChunkSize(), defaults.getFormat(),
+            // DramaBox reads a direction before the quoted text, and none of the numbers (the same for every backend, see ScriptFromLabels)
+            boolean drama = defaults.isDramaBox();
+            segments.add(StudioSegment.made(new ScriptEntry("Narrator", drama ? DramaBoxText.render(said, true, null, false, null, 0) : said, narrator,
+                    defaults.getModel(), null, 0.5, drama ? BackendConfig.DEFAULT_CFG_WEIGHT : defaults.getCfgWeight(),
+                    drama ? BackendConfig.DEFAULT_TEMPERATURE : defaults.getTemperature(), drama ? BackendConfig.DEFAULT_SPEED : defaults.getSpeed(), seed,
+                    drama ? BackendConfig.DEFAULT_CHUNK_SIZE : defaults.getChunkSize(), defaults.getFormat(),
                     heading ? PAUSE_AFTER_HEADING : PAUSE_AFTER_PARAGRAPH), words, "NEUTRAL", 0.5));
         }
         if (!segments.isEmpty()) {

@@ -50,6 +50,7 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
     private List<BackendConfig> backends = new ArrayList<>();
     private BackendConfig current;
     private boolean binding;
+    private boolean emotionsFilled;
 
     private final Select<BackendConfig> picker = new Select<>();
     private final Button addButton = new Button(Solid.PLUS.create(), e -> addBackend());
@@ -71,6 +72,7 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
     private final RecognizerEditor recognizer;
     private final CleanupEditor cleanup;
     private final Select<BackendConfig> inUse = new Select<>();
+    private final Select<BackendConfig> emotions = new Select<>();
     private final Span ownDisabled = new Span(T.localized(OWN_SPEECH_SERVERS_ARE_OFF));
 
     public AudiobookSettingsForm(AudiobookService service) {
@@ -104,6 +106,7 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
                 }
             }
         });
+        editor.onModelChange(this::refreshInUse);
         addButton.setThemeName("tertiary icon");
         addButton.setTooltipText(T.localized(ADD_A_BACKEND));
         deleteButton.setThemeName("tertiary icon");
@@ -176,12 +179,20 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
         inUse.setWidth("24em");
         inUse.setHelperText(T.localized(BACKEND_IN_USE_HELP));
 
+        emotions.setLabel(T.localized(BACKEND_FOR_EMOTIONS));
+        emotions.setItemLabelGenerator(b -> b == null ? T.localized(NOT_SET) : inUse.getItemLabelGenerator().apply(b));
+        emotions.setEmptySelectionAllowed(true);
+        emotions.setEmptySelectionCaption(T.localized(NOT_SET));
+        emotions.setWidth("24em");
+        emotions.setHelperText(T.localized(BACKEND_FOR_EMOTIONS_HELP));
+        inUse.addValueChangeListener(e -> showEmotions());
+
         ownDisabled.addClassName(CssStyles.HINT_TEXT);
         ownSection.setPadding(false);
         ownSection.setSpacing(true);
         ownSection.add(bar, editor);
 
-        add(help, inUse, ownSection, ownDisabled, actorSection, recognizer, cleanup, autoSection, normalizeSection, labelSection);
+        add(help, inUse, emotions, ownSection, ownDisabled, actorSection, recognizer, cleanup, autoSection, normalizeSection, labelSection);
         if (service.isAdmin()) {
             add(sharedSection(), storageSection());
         }
@@ -231,6 +242,7 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
     @Override
     public void refresh() {
         AudiobookSettings settings = service.getSettings();
+        emotionsFilled = false;
         backends = new ArrayList<>(settings.getBackends());
         boolean own = service.usersMayAddOwn();
         ownSection.setVisible(own);
@@ -266,6 +278,19 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
         inUse.setItems(BackendConfig.byName(items));
         BackendConfig value = items.stream().filter(b -> b.getId().equals(keptId)).findFirst().orElse(items.stream().findFirst().orElse(null));
         inUse.setValue(value);
+
+        // the DramaBox backends; one that was picked stays picked while the user edits the list
+        String emotionId = emotionsFilled ? (emotions.getValue() == null ? null : emotions.getValue().getId()) : service.getSettings().getEmotionBackendId();
+        List<BackendConfig> able = items.stream().filter(BackendConfig::isDramaBox).toList();
+        emotions.setItems(BackendConfig.byName(able));
+        emotions.setValue(able.stream().filter(b -> b.getId().equals(emotionId)).findFirst().orElse(null));
+        emotionsFilled = true;
+        showEmotions();
+    }
+
+    /** The box is for a book that another model reads, and needs a DramaBox backend. */
+    private void showEmotions() {
+        emotions.setVisible(emotions.getListDataView().getItemCount() > 0 && inUse.getValue() != null && !inUse.getValue().isDramaBox());
     }
 
     /** Fills the box of the actors; the pick stays when the actor still exists. */
@@ -326,6 +351,7 @@ public class AudiobookSettingsForm extends VerticalLayout implements UserSetting
         stored.setNormalizeLoudness(normalize.getValue());
         stored.setTargetLufs(targetLufs.getValue());
         stored.setSelectedBackendId(inUse.getValue() == null ? null : inUse.getValue().getId());
+        stored.setEmotionBackendId(emotions.getValue() == null ? null : emotions.getValue().getId());
         stored.setRecognizer(recognizer.commit());
         stored.setCleanup(cleanup.commit());
         return stored;

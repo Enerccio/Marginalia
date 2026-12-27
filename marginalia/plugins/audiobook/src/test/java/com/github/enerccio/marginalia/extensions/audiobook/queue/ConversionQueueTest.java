@@ -949,4 +949,44 @@ class ConversionQueueTest {
         }
         queue = null;
     }
+
+    @Test
+    void theWordsOfADramaBoxPieceAreTheQuotedOnesAndNonsenseGetsANewSeed() throws Exception {
+        byte[] nonsense = tone();
+        byte[] right = tone16();
+        Map<byte[], String> heard = new IdentityHashMap<>();
+        heard.put(nonsense, "Don't blah blah gonna wanna the rain fell on the roof");
+        heard.put(right, "The rain fell on the roof.");
+        audioOf = request -> request.seed() == 42 ? nonsense : right;
+        configure = config -> config.setCheckLength(false);
+        checker = hearing(heard, new CopyOnWriteArrayList<>());
+        queue(Set.of(BackendConfig.MODEL_DRAMABOX));
+
+        ConversionJob.Snapshot done = finished(queue.submit("p1", "Part 1", () -> script("The rain fell on the roof.", BackendConfig.MODEL_DRAMABOX)));
+
+        assertEquals(State.DONE, done.state(), done.message());
+        assertEquals("A narrator reads in an even, unhurried voice, \"The rain fell on the roof.\"", spoken.getFirst().text());
+        assertEquals(List.of(42, 43), spoken.stream().map(SpeechRequest::seed).toList(), "checked without being switched on, the direction is no missing word");
+        assertSame(right, segments.values().iterator().next());
+    }
+
+    @Test
+    void thePiecesOfTwoEnginesAreMadeOneEngineAfterTheOtherAndJoinedInTheOrderOfTheText() throws Exception {
+        configure = config -> {
+            config.setCheckLength(false);
+            config.setCheckWords(false);
+        };
+        queue(Set.of(BackendConfig.MODEL_HIGGS, BackendConfig.MODEL_DRAMABOX));
+        PartScript a = script("One.\n\nThree.", BackendConfig.MODEL_HIGGS);
+        PartScript b = script("Two.\n\nFour.", BackendConfig.MODEL_DRAMABOX);
+        PartScript mixed = new PartScript(List.of(a.entries().get(0), b.entries().get(0), a.entries().get(1), b.entries().get(1)), a.sourceHash(), Set.of());
+
+        ConversionJob.Snapshot done = finished(queue.submit("p1", "Part 1", () -> mixed));
+
+        assertEquals(State.DONE, done.state(), done.message());
+        assertEquals(List.of(BackendConfig.MODEL_HIGGS, BackendConfig.MODEL_DRAMABOX), batches);
+        assertEquals(List.of("One.", "Three.", "Two.", "Four."),
+                spoken.stream().map(r -> com.github.enerccio.marginalia.extensions.audiobook.label.DramaBoxText.speech(r.text())).toList());
+        assertEquals(new AudioStore.PartAudio(mixed.joinKey(), mixed.sourceHash()), parts.get("p1"));
+    }
 }

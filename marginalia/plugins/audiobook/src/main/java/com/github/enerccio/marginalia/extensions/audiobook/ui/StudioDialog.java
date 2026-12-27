@@ -7,6 +7,7 @@ import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.AudioKind;
 import com.github.enerccio.marginalia.extensions.audiobook.label.Delivery;
+import com.github.enerccio.marginalia.extensions.audiobook.label.DramaBoxText;
 import com.github.enerccio.marginalia.extensions.audiobook.label.HiggsText;
 import com.github.enerccio.marginalia.extensions.audiobook.label.ScriptFromLabels;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
@@ -392,13 +393,14 @@ public class StudioDialog extends Dialog {
         boolean turbo = BackendConfig.MODEL_TURBO.equals(entry.model());
         boolean higgs = BackendConfig.MODEL_HIGGS.equals(entry.model());
         // the intensity of a model that has an exaggeration moves it, unless it was set by hand in the same go
-        if (newIntensity != old.intensity() && entry.exaggeration() == old.entry().exaggeration() && !turbo && !higgs) {
+        if (newIntensity != old.intensity() && entry.exaggeration() == old.entry().exaggeration() && !turbo && !BackendConfig.inComfyUi(entry.model())) {
             entry = withExaggeration(entry, ScriptFromLabels.exaggeration(newIntensity));
         }
         // on Higgs the delivery is the tokens at the start of the text: they follow the delivery, unless the text was changed by hand in the same go
         if (higgs && (!newDelivery.name().equals(old.delivery()) || newIntensity != old.intensity()) && entry.text().equals(old.entry().text())) {
             entry = withText(entry, HiggsText.withDelivery(entry.text(), newDelivery, newIntensity));
         }
+        entry = forDramaBox(old, entry, newDelivery, newIntensity);
         // another delivery asks the cast for the voice of that mood, unless the voice was set by hand in the same go
         if (!newDelivery.name().equals(old.delivery()) && entry.voice().equals(old.entry().voice())) {
             entry = withVoice(entry, service.voiceFor(manuscript, service.selectedBackend(), entry.speaker(), newDelivery.name(), entry.language()));
@@ -413,6 +415,30 @@ public class StudioDialog extends Dialog {
         if (changed != old) {
             store(changed);
         }
+    }
+
+    /**
+     * The text of a segment that is, or was, spoken by DramaBox, unless it was changed by hand in the same go: a prompt with a direction for DramaBox
+     * (its direction follows the delivery, the intensity and the speaker), the words alone for another model.
+     */
+    private ScriptEntry forDramaBox(StudioSegment old, ScriptEntry entry, Delivery delivery, double intensity) {
+        boolean drama = BackendConfig.MODEL_DRAMABOX.equals(entry.model());
+        boolean was = BackendConfig.MODEL_DRAMABOX.equals(old.entry().model());
+        if ((!drama && !was) || !entry.text().equals(old.entry().text())) {
+            return entry;
+        }
+        if (!drama) {
+            String words = DramaBoxText.speech(entry.text());
+            return withText(entry, BackendConfig.MODEL_HIGGS.equals(entry.model()) ? HiggsText.withDelivery(words, delivery, intensity) : words);
+        }
+        boolean narrator = ScriptFromLabels.NARRATOR.equals(entry.speaker());
+        if (!was) {
+            return withText(entry, DramaBoxText.render(entry.text(), narrator, service.genderFor(manuscript, entry.speaker()), true, delivery, intensity));
+        }
+        if (delivery == deliveryOf(old) && intensity == old.intensity() && entry.speaker().equals(old.entry().speaker())) {
+            return entry;
+        }
+        return withText(entry, DramaBoxText.withDirection(entry.text(), narrator, service.genderFor(manuscript, entry.speaker()), true, delivery, intensity));
     }
 
     private static ScriptEntry withExaggeration(ScriptEntry e, double value) {
@@ -460,11 +486,12 @@ public class StudioDialog extends Dialog {
         StudioSegment old = segment(selected);
         double lower = Math.max(0, Math.round((old.intensity() - 0.15) * 100) / 100.0);
         ScriptEntry entry = BackendConfig.MODEL_TURBO.equals(old.entry().model()) ? old.entry()
+                : BackendConfig.MODEL_DRAMABOX.equals(old.entry().model()) ? forDramaBox(old, old.entry(), deliveryOf(old), lower)
                 : BackendConfig.MODEL_HIGGS.equals(old.entry().model()) ? withText(old.entry(), HiggsText.withDelivery(old.entry().text(), deliveryOf(old), lower))
                 : withExaggeration(old.entry(), ScriptFromLabels.exaggeration(lower));
-        // on Turbo the intensity changes nothing in the sound: a new seed makes the difference audible
+        // where the intensity changes nothing in what is sent (Turbo, mostly DramaBox) a new seed makes the difference audible
         StudioSegment changed = old.edited(entry).withDelivery(old.delivery(), lower);
-        store(BackendConfig.MODEL_TURBO.equals(old.entry().model()) ? changed.anotherTake(ThreadLocalRandom.current().nextInt(1, 1_000_000)) : changed);
+        store(BackendConfig.MODEL_TURBO.equals(old.entry().model()) || BackendConfig.MODEL_DRAMABOX.equals(old.entry().model()) && entry.equals(old.entry()) ? changed.anotherTake(ThreadLocalRandom.current().nextInt(1, 1_000_000)) : changed);
         hear(null);
     }
 
