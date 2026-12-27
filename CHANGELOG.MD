@@ -20,6 +20,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Audiobook**: **DramaBox** in ComfyUI as a third speech engine (English only, strong emotions, LTX-2 Community License), for a whole
   book or only for the emotional lines of a book another engine reads (**Backend for emotional speech**); actors can have a gender.
 - **New text file** in the workspace of an agent: write a file for the agent, its name and content, without uploading one.
+- **Storage locations** (*Admin → Storage locations*): folders outside the data folder, for example on another disk, for big files of
+  chosen users. In a managed one Marginalia stores uploads and *Resource Files* cleans up the unused ones; files in a linked one are only
+  read. Book backups keep a reference to these files and say how many were left out. Plugins: `StorageLocationService`.
+- **Seeking in audio and video**: files of the Resources tab are streamed in the parts the browser asks for. Plugins:
+  `ResourceStreamHandler`.
 
 ### Changed
 

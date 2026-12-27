@@ -14,6 +14,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.marginalia.ui.components.MessageImages;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.ResourceStreamHandler;
 import com.github.enerccio.marginalia.ui.workspace.Workspace;
 import com.github.enerccio.marginalia.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -41,8 +42,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -161,7 +160,7 @@ public class ResourcesPart implements WorkspaceComponent {
         grid.addComponentHierarchyColumn(this::nameOf)
                 .setHeader(loc.getValue(M_L.LABEL_LINKED_OBJECT)).setSortProperty("originalName").setFlexGrow(3);
 
-        grid.addColumn(row -> row.isGroup() ? "" : StringUtils.defaultString(row.resource().getMimeType()))
+        grid.addColumn(row -> row.isGroup() ? "" : typeOf(loc, row.resource()))
                 .setHeader(loc.getValue(L.LABEL_TYPE)).setSortProperty("mimeType").setFlexGrow(1);
 
         grid.addColumn(row -> FileUtils.byteCountToDisplaySize(row.isGroup() ? row.group().size() : row.resource().getSize()))
@@ -203,6 +202,12 @@ public class ResourcesPart implements WorkspaceComponent {
         }
         layout.add(name);
         return layout;
+    }
+
+    /** The type of the resource, with a note when its file is in a storage location. */
+    private static String typeOf(Localization loc, Resource resource) {
+        String type = StringUtils.defaultString(resource.getMimeType());
+        return resource.isExternal() ? type + " (" + loc.getValue(L.LABEL_EXTERNAL_FILE) + ")" : type;
     }
 
     private static boolean isImage(Resource resource) {
@@ -266,7 +271,7 @@ public class ResourcesPart implements WorkspaceComponent {
         Resource resource = row.resource();
         Span name = new Span(StringUtils.defaultString(resource.getOriginalName()));
         name.addClassNames(CssStyles.TEXT_SEMIBOLD, CssStyles.WRAP_ANYWHERE);
-        Span details = new Span(StringUtils.defaultString(resource.getMimeType()) + " · "
+        Span details = new Span(typeOf(loc, resource) + " · "
                 + FileUtils.byteCountToDisplaySize(resource.getSize()) + " · "
                 + loc.getDateHourFormat().format(resource.getCreation()));
         details.addClassNames(CssStyles.TEXT_SECONDARY, CssStyles.WRAP_ANYWHERE);
@@ -385,25 +390,14 @@ public class ResourcesPart implements WorkspaceComponent {
     }
 
     /**
-     * The bytes of the resource as a download (the content type of the resource, the name as the file name).
+     * The file of the resource, streamed from the disk in the parts the browser asks for.
      */
     @PublicAPI(from = "1.10.0",
             returns = @APIReturn(type = DownloadHandler.class),
             parameters = {@APIParameter(name = "resource", type = Resource.class),
                     @APIParameter(name = "fileName", type = String.class)})
     private DownloadHandler contentOf(Resource resource, String fileName) {
-        return new InputStreamDownloadHandler((InputStreamDownloadCallback) event -> {
-            byte[] data;
-            try {
-                data = resourceService.getResourceData(resource);
-            } catch (IOException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new IOException(e);
-            }
-            return new DownloadResponse(new ByteArrayInputStream(data), fileName,
-                    StringUtils.defaultIfBlank(resource.getMimeType(), "application/octet-stream"), data.length);
-        });
+        return new ResourceStreamHandler(resource.getUuid());
     }
 
     /**

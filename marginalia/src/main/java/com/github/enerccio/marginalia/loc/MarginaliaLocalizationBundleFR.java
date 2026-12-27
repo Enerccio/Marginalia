@@ -1593,6 +1593,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAME_NAMES, "Noms à changer dans le nouveau lorebook : chaque ancien nom est remplacé partout où il apparaît comme mot entier (quelle que soit la casse) dans les noms, les clés et le contenu des entrées. Laissez la liste vide pour importer le fichier tel quel.");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s s'appelait auparavant %1$s. Chaque mention de %1$s désigne %2$s ; appelez-le %2$s.");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "Le lorebook lui-même est classé au-dessus de cette limite : il n'y a rien à exporter.");
+        setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s fichiers externes ne sont pas dans la sauvegarde, seulement leurs références. Ils sont retrouvés lorsque le livre est restauré sur cette installation.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Une discussion qui répond aux questions sur Marginalia à partir de son manuel, pour les utilisateurs ayant l'autorisation Assistant d'aide. Choisissez l'un de vos propres modèles ; les utilisateurs n'ont pas besoin des leurs.");

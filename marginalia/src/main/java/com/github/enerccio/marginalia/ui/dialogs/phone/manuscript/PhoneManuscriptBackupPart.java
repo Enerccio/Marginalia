@@ -431,7 +431,8 @@ public class PhoneManuscriptBackupPart implements PhoneManuscriptDialogPart {
                     @APILocals(name = "download", type = Anchor.class),
                     @APILocals(name = "downloadButton", type = Button.class),
                     @APILocals(name = "content", type = VerticalLayout.class),
-                    @APILocals(name = "missing", type = Span.class)})
+                    @APILocals(name = "missing", type = Span.class),
+                    @APILocals(name = "external", type = Span.class)})
     private void showPacked(BackupExport export) {
         Dialog result = new Dialog();
         result.setHeaderTitle(loc.getValue(M_L.LABEL_EXPORT_BACKUP));
@@ -451,6 +452,11 @@ public class PhoneManuscriptBackupPart implements PhoneManuscriptDialogPart {
             Span missing = new Span(String.format(loc.getValue(M_L.MSG_BACKUP_RESOURCES_MISSING), export.missingImages()));
             missing.addClassName(CssStyles.TEXT_ERROR);
             content.add(missing);
+        }
+        if (export.externalFiles() > 0) {
+            Span external = new Span(String.format(loc.getValue(M_L.MSG_BACKUP_EXTERNAL_FILES), export.externalFiles()));
+            external.addClassName(CssStyles.TEXT_SECONDARY);
+            content.add(external);
         }
         content.setPadding(false);
         result.add(content);

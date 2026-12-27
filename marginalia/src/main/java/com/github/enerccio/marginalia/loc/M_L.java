@@ -1584,6 +1584,7 @@ public enum M_L implements LocalizationKey {
     MSG_RENAME_NAMES,
     MSG_RENAMED_NOTICE,
     MSG_LOREBOOK_ABOVE_EXPORT_LIMIT,
+    MSG_BACKUP_EXTERNAL_FILES,
 
     // --- HELP ---
     HELP_ASSISTANT,

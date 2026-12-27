@@ -70,6 +70,9 @@ public class BackupServiceImpl implements BackupService {
     private ResourceService resourceService;
 
     @Autowired
+    private StorageLocationService storageLocationService;
+
+    @Autowired
     private ChatMessageService chatMessageService;
 
     @Autowired
@@ -545,8 +548,9 @@ public class BackupServiceImpl implements BackupService {
      *
      * @param entry name of the entry of the archive with the file
      * @param hash  hash of the content, as the resource of the exporting user had it
+     * @param path  the path of an external file, which is not in the archive (the entry is null); null for the others
      */
-    private record BundledImage(String uuid, String entry, String name, String hash, String mimeType, JsonObject attributes) {
+    private record BundledImage(String uuid, String entry, String name, String hash, String mimeType, JsonObject attributes, String path, long size) {
     }
 
     /**
@@ -654,10 +658,17 @@ public class BackupServiceImpl implements BackupService {
                     JsonObject image = element.getAsJsonObject();
                     String uuid = string(image, "uuid");
                     String name = string(image, "entry");
+                    JsonObject attributes = image.has("attributes") && image.get("attributes").isJsonObject() ? image.getAsJsonObject("attributes") : null;
+                    String path = string(image, "externalPath");
+                    if (uuid != null && path != null) {
+                        images.put(uuid, new BundledImage(uuid, null, string(image, "name"), null, string(image, "mimeType"), attributes, path,
+                                image.has("size") ? image.get("size").getAsLong() : 0));
+                        continue;
+                    }
                     // only the images of the archive are read, whatever the entry names say
                     if (uuid != null && name != null && name.startsWith("resources/") && zip.getEntry(name) != null) {
                         images.put(uuid, new BundledImage(uuid, name, string(image, "name"), string(image, "hash"), string(image, "mimeType"),
-                                image.has("attributes") && image.get("attributes").isJsonObject() ? image.getAsJsonObject("attributes") : null));
+                                attributes, null, 0));
                     }
                 }
             }
@@ -704,6 +715,9 @@ public class BackupServiceImpl implements BackupService {
             if (bundled == null) {
                 return own != null ? uuid : null;
             }
+            if (own != null && bundled.path() != null && own.isExternal() && bundled.path().equals(own.getPath())) {
+                return uuid;
+            }
             if (own != null && bundled.hash() != null && bundled.hash().equals(own.getHash())) {
                 return uuid;
             }
@@ -721,6 +735,16 @@ public class BackupServiceImpl implements BackupService {
      * @return uuid of the resource, null if the image is not usable
      */
     private String storeBundled(BackupSource source, BundledImage bundled) throws Exception {
+        if (bundled.path() != null) {
+            // the reference is kept whether the file is available here or not
+            try {
+                Resource reference = storageLocationService.addReference(bundled.path(), bundled.name(), bundled.mimeType(), bundled.size());
+                return resourceService.withAttributes(reference, bundled.attributes()).getUuid();
+            } catch (IllegalArgumentException e) {
+                log.warn("The external file {} of the archive is not usable", bundled.uuid(), e);
+                return null;
+            }
+        }
         ZipEntry entry = source.zip().getEntry(bundled.entry());
         if (entry == null) {
             return null;
@@ -746,11 +770,12 @@ public class BackupServiceImpl implements BackupService {
     }
 
     /**
-     * @return uuid of a new resource for the file of the user's resource, null if the user doesn't have it (any more)
+     * @return uuid of a new resource for the file of the user's resource, null if the user doesn't have it (any more); an external file may be
+     * unavailable now, the copy refers to it all the same
      */
     private String copyOwnResource(String uuid) throws Exception {
         Resource own = resourceService.findForUser(uuid);
-        if (own == null || !resourceService.getResourceFile(own).isFile()) {
+        if (own == null || !own.isExternal() && !resourceService.getResourceFile(own).isFile()) {
             return null;
         }
         return resourceService.copy(own).getUuid();
@@ -839,13 +864,14 @@ public class BackupServiceImpl implements BackupService {
                 try (OutputStream out = new BufferedOutputStream(Files.newOutputStream(file.toPath()))) {
                     writeExported(stored, includeInherited, out);
                 }
-                return new BackupExport(file, base + ".json", "application/json", 0);
+                return new BackupExport(file, base + ".json", "application/json", 0, 0);
             }
 
             ensureLoaded(backup);
             Set<String> uuids = resourceUuids(backup.getBackup(), this::isOwnResource);
             JsonArray manifest = new JsonArray();
             int missing = 0;
+            int external = 0;
             try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(file.toPath())))) {
                 // the stored file without the folder, the images are streamed one by one from their folder
                 zip.putNextEntry(new ZipEntry(ARCHIVE_BACKUP));
@@ -854,8 +880,13 @@ public class BackupServiceImpl implements BackupService {
 
                 for (String uuid : uuids) {
                     Resource resource = resourceService.findForUser(uuid);
-                    File image = resource == null ? null : resourceService.getResourceFile(resource);
-                    if (image == null || !image.isFile()) {
+                    boolean reference = resource != null && resource.isExternal();
+                    File image = resource == null || reference ? null : resourceService.getResourceFile(resource);
+                    if (reference) {
+                        // too big for the archive, and only its path means something to this installation
+                        external++;
+                        manifest.add(manifestItem(uuid, "externalPath", resource.getPath(), resource));
+                    } else if (image == null || !image.isFile()) {
                         missing++;
                     } else {
                         String entry = "resources/" + (manifest.size() + 1) + "." + FilenameUtils.getExtension(resource.getPath());
@@ -863,18 +894,7 @@ public class BackupServiceImpl implements BackupService {
                         Files.copy(image.toPath(), zip);
                         zip.closeEntry();
 
-                        JsonObject item = new JsonObject();
-                        item.addProperty("uuid", uuid);
-                        item.addProperty("entry", entry);
-                        item.addProperty("name", resource.getOriginalName());
-                        item.addProperty("mimeType", resource.getMimeType());
-                        item.addProperty("hash", resource.getHash());
-                        item.addProperty("size", resource.getSize());
-                        // the data of the extensions about the file
-                        if (!resource.getAttributes().isEmpty()) {
-                            item.add("attributes", resource.getAttributes());
-                        }
-                        manifest.add(item);
+                        manifest.add(manifestItem(uuid, "entry", entry, resource));
                     }
                     if (imagePacked != null) {
                         imagePacked.run();
@@ -888,11 +908,27 @@ public class BackupServiceImpl implements BackupService {
                 zip.write(gson.toJson(resources).getBytes(StandardCharsets.UTF_8));
                 zip.closeEntry();
             }
-            return new BackupExport(file, base + ".zip", "application/zip", missing);
+            return new BackupExport(file, base + ".zip", "application/zip", missing, external);
         } catch (Exception e) {
             FileUtils.deleteQuietly(file);
             throw e;
         }
+    }
+
+    /** The resource in the manifest of the archive, with where its file is. */
+    private static JsonObject manifestItem(String uuid, String whereKey, String where, Resource resource) {
+        JsonObject item = new JsonObject();
+        item.addProperty("uuid", uuid);
+        item.addProperty(whereKey, where);
+        item.addProperty("name", resource.getOriginalName());
+        item.addProperty("mimeType", resource.getMimeType());
+        item.addProperty("hash", resource.getHash());
+        item.addProperty("size", resource.getSize());
+        // the data of the extensions about the file
+        if (!resource.getAttributes().isEmpty()) {
+            item.add("attributes", resource.getAttributes());
+        }
+        return item;
     }
 
     /**

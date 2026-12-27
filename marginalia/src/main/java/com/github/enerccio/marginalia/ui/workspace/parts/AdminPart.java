@@ -87,6 +87,7 @@ public class AdminPart implements WorkspaceComponent {
     private final DatabaseBackupPanel databaseBackupPanel;
     private final CleanupPanel cleanupPanel;
     private final ResourceGarbagePanel resourceGarbagePanel;
+    private final StorageLocationsPanel storageLocationsPanel;
     private final HelpAssistantPanel helpAssistantPanel = new HelpAssistantPanel();
     private final AgentSettingsPanel agentSettingsPanel = new AgentSettingsPanel();
     private final CommandBundlesPanel commandBundlesPanel = new CommandBundlesPanel();
@@ -105,6 +106,7 @@ public class AdminPart implements WorkspaceComponent {
         this.databaseBackupPanel = new DatabaseBackupPanel(phone);
         this.cleanupPanel = new CleanupPanel(phone);
         this.resourceGarbagePanel = new ResourceGarbagePanel(phone);
+        this.storageLocationsPanel = new StorageLocationsPanel(phone);
     }
 
     @PublicAPI(from = "1.13.0",
@@ -115,6 +117,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "databaseTab", type = Tab.class),
                     @APILocals(name = "cleanupTab", type = Tab.class),
                     @APILocals(name = "resourceFilesTab", type = Tab.class),
+                    @APILocals(name = "storageLocationsTab", type = Tab.class),
                     @APILocals(name = "helpTab", type = Tab.class),
                     @APILocals(name = "agentsTab", type = Tab.class),
                     @APILocals(name = "agentCommandsTab", type = Tab.class),
@@ -143,6 +146,9 @@ public class AdminPart implements WorkspaceComponent {
 
         Tab resourceFilesTab = new Tab(loc.getValue(M_L.LABEL_RESOURCE_FILES));
         tabSheet.add(resourceFilesTab, resourceGarbagePanel.create());
+
+        Tab storageLocationsTab = new Tab(loc.getValue(L.LABEL_STORAGE_LOCATIONS));
+        tabSheet.add(storageLocationsTab, storageLocationsPanel.create());
 
         Tab helpTab = new Tab(loc.getValue(L.LABEL_HELP_ASSISTANT));
         tabSheet.add(helpTab, helpAssistantPanel.create());
@@ -173,6 +179,7 @@ public class AdminPart implements WorkspaceComponent {
         adminPanels.put(databaseTab, databaseBackupPanel);
         adminPanels.put(cleanupTab, cleanupPanel);
         adminPanels.put(resourceFilesTab, resourceGarbagePanel);
+        adminPanels.put(storageLocationsTab, storageLocationsPanel);
         adminPanels.put(helpTab, helpAssistantPanel);
         adminPanels.put(agentsTab, agentSettingsPanel);
         adminPanels.put(agentCommandsTab, commandBundlesPanel);
@@ -203,7 +210,7 @@ public class AdminPart implements WorkspaceComponent {
             return "";
         }
         Tab selected = adminTabs.getSelectedTab();
-        return "The Admin page, for administrators. Its tabs: Users, Database Backups, Cleanup, Resource Files, Help assistant, Agents, Statistics, Jobs, GPUs, Update, Extensions. "
+        return "The Admin page, for administrators. Its tabs: Users, Database Backups, Cleanup, Resource Files, Storage locations, Help assistant, Agents, Statistics, Jobs, GPUs, Update, Extensions. "
                 + "The open tab is **" + (selected == null ? "" : selected.getLabel()) + "**."
                 + (selected != null && !adminPanels.containsKey(selected)
                 ? " (The user and extension lists are tables with buttons to add, edit and delete.)" : "");

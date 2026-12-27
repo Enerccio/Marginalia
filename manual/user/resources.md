@@ -23,7 +23,7 @@ are first by default.
 | Row / column | |
 |---|---|
 | **Used by** | The object the files were added to. *nothing* groups the files that are not used by anything. *(gone)* behind the name means that the object was deleted or no longer exists, the files are probably not needed any more: the [cleanup](administration/cleanup.md) of the administrator removes them once nothing else uses them. Inside a group: a small preview of an image and the name of the file as it was uploaded. |
-| **Type** | The type of the file, e.g. `image/png`. |
+| **Type** | The type of the file, e.g. `image/png`. *External file* marks a file that is not in the data folder but in a [storage location](administration/storage-locations.md) of the administrator; it can't be opened while that disk is not there. |
 | **Size** | The size of the file, for a group the sum of its files. |
 | **Created** | When the file was uploaded, for a group the newest file. |
 
@@ -52,6 +52,7 @@ the parts. Use it to swap a picture for a better version or to fix a wrong uploa
   [adding images](books/story-editor.md#images)).
 - The name of the entry becomes the name of the new file.
 - The previous file is not deleted from the data folder, see [below](#what-delete-does).
+- The new file of an external one is stored in the data folder; the external file is left as it is.
 
 ![Replacing the content of a resource](../images/resources-replace.png)
 

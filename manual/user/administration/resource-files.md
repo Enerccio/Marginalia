@@ -40,7 +40,11 @@ replaced (the old file stays behind) and files left by failed uploads.
 The files are compared by name (a random identifier), in the folders of all users, also the `<login>-deleted` folders of
 deleted users: their files stay *used* until the cleanup purges the user and their resources.
 
-Only the `images` and `resources` folders of the folders in the data folder are read, nothing else (database backups,
+The files Marginalia stored in the managed [storage locations](storage-locations.md) are scanned too; the table shows the name of
+the location in front of the path. A file there is listed once it is an hour old, so an upload that still runs is safe. Linked
+locations, and locations whose disk is not there, are never touched.
+
+Otherwise only the `images` and `resources` folders of the folders in the data folder are read, nothing else (database backups,
 agent workspaces and so on are not touched).
 
 A file that a user uploads after the scan is not deleted: **Delete selected** reads the database again and keeps the files that

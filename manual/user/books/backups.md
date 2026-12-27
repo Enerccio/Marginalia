@@ -128,6 +128,12 @@ There are two ways to bring a backup file back:
 Both accept a `.json` or a `.zip` file. The file is uploaded to the server and read from there, so a big backup is
 no problem.
 
+### External files
+
+Files in a [storage location](../administration/storage-locations.md) of the administrator, such as videos, are not packed into
+the ZIP. It has only the references to them, and Marginalia tells you how many. Restored on the same installation by the same
+user, the book finds the files again. Anywhere else the book is restored too, and these files are unavailable.
+
 ### Importing a backup
 
 When the file is a ZIP with pictures, the pictures are added to your [Resources](../resources.md) first, and the

@@ -1592,6 +1592,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAME_NAMES, "新しいロアブックで変える名前です。元の名前は、エントリの名前・キー・内容の中で単語として現れるすべての箇所(大文字小文字を問わず)で置き換えられます。そのまま取り込むには一覧を空のままにしてください。");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s は以前 %1$s と呼ばれていました。%1$s と書かれていれば %2$s のことです。名前は %2$s と書いてください。");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "ロアブック自体のレーティングがこの上限を超えているため、エクスポートするものがありません。");
+        setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s 個の外部ファイルはバックアップに含まれず、参照だけが含まれます。このインストールで本を復元すると見つかります。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");

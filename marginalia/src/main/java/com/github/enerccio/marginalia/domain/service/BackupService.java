@@ -117,8 +117,10 @@ public interface BackupService {
      * @param file          temporary file with the backup
      * @param missingImages how many images could not be packed because the user doesn't have them (any more) or their
      *                      file is missing
+     * @param externalFiles how many resources have an external file (in a storage location), which is never packed: the archive
+     *                      has only the reference, which finds the file again on this installation
      */
-    record BackupExport(File file, String fileName, String mimeType, int missingImages) {
+    record BackupExport(File file, String fileName, String mimeType, int missingImages, int externalFiles) {
     }
     String serializeBackup(ManuscriptBackup backup) throws Exception;
     ManuscriptBackup loadBackup(ManuscriptBackup b) throws Exception;

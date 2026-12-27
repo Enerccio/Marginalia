@@ -189,4 +189,19 @@ class ResourceReaderAccessTest extends MarginaliaTestBase {
 
         assertThat(resourceService.readForReader(pic.getUuid(), book.getUuid())).isNull();
     }
+
+    @Test
+    void theResourceItselfIsGivenToTheSameReaders() throws Exception {
+        assertThat(resourceService.findForReader(audio.getUuid(), null)).isNotNull();
+        loginAs(reader);
+        assertThat(resourceService.findForReader(audio.getUuid(), book.getUuid())).isNull();
+
+        loginAs(owner);
+        publish(true);
+        loginAs(reader);
+        assertThat(resourceService.findForReader(audio.getUuid(), null)).isNull();
+        Resource shared = resourceService.findForReader(audio.getUuid(), book.getUuid());
+        // the file is read from the folder of the owner
+        assertThat(resourceService.getResourceFile(shared)).hasBinaryContent(content);
+    }
 }

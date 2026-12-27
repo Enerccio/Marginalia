@@ -1592,6 +1592,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAME_NAMES, "새 로어북에서 바꿀 이름입니다. 원래 이름은 항목의 이름, 키, 내용에서 온전한 단어로 나오는 모든 곳(대소문자 무관)에서 바뀝니다. 파일을 그대로 가져오려면 목록을 비워 두세요.");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s의 예전 이름은 %1$s였습니다. %1$s라고 나오면 %2$s를 뜻합니다. 이름은 %2$s로 쓰세요.");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "로어북 자체의 등급이 이 한도보다 높아 내보낼 것이 없습니다.");
+        setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "외부 파일 %s개는 백업에 포함되지 않고 참조만 포함됩니다. 이 설치에서 책을 복원하면 파일을 찾습니다.");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");

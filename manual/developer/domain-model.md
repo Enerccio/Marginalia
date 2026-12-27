@@ -868,11 +868,12 @@ carries the uuids of both and the export packs the files, see *Resources in back
 
 | Field | |
 |---|---|
-| `path` | File name in the user's `images` folder (images) or `resources` folder (other files) of the data folder. The files are stored by content: uploading the same bytes again reuses the file. |
+| `path` | File name in the user's `images` folder (images) or `resources` folder (other files) of the data folder. The files are stored by content: uploading the same bytes again reuses the file. For an external file `<id of the storage location>/<path in it>`, never an absolute path. |
 | `hash` | Hash of the content; with the owner it is the key for that deduplication (`ix_resources_user_hash`). |
+| `external` | `@ExtendedAttribute`, off by default: the file is in a storage location of the administrator (`StorageLocationService`), see [External files](plugins/external-files.md). Such a resource has no `hash`, so it never takes part in the deduplication. |
 | `mimeType`, `originalName` | Detected content type and the name the file was uploaded with. |
 | `objectId`, `clazz` | Loose link to the object that uses the file (class name and id, like `TagRelation`). Bookkeeping for the Resources tab (which groups the files by it) - not a cleanup reference, the object may be gone. The cleanup uses it for *unused resources* (see [Cleanup references](#cleanup-references)). |
-| `attributes` | The data of extensions about the file, under their own keys (`ExtendableEntity.getAttributes()`; no `@ExtendedAttribute` fields of its own, `_fulltext` stays empty). Changed only through `ResourceService.save`. `ResourceService.copy` copies it (a cloned lorebook or book), the book backup (`resources.json`, `attributes` of each file) and the lorebook file (`images`, `attributes`) carry it and set it on the restored file with `ResourceService.withAttributes`; a copy of somebody else's shared lorebook or published book does not get it (`copyImageOf`). |
+| `attributes` | The data of extensions about the file, under their own keys (`ExtendableEntity.getAttributes()`; `_fulltext` stays empty). Changed only through `ResourceService.save`. `ResourceService.copy` copies it (a cloned lorebook or book), the book backup (`resources.json`, `attributes` of each file) and the lorebook file (`images`, `attributes`) carry it and set it on the restored file with `ResourceService.withAttributes`; a copy of somebody else's shared lorebook or published book does not get it (`copyImageOf`). |
 | `servedFrom` | Not stored. Set by `ResourceService` on a file it gives to a reader of somebody else's published book: the owner, whose folder holds the file (`findImageForReader`, `readForReader`). |
 
 Deleting a resource is a soft delete like any other; files are never deleted from disk.

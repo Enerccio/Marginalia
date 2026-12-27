@@ -1593,6 +1593,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAME_NAMES, "要在新世界书中更改的名称:每个原名称在条目的名称、关键词和内容中作为完整单词出现的地方(不区分大小写)都会被替换。若要按原样导入文件,请将列表留空。");
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s 以前叫 %1$s。凡是提到 %1$s,指的都是 %2$s;请称其为 %2$s。");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "世界书本身的分级高于此上限：没有可导出的内容。");
+        setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s 个外部文件不在备份中，只包含其引用。在此安装中恢复本书时会找到它们。");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
