@@ -202,6 +202,7 @@ Marginalia:
 | [Converter](extensions/sillytavern-converter.md) | Works. The Converter tab is in the outline drawer; the range of the chat is chosen with two taps, see [On a phone](extensions/sillytavern-converter.md#on-a-phone). |
 | [Instruction Exporter](extensions/instruction-exporter.md) | Works. **Export instructions** is in the settings menu of the story. |
 | [Manga Generator](extensions/manga-generator.md) | Works. **Manga Generator** is in the settings menu of the story; its window is large, so landscape is easier. |
+| [Storyboard](extensions/storyboard.md) | Made for a large screen: its window has several panes side by side. Use a computer. |
 | [Reviewer](extensions/reviewer.md) | Works. Its items are in the menu of a part, its settings in *Settings → Extension Settings*. |
 | [Side Query](extensions/side-query.md) | Works. The Side Query tab is in the outline drawer. |
 | [Lore Generator](extensions/lore-generator.md) | Works. The wand button is in the row of every entry of the lorebook; its window shows the prompt above the result. |

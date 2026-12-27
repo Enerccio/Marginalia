@@ -46,6 +46,7 @@ The ids are the key of the plugin plus the suffix. The name in the list starts w
 | Knowledge Tracker | `.extract` | a run the user starts in the tab (told when it waits for the review, is done or failed) | the runs the extension starts by itself while a part is generated are not told |
 | Lore Generator | `.generate`, `.compact` | the generation and the compaction of the dialog | |
 | Manga Generator | `.script`, `.tags` | one section | the continuous mode, told when it ran out of work or a step failed |
+| Storyboard | `.script`, `.clips` | the script or the clips of one scene | |
 | Reviewer | `.review` | a review of a part | |
 | Side Query | `.query` | an answer of the tab | |
 | SillyTavern Converter | `.convert` | one request, or the whole automatic conversion | |

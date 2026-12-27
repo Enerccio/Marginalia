@@ -524,8 +524,8 @@ String prompt = StringUtils.defaultIfBlank(settings.getCompactionPrompt(), T.def
 - A translation keeps every Handlebars tag and `String.format` placeholder, and every name the code relies on: the JSON fields
   the answer is parsed by and their values, markers the plugin writes into the request (`<<< WRITE THE CHAPTERS FOR THIS ARC`),
   the names of tools and of the blocks of the request. The bundled plugins check it in a `...DefaultsTranslationTest`.
-- Arc Outline, Audiobook, Beta Readers, Book Description Generator, Knowledge Tracker, Lore Generator, Manga Generator and the
-  SillyTavern Converter do this.
+- Arc Outline, Audiobook, Beta Readers, Book Description Generator, Knowledge Tracker, Lore Generator, Manga Generator,
+  Storyboard and the SillyTavern Converter do this.
 
 ### Telling the help assistant about your UI
 

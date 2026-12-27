@@ -157,7 +157,7 @@ Each field shows the built-in default in grey while it is empty, and has the hin
 **Prompt language** chooses the language of the built-in prompts: what an empty field stands for (the grey text changes
 as soon as you pick another language), and so what the model is sent for generation, summaries, redraft, annotations
 and impersonate. The prompts of the plugins that have their own (Arc Outline, Beta Readers, Book Description Generator,
-Lore Generator, Manga Generator, SillyTavern Converter, Knowledge Tracker, Audiobook) and of the agents follow it too.
+Lore Generator, Manga Generator, SillyTavern Converter, Knowledge Tracker, Audiobook, Storyboard) and of the agents follow it too.
 It is independent of the language of the interface: you can use the application in English and send Japanese prompts.
 A model follows the instructions best in the language of the story, so pick the one your books are written in. Only the
 built-in prompts change: a prompt you wrote yourself, here or in a book or folder, stays as it is. An [agent](agents.md)
