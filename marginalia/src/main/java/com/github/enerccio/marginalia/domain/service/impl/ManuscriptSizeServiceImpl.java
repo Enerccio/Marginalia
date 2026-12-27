@@ -20,6 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
@@ -145,10 +147,28 @@ public class ManuscriptSizeServiceImpl extends OwnedServiceImpl<ManuscriptSize, 
         touch(bookId, false, 0);
     }
 
+    /**
+     * Inside a transaction the book is noted when the transaction commits: the worker reads the book in a transaction of
+     * its own, so a measurement that came before the commit would miss the change and nothing would ask for another.
+     * A transaction that is rolled back changed nothing and notes nothing.
+     */
     private void touch(Long bookId, boolean born, long delay) {
         if (bookId == null) {
             return;
         }
+        if (TransactionSynchronizationManager.isActualTransactionActive() && TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    note(bookId, born, delay);
+                }
+            });
+            return;
+        }
+        note(bookId, born, delay);
+    }
+
+    private void note(Long bookId, boolean born, long delay) {
         long due = System.currentTimeMillis() + delay;
         pending.merge(bookId, new Pending(due, born), (old, latest) -> new Pending(latest.dueAt(), old.born() || latest.born()));
         if (!manual && (delay == 0 || scheduled.compareAndSet(false, true))) {

@@ -28,7 +28,7 @@ permissions:
 env:
   JAVA_VERSION: '25'
   MAVEN_ARGS: '-B -ntp'
-  DEPENDENCY_CHECK_VERSION: '13.0.0'
+  DEPENDENCY_CHECK_VERSION: '13.1.0'
 
 jobs:
   scan:
