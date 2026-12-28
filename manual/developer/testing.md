@@ -1,7 +1,7 @@
 ---
 label: Testing
 order: 890
-verified: d26db4e69
+verified: 305b0b87f
 covers:
   - marginalia/src/test
   - marginalia/pom.xml
