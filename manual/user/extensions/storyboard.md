@@ -5,8 +5,8 @@ order: 32
 
 # Storyboard
 
-Turn scenes of your story into video clips. The model writes a script from the parts you choose, then divides it into clips of about
-five seconds, each with a prompt for a video model. Storyboard does not make the videos: you take the prompts to the program that does
+Turn scenes of your story into video clips. The model writes a script from the parts you choose, then divides it into clips of up
+to about five seconds, each with a prompt for a video model. Storyboard does not make the videos: you take the prompts to the program that does
 (ComfyUI, an online service), and bring the finished videos back to see the scene in order.
 
 Choose **Storyboard** in the settings menu (⚙) of the [story editor](../books/story-editor.md). The storyboard is kept with the book, so it
@@ -21,8 +21,9 @@ are written in the style it understands. *General* fits most models; *LTX-2* and
 2. **Context before** and **Context after** are more parts that the model reads as the background but does not show.
 3. Describe the scene if you like: what to show, the mood, the pace, what to leave out. The description may pick only a passage of the
    parts.
-4. **Write the script** streams the script: the setting, who is present, and numbered beats with the action and the dialogue. Edit it as
-   you like, everything after it is made from it.
+4. **Write the script** streams the script: the setting, who is present, and numbered beats, each with its action, dialogue and
+   length in seconds (0.5 to 5). A beat usually becomes one clip of that length. Edit the script as you like, everything after it is
+   made from it.
 
 The lore of the book that the scene activates is given to the model too. The eye button shows the whole request.
 

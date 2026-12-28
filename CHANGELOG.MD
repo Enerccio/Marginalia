@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Storage locations** (*Admin → Storage locations*): folders outside the data folder, for example on another disk, for big files of
   chosen users. In a managed one Marginalia stores uploads and *Resource Files* cleans up the unused ones; files in a linked one are only
   read. Book backups keep a reference to these files and say how many were left out. Plugins: `StorageLocationService`.
-- **Storyboard**, a new plugin: the model turns scenes of the story into a script and then into clips of about five seconds with prompts for a
+- **Storyboard**, a new plugin: the model turns scenes of the story into a script and then into clips of up to about five seconds with prompts for a
   video model (LTX-2, Wan 2.2 or another), which you edit, rewrite, split, merge, lock and reorder; characters and places keep one look in every
   prompt. The prompts are exported, the finished videos find their clips by a code in the file name and are played in order as small
   previews; the originals can be kept in a storage location.

@@ -12,6 +12,8 @@ public class StoryboardDefaultsFR extends StoryboardDefaults {
 
                 - Suis le bloc %2$s, s'il existe : il dit ce que l'auteur veut voir. S'il désigne un passage, le scénario commence et finit avec ce passage ; laisse de côté tout ce qui précède et ce qui suit, même si les parties contiennent davantage.
                 - Garde les événements dans l'ordre de l'histoire et n'en ajoute aucun. Transforme les pensées et la narration en ce qu'une caméra voit et qu'un micro entend.
+                - Écris chaque temps fort en entier, trois à cinq phrases même s'il est bref : qui fait quoi et comment ; où sont les personnages et ce qui les entoure ; posture, mains, visage ; ce qui bouge, se brise ou change, et comment le temps fort se termine. Utilise les détails concrets de l'histoire. Qui ne lit que le scénario doit pouvoir se le représenter.
+                - Un temps fort est un instant avec une seule action ou une courte réplique, et porte sa durée entre crochets, de 0.5 à 5 secondes : le temps qu'il prend à l'écran. Un regard ou un coup est bref, un mouvement lent ou une réplique plus long (environ deux mots par seconde). Les phrases décrivent cet instant de plus près, elles n'ajoutent pas d'actions : se réveiller, se redresser et regarder autour de soi sont trois temps forts. Écris autant de temps forts que la scène en demande.
                 - Prends l'apparence des personnages et des lieux dans le bloc %3$s et dans l'histoire.
 
                 Écris exactement cette structure, en Markdown, et rien avant ni après :
@@ -23,7 +25,7 @@ public class StoryboardDefaultsFR extends StoryboardDefaults {
                 - Nom : ce qu'il ou elle porte et tient dans cette scène
 
                 ## Temps forts
-                1. Ce qui se passe, au présent, une action ou un échange par temps fort.
+                1. [3.5 s] Ce qui se passe, au présent, en trois à cinq phrases complètes sur cette seule action : comment elle se fait ; la posture, les mains et le visage ; ce qu'il y a autour et comment cela bouge ; comment elle finit. L'action suivante est le temps fort suivant.
                    - Nom : "Ce qui est dit" (comment)
                    - Son : ce qu'on entend""");
     }
@@ -43,7 +45,7 @@ public class StoryboardDefaultsFR extends StoryboardDefaults {
     @Override
     public String clipsPrompt() {
         return blocks("""
-                Découpe le bloc %4$s en clips d'une vidéo, dans l'ordre. Un clip dure environ {{seconds}} secondes et montre une action avec au plus un mouvement de caméra ; un temps fort peut demander plusieurs clips. Couvre tous les temps forts du scénario.
+                Découpe le bloc %4$s en clips d'une vidéo, dans l'ordre. Un clip montre une action avec au plus un mouvement de caméra et dure au plus {{seconds}} secondes. Un temps fort est d'ordinaire un clip, avec la durée que le scénario donne entre crochets ; n'en utilise plusieurs que s'il faut une coupe, et répartis la durée entre eux. Couvre tous les temps forts du scénario.
 
                 S'il y a un bloc %6$s, l'auteur garde ces clips tels quels : n'écris pas de clip pour ce qu'ils montrent déjà.
 
@@ -68,7 +70,7 @@ public class StoryboardDefaultsFR extends StoryboardDefaults {
                 Les champs d'un clip :
                 - title : quelques mots
                 - beat : le numéro du temps fort du scénario auquel il appartient
-                - seconds : la durée
+                - seconds : la durée, à partir de 0.5 ; celle du temps fort, plus longue seulement si les répliques l'exigent
                 - shot : la taille et l'angle du plan
                 - camera : l'unique mouvement de caméra, ou le fait qu'elle ne bouge pas
                 - action : ce qui se passe, au présent

@@ -88,12 +88,12 @@ class ClipEditor extends VerticalLayout {
         code.addClassName(CssStyles.HINT_TEXT);
         facts.addClassName(StoryboardStyles.MARK);
 
-        seconds.setMin(1);
+        seconds.setMin(0.5);
         seconds.setMax(60);
         seconds.setStep(0.5);
         seconds.setStepButtonsVisible(true);
         seconds.addValueChangeListener(e -> {
-            if (e.isFromClient() && e.getValue() != null && !seconds.isInvalid() && e.getValue() >= 1 && e.getValue() <= 60) {
+            if (e.isFromClient() && e.getValue() != null && !seconds.isInvalid() && e.getValue() >= 0.5 && e.getValue() <= 60) {
                 change(c -> c.seconds = e.getValue());
             }
         });

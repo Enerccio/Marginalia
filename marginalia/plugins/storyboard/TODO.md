@@ -1,6 +1,6 @@
 # Storyboard: design and build steps
 
-Turns story text into a script and then into descriptions of clips of about 5 seconds for a video model. The plugin does not run the
+Turns story text into a script and then into descriptions of clips of up to about 5 seconds for a video model. The plugin does not run the
 video diffusion: prompts go out, finished videos come back in.
 
 Status: built, tried with real language models, not yet with a video model. The answers marked *(recommended)* were proposed to the user, who asked for the build without
@@ -103,6 +103,10 @@ posters, the editor with the player, and *Play scene*.
   changed, the five edits of a clip in three of them. Qwen4 35B A3B with Wan 2.2: three rounds, the edits in one. Every answer had the right
   form. About 1 minute for a script, half a minute for the cast, 3 minutes for 22 to 26 clips and half a minute for an edit on Gemma; Qwen is
   two to three times faster.
+- A beat of the script has three to five sentences and a length of 0.5 to 5 seconds (`1. [3.5 s] ...`), and is usually one clip of that length:
+  22 beats gave 24 clips on Gemma (two were cut in two, with half the length each) and 8 gave 8 on Qwen. The number of sentences has to stand in the template of the answer: as a rule above it
+  Gemma wrote one or two. Qwen puts more than one action into a beat (8 beats where Gemma writes 22). A few long lines still get too few
+  seconds; the clip shows the warning.
 - What the rounds changed: the scene description stands again after the instruction of the script (without it Qwen wrote the whole parts, with
   it 4 of 4 answers began at the passage), the cast is listed by kind, a part of a name is enough in the brackets, a possessive gets the short label.
 - Unit tests of `logic`, the prompts in every language, and `VideoFiles` with ffmpeg.

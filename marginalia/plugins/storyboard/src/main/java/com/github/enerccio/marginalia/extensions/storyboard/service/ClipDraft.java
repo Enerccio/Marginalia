@@ -16,7 +16,7 @@ import java.util.List;
 public record ClipDraft(
         @LLMField(description = "A few words") String title,
         @LLMField(description = "The number of the beat of the script", minimum = 0) int beat,
-        @LLMField(description = "The length in seconds", minimum = 1, maximum = 60) double seconds,
+        @LLMField(description = "The length in seconds, 0.5 or more", minimum = 0, maximum = 60) double seconds,
         @LLMField(description = "The size and the angle of the shot") String shot,
         @LLMField(description = "The one move of the camera, or that it does not move") String camera,
         @LLMField(description = "What happens") String action,
@@ -40,7 +40,7 @@ public record ClipDraft(
     public void applyTo(Clip clip) {
         clip.title = plain(title);
         clip.beat = Math.max(0, beat);
-        clip.seconds = seconds > 0 ? Math.min(60, seconds) : 5;
+        clip.seconds = seconds > 0 ? Math.clamp(seconds, 0.5, 60) : 5;
         clip.shot = plain(shot);
         clip.camera = plain(camera);
         clip.action = plain(action);

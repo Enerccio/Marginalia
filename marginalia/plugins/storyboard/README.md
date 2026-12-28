@@ -1,6 +1,6 @@
 # Storyboard
 
-Turns scenes of the story into a script and then into clips of about five seconds with prompts for a video model. The plugin does not run the
+Turns scenes of the story into a script and then into clips of up to about five seconds with prompts for a video model. The plugin does not run the
 video model: the prompts are exported, the finished videos are brought back and shown in order.
 
 ## Usage

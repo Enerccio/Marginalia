@@ -25,6 +25,8 @@ public class StoryboardDefaults {
 
                 - Follow the %2$s, if there is one: it says what the author wants to see. When it names a passage, the script begins and ends with that passage; leave out everything before and after it, also when the parts have more.
                 - Keep the events in the order of the story and add none. Turn thoughts and narration into what a camera sees and a microphone hears.
+                - Write each beat in full, three to five sentences also when it is short: who does what and how; where they are and what is around them; posture, hands, face; what moves, breaks or changes, and how the beat ends. Use the concrete details of the story. Whoever reads only the script must be able to picture it.
+                - A beat is one moment with one action or one short line, and has its length in square brackets, from 0.5 to 5 seconds: how long it takes on the screen. A glance or a blow is short, a slow move or a spoken line longer (about two words for each second). The sentences describe this moment more closely, they do not add actions: waking up, sitting up and looking around are three beats. Write as many beats as the scene needs.
                 - Take the look of the characters and places from the %3$s and the story.
 
                 Write exactly this structure, in Markdown, and nothing before or after it:
@@ -36,7 +38,7 @@ public class StoryboardDefaults {
                 - Name: what they wear and carry in this scene
 
                 ## Beats
-                1. What happens, in the present tense, one action or exchange for each beat.
+                1. [3.5 s] What happens, in the present tense, in three to five full sentences about this one action: how it is done; the posture, hands and face; what is around and how it moves; how it ends. The next action is the next beat.
                    - Name: "What they say" (how)
                    - Sound: what is heard""");
     }
@@ -54,7 +56,7 @@ public class StoryboardDefaults {
 
     public String clipsPrompt() {
         return blocks("""
-                Break the %4$s down into the clips of a video, in order. A clip is about {{seconds}} seconds long and shows one action with at most one move of the camera; a beat may need several clips. Cover every beat of the script.
+                Break the %4$s down into the clips of a video, in order. A clip shows one action with at most one move of the camera and is at most {{seconds}} seconds long. A beat is usually one clip, with the length the script gives in square brackets; use several only when it needs a cut, and share the length among them. Cover every beat of the script.
 
                 If there are %6$s, the author keeps them as they are: write no clips for what they already show.
 
@@ -78,7 +80,7 @@ public class StoryboardDefaults {
                 The fields of a clip:
                 - title: a few words
                 - beat: the number of the beat of the script it belongs to
-                - seconds: the length
+                - seconds: the length, from 0.5; the one of the beat, longer only when the spoken lines need it
                 - shot: the size and the angle of the shot
                 - camera: the one move of the camera, or that it does not move
                 - action: what happens, in the present tense

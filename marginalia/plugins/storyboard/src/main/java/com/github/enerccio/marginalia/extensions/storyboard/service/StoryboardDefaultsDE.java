@@ -12,6 +12,8 @@ public class StoryboardDefaultsDE extends StoryboardDefaults {
 
                 - Folge dem Block %2$s, falls vorhanden: Er sagt, was der Autor sehen will. Nennt er eine Passage, beginnt und endet das Drehbuch mit ihr; lass alles davor und danach weg, auch wenn die Teile mehr enthalten.
                 - Behalte die Ereignisse in der Reihenfolge der Geschichte und erfinde keine dazu. Mache aus Gedanken und Erzählung etwas, das eine Kamera sieht und ein Mikrofon hört.
+                - Schreibe jeden Beat aus, drei bis fünf Sätze, auch wenn er kurz ist: wer was wie tut; wo die Figuren sind und was um sie herum ist; Haltung, Hände, Gesicht; was sich bewegt, zerbricht oder verändert, und wie der Beat endet. Nutze die konkreten Einzelheiten der Geschichte. Wer nur das Drehbuch liest, muss es sich vorstellen können.
+                - Ein Beat ist ein Moment mit einer Handlung oder einem kurzen Satz und hat seine Länge in eckigen Klammern, von 0.5 bis 5 Sekunden: wie lange er auf der Leinwand dauert. Ein Blick oder ein Schlag ist kurz, eine langsame Bewegung oder ein gesprochener Satz länger (etwa zwei Wörter pro Sekunde). Die Sätze beschreiben diesen Moment genauer, sie fügen keine Handlungen hinzu: Aufwachen, sich aufsetzen und sich umsehen sind drei Beats. Schreibe so viele Beats, wie die Szene braucht.
                 - Nimm das Aussehen der Figuren und Orte aus dem Block %3$s und der Geschichte.
 
                 Schreibe genau diese Struktur in Markdown und nichts davor oder danach:
@@ -23,7 +25,7 @@ public class StoryboardDefaultsDE extends StoryboardDefaults {
                 - Name: was die Figur in dieser Szene trägt und bei sich hat
 
                 ## Beats
-                1. Was geschieht, im Präsens, eine Handlung oder ein Wortwechsel pro Beat.
+                1. [3.5 s] Was geschieht, im Präsens, in drei bis fünf ganzen Sätzen über diese eine Handlung: wie sie abläuft; Haltung, Hände und Gesicht; was darum herum ist und wie es sich bewegt; wie sie endet. Die nächste Handlung ist der nächste Beat.
                    - Name: "Was gesagt wird" (wie)
                    - Geräusch: was man hört""");
     }
@@ -43,7 +45,7 @@ public class StoryboardDefaultsDE extends StoryboardDefaults {
     @Override
     public String clipsPrompt() {
         return blocks("""
-                Zerlege den Block %4$s der Reihe nach in die Clips eines Videos. Ein Clip ist etwa {{seconds}} Sekunden lang und zeigt eine Handlung mit höchstens einer Kamerabewegung; ein Beat kann mehrere Clips brauchen. Decke jeden Beat des Drehbuchs ab.
+                Zerlege den Block %4$s der Reihe nach in die Clips eines Videos. Ein Clip zeigt eine Handlung mit höchstens einer Kamerabewegung und ist höchstens {{seconds}} Sekunden lang. Ein Beat ist meist ein Clip, mit der Länge, die im Drehbuch in eckigen Klammern steht; nimm nur dann mehrere, wenn er einen Schnitt braucht, und teile die Länge auf sie auf. Decke jeden Beat des Drehbuchs ab.
 
                 Gibt es einen Block %6$s, behält der Autor diese Clips, wie sie sind: Schreibe keine Clips für das, was sie schon zeigen.
 
@@ -68,7 +70,7 @@ public class StoryboardDefaultsDE extends StoryboardDefaults {
                 Die Felder eines Clips:
                 - title: ein paar Wörter
                 - beat: die Nummer des Beats im Drehbuch, zu dem er gehört
-                - seconds: die Länge
+                - seconds: die Länge, ab 0.5; die des Beats, länger nur, wenn die gesprochenen Sätze es brauchen
                 - shot: Größe und Winkel der Einstellung
                 - camera: die eine Kamerabewegung, oder dass die Kamera steht
                 - action: was geschieht, im Präsens

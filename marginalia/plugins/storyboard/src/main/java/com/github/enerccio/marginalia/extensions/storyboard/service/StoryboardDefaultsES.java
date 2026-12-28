@@ -12,6 +12,8 @@ public class StoryboardDefaultsES extends StoryboardDefaults {
 
                 - Sigue el bloque %2$s, si lo hay: dice lo que el autor quiere ver. Si nombra un pasaje, el guion empieza y termina con él; omite todo lo anterior y lo posterior, aunque las partes contengan más.
                 - Mantén los hechos en el orden de la historia y no añadas ninguno. Convierte los pensamientos y la narración en lo que ve una cámara y oye un micrófono.
+                - Escribe cada momento por extenso, de tres a cinco frases aunque sea breve: quién hace qué y cómo; dónde están y qué hay a su alrededor; postura, manos, cara; qué se mueve, se rompe o cambia, y cómo termina el momento. Usa los detalles concretos de la historia. Quien lea solo el guion debe poder imaginarlo.
+                - Un momento contiene una sola acción o una frase corta y lleva su duración entre corchetes, de 0.5 a 5 segundos: lo que dura en pantalla. Una mirada o un golpe es breve; un movimiento lento o una frase hablada, más largo (unas dos palabras por segundo). Las frases describen este momento con más detalle, no añaden acciones: despertar, incorporarse y mirar alrededor son tres momentos. Escribe tantos momentos como necesite la escena.
                 - Toma el aspecto de los personajes y lugares del bloque %3$s y de la historia.
 
                 Escribe exactamente esta estructura, en Markdown, y nada antes ni después:
@@ -23,7 +25,7 @@ public class StoryboardDefaultsES extends StoryboardDefaults {
                 - Nombre: lo que lleva puesto y consigo en esta escena
 
                 ## Momentos
-                1. Lo que ocurre, en presente, una acción o un intercambio por momento.
+                1. [3.5 s] Lo que ocurre, en presente, en tres a cinco frases completas sobre esta única acción: cómo se hace; la postura, las manos y la cara; lo que hay alrededor y cómo se mueve; cómo termina. La acción siguiente es el momento siguiente.
                    - Nombre: "Lo que dice" (cómo)
                    - Sonido: lo que se oye""");
     }
@@ -43,7 +45,7 @@ public class StoryboardDefaultsES extends StoryboardDefaults {
     @Override
     public String clipsPrompt() {
         return blocks("""
-                Divide el bloque %4$s en los clips de un vídeo, en orden. Un clip dura unos {{seconds}} segundos y muestra una acción con un movimiento de cámara como máximo; un momento puede necesitar varios clips. Cubre todos los momentos del guion.
+                Divide el bloque %4$s en los clips de un vídeo, en orden. Un clip muestra una acción con un movimiento de cámara como máximo y dura {{seconds}} segundos como máximo. Un momento suele ser un clip, con la duración que el guion da entre corchetes; usa varios solo si necesita un corte, y reparte la duración entre ellos. Cubre todos los momentos del guion.
 
                 Si hay un bloque %6$s, el autor conserva esos clips tal como están: no escribas clips para lo que ya muestran.
 
@@ -68,7 +70,7 @@ public class StoryboardDefaultsES extends StoryboardDefaults {
                 Los campos de un clip:
                 - title: unas pocas palabras
                 - beat: el número del momento del guion al que pertenece
-                - seconds: la duración
+                - seconds: la duración, desde 0.5; la del momento, más larga solo si las frases habladas lo necesitan
                 - shot: el tamaño y el ángulo del plano
                 - camera: el único movimiento de cámara, o que no se mueve
                 - action: lo que ocurre, en presente
