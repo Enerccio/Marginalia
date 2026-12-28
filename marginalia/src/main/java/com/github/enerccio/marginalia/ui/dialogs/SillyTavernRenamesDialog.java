@@ -72,7 +72,7 @@ public class SillyTavernRenamesDialog extends Dialog {
         dialog.open();
     }
 
-    @PublicAPI(from = "1.13.1",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "announce", type = Checkbox.class),
                     @APILocals(name = "importButton", type = Button.class),
@@ -98,7 +98,7 @@ public class SillyTavernRenamesDialog extends Dialog {
         DialogFocus.onOpen(this, renamesField.getFirstField());
     }
 
-    @PublicAPI(from = "1.13.1",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "announce", type = boolean.class)},
             locals = {@APILocals(name = "renames", type = NameRenames.class),

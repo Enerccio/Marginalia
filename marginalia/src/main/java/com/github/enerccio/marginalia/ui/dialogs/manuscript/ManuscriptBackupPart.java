@@ -409,7 +409,7 @@ public class ManuscriptBackupPart implements ManuscriptDialogPart {
         packing.open();
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "export", type = BackupService.BackupExport.class)},
             locals = {@APILocals(name = "result", type = Dialog.class),

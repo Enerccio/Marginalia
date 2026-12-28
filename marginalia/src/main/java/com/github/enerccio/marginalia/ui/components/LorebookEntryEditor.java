@@ -990,7 +990,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         return true;
     }
 
-    @PublicAPI(from = "1.13.1",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "getter", type = Function.class),
                     @APIParameter(name = "setter", type = BiConsumer.class),
@@ -1139,7 +1139,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         return noteField;
     }
 
-    @PublicAPI(from = "1.13.1",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = ShortVersionEditor.class))
     ShortVersionEditor getShortVersionEditor() {
         return shortVersion;

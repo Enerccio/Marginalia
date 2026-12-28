@@ -518,7 +518,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
     /**
      * Asks what goes into the Markdown file of the lorebook and downloads it.
      */
-    @PublicAPI(from = "1.13.1",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     private void openMarkdownExport() {
@@ -799,7 +799,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         grid.setItemDetailsRenderer(new ComponentRenderer<>(this::createEntryDetailLayout));
     }
 
-    @PublicAPI(from = "1.13.1",
+    @PublicAPI(from = "1.14.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),
