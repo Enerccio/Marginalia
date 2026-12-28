@@ -18,8 +18,8 @@ I pulsanti in fondo all'area di lavoro:
 | Pulsante | |
 |---|---|
 | **Lingua** | La lingua dell'interfaccia utente, vedi [Lingua](#language). |
-| pulsante sole / luna | Accanto alla lingua: passa dal tema scuro a quello chiaro, vedi [Tema](#theme). |
-| **Cambia password** | Cambia la tua password, il nome utente e il nome completo, vedi sotto. |
+| pulsante con sole / luna | Accanto alla lingua: passa dal tema scuro a quello chiaro, vedi [Tema](#theme). |
+| **Cambia password** | Cambia la password, il nome utente e il nome completo, vedi sotto. |
 | **Esci** | Ti disconnette su questo dispositivo. |
 | **Amministratore** | Solo per gli amministratori, vedi [Amministrazione](administration/index.md). |
 
@@ -27,31 +27,31 @@ I pulsanti in fondo all'area di lavoro:
 
 ### Cambiare la password
 
-**Cambia password** apre una finestra con **Nome utente**, **Nome completo**, **Password attuale**, **Password** e
+**Cambia password** apre una finestra con il tuo **Nome utente**, il **Nome completo**, la **Password attuale**, la **Password** e
 **Ripeti la password**:
 
-- inserisci la **password attuale** per ogni modifica (lascia il campo vuoto se il tuo account non ha una password);
+- inserisci la **password attuale** per ogni modifica (lasciala vuota se il tuo account non ha una password);
 - per cambiare la password, inserisci quella nuova in entrambi i campi password;
 - lascia vuoti entrambi i campi password per cambiare solo il nome e mantenere la password;
-- spunta **Log out everywhere else (other browsers and all saved logins)** per disconnettere il tuo account su tutti gli
-  altri dispositivi senza cambiare la password, vedi sotto;
+- spunta **Log out everywhere else (other browsers and all saved logins)** per disconnettere il tuo account su tutti gli altri dispositivi
+  senza cambiare la password, vedi sotto;
 - il nome utente non deve essere usato da un altro account, nemmeno con maiuscole diverse, e non può contenere
   `/ \ : * ? " < > |`, iniziare o finire con un punto, né finire con `-deleted`. Cambiarlo sposta con sé i tuoi file e disconnette
   il tuo account sugli altri dispositivi.
 
 Fai clic su **OK** per salvare. Con una password attuale errata non viene salvato nulla.
 
-Cambiare la password termina tutti gli accessi salvati (*Ricorda l'accesso*), su ogni dispositivo compreso questo: dovranno
-accedere di nuovo con la nuova password. Anche le altre sessioni attualmente aperte (un browser su un altro dispositivo che mostra ancora
-l'area di lavoro) vengono terminate; prosegue soltanto quella in cui stai lavorando. Se un dispositivo è andato perso o la tua password è trapelata,
+Cambiare la password termina tutti gli accessi salvati (*Ricorda l'accesso*), su ogni dispositivo compreso questo: dovranno accedere
+di nuovo con la nuova password. Anche le altre tue sessioni aperte in questo momento (un browser su un altro dispositivo che mostra ancora
+l'area di lavoro) vengono terminate; prosegue solo quella in cui stai lavorando. Se un dispositivo è andato perso o la password è trapelata,
 cambiare la password disconnette quel dispositivo.
 
 **Log out everywhere else** fa lo stesso senza una nuova password: ogni accesso salvato del tuo account viene dimenticato e
-ogni altra sessione aperta viene terminata. Usalo quando hai lasciato un accesso aperto da qualche parte, per esempio su un computer che
-non è tuo. Richiede la password attuale come ogni altra modifica in questa finestra. La sessione in cui ti trovi resta attiva, ma
+ogni altra sessione aperta viene terminata. Usalo quando sei rimasto connesso da qualche parte, per esempio su un computer
+che non è tuo. Richiede la tua password attuale come ogni altra modifica in questa finestra. La sessione in cui ti trovi resta attiva, ma
 anche il suo accesso salvato viene dimenticato, quindi anche questo browser chiederà la password la prossima volta.
 
-Una generazione avviata da una sessione terminata (anche tramite l'uscita) si interrompe con essa; gli agenti continuano a lavorare e ne trovi
+Una generazione avviata da una sessione terminata (anche con il logout) si ferma insieme a essa; gli agenti continuano a lavorare e ne trovi
 i risultati quando torni.
 
 <a id="language"></a>
@@ -59,17 +59,17 @@ i risultati quando torni.
 ### Lingua
 
 Il selettore **Lingua** sopra i pulsanti cambia l'interfaccia utente in un'altra lingua. La scelta viene salvata nel
-tuo account: la pagina si ricarica con la nuova lingua, e lo stesso fa ogni altra pagina che hai aperto (anche su un altro dispositivo), e
-viene usata di nuovo al tuo prossimo accesso. La schermata di accesso è nella lingua richiesta dal tuo browser, se
+tuo account: la pagina si ricarica con la nuova lingua, e così ogni altra pagina che hai aperto (anche su un altro dispositivo), e
+viene usata di nuovo al prossimo accesso. La schermata di accesso è nella lingua richiesta dal tuo browser, quando
 l'applicazione la supporta (altrimenti nella lingua predefinita); finché non scegli una lingua, l'applicazione resta in quella anche dopo
 l'accesso.
 
 L'elenco contiene solo le lingue installate. Inglese, giapponese, francese, spagnolo, tedesco, coreano e italiano sono incluse in Marginalia; un amministratore
 può aggiungerne altre caricando un'[estensione](extensions/index.md), per esempio la
-[localizzazione in cinese](extensions/chinese-localization.md). I testi che una lingua non traduce vengono mostrati in inglese. Le estensioni incluse portano con sé i propri testi in giapponese, cinese, francese, spagnolo, tedesco, coreano e italiano (quelli in cinese compaiono quando è caricata la localizzazione in cinese).
-Le date sono scritte secondo l'uso di quella lingua. I tuoi libri e i loro testi non vengono tradotti, solo l'interfaccia.
+[localizzazione in cinese](extensions/chinese-localization.md). I testi che una lingua non traduce vengono mostrati in inglese. Le estensioni incluse portano con sé i propri testi in giapponese, cinese, francese, spagnolo, tedesco, coreano e italiano (quelli cinesi compaiono quando è caricata la localizzazione in cinese).
+Le date sono scritte secondo le usanze di quella lingua. I tuoi libri e i loro testi non vengono tradotti, solo l'interfaccia.
 
-![Il selettore Lingua](../images/language-selector.png)
+![Il selettore della lingua](../images/language-selector.png)
 
 ![L'area di lavoro in giapponese](../images/ui-japanese.png)
 
@@ -78,11 +78,11 @@ Le date sono scritte secondo l'uso di quella lingua. I tuoi libri e i loro testi
 ### Tema
 
 Il pulsante accanto al selettore **Lingua** passa l'interfaccia utente dal tema scuro (quello predefinito) a quello
-chiaro. La scelta viene salvata nel tuo account e usata di nuovo al tuo prossimo accesso, su qualsiasi dispositivo; una pagina
-già aperta in un'altra scheda cambia quando viene ricaricata. I grafici e la mappa delle relazioni adottano i colori del tema
+chiaro. La scelta viene salvata nel tuo account e usata di nuovo al prossimo accesso, su qualsiasi dispositivo; una pagina già
+aperta in un'altra scheda cambia quando viene ricaricata. I grafici e la mappa delle relazioni prendono i colori del tema
 quando vengono aperti.
 
-![L'area di lavoro nel tema chiaro](../images/theme-light.png)
+![L'area di lavoro con il tema chiaro](../images/theme-light.png)
 
 <a id="logging-in"></a>
 
@@ -91,8 +91,8 @@ quando vengono aperti.
 **Ricorda l'accesso** nella schermata di accesso ti mantiene connesso su questo dispositivo per 30 giorni (su un server richiede HTTPS, vedi
 [Server (Docker)](getting-started/docker-server.md#https-and-reverse-proxy)). **Esci** lo termina.
 
-Un account può avere una password vuota; in tal caso accedi solo con il nome utente. Se un amministratore ha azzerato la tua
-password dimenticata, accedi in questo modo e imposta subito una nuova password con **Cambia password**. È comodo per l'app desktop sul
+Un account può avere una password vuota; in tal caso accedi con il solo nome utente. Se un amministratore ha cancellato la password
+che avevi dimenticato, accedi in questo modo e imposta subito una nuova password con **Cambia password**. È comodo per l'app desktop sul
 tuo computer, ma non farlo mai su un server raggiungibile da altri.
 
 <a id="settings"></a>
@@ -111,8 +111,8 @@ In alto ci sono tre pulsanti:
 - **Salva** - salva le impostazioni.
 
 !!!info Modifiche non salvate
-Le impostazioni non vengono salvate automaticamente. Non appena modifichi un campo (comprese le impostazioni delle estensioni), *Unsaved changes*
-compare in alto e le altre schede, **Amministratore** ed **Esci** vengono bloccati. Fai clic su **Salva** o **Scarta le modifiche** per
+Le impostazioni non vengono salvate automaticamente. Appena modifichi un campo (comprese le impostazioni delle estensioni), in alto compare *Unsaved changes*
+e le altre schede, **Amministratore** ed **Esci** vengono bloccati. Fai clic su **Salva** o su **Scarta le modifiche** per
 sbloccarli.
 !!!
 
@@ -124,12 +124,12 @@ sbloccarli.
 |---|---|
 | **Modello predefinito** | Il [provider di inferenza](inference-providers.md) con cui iniziano i nuovi libri. |
 | **Protocollo predefinito** | Il [protocollo](protocols.md) con cui iniziano i nuovi libri. |
-| **Modello predefinito per annotare**, **Protocollo predefinito per annotare** | Il modello che [annota una parte](books/annotations.md#letting-a-model-annotate) quando non ne scegli un altro per l'esecuzione. Vuoto significa il modello del libro. |
+| **Modello predefinito per annotare**, **Protocollo predefinito per annotare** | Il modello che [annota una parte](books/annotations.md#letting-a-model-annotate) quando non ne scegli un altro per l'esecuzione. Se vuoto, si usa il modello del libro. |
 | **Strategia di backup** | [Backup dei libri](books/backups.md#automatic-backups) automatici per i libri senza una strategia propria: *Nessun backup*, *Dopo N messaggi* o *Dopo N minuti*, con il numero accanto. |
-| **Versioni conservate per parte** | Quante versioni precedenti del testo di una parte conserva la [cronologia](books/version-history.md#how-many-versions-are-kept) per tutti i tuoi libri, a meno che una cartella, un libro o l'amministratore non imponga un limite più basso. Vuoto non imposta alcun limite qui; **0** non conserva alcuna cronologia. |
-| **Parti caricate insieme nella storia** | Quante parti di un libro tengono caricate la [storia](books/story-editor.md) e il [lettore](books/publishing.md). La storia parte dalle ultime parti, il lettore da dove ti eri fermato a leggere (o dalle prime parti); le parti prima e dopo vengono caricate mentre scorri e quelle lontane da te vengono scaricate di nuovo. Vuoto carica tutte le parti insieme. |
-| **Minuti di attesa di un'esecuzione in pausa** | Quanto aspetta, prima del passo successivo, un'esecuzione che hai messo in pausa nel [pannello delle esecuzioni](books/story-editor.md#the-panel-of-the-runs) ([cosa segue una parte generata](books/story-editor.md#what-follows-a-generated-part), **Scrivi automaticamente** del pianificatore) se non premi **Riprendi**. 15 per impostazione predefinita; **0** attende finché non la riprendi. |
-| **Obiettivo giornaliero: parole scritte**, **Obiettivo giornaliero: minuti di modifica** | L'obiettivo di una giornata per il calendario delle [statistiche di scrittura](books/statistics.md#the-daily-goal): le parole che scrivi tu stesso e i minuti che dedichi alla modifica, su tutti i tuoi libri. Vuoto significa nessun obiettivo. |
+| **Versioni conservate per parte** | Quante versioni precedenti del testo di una parte conserva la [cronologia](books/version-history.md#how-many-versions-are-kept) per tutti i tuoi libri, a meno che una cartella, un libro o l'amministratore non la limitino di più. Vuoto non imposta alcun limite qui; **0** non conserva alcuna cronologia. |
+| **Parti caricate insieme nella storia** | Quante parti di un libro tengono caricate la [storia](books/story-editor.md) e il [visualizzatore](books/publishing.md). La storia parte dalle ultime parti, il visualizzatore da dove hai interrotto la lettura (o dalle prime parti); le parti precedenti e successive vengono caricate mentre scorri e quelle lontane da te vengono scaricate di nuovo. Vuoto carica tutte le parti insieme. |
+| **Minuti di attesa di un'esecuzione in pausa** | Per quanto tempo un'esecuzione che hai messo in pausa nel [pannello delle esecuzioni](books/story-editor.md#the-panel-of-the-runs) ([cosa segue una parte generata](books/story-editor.md#what-follows-a-generated-part), **Scrivi automaticamente** del pianificatore) attende prima del passo successivo se non premi **Riprendi**. 15 per impostazione predefinita; **0** attende finché non la riprendi. |
+| **Obiettivo giornaliero: parole scritte**, **Obiettivo giornaliero: minuti di modifica** | L'obiettivo di una giornata per il calendario delle [statistiche di scrittura](books/statistics.md#the-daily-goal): le parole che scrivi tu stesso e i minuti di modifica, su tutti i tuoi libri. Vuoto significa nessun obiettivo. |
 | **Registra le statistiche di scrittura**, **Keep statistics for (months)** | Se le tue [statistiche di scrittura](books/statistics.md#privacy-clearing-not-recording-keeping-less) vengono conteggiate e per quanti mesi vengono conservate (vuoto o 0: tutte). Un amministratore può disattivare la registrazione per tutti e impostare un periodo più breve. |
 
 *Modello predefinito* e *Protocollo predefinito* vengono usati solo quando si crea un libro; modificarli non cambia i libri
@@ -142,25 +142,25 @@ I valori predefiniti per i [prompt del libro](books/prompts.md):
 
 | Campo | |
 |---|---|
-| **Lingua dei prompt** | La lingua dei prompt integrati: inglese (il valore predefinito), giapponese, francese, spagnolo, tedesco, italiano, coreano o cinese quando è caricata la [localizzazione cinese](extensions/chinese-localization.md). Vedi [Lingua dei prompt](#prompt-language) più avanti. |
+| **Lingua dei prompt** | La lingua dei prompt integrati: inglese (l'impostazione predefinita), giapponese, francese, spagnolo, tedesco, italiano, coreano o cinese quando è caricata la [localizzazione cinese](extensions/chinese-localization.md). Vedi [Lingua dei prompt](#prompt-language) più sotto. |
 | **Template principale** | La cornice del prompt, vedi [Template principale](books/prompts.md#master-template). |
 | **Punto di vista (POV)**, **Tempo verbale** | La voce narrante e il tempo verbale. |
-| **Stile** | Linee guida di stile e di tono. |
+| **Stile** | Indicazioni su stile e tono. |
 | **Prompt utente predefinito** | La richiesta per ogni parte, vedi [Prompt utente](books/prompts.md#user-prompt). |
 | **Prompt di riassunto predefinito** | La richiesta per un [riassunto](books/summaries.md#the-summary-prompt). |
 | **Prompt di meta-riassunto predefinito** | La richiesta per un [meta-riassunto](books/summaries.md#the-meta-summary-prompt), che unisce più riassunti. |
 | **Prompt di sistema per riscrivere**, **Prompt di riscrittura** | Il messaggio di sistema e l'ultimo messaggio di una [riscrittura](books/story-editor.md#redrafting-a-part) di una parte, vedi [Prompt di riscrittura](books/prompts.md#redraft-prompt). |
 | **Prompt di sistema per annotare**, **Prompt di annotazione** | Il messaggio di sistema e l'ultimo messaggio della richiesta a un modello di [annotare](books/annotations.md#letting-a-model-annotate) una parte, vedi [Prompt di annotazione](books/prompts.md#annotate-prompt). |
 | **Annotate Instructions** | Che cosa cerca il modello quando annota, per i libri e le cartelle che non impostano nulla, vedi [Prompt di annotazione](books/prompts.md#annotate-prompt). |
-| **Prompt di impersonificazione** | La richiesta a un modello di [scrivere al tuo posto le istruzioni](books/story-editor.md#drafting-the-instructions) del turno successivo, vedi [Prompt di impersonificazione](books/prompts.md#impersonate-prompt). |
+| **Prompt di impersonificazione** | La richiesta a un modello di [scrivere al posto tuo le istruzioni](books/story-editor.md#drafting-the-instructions) del turno successivo, vedi [Prompt di impersonificazione](books/prompts.md#impersonate-prompt). |
 | **Prompt di compattazione degli agenti** | Solo per gli utenti che possono usare gli [agenti](agents.md). Ciò che viene chiesto ai tuoi agenti quando li [`/compact`](agents.md#running-a-command-yourself), se il loro prompt di compattazione è vuoto; se qui è vuoto, vale quello impostato dal tuo amministratore, altrimenti quello integrato. |
 | **Istruzioni degli agenti (agents.md)** | Solo per gli utenti che possono usare gli [agenti](agents.md). Le tue istruzioni per gli agenti che non ne hanno di proprie, aggiunte al loro prompt a ogni esecuzione. Vuoto significa nessuna. |
-| **Messaggio a un URL quando un agente ha bisogno di te**, **Formato del messaggio**, **Anche quando l'applicazione è aperta**, **Invia un messaggio di prova** | Solo per gli utenti con il permesso [*Notifications*](administration/permissions.md) (e non solo per quelli che usano gli [agenti](agents.md)), nella scheda *Generale*, e solo se il tuo amministratore lo consente. Dove inviare un breve messaggio quando un agente pone una domanda, ti aspetta, termina o fallisce e l'applicazione è chiusa: vedi [Quando non ci sei](agents.md#when-you-are-not-there). |
-| **Prompt di sistema degli agenti** | Solo per gli utenti che possono usare gli [agenti](agents.md). Ciò che viene detto ai tuoi agenti di essere quando il loro prompt di sistema è vuoto; se qui è vuoto, vale quello impostato dal tuo amministratore, altrimenti quello integrato. Testo semplice, non un template. |
+| **Messaggio a un URL quando un agente ha bisogno di te**, **Formato del messaggio**, **Anche quando l'applicazione è aperta**, **Invia un messaggio di prova** | Solo per gli utenti con il permesso [*Notifiche*](administration/permissions.md) (e non solo per chi usa gli [agenti](agents.md)), nella scheda *Generale*, e solo se il tuo amministratore lo consente. Dove inviare un breve messaggio quando un agente pone una domanda, resta in attesa di te, termina o fallisce e l'applicazione è chiusa: vedi [Quando non ci sei](agents.md#when-you-are-not-there). |
+| **Prompt di sistema degli agenti** | Solo per gli utenti che possono usare gli [agenti](agents.md). Che cosa viene detto ai tuoi agenti di essere quando il loro prompt di sistema è vuoto; se qui è vuoto, vale quello impostato dal tuo amministratore, altrimenti quello integrato. Testo semplice, non un template. |
 
 ![La scheda Template](../images/settings-templates.png)
 
-Più in basso, per un utente che può usare gli agenti, ci sono i prompt degli agenti:
+Più in basso, per gli utenti che possono usare gli agenti, ci sono i prompt degli agenti:
 
 ![I prompt degli agenti nella scheda Template](../images/settings-templates-agents.png)
 
@@ -173,51 +173,51 @@ Ogni campo mostra in grigio il valore predefinito integrato finché è vuoto, e 
 
 **Lingua dei prompt** sceglie la lingua dei prompt integrati: ciò che rappresenta un campo vuoto (il testo grigio cambia
 non appena scegli un'altra lingua), e quindi ciò che viene inviato al modello per la generazione, i riassunti, la riscrittura, le annotazioni
-e l'impersonificazione. Le seguono anche i prompt dei plugin che ne hanno di propri (Arc Outline, Beta Readers, Book Description Generator,
-Lore Generator, Manga Generator, SillyTavern Converter, Knowledge Tracker, Audiobook) e quelli degli agenti.
+e l'impersonificazione. Ne seguono la scelta anche i prompt dei plugin che ne hanno di propri (Arc Outline, Beta Readers, Book Description Generator,
+Lore Generator, Manga Generator, SillyTavern Converter, Knowledge Tracker, Audiobook, Storyboard) e quelli degli agenti.
 È indipendente dalla lingua dell'interfaccia: puoi usare l'applicazione in inglese e inviare prompt in giapponese.
 Un modello segue meglio le istruzioni nella lingua della storia, quindi scegli quella in cui sono scritti i tuoi libri. Cambiano solo i
-prompt integrati: un prompt scritto da te, qui o in un libro o in una cartella, resta com'è. Un [agente](agents.md)
-legge i propri prompt e avvisi nella sua lingua (*Lingua* nelle impostazioni dell'agente), non in questa.
+prompt integrati: un prompt che hai scritto tu, qui o in un libro o in una cartella, resta com'è. Un [agente](agents.md)
+legge i suoi prompt e avvisi nella propria lingua (*Lingua* nelle impostazioni dell'agente), non in questa.
 
-Questi valori predefiniti si applicano a **ogni libro il cui campo è vuoto**, subito, non solo ai libri nuovi. Un libro che
-imposta un proprio valore nella scheda *Prompt* lo conserva. Quindi:
+Questi valori predefiniti si applicano a **ogni libro il cui campo è vuoto**, subito, non solo ai libri nuovi. Un libro
+che imposta un proprio valore nella scheda *Prompt* lo mantiene. Quindi:
 
 - imposta qui ciò che i tuoi libri hanno in comune;
-- imposta nella scheda *Prompt* ciò che è particolare di un singolo libro;
+- imposta nella scheda *Prompt* ciò che è particolare di un solo libro;
 - svuota il campo di un libro per riportarlo al valore predefinito delle *Impostazioni*.
 
 <a id="styles"></a>
 
 ### Stili
 
-Gli stili di testo dei tuoi libri: l'aspetto del testo delle parti nella storia e nel lettore. La scheda elenca gli stili **Normale**
+Gli stili di testo dei tuoi libri: come appare il testo delle parti nella storia e nel lettore. La scheda elenca gli stili **Normale**
 e **Libro**, che l'applicazione fornisce e che non si possono modificare (sono contrassegnati come *integrato*), e i tuoi. 
 Seleziona uno stile per modificarlo a destra; i pulsanti sotto l'elenco:
 
-- **Duplica** - crea uno stile tuo a partire da quello selezionato (anche da uno integrato: è così che si comincia), chiamato
+- **Duplica** - crea uno stile tutto tuo a partire da quello selezionato (anche da uno integrato: è così che si comincia), chiamato
   *... (copy)*, che puoi poi rinominare e modificare;
-- **Elimina** - elimina uno stile tuo; uno stile integrato non può essere eliminato;
+- **Elimina** - elimina uno stile tuo; uno stile integrato non si può eliminare;
 - **Imposta come predefinito** - rende lo stile quello che i libri usano a meno che non [ne scelgano un altro](books/story-editor.md#text-styles) nel
   menu delle impostazioni della storia. Lo stile predefinito è contrassegnato come *predefinito* nell'elenco.
 - **Esporta** e **Importa** - salvano lo stile selezionato in un file `.style.json` e aggiungono ai tuoi gli stili di un file di questo tipo (non vengono memorizzati
   finché non salvi le impostazioni). Vedi [Condividere uno stile](books/styling-guide.md#share-a-style-export-and-import).
 
-La [guida agli stili](books/styling-guide.md) passa in rassegna ogni opzione e ha uno stile di esempio da scaricare.
+La [guida allo stile](books/styling-guide.md) passa in rassegna ogni opzione e include uno stile di esempio da scaricare.
 
-![La scheda Stili, con selezionato lo stile horror della guida agli stili](../images/settings-styles.png)
+![La scheda Stili, con lo stile horror della guida allo stile selezionato](../images/settings-styles.png)
 
-Per uno stile tuo il modulo a destra ha un **Nome**, la casella **Per le esportazioni (non offerto per i libri)** e due schede. Uno stile è
-per i libri oppure per le esportazioni: uno stile per le esportazioni viene proposto nella [finestra di esportazione](books/export.md#print-styles) (l'applicazione ne fornisce
-quattro, gli aspetti delle esportazioni HTML, EPUB, PDF e Word) e non può essere lo stile predefinito dei libri, mentre uno stile per i libri non viene proposto
+Per uno stile tuo il modulo a destra ha un campo **Nome**, la casella **Per le esportazioni (non offerto per i libri)** e due schede. Uno stile è
+o per i libri o per le esportazioni: uno stile per le esportazioni è offerto nella [finestra di esportazione](books/export.md#print-styles) (l'applicazione ne fornisce
+quattro, gli aspetti delle esportazioni HTML, EPUB, PDF e Word) e non può essere lo stile predefinito dei libri, mentre uno stile per i libri non viene offerto
 nella finestra di esportazione. L'elenco li contrassegna con *(export)*.
 
-- **Opzioni** - in gruppi: *Testo* (carattere, dimensione, altezza di riga, spaziatura tra lettere e parole, colore, allineamento, sillabazione, spazio
+- **Opzioni** - in gruppi: *Testo* (carattere, dimensione, interlinea, spaziatura tra lettere e parole, colore, allineamento, sillabazione, lo spazio
   tra i paragrafi, il **rientro della prima riga** dei paragrafi e un **capolettera** dopo i titoli), *Pagina* (la larghezza della colonna di testo,
   centrata, e il **colore di sfondo**, che riempie tutta l'area dietro il testo), *Enfasi, link e codice* (i colori del testo in corsivo e in grassetto e dei link, il
   carattere del codice), *Citazioni*, *Titoli* (carattere, dimensione del primo livello, colore, allineamento, maiuscoletto) e il simbolo e il
   colore della *Separazione delle scene* (`---`). Una casella accetta qualsiasi valore CSS (`1.1rem`, `#336699`, `var(--lumo-body-text-color)`); una casella vuota
-  mantiene l'aspetto dell'applicazione. Le caselle del carattere propongono combinazioni di caratteri comuni e accettano le tue.
+  mantiene l'aspetto dell'applicazione. Le caselle del carattere propongono combinazioni di font comuni e accettano le tue.
 - **CSS personalizzato** - un CSS tuo, aggiunto dopo le opzioni e applicato all'interno dello stile, quindi una regola che scrivi vale solo per il
   testo con questo stile: `.chat-message-markdown p { text-indent: 1.5em !important; }` imposta il rientro dei paragrafi, le dichiarazioni semplici
   (`font-size: 1.2rem;`) si applicano a tutto il testo. Sotto, **CSS generato** mostra il foglio di stile prodotto dalle opzioni (sola lettura).
@@ -228,31 +228,31 @@ nella finestra di esportazione. L'elenco li contrassegna con *(export)*.
 Sotto il modulo l'**Anteprima** mostra un testo di esempio nello stile e segue ogni modifica mentre scrivi.
 
 Come le altre schede, la scheda Stili viene salvata con **Salva** delle impostazioni, e anche **Scarta le modifiche** ne annulla le modifiche:
-duplicare, modificare, eliminare e impostare il predefinito cambiano solo la copia di lavoro, e *Unsaved changes* (e
-il lucchetto) compare non appena ne fai una qualsiasi. Uno stile senza nome, o un CSS personalizzato con parentesi graffe non corrispondenti, viene
-rifiutato quando salvi.
+duplicare, modificare, eliminare e impostare lo stile predefinito cambiano solo la copia di lavoro, e *Unsaved changes* (e
+il lucchetto) compare non appena fai una di queste cose. Uno stile senza nome, o un CSS personalizzato con le parentesi graffe non corrispondenti, viene
+rifiutato al momento del salvataggio.
 <a id="exports"></a>
 
 ### Esportazioni
 
-Con quale impostazione viene esportato ogni formato di file: la scheda ha una sezione per ogni formato che ha qualcosa da impostare (**Testo semplice**, **Markdown**, **HTML**,
-**Word**, **PDF**, **EPUB**, **Markdown con front matter**, **Vault di Obsidian**; clicca sul nome per aprirla).
+Con quale impostazione viene esportato ogni formato di file: la scheda ha una sezione per ogni formato che ha qualcosa da configurare (**Testo semplice**, **Markdown**, **HTML**,
+**Word**, **PDF**, **EPUB**, **Markdown con front matter**, **Vault di Obsidian**; fai clic sul nome per aprirla).
 
 - **Stile di stampa** (HTML, Word, PDF ed EPUB, i formati con caratteri e colori) - lo stile che la [finestra di esportazione](books/export.md) preseleziona
   per il formato. All'inizio è l'aspetto che l'applicazione offre per il formato (**Pagina HTML**, **Libro PDF**...); l'elenco contiene gli
-  [stili per le esportazioni](#styles), quelli integrati e i tuoi. Scegline un altro per esportare ogni volta quel formato con quello stile, finché non cambi la
+  [stili per le esportazioni](#styles), quelli integrati e i tuoi. Scegline un altro per esportare quel formato sempre con quello, finché non cambi la
   scelta nella finestra per una singola esportazione.
 - **Front matter** (Markdown con front matter e Vault di Obsidian) - il blocco YAML che apre il file, con `{{title}}`, `{{author}}`,
-  `{{language}}` e `{{exportDate}}`. Se è vuoto, si usa il blocco predefinito.
-- **Frontespizio** (ogni formato tranne quelli destinati ad altri strumenti; il Vault di Obsidian lo ha nella nota del libro) - il modello del frontespizio, un modello Handlebars che scrive Markdown, con `{{title}}` e
-  `{{author}}` (l'icona di informazioni nel campo li elenca). Se è vuoto, si usa quello predefinito: il titolo come intestazione e l'autore in corsivo sotto di esso.
-  **Fill default** nel riquadro di informazioni ti fa partire dal modello predefinito.
-- **Dichiarazione di paternità** (ogni formato tranne la chat di SillyTavern) - il testo che la casella *Includi la dichiarazione di paternità* dell'esportazione
+  `{{language}}` e `{{exportDate}}`. Se è vuoto si usa il blocco predefinito.
+- **Frontespizio** (tutti i formati tranne quelli per altri strumenti; il Vault di Obsidian lo ha nella nota del libro) - il modello del frontespizio, un modello Handlebars che scrive Markdown, con `{{title}}` e
+  `{{author}}` (l'icona di informazioni nel campo li elenca). Se è vuoto si usa quello predefinito: il titolo come intestazione e l'autore in corsivo sotto di esso.
+  **Fill default** nel riquadro informativo ti fa partire dal modello predefinito.
+- **Dichiarazione di paternità** (tutti i formati tranne la chat di SillyTavern) - il testo che la casella *Includi la dichiarazione di paternità* dell'esportazione
   aggiunge alla fine: `{{title}}`, `{{author}}`, `{{totalWords}}`, `{{writtenWords}}`, `{{generatedWords}}`, `{{writtenPercent}}`,
-  `{{generatedPercent}}` e `{{models}}` (i modelli separati da virgole, vuoto quando non ce n'è nessuno). Se è vuoto, si usa il testo predefinito.
+  `{{generatedPercent}}` e `{{models}}` (i modelli separati da virgole, vuoto quando non ce n'è nessuno). Se è vuoto si usa il testo predefinito.
 
-Queste sono le tue versioni: un libro o una cartella può avere la propria, vedi [Modello del frontespizio](books/export.md#title-page-template). La scheda viene salvata con **Salva** delle impostazioni e **Scarta le modifiche** ne annulla le modifiche, come le altre. Un modello non valido
-viene rifiutato al momento del salvataggio. Uno stile creato nella scheda Styles può essere scelto qui dopo il salvataggio.
+Queste sono le tue versioni: un libro o una cartella possono averne di proprie, vedi [Modello del frontespizio](books/export.md#title-page-template). La scheda viene salvata con **Salva** delle impostazioni e **Scarta le modifiche** ne annulla le modifiche, come le altre. Un modello non valido
+viene rifiutato al salvataggio. Uno stile creato nella scheda Styles può essere scelto qui dopo il salvataggio.
 
 ![La scheda Esportazioni, con la sezione HTML aperta](../images/settings-exports.png)
 
@@ -261,7 +261,7 @@ viene rifiutato al momento del salvataggio. Uno stile creato nella scheda Styles
 ### Tag
 
 Una tabella di tutti i tuoi tag (quelli che assegni a libri, lorebook e voci dei lorebook) con il numero di oggetti a cui ciascun
-tag è collegato. Clicca sull'intestazione di una colonna per ordinare in base a essa. A differenza delle altre schede, agisce subito: non fa parte delle
+tag è collegato. Fai clic sull'intestazione di una colonna per ordinare in base a essa. A differenza delle altre schede, agisce subito: non fa parte delle
 modifiche non salvate e non c'è nulla da salvare.
 
 ![La scheda Tag](../images/settings-tags.png)
@@ -271,10 +271,10 @@ modifiche non salvate e non c'è nulla da salvare.
 | **Rinomina** (matita) | Chiede il nuovo nome del tag; ogni oggetto mantiene il tag con il nuovo nome. |
 | **Elimina** (cestino) | Chiede conferma, poi elimina il tag e lo rimuove da tutti gli oggetti che lo hanno. |
 
-Se il nuovo nome è quello di un altro tag (i nomi vengono confrontati ignorando le maiuscole), la ridenominazione renderebbe i due tag
+Se il nuovo nome è quello di un altro tag (i nomi vengono confrontati senza distinguere maiuscole e minuscole), la rinomina renderebbe i due tag
 uguali, quindi ti viene chiesto se **unirli**. L'unione sposta tutto ciò che ha il tag rinominato sul tag
 esistente ed elimina quello rinominato; un oggetto che li ha entrambi finisce con il tag esistente una sola volta. Se annulli, nulla
-cambia e il tag mantiene il vecchio nome.
+cambia e il tag mantiene il suo vecchio nome.
 
 ![La richiesta di unire due tag](../images/tag-merge.png)
 
@@ -282,17 +282,17 @@ cambia e il tag mantiene il vecchio nome.
 
 ### Scorciatoie da tastiera
 
-I tasti delle [scorciatoie dell'editor della storia](books/story-editor.md#keyboard-shortcuts) (funzionano nell'editor della storia
-su un computer, il [layout per telefono](phone.md) non ne ha).
-La tabella elenca ogni azione con il suo tasto: prima le azioni dell'editor della storia, poi quelle dei menu e quelle che portano le [estensioni](extensions/index.md), e i tasti dei pulsanti della finestra [Organizza](books/folders.md#organise) dell'elenco dei libri. Ogni voce del menu delle impostazioni della storia, del menu di una parte e del menu del clic destro sul suo testo è qui un'azione (la maggior parte non ha alcun tasto finché non gliene assegni uno), e i menu mostrano il tasto accanto alla voce.
+I tasti delle [scorciatoie dell'editor della storia](books/story-editor.md#keyboard-shortcuts) (funzionano nell'editor
+della storia su un computer, il [layout per telefono](phone.md) non ne ha).
+La tabella elenca ogni azione con il suo tasto: prima le azioni dell'editor della storia, poi quelle dei menu e quelle che portano le [estensioni](extensions/index.md), e i tasti dei pulsanti della finestra [Organizza](books/folders.md#organise) dell'elenco dei libri. Ogni voce del menu delle impostazioni della storia, del menu di una parte e del menu del clic destro sul suo testo è qui un'azione (la maggior parte non ha alcun tasto finché non glielo assegni), e i menu mostrano il tasto accanto alla voce.
 
 | Pulsante | |
 |---|---|
-| **Registra** | Premi la nuova combinazione di tasti (prima i modificatori, o insieme, ad es. `Ctrl+Shift+K`); un clic in qualsiasi altro punto annulla. |
+| **Registra** | Premi la nuova combinazione di tasti (prima i modificatori o insieme, ad es. `Ctrl+Shift+K`); un clic in qualsiasi altro punto annulla. |
 | **Ripristina il predefinito** | Restituisce all'azione il suo tasto predefinito. |
 | **Svuota** | L'azione non ha alcun tasto. |
 
-Una nota rossa indica un tasto condiviso da due azioni, un tasto che il browser tiene per sé (`Ctrl+N`, `Ctrl+T`, `Ctrl+W` e simili,
+Una nota rossa segnala un tasto condiviso da due azioni, un tasto che il browser tiene per sé (`Ctrl+N`, `Ctrl+T`, `Ctrl+W` e simili,
 la pagina non li riceve mai) e `Alt` con una lettera (su alcune tastiere, ad es. macOS, scrive un carattere). Un tasto senza
 `Ctrl`, `Alt` o `Meta` funziona solo quando nessun campo di testo ha il focus. I tasti vengono salvati con **Salva** come le altre
 impostazioni e si applicano subito nelle storie aperte.
@@ -304,41 +304,41 @@ impostazioni e si applicano subito nelle storie aperte.
 ### Notifiche
 
 Una notifica del desktop del browser quando un modello ha finito, così puoi lasciare la scheda mentre lavora. La scheda ha una casella
-**Usa le notifiche del desktop**, i pulsanti sotto di essa e un elenco di ciò che notifica:
+**Usa le notifiche del desktop**, i pulsanti sotto e un elenco di ciò che notifica:
 
 - **Generazione della storia**, **Annota con l'IA**, **Annota con l'IA (automatic)**, **Riscrittura**, **Riscrittura (automatic)**, **Abbozza le istruzioni**,
   **Riassunto**, **Rigenera tutti i riassunti** e **Assistente di aiuto**, e ciò che aggiungono le [estensioni](extensions/index.md), con il nome dell'estensione
   (*Recensore: genera una recensione*, *Generatore di lore: genera il lore*, *Generatore di immagini: genera l'immagine*, *Struttura degli archi: genera i capitoli*...).
   Le voci del *Generatore di manga* contrassegnate con *(automatic)* sono la sua modalità continua.
 - Le voci contrassegnate con *(automatic)* sono le esecuzioni che il libro avvia da solo, l'[annotazione automatica](books/story-editor.md) dopo una generazione
-  e la riscrittura che la segue. Si scelgono separatamente dalla finestra che apri tu stesso: con **Annota con l'IA** selezionata e
-  **Annota con l'IA (automatic)** no, l'annotazione automatica è silenziosa; con solo la voce automatica selezionata, notifica solo l'annotazione
+  e la riscrittura che la segue. Si scelgono separatamente dalla finestra che apri tu stesso: con **Annota con l'IA** selezionato e
+  **Annota con l'IA (automatic)** no, l'annotazione automatica è silenziosa; con selezionata solo la voce automatica, notifica solo l'annotazione
   automatica.
-- Anche un'esecuzione che termina con un errore notifica (*… non riuscita*), una che interrompi tu no.
+- Anche un'esecuzione che termina con un errore notifica (*… failed*), una che interrompi tu no.
 
-La casella attiva le notifiche per il tuo account e abilita due pulsanti. **Registra questo browser** chiede il permesso al browser
-(a partire da quel clic); la riga sotto i pulsanti indica che cosa dice questo browser: consentito, bloccato (consentilo nelle impostazioni del sito
+La casella attiva le notifiche per il tuo account e abilita due pulsanti. **Registra questo browser** chiede il
+permesso al browser (a partire da quel clic); la riga sotto i pulsanti dice cosa risponde questo browser: consentito, bloccato (consentilo nelle impostazioni del sito
 del browser), oppure non ancora richiesto. Il permesso appartiene al browser, non al tuo account: ogni browser o dispositivo in cui vuoi
-le notifiche deve essere registrato una volta, la casella e l'elenco sono gli stessi ovunque. **Invia una notifica di prova** ne mostra una subito,
+le notifiche va registrato una volta, la casella e l'elenco sono gli stessi ovunque. **Invia una notifica di prova** ne mostra una subito,
 anche mentre la pagina è in primo piano.
 
 Il campo **Filtro** restringe l'elenco per nome, **Seleziona i mostrati** e **Deseleziona i mostrati** agiscono sulle voci che mostra e lasciano le altre
-così come sono. Una notifica viene mostrata solo mentre non stai guardando la pagina (un'altra scheda, o la finestra non è in primo piano); cliccandola
-si torna alla pagina.
+come sono. Una notifica viene mostrata solo mentre non stai guardando la pagina (un'altra scheda, o la finestra non è in primo piano); facendo clic su di essa
+la pagina torna in primo piano.
 
 Le notifiche richiedono un indirizzo `https://` o `localhost`: su un semplice indirizzo `http://` di un server della tua rete il browser non
-le offre, e la scheda lo segnala. Neppure una scheda che il browser ha messo in sospensione (di solito su un telefono) può mostrarle. La scheda viene salvata con il
+le offre, e la scheda lo dice. Neanche una scheda che il browser ha messo in pausa (di solito su un telefono) può mostrarle. La scheda viene salvata con
 **Salva** delle impostazioni, come le altre.
 
 <a id="phrase-watch-list"></a>
 
-### Elenco delle frasi da tenere d'occhio
+### Elenco di frasi da tenere d'occhio
 
-Il tuo [elenco delle frasi da tenere d'occhio](books/annotations.md#watching-for-phrases), che ogni libro usa (le cartelle e i libri aggiungono il proprio), e i
-**modelli di annotazione** tra cui scelgono le sue voci e quelle delle cartelle e dei libri: che cosa dice la nota di una frase trovata,
-il suo tipo e se viene data al modello. Salvato con il **Salva** delle impostazioni, come le altre schede.
+Il tuo [elenco di frasi da tenere d'occhio](books/annotations.md#watching-for-phrases), che ogni libro usa (le cartelle e i libri aggiungono il proprio), e i
+**modelli di annotazione** tra cui le sue voci e quelle delle cartelle e dei libri scelgono: che cosa dice la nota di una frase trovata,
+il suo tipo e se viene data al modello. Viene salvato con **Salva** delle impostazioni, come le altre schede.
 
-![L'elenco delle frasi da tenere d'occhio nelle impostazioni](../images/settings-phrase-watch.png)
+![L'elenco di frasi da tenere d'occhio nelle impostazioni](../images/settings-phrase-watch.png)
 <a id="api-keys"></a>
 
 ### Chiavi API
@@ -346,30 +346,30 @@ il suo tipo e se viene data al modello. Salvato con il **Salva** delle impostazi
 Chiavi per programmi e script che usano Marginalia tramite la sua API HTTP (`/api/v1`): un programma invia la chiave nell'intestazione
 `Authorization: Bearer <key>` e fa ciò che potresti fare tu, nei tuoi libri. Solo per gli amministratori e per gli utenti con il permesso
 [*Accesso API*](administration/permissions.md), oppure per tutti quando l'amministratore ha aperto l'API a ogni utente; senza il permesso la scheda
-lo dice. L'amministratore può anche disattivare le chiavi API (**Admin → Accesso API**); in quel caso la scheda lo segnala.
+lo segnala. L'amministratore può anche disattivare le chiavi API (**Admin → Accesso API**); in quel caso la scheda lo segnala.
 
 ![La scheda delle chiavi API](../images/settings-api-keys.png)
 
 ![Una nuova chiave, mostrata una sola volta](../images/api-key-created.png)
 
-**Nuova chiave API** chiede un **Nome** (ciò che usa la chiave, così sai quale revocare), l'**Accesso** e quando la chiave
+**Nuova chiave API** chiede un **Nome** (ciò che usa la chiave, così saprai quale revocare), l'**Accesso** e quando
 **Scade** (dopo un certo numero di giorni, oppure mai se il campo è vuoto). L'accesso è una qualsiasi combinazione di:
 
 | Accesso | |
 |---|---|
 | **Leggi** | I tuoi libri e le tue cartelle, e i comandi che si limitano a leggere. |
-| **Write** | Tutti i comandi, anche quelli che modificano o eliminano; include *Leggi*. |
+| **Write** | Ogni comando, anche quelli che modificano o eliminano; include *Leggi*. |
 | **Aggiornare l'installazione** | Solo per gli amministratori: l'[aggiornamento](administration/updates.md) dell'installazione (il suo stato, il suo log, l'avvio). |
 | **Gestire le estensioni** | Solo per gli amministratori: installare, aggiornare, fermare e rimuovere le [estensioni](administration/extensions.md). |
 
-Ogni chiave può leggere la versione di Marginalia. Dai a una chiave solo ciò di cui il suo programma ha bisogno: uno script che installa plugin ha bisogno solo di
-*Gestire le estensioni*, e una chiave simile non può toccare i tuoi libri. L'aggiornamento e le estensioni smettono di funzionare per una chiave quando il suo proprietario non è più un amministratore; gli altri
+Ogni chiave può leggere la versione di Marginalia. Dai a una chiave solo ciò che serve al suo programma: uno script che installa plugin ha bisogno soltanto di
+*Gestire le estensioni*, e una chiave di questo tipo non può toccare i tuoi libri. L'aggiornamento e le estensioni smettono di funzionare per una chiave quando il suo proprietario non è più un amministratore; gli altri
 accessi restano.
 
-La chiave viene mostrata una sola volta, subito dopo la creazione: copiala in quel momento, perché Marginalia ne conserva solo un'impronta e non può mostrarla di nuovo. L'elenco
-mostra le tue chiavi con l'inizio di ciascuna, la data di creazione, la data di scadenza e l'ultimo utilizzo; il pulsante con il cestino
+La chiave viene mostrata una sola volta, subito dopo essere stata creata: copiala in quel momento, perché Marginalia ne conserva solo un'impronta e non può mostrarla di nuovo. L'elenco
+mostra le tue chiavi con l'inizio di ciascuna, la data di creazione, la scadenza e l'ultimo utilizzo; il pulsante con il cestino
 **revoca** una chiave, e i programmi che la usano perdono subito l'accesso. Il pulsante con la matita **modifica** una chiave: il nome, l'accesso e
-i giorni che mancano alla scadenza (vuoto: mai; i giorni rimanenti sono già inseriti, e una chiave scaduta mantiene la sua scadenza a meno che tu non inserisca
+i giorni alla scadenza (vuoto: mai; i giorni rimanenti sono già inseriti, e una chiave scaduta mantiene la sua scadenza a meno che tu non inserisca
 nuovi giorni). La chiave in sé resta la stessa, quindi i programmi che la usano proseguono con il nuovo accesso. Una chiave smette di funzionare anche quando
 scade e quando un amministratore revoca il permesso. Le chiavi vengono salvate quando le crei, le modifichi o le revochi, non con il pulsante
 **Salva** delle impostazioni.
@@ -378,31 +378,31 @@ scade e quando un amministratore revoca il permesso. Le chiavi vengono salvate q
 
 #### Dispositivi
 
-Quando l'amministratore offre il **login del dispositivo** (**Admin → Accesso API**), un programma o un dispositivo può accedere senza una chiave:
+Quando l'amministratore offre il **device login** (**Admin → Accesso API**), un programma o un dispositivo può accedere senza una chiave:
 
 1. Mostra un codice come `WDJB-MJHT` e un link a questo Marginalia.
 2. Apri il link (accedi prima, se richiesto), oppure premi **Collega un dispositivo** in questa scheda e digita il codice.
 3. Controlla il nome del dispositivo, poi premi **Approva** (oppure **Rifiuta**).
 
-**Associa un dispositivo** mostra invece un codice QR: un dispositivo con una fotocamera lo inquadra e viene approvato automaticamente, senza alcun codice da digitare. Tieni la
-finestra aperta finché non dice che il dispositivo è collegato. Se l'indirizzo indicato è `localhost`, cambialo con quello che il dispositivo riesce a raggiungere
-(l'indirizzo di questo computer nella tua rete, oppure quello pubblico del server). Il codice funziona una sola volta, e solo finché la finestra è aperta.
+**Associa un dispositivo** mostra invece un codice QR: un dispositivo con fotocamera lo inquadra, senza alcun codice da digitare. La finestra indica poi il nome del dispositivo:
+premi **Approva** per collegarlo (oppure **Rifiuta**). Tieni la finestra aperta finché non indica che il dispositivo è collegato. Se l'indirizzo che vi compare è `localhost`, cambialo con quello che il dispositivo raggiunge
+(l'indirizzo di questo computer sulla tua rete, oppure quello pubblico del server). Il codice funziona una sola volta, e solo finché la finestra è aperta.
 
 ![Associa un dispositivo: l'indirizzo che il dispositivo raggiunge e il codice QR da inquadrare](../images/api-pair-device.png)
 
-Un dispositivo legge e scrive, ma non aggiorna mai l'installazione e non gestisce le estensioni. Compare nell'elenco insieme alle tue chiavi e si revoca allo
-stesso modo; resta connesso (rinnova i propri token da solo) finché non lo revochi, finché l'amministratore non disattiva il login del dispositivo, oppure finché
-non viene usato per tutto il tempo stabilito dall'amministratore.
+Un dispositivo legge e scrive, ma non aggiorna mai l'installazione né gestisce le estensioni. Compare nell'elenco insieme alle tue chiavi e si revoca allo stesso
+modo; resta connesso (rinnova da solo i propri token) finché non lo revochi, l'amministratore non disattiva il device login, oppure
+non viene usato per il tempo stabilito dall'amministratore.
 
 **La pagina dell'API**: apri `/api/v1/` del tuo Marginalia in un browser (per esempio `https://marginalia.example.org/api/v1/`) per vedere ogni
-chiamata, i suoi argomenti e le sue risposte. Incolla una chiave in **Chiave API** in alto: la pagina elencherà anche ogni comando che quella chiave può
+chiamata, i suoi argomenti e le sue risposte. Incolla una chiave in **Chiave API** in alto: la pagina elenca allora anche ogni comando che quella chiave può
 eseguire, ciascuno con i suoi argomenti, e **Try it out** → **Execute** invia la chiamata con quella chiave e mostra la risposta. Le chiamate sono
-reali: un comando modifica il tuo libro, un aggiornamento riavvia il server. La pagina conserva la chiave solo finché la scheda è aperta, mai su disco.
+reali: un comando modifica il tuo libro, un aggiornamento riavvia il server. La pagina conserva la chiave solo finché la scheda è aperta, mai sul disco.
 
 L'elenco dei tuoi libri indica la [cartella](books/folders.md) in cui si trova ciascun libro (il suo nome e il suo percorso), e l'elenco delle tue cartelle
-mostra come sono annidate e quali libri contiene ciascuna. Un libro con **Solo nell'API estesa** selezionato nella sua
-[scheda Informazioni](books/managing-books.md#the-about-tab) è escluso da entrambi gli elenchi, a meno che il programma non chieda tutti i libri (`?all`); un
-programma può comunque lavorarci usando il suo uuid.
+mostra come sono annidate e quali libri contiene ciascuna. Un libro con **Solo nell'API estesa** spuntato nella sua
+[scheda Informazioni](books/managing-books.md#the-about-tab) viene escluso da entrambi gli elenchi, a meno che il programma non richieda tutti i libri (`?all`); un
+programma può comunque lavorarci tramite il suo uuid.
 
 Per gli sviluppatori, le chiamate sono descritte nel [manuale per sviluppatori](../developer/api.md).
 
@@ -411,7 +411,7 @@ Per gli sviluppatori, le chiamate sono descritte nel [manuale per sviluppatori](
 ### Impostazioni delle estensioni
 
 Le impostazioni delle [estensioni](extensions/index.md) installate, una sezione per ogni estensione (per esempio *Impostazioni del recensore*
-e *Impostazioni della query laterale*). Vengono salvate con lo stesso pulsante **Salva**. La scheda è vuota quando non è installata alcuna estensione con
+e *Impostazioni della query laterale*). Vengono salvate con lo stesso pulsante **Salva**. La scheda è vuota quando non è installata nessuna estensione con
 impostazioni.
 
 ![La scheda Extension Settings con le impostazioni del Lore Generator](../images/settings-extensions.png)

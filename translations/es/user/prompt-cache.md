@@ -6,7 +6,7 @@ icon: database
 
 # Caché del prompt e id de sesión
 
-Los servidores de modelos conservan el prompt que acaban de leer (la *caché del prompt*), de modo que la siguiente petición que empiece con el mismo texto no tenga que volver a leerlo. En una historia larga, esa es la diferencia entre esperar unos segundos y esperar minutos. Una caché solo ayuda en la medida en que el nuevo prompt empiece igual que el anterior (consulta [Por qué una caché puede no ayudar](#why-a-cache-may-not-help)). Marginalia también puede indicar al servidor **qué tipo de trabajo es una petición**, para que un servidor, o un proxy situado delante de él, pueda mantener una caché para cada tipo.
+Los servidores de modelos conservan el prompt que acaban de leer (la *caché del prompt*), de modo que la siguiente petición que empiece con el mismo texto no tenga que leerlo otra vez. En una historia larga, esto marca la diferencia entre esperar unos segundos y esperar minutos. Una caché solo ayuda hasta donde el nuevo prompt empieza igual que el anterior (consulta [Por qué una caché puede no servir](#why-a-cache-may-not-help)). Marginalia también puede indicar al servidor **qué tipo de trabajo es una petición**, para que un servidor, o un proxy delante de él, pueda mantener una caché para cada tipo.
 
 <a id="what-is-sent"></a>
 
@@ -18,66 +18,76 @@ Cada petición que Marginalia hace para un tipo de trabajo lleva la cabecera HTT
 X-Session-ID: 3f9a0c1d5b7e4a2c8d6f1e0b9a7c5d3e
 ```
 
-El valor es el mismo para el mismo usuario haciendo el mismo tipo de trabajo, sea cual sea el libro, y es distinto entre usuarios y entre tipos:
+El valor es el mismo para el mismo usuario que hace el mismo tipo de trabajo, sea cual sea el libro, y es distinto entre usuarios y entre tipos:
 
 | Tipo | Peticiones |
 |---|---|
-| generation | Una parte nueva, *Regenerate* y *Swipe*: sus prompts comparten la historia, así que comparten el valor. |
+| generation | Una parte nueva, *Regenerar* y *Variante*: sus prompts comparten la historia, así que comparten el valor. |
 | impersonate | *Impersonate*. |
-| annotate | *Annotate with AI* y la anotación automática; el segundo modelo del modo de dos etapas tiene un valor propio. |
-| redraft | *Redraft* y la reescritura de la anotación automática. |
+| annotate | *Anotar con IA* y la anotación automática; el segundo modelo del modo de dos etapas tiene un valor propio. |
+| redraft | *Reescribir* y la reescritura de la anotación automática. |
 | summary | Resúmenes. |
-| agent | Las peticiones de un [agente](agents.md); cada ejecución tiene un valor propio, ya que va haciendo crecer su propia conversación. |
+| agent | Las peticiones de un [agente](agents.md); cada ejecución tiene un valor propio, ya que hace crecer su propia conversación. |
 | help | El asistente de ayuda. |
-| plugins | Cada plugin tiene el suyo: *Reviewer*, *Side Query* (los títulos de sus pestañas tienen otro), *Lore Generator*, *Arc Outline*, *Converter* y *Manga Generator* (uno para el guion, otro para las etiquetas y otro para la traducción). |
+| plugins | Cada plugin tiene el suyo: *Reviewer*, *Consulta lateral* (los títulos de sus pestañas tienen otro), *Generador de lore*, *Esquema de arcos*, *Conversor*, *Generador de manga* (uno para el guion, otro para las etiquetas y otro para la traducción) y *Guion gráfico* (uno para el guion, otro para el reparto, otro para los clips y otro para el cambio de un clip). |
 
-Las peticiones que no pertenecen a ningún tipo (listar los modelos, probar la conexión, contar tokens) no envían ninguna cabecera.
+Las peticiones que no pertenecen a ningún tipo (listar los modelos, probar la conexión, contar tokens) no envían la cabecera.
 
-El valor es un hash con clave del usuario y el tipo (la clave procede de `secret.key`, en la [carpeta de datos](administration/index.md#the-data-folder)). No revela ni el usuario ni el libro, nadie puede averiguar a quién pertenece, y otra instalación da un valor distinto para el mismo usuario. Hay un valor por usuario y tipo, no uno por libro, así que un servidor nunca tiene que mantener más cachés que esas.
+El valor es un hash con clave del usuario y del tipo (la clave procede de `secret.key` en la [carpeta de datos](administration/index.md#the-data-folder)). No revela ni el usuario ni el libro, nadie puede deducir a quién pertenece, y otra instalación da un valor distinto para el mismo usuario. Hay un valor por usuario y tipo, no uno por libro, de modo que un servidor nunca tiene que mantener más cachés que esas.
 
-Todos los proveedores lo envían: los compatibles con OpenAI y los proveedores [Anthropic Claude](extensions/anthropic.md) y [Google Gemini](extensions/google-genai.md). Un servidor que no use la cabecera la ignora. No hay ningún ajuste para desactivarla.
+Todos los proveedores la envían: los compatibles con OpenAI y los proveedores de [Anthropic Claude](extensions/anthropic.md) y [Google Gemini](extensions/google-genai.md). Un servidor que no usa la cabecera la ignora. No hay ningún ajuste para desactivarla.
 
 <a id="why-a-cache-may-not-help"></a>
 
-## Por qué una caché puede no ayudar
+## Por qué una caché puede no servir
 
-Un servidor reutiliza la parte de la caché en la que el nuevo prompt coincide con el anterior **desde el primer token**; la primera diferencia la corta, y todo lo que viene después se vuelve a leer, por mucho que no haya cambiado. Fíjate en la línea `llama-server` que se imprime al empezar una petición:
+Un servidor reutiliza la parte de la caché en la que el nuevo prompt es igual al anterior **desde el primer token**; la primera diferencia la termina, y todo lo que viene después se lee de nuevo, por mucho que no haya cambiado. Fíjate en la línea `llama-server` que se imprime cuando empieza una petición:
 
 ```
 selected slot by LCP similarity, sim_best = 0.163, f_keep = 0.151
 ```
 
-`f_keep` es la proporción del prompt almacenado en caché que la nueva petición conserva. Cerca de 1, la caché se aprovecha; aquí solo se aprovecha el 15 %, así que el prompt difiere del almacenado desde muy pronto, tanto si la caché se restauró desde el disco como si nunca salió del slot.
+`f_keep` es la proporción del prompt en caché que conserva la nueva petición. Cerca de 1, la caché se aprovecha; aquí solo se aprovecha un 15 %, así que el prompt difiere del que estaba en caché desde muy pronto, ya sea que la caché se restaurara desde el disco o que nunca saliera del slot.
 
-Los modelos con **ventana deslizante** (Gemma, por ejemplo) y los modelos híbridos no pueden descartar el final de su caché y continuar desde la mitad. Hasta donde indica el código fuente de `llama.cpp`, `llama-server` solo puede continuar a partir de un prompt almacenado en caché cuando el nuevo prompt lo prolonga exactamente, o cuando existe un **punto de control de contexto** en el lugar donde ambos difieren o antes. Solo crea puntos de control al principio de los mensajes del usuario (separados al menos por 8192 tokens) y poco antes del final del prompt, y los guarda en el archivo del slot (las líneas INFO `appended N context checkpoint(s)` y `restored N context checkpoint(s)` indican cuándo lo hace). Sin un punto de control utilizable, vuelve a leer el prompt entero, diga lo que diga `f_keep`, y solo informa de ello en el nivel de traza (`-lv 4`: `forcing full prompt re-processing due to lack of cache data`). Por eso la historia de una generación, de una anotación y de una reescritura se envía como una cadena de mensajes, cada parte como una respuesta del modelo a continuación de un mensaje del usuario: en el último mensaje del usuario se crea un punto de control, que es donde la siguiente petición empieza a diferir, y una parte nueva solo añade mensajes al final. Cómo reconocer en el registro un prellenado en frío: aquí la primera línea `prompt processing, n_tokens = 4096` aparece al cabo de unos 7 s; si se hubiera reutilizado un prefijo, aparecería al cabo de uno o dos segundos.
+Los modelos con **ventana deslizante** (Gemma, por ejemplo) y los modelos híbridos no pueden descartar el final de su caché y continuar desde la mitad. Hasta donde indica el código fuente de `llama.cpp`, `llama-server` solo puede continuar desde un prompt en caché cuando el nuevo prompt lo extiende exactamente, o cuando existe un **punto de control de contexto** en el lugar donde ambos difieren o antes. Solo crea puntos de control al comienzo de los mensajes del usuario (separados al menos 8192 tokens) y poco antes del final del prompt, y los guarda en el archivo del slot (las líneas INFO `appended N context checkpoint(s)` y `restored N context checkpoint(s)` indican cuándo lo hace). Sin un punto de control utilizable, lee de nuevo todo el prompt, diga lo que diga `f_keep`, y lo informa solo a nivel de traza (`-lv 4`: `forcing full prompt re-processing due to lack of cache data`). Por eso la historia de una generación, de una anotación y de una reescritura se envía como una cadena de mensajes, cada parte como una respuesta del modelo después de un mensaje del usuario: el último mensaje del usuario lleva un punto de control, que es donde la siguiente petición empieza a diferir, y una parte nueva solo añade mensajes al final. Para interpretar en el registro un prefill en frío: la primera línea `prompt processing, n_tokens = 4096` llega aquí tras unos 7 s; si se hubiera reutilizado un prefijo, llegaría tras uno o dos segundos.
 
-El [prompt](books/prompts.md#how-the-prompt-is-put-together) empieza con el **mensaje de sistema**, y la historia va después, así que lo que haya en el mensaje de sistema debe mantenerse igual de una petición a la siguiente. En la plantilla maestra predeterminada, el mensaje de sistema contiene, en este orden, el bloque de lore, los resúmenes y las notas del autor (anotaciones). Cuando cualquiera de ellos cambia entre dos peticiones, lo cual es habitual (el texto nuevo activa otras entradas de lore, se añade un resumen, se añade o se resuelve una nota), la caché solo es válida hasta ese punto y toda la historia que viene detrás se vuelve a leer. Las partes más antiguas son las primeras en salir del prompt cuando la historia ya no cabe, lo que desplaza el comienzo de la historia una parte en cada turno. Qué ayuda:
+El [prompt](books/prompts.md#how-the-prompt-is-put-together) empieza con el **mensaje de sistema**, y la historia viene después, así que lo que haya en el mensaje de sistema debe seguir igual de una petición a la siguiente. En la plantilla maestra por defecto, el mensaje de sistema contiene, en este orden, el bloque de lore, los resúmenes y las notas del autor (anotaciones). Cuando cualquiera de ellos cambia entre dos peticiones, algo habitual (el texto nuevo activa otras entradas de lore, se añade un resumen, se añade o se resuelve una nota), la caché es válida solo hasta ese punto y toda la historia que viene detrás se lee de nuevo. Las partes más antiguas salen primero del prompt cuando la historia ya no cabe, lo que desplaza el comienzo de la historia una parte en cada turno. Qué ayuda:
 
-- Asigna a las entradas que cambian de una parte a otra el modo de inserción **Before User Prompt** ([Orden e inserción](lorebooks/entries.md#order-and-insertion)): van al final del prompt, detrás de la historia, y no alteran la caché. Deja en el bloque de lore lo que siempre es cierto.
-- Quita de la plantilla maestra los bloques que no uses (las notas del autor, por ejemplo, si no le das notas al modelo), para que el mensaje de sistema se mantenga igual.
-- Abre **Compare Prompt** en el menú de una parte para ver dónde termina la caché: compara el prompt de esa parte con el de una parte anterior (de forma predeterminada, la más cercana; el cuadro enumera las partes anteriores y sus swipes) y marca el primer mensaje que difiere. Consulta [Compare Prompt](#compare-prompt).
+- Dar a las entradas que cambian de una parte a otra el modo de inserción **Antes del prompt de usuario** ([Orden e inserción](lorebooks/entries.md#order-and-insertion)): van al final del prompt, detrás de la historia, y no perturban la caché. Deja en el bloque de lore lo que siempre es cierto.
+- Entradas con una [versión corta](lorebooks/entries.md#short-versions) que se envía también cuando el filtro coincide: el bloque de lore tiene las mismas pocas líneas en cada petición, y lo que el modelo abre llega al final.
+- Dejar fuera de la plantilla maestra los bloques que no uses (las notas del autor, por ejemplo, si no das notas al modelo), para que el mensaje de sistema siga igual.
+- Abrir **Comparar prompt** en el menú de una parte para ver dónde termina la caché: compara el prompt de la parte con el de una parte anterior (por defecto, la más cercana; el cuadro lista las partes anteriores y sus variantes) y marca el primer mensaje que difiere. Consulta [Comparar prompt](#compare-prompt).
 
-### Compare Prompt
+<a id="compare-prompt"></a>
 
-**Compare Prompt**, en el menú de una parte (en el ordenador y en el teléfono), responde a la pregunta *¿por qué no se usó la caché para esta parte?* Enumera los mensajes de los dos prompts (el mensaje de sistema, después un mensaje del usuario y una respuesta del modelo por cada parte, y por último el mensaje del usuario del turno) con un estado para cada uno: igual, modificado, añadido o eliminado. El primer mensaje que difiere aparece resaltado y los posteriores se marcan como *Read again*, porque un servidor vuelve a leer todo lo que viene después de la primera diferencia. Encima de la tabla se muestra:
+### Comparar prompt
 
-- dónde está la primera diferencia (mensaje y carácter) y qué parte del prompt, en caracteres y aproximadamente en tokens, es igual desde el principio;
-- una interpretación de la diferencia: el **mensaje de sistema** difiere (el jailbreak, la plantilla, el lore, los resúmenes o las notas cambiaron entre las dos peticiones: la causa habitual), difiere una parte **en medio de la historia** (se editó, se regeneró o se sustituyó por un resumen), **el comienzo de la historia se ha desplazado** (las partes más antiguas se dejaron fuera o se resumieron), o la diferencia es solo el **último mensaje del prompt anterior**, el mensaje del usuario de aquel turno, que la historia no repite. Este último caso es lo máximo que puede reutilizar una parte siguiente o un swipe; si aun así el servidor no usó su caché, la causa no es el prompt (revisa el slot, el modelo y el id de sesión).
+**Comparar prompt** en el menú de una parte (escritorio y teléfono) responde a la pregunta *¿por qué no se usó la caché con esta parte?* Lista los mensajes de los dos prompts (el mensaje de sistema, luego un mensaje del usuario y una respuesta del modelo por parte, y después el mensaje del usuario del turno) con un estado para cada uno: igual, cambiado, añadido o eliminado. El primer mensaje que difiere aparece resaltado y los siguientes se marcan como *Leído de nuevo*, porque un servidor lee de nuevo todo lo que viene después de la primera diferencia. Sobre la tabla:
 
-Al seleccionar un mensaje se muestran los dos textos uno al lado del otro, desde justo antes de la primera diferencia. Solo se comparan los mensajes: el modelo, las herramientas de la petición y el slot del servidor no forman parte del prompt guardado. La parte necesita tener un prompt guardado (las partes escritas por el autor y las generadas antes de que se conservaran los prompts no lo tienen).
+- dónde está la primera diferencia (mensaje y carácter) y qué parte del prompt, en caracteres y en tokens aproximados, es igual desde el principio;
+- una interpretación de la diferencia: difiere el **mensaje de sistema** (el jailbreak, la plantilla, el lore, los resúmenes o las notas cambiaron entre las dos peticiones: la causa habitual), difiere una parte **en medio de la historia** (se editó, se regeneró o se sustituyó por un resumen), **el comienzo de la historia se desplazó** (las partes más antiguas se dejaron fuera o se resumieron), o la diferencia es solo el **último mensaje del prompt anterior**, el mensaje del usuario de ese turno, que la historia no repite. Este último caso es lo máximo que una parte siguiente o una variante pueden reutilizar; si aun así el servidor no usó su caché, la causa no es el prompt (revisa el slot, el modelo y el id de sesión).
 
-Los tipos de petición que se indican más abajo influyen en lo que se conserva cuando alternas entre ellos; el prompt decide cuánto de ello se aprovecha.
+Al seleccionar un mensaje se muestran los dos textos lado a lado, desde justo antes de la primera diferencia. Solo se comparan los mensajes: el modelo, las herramientas de la petición y el slot del servidor no forman parte del prompt almacenado. La parte necesita un prompt almacenado (las partes escritas por el autor y las generadas antes de que se guardaran los prompts no lo tienen).
+
+Los tipos de petición que se indican a continuación importan para lo que se conserva al cambiar entre ellos; el prompt decide cuánto se usa.
 <a id="using-it-one-slot-on-disk-with-llamacpp"></a>
 
-## Cómo usarlo: una sola ranura en disco con llama.cpp
+## Uso: un solo slot en disco con llama.cpp
 
-Este valor te interesa si el servidor se queda sin memoria para las cachés. Un `llama-server` local con memoria suficiente para varias ranuras puede mantener una caché para cada tipo de trabajo y no necesita nada más. Con memoria para **una sola** ranura, cada otro tipo de trabajo desecha la caché de la historia: la anotación de una parte, la nueva redacción posterior y la siguiente generación vuelven a leer sus prompts cada vez.
+El valor es para ti si el servidor se queda sin memoria para las cachés. Un `llama-server` local con memoria suficiente para varios
+slots puede mantener una caché para cada tipo de trabajo y no necesita nada más. Con memoria para **un** slot, cada otro tipo de
+trabajo descarta la caché de la historia: la anotación de una parte, la reescritura posterior y la siguiente generación
+vuelven a leer sus prompts cada vez.
 
-La solución es guardar en disco la caché de cada tipo y cargarla en la única ranura cuando llegue una petición de ese tipo. `llama-server` puede guardar una ranura en un archivo y restaurarla; un proxy situado delante sabe de qué tipo es una petición por la cabecera. El ejemplo siguiente es un hook para [LiteLLM](https://docs.litellm.ai/).
+La solución es guardar en disco la caché de cada tipo e intercambiarla con el único slot cuando llega una petición de ese tipo. `llama-server` puede guardar un slot en un archivo y restaurarlo; un proxy colocado delante sabe de qué tipo es una petición por la cabecera. El ejemplo siguiente es un hook para [LiteLLM](https://docs.litellm.ai/).
 
-**Requisito:** un `llama-server` del 2026-10-08 o posterior (PR #26004 de llama.cpp, *preserve context checkpoints across slot save/restore*). Uno anterior escribe y restaura la memoria de la ranura, pero no sus [puntos de control de contexto](#why-a-cache-may-not-help), así que un modelo con ventana deslizante (Gemma, por ejemplo) o un modelo híbrido vuelve a leer el prompt entero después de cada restauración, por mucho que no haya cambiado. Comprueba la versión compilada con `llama-server --version`; una imagen de contenedor con una etiqueta móvil (`full`, `server`...) no se actualiza hasta que la descargas de nuevo.
+**Requisito:** un `llama-server` del 2026-10-08 o posterior (PR #26004 de llama.cpp, *preserve context checkpoints across
+slot save/restore*). Uno anterior escribe y restaura la memoria del slot, pero no sus [puntos de control de
+contexto](#why-a-cache-may-not-help), así que un modelo con ventana deslizante (Gemma, por ejemplo) o un modelo híbrido vuelve a leer
+todo el prompt después de cada restauración, por mucho que no haya cambiado. Comprueba la versión con `llama-server --version`;
+una imagen de contenedor con una etiqueta móvil (`full`, `server`...) no se actualiza hasta que haces pull de ella.
 
-Inicia `llama-server` con una sola ranura y una carpeta para los archivos:
+Inicia `llama-server` con un slot y una carpeta para los archivos:
 
 ```sh
 llama-server -m model.gguf -c 65536 -np 1 --slot-save-path /var/cache/llama-slots
@@ -483,7 +493,9 @@ class SlotCacheHook(CustomLogger):
 proxy_handler_instance = SlotCacheHook()
 ```
 
-y actívalo en el `config.yaml` de LiteLLM: el callback, y `slot_cache` en el `model_info` de la ruta que va al `llama-server`. Basta con una entrada comodín; no hace falta enumerar ningún modelo en LiteLLM (el servidor los conoce y el cliente indica cuál quiere):
+y actívalo en el `config.yaml` de LiteLLM: el callback, y `slot_cache` en el `model_info` de la ruta que lleva
+al `llama-server`. Basta una entrada con comodín; no hace falta listar ningún modelo en LiteLLM (el servidor los conoce, y
+el cliente indica el que quiere):
 
 ```yaml
 model_list:
@@ -501,33 +513,118 @@ litellm_settings:
   callbacks: slot_cache.proxy_handler_instance
 ```
 
-El hook no necesita una dirección propia: usa el `api_base` y la `api_key` de la ruta a la que va la petición (las ranuras están en la raíz del servidor, así que se elimina un `/v1` final). Solo se tocan las rutas con `slot_cache`; una petición para cualquier otro modelo, uno en la nube, por ejemplo, pasa sin más aunque lleve la cabecera. Varios servidores funcionan en paralelo, cada uno con su propia ranura. Con el comodín, la ruta es el modelo que pidió el cliente, así que los archivos se guardan por modelo (`qwen3-32b`), y aun así puedes enumerar algunos modelos por su nombre junto a él si necesitan otros ajustes. LiteLLM interpreta como proveedor la parte del nombre de un modelo anterior a un `/`, así que para los nombres que contengan uno (`org/model`, como en un preajuste de router) usa la ruta `model_name: "openai/*"` e indica a Marginalia el modelo como `openai/org/model`: el hook quita el `openai/`, y los archivos y las llamadas a las ranuras usan el nombre que conoce el servidor. Las rutas y sus `model_info` salen del `model_list`: un proxy iniciado sin él (solo con `litellm --model ...`) no tiene ni unas ni otros, y allí el hook no hace nada. La única entrada comodín es el sustituto.
+El hook no necesita una dirección propia: usa el `api_base` y el `api_key` de la ruta a la que va la petición (los slots
+están en la raíz del servidor, así que se elimina un `/v1` final). Solo se tocan las rutas con `slot_cache`; una petición
+para cualquier otro modelo, por ejemplo uno en la nube, pasa sin cambios aunque lleve la cabecera. Varios servidores
+pueden funcionar en paralelo, cada uno con su propio slot. Con el comodín, la ruta es el modelo que pidió el cliente, así que los archivos se
+guardan por modelo (`qwen3-32b`), y aun así puedes listar algunos modelos por nombre junto a él si necesitan otros ajustes. LiteLLM interpreta la parte del nombre de un modelo
+anterior a un `/` como el proveedor, así que para los nombres que contienen uno (`org/model`, como en un preset de router) usa la ruta
+`model_name: "openai/*"` y da a Marginalia el modelo como `openai/org/model`: el hook elimina el `openai/`, y los
+archivos y las llamadas a los slots usan el nombre que conoce el servidor. Las
+rutas y sus `model_info` provienen del `model_list`: un proxy iniciado sin uno (solo `litellm --model ...`) no tiene
+ni lo uno ni lo otro, y el hook no hace nada ahí. La única entrada con comodín es el sustituto.
 
-**`llama-server` en modo router** (muchos modelos detrás de una sola dirección, cargados bajo demanda) funciona: cada modelo es una instancia propia con sus propias ranuras, así que el hook mantiene el estado por servidor, modelo y ranura, e indica el modelo en el cuerpo de sus llamadas a las ranuras (el nombre que usó el cliente, sin el `openai/` de LiteLLM; el ajuste `model` indica otro, para una ruta cuyo nombre no sea el del modelo). Necesita un llama.cpp de febrero de 2026 o posterior, que reenvía `/slots` a la instancia (antes respondía `400 Invalid action`).
+**`llama-server` en modo router** (muchos modelos tras una misma dirección, cargados bajo demanda) funciona: cada modelo es una instancia
+propia con sus propios slots, así que el hook mantiene el estado por servidor, modelo y slot, y nombra el modelo en el cuerpo
+de sus llamadas a los slots (el nombre que usó el cliente, sin el `openai/` de LiteLLM; el ajuste `model` indica otro, para una
+ruta cuyo nombre no es el del modelo). Requiere un llama.cpp de febrero de 2026 o posterior, que reenvía `/slots` a la
+instancia (antes respondía `400 Invalid action`).
 
-Cuando el router solo puede mantener cargados algunos de sus modelos (`--models-max`, 4 de forma predeterminada), pedir otro hace que descargue el modelo que lleva más tiempo sin usarse, y la ranura de ese modelo, con la caché que contiene, desaparece. El hook sigue el mismo orden (pon `models_max` en `slot_cache`, o `LLAMA_MODELS_MAX`, en el mismo número que `--models-max`; 0 para no tener límite) y guarda esa ranura **antes** de la petición que hace que el router la descargue. Para ello, el proxy debe ser el único cliente del router: una petición que llegue a este por otra vía no se ve. Guardar nunca carga un modelo que el router haya descargado.
-Lo que hace: la caché de una sesión se escribe en disco **cuando la ranura hace falta para otra** (una petición de otro tipo, otro modelo o el router descargando el modelo), no después de cada petición: escribir 3 GB después de cada generación solo ralentizaría el servidor. Por eso, un archivo aparece después del primer cambio, por ejemplo generar, anotar, generar: la anotación guarda primero la generación. Con `save_idle_seconds` en el `slot_cache` (o `LLAMA_SAVE_IDLE_SECONDS`), la caché también se escribe cuando no ha llegado ninguna petición durante ese tiempo, de modo que la carpeta la tiene poco después de que dejes de trabajar; una petición reinicia la espera, y una caché que ya está en disco no se vuelve a escribir en el siguiente cambio. El hook solo envía una orden de guardar, restaurar o borrar cuando la ranura está libre (lo pregunta con `GET /slots`, `is_processing`; sin ese endpoint, la envía de inmediato): `llama-server` deja aparcada una llamada así mientras se ejecuta una petición y solo libera una llamada aparcada cada vez que termina una petición, así que una petición de otro cliente que llegara detrás podría quedarse esperando allí para siempre. El servidor no hace nada más mientras se está escribiendo un guardado.
+Cuando el router puede mantener solo algunos de sus modelos (`--models-max`, 4 por defecto), pedir otro hace que
+descargue el modelo usado hace más tiempo, y el slot de ese modelo, con su caché, desaparece. El hook sigue el mismo
+orden (establece `models_max` en `slot_cache`, o `LLAMA_MODELS_MAX`, con el mismo número que `--models-max`; 0 para no tener límite)
+y guarda ese slot **antes** de la petición que hace que el router lo descargue. Para eso el proxy debe ser el único cliente
+del router: una petición que llegue por otra vía no se ve. Un guardado nunca carga un modelo que el router ha descargado.
+Lo que hace: la caché de una sesión se escribe en disco **cuando el slot se necesita para otra** (una petición de
+otro tipo, otro modelo, o el router descargando el modelo), no después de cada petición: una escritura de 3 GB después de cada
+generación solo ralentizaría el servidor. Por eso un archivo aparece tras el primer cambio, por ejemplo generar, anotar,
+generar: la anotación guarda primero la generación. Con `save_idle_seconds` en el `slot_cache` (o
+`LLAMA_SAVE_IDLE_SECONDS`) la caché también se escribe cuando no ha llegado ninguna petición en ese tiempo, de modo que la carpeta la tiene poco después de
+que dejes de trabajar; una petición reinicia la espera, y una caché que ya está en disco no se vuelve a escribir en el siguiente
+cambio. El hook envía un guardado, una restauración o un borrado solo cuando el slot está inactivo (lo consulta con `GET /slots`, `is_processing`; sin
+ese endpoint lo envía de inmediato): `llama-server` deja en espera una llamada así mientras se ejecuta una petición y libera solo una llamada en espera
+cada vez que termina una petición, así que una petición de otro cliente que llegara detrás podría quedarse esperando para siempre. El servidor
+no hace nada más mientras se escribe un guardado.
 
-Los detalles: cuando llega una petición de una sesión distinta de la que está en la ranura, el hook guarda la ranura con el nombre de la sesión que estaba en ella, restaura el archivo de la nueva (o vacía la ranura si todavía no hay archivo) y deja que la petición continúe. Los archivos se guardan **por ruta** (la `model_name`): un estado guardado solo sirve para el modelo que lo escribió, así que el archivo lleva el nombre de la ruta y de la sesión, y dos rutas nunca comparten uno, tampoco cuando usan el mismo servidor y la misma carpeta. El servidor lee entonces solo lo que difiere del prompt restaurado. Una caché que no se puede restaurar, un archivo que ya no está o un servidor que no responde solo significan que el prompt se vuelve a leer; la petición en sí nunca falla por culpa del hook.
+Los detalles: cuando llega una petición de una sesión distinta a la que está en el slot, el hook guarda el slot con el
+nombre de la sesión que estaba en él, restaura el archivo de la nueva (o vacía el slot si aún no hay archivo),
+y deja que la petición continúe. Los archivos se guardan **por ruta** (el `model_name`): un estado guardado solo sirve para el modelo que
+lo escribió, así que el archivo se nombra según la ruta y la sesión, y dos rutas nunca comparten uno, ni siquiera cuando usan el
+mismo servidor y carpeta. Entonces el servidor lee solo lo que difiere del prompt restaurado. Una caché que no puede
+restaurarse, un archivo que ya no existe o un servidor que no responde solo significa que el prompt se vuelve a leer; la petición
+en sí nunca falla por culpa del hook.
 
 Cosas que conviene saber:
 
-- **Tamaño.** Un archivo contiene la memoria de la ranura **y sus puntos de control de contexto**, así que ocupa lo que ambos juntos: para una historia larga y un modelo grande, desde cientos de megabytes hasta varios gigabytes. Un ejemplo medido: un modelo de 31 B con un prompt de 18,000 tokens generó archivos de 1.3 a 11 GB, el mayor con unos 18 puntos de control de unos 450 MB cada uno, además de aproximadamente 1.5 GB de caché. Un servidor conserva hasta 32 puntos de control de forma predeterminada, y cada intercambio los escribe y los lee todos. `--ctx-checkpoints N` de `llama-server` limita esa cantidad, lo que hace más pequeños los archivos y más cortos los intercambios, pero un punto de control solo ayuda cuando el siguiente prompt empieza a diferir del que está en caché justo en ese punto o poco después. Una parte nueva o un swipe difieren al principio del último mensaje de usuario (el punto de control más reciente), mientras que una anotación o una nueva redacción pueden cambiar una parte varias partes atrás, así que conserva tantos puntos de control como atrás llegue la historia (mira las líneas `prompt:` del hook, que indican dónde difiere cada petición). Hay un archivo por ruta, usuario y tipo, y cada uno se sobrescribe en el mismo sitio, así que la carpeta no pasa de ese tamaño.
-- **Velocidad.** Comprueba que un intercambio sea más rápido que leer el prompt (el hook registra el tamaño y el tiempo de cada guardado y restauración). El ejemplo anterior, en un disco NVMe con una AMD Radeon AI PRO R9700: guardar 11 GB tardó 6 s y restaurar 7.6 GB para 20,000 tokens, 8 s, unos 14 s por intercambio, mientras que volver a leer un prompt de esa longitud tarda unos 45 s a 440 tokens por segundo, y el procesamiento previo (prefill) crece con el prompt. Sin puntos de control, los mismos archivos ocupaban alrededor de 1 GB y un intercambio tardaba 5 s.
-- **Memoria.** Los puntos de control de la ranura se mantienen en la **memoria del sistema** del servidor (no en la memoria de la GPU), hasta `--ctx-checkpoints` de ellos (32 de forma predeterminada, cientos de megabytes cada uno en un modelo grande), y un guardado o una restauración los lee o escribe todos. `llama-server` también conserva los prompts de las ranuras que abandonó en una caché en memoria propia (`--cache-ram`, 8 GiB de forma predeterminada); los archivos del hook hacen el mismo trabajo, así que puedes ponerla en 0 en una máquina que ande escasa de memoria. Cuando la máquina empieza a usar el espacio de intercambio (swap), los guardados y las restauraciones se vuelven varias veces más lentos, porque primero hay que volver a leer los puntos de control desde el swap: mira `free -h` antes de mirar el disco.
-- **Límites.** Sin un límite, la carpeta crece con el número de rutas, usuarios y tipos. Define `max_files` (un número de archivos) y/o `max_gib` (su tamaño total) en el `slot_cache` de una ruta (o `LLAMA_CACHE_MAX_FILES` y `LLAMA_CACHE_MAX_GIB` en el entorno del proxy para todas las rutas) y el hook borrará después de cada guardado las cachés **de esa ruta** que lleven más tiempo sin **usarse**: restaurar una caché cuenta como usarla. Nunca borra la caché que acaba de guardar ni la que está a punto de restaurar (así que una ruta con dos sesiones que se alternan conserva al menos dos archivos, sea cual sea el límite), y solo toca los archivos de la ruta, de modo que las demás rutas y los demás archivos de la carpeta están a salvo. Una sola caché mayor que `max_gib` se queda (con un aviso en el registro). Para borrar hace falta la carpeta: pon en `save_path` (o `LLAMA_SLOT_SAVE_PATH`) la carpeta `--slot-save-path` tal como la ve el proxy; con `llama-server` en un contenedor, es un volumen que montan ambos contenedores. Sin ella no se borra nada. Una caché borrada solo significa que su sesión vuelve a leer su prompt una vez. Los límites son opcionales: una tarea cron en la máquina anfitriona sirve igual cuando no necesitas un tope de tamaño, por ejemplo `find /srv/ai/slots -name '*.bin' -mtime +2 -delete` (una caché en uso se vuelve a guardar cada vez que su sesión sale de la ranura, así que su antigüedad vuelve a empezar de cero). Que se borren archivos desde fuera no perjudica al hook; uno que falte es simplemente un fallo de caché.
-- **Después de cambiar el modelo de una ruta**, borra sus archivos de la carpeta (sus nombres empiezan por la ruta): un estado guardado con otros pesos no sirve para el modelo nuevo.
-- **Cada cambio cuesta un guardado y una restauración.** Con la [anotación automática](books/annotations.md) activada, a una parte la siguen una anotación y una nueva redacción, así que un solo turno puede hacer tres o cuatro intercambios. Mide un turno antes de depender de ello.
-- **Un reinicio del proxy** olvida qué sesión está en la ranura; la primera petición posterior restaura su archivo encima de la ranura, y lo que esta contenía se pierde.
-- **Un modelo que el router haya descargado sin que el hook lo sepa** (un `models_max` erróneo, otro cliente) tiene la ranura vacía mientras el hook sigue creyendo que la última sesión está en ella. Una petición de la misma sesión simplemente vuelve a leer su prompt; una petición de otra guarda primero la ranura vacía encima del archivo de esa sesión, así que su caché también se pierde. Ambos casos solo cuestan un prefill.
-- **`llama-server` no registra un simple guardado o restauración** (registra los puntos de control de contexto que añade o restaura, y los errores). Lo que hizo está en su respuesta, y el registro del proxy (con `LITELLM_LOG=INFO`) lo recoge, con una línea por cada llamada que hace el hook, por ejemplo `slot_cache: https://… restore <file> (openai/model): ok (21920 tokens, 2580 MB,
-  3.1 s)`, `… save <file> …: ok (…)` o `… restore … miss (400)`; el fallo de caché de la primera petición de una sesión es normal (llama-server lo registra como "Unable to restore slot, no available space in KV cache or invalid slot save file"). Los problemas reales aparecen como avisos: un certificado que no coincide con la dirección, una clave de API rechazada, un servidor que no responde.
-- **Dónde difiere el prompt.** Para cada petición posterior a la primera de una sesión, el registro tiene una línea que indica hasta dónde el prompt es igual al último de esa sesión, por ejemplo `slot_cache: <route>_<session> prompt: 14 messages, the last
-  one had 12: the first 11 are the same, message 12 (user) is the same for its first 2150 of 9031 characters`. Un servidor solo puede reutilizar su caché hasta ahí (un mensaje tiene unos tres o cuatro caracteres por token), así que esta es la línea que hay que leer cuando una segunda petición vuelve a leer casi todo: el mensaje que nombra es aquel cuyo principio cambió. La línea también compara el último mensaje de los dos prompts, que contiene lo que cambia (el lore, la parte, la tarea): cuando la historia ha crecido en una parte, el antiguo último mensaje ya no está en el mismo lugar, y el número de caracteres que comparten los dos últimos mensajes indica hasta dónde el lore, por ejemplo, es igual en ambos.
-- **Si no ocurre nada**, mira el registro del proxy (`docker logs litellm-proxy 2>&1 | grep slot_cache`): con el hook en funcionamiento hay una línea por cada llamada, y una petición de Marginalia para una ruta sin `slot_cache` se notifica una vez (`not used for <route>: no model_info.slot_cache`). Si no hay ninguna línea `slot_cache`, el hook no se ejecutó: el contenedor todavía tiene un archivo o una configuración antiguos. Un archivo suelto montado en un contenedor (`./slot_cache.py:/app/slot_cache.py`) sigue mostrando la versión que tenía cuando se creó el contenedor si un editor reemplazó el archivo; `docker compose up -d
-  --force-recreate` recoge la nueva (un simple reinicio no lo hace). `docker exec litellm-proxy grep -c save_idle_seconds
+- **Tamaño.** Un archivo contiene la memoria del slot **y sus puntos de control de contexto**, así que ocupa tanto como ambos juntos: para una
+  historia larga y un modelo grande, de cientos de megabytes a varios gigabytes. Un ejemplo medido: un modelo de 31 B con un
+  prompt de 18 000 tokens generó archivos de 1,3 a 11 GB, el mayor con unos 18 puntos de control de unos 450 MB cada uno además de
+  unos 1,5 GB de caché. Un servidor mantiene hasta 32 puntos de control por defecto, y cada intercambio los escribe y los lee todos.
+  `--ctx-checkpoints N` de `llama-server` lo limita, lo que hace los archivos más pequeños y los intercambios más cortos, pero un
+  punto de control solo ayuda cuando el siguiente prompt difiere por primera vez del almacenado en caché en ese punto o justo después. Una parte nueva o un
+  swipe difiere al principio del último mensaje del usuario (el punto de control más reciente), mientras que una anotación o una reescritura puede
+  cambiar una parte varias partes atrás, así que conserva tantos puntos de control como se remonte la historia (mira las líneas `prompt:`
+  del hook, que indican dónde difiere cada petición). Hay un archivo por ruta, usuario y
+  tipo, y cada uno se sobrescribe en el mismo lugar, así que la carpeta se mantiene tan pequeña como eso.
+- **Velocidad.** Comprueba que un intercambio es más rápido que leer el prompt (el hook registra el tamaño y el tiempo de cada guardado y
+  restauración). El ejemplo anterior, en un disco NVMe con una AMD Radeon AI PRO R9700: un guardado de 11 GB tardó 6 s y una restauración
+  de 7,6 GB para 20 000 tokens 8 s, unos 14 s por intercambio, mientras que volver a leer un prompt de esa longitud tarda unos 45 s
+  a 440 tokens por segundo, y un prefill crece con el prompt. Sin puntos de control los mismos archivos pesaban unos 1 GB y
+  un intercambio tardaba 5 s.
+- **Memoria.** Los puntos de control del slot se guardan en la **memoria del sistema** del servidor (no en la memoria de la GPU),
+  hasta `--ctx-checkpoints` de ellos (32 por defecto, cientos de megabytes cada uno para un modelo grande), y un guardado o una
+  restauración lee o escribe todos. `llama-server` también conserva los prompts de los slots que abandonó en una caché de memoria
+  propia (`--cache-ram`, 8 GiB por defecto); los archivos del hook hacen el mismo trabajo, así que puede ponerse a 0 en una máquina
+  corta de memoria. Cuando la máquina empieza a usar swap, los guardados y las restauraciones se vuelven varias veces más lentos, ya que los
+  puntos de control tienen que volver a leerse primero desde el swap: mira `free -h` antes de mirar el disco.
+- **Límites.** Sin un límite, la carpeta crece con el número de rutas, usuarios y tipos. Establece `max_files` (un número de
+  archivos) y/o `max_gib` (su tamaño total) en el `slot_cache` de una ruta (o `LLAMA_CACHE_MAX_FILES` y
+  `LLAMA_CACHE_MAX_GIB` en el entorno del proxy para todas las rutas) y el hook borra las cachés **de esa ruta**
+  que se **usaron** hace más tiempo después de cada guardado: restaurar una caché cuenta como usarla. Nunca borra la caché
+  que acaba de guardar ni la que está a punto de restaurar (así que una ruta con dos sesiones alternas conserva al menos dos archivos,
+  sea cual sea el límite), y solo toca los archivos de la ruta, así que las demás rutas y otros archivos de la carpeta están a salvo. Una sola caché mayor que `max_gib` se conserva (con una advertencia en el registro).
+  Borrar necesita la carpeta: establece `save_path` (o `LLAMA_SLOT_SAVE_PATH`) con la carpeta `--slot-save-path` tal como
+  la ve el proxy; con `llama-server` en un contenedor, es un volumen que montan ambos contenedores. Sin ello no se borra nada. Una
+  caché borrada solo significa que su sesión vuelve a leer su prompt una vez. Los límites son opcionales: una tarea cron en el host
+  sirve igual cuando no necesitas un tope de tamaño, por ejemplo `find /srv/ai/slots -name '*.bin' -mtime +2 -delete`
+  (una caché en uso se vuelve a guardar cada vez que su sesión es desplazada, así que su antigüedad vuelve a empezar). Los archivos
+  borrados desde fuera no dañan al hook; uno que falta es un fallo de caché.
+- **Después de cambiar el modelo de una ruta**, borra sus archivos de la carpeta (sus nombres empiezan por la ruta): un estado
+  guardado con otros pesos no sirve para el nuevo modelo.
+- **Cada cambio cuesta un guardado y una restauración.** Con la [anotación automática](books/annotations.md) activada, una parte va seguida de una
+  anotación y una reescritura, así que un turno puede intercambiar tres o cuatro veces. Mide un turno antes de depender de ello.
+- **Un reinicio del proxy** olvida qué sesión está en el slot; la primera petición posterior restaura su archivo sobre el
+  slot, y lo que contenía el slot se pierde.
+- **Un modelo que el router descargó sin que el hook lo supiera** (un `models_max` erróneo, otro cliente) tiene un slot vacío
+  mientras el hook sigue pensando que la última sesión está en él. Una petición de la misma sesión simplemente vuelve a leer su prompt;
+  una petición de otra guarda primero el slot vacío sobre el archivo de esa sesión, así que su caché también se pierde. Ambos casos solo
+  cuestan un prefill.
+- **`llama-server` no registra un simple guardado o restauración** (registra los puntos de control de contexto que añade o restaura, y
+  los errores). Lo que hizo está en su respuesta, y el registro del proxy (con `LITELLM_LOG=INFO`) lo tiene, con una línea por cada
+  llamada que hace el hook, por ejemplo `slot_cache: https://… restore <file> (openai/model): ok (21920 tokens, 2580 MB,
+  3.1 s)`, `… save <file> …: ok (…)` o `… restore … miss (400)`; el fallo de caché de
+  la primera petición de una sesión es normal (llama-server registra "Unable to restore slot, no available space in KV
+  cache or invalid slot save file"). Los problemas reales son advertencias: un certificado que no coincide con la dirección, una clave de API
+  rechazada, un servidor que no responde.
+- **Dónde difiere el prompt.** Para cada petición posterior a la primera de una sesión, el registro tiene una línea que dice hasta dónde
+  es igual el prompt al último de esa sesión, por ejemplo `slot_cache: <route>_<session> prompt: 14 messages, the last
+  one had 12: the first 11 are the same, message 12 (user) is the same for its first 2150 of 9031 characters`. Un servidor solo puede
+  reutilizar su caché hasta ahí (un mensaje tiene unos tres o cuatro caracteres por token), así que esta es la línea que hay que leer
+  cuando una segunda petición vuelve a leer casi todo: el mensaje que nombra es aquel cuyo comienzo cambió. La línea también
+  compara el último mensaje de los dos prompts, que contiene lo que cambia (el lore, la parte, la tarea): cuando la historia ha crecido en
+  una parte, el antiguo último mensaje ya no está en el mismo lugar, y el número de caracteres que comparten los dos últimos mensajes es
+  hasta dónde es igual el lore, por ejemplo, en ambos.
+- **Si no pasa nada**, mira el registro del proxy (`docker logs litellm-proxy 2>&1 | grep slot_cache`): con el
+  hook funcionando hay una línea por cada llamada, y una petición de Marginalia a una ruta sin `slot_cache` se notifica
+  una vez (`not used for <route>: no model_info.slot_cache`). Si no hay ninguna línea `slot_cache`, el hook no se ejecutó: el
+  contenedor sigue con un archivo o configuración más antiguos. Un único archivo montado en un contenedor (`./slot_cache.py:/app/slot_cache.py`)
+  sigue mostrando la versión que tenía cuando se creó el contenedor si un editor reemplazó el archivo; `docker compose up -d
+  --force-recreate` recoge el nuevo (un simple reinicio no). `docker exec litellm-proxy grep -c save_idle_seconds
   /app/slot_cache.py` muestra 0 para un archivo demasiado antiguo.
-- **En Docker**, el proxy y `llama-server` son dos contenedores, así que la carpeta de `--slot-save-path` es un directorio de la máquina anfitriona que ambos montan (el proxy necesita escribir en él: borra los archivos antiguos y renueva la antigüedad de los usados), el archivo del hook va junto a la configuración de LiteLLM, y `api_base` es una dirección que el proxy pueda alcanzar, con el nombre de host del certificado cuando el servidor usa TLS:
+- **En Docker** el proxy y `llama-server` son dos contenedores, así que la carpeta de `--slot-save-path` es un directorio del
+  host que ambos montan (el proxy necesita escribir ahí: borra archivos antiguos y renueva la antigüedad de los usados), el
+  archivo del hook va junto a la configuración de LiteLLM, y `api_base` es una dirección que el proxy puede alcanzar, con el nombre de host del
+  certificado cuando el servidor usa TLS:
 
   ```yaml
   # llama-server                              # litellm
@@ -539,14 +636,18 @@ Cosas que conviene saber:
   ```
 
   con `save_path: /slots` y `models_max: 1` en el `slot_cache` de la ruta.
-- El hook usa `CustomLogger.async_pre_call_deployment_hook`, que LiteLLM llama después de elegir el despliegue y antes de enviar la petición (la versión 1.106.5 se comprobó con un router real y un servidor simulado); verifícalo con la versión que uses. No se admite un proxy que intercambie modelos detrás de una sola dirección reiniciando un único servidor (llama-swap): las llamadas a las ranuras llegarían al modelo que estuviera cargado. Nada de esto se ha ejecutado contra un router `llama-server` real; las pruebas usan un sustituto que comprueba las llamadas que hace el hook.
+- El hook usa `CustomLogger.async_pre_call_deployment_hook`, al que LiteLLM llama después de elegir el despliegue y
+  antes de enviar la petición (se comprobó la versión 1.106.5 con un router real y un servidor de sustitución); compruébalo con
+  la versión que uses. Un proxy que cambia de modelo tras una misma dirección reiniciando un único servidor (llama-swap) no está
+  soportado: las llamadas a los slots llegarían al modelo que esté cargado. Nada de esto se ejecutó contra un `llama-server`
+  router real; las pruebas usan un sustituto que comprueba las llamadas que hace el hook.
 <a id="freeing-the-gpu-for-another-model"></a>
 
 ## Liberar la GPU para otro modelo
 
-Una GPU que contiene el modelo de lenguaje no tiene sitio para un modelo de imagen o de voz a su lado. Con `llama-server` en modo router, un segundo
-hook puede descargar los modelos cuando se le pida: un paso de un [bloqueo de GPU](administration/gpus.md) (el bloqueo del servidor de imagen o de voz, antes de que
-arranque ese servidor) lo solicita con una petición al proxy, con la misma clave que usa para todo lo demás:
+Una GPU que contiene el modelo de lenguaje no tiene espacio para un modelo de imágenes o de voz al mismo tiempo. Con `llama-server` en modo router, un segundo
+hook puede descargar los modelos cuando se le pide: un paso de un [bloqueo de GPU](administration/gpus.md) (el bloqueo del servidor de imágenes o de voz, antes de
+iniciar ese servidor) lo solicita con una petición al proxy, con la misma clave que usa para todo lo demás:
 
 ```sh
 curl http://litellm:4000/v1/chat/completions \
@@ -556,20 +657,20 @@ curl http://litellm:4000/v1/chat/completions \
   -d '{"model": "qwen3-32b", "messages": [{"role": "user", "content": "unload"}]}'
 ```
 
-Una petición con la cabecera `X-Llama-Unload` la responde el propio hook (HTTP 200, el texto `unloaded: <names>`) y nunca llega a un
+Una petición con la cabecera `X-Llama-Unload` la responde el propio hook (HTTP 200, el texto `unloaded: <names>`) y nunca llega a ningún
 modelo. El hook enumera los modelos del router (`GET /models`), descarga los que están cargados (`POST /models/unload` con el nombre) y
-espera hasta que el router informe de que ya no queda ninguno en memoria (`loaded`, `loading` y `unloading` ocupan la memoria), como máximo
-`LLAMA_UNLOAD_WAIT_SECONDS` (120). Si no se puede contactar con el servidor, este responde con un error o los modelos siguen ahí tras la espera, la respuesta es un
-error (HTTP 502), de modo que un bloqueo cuyo primer paso de adquisición es esta petición no arranca el otro modelo en una GPU llena. El modelo vuelve por
-sí solo: la siguiente petición normal hace que el router lo cargue, así que la petición *after* de un plugin puede estar vacía para el modelo de lenguaje. El nombre del modelo en
-el cuerpo solo tiene que ser uno que alguna ruta acepte (con la ruta `openai/*` empieza por `openai/`, por ejemplo `openai/unload`); lo que cuenta es la cabecera.
-Un nombre que ninguna ruta acepta se responde con un 400 *después* de haber descargado los modelos, porque el hook se ejecuta antes de que LiteLLM mire el nombre. La descarga se envía a todos los servidores cuya ruta tiene `unload`, no a un solo modelo.
+espera hasta que el router informa de que ya no queda ninguno en memoria (`loaded`, `loading` y `unloading` contienen la memoria), como máximo
+`LLAMA_UNLOAD_WAIT_SECONDS` (120). Si no se puede contactar con el servidor, si responde con un error o si los modelos siguen ahí después de la espera, la respuesta es un
+error (HTTP 502), de modo que un bloqueo cuyo primer paso de adquisición es esta petición no inicia el otro modelo con la GPU llena. El modelo vuelve
+por sí solo: la siguiente petición normal hace que el router lo cargue, así que la petición *after* de un plugin puede estar vacía para el modelo de lenguaje. El nombre del modelo en
+el cuerpo solo tiene que ser uno que acepte alguna ruta (con la ruta `openai/*` empieza por `openai/`, por ejemplo `openai/unload`); lo que cuenta es la cabecera.
+Un nombre que ninguna ruta acepta recibe un 400 *después* de que los modelos se hayan descargado, porque el hook se ejecuta antes de que LiteLLM mire el nombre. La descarga se aplica a todos los servidores cuya ruta tiene `unload`, no a un solo modelo.
 
-El hook es un script independiente, `gpu_unload.py`, situado junto a `slot_cache.py` y encadenado con él. Son independientes: `gpu_unload.py` funciona
-sin el hook de caché. Cuando ambos están encadenados, `gpu_unload.py` encuentra el hook de caché entre los callbacks de LiteLLM y llama a su
-`release_server`, que **primero guarda la caché de cada slot y olvida lo que había en él**, para que la siguiente petición restaure la caché de su sesión en
-el modelo recargado. (Sin esa llamada, el hook de caché seguiría creyendo que la sesión está en el slot y no restauraría nada: habría que leer
-de nuevo todo el prompt después de cada intercambio.)
+El hook es un script propio, `gpu_unload.py`, situado junto a `slot_cache.py` y encadenado con él. Son independientes: `gpu_unload.py` funciona
+sin el hook de la caché. Cuando ambos están encadenados, `gpu_unload.py` busca el hook de la caché entre los callbacks de LiteLLM y llama a su
+`release_server`, que **primero guarda la caché de cada slot y olvida lo que había en ella**, de modo que la siguiente petición restaura la caché de su sesión en
+el modelo recargado. (Sin esa llamada, el hook de la caché seguiría creyendo que la sesión está en el slot y no restauraría nada: se
+volvería a leer todo el prompt después de cada cambio.)
 
 ```python
 """LiteLLM hook: frees the GPU on request, so that another model (images, speech) can use it.
@@ -701,11 +802,11 @@ class GpuUnloadHook(CustomLogger):
 proxy_handler_instance = GpuUnloadHook()
 ```
 
-En Docker, el archivo debe estar dentro del contenedor, igual que `slot_cache.py`: añade `- ./gpu_unload.py:/app/gpu_unload.py:ro` a los `volumes` del proxy,
-junto a la línea de `slot_cache.py`. Si falta un archivo, al arrancar aparece como `ImportError: Could not import proxy_handler_instance from gpu_unload`
+En Docker, el archivo debe estar en el contenedor igual que lo está `slot_cache.py`: añada `- ./gpu_unload.py:/app/gpu_unload.py:ro` al `volumes` del proxy,
+junto a la línea de `slot_cache.py`. Un archivo que no está ahí aparece al iniciar como `ImportError: Could not import proxy_handler_instance from gpu_unload`
 (el motivo real, `FileNotFoundError` o un error del propio script, está unas líneas más arriba en el registro).
 
-Encadena los dos en `litellm_config.yml` y marca la ruta con `unload`:
+Encadene los dos en `litellm_config.yml` y marque la ruta con `unload`:
 
 ```yaml
 model_list:
@@ -719,18 +820,18 @@ litellm_settings:
   callbacks: [slot_cache.proxy_handler_instance, gpu_unload.proxy_handler_instance]
 ```
 
-Conviértelo en un [paso de GPU](administration/gpus.md) que haga `POST` a la dirección anterior con las cabeceras `Authorization: Bearer <key>` y
-`X-Llama-Unload: all` y el cuerpo del ejemplo (las cabeceras se guardan cifradas), y ponlo el primero en los pasos de adquisición de los bloqueos de
-los servidores de imagen y de voz.
+Conviértalo en un [paso de GPU](administration/gpus.md) que haga `POST` a la dirección anterior con las cabeceras `Authorization: Bearer <key>` y
+`X-Llama-Unload: all` y el cuerpo del ejemplo (las cabeceras se guardan cifradas), y póngalo el primero entre los pasos de adquisición de los bloqueos de
+los servidores de imágenes y de voz.
 
 El servidor del otro modelo se puede controlar a través del mismo proxy. LiteLLM reenvía una ruta a otra dirección
 (`general_settings: pass_through_endpoints`, `path`, `target` y `include_subpath: true`; se comprueba la clave del proxy, y
 la cabecera `Authorization` del cliente **no** se transmite, así que el destino tiene su propio secreto en `headers`). Un pequeño
-servicio junto al servidor de voz o de imagen que detenga y arranque su contenedor es uno de esos destinos: [`tools/gpu-control`](https://github.com/Enerccio/Marginalia/tree/master/tools/gpu-control)
+servicio junto al servidor de voz o de imágenes que detenga e inicie su contenedor es un destino de ese tipo: [`tools/gpu-control`](https://github.com/Enerccio/Marginalia/tree/master/tools/gpu-control)
 (`POST /<container>/start` responde cuando el servicio que contiene está listo, `stop` cuando ha terminado; su README incluye el ejemplo de compose y la ruta de LiteLLM
-para el servidor de voz, `/v1/audio/speech`). También puede descargar los modelos de un router **excepto** los que se indiquen
-(`POST /llama/unload` con `{"keep": ["my-model"]}`), de modo que Marginalia y otro programa que usen el mismo router conserven cada uno solo su propio modelo
-sin saber nada el uno del otro; esa llamada no guarda las cachés de los slots como hace el hook.
+para el servidor de voz, `/v1/audio/speech`). También puede descargar los modelos de un router **excepto** los indicados
+(`POST /llama/unload` con `{"keep": ["my-model"]}`), de modo que Marginalia y otro programa en el mismo router conserven cada uno solo su propio modelo
+sin saber el uno del otro; esa llamada no guarda las cachés de los slots como lo hace el hook.
 
 ```yaml
 general_settings:
@@ -741,10 +842,10 @@ general_settings:
       headers: {X-Control-Token: os.environ/GPU_CONTROL_TOKEN}
 ```
 
-Qué se ha comprobado: LiteLLM 1.108.3 con un router simulado que informa `loaded`, `unloading` y `unloaded` (la espera retuvo la respuesta hasta que el
-estado fue `unloaded`, un servidor caído dio 502, con ambos hooks encadenados el slot se guardó antes de la descarga y la siguiente petición lo restauró, con solo
-`gpu_unload.py` no se llamó a nada más, y el reenvío llegó a su destino, puso su propio valor de `headers` en lugar del enviado por el cliente y rechazó una petición sin la clave). También se ejecutó contra un router
-`llama-server` real detrás de LiteLLM (un modelo de 31B): la petición devolvió `unloaded: <model>` al cabo de 1 o 2 segundos, el router registró
-`stopping model instance` y `exited with status 0` (el proceso ha desaparecido, así que la memoria está libre), una segunda petición sin nada cargado
-devolvió `unloaded: nothing` de inmediato, y la siguiente petición normal tardó alrededor de un minuto porque el router volvió a cargar el modelo. Si tu
-`GET /models` nombra los estados de otra forma, cambia `IN_MEMORY` en el script.
+Lo que se comprobó: LiteLLM 1.108.3 con un router de prueba que informa `loaded`, `unloading` y `unloaded` (la espera retuvo la respuesta hasta que el
+estado fue `unloaded`, un servidor caído dio 502, con los dos hooks encadenados el slot se guardó antes de la descarga y la siguiente petición lo restauró, con solo
+`gpu_unload.py` no se llamó a nada más, y el pass-through llegó a su destino, añadió su propio valor de `headers` en lugar del enviado por el cliente y rechazó una petición sin la clave). También se probó con un router
+`llama-server` real detrás de LiteLLM (un modelo de 31B): la petición devolvió `unloaded: <model>` al cabo de 1 a 2 segundos, el router registró
+`stopping model instance` y `exited with status 0` (el proceso ya no existe, así que la memoria está libre), una segunda petición sin nada cargado
+devolvió `unloaded: nothing` al instante, y la siguiente petición normal tardó aproximadamente un minuto porque el router volvió a cargar el modelo. Si su
+`GET /models` nombra los estados de otra manera, cambie `IN_MEMORY` en el script.

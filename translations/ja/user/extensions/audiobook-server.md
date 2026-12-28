@@ -1,78 +1,87 @@
 ---
-label: 音声サーバーの設定
+label: 音声サーバーのセットアップ
 order: 28
 ---
 
-# Audiobook のための音声サーバーの設定
+# オーディオブック用の音声サーバーをセットアップする
 
-[Audiobook](audiobook.md) 拡張機能は、HTTP で到達できる **Chatterbox-TTS-Server**（[devnen/Chatterbox-TTS-Server](https://github.com/devnen/Chatterbox-TTS-Server)、FastAPI、MIT ライセンス）を必要とします。このページはサーバー側について説明します。ここに記載の構成は 1 台のマシン（AMD Radeon AI PRO R9700、32 GB、すべての前段に LiteLLM、`llama-server` はルーターモード）で試したものです。お使いのハードウェアやプロキシでは別の値が必要になるかもしれません。
+[オーディオブック](audiobook.md)拡張機能には、HTTP で接続できる **Chatterbox-TTS-Server**（[devnen/Chatterbox-TTS-Server](https://github.com/devnen/Chatterbox-TTS-Server)、FastAPI、MIT ライセンス）が必要です。このページはサーバー側の説明です。ここに書かれている内容は 1 台のマシン（32 GB の AMD Radeon AI PRO R9700、前段に LiteLLM、`llama-server` はルーターモード）で試したものです。お使いのハードウェアやプロキシによっては、別の値が必要になることがあります。
 
 <a id="which-setup-is-yours"></a>
 
-## お使いの構成はどれですか？
+## どの構成にあてはまりますか？
 
-| 状況 | 行うこと |
+| あなたの状況 | すること |
 |---|---|
-| 音声サーバーが **別のマシン** 上、CPU 上、または **言語モデルと並べて入る余裕のあるカード** 上で動く | サーバーを起動し、そのアドレスをバックエンドに設定し、**GPU ロックは選ばない**。ほかに必要なものはありません。 |
-| 音声サーバーと言語モデルが **1 枚のカードを共有し、両方は収まらない** | [GPU ロック](../administration/gpus.md) が必要です。その **acquire** の手順でカードを空け音声サーバーを起動し、**release** の手順でそれを停止します。このページの残りの部分です。 |
-| 言語モデルがクラウドモデルである | 空けるものはありません。音声サーバーはお好きな場所で動かし、GPU ロックは選ばないでください。 |
+| 音声サーバーが**別のマシン**、CPU 上、または**言語モデルと並べて**置ける余裕のあるカード上で動く | サーバーを起動し、そのアドレスをバックエンドに入力し、**GPU ロックは選びません**。ほかに必要なことはありません。 |
+| 音声サーバーと言語モデルが**1 枚のカードを共有**していて、両方は収まらない | [GPU ロック](../administration/gpus.md)が必要です。その**取得**の手順でカードを空けて音声サーバーを起動し、**解放**の手順で音声サーバーを停止します。このページの残りの部分が該当します。 |
+| 言語モデルがクラウドモデルである | 空けるものはありません。音声サーバーは好きな場所で動かし、GPU ロックは選びません。 |
 
-要約すると、**前処理（pre）と後処理（post）のリクエストが必要なのは、2 つのモデルが 1 枚の GPU を交互に使う場合だけです。** これがその交互の切り替えを行います。プラグインは、一括処理（ワンクリックで開始したものすべて）である *バッチ* の前後に一度ずつこれを送り、パーツごとには送りません。
+つまり、**事前リクエストと事後リクエストが必要になるのは、2 つのモデルが 1 枚の GPU を交代で使う場合だけです。**交代を実現するのがこれらのリクエストで、プラグインは各パートごとではなく、*バッチ*（1 回のクリックで開始したものすべて）の前後に 1 回ずつ送ります。
 
 <a id="1-the-speech-server"></a>
 
 ## 1. 音声サーバー
 
-Chatterbox-TTS-Server をコンテナ内（またはソースから）で起動し、`GET /api/model-info` に応答するようにします。重要な点は次のとおりです。
+`GET /api/model-info` が応答するように、Chatterbox-TTS-Server をコンテナ（またはソースから）で実行してください。重要な点は次のとおりです。
 
-- **モデル。** Turbo（`chatterbox-turbo`）が拡張機能の既定で、テストでは最も良い音声でした。多言語モデルは、本とは別の言語のテキストにのみ必要です。モデルはサーバーの `config.yaml`（または `POST /save_settings` と `POST /restart_server`）で設定します。バックエンドの *Speech model* は、GPU ロックの acquire の手順の後にサーバーが読み込んだモデルと一致している必要があります。
-- **日本語には、イメージに `pykakasi` が必要です。** これがないと、サーバーは *pykakasi not available - Japanese text processing skipped* とログに出し、漢字を誤って読みます。`COPY . .` より前に、その Dockerfile に `RUN python3 -m pip install --no-cache-dir pykakasi` を追加してください。ヘブライ語、ロシア語、中国語のパッケージにも同じように黙ってスキップされる問題があります。
-- **声** は、サーバーの `reference_audio/` フォルダー内のファイルです（残るようにマウントしてください）。拡張機能は、バッチの前にあなたのキャストのクリップを自分でアップロードします（`POST /upload_reference`）。その名前はクリップのハッシュから作られます。サーバーには削除の呼び出しがないため、クリップは溜まっていきます。
-- サーバーには**認証がありません**。ポートを公開しないでください。プライベートネットワーク上にない場合は、前段にプロキシを置いてください。
-- 別のものが必要に応じて起動するコンテナには `restart: "no"` を使います。`restart: unless-stopped` は起動時にコンテナを立ち上げ、カードを占有し続けます。
+- **モデル。**Turbo（`chatterbox-turbo`）が拡張機能の既定で、テストでも最も良い音でした。多言語モデルが必要なのは、本の言語とは別の言語のテキストを読む場合だけです。モデルはサーバーの `config.yaml`（または `POST /save_settings` と `POST /restart_server`）で設定します。バックエンドの*音声モデル*は、GPU ロックの取得手順のあとにサーバーが読み込んでいるモデルと同じでなければなりません。
+- **日本語にはイメージに `pykakasi` が必要です。**これがないと、サーバーは *pykakasi not available - Japanese text processing skipped* とログに出力し、漢字を誤って読みます。Dockerfile に `RUN python3 -m pip install --no-cache-dir pykakasi` を追加してください（`COPY . .` の前に）。ヘブライ語、ロシア語、中国語のパッケージにも、同じように何も知らせずに処理を飛ばす仕組みがあります。
+- **声**は、サーバーの `reference_audio/` フォルダにあるファイルです（消えないようにマウントしてください）。拡張機能は、バッチの前に、キャストのクリップをクリップのハッシュから作った名前で自動的にアップロードします（`POST /upload_reference`）。サーバーには削除の呼び出しがないため、クリップはそこに溜まっていきます。
+- サーバーには**認証がありません**。ポートを公開しないでください。プライベートネットワークにない場合は、前段にプロキシを置いてください。
+- `restart: "no"` は、ほかの何かがオンデマンドで起動するコンテナ向けです。`restart: unless-stopped` は起動時に立ち上げて、何もしないままカードを占有します。
 
-バックエンド（*Settings → Extension Settings → Audiobook Settings*）でそのアドレスを入力し、サーバーが同じマシンまたは自分のネットワーク上にある場合は *The server is on this machine or on my network* にチェックを入れ、**Test connection** を押します。目的の表示は *the server answers, the model is loaded* です。
-
-拡張機能は `/tts`（パラメーター一式：voice、language、exaggeration、CFG weight、temperature、speed、seed）と `GET /api/model-info`、`/get_predefined_voices`、`/get_reference_files`、`/upload_reference` に話しかけます。あなたとサーバーの間にプロキシがある場合、そのプロキシはこれらすべてを通す必要があります。
+バックエンド（*Settings → Extension Settings → Audiobook Settings*）にアドレスを入力し、該当する場合は*サーバーはこのマシンまたはローカルネットワークにあります*にチェックを入れ、**接続をテスト**を押します。*the server answers, the model is loaded* と表示されれば成功です。
+拡張機能は `/tts`（声、言語、誇張、CFG ウェイト、温度、速度、シードという全パラメーター）と、`GET /api/model-info`、`/get_predefined_voices`、`/get_reference_files`、`/upload_reference` を使ってサーバーと通信します。プロキシがサーバーとの間にある場合は、これらすべてを通す必要があります。
 
 <a id="higgs-audio-v3-in-comfyui"></a>
 
 ## ComfyUI の Higgs Audio v3
 
-音声モデルに **Higgs Audio v3 in ComfyUI** を指定したバックエンドは、Chatterbox-TTS-Server ではなく、[TTS Audio Suite](https://github.com/comfyanonymous/ComfyUI) のノードを備えた [ComfyUI](https://github.com/diodiogod/TTS-Audio-Suite) と通信します。そのアドレスは ComfyUI のアドレスです（例：`http://gpu-server:8188`）。これは同じ AMD R9700 上で、`yanwk/comfyui-boot:rocm` イメージに設定されました。
+音声モデルが **Higgs Audio v3 in ComfyUI** のバックエンドは、Chatterbox-TTS-Server ではなく、[TTS Audio Suite](https://github.com/comfyanonymous/ComfyUI) のノードを備えた [ComfyUI](https://github.com/diodiogod/TTS-Audio-Suite) と通信します。アドレスは ComfyUI のもの（例: `http://gpu-server:8188`）です。同じ AMD R9700 上の `yanwk/comfyui-boot:rocm` イメージでセットアップしました。
 
-1. **TTS Audio Suite をインストール** します。ComfyUI の `custom_nodes` フォルダー（`git clone https://github.com/diodiogod/TTS-Audio-Suite`）に入れます。その Python パッケージはコンテナ内に入ります。コンテナを作り直しても残すために、pip にボリューム上のフォルダーを与えます。コンテナの環境変数に `PIP_USER=true` を追加し、`./storage/local:/root/.local` をマウントします。
-2. **イメージの torch を pip に置き換えさせないでください**（CUDA ビルドは ROCm のものを置き換えてしまいます）。インストール済みのバージョンをファイルに書き出し、それを制約として指定してインストールします。
+1. **スイートをインストールします。**ComfyUI の `custom_nodes` フォルダ（`git clone https://github.com/diodiogod/TTS-Audio-Suite`）に入れます。Python パッケージはコンテナ内に入ります。コンテナを作り直しても残るようにするには、pip にボリューム上のフォルダを指定します。コンテナの環境に `PIP_USER=true` を追加し、`./storage/local:/root/.local` をマウントしてください。
+2. **pip にイメージの torch を置き換えさせないでください**（CUDA ビルドが ROCm ビルドを置き換えてしまいます）。インストール済みのバージョンをファイルに書き出し、それを制約としてインストールします。
    ```sh
    PIP_USER=false python3 -m pip list --format=freeze | grep -iE '^(torch|torchaudio|torchvision|numpy|numba|transformers)==' > /root/.local/keep.txt
    PIP_CONSTRAINT=/root/.local/keep.txt python3 -m pip install -r requirements.txt
    PIP_CONSTRAINT=/root/.local/keep.txt python3 -m pip install librosa
    ```
-   このスイートの `install.py` を丸ごと実行しないでください。torch を入れ直すおそれがあります。`librosa` はその `requirements.txt` に含まれておらず、これがないとスイートは読み込めません。
-3. **モデル**：`hf download bosonai/higgs-audio-v3-tts-4b --local-dir <ComfyUI>/models/TTS/higgs_audio_v3/higgs-audio-v3-tts-4b`（約 8 GB）を使うか、初回にスイートにダウンロードさせます。グラフィックカードの約 8 GB を必要とします。
-4. ComfyUI とノードがあれば、バックエンドの **Test connection** は、そのノードのモデルとともに *the server answers* と表示します。
+   スイートの `install.py` を丸ごと実行しないでください。torch が再インストールされることがあります。`librosa` は `requirements.txt` に含まれておらず、これがないとスイートは読み込まれません。
+3. **モデル**: `hf download bosonai/higgs-audio-v3-tts-4b --local-dir <ComfyUI>/models/TTS/higgs_audio_v3/higgs-audio-v3-tts-4b`（約 8 GB）を用意するか、初回にスイートにダウンロードさせます。グラフィックスカードのメモリを約 8 GB 使います。
+4. ComfyUI とノードが揃っていれば、バックエンドの**接続をテスト**で、ノードのモデルとともに *the server answers* と表示されます。
 
-拡張機能は次のことを行います。キャストのクリップを ComfyUI の入力フォルダー（`POST /upload/image`、クリップから作られた名前で）にアップロードし、`GET /object_info` でスイートの声とクリップを一覧にし、パーツごとに独自のワークフローを `/prompt` へ投稿し、`/history` を待ち、`/view` から音声を取得します（ワークフローは、TTS ノードの生成情報をコアの `PreviewAny` ノードにも渡します。スイートはエラーの際に 1 秒の無音と成功した実行を返すため、この情報だけがパーツの失敗を示し、そのパーツは保持されずに理由とともに失敗します）。Marginalia 側に ffmpeg がある場合は flac として受け取り、最後の単語の後を切り詰め、フェードアウトしてから mp3 または wav で保存します。ffmpeg がない場合は、ComfyUI の mp3 を切り詰めずにそのまま使います（その場合、wav 保存は機能しません）。**パーツごとに、拡張機能は `POST /free` を `{"free_memory": true}` とともに呼び出します。** R9700 では、読み込み済みのモデルで連続して 3 つ目のパーツを生成するとグラフィックカードがクラッシュしました（`HSA_STATUS_ERROR_EXCEPTION`、ComfyUI が終了）。パーツの間でメモリを解放すると、モデルは読み込まれたままになり、これを回避できます。コストはパーツあたり約 3 秒です。ComfyUI はバッチの前後で、音声サーバーと同じ種類のリクエスト（[リクエスト](#the-requests)）によって起動・停止されます。
+拡張機能が行うことは次のとおりです。キャストのクリップを ComfyUI の入力フォルダにアップロードし（`POST /upload/image`、クリップから作った名前で）、スイートの声とクリップを `GET /object_info` で一覧にし、パートごとに独自のワークフローを `/prompt` に送信し、`/history` で待機し、`/view` から音声を取得します（このワークフローは、TTS ノードの生成情報をコアの `PreviewAny` ノードにも渡します。スイートはエラー時に 1 秒の無音と成功扱いの実行を返すため、パートが失敗したことは生成情報だけでわかり、その場合はパートを保持せず、理由とともに失敗させます）。Marginalia 側に ffmpeg があれば flac で受け取り、最後の単語の後ろを切り詰め、フェードアウトさせて mp3 または wav として保存します。ffmpeg がなければ ComfyUI の mp3 をそのまま、切り詰めずに使います（その場合、wav での保存は動作しません）。**パートごとに、`{"free_memory": true}` を付けて `POST /free` を呼び出します。**R9700 では、読み込み済みのモデルで 3 パート連続すると、グラフィックスカードがクラッシュしました（`HSA_STATUS_ERROR_EXCEPTION`、ComfyUI が終了）。パートの合間にメモリを空にすると、モデルを読み込んだまま、これを避けられます。1 パートあたり約 3 秒かかります。ComfyUI の起動と停止は、音声サーバーと同じ種類のリクエストでバッチの前後に行います（[手順](#the-steps)）。
 
-**AMD カードでは fp32 を使ってください。** 精度 `auto`（ROCm 7.2 の R9700 では bf16）では、多くのパーツが意味不明な音声になったり、効果音になったり（ドアを叩く音についての台詞が 11 回のノック音になった）、違う声になったりしました。シードを変えても運が変わるだけでした。同じパーツを fp32 で生成すると、単語まで正確でした。バックエンドの **Precision** は既定で fp32 で、カードの約 16 GB を必要とします。スイートの Granite 音声認識も bf16 で同じ問題があるため（2 回目の認識から意味不明な出力）、拡張機能はこれも float32 で実行します。
+**AMD カードでは fp32 を使ってください。**精度が `auto`（R9700 の ROCm 7.2 では bf16）だと、多くのパートが意味不明の音声になったり、効果音（「叩く」という一文が 11 回のノック音になりました）や別人の声になったりしました。シードを変えても運が変わるだけでした。同じパートを fp32 にすると、一語一句正確でした。バックエンドの**精度**は既定で fp32 で、カードのメモリを約 16 GB 使います。スイートの Granite 音声認識にも bf16 で同じ問題があり（2 回目の認識から意味不明になります）、拡張機能はこちらも float32 で実行します。
 
-**クリップのクリーンアップ**（[クリップのクリーンアップ](audiobook.md#cleanup-of-clips)）は、同じスイートのさらに 2 つのノード `VocalRemovalNode`（分離モデル）と `VoiceFixerNode` を、ComfyUI の `LoadAudio` と `SaveAudio` とともに使います。ほかのノードパックは必要ありません。スイートは初回使用時にモデルをダウンロードします（MelBand Roformer のモデルはそれぞれ約 900 MB）。R9700 では、MelBand のモデル（vocals、denoise）と voice fixer が動作し、16 秒のクリップで約 25 秒でした。UVR モデルは最初は動作しませんでした。
+**クリップのクリーンアップ**（[クリップのクリーンアップ](audiobook.md#cleanup-of-clips)）では、同じスイートのノードをさらに 2 つ、`VocalRemovalNode`（分離モデル）と `VoiceFixerNode` を、ComfyUI の `LoadAudio` と `SaveAudio` とともに使います。ほかのノードパックは必要ありません。スイートはモデルを初回使用時にダウンロードします（MelBand Roformer モデルは各約 900 MB）。R9700 では、MelBand モデル（ボーカル、ノイズ除去）とボイスフィクサーが動作し、16 秒のクリップで約 25 秒でした。UVR モデルは最初は動きませんでした。
 
-- `UVR-DeEcho-DeReverb`（*Remove echo* と *Film or game clip* で使用）は `module 'samplerate' has no attribute 'resample'` で失敗しました。コンテナには `samplerate` 0.1.0 が入っていましたが、これはシステムライブラリ `libsamplerate` を必要とするラッパーで、イメージにはそれがありません。現在のパッケージは独自にそれを持っているため、torch の固定バージョンとともにインストールし、ComfyUI を再起動してください：
+- `UVR-DeEcho-DeReverb`（*Remove echo* と *Film or game clip* が使用）は `module 'samplerate' has no attribute 'resample'` で失敗しました。コンテナには `samplerate` 0.1.0 が入っていましたが、これはシステムライブラリ `libsamplerate` を必要とするラッパーで、イメージにはそれがありません。現行のパッケージは自前で持っているので、torch の固定を付けてインストールし、ComfyUI を再起動してください。
   ```sh
   PIP_CONSTRAINT=/root/.local/keep.txt python3 -m pip install --user 'samplerate>=0.2.1'
   ```
-  その後、16 秒のクリップのリバーブ除去は約 5 秒かかりました。
-- `UVR-DeNoise` はダウンロードに失敗しました（スイートのアドレスが 404 を返しました）。使うには、ファイルを手作業で `models/TTS/UVR/` に入れてください。MelBand の denoise モデルはこの手順を必要とせず、既定のクリーンアップに含まれるものです。
+  そのあと、残響除去は 16 秒のクリップで約 5 秒でした。
+- `UVR-DeNoise` はダウンロードに失敗しました（スイートのアドレスが 404 を返しました）。使うには、ファイルを `models/TTS/UVR/` に手作業で置いてください。MelBand のノイズ除去モデルにはこの手順は不要で、既定のクリーンアップで使われるのもこちらです。
 
-**Fish Audio S2 Pro** エンジンは、そのカードでは動作しませんでした。出力音声が無効な数値（NaN）になりました。Higgs Audio v3 の重みは、研究・非商用ライセンスの下にあります。
+スイートの **Fish Audio S2 Pro** エンジンは、このカードでは動作しませんでした。音声が無効な数値（NaN）になりました。Higgs Audio v3 の重みは、研究用・非商用のライセンスのもとにあります。
+<a id="dramabox-in-comfyui"></a>
 
----
+## ComfyUI の DramaBox
+
+音声モデル **ComfyUI の DramaBox** のバックエンドは、Higgs と同じ ComfyUI と同じ [TTS Audio Suite](https://github.com/diodiogod/TTS-Audio-Suite) を使います(上記の手順 1 と 2)。違いは次のとおりです。
+
+- **モデル**は、初めて使うときにスイートがダウンロードします(約 16 GB)。グラフィックスカードのメモリを約 24 GB 使うため、32 GB のカードでは Higgs と一緒に載せることはできません。CUDA または ROCm に対応したカードが必要です。
+- ComfyUI にノード `DramaBoxEngineNode` があると、**接続をテスト**は、モデルについて*サーバーが応答しています*と表示します。
+- 拡張機能は、ノードの既定の設定(`duration_multiplier` 1.1、`memory_mode` fast、`precision` auto)で独自のプロンプトを送り、Higgs の場合と同様に、生成のたびにメモリを解放します。
+- **1 つの ComfyUI で Higgs と DramaBox を使う場合**: エンジンが切り替わるとき、拡張機能はまず ComfyUI にモデルをアンロードさせます。バックエンドごとに専用の [GPU ロック](../administration/gpus.md)を用意し、その解放時に、[後述](#one-gpu-for-the-model-and-the-speech)のとおり ComfyUI を停止するようにしてください。ComfyUI は、アンロードしたモデルをサーバーのメモリに残すことがあるためです。
+- モデルは **LTX-2 Community License** の下で提供されています。[DramaBox](audiobook.md#dramabox-acted-emotions)を参照してください。
+
 <a id="one-gpu-for-the-model-and-the-speech"></a>
 
-## 1枚のGPUでモデルと音声を共有する
+## モデルと音声で 1 つの GPU を使う
 
-言語モデルを載せたカードには、音声モデルを置く余地がありません。管理者は一度だけ [Admin → GPUs](../administration/gpus.md) で切り替えを設定します。読み込めるものごとにGPUとロックを1つずつ用意し、言語モデルのAIと音声バックエンドでロックを選びます。この方式はどのプロキシでも同じです。
+言語モデルを載せているカードには、音声モデルを載せる余裕がありません。管理者は [Admin → GPUs](../administration/gpus.md) で入れ替えの設定を一度だけ行います。そこで、GPU と、その GPU に載せられるものごとのロックを用意し、言語モデルの AI と音声バックエンドでそれぞれのロックを選びます。どのプロキシでも手順は同じです。
 
 ```
 lock "Speech (Chatterbox)"  acquire: 1. unload the language model
@@ -82,39 +91,39 @@ lock "Language model"       acquire: nothing (the router loads the model by itse
                             release: nothing (the speech lock unloads it first)
 ```
 
-音声バックエンドのバッチ（またはサンプル）は、GPUに言語モデルが載っているとき、音声ロックの取得ステップを実行してから、すべての断片を処理します。その後もGPUには音声サーバーが載ったままです。言語モデルへの次のリクエストは、バッチの完了を待ってから音声ロックの解放ステップ（サーバーの停止）を実行し、処理を続けます。連続するバッチやサンプルでは、切り替えの手間は一度だけで済みます。
+音声バックエンドのバッチ(またはサンプル)は、GPU に言語モデルが載っているときに音声ロックの取得ステップを実行し、そのあと全部のピースを処理します。その後も GPU には音声サーバーが載ったままになります。言語モデルへの次のリクエストはバッチの完了を待ち、音声ロックの解放ステップ(サーバーの停止)を実行してから先へ進みます。バッチやサンプルが続けて実行されても、入れ替えのコストは一度しかかかりません。
 
-**手順の順序は変更できません。** 言語モデルがカードを占有している状態で音声コンテナを起動すると、テストではホストのメモリが埋まりました（RAM 30 GB、スワップ、その後OOMキラーが他のサービスを停止させました）。そのため、アンロードは**必ず先に**行う必要があります。最初に失敗した取得ステップでリストは終わるので、空いていないカードの上で何かが起動することはありません。解放ステップが失敗した場合は、次のロックを読み込みません（GPUがまだ埋まっている可能性があるため）。そしてジョブはエラーで失敗します。解放ステップは、どれか1つに問題が起きても、すべて実行されます。
+**順序は変更できません。** テストでは、言語モデルがカードを使っている間に音声コンテナを起動したところ、ホストのメモリが埋まりました(RAM 30 GB、スワップ、そして OOM キラーが他のサービスを停止させました)。アンロードは**必ず先に**行ってください。取得ステップのうち最初に失敗したものでリストが終了するため、カードがいっぱいの状態で何かが起動することはありません。また、解放ステップが失敗した場合は、次のロックはまったくロードされず(GPU がまだ埋まっている可能性があるため)、ジョブはエラーで失敗します。解放ステップは、どれかがどうなっても、すべて実行されます。
 
-**Higgs、音声認識、クリップのクリーンアップは、1つのComfyUI上でそれぞれ専用のロック**を持ちます。3つのロックは同じステップを使います（取得: 言語モデルをアンロードし、ComfyUIを起動。解放: ComfyUIを停止）。ComfyUIは、アンロードしたモデルをサーバーのメモリに残します（fp32のHiggsで約16 GB）。テストでは、その隣に音声認識を読み込むとサーバーのメモリが不足しました。3つのロックがあれば、切り替えのたびにComfyUIが再起動するので、読み込まれるのは常に1つだけになります。
+**1 つの ComfyUI で動かす Higgs、DramaBox、音声認識、クリップのクリーンアップ**には、それぞれ専用のロックを用意し、すべて同じステップにします(取得: 言語モデルをアンロードして ComfyUI を起動、解放: ComfyUI を停止)。ComfyUI はアンロードしたモデルをサーバーのメモリに残します(fp32 の Higgs で約 16 GB)。テストでは、その隣で音声認識をロードしたところサーバーのメモリが足りなくなりました。ロックをそれぞれに用意すれば、切り替えのたびに ComfyUI が再起動され、ロードされるのは常に 1 つだけになります。
 
-モデルをサーバー内でアンロードせず、コンテナを*停止*する理由は、次のとおりです。サーバー内でアンロードすると、モデルを何度も切り替えた後にカードの約1 GBが占有されたままになりました。コンテナを停止すれば、すべて解放されます。
+サーバー内でモデルをアンロードするのではなくコンテナを*停止*する理由: サーバー内でのアンロードでは、モデルの入れ替えを何度も繰り返したあとにカードの約 1 GB が占有されたままになりました。コンテナを停止すればすべて解放されます。
 
 <a id="the-steps"></a>
 
 ### ステップ
 
-各ステップは、メソッド、アドレス、ヘッダー、ボディ、タイムアウト、その後の待機時間（秒）で構成されます。ヘッダーは暗号化して保存されるため、プロキシのキーをそこに書き込めます（`Authorization: Bearer ...`）。すべての前段にLiteLLMを置く場合、音声ロックのステップは次のとおりです（*Before 1*から*3*が取得ステップ、*After 1*が解放ステップです）。
+各ステップは、メソッド、アドレス、ヘッダー、本文、タイムアウト、実行後の待機時間(秒)で構成されます。ヘッダーは暗号化されて保存されるため、プロキシのキーを書き込めます(`Authorization: Bearer ...`)。すべての前段に LiteLLM を置く場合、音声ロックのステップは次のとおりです(*Before 1* から *3* が取得ステップ、*After 1* が解放ステップです)。
 
-| | メソッドとアドレス | ヘッダー | ボディ | 内容 |
+| | メソッドとアドレス | ヘッダー | 本文 | 動作 |
 |---|---|---|---|---|
-| Before 1 | `POST http://litellm:4000/v1/chat/completions` | `X-Llama-Unload: all`, `Content-Type: application/json` | `{"model": "openai/unload", "messages": [{"role": "user", "content": "unload"}]}` | 言語モデルをアンロードする。フックが自ら応答し、1〜2秒かかる。 |
-| Before 2 | `POST http://litellm:4000/gpu/tts/start` | | | 音声コンテナを起動し、サーバーの準備ができたら応答する（約13秒）。 |
-| Before 3（サーバーがモデルなしで起動する場合のみ） | `POST http://litellm:4000/gpu/tts/load` | | | モデルを読み込む（8〜14秒、初回のダウンロード時は50秒）。 |
-| After 1 | `POST http://litellm:4000/gpu/tts/stop` | | | コンテナを停止する（1秒未満）。 |
+| Before 1 | `POST http://litellm:4000/v1/chat/completions` | `X-Llama-Unload: all`、`Content-Type: application/json` | `{"model": "openai/unload", "messages": [{"role": "user", "content": "unload"}]}` | 言語モデルをアンロードします。フック自身が応答し、1〜2 秒かかります。 |
+| Before 2 | `POST http://litellm:4000/gpu/tts/start` | | | 音声コンテナを起動し、サーバーの準備ができたら応答します(約 13 秒)。 |
+| Before 3(サーバーがモデルなしで起動する場合のみ) | `POST http://litellm:4000/gpu/tts/load` | | | モデルをロードします(8〜14 秒、初めてダウンロードするときは 50 秒)。 |
+| After 1 | `POST http://litellm:4000/gpu/tts/stop` | | | コンテナを停止します(1 秒未満)。 |
 
-**Higgs**のバックエンドでは、*Before 2*は`POST http://litellm:4000/gpu/comfy/start`です（ComfyUIが起動すると応答し、約15秒かかります。モデルは最初の断片とともに読み込まれます）。*Before 3*はなく、*After 1*は`POST http://litellm:4000/gpu/comfy/stop`です。2つのパススルーについては、`tools/gpu-control`のREADMEに記載があります。
+**Higgs** のバックエンドでは、*Before 2* は `POST http://litellm:4000/gpu/comfy/start` です(ComfyUI が起動すると応答し、約 15 秒かかります。モデルは最初のピースでロードされます)。*Before 3* はなく、*After 1* は `POST http://litellm:4000/gpu/comfy/stop` です。2 つのパススルーは `tools/gpu-control` の README に記載されています。
 
-言語モデルは自動的に戻ります。次の通常のリクエストで、ルーターがモデルを読み込みます（大きなモデルでは約1分かかります。[プロンプトキャッシュフック](../prompt-cache.md)を使っていれば、セッションのキャッシュも復元されます）。そのため、バッチの後に言語モデルのためのリクエストを送る必要はありません。
+言語モデルは自動的に戻ります。次の通常のリクエストでルーターがロードします(大きなモデルでは約 1 分かかります。[プロンプトキャッシュフック](../prompt-cache.md)を使っていれば、セッションのキャッシュが復元されます)。そのため、バッチのあとに言語モデルのためのリクエストを送る必要はありません。
 
-LiteLLMを使わない場合は、同じリクエストがコンテナを起動・停止する仕組みに直接送られます。守るべきルールは、上記の順序だけです。
+LiteLLM を使わない場合は、同じリクエストを、コンテナの起動と停止を行うものに送ります。守るべき決まりは上記の順序だけです。
 
 <a id="what-answers-those-addresses"></a>
 
 ### これらのアドレスに応答するもの
 
-- **`X-Llama-Unload`** は、LiteLLMのフック`gpu_unload.py`が応答します。そのコードは[GPUを別のモデルのために解放する](../prompt-cache.md#freeing-the-gpu-for-another-model)で説明しています（キャッシュフックがなくても動作します）。ルート`openai/*`がある場合、ボディのモデル名は`openai/`で始まる必要があります。別の名前だと、モデルをアンロードした*後*に400が返されます。
-- **`/gpu/tts/start`、`/stop`、`/load`** は、LiteLLMの**パススルーエンドポイント**です。リクエストは、リポジトリにある小さなコントローラー`tools/gpu-control`に転送されます。コントローラーは名前を指定してコンテナを起動・停止します。そのREADMEには、**Dockerソケットプロキシ**を使うcomposeファイルが載っています。これによりコントローラーは、コンテナの起動と停止だけができ、それ以外は何もできなくなります（ソケット自体はホスト上ではrootです）。また、間違えやすい設定も載っています: `POST=1`、`ALLOW_START=1`、`ALLOW_STOP=1`、**`CONTAINERS=0`**。LiteLLMでは次のように設定します。
+- **`X-Llama-Unload`** には、LiteLLM のフック `gpu_unload.py` が応答します。コードを含む説明は[別のモデルのために GPU を解放する](../prompt-cache.md#freeing-the-gpu-for-another-model)にあります(キャッシュフックがなくても動作します)。ルート `openai/*` では、本文のモデル名が `openai/` で始まっている必要があります。別の名前の場合は、モデルがアンロードされた*あとに* 400 が返されます。
+- **`/gpu/tts/start`、`/stop`、`/load`** は、リポジトリにある小さなコントローラー `tools/gpu-control` への LiteLLM の**パススルーエンドポイント**です。コントローラーは名前を指定してコンテナを起動・停止します。その README には、**Docker ソケットプロキシ**を使った compose ファイル(コントローラーがコンテナの起動と停止だけを行えるようにするためのものです。ソケット自体はホストの root 権限に相当します)と、間違えやすい設定である `POST=1`、`ALLOW_START=1`、`ALLOW_STOP=1`、**`CONTAINERS=0`** が記載されています。LiteLLM では次のようにします。
 
   ```yaml
   general_settings:
@@ -129,29 +138,29 @@ LiteLLMを使わない場合は、同じリクエストがコンテナを起動�
         target: "http://chatterbox:8004/restart_server"
   ```
 
-  （コンテナ名は`chatterbox`で、`GPU_CONTROL_CONTAINERS=chatterbox=http://chatterbox:8004/api/model-info`はコントローラーが待つ対象を指定します。コントローラーのトークンは`.env`とLiteLLMの環境変数に置かれ、Marginaliaが持つのはLiteLLMのキーだけです。）
-- **すべてのコンテナとLiteLLMは、1つのDockerネットワークを共有します**（`docker network create ai`、初回のみ）。各composeファイルに`networks: [default, ai]`と外部ネットワーク`ai`を書き込んでください。手作業で行った`docker network connect`は、コンテナが再作成されると失われます。
+  (コンテナの名前は `chatterbox` で、`GPU_CONTROL_CONTAINERS=chatterbox=http://chatterbox:8004/api/model-info` はコントローラーに何を待つかを伝えます。コントローラーのトークンはその `.env` と LiteLLM の環境にだけ置かれ、Marginalia が持つのは LiteLLM のキーだけです)。
+- **すべてのコンテナと LiteLLM は Docker ネットワークを共有します**(`docker network create ai`、一度だけ実行します)。各 compose ファイルに `networks: [default, ai]` と外部ネットワーク `ai` を書いてください。手作業で行った `docker network connect` は、コンテナが再作成されると失われます。
 
 <a id="checking-it"></a>
 
-## 動作確認
+## 動作の確認
 
-1. `curl http://<speech server>/api/model-info`が応答すること（起動後は`loaded`がtrueになります）。
-2. バックエンドの*Test connection*で、モデルが読み込まれていると表示されること。GPUロックだけがサーバーを起動する場合は、ロックを選択した状態でテストしてください。*the server answers, no model is loaded*は、停止して再起動したサーバーがまだモデルを読み込む必要がある状態の応答です。
-3. **Convert to audio**で短い部分を1つ変換します。ウィンドウに断片が作られていく様子が表示されます。その後、音声コンテナが停止し、`nvidia-smi` / `nvtop` / `rocm-smi` でカードが再び空いていることを確認できるはずです。
-4. モデル読み込み後の最初の呼び出しに時間がかかる場合は、エンジンのウォームアップです（初回のみ、最初の実行では28秒かかり、以後は発生しません）。
+1. `curl http://<speech server>/api/model-info` が応答します(起動後は `loaded` が true になります)。
+2. バックエンドの*接続をテスト*で、モデルがロードされていると表示されます。サーバーを起動するのが GPU ロックだけの場合は、ロックを選んだ状態でテストしてください。*サーバーは応答していますが、モデルはロードされていません*と表示されるのは、停止してから起動した直後で、まだロードが必要な状態です。
+3. **音声に変換**で短いパートを 1 つ変換します。ウィンドウにピースが作られていく様子が表示されます。終わったあとは、音声コンテナが停止し、`nvidia-smi` / `nvtop` / `rocm-smi` でカードが再び空いていることが確認できるはずです。
+4. モデルのロード後の最初の呼び出しに時間がかかる場合は、エンジンのウォームアップです(一度だけで、最初の実行では 28 秒かかりましたが、その後は見られませんでした)。
 <a id="troubleshooting"></a>
 
 ## トラブルシューティング
 
 | 症状 | 原因 |
 |---|---|
-| *No model is loaded* / 503 "TTS engine model is not currently loaded" | サーバーがモデルを読み込んでいない状態で起動した（起動ラッパーがモデルを一度アンロードしている）。ロックの取得手順に **Before 3** の手順を追加してください。 |
-| 最初のピースは作られるが、その後サーバーが *Model not loaded* と返し、ログに `Request received for /api/unload` が出る | Marginalia 以外がモデルをアンロードしている（拡張機能は `/api/unload` を呼び出しません）。典型的な原因は、コンテナ内の起動ラッパーが、サーバーの応答を待った後に「起動を軽くするため」としてモデルをアンロードしていることです。シングルスレッドのサーバーが最初のピースの処理で忙しかったため、このラッパーの待機は最初のピースの後にしか終わらず、アンロードがバッチの途中で実行されてしまいます（コンテナのログに出る `urllib` のタイムアウトのトレースバックは、このラッパーが待機している証拠です）。Compose ファイルで探すべきパターンは `command: sh -c "python3 server.py & ... until python3 -c \"...urlopen('.../api/model-info'...)\"; do sleep 3; done; python3 -c \"...urlopen(Request('.../api/unload', method='POST')...)\"; wait"` です。これを `command: ["python3", "server.py"]` に置き換えてください。起動だけであれば Turbo は読み込まれた状態になります。アンロードは起動後にカードを空けておくためだけのものであり、コントローラーが起動と停止を行うコンテナには不要です。誰がリクエストを送ったかを確かめるには、拡張機能のログ（*Admin → Extensions → Log*）を読んでください。ここには、バッチの前後のすべてのリクエストが、アドレスと応答時刻とともに記録されています。ピースの開始と終了の時刻も記録されています。GPU ロックの手順はアプリケーションのログにあります。バッチが実行中だとログに示されているときに届いたアンロード、またはリストにないアドレスからのアンロードは、拡張機能によるものではありません。 |
-| バッチが途中で止まる（拡張機能のログに *Cannot reach* と出る、またはサーバーのログが途切れる）が、手動で再起動すると動く | サーバーが停止した。典型的には、システムがメモリを使い切ったとしてプロセスを終了させたケースです（ホスト上で数 GB を使う `dmesg \| grep -i oom` の `python3` プロセス）。その場合、拡張機能は自分でサーバーを再起動します（バッチ後のリクエスト、GPU ロックの解放と取得の手順、その後にバッチ前のリクエストの順）。そのうえでピースを一度だけ作り直します。サーバーを復帰させられない場合、またはすぐにまた停止した場合は、バッチの残りが直ちに失敗し、ログにその理由が出ます。メモリリークするサーバーがそこまで至らないようにするには、バックエンドで **Restart the server after (pieces)** を設定します（例: 100）。また、システムが終了させるのがそのプロセスだけになるように、コンテナに `mem_limit` を設定してください。 |
-| Higgs（ComfyUI 上）: 約 15 ピース後、すべてのピースが *Higgs failed on the server: CUDA out of memory*（`Tried to allocate 1.45 GiB`）で失敗する。ComfyUI を再起動するまで続く | Higgs の音声コーデックが解放されない。transformers 5.15.1 は読み込んだすべてのコーデックを、`HiggsAudioV2TokenizerModel` のメソッド `@lru_cache` によってキャッシュに保持する。モデルを読み込み直すたびに fp32 で約 770 MB がカードから使われ、ComfyUI がモデルをアンロードした後は、スイートがピースごとにモデルを読み込み直す。対策として、バックエンドの **Restart the server after (pieces)** を 10 に設定するか、transformers が修正されるまで、スイートがモデルを手放すときにそのキャッシュをクリアしてください（`HiggsAudioV2TokenizerModel._get_conv1d_layers.cache_clear()`）。 |
-| 変換が直ちに失敗し、プロキシが応答を返す | GPU ロックの最初の取得手順が失敗した（キーが間違っている、アンロードのルートが見つからないなど）。リストはそこで意図的に止まります。 |
-| バッチ開始時にホストのメモリが不足する | 言語モデルがまだカード上に残っている。音声ロックにアンロード手順がない、または先頭にない。あるいは、言語モデルの AI に同じ GPU のロックがない。 |
-| 日本語が意味不明に読まれる | サーバーのイメージに `pykakasi` がない。そのピースにはバックエンドもマルチリンガル版を使う必要がある。 |
-| プロキシの背後でクリップのアップロードが失敗する | プロキシは multipart のボディ（`/upload_reference`）を変更せずに通す必要がある。LiteLLM のパススルーではテストしていない。動作するまでは、サーバーの音声ファイル（`predefined:Name.wav`）を使ってください。 |
-| 別のユーザーのバッチが、あなたのモデルの下でモデルをアンロードしてしまう | 1 枚のカード上のすべてのバックエンドと AI は、同じ [GPU](../administration/gpus.md) のロックを指定する必要がある。そうして初めて順番に使われる。ロックのないバックエンドは誰も待たない。同じカード上に Marginalia を 2 つインストールしても、GPU は共有されない。 |
+| *No model is loaded* / 503 "TTS engine model is not currently loaded" | サーバーがモデルを読み込まない状態で起動しています(モデルを一度アンロードする起動ラッパーなど)。ロックの取得ステップに、ステップ **Before 3** を追加してください。 |
+| 最初のいくつかのピースは作られるが、その後サーバーが *Model not loaded* と答え、ログに `Request received for /api/unload` が出る | Marginalia 以外の何かがモデルをアンロードしています(拡張機能が `/api/unload` を呼ぶことはありません)。典型的なのは、コンテナ内の起動ラッパーが、サーバーが応答するのを待ってから「起動を軽くするため」にモデルをアンロードしている場合です。シングルスレッドのサーバーが処理中だったため、このラッパーの待機が最初のピースのあとにしか終わらず、アンロードがバッチの途中で割り込むことがあります(コンテナのログに `urllib` のタイムアウトのトレースバックがあれば、それはこのラッパーが待機している跡です)。compose ファイルで探すべきパターンは `command: sh -c "python3 server.py & ... until python3 -c \"...urlopen('.../api/model-info'...)\"; do sleep 3; done; python3 -c \"...urlopen(Request('.../api/unload', method='POST')...)\"; wait"` です。これを `command: ["python3", "server.py"]` に置き換えてください。起動だけでロード済みの Turbo が得られ、アンロードは起動後にカードを空けておくためだけのものでしたが、コントローラーが起動と停止を行うコンテナにはそれは不要です。誰が送ったのかを確かめるには、拡張機能のログ(*Admin → Extensions → Log*)を読んでください。バッチの前後のすべてのリクエストについて、宛先アドレスと応答があった時刻、そしてピースの開始と終了が記録されています。GPU ロックのステップはアプリケーションのログにあります。ログがバッチの実行中と示している間に届いたアンロード、またはリストにないアドレスから届いたアンロードは、拡張機能によるものではありません。 |
+| バッチが途中で止まり(拡張機能のログに *Cannot reach* と出るか、サーバーのログが途中で途切れている)、手動で再起動すると動く | サーバーが停止しています。典型的には、メモリをすべて使い切ったためにシステムに強制終了されたケースです(ホストの `dmesg \| grep -i oom` に、数 GB に及ぶ `python3` プロセスが見つかります)。その場合、拡張機能が自分でサーバーを再起動し(バッチ後のリクエスト、GPU ロックの解放と取得のステップ、そのあとバッチ前のリクエストの順)、そのピースを一度だけ作り直します。サーバーを復旧できない場合や、すぐにまた落ちてしまう場合は、バッチの残りがすべてただちに失敗し、ログに理由が記録されます。メモリをリークするサーバーがここまで至らないようにするには、バックエンドの **サーバーを再起動するまでのピース数** を設定し(たとえば 100)、コンテナには `mem_limit` を付けて、システムがそのコンテナだけを強制終了するようにしてください。 |
+| ComfyUI 上の Higgs:約 15 ピースを過ぎると、ComfyUI を再起動するまで、すべてのピースが *Higgs failed on the server: CUDA out of memory* (`Tried to allocate 1.45 GiB`)で失敗する | Higgs のオーディオコーデックが解放されません。transformers 5.15.1 は、読み込んだすべてのコーデックをキャッシュに保持しており(`HiggsAudioV2TokenizerModel` のメソッドに対する `@lru_cache`)、モデルを再読み込みするたびに fp32 でカードの約 770 MB を消費します。ComfyUI がモデルをアンロードしたあとは、スイートがピースごとに再読み込みを行います。バックエンドの **サーバーを再起動するまでのピース数** を 10 に設定するか、transformers が修正されるまで、スイートがモデルを破棄するとき(`HiggsAudioV2TokenizerModel._get_conv1d_layers.cache_clear()`)にそのキャッシュをクリアしてください。 |
+| 変換がプロキシの応答とともにただちに失敗する | GPU ロックの最初の取得ステップが失敗しました(キーの誤り、アンロード用ルートが見つからないなど)。リストはここで意図的に止まります。 |
+| バッチを開始するとホストのメモリが足りなくなる | 言語モデルがまだカード上に残っていました。音声ロックにアンロードのステップがないか、それが先頭にないか、または言語モデルの AI に同じ GPU のロックが設定されていません。 |
+| 日本語が意味不明な音声で読み上げられる | サーバーのイメージに `pykakasi` がありません。また、そのピースにはバックエンドも多言語対応のものを使う必要があります。 |
+| プロキシ越しでクリップのアップロードが失敗する | プロキシはマルチパートのボディ(`/upload_reference`)をそのまま通す必要があります。LiteLLM のパススルー経由では未検証です。動作するようになるまでは、サーバーの音声ファイル(`predefined:Name.wav`)を使ってください。 |
+| 他のユーザーのバッチが、あなたのバッチの最中にモデルをアンロードする | 1 枚のカードを使うすべてのバックエンドと AI が、同じ [GPU](../administration/gpus.md) のロックを指定する必要があります。そうして初めて順番に処理されます。ロックのないバックエンドは誰も待ちません。同じカードを使う 2 つの Marginalia インストールは、GPU を共有しません。 |

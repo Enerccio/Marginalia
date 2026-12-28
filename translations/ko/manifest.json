@@ -10,8 +10,8 @@
     "user/account.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "c290d0b0b29b6e7f9e9b78e10d83dad8d7f2f546b2b058fe6ee8f03e932b1084",
-      "translated_at": "2026-12-21T22:09:59Z"
+      "source_sha": "e5d4d6a7b62c19435e218680cac1a61eec52da1db9ccaf0bde700e0b0f83bd3f",
+      "translated_at": "2026-12-28T23:33:35Z"
     },
     "user/administration/cleanup.md": {
       "chunks": 1,
@@ -46,8 +46,8 @@
     "user/administration/index.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "2b3e267a2fa4be33aa112b81da17c1fa6feb86b0ffab9de82783d4c9d93ab35d",
-      "translated_at": "2026-12-21T22:10:02Z"
+      "source_sha": "daf9fb7a15015d543c2deab1dbc48aa2a3f3d05ea4354e65c2ae08d39a58b52f",
+      "translated_at": "2026-12-28T23:33:39Z"
     },
     "user/administration/jobs.md": {
       "chunks": 1,
@@ -63,9 +63,9 @@
     },
     "user/administration/resource-files.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "5e5b2551e915413625cbdd497b95fafe123c4597572e649f588066811cb88d7f",
-      "translated_at": "2026-11-13T23:46:34Z"
+      "model": "sonnet",
+      "source_sha": "dc9bb724e712a9ec12dcd6c6dfecf6f6aaa8cac666727aabe20a53b9fe949ac8",
+      "translated_at": "2026-12-28T23:33:39Z"
     },
     "user/administration/statistics.md": {
       "chunks": 1,
@@ -76,8 +76,8 @@
     "user/administration/storage-locations.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "7f158584f10c765ca0f8ddec879ab3094e3bcdc77bc51d736e67e9054516d127",
-      "translated_at": "2026-12-27T13:30:12Z"
+      "source_sha": "22bada285de2ce5d8caba43a4dac1209e7058416bea87f635a5321aae7420d89",
+      "translated_at": "2026-12-28T23:33:45Z"
     },
     "user/administration/updates.md": {
       "chunks": 1,
@@ -94,8 +94,8 @@
     "user/agents.md": {
       "chunks": 12,
       "model": "sonnet",
-      "source_sha": "1fc633ce409bc4ce788cd956a8a7b56491e1ccdef74566228e48541464de1a8a",
-      "translated_at": "2026-12-21T22:11:43Z"
+      "source_sha": "e5967ebce5c9fb0a5001e7fe21070e3aa0c4026ea5c502c94daa9709a342eb1d",
+      "translated_at": "2026-12-28T23:35:26Z"
     },
     "user/books/annotations.md": {
       "chunks": 3,
@@ -105,9 +105,9 @@
     },
     "user/books/backups.md": {
       "chunks": 2,
-      "model": "haiku",
-      "source_sha": "05b980615455e68e3e5ad1e943cd10a313470cfbe7fb6e345192880c7307126b",
-      "translated_at": "2026-11-13T22:48:59Z"
+      "model": "sonnet",
+      "source_sha": "872f174b440af92070e584a4a11931bcba60eb914775c777c23de2a312d35ea5",
+      "translated_at": "2026-12-28T23:35:34Z"
     },
     "user/books/branches-and-story-tree.md": {
       "chunks": 1,
@@ -158,10 +158,10 @@
       "translated_at": "2026-11-13T22:50:26Z"
     },
     "user/books/story-editor.md": {
-      "chunks": 9,
+      "chunks": 10,
       "model": "sonnet",
-      "source_sha": "fd8258c307ba0a511acc89a3a11f2e4361e61b7810cad71f0adf6b6d4f830e0d",
-      "translated_at": "2026-12-21T22:13:03Z"
+      "source_sha": "a73226bb69514c9c6858ff62a9555cbc7d26ab97fec795de065f2cc0ccafe948",
+      "translated_at": "2026-12-28T23:36:51Z"
     },
     "user/books/styling-guide.md": {
       "chunks": 2,
@@ -184,8 +184,8 @@
     "user/commands/index.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "9acfa07dfe1573e3ffd29c97e9d03d7bf65b60e8f93f3dc0d3a728d84e508fb8",
-      "translated_at": "2026-12-21T16:22:38Z"
+      "source_sha": "99c63b243faa3aa477afd89b6ed96a47ba7af657708636412989f7a5546e8ff3",
+      "translated_at": "2026-12-28T23:37:28Z"
     },
     "user/extensions/anthropic.md": {
       "chunks": 1,
@@ -201,15 +201,15 @@
     },
     "user/extensions/audiobook-server.md": {
       "chunks": 3,
-      "model": "haiku",
-      "source_sha": "982dfdf4f024bf8b169deea6186a57986fa352d4a0f7e7cf234de2adc75d4964",
-      "translated_at": "2026-11-24T01:48:10Z"
+      "model": "sonnet",
+      "source_sha": "df5adf3402b0828578ceb2f1a76352ccd906731ab2191693b26d764618e143c3",
+      "translated_at": "2026-12-28T23:37:43Z"
     },
     "user/extensions/audiobook.md": {
-      "chunks": 7,
-      "model": "haiku",
-      "source_sha": "18e097f30c564dd8828ecbf8a6f80c22f9392a6832e52875fb5c454bd8146365",
-      "translated_at": "2026-11-24T01:49:26Z"
+      "chunks": 8,
+      "model": "sonnet",
+      "source_sha": "05ea39c52d689b88d28b46f0d0aaf081fbf8f92c821d2fc1c532aae122443b6a",
+      "translated_at": "2026-12-28T23:38:45Z"
     },
     "user/extensions/authors-note.md": {
       "chunks": 1,
@@ -236,10 +236,10 @@
       "translated_at": "2026-11-13T22:54:41Z"
     },
     "user/extensions/character-tracker.md": {
-      "chunks": 2,
+      "chunks": 3,
       "model": "sonnet",
-      "source_sha": "c9fdcbcbdd5dcd7c0062dc75e4f5ae718d319368896287858a601e2e26455878",
-      "translated_at": "2026-12-07T22:42:47Z"
+      "source_sha": "ad8d511bcbe6239b0c584dba71e67de7b1404fd8d65ad6a7c665a905d6f42315",
+      "translated_at": "2026-12-28T23:39:13Z"
     },
     "user/extensions/chinese-localization.md": {
       "chunks": 1,
@@ -280,8 +280,8 @@
     "user/extensions/index.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "1031386ed25e755b5ea8ee55c30d71b7440cc857971e2a15dafa0ced09713473",
-      "translated_at": "2026-12-15T11:31:37Z"
+      "source_sha": "a8e575a1196ce0c3e70b4efa304fb728bc1646f8809222f8e3711c6cc7610bb9",
+      "translated_at": "2026-12-28T23:39:22Z"
     },
     "user/extensions/instruction-exporter.md": {
       "chunks": 1,
@@ -304,8 +304,8 @@
     "user/extensions/lore-updater.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "097a5333babc23fe62fb4be794cabb8829b699265b1142114dc537de90eb99ae",
-      "translated_at": "2026-12-21T16:52:23Z"
+      "source_sha": "cedd32378427b185a0946c6bc9db39eccb447a578c1e4790564d1a0df2c29593",
+      "translated_at": "2026-12-28T23:39:22Z"
     },
     "user/extensions/lorebook-vcs.md": {
       "chunks": 1,
@@ -369,9 +369,9 @@
     },
     "user/extensions/sillytavern-converter.md": {
       "chunks": 2,
-      "model": "haiku",
-      "source_sha": "d19febd3caaca6fbea68df126dc1532914aafd80fc2e84355899d5ee0e41f55d",
-      "translated_at": "2026-11-13T22:57:46Z"
+      "model": "sonnet",
+      "source_sha": "cc37419e22a55dbe0a2d042acf380e6ab40bee910338cd0312c97b5f5c5834a8",
+      "translated_at": "2026-12-28T23:39:41Z"
     },
     "user/extensions/state-tracker.md": {
       "chunks": 3,
@@ -382,14 +382,14 @@
     "user/extensions/story-notes.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "bc2021e583a6599fea3019e11b92f8a9dd59f9a0654f7a44bb980f522ada774f",
-      "translated_at": "2026-12-21T16:22:50Z"
+      "source_sha": "1507d8548752f16999408742ce616e15b35372f86200895acbd16b4aa6c9a199",
+      "translated_at": "2026-12-28T23:39:41Z"
     },
     "user/extensions/storyboard.md": {
       "chunks": 1,
       "model": "sonnet",
-      "source_sha": "8570a2adb7441ec63d27779d88d9c196e7e71e3ab98157062c77bd835f3db427",
-      "translated_at": "2026-12-27T14:02:39Z"
+      "source_sha": "c5cfaed83863116305a5d39e71b6f847bbb151a3047f93a4d4420a1ce7b7de86",
+      "translated_at": "2026-12-28T23:40:02Z"
     },
     "user/extensions/temporary-npcs.md": {
       "chunks": 1,
@@ -458,16 +458,16 @@
       "translated_at": "2026-12-21T16:23:20Z"
     },
     "user/lorebooks/entries.md": {
-      "chunks": 3,
+      "chunks": 4,
       "model": "sonnet",
-      "source_sha": "8a3bc8e4f569b44cd4cd1cf9ad31ef28726c6506045469d52808b939aef43d15",
-      "translated_at": "2026-12-21T16:23:49Z"
+      "source_sha": "b3308af71ab8706eebc8c9d5cd25de03bb0e16b9b90a7ec1f242567876690bbe",
+      "translated_at": "2026-12-28T23:41:07Z"
     },
     "user/lorebooks/import-export.md": {
       "chunks": 2,
       "model": "sonnet",
-      "source_sha": "9811c7cfb16a08a43dfac50f8567562c50025bd4c08652dadca97a5c038bf028",
-      "translated_at": "2026-12-21T18:49:35Z"
+      "source_sha": "fef5dd516919f0b24d3e97cfb15e1d10521e30a69ba15cb9d2136514648f64c6",
+      "translated_at": "2026-12-28T23:41:07Z"
     },
     "user/lorebooks/index.md": {
       "chunks": 1,
@@ -478,8 +478,8 @@
     "user/lorebooks/lorebooks.md": {
       "chunks": 4,
       "model": "sonnet",
-      "source_sha": "b4636a11e16683d83dbd39b4ff2e483c363f79a17278c0768f199f6675738844",
-      "translated_at": "2026-12-21T16:24:07Z"
+      "source_sha": "2efd314d4411f6424ae96e39d3611ab24eba9d83b03eefe93b506edb53ae795b",
+      "translated_at": "2026-12-28T23:41:17Z"
     },
     "user/notes.md": {
       "chunks": 1,
@@ -490,14 +490,14 @@
     "user/phone.md": {
       "chunks": 2,
       "model": "sonnet",
-      "source_sha": "764e2d5376275db1c4f31eb9cd6a77503dd72be7f1e92b85311af186f19134f0",
-      "translated_at": "2026-12-21T22:13:25Z"
+      "source_sha": "2e4f45138b340234fd120d8370244f6ed947062291e691b1079d46dde45b4fa3",
+      "translated_at": "2026-12-28T23:41:38Z"
     },
     "user/prompt-cache.md": {
       "chunks": 3,
       "model": "sonnet",
-      "source_sha": "e3abcfaacf65c05c25f1fc7d26fbacdb4b6bf071ab2e0a1aa67bba0d54b2619b",
-      "translated_at": "2026-12-07T22:44:44Z"
+      "source_sha": "b12c6435c22535a9f504c35160adb091f5a9b85311c3537f85a0be2f9e7e0f6c",
+      "translated_at": "2026-12-28T23:42:22Z"
     },
     "user/protocols.md": {
       "chunks": 1,
@@ -513,9 +513,9 @@
     },
     "user/resources.md": {
       "chunks": 1,
-      "model": "haiku",
-      "source_sha": "0c59f12a27aa850af1136ca0d61e66f43da4cd789733fd6239fb74cc1b51f2f9",
-      "translated_at": "2026-11-24T01:54:06Z"
+      "model": "sonnet",
+      "source_sha": "0855cdb2781cdef15de15211a6f3dfb86a5e4b34b1a2777f69821ab0a2fc02c4",
+      "translated_at": "2026-12-28T23:42:22Z"
     },
     "user/templates/index.md": {
       "chunks": 1,
@@ -543,9 +543,9 @@
     },
     "user/troubleshooting.md": {
       "chunks": 2,
-      "model": "haiku",
-      "source_sha": "3515d13a204ebf28acda6ccd575284c90a2ff377f34c7b8d33539c97492db63f",
-      "translated_at": "2026-11-13T23:01:37Z"
+      "model": "sonnet",
+      "source_sha": "5f46f5a3064374552990d4846ba4c529b24d1f63e304de7944439dda5aedcdd7",
+      "translated_at": "2026-12-28T23:42:26Z"
     }
   }
 }
