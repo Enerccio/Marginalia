@@ -1,7 +1,7 @@
 ---
 label: Generation events
 order: 65
-verified: a1be6cc41
+verified: d26db4e69
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/generation
   - marginalia/plugins/authorsnote

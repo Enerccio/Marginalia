@@ -1,7 +1,7 @@
 ---
 label: "@Extendable hooks"
 order: 90
-verified: 007269e92
+verified: d26db4e69
 covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/instruct
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
