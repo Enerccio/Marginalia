@@ -125,6 +125,10 @@ Tick **Short version** under the content and write one to three sentences: who o
 - When you change the content afterwards, a note says that the entry changed since the short version was written. Write it again, or
   press **It still fits**.
 
+![The short version of an entry whose content was changed later](../../images/lorebook-short-version.png)
+
+![A short version written by the model](../../images/lorebook-short-version-dialog.png)
+
 What the prompt of a part gets of an entry with a short version:
 
 | The entry | The prompt gets |
@@ -327,6 +331,8 @@ preview opens for that entry, its row is selected and a line above the table say
 changes as you type. Change the filter in the tab, then press **Refresh** in the preview to see the effect.
 
 ![Preview activation of a lorebook](../../images/lorebook-preview-activation.png)
+
+![The entry of Mizuki goes in with its short version, its filter was not found](../../images/lorebook-short-version-preview.png)
 
 **Content rating limit** previews what a model with that limit gets: the entries and sections above it are left out, as
 in a generation with that model. Empty: no limit.

@@ -2,7 +2,7 @@
 // changes the model found. Pictures: plugin-knowledgetracker-progress, plugin-knowledgetracker-review.
 // State: like shoot-plugin-knowledgetracker (the plugin JAR copied into the extensions folder), and the fake model running
 // (bin/start-llm.sh): its answer to the request is queued here, so the proposal is the same every time.
-import {bookTab, dialog, dialogBox, fill, idle, llm, login, main, openBook, pickSelect, snap} from '../lib/shot.mjs';
+import {hideRuns, bookTab, dialog, dialogBox, fill, idle, llm, login, main, openBook, pickSelect, snap} from '../lib/shot.mjs';
 import {sideTab, widenSidebar} from '../lib/story.mjs';
 
 const save = page => dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
@@ -12,6 +12,7 @@ await main(async ({ page }) => {
   await llm('/_reset', {});
   await login(page);
   await openBook(page);
+  await hideRuns(page);
   await bookTab(page, 'Story');
   await widenSidebar(page, 700);
   await sideTab(page, 'Knowledge');
@@ -56,7 +57,7 @@ await main(async ({ page }) => {
   await page.getByRole('button', { name: 'Process now' }).click();
   await page.getByText(/changes are waiting for your review/).waitFor({ timeout: 60000 });
   await idle(page, 600);
-  await snap(page, 'plugin-knowledgetracker-progress', { clip: { x: 16, y: 130, width: 690, height: 780 } });
+  await snap(page, 'plugin-knowledgetracker-progress', { clip: { x: 16, y: 40, width: 690, height: 780 } });
 
   await page.getByRole('button', { name: 'Review changes', exact: true }).click();
   await idle(page, 800);

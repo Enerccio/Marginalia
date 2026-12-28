@@ -141,6 +141,11 @@ export async function logout(page) {
   await idle(page, 800);
 }
 
+/** Hides the panel of the runs (bottom left), which would stand over the sidebar; until the page is loaded again. */
+export async function hideRuns(page) {
+  await page.addStyleTag({ content: '.run-corner { display: none !important; }' });
+}
+
 /** Saves a screenshot as out/<name>.png. `clip` {x,y,width,height} or `locator` crops. */
 export async function snap(page, name, { clip, locator, pad = 0 } = {}) {
   fs.mkdirSync(outDir, { recursive: true });

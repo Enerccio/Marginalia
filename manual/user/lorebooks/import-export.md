@@ -11,7 +11,7 @@ Select the lorebook in the editor and click the **export** button (file icon, *E
 `<lorebook name>.json` with:
 
 - the lorebook and **all its sub lorebooks** (every level), with their names, description, enabled state and tags;
-- every entry with its content, note, order, filter, insertion mode, tags and negative tags.
+- every entry with its content, [short version](entries.md#short-versions), note, order, filter, insertion mode, tags and negative tags.
 
 Use it to keep a copy, to share a world with other users, or to move it to another installation. The data that
 [extensions](../extensions/index.md) keep in a lorebook or an entry is in the file too, and is restored by the import.

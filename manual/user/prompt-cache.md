@@ -81,6 +81,8 @@ start of the story by one part on every turn. What helps:
 - Give the entries that change from part to part the insertion mode **Before User Prompt**
   ([Order and insertion](lorebooks/entries.md#order-and-insertion)): they go to the end of the prompt, behind the
   story, and do not disturb the cache. Keep what is always true in the lore block.
+- Entries with a [short version](lorebooks/entries.md#short-versions) that is sent also when the filter matches: the lore block has the same few lines in
+  every request, and what the model opens comes at the end.
 - Leave the blocks you do not use out of the master template (the author's notes, for example, if you do not give notes
   to the model), so that the system message stays the same.
 - Open **Compare Prompt** in the menu of a part to see where the cache ends: it compares the prompt of the part with the

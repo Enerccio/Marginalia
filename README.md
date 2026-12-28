@@ -110,7 +110,7 @@ Marginalia 则负责管理其余的一切：分支的故事、世界设定（Lor
   edit the generated text, mark chapters.
 - **Lorebooks** - world and character notes inserted into the prompt when they matter: activation by book tags,
   text or regex filters, insertion into the lore block or right before the instructions, lorebooks nested in
-  lorebooks. Entries can have sections, and content ratings keep lore from the models that should not get it. SillyTavern world
+  lorebooks. Entries can have sections and a short version the model gets until it needs the whole entry, and content ratings keep lore from the models that should not get it. SillyTavern world
   info can be imported, with characters renamed on the way.
 - **Templates and macros** - prompts are Handlebars templates with SillyTavern-compatible macros (`{{user}}`,
   `{{getvar}}`, `{{random}}`, `{{if}}`...), so imported lore keeps working.
@@ -223,7 +223,7 @@ model. Then create a book, choose the provider and a protocol, and start writing
 ## Extensions
 
 Extensions are OSGi bundles (JAR files). Administrators install them in *Admin → Extensions*; they are stored in
-`~/.marginalia/extensions`. Twenty-seven plugins are included in [`marginalia/plugins`](marginalia/plugins/README.md), and four extensions that need no
+`~/.marginalia/extensions`. Twenty-six plugins are included in [`marginalia/plugins`](marginalia/plugins/README.md), and nine extensions that need no
 Marginalia come from [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions) (the submodule
 `marginalia/commons-extensions`); all are built separately with Maven, or in Docker (see the plugins README):
 

@@ -3,7 +3,7 @@
 // State: any step from 02-extensions on, with marginalia/plugins/knowledge-tracker/target/knowledge-tracker-1.9.0.jar in
 // the extensions folder of the data folder (bin/refresh-plugins.sh only swaps the JARs that are there already: copy this
 // one in with the application stopped, the application verifies it when it starts).
-import {bookTab, dialog, fill, idle, login, main, openBook, pickSelect, sleep, snap} from '../lib/shot.mjs';
+import {hideRuns, bookTab, dialog, fill, idle, login, main, openBook, pickSelect, sleep, snap} from '../lib/shot.mjs';
 import {sideTab, widenSidebar} from '../lib/story.mjs';
 
 const save = page => dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
@@ -11,6 +11,7 @@ const save = page => dialog(page).getByRole('button', { name: 'Save', exact: tru
 await main(async ({ page }) => {
   await login(page);
   await openBook(page);
+  await hideRuns(page);
   await bookTab(page, 'Story');
   await widenSidebar(page, 700);
   await sideTab(page, 'Knowledge');

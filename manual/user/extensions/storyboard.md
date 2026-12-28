@@ -25,6 +25,8 @@ are written in the style it understands. *General* fits most models; *LTX-2* and
    length in seconds (0.5 to 5). A beat usually becomes one clip of that length. Edit the script as you like, everything after it is
    made from it.
 
+![The script of a scene](../../images/plugin-storyboard-script.png)
+
 The lore of the book that the scene activates is given to the model too. The eye button shows the whole request.
 
 When you edit a part of the story later, the scene tells you which parts changed since the script was written. Nothing is written anew by
@@ -35,6 +37,8 @@ itself: write the script again, or click **It still fits**.
 A video model does not know your characters, and every clip is made on its own. **Cast and look** keeps how each character and place looks, for
 the whole book. **Draft from the scene** lets the model describe those of the script that are not there yet; you can edit them and add your own.
 
+![Cast and look](../../images/plugin-storyboard-cast.png)
+
 A prompt names them in square brackets, for example `[Mizuki] opens the door`. The video model gets the **Look** instead of the name, and the
 **Short label** when the name comes again in the same prompt. So a change of the look reaches every prompt at once. A **Reference image** is for
 video models that take one; it is in the ZIP of the export.
@@ -43,6 +47,8 @@ video models that take one; it is in the ZIP of the export.
 
 **Make clips** divides the script into clips. They appear one by one while the model writes. Select one to edit it: its length, shot, camera,
 action, light, characters, place, dialogue and sound, how it ends, and the prompt. Below the prompt is what the video model gets.
+
+![The clips of a scene, one of them open](../../images/plugin-storyboard-clips.png)
 
 | Action | What it does |
 |---|---|

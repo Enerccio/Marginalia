@@ -87,7 +87,7 @@ The `Dockerfile` in the repository root builds the image and, in two more stages
    - copies the POMs of the `poms` stage and runs `mvn dependency:go-offline` on the root reactor: the libraries and the
      Maven plugins of all the modules (the reactor's own modules left out), so the dependency layer is cached while only the
      sources change and neither the application's nor the plugins' build downloads anything else from Maven (Node.js and the
-     npm packages of the frontend are still fetched by the build);
+     npm packages of the frontend are still fetched by the build; that Node.js needs `libatomic1`, which the stage installs);
    - copies the sources of the platform and its protocol, `marginalia/src`, `manual/user` (the manual packed into the WAR),
      `translations` and `.git` (for `git-commit-id-plugin`);
    - runs `mvn clean install -DskipTests -pl marginalia -am` on the root reactor (the parent POM, the protocol, the platform,

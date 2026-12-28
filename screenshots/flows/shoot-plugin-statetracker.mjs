@@ -6,7 +6,7 @@
 // State: any step from 02-extensions on, with marginalia/plugins/state-tracker/target/state-tracker-1.9.0.jar copied into the
 // extensions folder of the data folder (the steps hold no state-tracker JAR), and the fake model running (bin/start-llm.sh): the
 // answers are queued here, so the result is the same every time.
-import {bookTab, dialog, dialogBox, fill, idle, llm, login, main, openBook, snap} from '../lib/shot.mjs';
+import {hideRuns, bookTab, dialog, dialogBox, fill, idle, llm, login, main, openBook, sleep, snap} from '../lib/shot.mjs';
 import {sideTab, widenSidebar} from '../lib/story.mjs';
 
 const save = page => dialog(page).getByRole('button', { name: 'Save', exact: true }).click();
@@ -24,6 +24,7 @@ await main(async ({ page }) => {
   await llm('/_reset', {});
   await login(page);
   await openBook(page);
+  await hideRuns(page);
   await bookTab(page, 'Story');
   await widenSidebar(page, 700);
   await sideTab(page, 'State');
@@ -37,6 +38,9 @@ await main(async ({ page }) => {
     await idle(page, 300);
   }
   await save(page);
+  await idle(page, 600);
+  // the card of the character is folded
+  await page.getByRole('button', { name: 'Show the state of the character' }).first().click();
   await idle(page, 600);
   for (const text of ['rope', 'coil of rope', 'a cup of tea']) await addValue(page, 'Add an entry', text);
   await addValue(page, 'Set the value', 'furious');
@@ -55,7 +59,7 @@ await main(async ({ page }) => {
   await idle(page, 500);
   await snap(page, 'plugin-statetracker-settings');
   await page.keyboard.press('Escape');
-  await page.mouse.click(300, 700);
+  await page.mouse.click(900, 48);
   await idle(page, 500);
 
   const MOON = 'Above the reeds hung a moon so large and low that it seemed to rest on the stalks';
@@ -101,7 +105,7 @@ await main(async ({ page }) => {
   await page.locator('vaadin-checkbox').filter({ hasText: 'Ask before applying' }).click();
   await idle(page, 400);
   await page.keyboard.press('Escape');
-  await page.mouse.click(300, 700);
+  await page.mouse.click(900, 48);
   await idle(page, 500);
   await llm('/_queue', { reply: JSON.stringify({
     clock: [{ message: 1, kind: 'none' }, { message: 2, kind: 'none' }, { message: 3, kind: 'advance', days: 0, timeOfDay: 'night', evidence: CLIMBED }],
@@ -113,7 +117,7 @@ await main(async ({ page }) => {
     await processedOpen.locator('vaadin-details-summary').click();
     await idle(page, 400);
   }
-  await page.locator('.state-tracker-value').filter({ hasText: 'Part 3:' }).getByRole('button', { name: 'Reprocess from here' }).click();
+  await page.locator('.story-tracker-log-row').filter({ hasText: 'Part 3:' }).getByRole('button', { name: 'Reprocess from here' }).click();
   await idle(page, 500);
   await dialog(page).getByRole('button', { name: 'Yes', exact: true }).click();
   await page.getByText(/^Done:/).first().waitFor({ timeout: 60000 });
@@ -130,14 +134,14 @@ await main(async ({ page }) => {
   await page.locator('vaadin-checkbox').filter({ hasText: 'Ask before applying' }).click();
   await idle(page, 400);
   await page.keyboard.press('Escape');
-  await page.mouse.click(300, 700);
+  await page.mouse.click(900, 48);
   await idle(page, 500);
   // numbered: 1 rope, 2 coil of rope, 3 a cup of tea, 4 phone at fifty-eight percent, 5 uneasy
   await llm('/_queue', { reply: JSON.stringify({ characters: [{ name: 'Tomáš',
     drop: [{ item: 3, reason: 'the tea was finished long ago' }],
     update: [],
     merge: [{ items: [1, 2], value: 'coil of rope', reason: 'the same rope' }] }] }) });
-  await page.getByRole('button', { name: 'Tidy the state' }).click();
+  await page.getByRole('button', { name: 'Tidy the state' }).last().click();
   await page.getByText(/changes are waiting for your review/).waitFor({ timeout: 60000 });
   await idle(page, 600);
   await page.getByRole('button', { name: 'Review changes', exact: true }).click();
@@ -164,5 +168,7 @@ await main(async ({ page }) => {
   }
   await log.locator('.story-tracker-log-row').filter({ hasText: /^Tomáš, Mood/ }).getByRole('button', { name: 'Revert this change' }).click();
   await idle(page, 1000);
+  await log.evaluate(e => e.scrollIntoView({ block: 'start' }));
+  await sleep(400);
   await snap(page, 'plugin-statetracker-reverted');
 });

@@ -4,7 +4,7 @@ REPO_ROOT="$(cd "$SHOT_ROOT/.." && pwd)"
 export SHOT_ROOT REPO_ROOT
 export SHOT_HOME="$SHOT_ROOT/.data"            # used as -Duser.home, data ends up in .data/.marginalia
 export SHOT_PORT=8099                          # the application
-export SHOT_LLM_PORT=8098                      # the fake inference server
+export SHOT_LLM_PORT="${SHOT_LLM_PORT:-8098}"    # the fake inference server; set another port when 8098 is taken (nomd uses it too)
 export SHOT_URL="http://localhost:$SHOT_PORT"
 export SHOT_WAR="$(ls "$REPO_ROOT"/marginalia/target/marginalia-*.war 2>/dev/null | head -1)"
 # Maven must run on the project's JDK (the brew default is older than the class files the build makes)

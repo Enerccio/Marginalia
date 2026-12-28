@@ -83,9 +83,9 @@ def main(path):
     content = {'instructions': part['instructions'], 'request': '2026-11-06T10:00:00Z', 'presentCharacters': part['present'], 'sceneSetting': part['scene'],
                'protocolUsed': 'Chat Completion', 'responseReasoning': '', 'modelUsed': 'marginalia-demo-12b', 'builtPromptTokens': '4200',
                'response': part['response'], 'promptTokens': '4100', 'povCharacter': part['pov'], 'originalResponse': part['original']}
-    db.execute('insert into messages(id, creation, is_deleted, modification, uuid, extendedContent, edited, tokenCount, wordCount, userId, parent_id, parentScript_id, _fulltext)'
-               ' values (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-               (message_id, now, 0, now, str(uuid.uuid4()), dump(content), 1, part['tokens'], part['words'], owner, leaf, book_id, part['response']))
+    db.execute('insert into messages(id, creation, is_deleted, modification, uuid, extendedContent, tokenCount, wordCount, userId, parent_id, parentScript_id, _fulltext)'
+               ' values (?,?,?,?,?,?,?,?,?,?,?,?)',
+               (message_id, now, 0, now, str(uuid.uuid4()), dump(content), part['tokens'], part['words'], owner, leaf, book_id, part['response']))
     db.execute('update messages_SEQ set next_val = ?', (message_id + 1000,))
     db.execute('update manuscripts set extendedContent = ?, published = 1, activeLeaf_id = ? where id = ?', (dump(data), message_id, book_id))
 

@@ -67,6 +67,11 @@ run plugin-imagegenerator.mjs                     # installs the Image Generator
 on 13-db-backup
 run shoot-lorebook-editor.mjs                    # the full-screen lorebook editor, nothing saved: a copy, discarded
 on 13-db-backup
+run shoot-short-version.mjs                       # a short version of an entry in the details, the draft of a model, the preview: a copy, discarded
+on 13-db-backup
+run shoot-storage-locations.mjs                   # Admin → Storage locations, nothing saved
+run plugin-storyboard.mjs                         # installs Storyboard, a scene with script, cast and clips (queued answers): a copy, discarded
+on 13-db-backup
 run shoot-lore-sections.mjs                       # a second section of an entry in the edit dialog and the full-screen editor, nothing saved: a copy, discarded
 run shoot-agent-commands.mjs                      # Admin → Agent commands, the name generator checked for the lorebook agents
 on 13-db-backup
@@ -100,6 +105,28 @@ on 21-chaptermarker                                # the sidebar width of the Ch
 run plugin-instructionexporter.mjs
 run shoot-export.mjs
 run plugin-chinese.mjs
+# plugins the steps do not hold: the JAR is copied into the restored copy before the application starts
+with() {
+  "$SHOT_ROOT/bin/restore.sh" "$2" --no-start >/dev/null
+  cp "$REPO_ROOT/marginalia/plugins/$1/target/$1-"*.jar "$SHOT_HOME/.marginalia/extensions/"
+  "$SHOT_ROOT/bin/refresh-plugins.sh" >/dev/null; "$SHOT_ROOT/bin/start-app.sh" >/dev/null
+  curl -s -X POST "localhost:$SHOT_LLM_PORT/v1/_reset" >/dev/null
+}
+with knowledge-tracker 23-betareaders
+run shoot-plugin-knowledgetracker.mjs
+with knowledge-tracker 23-betareaders
+run shoot-plugin-knowledgetracker-review.mjs
+with state-tracker 23-betareaders
+run shoot-plugin-statetracker.mjs
+with story-notes 23-betareaders
+run plugin-storynotes.mjs                           # four pages of the Notes tab, the plot wizard adds to one: a copy, discarded
+with lore-updater 21-chaptermarker
+run shoot-plugin-loreupdater.mjs
+on 13-db-backup
+run plugin-audiobook.mjs                          # installs the Audiobook: a copy, discarded
+"$SHOT_ROOT/bin/shoot-conlang.sh"
+"$SHOT_ROOT/bin/shoot-reallang.sh"
+"$SHOT_ROOT/bin/shoot-jobs.sh"
 echo "=== annotated UI maps"
 SP="${PILLOW_PATH:-$SHOT_ROOT/.run/pil}"
 [ -d "$SP" ] || python3 -m pip install --quiet --target "$SP" pillow

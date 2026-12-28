@@ -60,7 +60,7 @@ the voices of the suite and the clips with `GET /object_info`, posts a workflow 
 from `/view` (the workflow also hands the generation info of the TTS node to the core `PreviewAny` node: the suite answers an error with a second of silence and a run that succeeded, and only that info tells the piece failed, which then fails with the reason instead of being kept): with ffmpeg on the Marginalia side as flac, which it trims after the last word, fades out and stores as mp3 or wav; without ffmpeg as the mp3 of ComfyUI, untrimmed (wav storage then does not work). **After every piece it calls `POST /free` with
 `{"free_memory": true}`**: on the R9700 the third piece in a row on the loaded model crashed the graphics card (`HSA_STATUS_ERROR_EXCEPTION`, ComfyUI exits);
 emptying the memory between pieces keeps the model loaded and avoids it, for about 3 seconds a piece. ComfyUI is started and stopped around a batch with the
-same kind of requests as the speech server ([the requests](#the-requests)).
+same kind of requests as the speech server ([the steps](#the-steps)).
 
 **Use fp32 on an AMD card.** With the precision `auto` (bf16 on the R9700 with ROCm 7.2) many pieces came out as gibberish, as sound effects (a line about
 banging became eleven knocks) or in a wrong voice, and changing the seed only moved the luck. The same pieces in fp32 were word-perfect. The backend's

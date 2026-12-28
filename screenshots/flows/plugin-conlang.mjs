@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  bookTab,
+  hideRuns, bookTab,
   closeDialog,
   CONTENT,
   DESKTOP,
@@ -126,6 +126,7 @@ await main(async ({ page }) => {
 
   await section(page, 'book', async () => {
     await openBook(page);
+  await hideRuns(page);
     await bookTab(page, 'Prompts');
     await idle(page, 1000);
     await page.getByText('Conlang Translator', { exact: true }).last().evaluate(el => el.scrollIntoView({ block: 'start' }));
@@ -193,7 +194,7 @@ await main(async ({ page }) => {
 
   await section(page, 'range', async () => {
     await openStoryMenu(page);
-    await menuItem(page, 'Translate parts').click();
+    await menuItem(page, 'Translate parts (constructed language)').click();
     await idle(page, 900);
     await snapDialog(page, 'plugin-conlang-range');
     await closeDialog(page);

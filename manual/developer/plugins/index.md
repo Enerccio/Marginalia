@@ -83,7 +83,7 @@ ones that ask for classes, methods, arguments, locals or fields that don't exist
 
 ## The bundled plugins
 
-The twenty-seven plugins in `marginalia/plugins/` are complete, working examples (the four that need only the platform are in [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions), the submodule `marginalia/commons-extensions`). Each is a separate Maven project.
+The twenty-six plugins in `marginalia/plugins/` are complete, working examples (the nine that need only the platform are in [llm-vaadin-commons-extensions](https://github.com/Enerccio/llm-vaadin-commons-extensions), the submodule `marginalia/commons-extensions`). Each is a separate Maven project.
 
 | Plugin | What it adds | Shows how to |
 |---|---|---|

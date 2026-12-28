@@ -1,6 +1,7 @@
 ---
 label: External files
 order: 62
+verified: 04d4c5c88
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BackupServiceImpl.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/BookSharedResources.java

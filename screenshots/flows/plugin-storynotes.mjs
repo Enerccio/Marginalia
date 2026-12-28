@@ -1,6 +1,6 @@
 // Story Notes: installs the plugin, writes four pages by hand (links between them, one hidden from assistants), lets the plot wizard
-// read a page and add to it with the Notes tools, then shows the tab and the dialog of a page.
-// Pictures: plugin-storynotes-tab, plugin-storynotes-page, plugin-storynotes-preview, plugin-storynotes-wizard.
+// read a page and add to it with the Notes tools, then shows the page in the tab.
+// Pictures: plugin-storynotes-tab, plugin-storynotes-wizard.
 // State: a COPY of 23-betareaders (the book has its story, the outline its arcs), discarded. The fake model must run: the answers of the wizard are queued.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,14 +8,12 @@ import {pluginJar} from '../lib/shot.mjs';
 import {
     bookTab,
     DESKTOP,
-    fill,
     goto,
     idle,
     llm,
     login,
     main,
     openBook,
-    press,
     repo,
     section,
     sleep,
@@ -80,22 +78,27 @@ async function install(page) {
     console.log('  installed story-notes');
 }
 
-/** Adds a page with the Add button of the Notes tab. */
+/** Adds a page with the plus of the Notes tab. */
 async function addPage(page, note) {
-    await page.getByRole('button', { name: 'Add', exact: true }).first().click();
+    await page.getByRole('button', { name: 'New page', exact: true }).filter({ visible: true }).first().click();
     await idle(page, 700);
-    const d = page.locator('vaadin-dialog[opened]').last();
-    await fill(d, 'Title', note.title);
-    await fill(d, 'Tags', note.tags);
-    await d.locator('textarea').first().fill(note.text);
-    await d.locator('textarea').first().dispatchEvent('change');
-    if (note.hidden) await d.locator('vaadin-checkbox').filter({ hasText: 'Visible to assistants' }).click();
+    const field = label => page.getByLabel(label, { exact: true }).filter({ visible: true }).first();
+    await field('Title').fill(note.title);
+    await field('Tags').filter({ visible: true }).fill(note.tags);
+    const text = page.getByLabel(/^Text \(Markdown/).filter({ visible: true }).first();
+    // pasted: fill() sends one input event per line in an instant, and the server gets none of them
+    await page.evaluate(value => navigator.clipboard.writeText(value), note.text);
+    await text.click();
+    await page.keyboard.press('ControlOrMeta+V');
+    await sleep(1000);
+    if (note.hidden) await page.locator('vaadin-checkbox').filter({ hasText: 'Visible to assistants', visible: true }).click();
     await sleep(700);
-    await press(d, 'Save');
+    await page.getByRole('button', { name: 'Save', exact: true }).filter({ visible: true }).first().click();
     await idle(page, 900);
 }
 
-await main(async ({ page }) => {
+await main(async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await llm('/_reset', {});
     await login(page);
     await goto(page, '/');
@@ -155,38 +158,13 @@ await main(async ({ page }) => {
     });
 
     await section(page, 'tab', async () => {
+        // the page the wizard added to, with the page that links back
         await sideTab(page, 'Notes');
+        await page.getByRole('tab', { name: 'All pages', exact: true }).click();
+        await idle(page, 900);
+        await page.getByText("Mizuki's secret", { exact: true }).filter({ visible: true }).first().click();
+        await idle(page, 900);
         await page.mouse.move(1500, 700);
         await snap(page, 'plugin-storynotes-tab');
-    });
-
-    await section(page, 'page', async () => {
-        // the page the wizard added to: links to the pages it names and the page that links back (a taller window shows them under the text)
-        await page.setViewportSize({ width: DESKTOP.width, height: 1100 });
-        await idle(page, 600);
-        await page.getByText("Mizuki's secret", { exact: true }).first().click();
-        await idle(page, 900);
-        const d = page.locator('vaadin-dialog[opened]').last();
-        await d.locator('textarea').first().waitFor();
-        await sleep(900);
-        await snapDialog(page, 'plugin-storynotes-page');
-        await d.getByRole('tab', { name: 'Preview', exact: true }).click();
-        await idle(page, 900);
-        await snapDialog(page, 'plugin-storynotes-preview');
-        // a link of the preview opens the note it names, on top of this dialog
-        const before = await page.locator('vaadin-dialog[opened]').count();
-        await d.locator('vaadin-markdown a', { hasText: 'The toll house' }).first().click();
-        await idle(page, 1000);
-        if (await page.locator('vaadin-dialog[opened]').count() !== before + 1) throw new Error('the link of the preview did not open the note');
-        const linked = page.locator('vaadin-dialog[opened]').last();
-        const opened = await linked.locator('input').first().inputValue();
-        if (opened !== 'The toll house') throw new Error('the link opened ' + JSON.stringify(opened));
-        console.log('  the link of the preview opened', opened);
-        await press(linked, 'Cancel');
-        await idle(page, 600);
-        await press(d, 'Cancel');
-        await idle(page, 600);
-        await page.setViewportSize(DESKTOP);
-        await idle(page, 600);
     });
 });

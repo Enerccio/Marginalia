@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  bookTab,
+  hideRuns, bookTab,
   closeDialog,
   CONTENT,
   dialog,
@@ -69,6 +69,7 @@ await main(async ({ page }) => {
 
   await section(page, 'book', async () => {
     await openBook(page);
+  await hideRuns(page);
     await bookTab(page, 'Prompts');
     await idle(page, 1000);
     await page.getByText('Real Language Translator', { exact: true }).last().evaluate(el => el.scrollIntoView({ block: 'start' }));

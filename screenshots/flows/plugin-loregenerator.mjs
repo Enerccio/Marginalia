@@ -24,12 +24,18 @@ await main(async ({ page }) => {
   await page.keyboard.type('The Bridge of Silvakhor');
   await page.keyboard.press('Tab');
   await sleep(800);
-  const wandY = await page.evaluate(() => {
-    const f = [...document.querySelectorAll('vaadin-text-field')].find(x => x.value === 'The Bridge of Silvakhor');
-    f.scrollIntoView({ block: 'center' });
-    const r = f.getBoundingClientRect(); return r.y + r.height / 2;
+  await page.evaluate(() => [...document.querySelectorAll('vaadin-text-field')].find(x => x.value === 'The Bridge of Silvakhor').scrollIntoView({ block: 'center' }));
+  await sleep(1200);
+  const wand = await page.evaluate(() => {                     // the wand of the row
+    const r = [...document.querySelectorAll('vaadin-text-field')].find(x => x.value === 'The Bridge of Silvakhor').getBoundingClientRect();
+    const y = r.y + r.height / 2;
+    const b = [...document.querySelectorAll('vaadin-button')].filter(e => {
+      const q = e.getBoundingClientRect();
+      return q.width > 0 && Math.abs(q.y + q.height / 2 - y) < 12 && e.querySelector('[icon$="wand-magic-sparkles"]');
+    }).pop().getBoundingClientRect();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   });
-  await page.mouse.click(1845, wandY);                         // the wand of the row
+  await page.mouse.click(wand.x, wand.y);
   await idle(page, 1200);
 
   const d = page.locator('vaadin-dialog[opened]').last();

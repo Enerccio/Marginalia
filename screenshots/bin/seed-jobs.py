@@ -48,6 +48,9 @@ JOBS = [
 
 def main():
     db = sqlite3.connect(sys.argv[1])
+    # the jobs of the setup chain (its generations) would push the made-up ones out of the window
+    db.execute('delete from job_calls')
+    db.execute('delete from jobs')
     ids = {login: uid for uid, login in db.execute('select id, login from users')}
     job_id = FIRST_ID
     call_id = FIRST_ID

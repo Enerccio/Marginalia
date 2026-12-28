@@ -255,7 +255,8 @@ write through the section names (`set-lore-section`, `rename-lore-section`, `del
 leave the hidden sections as they are, so the merge finds no change of them. An entry is compared by its `rating`, the list of its `sections` and
 each section (`MergeDiff.SECTION` + name: the text, editable in the review; `MergeDiff.SECTION_RATING` + name), so the user takes sections over one by one
 (`AgentMergeServiceImpl.setSections`: a taken section field sets that section, a new one is added at the end; when `sections` is taken, the
-list is put in the order of the copy and a section it does not name is removed).
+list is put in the order of the copy and a section it does not name is removed). The [short version](domain-model.md) of an entry is compared as
+`shortVersion` (its text), `shortVersionEnabled` and `shortVersionOnMatch`.
 See [Commands](commands/index.md) for the cage.
 
 ## Lorebook agents

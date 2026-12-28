@@ -8,7 +8,7 @@ import path from 'node:path';
 import {pluginJar} from '../lib/shot.mjs';
 import {execFileSync} from 'node:child_process';
 import {
-    bookTab,
+    hideRuns, bookTab,
     CONTENT,
     dialog,
     goto,
@@ -40,12 +40,12 @@ async function setVoice(d, index, text) {
   await sleep(300);
 }
 
-/** Picks an actor in the select at that index of the dialog. */
+/** Picks an actor in the combo box at that index of the dialog. */
 async function pickActor(page, d, index, name) {
-  await d.locator('vaadin-select').nth(index).click();
-  await sleep(300);
-  await page.getByRole('option', { name, exact: true }).click();
-  await sleep(300);
+  await d.locator('vaadin-combo-box input').nth(index).fill(name);
+  await sleep(600);
+  await page.locator('vaadin-combo-box-item').filter({ hasText: name, visible: true }).first().click();
+  await sleep(400);
 }
 
 async function openTools(page, item) {
@@ -78,7 +78,7 @@ await main(async ({ page }) => {
     await page.getByText('Audiobook Settings', { exact: true }).click();
     await idle(page, 900);
     // the first plus of the panel is the one of the backends (the actors come after them)
-    await page.locator('vaadin-button:has(vaadin-icon[icon$=":plus"])').first().click();
+    await page.locator('vaadin-button:visible:has(vaadin-icon[icon$=":plus"])').first().click();
     await idle(page, 900);
     await page.getByLabel('Name', { exact: true }).first().fill('Chatterbox');
     await page.getByLabel('Address', { exact: true }).first().fill(llmUrl.replace(/\/v1$/, ''));
@@ -86,13 +86,13 @@ await main(async ({ page }) => {
     const narrator = page.locator('vaadin-custom-field').filter({ hasText: 'Narrator voice' }).locator('vaadin-combo-box input').first();
     await narrator.fill('Henry.wav');
     await narrator.press('Enter');
-    await page.getByRole('checkbox', { name: 'The server is on this machine or on my network' }).check();
+    await page.getByRole('checkbox', { name: 'The server is on this machine or on my network' }).filter({ visible: true }).first().check();
     await idle(page, 600);
-    await page.getByRole('button', { name: 'Test connection' }).click();
+    await page.getByRole('button', { name: 'Test connection' }).filter({ visible: true }).first().click();
     await idle(page, 2500);
     // the actors: a name and a voice, and for one of them a voice for a mood
     const newActor = async (name, voice, calm) => {
-      await page.locator('vaadin-button:has(vaadin-icon[icon$=":plus"])').last().click();
+      await page.locator('vaadin-horizontal-layout:visible').filter({ has: page.getByLabel('Actors', { exact: true }) }).last().locator('vaadin-button:has(vaadin-icon[icon$=":plus"])').click();
       await idle(page, 700);
       const d = dialog(page);
       await d.locator('vaadin-text-field input').first().fill(name);
@@ -119,6 +119,7 @@ await main(async ({ page }) => {
 
   await section(page, 'cast', async () => {
     await openBook(page);
+  await hideRuns(page);
     await bookTab(page, 'Story');
     await idle(page, 800);
     await openTools(page, 'Convert to audio');
@@ -149,7 +150,16 @@ await main(async ({ page }) => {
 
   await section(page, 'convert', async () => {
     const d = dialog(page);
-    await d.getByLabel('Last part', { exact: true }).fill('2');
+    await d.getByLabel('Backend', { exact: true }).first().click();
+    await sleep(500);
+    await page.locator('vaadin-combo-box-item, vaadin-select-item').filter({ hasText: 'Chatterbox', visible: true }).first().click();
+    await idle(page, 500);
+    await press(d, 'Load');
+    await idle(page, 1500);
+    // the check boxes of the grid: 0 is the one of the header
+    for (const row of [1, 2]) await d.locator('vaadin-grid vaadin-checkbox').nth(row).click();
+    await press(d, 'Generate');
+    await idle(page, 600);
     await d.getByRole('checkbox', { name: /Label the parts with a language model/ }).check();
     await idle(page, 600);
     await snapDialog(page, 'plugin-audiobook-convert');
@@ -232,7 +242,7 @@ await main(async ({ page }) => {
     await page.getByRole('tab', { name: 'Notifications', exact: true }).click();
     await idle(page, 1000);
     // the list is a grid that loads rows as it scrolls: go to the last rows
-    await page.locator('vaadin-grid').first().evaluate(g => g.scrollToIndex(1000));
+    await page.locator('vaadin-grid:visible').first().evaluate(async g => { for (let i = 0; i < 4; i++) { g.scrollToIndex(g._flatSize - 1); await new Promise(r => setTimeout(r, 400)); } });
     await idle(page, 600);
     await page.getByText('Convert to audio (automatic)', { exact: false }).first().scrollIntoViewIfNeeded();
     await idle(page, 500);

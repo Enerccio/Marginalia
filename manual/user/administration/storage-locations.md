@@ -25,6 +25,8 @@ better on another disk. A **storage location** is a folder outside the data fold
 5. **Test** checks that the folder is there and can be read, and for a managed one that Marginalia can write into it. **Save**
    makes the same checks.
 
+![Adding a storage location](../../images/admin-storage-locations.png)
+
 !!!warning
 Every user of a linked location can see and use **all files in the folder and its subfolders**, except hidden ones (their name
 starts with a dot). Links that lead out of the folder are not followed.

@@ -19,6 +19,8 @@ link to it, and the tabs **Edit**, **All pages** and **Search**. The first page 
 reading, writing and linking pages is on the [Notes](../notes.md) page; a link from a book's page to your global notes is
 `[[global:Title]]`.
 
+![A page in the Notes tab: its links, and the page that links to it](../../images/plugin-storynotes-tab.png)
+
 A page shows its tags under the title, and a line when the last change came from a command, not from you. That line goes when
 you save the page yourself. **Visible to assistants** is in the *Edit* tab (see below).
 

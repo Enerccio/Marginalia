@@ -135,6 +135,11 @@ The template field lists such names under it. See [Typos](templates/templates.md
 
 **Show Prompt** on a generated part shows which lore was sent.
 
+**The model gets details of a character wrong although the entry is there.** An entry with a
+[short version](lorebooks/entries.md#short-versions) may have gone in short and the model did not open it: **Lore Usage** of the part shows both. Put what must
+not be got wrong into the short version, give the entry a filter so that its scenes get the full text, or switch the short version off for a model
+that does not open entries by itself.
+
 ## Prompts and settings
 
 **I can't switch to another tab.**
