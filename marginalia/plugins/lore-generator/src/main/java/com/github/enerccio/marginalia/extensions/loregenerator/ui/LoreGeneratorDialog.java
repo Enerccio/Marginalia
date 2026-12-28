@@ -59,9 +59,10 @@ public class LoreGeneratorDialog extends Dialog {
 
     /** The whole text is one fenced code block, which the default compaction prompt asks for. */
 
-    @Autowired
-    // the section of the entry the text goes into, null: the first
+    /** The section of the entry the text goes into, null: the first. */
     private String targetSection;
+
+    @Autowired
     private Localization loc;
 
     @Autowired

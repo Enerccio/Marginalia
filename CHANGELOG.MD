@@ -50,6 +50,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Lore Generator**: its window opens again; in 1.13.0 the buttons did nothing.
 - **Writing statistics**: the size of a book could stay at the value from before the last change when that change took long to save.
 - **A long book froze the page in Firefox** for up to half a minute each time its story was shown: on opening the book, on
   changing to the **Story** tab, and when a page that reloaded itself (after a restart of the server, or when the session
