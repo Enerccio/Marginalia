@@ -101,6 +101,16 @@ public class MessagePromptServiceImpl extends ExtendableServiceImpl<MessagePromp
 
     @Override
     @CommonTx
+    public void updateLoreUsage(ChatMessage part, LoreUsage loreUsage) throws Exception {
+        MessagePrompt prompt = part == null || part.getId() == null ? null : getRepository().findByPart(part);
+        if (prompt != null) {
+            prompt.setLoreUsage(loreUsage);
+            save(prompt);
+        }
+    }
+
+    @Override
+    @CommonTx
     public void copy(ChatMessage from, ChatMessage to) throws Exception {
         if (to == null || to.getId() == null) {
             return;

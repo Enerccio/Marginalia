@@ -62,12 +62,14 @@ public record LoreUsageReport(Scope scope, int from, int to, int parts, int reco
      * @param used        the parts that used it
      * @param firstPart   the number of the first part that used it, 0 when none
      * @param lastPart    the number of the last part that used it, 0 when none
-     * @param tokens      the tokens it cost in all those parts
+     * @param tokens      the tokens it cost in all those parts, with its content where the model opened it
      * @param maxDepth    the deepest pass of the scan depth that used it, 0 when only the prompt did (or none used it)
      * @param status      never, sometimes or always used
+     * @param brief       the parts whose prompt had only its short version
+     * @param opened      the parts among them in which the model opened its content
      */
     public record Row(String entry, String name, String lorebook, boolean inLorebook, boolean enabled, int used,
-                      int firstPart, int lastPart, long tokens, int maxDepth, Status status) {
+                      int firstPart, int lastPart, long tokens, int maxDepth, Status status, int brief, int opened) {
 
         /**
          * @return the tokens it cost in a part that used it, on average, 0 when none used it

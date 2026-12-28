@@ -947,6 +947,8 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
             case "filtering" -> M_L.LABEL_FILTERING;
             case "filteringMode" -> M_L.LABEL_FILTERING_MODE;
             case "insertionMode" -> M_L.LABEL_INSERTION_MODE;
+            case "shortVersion", "shortVersionEnabled" -> M_L.LABEL_SHORT_VERSION;
+            case "shortVersionOnMatch" -> M_L.LABEL_SHORT_VERSION_ON_MATCH;
             case "lorebook" -> M_L.LABEL_LOREBOOK;
             case "text" -> M_L.LABEL_NOTE;
             case "type" -> L.LABEL_TYPE;

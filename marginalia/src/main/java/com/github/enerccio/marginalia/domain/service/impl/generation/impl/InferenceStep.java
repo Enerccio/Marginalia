@@ -12,6 +12,8 @@ import com.github.enerccio.llm.commons.domain.service.InferenceService.Inference
 import com.github.enerccio.llm.commons.domain.service.InferenceService.InferenceAsyncController;
 import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationController.State;
+import com.github.enerccio.marginalia.domain.service.impl.generation.dto.OfferedLore;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.llm.commons.utils.AppClock;
@@ -113,6 +115,29 @@ public class InferenceStep extends GenerationStepBase {
                 }
 
                 @Override
+                public void onFunctionCall(LLMToolCall call, String result, boolean failed) {
+                    // the model opened an entry it had in short and starts the part after it: what it wrote before is a remark
+                    // ("let me look that up") or a start it writes again, and no part of the story
+                    ChatMessage chatMessage = controller.getMessage();
+                    if (StringUtils.isNotEmpty(chatMessage.getResponse())) {
+                        String before = chatMessage.getResponse().strip();
+                        if (!before.isEmpty()) {
+                            String reasoning = StringUtils.defaultString(chatMessage.getResponseReasoning());
+                            chatMessage.setResponseReasoning(reasoning + (reasoning.isBlank() ? "" : "\n\n") + before + "\n\n");
+                        }
+                        chatMessage.setResponse("");
+                        chatMessage.setOriginalResponse("");
+                        chatMessage.setTokenCount(0);
+                        chatMessage.setWordCount(0);
+                        chatMessage.setReasoningEnd(null);
+                        // stopped now, there is no text to keep (the next chunk saves the part, or the cleanup removes it)
+                        controller.setState(State.NOT_SUCCESSFUL);
+                        controller.getUIListener().onReasoningChunk("", controller.getMessage());
+                        controller.getUIListener().onResponseChunk("", controller.getMessage());
+                    }
+                }
+
+                @Override
                 public void onCompletion() throws Exception {
                     controller.emitEvent(Events.AFTER_INFERENCE, () -> {
                         Manuscript manuscript = controller.getManuscript();
@@ -172,12 +197,30 @@ public class InferenceStep extends GenerationStepBase {
             // a new part, a regenerated one and a swipe are the same kind of work for the provider's cache
             try (InferenceSession _ = InferenceSession.open(InferenceSession.GENERATION);
                  UsageContext _ = UsageContext.open(controller.getManuscript())) {
-                CancellationToken inferred = inferenceService.stream(controller.getPayload(), controller.getProtocol(), callback);
+                CancellationToken inferred = stream(controller, inferenceService, callback);
                 // the stop of the user cancels the token of the generation: it has to reach the request, which is waiting for the
                 // server to read the prompt (nothing arrives, so nothing polls isDead); at once if it was stopped meanwhile
                 controller.getCancellationToken().onCancel(inferred::cancel);
             }
         });
+    }
+
+    /**
+     * Sends the request, with the function that opens lore entries when the prompt has some in short. A model whose service
+     * can't call functions writes with the short versions.
+     */
+    private CancellationToken stream(GenerationController controller, InferenceService inferenceService, InferenceAsyncCallback callback) throws Exception {
+        OfferedLore offered = (OfferedLore) controller.getProperties().get(GenerationProperties.OFFERED_LORE);
+        if (offered != null && !offered.isEmpty()) {
+            FunctionSet functions = inferenceServices.getFunctionRegistry().bind(OpenLoreFunction.class,
+                    (done, names) -> done.complete(offered.open(names)));
+            try {
+                return inferenceService.stream(controller.getPayload(), controller.getProtocol(), functions, callback);
+            } catch (UnsupportedOperationException e) {
+                log.info("The model can't open lore entries, it writes with their short versions: {}", e.getMessage());
+            }
+        }
+        return inferenceService.stream(controller.getPayload(), controller.getProtocol(), callback);
     }
 
     /**

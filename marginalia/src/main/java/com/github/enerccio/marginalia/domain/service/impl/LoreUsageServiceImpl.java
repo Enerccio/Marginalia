@@ -88,7 +88,8 @@ public class LoreUsageServiceImpl implements LoreUsageService {
         List<PartLoreUsage.Used> used = new ArrayList<>();
         for (LoreUsage.Used entry : usage.getEntries()) {
             Info info = catalog.lookup(entry.entry());
-            used.add(new PartLoreUsage.Used(entry.entry(), info.name(), info.lorebook(), entry.tokens(), entry.depth()));
+            used.add(new PartLoreUsage.Used(entry.entry(), info.name(), info.lorebook(), entry.tokens(), entry.depth(),
+                    entry.brief(), entry.opened()));
         }
         return new PartLoreUsage(true, used);
     }
@@ -122,13 +123,15 @@ public class LoreUsageServiceImpl implements LoreUsageService {
                 if (!seen.add(used.entry())) {
                     continue;
                 }
-                // used, first part, last part, deepest pass
-                int[] count = counts.computeIfAbsent(used.entry(), k -> new int[]{0, Integer.MAX_VALUE, 0, 0});
+                // used, first part, last part, deepest pass, in short, opened
+                int[] count = counts.computeIfAbsent(used.entry(), k -> new int[]{0, Integer.MAX_VALUE, 0, 0, 0, 0});
                 count[0]++;
                 count[1] = Math.min(count[1], number);
                 count[2] = Math.max(count[2], number);
                 count[3] = Math.max(count[3], used.depth());
-                tokens.merge(used.entry(), used.tokens(), Long::sum);
+                count[4] += used.brief() ? 1 : 0;
+                count[5] += used.opened() > 0 ? 1 : 0;
+                tokens.merge(used.entry(), used.tokens() + used.opened(), Long::sum);
             }
         }
 
@@ -144,7 +147,7 @@ public class LoreUsageServiceImpl implements LoreUsageService {
             Status status = used == 0 ? Status.NEVER : used == recordedParts ? Status.ALWAYS : Status.SOMETIMES;
             rows.add(new LoreUsageReport.Row(uuid, info.name(), info.lorebook(), info.inLorebook(), info.enabled(), used,
                     count == null ? 0 : count[1], count == null ? 0 : count[2], tokens.getOrDefault(uuid, 0L),
-                    count == null ? 0 : count[3], status));
+                    count == null ? 0 : count[3], status, count == null ? 0 : count[4], count == null ? 0 : count[5]));
         }
         rows.sort(Comparator.comparingInt(LoreUsageReport.Row::used).reversed()
                 .thenComparing(Comparator.comparingLong(LoreUsageReport.Row::tokens).reversed())

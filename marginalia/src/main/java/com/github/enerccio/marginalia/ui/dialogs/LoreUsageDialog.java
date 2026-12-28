@@ -76,6 +76,12 @@ public class LoreUsageDialog extends Dialog {
         grid.addColumn(used -> used.depth() == 0 ? loc.getValue(M_L.LABEL_LORE_USAGE_IN_PROMPT)
                         : String.format(loc.getValue(M_L.MSG_LORE_USAGE_IN_ENTRIES), used.depth()))
                 .setHeader(loc.getValue(M_L.LABEL_LORE_USAGE_FOUND_IN)).setFlexGrow(2);
+        if (usage.entries().stream().anyMatch(PartLoreUsage.Used::brief)) {
+            grid.addColumn(used -> !used.brief() ? loc.getValue(M_L.LABEL_FULL_ENTRY)
+                            : used.opened() == 0 ? loc.getValue(M_L.LABEL_SHORT_VERSION)
+                            : String.format(loc.getValue(M_L.MSG_LORE_USAGE_OPENED), String.format("%,d", used.opened())))
+                    .setHeader(loc.getValue(M_L.LABEL_SENT_AS)).setFlexGrow(3);
+        }
         grid.addColumn(used -> String.format("%,d", used.tokens())).setHeader(loc.getValue(M_L.LABEL_TOKENS))
                 .setComparator(java.util.Comparator.comparingLong(PartLoreUsage.Used::tokens)).setTextAlign(ColumnTextAlign.END);
         grid.setItems(usage.entries());

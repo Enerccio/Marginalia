@@ -320,7 +320,7 @@ menu itself, **Delete** is its last item, and the rest is in four sub menus: **A
 | **Merge into previous part** | Adds the text of this part to the part before it, see [below](#merging-a-part-into-the-previous-one). Not on the first part. |
 | **Show Prompt** | Shows the exact prompt that was sent to the model for this part, in the tabs *YAML*, *JSON* and *Raw*. |
 | **Token Usage** | Shows how the context of the model was used for this part: a chart of the sections of the prompt (instructions of the model, lore, the images of the lore, summaries, story so far, your instructions, room kept for the response) and the size of each message sent to the model. If part of the story did not fit, it says how many parts were left out. Parts written before this was recorded have no chart. |
-| **Lore Usage** | Lists the [lorebook](../lorebooks/index.md) entries that went into the prompt of this part, with the tokens each one cost and what found it (the prompt, or the content of another entry when the lorebook scans deeper). Parts that were typed by hand, written before this was recorded, or written for a book without a lorebook say that nothing was recorded. For the whole book use **Lore Usage** in the settings menu (⚙), see [below](#which-lore-entries-were-used). |
+| **Lore Usage** | Lists the [lorebook](../lorebooks/index.md) entries that went into the prompt of this part, with the tokens each one cost and what found it (the prompt, or the content of another entry when the lorebook scans deeper). When entries were sent in their [short version](../lorebooks/entries.md#short-versions), it says so, and which of them the model opened. Parts that were typed by hand, written before this was recorded, or written for a book without a lorebook say that nothing was recorded. For the whole book use **Lore Usage** in the settings menu (⚙), see [below](#which-lore-entries-were-used). |
 | **Images** | Attaches pictures to the part, see [Images](#images). |
 | **Generate summary** / **View summary** | Summarizes the story up to this part, or shows the summary, see [Summaries](summaries.md). |
 | **Delete summary** | Removes the summary of this part. For a [meta summary](summaries.md#meta-summaries) it asks whether to unwind it or delete it completely. |
@@ -682,6 +682,8 @@ The table has one line for every entry of the lorebooks of the book, the most us
 used, in how many parts (of the parts that have a record, with the percent), the tokens it cost in all of them and per use, and the first and
 last part that used it. Click a header to sort. An entry that was used earlier but is not in the lorebooks of the book now (deleted, moved, or
 its lorebook is switched off or not the book's any more) stays in the list marked *not in the lorebook now*; a deleted one has no name.
+For an entry with a [short version](../lorebooks/entries.md#short-versions) the status also says in how many parts the prompt had the short version
+and in how many the model opened the entry; the tokens include what it opened.
 
 Only the parts that have a record are counted: a part typed by hand, written before Marginalia kept this record, or written when the book had no
 lorebook has none, and the window says how many. *Always used* entries could be constant entries, *never used* ones are candidates for removal or

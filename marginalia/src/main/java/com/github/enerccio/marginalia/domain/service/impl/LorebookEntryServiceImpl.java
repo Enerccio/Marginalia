@@ -175,6 +175,7 @@ public class LorebookEntryServiceImpl extends ExtendableServiceImpl<LorebookEntr
         to.setFromMessage(from.getFromMessage());
         to.setToMessage(from.getToMessage());
         to.setActivationCondition(from.getActivationCondition());
+        to.copyShortVersionFrom(from);
     }
 
     @Override

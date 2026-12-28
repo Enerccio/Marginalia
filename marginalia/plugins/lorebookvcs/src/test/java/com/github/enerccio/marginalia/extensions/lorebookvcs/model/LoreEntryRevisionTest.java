@@ -197,4 +197,23 @@ class LoreEntryRevisionTest {
         assertSame(created, data.getOrCreateEntry("u1"));
         assertEquals(1, data.getEntries().size());
     }
+
+    @Test
+    void theShortVersionIsPartOfTheRevision() {
+        LorebookEntry entry = new LorebookEntry();
+        entry.setName("Mara");
+        entry.setPayload("A smith.");
+        LoreEntryRevision without = LoreEntryRevision.snapshotOf(entry, List.of(), List.of());
+        entry.setShortVersionEnabled(true);
+        entry.setShortVersionOnMatch(true);
+        entry.writeShortVersion("Smith.");
+        assertFalse(without.matches(entry, List.of(), List.of()));
+
+        LoreEntryRevision with = LoreEntryRevision.snapshotOf(entry, List.of(), List.of());
+        LorebookEntry restored = new LorebookEntry();
+        with.applyTo(restored);
+        assertTrue(with.matches(restored, List.of(), List.of()));
+        assertTrue(restored.hasShortVersion());
+        assertFalse(restored.isShortVersionOutdated());
+    }
 }

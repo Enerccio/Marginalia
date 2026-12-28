@@ -25,8 +25,14 @@ public class LoreUsage {
      * @param tokens the tokens of the text it added to the prompt, as the model of the book counts them, and of the images it
      *               sent (each image with the first entry that shows it)
      * @param depth  0 when the prompt activated it, n when the content of the entries of the pass n - 1 did (scan depth)
+     * @param brief  the prompt had only the short version of the entry
+     * @param opened the tokens of the content when the model opened the entry it had in short, 0 when it did not
      */
-    public record Used(String entry, long tokens, int depth) {
+    public record Used(String entry, long tokens, int depth, boolean brief, long opened) {
+
+        public Used(String entry, long tokens, int depth) {
+            this(entry, tokens, depth, false, 0);
+        }
     }
 
     public List<Used> getEntries() {
@@ -41,8 +47,22 @@ public class LoreUsage {
         entries.add(new Used(entry, tokens, depth));
     }
 
+    public void add(String entry, long tokens, int depth, boolean brief) {
+        entries.add(new Used(entry, tokens, depth, brief, 0));
+    }
+
     /**
-     * @return the tokens of all the entries
+     * Notes that the model opened the entry it had in short.
+     *
+     * @param tokens the tokens of the content it got
+     */
+    public void open(String entry, long tokens) {
+        entries.replaceAll(used -> used.brief() && used.entry().equals(entry)
+                ? new Used(entry, used.tokens(), used.depth(), true, Math.max(1, tokens)) : used);
+    }
+
+    /**
+     * @return the tokens of all the entries in the prompt, without the contents the model opened
      */
     public long totalTokens() {
         long sum = 0;

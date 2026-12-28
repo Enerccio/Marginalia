@@ -917,6 +917,15 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Agent commands");
         setValue(M_L.LABEL_OFFERED, "Offered");
         setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Export to Markdown");
+        setValue(M_L.LABEL_SHORT_VERSION, "Short version");
+        setValue(M_L.LABEL_SHORT_VERSION_ON_MATCH, "When the filter matches");
+        setValue(M_L.LABEL_SEND_FULL_ENTRY, "Send the full entry");
+        setValue(M_L.LABEL_SEND_SHORT_VERSION, "Send the short version");
+        setValue(M_L.LABEL_WRITE_WITH_MODEL, "Write with the model");
+        setValue(M_L.LABEL_SHORT_VERSION_STILL_FITS, "It still fits");
+        setValue(M_L.LABEL_SENT_AS, "Sent as");
+        setValue(M_L.LABEL_FULL_ENTRY, "Full entry");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Set the short version of a lore entry");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1593,6 +1602,13 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s was called %1$s before. Whenever %1$s is mentioned, it means %2$s; call them %2$s.");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "The lorebook itself is rated above this limit: there is nothing to export.");
         setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s external files are not in the backup, only their references. They are found when the book is restored on this installation.");
+        setValue(M_L.MSG_SHORT_VERSION_OUTDATED, "The entry changed since the short version was written.");
+        setValue(M_L.MSG_SHORT_VERSION_TOKENS, "%s instead of %s");
+        setValue(M_L.MSG_SHORT_VERSION_NO_CONTENT, "The entry has no content that this model may get.");
+        setValue(M_L.MSG_LORE_USAGE_OPENED, "Short version, opened by the model (%s tokens)");
+        setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "short version in %d, opened in %d");
+        setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" goes in with its short version: %s.");
+        setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "Used: short version, filter not found");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1719,6 +1735,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "The agents of a book. By default every command.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "The agents of a lorebook, which have no story. By default the commands of the lorebooks and of the extensions that work on lorebooks; check others they can use without a story, such as name generators.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "The highest content rating that goes into the file: sub lorebooks, entries and sections rated above it are left out. Empty: everything is exported.");
+        setValue(M_L.HELP_SHORT_VERSION, "The model gets these few lines instead of the entry, and can open the full entry when the scene needs it. They are sent also when the filter does not match, so the model still knows that the entry exists.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");
@@ -1822,7 +1839,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SEARCH_LORE_RETURN, "JSON with found and the hits: lorebook, entry, name, matchedIn, snippet");
         setValue(M_L.DESC_COMMAND_PREVIEW_TEXT_PARAM, "The text the filters of the entries are looked for in, as the user prompt of a turn is");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION, "Shows which lorebook entries a generation would use for a text or for a part, and why.");
-        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "Tells which entries of the lorebooks of the book the generation would put into the prompt for a text, or for a turn like the one that made a part (given by position and, optionally, branch number): the filter of an entry is looked for in the text, or, with a part, in the user prompt of the book rendered from the instructions, scene, point of view and present characters stored with the part. Each entry used has its lorebook number, entry number, name and the reason (CONSTANT: no filter; FILTER_MATCHED); the ones not used have the reason too (DISABLED, NEGATIVE_TAG or MISSING_TAG against the tags of the book, FILTER_NOT_MATCHED). Also the lore text that would be inserted, with its tokens, split into the lore block and the lore that goes before the user prompt. The rest of the story is not available to the templates of the entries here. Reads only. Options are positional and optional, in the order listed. Every row also has its \"handle\": it does not change when things are added or deleted, and it is what the commands that change the book take.");
+        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "Tells which entries of the lorebooks of the book the generation would put into the prompt for a text, or for a turn like the one that made a part (given by position and, optionally, branch number): the filter of an entry is looked for in the text, or, with a part, in the user prompt of the book rendered from the instructions, scene, point of view and present characters stored with the part. Each entry used has its lorebook number, entry number, name and the reason (CONSTANT: no filter; FILTER_MATCHED); the ones not used have the reason too (DISABLED, NEGATIVE_TAG or MISSING_TAG against the tags of the book, FILTER_NOT_MATCHED). Also the lore text that would be inserted, with its tokens, split into the lore block and the lore that goes before the user prompt. The rest of the story is not available to the templates of the entries here. Reads only. Options are positional and optional, in the order listed. Every row also has its \"handle\": it does not change when things are added or deleted, and it is what the commands that change the book take. An entry with a short version goes in short when its filter is not found: sentAs says FULL or SHORT.");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_RETURN, "JSON with the entries used and not used (with the reasons) and the lore text with its tokens");
         setValue(M_L.DESC_COMMAND_OLD_PARAM, "The text to replace, exactly as it is in the part; it has to be found exactly once");
         setValue(M_L.DESC_COMMAND_NEW_PARAM, "The text to put in its place, may be empty to delete the old one");
@@ -2147,5 +2164,10 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE or EXPLICIT; empty keeps the rating");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Put the section before the one at this place (from 1, among the sections you see)");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "The new name of the section");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION, "Sets the short version of an entry, which the model gets instead of its content. Parameters: entry (handle), text (empty: no short version), onMatch (FULL or SHORT).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM, "Sets the short version of the entry with the given handle: one to three sentences that say who or what it is. The model that writes the story gets it instead of the content, also when the filter of the entry does not match, and can open the content when it needs it. onMatch says what is sent when the filter matches: FULL (the content) or SHORT. An empty text switches the short version off. Write it again after you change the content of an entry that has one (get-lore-entry shows shortVersion.outdated).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON with the short version of the entry after the change");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "The short version, a few sentences; an empty text switches it off");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (send the content when the filter matches) or SHORT; empty keeps what is set");
     }
 }

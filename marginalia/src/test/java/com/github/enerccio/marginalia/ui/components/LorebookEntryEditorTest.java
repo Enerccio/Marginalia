@@ -105,6 +105,28 @@ class LorebookEntryEditorTest extends MarginaliaTestBase {
     }
 
     @Test
+    void theShortVersionIsSavedAndSaysWhenTheContentChanged() throws Exception {
+        LorebookEntryEditor editor = editor();
+        ShortVersionEditor brief = editor.getShortVersionEditor();
+        assertThat(brief.getEnabledBox().getValue()).isFalse();
+
+        typed(brief.getEnabledBox(), true);
+        typed(brief.getTextField(), "The captain.");
+        typed(brief.getOnMatchSelect(), true);
+        assertThat(saved().hasShortVersion()).isTrue();
+        assertThat(saved().getShortVersion()).isEqualTo("The captain.");
+        assertThat(saved().isShortVersionOnMatch()).isTrue();
+        assertThat(brief.getOutdatedSpan().isVisible()).isFalse();
+
+        typed(editor.getContentEditor(), "A dead captain.");
+        assertThat(brief.getOutdatedSpan().isVisible()).isTrue();
+        brief.getStillFitsButton().click();
+        assertThat(brief.getOutdatedSpan().isVisible()).isFalse();
+        assertThat(saved().isShortVersionOutdated()).isFalse();
+        assertThat(saved().getShortVersion()).isEqualTo("The captain.");
+    }
+
+    @Test
     void theNameTheOrderAndEnabledAreSavedAtOnce() throws Exception {
         LorebookEntryEditor editor = editor();
 

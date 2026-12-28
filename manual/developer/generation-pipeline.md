@@ -227,6 +227,14 @@ Skipped when the book has no lorebook. Otherwise:
    sum is `PrePromptData.loreImageTokens`, and an entry's images (with the first entry that shows them) are in its tokens of the
    lore usage report, also for an entry that has images and no text.
 
+   **Short versions.** `LorebookActivationService.formOf(entry, verdict)` says what the prompt gets of an entry: `SHORT` when its filter was not
+   found but it has a short version, or when it is used and `isShortWhenUsed()`. Verdicts and reasons do not change. The uuids are in
+   `GenerationProperties.SHORT_LOREBOOK_ENTRIES` and the entries in `ACTIVATED_LOREBOOK_ENTRIES`, both read back after
+   `PROCESS_ACTIVATED_ENTRIES`: a uuid taken out of the set sends the full entry. Each is rendered as a block headed by its name, its full text is
+   rendered with a fork of the data and kept in `OFFERED_LORE` (`OfferedLore`), and room for what the model opens is reserved: the
+   tokens of the full texts, at most a tenth of the prompt. The images of an entry are sent only with its full text. The scan of
+   step 4 searches the short text of an entry that is sent in short.
+
 Events: `BEFORE_PROCESS_LOREBOOK`, `PROCESS_LOREBOOKS` (the list in `LOREBOOKS` can be changed),
 `PROCESS_LOREBOOK_ENTRY` (once per entry, `LOREBOOK_ENTRY`; the entry is evaluated first and `LOREBOOK_VERDICT` holds
 the decision, a listener can replace it and the entry is used by the verdict that is left; `LOREBOOK_SCAN_DEPTH` is 0, and
@@ -351,7 +359,10 @@ Events: `BEFORE_GENERATE_NEW_MESSAGE`, `AFTER_GENERATE_NEW_MESSAGE` (the part is
 `InferenceStep` fires `BEFORE_INFERENCE` first and, when the listeners are done, looks at the `CancellationToken`: a generation that was cancelled while they ran (one that asked the user through `accessUI` and got *no*) jumps to `CLEANUP`, no request is sent and the part started for it is removed, see [Generation events](plugins/generation-events.md). Otherwise:
 
 Counts the prompt tokens (`countPromptTokens`: the content of each message and the calls of its tools with the book's `InferenceService`, a text that repeats - the "generate more" placeholders - once, not the JSON the payload is sent in, whose escapes never reach the model and whose attached media is not text; when the prompt plus the response limit still exceeds the context, the UI gets
-`GenerationListener.onWarning`; the request is sent anyway), then calls `InferenceService.stream(payload, protocol, callback)` inside an `InferenceSession` of the kind `GENERATION` (a new part, a regeneration and a swipe share it, so the provider's cache is that of the story; the service sends it as the header `X-Session-ID`). For each chunk:
+`GenerationListener.onWarning`; the request is sent anyway), then calls `InferenceService.stream(payload, protocol, callback)` inside an `InferenceSession` of the kind `GENERATION` (a new part, a regeneration and a swipe share it, so the provider's cache is that of the story; the service sends it as the header `X-Session-ID`). With entries in
+`OFFERED_LORE` the request also has the function `open_lore(names)` (`OpenLoreFunction`), which answers with their full texts; without them, or with a
+service that takes no functions, the request has none. Text the model wrote before a call is not story: it moves to the reasoning. The
+cleanup step adds the opened entries to the lore usage of the part (`MessagePromptService.updateLoreUsage`). For each chunk:
 
 - **reasoning** chunks are appended to `responseReasoning` (`REASONING_CHUNK_RECEIVED`, the text in
   `REASONING_CHUNK`),

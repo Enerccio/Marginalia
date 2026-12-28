@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.domain.service.impl.generation.impl;
 
 import com.github.enerccio.marginalia.domain.collections.RevisionSource;
+import com.github.enerccio.marginalia.domain.components.LoreUsage;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.MessagePrompt;
@@ -8,6 +9,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationController.State;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationFailure;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.GenerationOutcome;
+import com.github.enerccio.marginalia.domain.service.impl.generation.dto.OfferedLore;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,11 +57,13 @@ public class CleanupStep extends GenerationStepBase {
             }
         } else if (controller.getState() == State.PARTIAL_SUCCESS) {
             recordVersion(controller);
+            recordOpenedLore(controller);
             relocateAnnotations(controller);
             controller.getUIListener().onCancelled(controller.getMessage());
             controller.getUIListener().onMetricsUpdated(controller.getMessage());
         } else {
             recordVersion(controller);
+            recordOpenedLore(controller);
             relocateAnnotations(controller);
             controller.getUIListener().onComplete(controller.getMessage());
             controller.getUIListener().onMetricsUpdated(controller.getMessage());
@@ -82,6 +86,23 @@ public class CleanupStep extends GenerationStepBase {
             messageRevisionService.record(message, source, detail, false);
         } catch (Exception e) {
             log.error("Could not record the version of the generated part", e);
+        }
+    }
+
+    /**
+     * The entries the model opened go into the lore usage of the part. A failure is logged, the part is there.
+     */
+    private void recordOpenedLore(GenerationController controller) {
+        OfferedLore offered = (OfferedLore) controller.getProperties().get(GenerationProperties.OFFERED_LORE);
+        LoreUsage usage = controller.getPrePromptData().getLoreUsage();
+        if (offered == null || usage == null || offered.opened().isEmpty()) {
+            return;
+        }
+        try {
+            offered.opened().forEach(offer -> usage.open(offer.entry(), offer.tokens()));
+            messagePromptService.updateLoreUsage(controller.getMessage(), usage);
+        } catch (Exception e) {
+            log.error("Could not record the lore entries the model opened", e);
         }
     }
 

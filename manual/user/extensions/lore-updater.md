@@ -20,6 +20,9 @@ Versions follow the [branches](../books/branches-and-story-tree.md) of the story
 branch or another swipe is kept, but holds only while that part is on the active branch. A regenerate or a swipe uses
 the versions of the parts before the part it replaces. An entry without a version uses its own text.
 
+The [short version](../lorebooks/entries.md#short-versions) of an entry is the entry's own and has no versions; when the model opens the entry, it
+gets the version of the book.
+
 Only the text of the entry has versions: of an entry with [sections](../lorebooks/entries.md#sections), the text of its first
 section. Whether an entry is used (its filter, its tags, the range of parts) still
 follows the entry's own settings, and a search of the content of used entries for other entries reads the entry's own

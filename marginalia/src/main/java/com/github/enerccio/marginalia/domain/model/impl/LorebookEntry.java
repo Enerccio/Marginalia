@@ -120,6 +120,26 @@ public class LorebookEntry extends ExtendableEntity {
     @ExtendedAttribute
     private String activationCondition;
 
+    // a few lines that stand in for the content: a model gets them instead of it, and opens the content when the scene needs
+    // it (see hasShortVersion); the switch, the text and whether they are sent also when the filter matches
+    @Transient
+    @ExtendedAttribute
+    private boolean shortVersionEnabled = false;
+
+    @Transient
+    @ExtendedAttribute
+    @Fulltextable
+    private String shortVersion;
+
+    @Transient
+    @ExtendedAttribute
+    private boolean shortVersionOnMatch = false;
+
+    // the fingerprint of the content the short version was written for: another one now means it may be out of date
+    @Transient
+    @ExtendedAttribute
+    private String shortVersionBasis;
+
     public Lorebook getLorebook() {
         return lorebook;
     }
@@ -381,6 +401,93 @@ public class LorebookEntry extends ExtendableEntity {
      */
     public boolean hasActivationCondition() {
         return activationCondition != null;
+    }
+
+    public boolean isShortVersionEnabled() {
+        return shortVersionEnabled;
+    }
+
+    public void setShortVersionEnabled(boolean shortVersionEnabled) {
+        this.shortVersionEnabled = shortVersionEnabled;
+    }
+
+    public String getShortVersion() {
+        return shortVersion;
+    }
+
+    /**
+     * Only the text; {@link #writeShortVersion} also notes the content it was written for.
+     */
+    public void setShortVersion(String shortVersion) {
+        this.shortVersion = shortVersion == null || shortVersion.isBlank() ? null : shortVersion;
+    }
+
+    /**
+     * Whether the short version is sent also when the filter of the entry matches; else the content is then.
+     */
+    public boolean isShortVersionOnMatch() {
+        return shortVersionOnMatch;
+    }
+
+    public void setShortVersionOnMatch(boolean shortVersionOnMatch) {
+        this.shortVersionOnMatch = shortVersionOnMatch;
+    }
+
+    public String getShortVersionBasis() {
+        return shortVersionBasis;
+    }
+
+    public void setShortVersionBasis(String shortVersionBasis) {
+        this.shortVersionBasis = shortVersionBasis;
+    }
+
+    /**
+     * Sets the short version as one that says what the content says now.
+     */
+    public void writeShortVersion(String text) {
+        setShortVersion(text);
+        confirmShortVersion();
+    }
+
+    /**
+     * Notes that the short version still fits the content as it is now.
+     */
+    public void confirmShortVersion() {
+        shortVersionBasis = shortVersion == null ? null : fingerprint();
+    }
+
+    /**
+     * Whether the entry has a short version to send: it is switched on and has a text.
+     */
+    public boolean hasShortVersion() {
+        return shortVersionEnabled && shortVersion != null;
+    }
+
+    /**
+     * Whether the content changed since the short version was written.
+     */
+    public boolean isShortVersionOutdated() {
+        return shortVersion != null && shortVersionBasis != null && !shortVersionBasis.equals(fingerprint());
+    }
+
+    /**
+     * Whether the entry goes into the prompt with its short version when it is used: it has one, and it has no filter (nothing
+     * says that the turn is about it) or its filter does not ask for the content.
+     */
+    public boolean isShortWhenUsed() {
+        return hasShortVersion() && (shortVersionOnMatch || filtering == null || filtering.isEmpty());
+    }
+
+    public void copyShortVersionFrom(LorebookEntry other) {
+        shortVersionEnabled = other.shortVersionEnabled;
+        shortVersion = other.shortVersion;
+        shortVersionOnMatch = other.shortVersionOnMatch;
+        shortVersionBasis = other.shortVersionBasis;
+    }
+
+    private String fingerprint() {
+        String text = getText(null);
+        return text.length() + ":" + Integer.toHexString(text.hashCode());
     }
 
     /**

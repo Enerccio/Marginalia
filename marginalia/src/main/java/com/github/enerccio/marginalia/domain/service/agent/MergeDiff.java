@@ -49,7 +49,7 @@ public final class MergeDiff {
             "presentCharacters", "summary");
     public static final List<String> LOREBOOK_FIELDS = List.of("name", "enabled", "rating", "tags", "subbooks");
     public static final List<String> ENTRY_FIELDS = List.of("name", "rating", "sections", "comment", "enabled", "order", "filtering",
-            "filteringMode", "insertionMode", "tags", "negativeTags", "lorebook");
+            "filteringMode", "insertionMode", "shortVersion", "shortVersionEnabled", "shortVersionOnMatch", "tags", "negativeTags", "lorebook");
     /**
      * The content of an entry is compared per section: {@link #SECTIONS} is the names of its sections in their order (which
      * there are), {@link #SECTION} + name the text of one, {@link #SECTION_RATING} + name its rating (empty: none).
@@ -338,7 +338,8 @@ public final class MergeDiff {
                 }
                 Map<String, String> entryProps = new LinkedHashMap<>();
                 entryProps.put("lorebook", bookKey);
-                for (String field : List.of("name", "rating", "comment", "enabled", "order", "filtering", "filteringMode", "insertionMode")) {
+                for (String field : List.of("name", "rating", "comment", "enabled", "order", "filtering", "filteringMode", "insertionMode",
+                        "shortVersion", "shortVersionEnabled", "shortVersionOnMatch")) {
                     entryProps.put(field, text(entry, field));
                 }
                 readSections(entry, entryProps);

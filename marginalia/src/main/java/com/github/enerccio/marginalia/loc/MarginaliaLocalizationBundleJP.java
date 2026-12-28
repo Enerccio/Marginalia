@@ -917,6 +917,15 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "エージェントのコマンド");
         setValue(M_L.LABEL_OFFERED, "提供");
         setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Markdown へエクスポート");
+        setValue(M_L.LABEL_SHORT_VERSION, "短縮版");
+        setValue(M_L.LABEL_SHORT_VERSION_ON_MATCH, "フィルターが一致したとき");
+        setValue(M_L.LABEL_SEND_FULL_ENTRY, "エントリ全体を送る");
+        setValue(M_L.LABEL_SEND_SHORT_VERSION, "短縮版を送る");
+        setValue(M_L.LABEL_WRITE_WITH_MODEL, "モデルに書かせる");
+        setValue(M_L.LABEL_SHORT_VERSION_STILL_FITS, "まだ合っている");
+        setValue(M_L.LABEL_SENT_AS, "送信形式");
+        setValue(M_L.LABEL_FULL_ENTRY, "エントリ全体");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "ロアエントリの短縮版を設定");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1593,6 +1602,13 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s は以前 %1$s と呼ばれていました。%1$s と書かれていれば %2$s のことです。名前は %2$s と書いてください。");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "ロアブック自体のレーティングがこの上限を超えているため、エクスポートするものがありません。");
         setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s 個の外部ファイルはバックアップに含まれず、参照だけが含まれます。このインストールで本を復元すると見つかります。");
+        setValue(M_L.MSG_SHORT_VERSION_OUTDATED, "短縮版を書いた後にエントリが変更されています。");
+        setValue(M_L.MSG_SHORT_VERSION_TOKENS, "%s（全体は%s）");
+        setValue(M_L.MSG_SHORT_VERSION_NO_CONTENT, "このモデルに渡せる内容がエントリにありません。");
+        setValue(M_L.MSG_LORE_USAGE_OPENED, "短縮版、モデルが開いた（%sトークン）");
+        setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "短縮版 %d、開いた回数 %d");
+        setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "「%s」は短縮版で送られます：%s。");
+        setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "使用: 短縮版、フィルターが一致しない");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1719,6 +1735,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "本のエージェント。既定ではすべてのコマンド。");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "ロアブックのエージェント（ストーリーはありません）。既定ではロアブックのコマンドと、ロアブックを扱う拡張機能のコマンド。名前ジェネレーターなど、ストーリーなしで使えるほかのコマンドはチェックしてください。");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "ファイルに含めるコンテンツのレーティングの上限です。これを超えるサブロアブック、エントリ、セクションは除かれます。空欄ならすべてエクスポートします。");
+        setValue(M_L.HELP_SHORT_VERSION, "モデルはエントリの代わりにこの数行を受け取り、場面に必要なときはエントリ全体を開けます。フィルターが一致しないときも送られるので、モデルはエントリの存在を忘れません。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");
@@ -1822,7 +1839,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SEARCH_LORE_RETURN, "found とヒットを含む JSON：ロアブック、エントリ、名前、一致箇所、スニペット");
         setValue(M_L.DESC_COMMAND_PREVIEW_TEXT_PARAM, "エントリーのフィルターを探すテキスト (ターンのユーザープロンプトに相当)");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION, "テキストまたはパートに対して、生成がどのロアブックエントリーを使うか、その理由とともに表示します。");
-        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "テキスト、またはパート(位置と任意でブランチ番号で指定)を作ったターンと同様のターンに対して、生成がプロンプトに入れるロアブックのエントリーを示します。エントリーのフィルターはテキスト、パートの場合はパートに保存された指示・場面・視点・登場人物から作られたユーザープロンプトの中で探されます。使われるエントリーにはロアブック番号・エントリー番号・名前・理由 (CONSTANT: フィルターなし、FILTER_MATCHED) があり、使われないものにも理由 (DISABLED、書籍のタグに対する NEGATIVE_TAG または MISSING_TAG、FILTER_NOT_MATCHED) があります。挿入されるロアテキストとそのトークン数も返します。読み取りのみ。オプションは位置引数で、記載順に指定します。各行には \"handle\" もあります。追加や削除で変わらず、本を変更するコマンドが受け取るのはこれです。");
+        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "テキスト、またはパート(位置と任意でブランチ番号で指定)を作ったターンと同様のターンに対して、生成がプロンプトに入れるロアブックのエントリーを示します。エントリーのフィルターはテキスト、パートの場合はパートに保存された指示・場面・視点・登場人物から作られたユーザープロンプトの中で探されます。使われるエントリーにはロアブック番号・エントリー番号・名前・理由 (CONSTANT: フィルターなし、FILTER_MATCHED) があり、使われないものにも理由 (DISABLED、書籍のタグに対する NEGATIVE_TAG または MISSING_TAG、FILTER_NOT_MATCHED) があります。挿入されるロアテキストとそのトークン数も返します。読み取りのみ。オプションは位置引数で、記載順に指定します。各行には \"handle\" もあります。追加や削除で変わらず、本を変更するコマンドが受け取るのはこれです。短縮版のあるエントリーは、フィルターが一致しないとき短縮版で送られます: sentAs は FULL または SHORT です。");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_RETURN, "使われた/使われないエントリー (理由付き) とロアテキスト (トークン数付き) を含む JSON");
         setValue(M_L.DESC_COMMAND_OLD_PARAM, "置き換えるテキスト。パート内にあるとおりで、ちょうど1回見つかる必要があります");
         setValue(M_L.DESC_COMMAND_NEW_PARAM, "代わりに入れるテキスト。空にすると古いテキストが削除されます");
@@ -2147,5 +2164,10 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL、MATURE、EXPLICIT のいずれか。空ならレーティングはそのまま");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "この位置のセクションの前に置く（1から、見えるセクションの中で）");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "セクションの新しい名前");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION, "モデルが内容の代わりに受け取る、エントリの短縮版を設定します。パラメータ：entry（ハンドル）、text（空：短縮版なし）、onMatch（FULL または SHORT）。");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM, "指定したハンドルのエントリの短縮版を設定します。それが誰または何かを伝える1～3文です。物語を書くモデルは、エントリのフィルターが一致しないときも、内容の代わりにこれを受け取り、必要なときに内容を開けます。onMatch はフィルターが一致したときに送るものです：FULL（内容）または SHORT。空のテキストは短縮版をオフにします。短縮版のあるエントリの内容を変更したら、書き直してください（get-lore-entry の shortVersion.outdated で分かります）。");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "変更後のエントリの短縮版を含む JSON");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "短縮版（数文）。空のテキストでオフになります");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL（フィルターが一致したら内容を送る）または SHORT。空なら設定を維持します");
     }
 }

@@ -156,6 +156,9 @@ public class BookLoreUsageDialog extends Dialog {
         } else if (!row.enabled()) {
             text.append(" · ").append(loc.getValue(M_L.LABEL_AGENT_DISABLED));
         }
+        if (row.brief() > 0) {
+            text.append(" · ").append(String.format(loc.getValue(M_L.MSG_LORE_USAGE_SHORT_PARTS), row.brief(), row.opened()));
+        }
         return text.toString();
     }
 

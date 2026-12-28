@@ -306,6 +306,25 @@ class LorebookWriteCommandsTest extends GenerationTestBase {
     }
 
     @Test
+    void theShortVersionOfAnEntryIsSetReadAndSwitchedOff() throws Exception {
+        assertThat(run("/get-lore-entry " + anna.getUuid()).has("shortVersion")).isFalse();
+
+        run("/set-lore-short-version " + anna.getUuid() + " \"A smith.\" short");
+        LorebookEntry set = reload(anna);
+        assertThat(set.hasShortVersion()).isTrue();
+        assertThat(set.isShortVersionOnMatch()).isTrue();
+        JsonObject read = run("/get-lore-entry " + anna.getUuid()).getAsJsonObject("shortVersion");
+        assertThat(read.get("text").getAsString()).isEqualTo("A smith.");
+        assertThat(read.get("onMatch").getAsString()).isEqualTo("SHORT");
+        assertThat(read.get("outdated").getAsBoolean()).isFalse();
+
+        run("/set-lore-short-version " + anna.getUuid() + " \"\"");
+        assertThat(reload(anna).hasShortVersion()).isFalse();
+        assertThat(reload(anna).getShortVersion()).isEqualTo("A smith.");
+        assertThatThrownBy(() -> run("/set-lore-short-version " + anna.getUuid() + " x none")).isInstanceOf(ExecutionException.class);
+    }
+
+    @Test
     void theActivationOfAnEntryRefusesNothingToChangeAndBadValues() throws Exception {
         assertThatThrownBy(() -> run("/set-lore-entry-activation " + anna.getUuid())).isInstanceOf(ExecutionException.class);
         assertThatThrownBy(() -> run("/set-lore-entry-activation " + anna.getUuid() + " maybe")).isInstanceOf(ExecutionException.class);

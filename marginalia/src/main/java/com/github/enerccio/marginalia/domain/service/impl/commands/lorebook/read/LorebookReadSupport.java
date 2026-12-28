@@ -265,6 +265,22 @@ public abstract class LorebookReadSupport extends ManuscriptReadSupport implemen
         target.addProperty("condition", entry.getActivationCondition() == null ? "" : entry.getActivationCondition());
     }
 
+    /**
+     * The short version of the entry, when it has a text: whether it is used, what is sent when the filter matches and whether
+     * the content changed since it was written.
+     */
+    protected static void addShortVersion(JsonObject target, LorebookEntry entry) {
+        if (entry.getShortVersion() == null) {
+            return;
+        }
+        JsonObject brief = new JsonObject();
+        brief.addProperty("enabled", entry.isShortVersionEnabled());
+        brief.addProperty("text", entry.getShortVersion());
+        brief.addProperty("onMatch", entry.isShortVersionOnMatch() ? "SHORT" : "FULL");
+        brief.addProperty("outdated", entry.isShortVersionOutdated());
+        target.add("shortVersion", brief);
+    }
+
     protected JsonObject entryRow(Lore lore, int number, LorebookEntry entry) throws Exception {
         JsonObject row = new JsonObject();
         row.addProperty("entry", number);

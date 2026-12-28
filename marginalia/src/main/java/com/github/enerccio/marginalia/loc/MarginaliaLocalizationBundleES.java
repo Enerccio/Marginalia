@@ -917,6 +917,15 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandos de los agentes");
         setValue(M_L.LABEL_OFFERED, "Ofrecido");
         setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Exportar a Markdown");
+        setValue(M_L.LABEL_SHORT_VERSION, "Versión corta");
+        setValue(M_L.LABEL_SHORT_VERSION_ON_MATCH, "Cuando el filtro coincide");
+        setValue(M_L.LABEL_SEND_FULL_ENTRY, "Enviar la entrada completa");
+        setValue(M_L.LABEL_SEND_SHORT_VERSION, "Enviar la versión corta");
+        setValue(M_L.LABEL_WRITE_WITH_MODEL, "Escribir con el modelo");
+        setValue(M_L.LABEL_SHORT_VERSION_STILL_FITS, "Sigue siendo válida");
+        setValue(M_L.LABEL_SENT_AS, "Enviada como");
+        setValue(M_L.LABEL_FULL_ENTRY, "Entrada completa");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Definir la versión corta de una entrada de lore");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1593,6 +1602,13 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s se llamaba antes %1$s. Cada mención de %1$s se refiere a %2$s; llámalo %2$s.");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "El propio lorebook está clasificado por encima de este límite: no hay nada que exportar.");
         setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s archivos externos no están en la copia de seguridad, solo sus referencias. Se encuentran cuando el libro se restaura en esta instalación.");
+        setValue(M_L.MSG_SHORT_VERSION_OUTDATED, "La entrada ha cambiado desde que se escribió la versión corta.");
+        setValue(M_L.MSG_SHORT_VERSION_TOKENS, "%s en lugar de %s");
+        setValue(M_L.MSG_SHORT_VERSION_NO_CONTENT, "La entrada no tiene contenido que este modelo pueda recibir.");
+        setValue(M_L.MSG_LORE_USAGE_OPENED, "Versión corta, abierta por el modelo (%s tokens)");
+        setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "versión corta en %d, abierta en %d");
+        setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" se envía con su versión corta: %s.");
+        setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "Usada: versión corta, filtro no encontrado");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");
@@ -1719,6 +1735,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Los agentes de un libro. Por defecto todos los comandos.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Los agentes de un lorebook, que no tienen historia. Por defecto los comandos de los lorebooks y de las extensiones que trabajan con lorebooks; marca otros que puedan usar sin historia, como los generadores de nombres.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "La clasificación del contenido más alta que entra en el archivo: los sublorebooks, las entradas y las secciones clasificados por encima se omiten. Vacío: se exporta todo.");
+        setValue(M_L.HELP_SHORT_VERSION, "El modelo recibe estas pocas líneas en lugar de la entrada y puede abrir la entrada completa cuando la escena la necesita. También se envían cuando el filtro no coincide, así el modelo sabe que la entrada existe.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");
@@ -1822,7 +1839,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SEARCH_LORE_RETURN, "JSON con found y los resultados: lorebook, entry, name, matchedIn, snippet");
         setValue(M_L.DESC_COMMAND_PREVIEW_TEXT_PARAM, "El texto en el que se buscan los filtros de las entradas, como se hace con el prompt de usuario de un turno");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION, "Muestra qué entradas de lorebook usaría una generación para un texto o para una parte, y por qué.");
-        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "Indica qué entradas de los lorebooks del libro pondría la generación en el prompt para un texto, o para un turno como el que creó una parte (indicada por posición y, opcionalmente, número de rama): el filtro de una entrada se busca en el texto o, con una parte, en el prompt de usuario del libro renderizado a partir de las instrucciones, la escena, el punto de vista y los personajes presentes guardados con la parte. Cada entrada usada tiene su número de lorebook, número de entrada, nombre y el motivo (CONSTANT: sin filtro; FILTER_MATCHED); las no usadas también tienen el motivo (DISABLED, NEGATIVE_TAG o MISSING_TAG respecto a las etiquetas del libro, FILTER_NOT_MATCHED). También el texto de lore que se insertaría, con sus tokens, dividido en el bloque de lore y el lore que va antes del prompt de usuario. El resto de la historia no está disponible aquí para las plantillas de las entradas. Solo lee. Las opciones son posicionales y opcionales, en el orden indicado. Cada fila tiene también su \"handle\": no cambia cuando se añaden o eliminan elementos, y es lo que toman los comandos que modifican el libro.");
+        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "Indica qué entradas de los lorebooks del libro pondría la generación en el prompt para un texto, o para un turno como el que creó una parte (indicada por posición y, opcionalmente, número de rama): el filtro de una entrada se busca en el texto o, con una parte, en el prompt de usuario del libro renderizado a partir de las instrucciones, la escena, el punto de vista y los personajes presentes guardados con la parte. Cada entrada usada tiene su número de lorebook, número de entrada, nombre y el motivo (CONSTANT: sin filtro; FILTER_MATCHED); las no usadas también tienen el motivo (DISABLED, NEGATIVE_TAG o MISSING_TAG respecto a las etiquetas del libro, FILTER_NOT_MATCHED). También el texto de lore que se insertaría, con sus tokens, dividido en el bloque de lore y el lore que va antes del prompt de usuario. El resto de la historia no está disponible aquí para las plantillas de las entradas. Solo lee. Las opciones son posicionales y opcionales, en el orden indicado. Cada fila tiene también su \"handle\": no cambia cuando se añaden o eliminan elementos, y es lo que toman los comandos que modifican el libro. Una entrada con versión corta se envía en esa forma cuando no se encuentra su filtro: sentAs indica FULL o SHORT.");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_RETURN, "JSON con las entradas usadas y no usadas (con los motivos) y el texto de lore con sus tokens");
         setValue(M_L.DESC_COMMAND_OLD_PARAM, "El texto que reemplazar, exactamente como está en la parte; debe encontrarse exactamente una vez");
         setValue(M_L.DESC_COMMAND_NEW_PARAM, "El texto que poner en su lugar, puede estar vacío para eliminar el antiguo");
@@ -2147,5 +2164,10 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE o EXPLICIT; vacío mantiene la clasificación");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Colocar la sección antes de la que está en este lugar (desde 1, entre las secciones que ves)");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "El nuevo nombre de la sección");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION, "Define la versión corta de una entrada, que el modelo recibe en lugar del contenido. Parámetros: entry (identificador), text (vacío: sin versión corta), onMatch (FULL o SHORT).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM, "Define la versión corta de la entrada con el identificador indicado: de una a tres frases que dicen quién o qué es. El modelo que escribe la historia la recibe en lugar del contenido, también cuando el filtro de la entrada no coincide, y puede abrir el contenido cuando lo necesita. onMatch dice qué se envía cuando el filtro coincide: FULL (el contenido) o SHORT. Un texto vacío desactiva la versión corta. Escríbela de nuevo después de cambiar el contenido de una entrada que tenga una (get-lore-entry muestra shortVersion.outdated).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON con la versión corta de la entrada después del cambio");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "La versión corta, unas pocas frases; un texto vacío la desactiva");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (enviar el contenido cuando el filtro coincide) o SHORT; vacío conserva el ajuste");
     }
 }

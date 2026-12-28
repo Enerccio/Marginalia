@@ -917,6 +917,15 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "에이전트 명령");
         setValue(M_L.LABEL_OFFERED, "제공");
         setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Markdown으로 내보내기");
+        setValue(M_L.LABEL_SHORT_VERSION, "짧은 버전");
+        setValue(M_L.LABEL_SHORT_VERSION_ON_MATCH, "필터가 일치할 때");
+        setValue(M_L.LABEL_SEND_FULL_ENTRY, "전체 항목 보내기");
+        setValue(M_L.LABEL_SEND_SHORT_VERSION, "짧은 버전 보내기");
+        setValue(M_L.LABEL_WRITE_WITH_MODEL, "모델로 작성");
+        setValue(M_L.LABEL_SHORT_VERSION_STILL_FITS, "여전히 맞음");
+        setValue(M_L.LABEL_SENT_AS, "전송 형태");
+        setValue(M_L.LABEL_FULL_ENTRY, "전체 항목");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "로어 항목의 짧은 버전 설정");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1593,6 +1602,13 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s의 예전 이름은 %1$s였습니다. %1$s라고 나오면 %2$s를 뜻합니다. 이름은 %2$s로 쓰세요.");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "로어북 자체의 등급이 이 한도보다 높아 내보낼 것이 없습니다.");
         setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "외부 파일 %s개는 백업에 포함되지 않고 참조만 포함됩니다. 이 설치에서 책을 복원하면 파일을 찾습니다.");
+        setValue(M_L.MSG_SHORT_VERSION_OUTDATED, "짧은 버전을 쓴 뒤에 항목이 변경되었습니다.");
+        setValue(M_L.MSG_SHORT_VERSION_TOKENS, "%s (전체는 %s)");
+        setValue(M_L.MSG_SHORT_VERSION_NO_CONTENT, "이 모델이 받을 수 있는 내용이 항목에 없습니다.");
+        setValue(M_L.MSG_LORE_USAGE_OPENED, "짧은 버전, 모델이 열었음 (%s 토큰)");
+        setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "짧은 버전 %d, 열림 %d");
+        setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" 항목은 짧은 버전으로 들어갑니다: %s.");
+        setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "사용됨: 짧은 버전, 필터를 찾지 못함");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1719,6 +1735,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "책의 에이전트. 기본값은 모든 명령입니다.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "이야기가 없는 로어북의 에이전트. 기본값은 로어북 명령과 로어북을 다루는 확장 기능의 명령입니다. 이름 생성기처럼 이야기 없이 쓸 수 있는 다른 명령은 체크하세요.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "파일에 들어갈 가장 높은 콘텐츠 등급입니다. 등급이 이보다 높은 하위 로어북, 항목, 섹션은 제외됩니다. 비우면 전부 내보냅니다.");
+        setValue(M_L.HELP_SHORT_VERSION, "모델은 항목 대신 이 몇 줄을 받고, 장면에 필요할 때 전체 항목을 열 수 있습니다. 필터가 일치하지 않을 때도 보내므로 모델은 항목이 있다는 것을 계속 압니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");
@@ -1822,7 +1839,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SEARCH_LORE_RETURN, "found와 결과를 담은 JSON: lorebook, entry, name, matchedIn, snippet");
         setValue(M_L.DESC_COMMAND_PREVIEW_TEXT_PARAM, "턴의 사용자 프롬프트처럼 항목의 필터를 찾는 대상 텍스트");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION, "텍스트나 파트에 대해 생성이 어떤 로어북 항목을 사용할지와 그 이유를 보여 줍니다.");
-        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "텍스트에 대해, 또는 파트를 만든 것과 같은 턴(위치와 선택적으로 분기 번호로 지정)에 대해 생성이 책의 로어북의 어떤 항목을 프롬프트에 넣을지 알려 줍니다: 항목의 필터는 텍스트에서, 파트가 있으면 파트와 함께 저장된 지시문, 장면, 시점, 등장인물로 렌더링한 책의 사용자 프롬프트에서 찾습니다. 사용되는 각 항목에는 로어북 번호, 항목 번호, 이름, 이유(CONSTANT: 필터 없음, FILTER_MATCHED)가 있고, 사용되지 않는 항목에도 이유가 있습니다 (DISABLED, 책의 태그에 대한 NEGATIVE_TAG 또는 MISSING_TAG, FILTER_NOT_MATCHED). 또한 삽입될 로어 텍스트와 그 토큰이 로어 블록과 사용자 프롬프트 앞에 들어가는 로어로 나뉘어 표시됩니다. 여기서 항목의 템플릿은 이야기의 나머지 부분을 사용할 수 없습니다. 읽기만 합니다. 옵션은 위치 기반이고 선택 사항이며 나열된 순서입니다. 모든 행에는 \"handle\"도 있으며, 항목이 추가되거나 삭제되어도 바뀌지 않고 책을 변경하는 명령이 이를 받습니다.");
+        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "텍스트에 대해, 또는 파트를 만든 것과 같은 턴(위치와 선택적으로 분기 번호로 지정)에 대해 생성이 책의 로어북의 어떤 항목을 프롬프트에 넣을지 알려 줍니다: 항목의 필터는 텍스트에서, 파트가 있으면 파트와 함께 저장된 지시문, 장면, 시점, 등장인물로 렌더링한 책의 사용자 프롬프트에서 찾습니다. 사용되는 각 항목에는 로어북 번호, 항목 번호, 이름, 이유(CONSTANT: 필터 없음, FILTER_MATCHED)가 있고, 사용되지 않는 항목에도 이유가 있습니다 (DISABLED, 책의 태그에 대한 NEGATIVE_TAG 또는 MISSING_TAG, FILTER_NOT_MATCHED). 또한 삽입될 로어 텍스트와 그 토큰이 로어 블록과 사용자 프롬프트 앞에 들어가는 로어로 나뉘어 표시됩니다. 여기서 항목의 템플릿은 이야기의 나머지 부분을 사용할 수 없습니다. 읽기만 합니다. 옵션은 위치 기반이고 선택 사항이며 나열된 순서입니다. 모든 행에는 \"handle\"도 있으며, 항목이 추가되거나 삭제되어도 바뀌지 않고 책을 변경하는 명령이 이를 받습니다. 짧은 버전이 있는 항목은 필터를 찾지 못하면 짧은 버전으로 들어갑니다: sentAs는 FULL 또는 SHORT입니다.");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_RETURN, "사용된 항목과 사용되지 않은 항목(이유 포함), 로어 텍스트와 그 토큰을 담은 JSON");
         setValue(M_L.DESC_COMMAND_OLD_PARAM, "바꿀 텍스트로, 파트에 있는 그대로여야 하며 정확히 한 번만 발견되어야 합니다");
         setValue(M_L.DESC_COMMAND_NEW_PARAM, "대신 넣을 텍스트이며, 비워 두면 기존 텍스트를 삭제합니다");
@@ -2147,5 +2164,10 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE, EXPLICIT 중 하나. 비우면 등급을 유지");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "이 위치의 섹션 앞에 둡니다(1부터, 보이는 섹션 중에서)");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "섹션의 새 이름");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION, "모델이 내용 대신 받는 항목의 짧은 버전을 설정합니다. 매개변수: entry (핸들), text (비움: 짧은 버전 없음), onMatch (FULL 또는 SHORT).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM, "지정한 핸들의 항목에 짧은 버전을 설정합니다. 누구 또는 무엇인지 말하는 한 문장에서 세 문장입니다. 이야기를 쓰는 모델은 항목의 필터가 일치하지 않을 때도 내용 대신 이것을 받고, 필요할 때 내용을 열 수 있습니다. onMatch는 필터가 일치할 때 보낼 것입니다: FULL (내용) 또는 SHORT. 빈 텍스트는 짧은 버전을 끕니다. 짧은 버전이 있는 항목의 내용을 바꾼 뒤에는 다시 쓰세요 (get-lore-entry의 shortVersion.outdated로 알 수 있습니다).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "변경 후 항목의 짧은 버전이 담긴 JSON");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "짧은 버전, 몇 문장; 빈 텍스트는 끕니다");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (필터가 일치하면 내용을 보냄) 또는 SHORT; 비우면 설정을 유지합니다");
     }
 }

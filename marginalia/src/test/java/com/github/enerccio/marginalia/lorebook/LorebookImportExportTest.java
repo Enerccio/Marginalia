@@ -348,6 +348,26 @@ class LorebookImportExportTest extends MarginaliaTestBase {
     }
 
     @Test
+    void shortVersionSurvivesExportImportAndClone() throws Exception {
+        LorebookEntry harbour = entryNamed(shared, "harbour");
+        harbour.setShortVersionEnabled(true);
+        harbour.writeShortVersion("A port.");
+        harbour.setShortVersionOnMatch(true);
+        lorebookEntryService.save(harbour);
+
+        Lorebook imported = lorebookService.importLorebook(lorebookService.exportLorebook(world), null);
+        Lorebook cloned = lorebookService.cloneLorebook(lorebookService.find(shared.getId()), "copy");
+
+        for (LorebookEntry copy : List.of(entryNamed(subbook(imported, "Shared"), "harbour"), entryNamed(cloned, "harbour"))) {
+            assertThat(copy.hasShortVersion()).isTrue();
+            assertThat(copy.getShortVersion()).isEqualTo("A port.");
+            assertThat(copy.isShortVersionOnMatch()).isTrue();
+            assertThat(copy.isShortVersionOutdated()).isFalse();
+        }
+        assertThat(entryNamed(subbook(imported, "Magic"), "spells").getShortVersion()).isNull();
+    }
+
+    @Test
     void rangeOfPartsSurvivesExportImportAndClone() throws Exception {
         LorebookEntry harbour = entryNamed(shared, "harbour");
         harbour.setFromMessage(3);

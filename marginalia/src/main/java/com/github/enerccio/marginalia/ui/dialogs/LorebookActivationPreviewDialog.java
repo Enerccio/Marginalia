@@ -9,6 +9,7 @@ import com.github.enerccio.marginalia.domain.components.LoreConditions;
 import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.marginalia.domain.service.LorebookActivationService;
+import com.github.enerccio.marginalia.domain.service.LorebookActivationService.Form;
 import com.github.enerccio.marginalia.domain.service.LorebookActivationService.Verdict;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.llm.commons.domain.service.TagRelationService;
@@ -140,8 +141,8 @@ public class LorebookActivationPreviewDialog extends Dialog {
         grid.setSizeFull();
         grid.addThemeVariants(GridVariant.LUMO_COMPACT);
         grid.addComponentColumn(verdict -> {
-            var icon = (verdict.verdict().activated() ? Solid.CHECK_CIRCLE : Solid.MINUS_CIRCLE).create();
-            if (verdict.verdict().activated()) {
+            var icon = (form(verdict) != Form.NONE ? Solid.CHECK_CIRCLE : Solid.MINUS_CIRCLE).create();
+            if (form(verdict) != Form.NONE) {
                 icon.addClassName(CssStyles.TEXT_SUCCESS);
             } else {
                 icon.addClassName(CssStyles.HINT_TEXT);
@@ -156,7 +157,12 @@ public class LorebookActivationPreviewDialog extends Dialog {
                 .setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_LARGE);
         grid.addColumn(verdict -> verdict.depth() > 0 ? String.valueOf(verdict.depth()) : "")
                 .setHeader(loc.getValue(M_L.LABEL_ACTIVATION_PASS)).setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_LARGE);
-        grid.addColumn(verdict -> reason(verdict.verdict())).setHeader(loc.getValue(M_L.LABEL_REASON)).setFlexGrow(3);
+        grid.addColumn(verdict -> switch (form(verdict)) {
+            case FULL -> loc.getValue(M_L.LABEL_FULL_ENTRY);
+            case SHORT -> loc.getValue(M_L.LABEL_SHORT_VERSION);
+            case NONE -> "";
+        }).setHeader(loc.getValue(M_L.LABEL_SENT_AS)).setFlexGrow(1);
+        grid.addColumn(this::reason).setHeader(loc.getValue(M_L.LABEL_REASON)).setFlexGrow(3);
 
         Button refresh = new Button(loc.getValue(L.LABEL_REFRESH), Solid.REFRESH.create(), event -> update());
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), event -> close());
@@ -204,9 +210,10 @@ public class LorebookActivationPreviewDialog extends Dialog {
             long used = 0;
             long tokens = 0;
             for (LorebookEntryVerdict verdict : verdicts) {
-                if (verdict.verdict().activated()) {
+                Form form = form(verdict);
+                if (form != Form.NONE) {
                     used++;
-                    tokens += lorebookTokens.estimate(verdict.entry().getText(null));
+                    tokens += lorebookTokens.estimate(form == Form.SHORT ? verdict.entry().getShortVersion() : verdict.entry().getText(null));
                 }
             }
             summary.setText(String.format(loc.getValue(M_L.MSG_ACTIVATION_PREVIEW_SUMMARY), used, verdicts.size(), tokens));
@@ -255,16 +262,27 @@ public class LorebookActivationPreviewDialog extends Dialog {
             grid.deselectAll();
             return;
         }
-        boolean used = mine.verdict().activated();
-        focusLine.setText(String.format(loc.getValue(used ? M_L.MSG_ACTIVATION_PREVIEW_ENTRY_USED : M_L.MSG_ACTIVATION_PREVIEW_ENTRY_NOT_USED),
-                StringUtils.defaultString(mine.entry().getName()), reason(mine.verdict())));
+        boolean used = form(mine) != Form.NONE;
+        focusLine.setText(String.format(loc.getValue(switch (form(mine)) {
+                    case FULL -> M_L.MSG_ACTIVATION_PREVIEW_ENTRY_USED;
+                    case SHORT -> M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT;
+                    case NONE -> M_L.MSG_ACTIVATION_PREVIEW_ENTRY_NOT_USED;
+                }),
+                StringUtils.defaultString(mine.entry().getName()), reason(mine)));
         focusLine.addClassName(used ? CssStyles.TEXT_SUCCESS : CssStyles.HINT_TEXT);
         grid.select(mine);
         grid.scrollToItem(mine);
     }
 
-    private String reason(Verdict verdict) {
-        String text = loc.getValue(loc.getActivationReason(verdict.reason()));
+    private static Form form(LorebookEntryVerdict verdict) {
+        return LorebookActivationService.formOf(verdict.entry(), verdict.verdict());
+    }
+
+    private String reason(LorebookEntryVerdict row) {
+        Verdict verdict = row.verdict();
+        // sent in short although the entry itself is not used
+        String text = !verdict.activated() && form(row) == Form.SHORT ? loc.getValue(M_L.MSG_ACTIVATION_SHORT_VERSION)
+                : loc.getValue(loc.getActivationReason(verdict.reason()));
         return StringUtils.isBlank(verdict.detail()) ? text : text + " (" + verdict.detail() + ")";
     }
 }

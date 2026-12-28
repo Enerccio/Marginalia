@@ -98,6 +98,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     private String openSection;
     private ComboBox<ContentRating> ratingSelect;
     private TextArea noteField;
+    private ShortVersionEditor shortVersion;
     private Span tokensSpan;
     private Span problemSpan;
     private Span warningSpan;
@@ -239,6 +240,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         recursionOnlyCheckbox.setValue(entry.isRecursionOnly());
         conditionHolder.setActivationCondition(entry.getActivationCondition());
         conditionField.setValue(StringUtils.defaultString(entry.getActivationCondition()));
+        shortVersion.refresh();
         hideConflict();
         validate();
         countTokens(false);
@@ -429,12 +431,15 @@ public class LorebookEntryEditor extends VerticalLayout {
         });
         noteField.setVisible(noteShown);
 
-        VerticalLayout contentColumn = new VerticalLayout(sectionsBar, contentEditor);
+        shortVersion = new ShortVersionEditor(entry, tokens, this::saveShortVersion).create();
+
+        VerticalLayout contentColumn = new VerticalLayout(sectionsBar, contentEditor, shortVersion);
         contentColumn.setPadding(false);
         contentColumn.setSpacing(false);
         contentColumn.setSizeFull();
         contentColumn.addClassName(CssStyles.MIN_HEIGHT_0);
         contentColumn.setFlexGrow(1, contentEditor);
+        contentColumn.setFlexShrink(0, shortVersion);
 
         HorizontalLayout body = new HorizontalLayout(contentColumn, noteField);
         body.setSizeFull();
@@ -898,6 +903,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         contentEditor.setReadOnly(readOnly);
         sectionsBar.setReadOnly(readOnly);
         noteField.setReadOnly(readOnly);
+        shortVersion.setReadOnly(readOnly);
         if (readOnly) {
             hideConflict();
         }
@@ -984,6 +990,16 @@ public class LorebookEntryEditor extends VerticalLayout {
         return true;
     }
 
+    @PublicAPI(from = "1.13.1",
+            returns = @APIReturn(type = boolean.class),
+            parameters = {@APIParameter(name = "getter", type = Function.class),
+                    @APIParameter(name = "setter", type = BiConsumer.class),
+                    @APIParameter(name = "value", type = Object.class),
+                    @APIParameter(name = "guarded", type = boolean.class)})
+    private <T> boolean saveShortVersion(Function<LorebookEntry, T> getter, BiConsumer<LorebookEntry, T> setter, T value, boolean guarded) {
+        return saveField(getter, setter, value, guarded, null);
+    }
+
     @PublicAPI(from = "1.8.0",
             returns = @APIReturn(type = void.class))
     private void hideConflict() {
@@ -1020,7 +1036,9 @@ public class LorebookEntryEditor extends VerticalLayout {
                 && a.getActivationParts() == b.getActivationParts() && same(a.getFromMessage(), b.getFromMessage())
                 && same(a.getToMessage(), b.getToMessage()) && a.isActivationSummaries() == b.isActivationSummaries()
                 && a.isPreventRecursion() == b.isPreventRecursion() && a.isRecursionOnly() == b.isRecursionOnly()
-                && same(a.getActivationCondition(), b.getActivationCondition());
+                && same(a.getActivationCondition(), b.getActivationCondition())
+                && a.isShortVersionEnabled() == b.isShortVersionEnabled() && a.isShortVersionOnMatch() == b.isShortVersionOnMatch()
+                && same(a.getShortVersion(), b.getShortVersion()) && same(a.getShortVersionBasis(), b.getShortVersionBasis());
     }
 
     private static void copyFields(LorebookEntry from, LorebookEntry to) {
@@ -1041,6 +1059,7 @@ public class LorebookEntryEditor extends VerticalLayout {
         to.setPreventRecursion(from.isPreventRecursion());
         to.setRecursionOnly(from.isRecursionOnly());
         to.setActivationCondition(from.getActivationCondition());
+        to.copyShortVersionFrom(from);
         // the data of extensions (the options of the Lore Generator), a save of this object elsewhere keeps them
         to.setAttributes(from.getAttributes());
         to.setModification(from.getModification());
@@ -1053,6 +1072,7 @@ public class LorebookEntryEditor extends VerticalLayout {
     private void countTokens(boolean changed) {
         try {
             tokensSpan.setText(tokens.format(changed ? tokens.recount(entry) : tokens.of(entry)));
+            shortVersion.refreshState();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -1117,6 +1137,12 @@ public class LorebookEntryEditor extends VerticalLayout {
             returns = @APIReturn(type = TextArea.class))
     TextArea getNoteField() {
         return noteField;
+    }
+
+    @PublicAPI(from = "1.13.1",
+            returns = @APIReturn(type = ShortVersionEditor.class))
+    ShortVersionEditor getShortVersionEditor() {
+        return shortVersion;
     }
 
     @PublicAPI(from = "1.8.0",

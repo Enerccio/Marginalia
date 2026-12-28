@@ -35,6 +35,11 @@ public class LoreEntryRevision {
     // likewise: older revisions read as false
     private boolean recursionOnly = false;
     private boolean activationSummaries = false;
+    // likewise: older revisions have no short version
+    private boolean shortVersionEnabled = false;
+    private String shortVersion;
+    private boolean shortVersionOnMatch = false;
+    private String shortVersionBasis;
     // likewise: older revisions read as the instructions only
     private ActivationContext activationContext = ActivationContext.INSTRUCTIONS;
     private int activationParts = 1;
@@ -71,6 +76,10 @@ public class LoreEntryRevision {
         rev.setFromMessage(entry.getFromMessage());
         rev.setToMessage(entry.getToMessage());
         rev.setActivationCondition(entry.getActivationCondition());
+        rev.setShortVersionEnabled(entry.isShortVersionEnabled());
+        rev.setShortVersion(entry.getShortVersion());
+        rev.setShortVersionOnMatch(entry.isShortVersionOnMatch());
+        rev.setShortVersionBasis(entry.getShortVersionBasis());
         rev.setPositiveTags(positiveTags != null ? new ArrayList<>(positiveTags) : new ArrayList<>());
         rev.setNegativeTags(negativeTags != null ? new ArrayList<>(negativeTags) : new ArrayList<>());
         return rev;
@@ -94,6 +103,10 @@ public class LoreEntryRevision {
         entry.setFromMessage(getFromMessage());
         entry.setToMessage(getToMessage());
         entry.setActivationCondition(getActivationCondition());
+        entry.setShortVersionEnabled(shortVersionEnabled);
+        entry.setShortVersion(shortVersion);
+        entry.setShortVersionOnMatch(shortVersionOnMatch);
+        entry.setShortVersionBasis(shortVersionBasis);
     }
 
     public boolean matches(LorebookEntry entry, List<String> curPosTags, List<String> curNegTags) {
@@ -115,6 +128,9 @@ public class LoreEntryRevision {
         if (!Objects.equals(getFromMessage(), entry.getFromMessage())) return false;
         if (!Objects.equals(getToMessage(), entry.getToMessage())) return false;
         if (!Objects.equals(getActivationCondition(), entry.getActivationCondition())) return false;
+        if (this.shortVersionEnabled != entry.isShortVersionEnabled()) return false;
+        if (!Objects.equals(shortVersion, entry.getShortVersion())) return false;
+        if (this.shortVersionOnMatch != entry.isShortVersionOnMatch()) return false;
 
         List<String> p1 = getPositiveTags() != null ? new ArrayList<>(getPositiveTags()) : new ArrayList<>();
         List<String> p2 = curPosTags != null ? new ArrayList<>(curPosTags) : new ArrayList<>();
@@ -206,6 +222,18 @@ public class LoreEntryRevision {
 
     public String getActivationCondition() { return activationCondition == null || activationCondition.isBlank() ? null : activationCondition; }
     public void setActivationCondition(String activationCondition) { this.activationCondition = activationCondition; }
+
+    public boolean isShortVersionEnabled() { return shortVersionEnabled; }
+    public void setShortVersionEnabled(boolean shortVersionEnabled) { this.shortVersionEnabled = shortVersionEnabled; }
+
+    public String getShortVersion() { return shortVersion; }
+    public void setShortVersion(String shortVersion) { this.shortVersion = shortVersion; }
+
+    public boolean isShortVersionOnMatch() { return shortVersionOnMatch; }
+    public void setShortVersionOnMatch(boolean shortVersionOnMatch) { this.shortVersionOnMatch = shortVersionOnMatch; }
+
+    public String getShortVersionBasis() { return shortVersionBasis; }
+    public void setShortVersionBasis(String shortVersionBasis) { this.shortVersionBasis = shortVersionBasis; }
 
     public List<String> getPositiveTags() { return positiveTags != null ? positiveTags : new ArrayList<>(); }
     public void setPositiveTags(List<String> positiveTags) { this.positiveTags = positiveTags; }

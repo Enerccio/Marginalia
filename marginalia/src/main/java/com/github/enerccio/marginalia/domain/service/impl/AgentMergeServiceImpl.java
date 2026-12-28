@@ -924,6 +924,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
                     case "filtering" -> entry.setFiltering(text);
                     case "filteringMode" -> entry.setFilteringMode(StringUtils.isBlank(text) ? null : FilteringMode.valueOf(text));
                     case "insertionMode" -> entry.setInsertionMode(StringUtils.isBlank(text) ? null : InsertionMode.valueOf(text));
+                    // the content is set already (the sections come first), so the text counts as written for it
+                    case "shortVersion" -> entry.writeShortVersion(text);
+                    case "shortVersionEnabled" -> entry.setShortVersionEnabled(Boolean.parseBoolean(text));
+                    case "shortVersionOnMatch" -> entry.setShortVersionOnMatch(Boolean.parseBoolean(text));
                     default -> {
                     }
                 }

@@ -9,6 +9,8 @@ import com.github.enerccio.marginalia.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.model.impl.*;
 import com.github.enerccio.llm.commons.domain.service.InferenceService;
 import com.github.enerccio.marginalia.domain.service.LorebookActivationService;
+import com.github.enerccio.marginalia.domain.service.LorebookActivationService.Form;
+import com.github.enerccio.marginalia.domain.service.impl.generation.dto.OfferedLore;
 import com.github.enerccio.marginalia.domain.service.LorebookActivationService.Reason;
 import com.github.enerccio.marginalia.domain.service.LorebookActivationService.Verdict;
 import com.github.enerccio.llm.commons.domain.service.TemplateService;
@@ -162,6 +164,8 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
         int activatedCount = 0;
         int skippedCount = 0;
         Map<Reason, Integer> byReason = new EnumMap<>(Reason.class);
+        // names the entries sent in short as the generation does
+        OfferedLore offered = new OfferedLore();
         StringBuilder loreBlock = new StringBuilder();
         StringBuilder userBlock = new StringBuilder();
         // the story before the turn, as far back as an entry looks: for a part the ones in front of it
@@ -183,8 +187,17 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
             if (verdict.detail() != null) {
                 row.addProperty("detail", verdict.detail());
             }
-            if (verdict.activated()) {
-                String payload = activationService.renderPayload(entry, data, CommandScope.of(context).getRatingLimit());
+            Form form = LorebookActivationService.formOf(entry, verdict);
+            if (form != Form.NONE) {
+                String full = activationService.renderPayload(entry, form == Form.SHORT ? data.fork() : data, CommandScope.of(context).getRatingLimit());
+                String payload = full;
+                if (form == Form.SHORT) {
+                    payload = activationService.renderShortVersion(entry, data);
+                    if (StringUtils.isNoneBlank(payload, full)) {
+                        payload = OfferedLore.block(offered.offer(entry.getUuid(), entry.getName(), full, 0).label(), payload.strip());
+                    }
+                }
+                row.addProperty("sentAs", form.name());
                 if (StringUtils.isNotBlank(payload)) {
                     StringBuilder block = entry.getInsertionMode() == InsertionMode.IN_LORE_BLOCK ? loreBlock : userBlock;
                     block.append(payload).append("\n\n");

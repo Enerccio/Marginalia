@@ -66,6 +66,11 @@ public interface MessagePromptService extends ExtendableService<MessagePrompt, M
     void store(ChatMessage part, String builtPrompt, String backgroundLore, LoreUsage loreUsage) throws Exception;
 
     /**
+     * Replaces the lore usage of the prompt the part has (the model opened an entry while it writes); nothing when it has none.
+     */
+    void updateLoreUsage(ChatMessage part, LoreUsage loreUsage) throws Exception;
+
+    /**
      * Gives the part the prompt of the other one (what a copy of a part, a branch of it, has), or removes the one it had
      * when the source has none.
      */

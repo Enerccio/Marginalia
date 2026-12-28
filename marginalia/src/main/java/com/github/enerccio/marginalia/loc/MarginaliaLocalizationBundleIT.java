@@ -918,6 +918,15 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "Comandi degli agenti");
         setValue(M_L.LABEL_OFFERED, "Offerto");
         setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "Esporta in Markdown");
+        setValue(M_L.LABEL_SHORT_VERSION, "Versione breve");
+        setValue(M_L.LABEL_SHORT_VERSION_ON_MATCH, "Quando il filtro corrisponde");
+        setValue(M_L.LABEL_SEND_FULL_ENTRY, "Invia la voce completa");
+        setValue(M_L.LABEL_SEND_SHORT_VERSION, "Invia la versione breve");
+        setValue(M_L.LABEL_WRITE_WITH_MODEL, "Scrivi con il modello");
+        setValue(M_L.LABEL_SHORT_VERSION_STILL_FITS, "Va ancora bene");
+        setValue(M_L.LABEL_SENT_AS, "Inviata come");
+        setValue(M_L.LABEL_FULL_ENTRY, "Voce completa");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Imposta la versione breve di una voce di lore");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1594,6 +1603,13 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s prima si chiamava %1$s. Ogni menzione di %1$s si riferisce a %2$s; chiamalo %2$s.");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "Il lorebook stesso è classificato oltre questo limite: non c'è niente da esportare.");
         setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s file esterni non sono nel backup, solo i loro riferimenti. Vengono trovati quando il libro viene ripristinato in questa installazione.");
+        setValue(M_L.MSG_SHORT_VERSION_OUTDATED, "La voce è cambiata da quando è stata scritta la versione breve.");
+        setValue(M_L.MSG_SHORT_VERSION_TOKENS, "%s invece di %s");
+        setValue(M_L.MSG_SHORT_VERSION_NO_CONTENT, "La voce non ha contenuti che questo modello può ricevere.");
+        setValue(M_L.MSG_LORE_USAGE_OPENED, "Versione breve, aperta dal modello (%s token)");
+        setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "versione breve in %d, aperta in %d");
+        setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" viene inviata con la versione breve: %s.");
+        setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "Usata: versione breve, filtro non trovato");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Una chat che risponde alle domande su Marginalia a partire dal suo manuale, per gli utenti con il permesso Assistente di aiuto. Scegli uno dei tuoi modelli; gli utenti non ne hanno bisogno di propri.");
@@ -1720,6 +1736,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "Gli agenti di un libro. Per impostazione predefinita tutti i comandi.");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Gli agenti di un lorebook, che non hanno una storia. Per impostazione predefinita i comandi dei lorebook e delle estensioni che lavorano sui lorebook; seleziona altri che possono usare senza storia, come i generatori di nomi.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "La classificazione dei contenuti più alta che entra nel file: i sotto-lorebook, le voci e le sezioni classificati oltre vengono omessi. Vuoto: si esporta tutto.");
+        setValue(M_L.HELP_SHORT_VERSION, "Il modello riceve queste poche righe al posto della voce e può aprire la voce completa quando la scena ne ha bisogno. Vengono inviate anche quando il filtro non corrisponde, così il modello sa che la voce esiste.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");
@@ -1823,7 +1840,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SEARCH_LORE_RETURN, "JSON con found e i risultati: lorebook, entry, name, matchedIn, snippet");
         setValue(M_L.DESC_COMMAND_PREVIEW_TEXT_PARAM, "Il testo in cui vengono cercati i filtri delle voci, come il prompt utente di un turno");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION, "Mostra quali voci del lorebook userebbe una generazione per un testo o per una parte, e perché.");
-        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "Dice quali voci dei lorebook del libro la generazione inserirebbe nel prompt per un testo, o per un turno come quello che ha creato una parte (indicata per posizione e, facoltativamente, numero del ramo): il filtro di una voce viene cercato nel testo oppure, con una parte, nel prompt utente del libro elaborato dalle istruzioni, dalla scena, dal punto di vista e dai personaggi presenti memorizzati con la parte. Ogni voce usata ha il suo numero di lorebook, il numero della voce, il nome e il motivo (CONSTANT: nessun filtro; FILTER_MATCHED); anche quelle non usate hanno il motivo (DISABLED, NEGATIVE_TAG o MISSING_TAG rispetto ai tag del libro, FILTER_NOT_MATCHED). Inoltre il testo del lore che verrebbe inserito, con i suoi token, diviso nel blocco del lore e nel lore che va prima del prompt utente. Il resto della storia non è disponibile qui per i template delle voci. Solo lettura. Le opzioni sono posizionali e facoltative, nell'ordine elencato. Ogni riga ha anche il suo \"handle\": non cambia quando si aggiunge o si elimina qualcosa, ed è ciò che i comandi che modificano il libro accettano.");
+        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "Dice quali voci dei lorebook del libro la generazione inserirebbe nel prompt per un testo, o per un turno come quello che ha creato una parte (indicata per posizione e, facoltativamente, numero del ramo): il filtro di una voce viene cercato nel testo oppure, con una parte, nel prompt utente del libro elaborato dalle istruzioni, dalla scena, dal punto di vista e dai personaggi presenti memorizzati con la parte. Ogni voce usata ha il suo numero di lorebook, il numero della voce, il nome e il motivo (CONSTANT: nessun filtro; FILTER_MATCHED); anche quelle non usate hanno il motivo (DISABLED, NEGATIVE_TAG o MISSING_TAG rispetto ai tag del libro, FILTER_NOT_MATCHED). Inoltre il testo del lore che verrebbe inserito, con i suoi token, diviso nel blocco del lore e nel lore che va prima del prompt utente. Il resto della storia non è disponibile qui per i template delle voci. Solo lettura. Le opzioni sono posizionali e facoltative, nell'ordine elencato. Ogni riga ha anche il suo \"handle\": non cambia quando si aggiunge o si elimina qualcosa, ed è ciò che i comandi che modificano il libro accettano. Una voce con una versione breve viene inviata in quella forma quando il suo filtro non viene trovato: sentAs indica FULL o SHORT.");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_RETURN, "JSON con le voci usate e non usate (con i motivi) e il testo del lore con i suoi token");
         setValue(M_L.DESC_COMMAND_OLD_PARAM, "Il testo da sostituire, esattamente com'è nella parte; deve essere trovato esattamente una volta");
         setValue(M_L.DESC_COMMAND_NEW_PARAM, "Il testo da mettere al suo posto, può essere vuoto per eliminare il vecchio");
@@ -2148,5 +2165,10 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL, MATURE o EXPLICIT; vuoto mantiene la classificazione");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "Mettere la sezione prima di quella in questa posizione (da 1, tra le sezioni che vedi)");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "Il nuovo nome della sezione");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION, "Imposta la versione breve di una voce, che il modello riceve al posto del contenuto. Parametri: entry (identificatore), text (vuoto: nessuna versione breve), onMatch (FULL o SHORT).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM, "Imposta la versione breve della voce con l'identificatore indicato: da una a tre frasi che dicono chi o che cosa è. Il modello che scrive la storia la riceve al posto del contenuto, anche quando il filtro della voce non corrisponde, e può aprire il contenuto quando ne ha bisogno. onMatch dice che cosa viene inviato quando il filtro corrisponde: FULL (il contenuto) o SHORT. Un testo vuoto disattiva la versione breve. Riscrivila dopo aver cambiato il contenuto di una voce che ne ha una (get-lore-entry mostra shortVersion.outdated).");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON con la versione breve della voce dopo la modifica");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "La versione breve, poche frasi; un testo vuoto la disattiva");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (invia il contenuto quando il filtro corrisponde) o SHORT; vuoto mantiene l'impostazione");
     }
 }

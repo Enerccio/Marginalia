@@ -324,6 +324,10 @@ public class LorebookVCSService {
             rev.setFromMessage(fallbackEntry.getFromMessage());
             rev.setToMessage(fallbackEntry.getToMessage());
             rev.setActivationCondition(fallbackEntry.getActivationCondition());
+            rev.setShortVersionEnabled(fallbackEntry.isShortVersionEnabled());
+            rev.setShortVersion(fallbackEntry.getShortVersion());
+            rev.setShortVersionOnMatch(fallbackEntry.isShortVersionOnMatch());
+            rev.setShortVersionBasis(fallbackEntry.getShortVersionBasis());
 
             // character filter restricts the entry to certain characters/tags - the closest concept are tags
             List<String> posTags = new ArrayList<>();

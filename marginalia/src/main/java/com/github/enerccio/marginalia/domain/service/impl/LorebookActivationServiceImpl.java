@@ -376,7 +376,12 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
 
     @Override
     public List<LorebookEntry> scannable(List<LorebookEntry> used) {
-        return used.stream().filter(entry -> !entry.isPreventRecursion() && StringUtils.isNotBlank(entry.getText(null))).toList();
+        return used.stream().filter(entry -> !entry.isPreventRecursion() && StringUtils.isNotBlank(scannedText(entry))).toList();
+    }
+
+    /** What the scan depth reads of a used entry: what the prompt gets of it. */
+    private static String scannedText(LorebookEntry entry) {
+        return LoreImages.strip(entry.isShortWhenUsed() ? entry.getShortVersion() : entry.getText(null));
     }
 
     @Override
@@ -387,13 +392,13 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
     @Override
     public Verdict evaluateInContent(LorebookEntry entry, List<String> manuscriptTags, List<LorebookEntry> sources, LoreConditions conditions) {
         Verdict all = evaluate(entry, manuscriptTags,
-                sources.stream().map(source -> LoreImages.strip(source.getText(null))).collect(java.util.stream.Collectors.joining("\n\n")),
+                sources.stream().map(LorebookActivationServiceImpl::scannedText).collect(java.util.stream.Collectors.joining("\n\n")),
                 StoryText.NONE, null, conditions, true);
         if (all.reason() != Reason.FILTER_MATCHED) {
             return all;
         }
         for (LorebookEntry source : sources) {
-            if (evaluate(entry, manuscriptTags, LoreImages.strip(source.getText(null)), StoryText.NONE, null, conditions, true).activated()) {
+            if (evaluate(entry, manuscriptTags, scannedText(source), StoryText.NONE, null, conditions, true).activated()) {
                 return new Verdict(Reason.LORE_MATCHED, entry.getFiltering() + " <- " + source.getName());
             }
         }
@@ -458,8 +463,17 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
 
     @Override
     public String renderPayload(LorebookEntry entry, LorebookTemplateData data, ContentRating limit) {
+        return render(entry, entry.getText(limit), data);
+    }
+
+    @Override
+    public String renderShortVersion(LorebookEntry entry, LorebookTemplateData data) {
+        return render(entry, entry.getShortVersion(), data);
+    }
+
+    private String render(LorebookEntry entry, String text, LorebookTemplateData data) {
         // the model reads the text without the images (they go along as attachments, when the model takes them)
-        String payload = LoreImages.strip(entry.getText(limit));
+        String payload = LoreImages.strip(StringUtils.defaultString(text));
         if (StringUtils.isBlank(payload)) {
             return payload;
         }

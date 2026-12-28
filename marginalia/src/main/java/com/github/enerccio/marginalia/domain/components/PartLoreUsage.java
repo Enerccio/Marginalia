@@ -19,8 +19,10 @@ public record PartLoreUsage(boolean recorded, List<Used> entries) {
      * @param lorebook the name of its lorebook, null when unknown
      * @param tokens   the tokens of its text in the prompt
      * @param depth    0 when the prompt activated it, n when the content of the entries of the pass n - 1 did
+     * @param brief    the prompt had only its short version
+     * @param opened   the tokens of its content when the model opened the entry it had in short, 0 when it did not
      */
-    public record Used(String entry, String name, String lorebook, long tokens, int depth) {
+    public record Used(String entry, String name, String lorebook, long tokens, int depth, boolean brief, long opened) {
     }
 
     /**

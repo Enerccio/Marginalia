@@ -201,6 +201,10 @@ public class LoreEntryRevisionPanel extends HorizontalLayout {
         target.setFromMessage(source.getFromMessage());
         target.setToMessage(source.getToMessage());
         target.setActivationCondition(source.getActivationCondition());
+        target.setShortVersionEnabled(source.isShortVersionEnabled());
+        target.setShortVersion(source.getShortVersion());
+        target.setShortVersionOnMatch(source.isShortVersionOnMatch());
+        target.setShortVersionBasis(source.getShortVersionBasis());
         target.setPositiveTags(source.getPositiveTags());
         target.setNegativeTags(source.getNegativeTags());
         target.setLastModified(System.currentTimeMillis());

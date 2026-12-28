@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **sillytavern-converter**: **Rename names** gives the characters of the chat (or of the parts of a book) the names they have in your
   story, in the messages, in the turn details and for the model; it can take the renames made when the lorebook was imported, and they can
   be changed later without loading the chat again. **Start over** deletes all the turn details to convert the chat again.
+- **Short version** of a lorebook entry: the model gets a few lines instead of the entry, also when its filter does not match, and opens the
+  full entry by itself when the part it writes needs it. You choose what is sent when the filter matches, a model can write the text, and the
+  activation preview and *Lore Usage* show what was sent and opened. Command `/set-lore-short-version`. Plugins:
+  `LorebookActivationService.formOf`, `GenerationProperties.SHORT_LOREBOOK_ENTRIES` and `OFFERED_LORE`; `ACTIVATED_LOREBOOK_ENTRIES` also has the
+  entries sent in short.
 - **Export to Markdown** in the export menu of a lorebook: one readable `.md` file with its entries and, if you want, its sub lorebooks.
   A content rating limit leaves out the lorebooks, entries and sections rated above it. Plugins: `LorebookService.exportToMarkdown`.
 - **Audiobook**: **DramaBox** in ComfyUI as a third speech engine (English only, strong emotions, LTX-2 Community License), for a whole

@@ -265,6 +265,7 @@ public class LoreUpdaterService {
         copy.setSections(sections);
         copy.setRating(entry.getRating());
         copy.setComment(entry.getComment());
+        copy.copyShortVersionFrom(entry);
         copy.setInsertionMode(entry.getInsertionMode());
         copy.setOrder(entry.getOrder());
         copy.setLorebook(entry.getLorebook());

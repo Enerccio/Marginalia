@@ -918,6 +918,15 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_AGENT_COMMAND_BUNDLES, "代理命令");
         setValue(M_L.LABEL_OFFERED, "提供");
         setValue(M_L.LABEL_EXPORT_TO_MARKDOWN, "导出到 Markdown");
+        setValue(M_L.LABEL_SHORT_VERSION, "简短版本");
+        setValue(M_L.LABEL_SHORT_VERSION_ON_MATCH, "过滤器匹配时");
+        setValue(M_L.LABEL_SEND_FULL_ENTRY, "发送完整条目");
+        setValue(M_L.LABEL_SEND_SHORT_VERSION, "发送简短版本");
+        setValue(M_L.LABEL_WRITE_WITH_MODEL, "让模型撰写");
+        setValue(M_L.LABEL_SHORT_VERSION_STILL_FITS, "仍然合适");
+        setValue(M_L.LABEL_SENT_AS, "发送形式");
+        setValue(M_L.LABEL_FULL_ENTRY, "完整条目");
+        setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "设置设定条目的简短版本");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1594,6 +1603,13 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_RENAMED_NOTICE, "%2$s 以前叫 %1$s。凡是提到 %1$s,指的都是 %2$s;请称其为 %2$s。");
         setValue(M_L.MSG_LOREBOOK_ABOVE_EXPORT_LIMIT, "世界书本身的分级高于此上限：没有可导出的内容。");
         setValue(M_L.MSG_BACKUP_EXTERNAL_FILES, "%s 个外部文件不在备份中，只包含其引用。在此安装中恢复本书时会找到它们。");
+        setValue(M_L.MSG_SHORT_VERSION_OUTDATED, "简短版本写好之后，条目已被修改。");
+        setValue(M_L.MSG_SHORT_VERSION_TOKENS, "%s，而不是 %s");
+        setValue(M_L.MSG_SHORT_VERSION_NO_CONTENT, "条目没有可以交给此模型的内容。");
+        setValue(M_L.MSG_LORE_USAGE_OPENED, "简短版本，模型已打开（%s 个 token）");
+        setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "简短版本 %d 次，打开 %d 次");
+        setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "“%s”以简短版本发送：%s。");
+        setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "已使用：简短版本，未找到过滤词");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1720,6 +1736,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_BOOK_AGENT_COMMANDS, "书籍的代理。默认包含所有命令。");
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "世界书的代理，它们没有故事。默认包含世界书的命令以及处理世界书的扩展的命令；请勾选它们无需故事也能使用的其他命令，例如名字生成器。");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "可写入文件的最高内容分级：分级高于它的子世界书、条目和段落会被略去。留空则全部导出。");
+        setValue(M_L.HELP_SHORT_VERSION, "模型收到的是这几行文字而不是整个条目，场景需要时可以打开完整条目。过滤器不匹配时也会发送，因此模型始终知道该条目存在。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");
@@ -1823,7 +1840,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SEARCH_LORE_RETURN, "包含 found 和命中的 JSON：世界书、条目、名称、匹配位置、片段");
         setValue(M_L.DESC_COMMAND_PREVIEW_TEXT_PARAM, "在其中查找条目过滤器的文本(相当于一轮的用户提示)");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION, "显示一次生成会为某段文字或某个部分使用哪些设定集条目,以及原因。");
-        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "说明对于一段文字,或对于与产生某个部分(按位置及可选的分支编号指定)相同的一轮,生成会把书的哪些设定集条目放入提示:条目的过滤器在该文字中查找;若是部分,则在由该部分保存的指令、场景、视角和在场人物渲染出的书的用户提示中查找。被使用的条目给出设定集编号、条目编号、名称和原因(CONSTANT:无过滤器;FILTER_MATCHED);未使用的条目也给出原因(DISABLED,与书的标签相关的 NEGATIVE_TAG 或 MISSING_TAG,FILTER_NOT_MATCHED)。同时返回将被插入的设定文本及其词元数。只读。选项按位置给出,顺序如列表所示。每一行还有它的 \"handle\"：它不会随增删而变化，修改书的命令使用的就是它。");
+        setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_LLM, "说明对于一段文字,或对于与产生某个部分(按位置及可选的分支编号指定)相同的一轮,生成会把书的哪些设定集条目放入提示:条目的过滤器在该文字中查找;若是部分,则在由该部分保存的指令、场景、视角和在场人物渲染出的书的用户提示中查找。被使用的条目给出设定集编号、条目编号、名称和原因(CONSTANT:无过滤器;FILTER_MATCHED);未使用的条目也给出原因(DISABLED,与书的标签相关的 NEGATIVE_TAG 或 MISSING_TAG,FILTER_NOT_MATCHED)。同时返回将被插入的设定文本及其词元数。只读。选项按位置给出,顺序如列表所示。每一行还有它的 \"handle\"：它不会随增删而变化，修改书的命令使用的就是它。有简短版本的条目在未找到过滤词时以简短版本发送:sentAs 为 FULL 或 SHORT。");
         setValue(M_L.DESC_COMMAND_PREVIEW_LORE_ACTIVATION_RETURN, "包含已使用和未使用条目(附原因)以及设定文本及其词元数的 JSON");
         setValue(M_L.DESC_COMMAND_OLD_PARAM, "要替换的文本，须与该部分中的完全一致，且恰好出现一次");
         setValue(M_L.DESC_COMMAND_NEW_PARAM, "用来替换的文本，留空则删除旧文本");
@@ -2148,5 +2165,10 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_LORE_SECTION_RATING_PARAM, "GENERAL、MATURE 或 EXPLICIT；留空则保持分级");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_POSITION_PARAM, "将段落放在此位置的段落之前（从 1 开始，在你能看到的段落中）");
         setValue(M_L.DESC_COMMAND_LORE_SECTION_NEW_NAME_PARAM, "段落的新名称");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION, "设置条目的简短版本，模型收到它而不是条目内容。参数：entry（handle）、text（留空：没有简短版本）、onMatch（FULL 或 SHORT）。");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM, "设置指定 handle 的条目的简短版本：用一到三句话说明它是谁或是什么。撰写故事的模型会收到它而不是内容，过滤器不匹配时也一样，并可在需要时打开内容。onMatch 表示过滤器匹配时发送什么：FULL（内容）或 SHORT。文本留空会关闭简短版本。修改了有简短版本的条目的内容之后，请重新撰写（get-lore-entry 会显示 shortVersion.outdated）。");
+        setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "包含更改后条目简短版本的 JSON");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "简短版本，几句话；留空则关闭");
+        setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL（过滤器匹配时发送内容）或 SHORT；留空则保持设置");
     }
 }

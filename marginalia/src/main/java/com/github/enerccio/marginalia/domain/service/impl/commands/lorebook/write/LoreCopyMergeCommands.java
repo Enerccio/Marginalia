@@ -222,6 +222,7 @@ public class LoreCopyMergeCommands extends LorebookWriteSupport {
         fields.setFromMessage(source.getFromMessage());
         fields.setToMessage(source.getToMessage());
         fields.setActivationCondition(source.getActivationCondition());
+        fields.copyShortVersionFrom(source);
         LorebookEntry copy = lorebookEntryService.create(target, fields).entry();
         if (source.getAttributes() != null && !source.getAttributes().isEmpty()) {
             // create takes the fields, not the data of the extensions

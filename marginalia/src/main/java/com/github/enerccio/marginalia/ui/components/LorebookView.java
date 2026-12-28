@@ -72,7 +72,9 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Configurable
@@ -797,13 +799,14 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         grid.setItemDetailsRenderer(new ComponentRenderer<>(this::createEntryDetailLayout));
     }
 
-    @PublicAPI(from = "1.13.0",
+    @PublicAPI(from = "1.13.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),
                     @APILocals(name = "sectionsBar", type = LoreSectionsBar.class),
                     @APILocals(name = "payloadField", type = TextAreaPopoverComponent.class),
                     @APILocals(name = "payloadTokensSpan", type = Span.class),
+                    @APILocals(name = "shortVersion", type = ShortVersionEditor.class),
                     @APILocals(name = "entryRatingSelect", type = ComboBox.class),
                     @APILocals(name = "settingsForm", type = FormLayout.class),
                     @APILocals(name = "filteringModeCombo", type = ComboBox.class),
@@ -841,6 +844,15 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
         Span payloadTokensSpan = createTokensSpan();
         payloadTokensSpan.setText(formatTokens(tokensOf(entry)));
 
+        ShortVersionEditor shortVersion = new ShortVersionEditor(entry, tokens, new ShortVersionEditor.Saver() {
+            @Override
+            public <T> boolean save(Function<LorebookEntry, T> getter, BiConsumer<LorebookEntry, T> setter, T value, boolean guarded) {
+                setter.accept(entry, value);
+                saveEntry(entry);
+                return true;
+            }
+        }).create();
+
         payloadField.addValueChangeListener(e -> {
             if (e.isFromClient()) {
                 // invalid templates are still saved (user may be in the middle of editing), generation uses them as plain text
@@ -851,6 +863,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
                 // the bar's copy gets what the entry holds now (an extension may keep the typed text elsewhere)
                 sectionsBar.setSelectedContent(LoreSectionsBar.textOf(entry, section));
                 payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
+                shortVersion.refreshState();
                 updateLorebookTokens();
             }
         });
@@ -863,6 +876,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
             entry.setSections(list.copy());
             saveEntry(entry);
             payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
+            shortVersion.refreshState();
             updateLorebookTokens();
         });
 
@@ -1016,7 +1030,7 @@ public class LorebookView extends VerticalLayout implements Restorable, LLMInter
 
         settingsForm.add(filteringModeCombo, filteringField, insertionModeCombo, entryRatingSelect, negativeTagCombo, activationContextCombo, activationPartsField, fromMessageField, toMessageField, activationSummariesCheckbox, preventRecursionCheckbox, recursionOnlyCheckbox);
 
-        detailsLayout.add(sectionsBar, payloadField, payloadTokensSpan, settingsForm, conditionField, commentField);
+        detailsLayout.add(sectionsBar, payloadField, payloadTokensSpan, shortVersion, settingsForm, conditionField, commentField);
         return detailsLayout;
     }
 

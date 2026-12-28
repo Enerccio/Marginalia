@@ -1038,6 +1038,12 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
         entryObj.addProperty("fromMessage", entry.getFromMessage());
         entryObj.addProperty("toMessage", entry.getToMessage());
         entryObj.addProperty("activationCondition", entry.getActivationCondition());
+        if (entry.getShortVersion() != null) {
+            entryObj.addProperty("shortVersion", entry.getShortVersion());
+            entryObj.addProperty("shortVersionEnabled", entry.isShortVersionEnabled());
+            entryObj.addProperty("shortVersionOnMatch", entry.isShortVersionOnMatch());
+            entryObj.addProperty("shortVersionBasis", entry.getShortVersionBasis());
+        }
         addAttributes(entryObj, entry);
         entryObj.add("tags", toJsonArray(tagRelationService.getTagsForObject(entry)));
         entryObj.add("negativeTags", toJsonArray(tagRelationService.getTagsForObject(entry, true)));
@@ -1120,6 +1126,10 @@ public class LorebookServiceImpl extends ExtendableServiceImpl<Lorebook, Loreboo
             if (entryObj.has("activationCondition") && !entryObj.get("activationCondition").isJsonNull()) {
                 entry.setActivationCondition(entryObj.get("activationCondition").getAsString());
             }
+            entry.setShortVersion(getString(entryObj, "shortVersion"));
+            entry.setShortVersionEnabled(getBoolean(entryObj, "shortVersionEnabled", false));
+            entry.setShortVersionOnMatch(getBoolean(entryObj, "shortVersionOnMatch", false));
+            entry.setShortVersionBasis(getString(entryObj, "shortVersionBasis"));
 
             entry = lorebookEntryService.save(entry);
             if (pairs != null && getString(entryObj, "uuid") != null) {

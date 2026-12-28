@@ -72,6 +72,8 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
@@ -1058,14 +1060,15 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         return row;
     }
 
-    @PublicAPI(from = "1.13.0",
+    @PublicAPI(from = "1.13.1",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "entry", type = LorebookEntry.class)},
             locals = {@APILocals(name = "detailsLayout", type = VerticalLayout.class),
                     @APILocals(name = "belowContent", type = List.class),
                     @APILocals(name = "sectionsBar", type = LoreSectionsBar.class),
                     @APILocals(name = "payloadField", type = TextAreaPopoverComponent.class),
-                    @APILocals(name = "payloadTokensSpan", type = Span.class)})
+                    @APILocals(name = "payloadTokensSpan", type = Span.class),
+                    @APILocals(name = "shortVersion", type = ShortVersionEditor.class)})
     public Component createEntryDetailLayout(LorebookEntry entry) {
         VerticalLayout detailsLayout = new VerticalLayout();
         detailsLayout.setWidthFull();
@@ -1126,6 +1129,16 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
         Span payloadTokensSpan = createTokensSpan();
         payloadTokensSpan.setText(formatTokens(tokensOf(entry)));
 
+        ShortVersionEditor shortVersion = new ShortVersionEditor(entry, new LorebookTokens(), new ShortVersionEditor.Saver() {
+            @Override
+            public <T> boolean save(Function<LorebookEntry, T> getter, BiConsumer<LorebookEntry, T> setter, T value, boolean guarded) {
+                setter.accept(entry, value);
+                saveEntry(entry);
+                return true;
+            }
+        }).create();
+        shortVersion.setReadOnly(lockedBy != null);
+
         payloadField.addValueChangeListener(e -> {
             if (e.isFromClient()) {
                 // invalid templates are still saved (user may be in the middle of editing), generation uses them as plain text
@@ -1136,6 +1149,7 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
                 // the bar's copy gets what the entry holds now (an extension may keep the typed text elsewhere)
                 sectionsBar.setSelectedContent(LoreSectionsBar.textOf(entry, section));
                 payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
+                shortVersion.refreshState();
                 updateLorebookTokens();
             }
         });
@@ -1148,10 +1162,11 @@ public class PhoneLorebookView extends VerticalLayout implements Restorable, LLM
             entry.setSections(list.copy());
             saveEntry(entry);
             payloadTokensSpan.setText(formatTokens(recountEntry(entry)));
+            shortVersion.refreshState();
             updateLorebookTokens();
         });
 
-        detailsLayout.add(sectionsBar, payloadField, payloadTokensSpan);
+        detailsLayout.add(sectionsBar, payloadField, payloadTokensSpan, shortVersion);
         belowContent.forEach(detailsLayout::add);
         return detailsLayout;
     }

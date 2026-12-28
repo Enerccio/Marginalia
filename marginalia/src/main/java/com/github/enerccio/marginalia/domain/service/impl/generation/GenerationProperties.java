@@ -61,10 +61,26 @@ public final class GenerationProperties {
     public static final String LOREBOOK_VERDICTS = "LOREBOOK_VERDICTS";
 
     /**
-     * {@code List<LorebookEntry>} entries that passed activation, available from
-     * {@link Events#PROCESS_ACTIVATED_ENTRIES}. Read back after the event, changes made by listeners are applied.
+     * {@code List<LorebookEntry>} entries that go into the prompt, available from
+     * {@link Events#PROCESS_ACTIVATED_ENTRIES}: the ones that passed activation and the ones that did not but give their
+     * short version ({@link #SHORT_LOREBOOK_ENTRIES} names all that go in short). Read back after the event, changes made by
+     * listeners are applied.
      */
     public static final String ACTIVATED_LOREBOOK_ENTRIES = "ACTIVATED_LOREBOOK_ENTRIES";
+
+    /**
+     * {@code Set<String>} the uuids of the entries in {@link #ACTIVATED_LOREBOOK_ENTRIES} that go in with their short version
+     * ({@code LorebookActivationService.formOf}), available from {@link Events#PROCESS_ACTIVATED_ENTRIES}. Read back after the
+     * event: without its uuid an entry gives its content.
+     */
+    public static final String SHORT_LOREBOOK_ENTRIES = "SHORT_LOREBOOK_ENTRIES";
+
+    /**
+     * {@code OfferedLore} the entries the prompt has in short and whose content the model can open with the function
+     * {@code open_lore}, available from {@link Events#AFTER_PROCESS_LOREBOOK}. Not set when there is none: the request then
+     * has no functions.
+     */
+    public static final String OFFERED_LORE = "OFFERED_LORE";
 
     /**
      * {@code List<LoreImage>} the images in the content of the entries the turn uses, in the order of the entries, set at

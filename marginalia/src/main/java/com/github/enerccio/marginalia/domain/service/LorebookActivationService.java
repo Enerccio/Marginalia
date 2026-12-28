@@ -44,6 +44,12 @@ import java.util.Map;
  * entries that were used is searched for the filters of the entries that were not, and the ones it matches are used too,
  * and their content is searched in turn, up to the scan depth times. Only the filters count, a constant entry is used in
  * the first pass already. An entry can opt out of being searched ({@code preventRecursion}).
+ * <p>
+ * An entry can have a short version ({@link LorebookEntry#hasShortVersion}). It changes no verdict, only what the prompt of a
+ * turn gets of the entry ({@link #formOf}): the short version stands in for the content of a constant entry, and is there
+ * when the filter does not match; the model opens the content when it needs it. The scan depth searches what the prompt
+ * gets: the short version of an entry that is used with it. Whoever renders entries without {@link #formOf} gets the content
+ * of the used ones.
  */
 public interface LorebookActivationService {
 
@@ -108,6 +114,30 @@ public interface LorebookActivationService {
         public boolean activated() {
             return reason.isActivated();
         }
+    }
+
+    /**
+     * What the prompt of a turn gets of an entry.
+     */
+    enum Form {
+        /** The content. */
+        FULL,
+        /** The short version; the model can open the content. */
+        SHORT,
+        /** Nothing. */
+        NONE
+    }
+
+    /**
+     * What the prompt of a turn gets of the entry with this verdict. A used entry gives its content, or its short version when
+     * nothing but that is asked for ({@link LorebookEntry#isShortWhenUsed}); an entry whose filter was not found gives its
+     * short version when it has one. Any other entry that is not used gives nothing.
+     */
+    static Form formOf(LorebookEntry entry, Verdict verdict) {
+        if (verdict.activated()) {
+            return entry.isShortWhenUsed() ? Form.SHORT : Form.FULL;
+        }
+        return verdict.reason().isScannable() && entry.hasShortVersion() ? Form.SHORT : Form.NONE;
     }
 
     /**
@@ -344,6 +374,12 @@ public interface LorebookActivationService {
      *              {@link #collectLorebooks(Lorebook, ContentRating)} already hold only the sections of their limit.
      */
     String renderPayload(LorebookEntry entry, LorebookTemplateData data, ContentRating limit);
+
+    /**
+     * The short version of the entry as the prompt gets it: a template like the content ({@link #renderPayload}). The caller
+     * puts the line that names the entry in front of it ({@code OfferedLore}).
+     */
+    String renderShortVersion(LorebookEntry entry, LorebookTemplateData data);
 
     /**
      * The lore block ({@code IN_LORE_BLOCK} entries) the turn that wrote the part would get from the lorebooks as they are

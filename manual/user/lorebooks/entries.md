@@ -64,6 +64,7 @@ The ⌄ button opens the details:
 | Field | |
 |---|---|
 | **Content** | The text that goes into the prompt. A [template](#templates-in-entries): it can use variables and macros. Can be split into [sections](#sections). |
+| **Short version** | A few lines the model gets instead of the content until it needs the whole entry, see [Short versions](#short-versions). |
 | **Filtering Mode** | **Keywords (any)**, **Keywords (all)**, **Text** or **Regex**, how *Filtering Text/Pattern* is matched. |
 | **Filtering Text/Pattern** | The filter, see [Filters](#filters). Empty means no filter. |
 | **Insertion Mode** | **In Lore Block** or **Before User Prompt**, see [Order and insertion](#order-and-insertion). |
@@ -105,6 +106,41 @@ The sections and the rating of the entry are edited in the details of the entry 
 ![The details of an entry with two sections: the second one, Diary, rated Mature, is open](../../images/lorebook-entry-inline-sections.png)
 
 ![An entry with a second section, rated Mature, in the edit dialog of the story editor](../../images/lorebook-entry-sections.png)
+
+## Short versions
+
+A filter saves tokens by leaving an entry out, but then the model does not know that the character or the place exists at all.
+With a **short version** it always knows: it gets a few lines instead of the entry, and opens the full entry by itself when the
+part it is about to write needs it.
+
+Tick **Short version** under the content and write one to three sentences: who or what it is, what must not be got wrong
+(whether a character is alive, who they are to the others), and what the full entry holds. For example:
+
+> Mara Venn, 41, harbour pilot of Saltmere, sister of Osric. Alive. The full entry has her looks, the way she speaks and her secret.
+
+- **Write with the model** drafts the text from the content with a model you choose. Read it, change it, then press **Use this
+  text**. Sections rated above the entry are not read for it, because whoever gets the entry gets the short version.
+- **When the filter matches** says what is sent then: **Send the full entry** (the default) or **Send the short version**.
+- Below the text you see how many tokens the short version takes and how many the content does.
+- When you change the content afterwards, a note says that the entry changed since the short version was written. Write it again, or
+  press **It still fits**.
+
+What the prompt of a part gets of an entry with a short version:
+
+| The entry | The prompt gets |
+|---|---|
+| Its filter matches | The full entry, or the short version if you chose so |
+| Its filter does not match | The short version |
+| Has no filter | The short version |
+| Is switched off, or excluded by its tags, its condition, its range of parts or its content rating | Nothing |
+
+The model opens entries with a function, so it needs a model that can call functions; the others write with the short versions. The function is
+offered only when the prompt has an entry in short, and a part of the context (at most a tenth) is kept free for what the model opens.
+A small model may forget to open entries it needs, or open too many: leave the short versions off for it.
+[**Lore Usage**](../books/story-editor.md#which-lore-entries-were-used) shows which entries were sent short and which the model opened.
+
+Short versions are for writing parts of the story. Annotating, redrafting, summaries, agents and extensions get the full text of the
+entries that are used.
 
 ## Activation
 
@@ -250,7 +286,8 @@ mentions the city. With a scan depth of `2`, the entry *Ostra* would in turn bri
 
 - Only **filters** count: an entry that is already used because it has no filter needs nothing, and an entry that is
   switched off, or excluded by its tags, is not brought in.
-- The content that is searched is the text of the entry as written, the templates in it are not run.
+- The content that is searched is the text of the entry as written, the templates in it are not run. Of an entry that is used with its
+  [short version](#short-versions), the short version is searched.
 - The **scan depth** of the lorebook the **book uses** counts for its own entries and for the entries of its sub lorebooks. A sub
   lorebook can have a depth of its own (**Scan depth as a sub lorebook** in its settings, empty: the one of the lorebook the book
   uses): its entries are then found by the content of others only in the passes up to that depth, `0` never. The passes that are made
@@ -274,6 +311,7 @@ of the lorebook and of its sub lorebooks, in the order they are used:
 - a green check mark for the entries that would be used and a gray mark for the others;
 - the lorebook of the entry, its **Order**, the **Pass** (empty for the entries the text activated, `1`, `2`... for the entries
   brought in by [other entries](#entries-brought-in-by-other-entries));
+- **Sent as**: the full entry or its [short version](#short-versions) (also for an entry whose filter was not found);
 - the **Reason**: no filter, filter found in the text, filter found in the content of another entry (with the filter and the
   entry), or why not: switched off, the part is outside its range, a negative tag of the book, the book lacks a tag of the entry, the condition is false or could not be decided, the filter was not found.
 
@@ -340,6 +378,7 @@ used as plain text, without processing the template.
 - One entry per character, place or concept, so each can be activated on its own.
 - Use always-active entries for the core of the world, filters for the cast and places, and tags to share a lorebook
   between books.
+- Give long entries of important characters a [short version](#short-versions), so the model never forgets that they exist.
 - Check what was activated with **Show Prompt** on a generated part, or try a text before you write with
   [Preview activation](#preview-activation).
 - Use the scan depth sparingly: one pass is enough for most books, and every pass can bring in more lore than you wanted.

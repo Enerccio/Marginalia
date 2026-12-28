@@ -7,6 +7,7 @@ import com.github.enerccio.marginalia.domain.collections.InsertionMode;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
 import com.github.enerccio.llm.commons.domain.model.impl.Tag;
+import com.github.enerccio.marginalia.domain.service.LorebookActivationService.Form;
 import com.github.enerccio.marginalia.domain.service.LorebookEntryService;
 import com.github.enerccio.llm.commons.domain.service.command.CommandContext;
 import com.github.enerccio.marginalia.domain.traits.*;
@@ -18,7 +19,8 @@ import java.util.List;
  * {@code /create-lore-entry name payload [lorebook [comment [enabled [order [keys [filteringMode [insertionMode [tags]]]]]]]]]},
  * {@code /update-lore-entry entry [name [payload ...]]}, {@code /delete-lore-entry entry}, {@code /move-lore-entry entry lorebook},
  * {@code /set-lore-entry-tags entry [add [remove [addNegative [removeNegative]]]]},
- * {@code /set-lore-entry-activation entry [preventRecursion [recursionOnly [activationContext [activationParts [activationSummaries [fromMessage [toMessage [condition]]]]]]]]}: the commands that change the entries of the lorebooks
+ * {@code /set-lore-entry-activation entry [preventRecursion [recursionOnly [activationContext [activationParts [activationSummaries [fromMessage [toMessage [condition]]]]]]]]},
+ * {@code /set-lore-short-version entry text [onMatch]}: the commands that change the entries of the lorebooks
  * of the book. Entries and lorebooks are given by their handles, see {@link LorebookWriteSupport}.
  */
 public class LoreEntryWriteCommands extends LorebookWriteSupport {
@@ -29,6 +31,7 @@ public class LoreEntryWriteCommands extends LorebookWriteSupport {
     static final String MOVE_LORE_ENTRY = "move-lore-entry";
     static final String SET_LORE_ENTRY_TAGS = "set-lore-entry-tags";
     static final String SET_LORE_ENTRY_ACTIVATION = "set-lore-entry-activation";
+    static final String SET_LORE_SHORT_VERSION = "set-lore-short-version";
 
     @Command(commandName = CREATE_LORE_ENTRY,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
@@ -746,6 +749,67 @@ public class LoreEntryWriteCommands extends LorebookWriteSupport {
             returns = M_L.DESC_COMMAND_SET_LORE_ENTRY_ACTIVATION_RETURN)
     public void setLoreEntryActivationCondition(CommandContext context) throws Exception {
         setLoreEntryActivation(context, ref(context, "entry"), context.get("preventRecursion", String.class), context.get("recursionOnly", String.class), context.get("activationContext", String.class), context.get("activationParts", String.class), context.get("activationSummaries", String.class), context.get("fromMessage", String.class), context.get("toMessage", String.class), context.get("condition", String.class));
+    }
+
+    @Command(commandName = SET_LORE_SHORT_VERSION,
+            dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
+            signature = @CommandParameterSignature({
+                    @CommandParameter(name = "entry", type = String.class),
+                    @CommandParameter(name = "text", type = String.class)}),
+            returns = @CommandReturn(name = "result", type = String.class))
+    @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION,
+            description = M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION,
+            llmDescription = M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM,
+            parameters = {@MarginaliaParameterText(name = "entry", description = M_L.DESC_COMMAND_LORE_ENTRY_HANDLE_PARAM),
+                    @MarginaliaParameterText(name = "text", description = M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM)},
+            returns = M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN)
+    public void setLoreShortVersionText(CommandContext context) throws Exception {
+        setLoreShortVersion(context, ref(context, "entry"), context.get("text", String.class), null);
+    }
+
+    @Command(commandName = SET_LORE_SHORT_VERSION,
+            dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
+            signature = @CommandParameterSignature({
+                    @CommandParameter(name = "entry", type = String.class),
+                    @CommandParameter(name = "text", type = String.class),
+                    @CommandParameter(name = "onMatch", type = String.class)}),
+            returns = @CommandReturn(name = "result", type = String.class))
+    @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION,
+            description = M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION,
+            llmDescription = M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_LLM,
+            parameters = {@MarginaliaParameterText(name = "entry", description = M_L.DESC_COMMAND_LORE_ENTRY_HANDLE_PARAM),
+                    @MarginaliaParameterText(name = "text", description = M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM),
+                    @MarginaliaParameterText(name = "onMatch", description = M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM)},
+            returns = M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN)
+    public void setLoreShortVersionOnMatch(CommandContext context) throws Exception {
+        setLoreShortVersion(context, ref(context, "entry"), context.get("text", String.class), context.get("onMatch", String.class));
+    }
+
+    private void setLoreShortVersion(CommandContext context, String handle, String text, String onMatch) throws Exception {
+        Lore lore = new Lore(new Book(context));
+        LorebookEntry entry = entry(lore, handle).entry();
+        if (given(onMatch)) {
+            Form form = mode(Form.class, onMatch);
+            if (form == Form.NONE) {
+                throw new IllegalArgumentException(String.format(loc.getValue(M_L.ERROR_COMMAND_UNKNOWN_MODE), onMatch, List.of(Form.FULL, Form.SHORT)));
+            }
+            entry.setShortVersionOnMatch(form == Form.SHORT);
+        }
+        if (text == null || text.isBlank()) {
+            // the text stays in the entry, the author can switch it on again
+            entry.setShortVersionEnabled(false);
+        } else {
+            entry.writeShortVersion(text.strip());
+            entry.setShortVersionEnabled(true);
+        }
+        LorebookEntryService.EntrySaved saved = lorebookEntryService.update(entry);
+        JsonObject result = new JsonObject();
+        result.addProperty("handle", handle);
+        result.addProperty("name", entry.getName());
+        addShortVersion(result, entry);
+        result.add("problems", problems(saved.problems()));
+        changed();
+        answer(context, result);
     }
 
     private void setLoreEntryActivation(CommandContext context, String handle, String preventRecursion, String recursionOnly,

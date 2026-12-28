@@ -6,6 +6,7 @@ import com.github.enerccio.marginalia.domain.components.LoreUsage;
 import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import com.github.enerccio.marginalia.domain.model.impl.LorebookEntry;
+import com.github.enerccio.llm.commons.domain.components.TokenLimits;
 import com.github.enerccio.llm.commons.domain.model.impl.Tag;
 import com.github.enerccio.llm.commons.domain.service.InferenceService;
 import com.github.enerccio.marginalia.domain.service.LoreImages;
@@ -15,6 +16,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.*;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LoreImage;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.LorebookEntryVerdict;
+import com.github.enerccio.marginalia.domain.service.impl.generation.dto.OfferedLore;
 import com.github.enerccio.marginalia.domain.service.impl.generation.dto.PrePromptData;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
 import org.apache.commons.lang3.StringUtils;
@@ -22,13 +24,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.IdentityHashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class ProcessLorebookStep extends GenerationStepBase {
     private static final Logger log = LoggerFactory.getLogger(ProcessLorebookStep.class);
+
+    /** The part of the room for the prompt that is kept free at most for the entries the model opens: 1 / this. */
+    private static final int OFFERED_SHARE = 10;
 
     @Autowired
     private LorebookActivationService activationService;
@@ -72,10 +75,13 @@ public class ProcessLorebookStep extends GenerationStepBase {
                             next.returnFromEvent();
                         });
                     }, () -> scanContent(scan, 1, scan.activated(), () -> {
-                        List<LorebookEntry> activatedEntries = scan.activatedInOrder();
+                        List<LorebookEntry> activatedEntries = scan.inPrompt();
+                        controller.getProperties().put(GenerationProperties.SHORT_LOREBOOK_ENTRIES, scan.inShort());
                         controller.getProperties().put(GenerationProperties.ACTIVATED_LOREBOOK_ENTRIES, activatedEntries);
                         controller.emitEvent(Events.PROCESS_ACTIVATED_ENTRIES, () -> {
                             List<LorebookEntry> finalActivatedEntries = (List<LorebookEntry>) controller.getProperties().get(GenerationProperties.ACTIVATED_LOREBOOK_ENTRIES);
+                            Set<String> shortEntries = (Set<String>) controller.getProperties().getOrDefault(GenerationProperties.SHORT_LOREBOOK_ENTRIES, Set.of());
+                            OfferedLore offered = new OfferedLore();
                             // one template data (and so one context) for all entries - variables set in an entry
                             // are visible in the following ones
                             LorebookTemplateData templateData = createTemplateData(controller);
@@ -91,10 +97,12 @@ public class ProcessLorebookStep extends GenerationStepBase {
                             Map<String, LLMAttachment> attachments = new LinkedHashMap<>();
                             long imageTokens = 0;
                             for (LorebookEntry entry : finalActivatedEntries) {
-                                String payload = activationService.renderPayload(entry, templateData, contentGate.limitOf(controller.getAi()));
+                                boolean brief = shortEntries.contains(entry.getUuid()) && entry.hasShortVersion();
+                                String payload = brief ? shortVersion(controller, entry, templateData, offered, inferenceService)
+                                        : activationService.renderPayload(entry, templateData, contentGate.limitOf(controller.getAi()));
                                 long entryImageTokens = 0;
                                 if (images) {
-                                    for (LoreImages.Reference reference : LoreImages.references(entry.getText(null))) {
+                                    for (LoreImages.Reference reference : LoreImages.references(brief ? entry.getShortVersion() : entry.getText(null))) {
                                         LoreImage image = new LoreImage(entry.getName(), reference.caption(), reference.uuid(), entry.getInsertionMode());
                                         loreImages.add(image);
                                         if (!attachments.containsKey(image.resource())) {
@@ -107,11 +115,11 @@ public class ProcessLorebookStep extends GenerationStepBase {
                                 imageTokens += entryImageTokens;
                                 if (StringUtils.isBlank(payload)) {
                                     if (entryImageTokens > 0) {
-                                        usage.add(entry.getUuid(), entryImageTokens, scan.depthOf(entry));
+                                        usage.add(entry.getUuid(), entryImageTokens, scan.depthOf(entry), brief);
                                     }
                                     continue;
                                 }
-                                usage.add(entry.getUuid(), inferenceService.countTokens(payload) + entryImageTokens, scan.depthOf(entry));
+                                usage.add(entry.getUuid(), inferenceService.countTokens(payload) + entryImageTokens, scan.depthOf(entry), brief);
                                 if (entry.getInsertionMode() == InsertionMode.IN_LORE_BLOCK) {
                                     builder.append(payload);
                                     builder.append("\n\n");
@@ -119,6 +127,13 @@ public class ProcessLorebookStep extends GenerationStepBase {
                                     builderUserPrompt.append(payload);
                                     builderUserPrompt.append("\n\n");
                                 }
+                            }
+                            if (!offered.isEmpty()) {
+                                controller.getProperties().put(GenerationProperties.OFFERED_LORE, offered);
+                                // room for what the model opens, but the story keeps most of the prompt
+                                long most = TokenLimits.promptTokens(controller.getAi(), controller.getProtocol()) / OFFERED_SHARE;
+                                PrePromptData data = controller.getPrePromptData();
+                                data.setReservedTokens(data.getReservedTokens() + Math.min(offered.totalTokens(), Math.max(0, most)));
                             }
                             String lorebookContent = builder.toString().trim();
                             String lorebookUserContent = builderUserPrompt.toString().trim();
@@ -143,6 +158,21 @@ public class ProcessLorebookStep extends GenerationStepBase {
                 controller.emitEvent(Events.AFTER_PROCESS_LOREBOOK, controller::next);
             }
         });
+    }
+
+    /**
+     * The short version of the entry for the prompt; its content, rendered with the variables as they are here, goes to the
+     * {@code offered} ones. An entry without a content is only its short version.
+     */
+    private String shortVersion(GenerationController controller, LorebookEntry entry, LorebookTemplateData templateData, OfferedLore offered,
+                                InferenceService inferenceService) throws Exception {
+        String full = activationService.renderPayload(entry, templateData.fork(), contentGate.limitOf(controller.getAi()));
+        String brief = StringUtils.trimToEmpty(activationService.renderShortVersion(entry, templateData));
+        if (brief.isEmpty() || StringUtils.isBlank(full)) {
+            return brief;
+        }
+        OfferedLore.Offer offer = offered.offer(entry.getUuid(), entry.getName(), full.strip(), inferenceService.countTokens(full));
+        return OfferedLore.block(offer.label(), brief);
     }
 
     /**
@@ -289,8 +319,20 @@ public class ProcessLorebookStep extends GenerationStepBase {
             return entries.stream().filter(entry -> verdictOf(entry).activated()).toList();
         }
 
-        List<LorebookEntry> activatedInOrder() {
-            return new java.util.ArrayList<>(activated());
+        /** The entries that give something to the prompt, in their order. */
+        List<LorebookEntry> inPrompt() {
+            return entries.stream().filter(entry -> formOf(entry) != LorebookActivationService.Form.NONE)
+                    .collect(Collectors.toCollection(ArrayList::new));
+        }
+
+        /** The uuids of the entries that give their short version. */
+        Set<String> inShort() {
+            return entries.stream().filter(entry -> formOf(entry) == LorebookActivationService.Form.SHORT).map(LorebookEntry::getUuid)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+        }
+
+        private LorebookActivationService.Form formOf(LorebookEntry entry) {
+            return LorebookActivationService.formOf(entry, verdictOf(entry));
         }
     }
 

@@ -143,9 +143,14 @@ public class LorebookReplaceServiceImpl implements LorebookReplaceService {
                 skipped++;
                 continue;
             }
+            // the same words are replaced in both texts: a short version that fitted the content still does
+            boolean fits = !entry.isShortVersionOutdated();
             EntityTextSearch.apply(entry, change.fields());
             for (SectionChange section : change.sections()) {
                 entry.getSections().get(section.index()).setContent(section.newText());
+            }
+            if (fits) {
+                entry.confirmShortVersion();
             }
             lorebookEntryService.save(entry);
             changed++;
