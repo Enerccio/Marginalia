@@ -141,8 +141,7 @@
     /* the popover sizes itself to the content, a width alone is not kept */
     min-width: min(22em, 80vw);
     max-width: 80vw;
-    max-height: 70vh;
-    overflow-y: auto;
+    /* no height and no scroll of its own: the popover scrolls when the settings are longer than the page */
 }
 
 .state-tracker-settings > * {

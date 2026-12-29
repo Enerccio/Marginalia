@@ -183,8 +183,7 @@
 .story-tracker-settings {
     width: 20em;
     max-width: 80vw;
-    max-height: 75vh;
-    overflow-y: auto;
+    /* no height and no scroll of its own: the popover scrolls when the settings are longer than the page */
 }
 
 /* The review on a phone (the dialog is as wide as the screen): the tick and the label share a line, the body uses the whole width */

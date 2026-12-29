@@ -177,9 +177,7 @@
     gap: var(--lumo-space-s);
     width: 22em;
     max-width: 80vw;
-    /* the list of settings is longer than a phone screen */
-    max-height: 70vh;
-    overflow-y: auto;
+    /* no height and no scroll of its own: the popover scrolls when the settings are longer than the page */
 }
 
 /* the list scrolls: its fields keep their height (the separators would be squeezed to a line) */
