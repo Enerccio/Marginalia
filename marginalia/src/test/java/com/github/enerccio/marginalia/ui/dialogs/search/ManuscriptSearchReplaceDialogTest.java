@@ -172,6 +172,11 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         return ((HierarchicalDataProvider) grid.getDataProvider()).getChildCount(new HierarchicalQuery(null, null));
     }
 
+    /** The search is over. The state is set before the buttons are enabled (a page would hold the lock meanwhile): waits for both. */
+    private static void awaitPrepared(ManuscriptSearchReplaceDialog dialog) throws InterruptedException {
+        await(() -> dialog.getState() == State.PREPARED && button(dialog, "Replace").isEnabled());
+    }
+
     private static void await(BooleanSupplier condition) throws InterruptedException {
         for (int i = 0; i < 500 && !condition.getAsBoolean(); i++) {
             Thread.sleep(20);
@@ -214,7 +219,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         // the search locks and unlocks the inputs, the box stays locked while the regex is on
         field(dialog, "Search for").setValue("John");
         button(dialog, "Search").click();
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
         button(dialog, "Search again").click();
         assertThat(checkbox(dialog, "Search by regex").isEnabled()).isTrue();
         assertThat(checkbox(dialog, "Case sensitive").isEnabled()).isFalse();
@@ -233,7 +238,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Replace with").setValue("Jon");
 
         button(dialog, "Search").click();
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
 
         assertThat(roots(dialog)).isEqualTo(4);
         assertThat(checkbox(dialog, "Case sensitive").isEnabled()).isFalse();
@@ -251,7 +256,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Replace with").setValue("Jon");
 
         pressEnter(field(dialog, "Replace with"));
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
 
         assertThat(roots(dialog)).isEqualTo(3);
         // the inputs are locked now, Enter does not start over
@@ -289,8 +294,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Replace with").setValue("Jon");
 
         button(dialog, "Search").click();
-        // the state is set before the buttons are enabled, wait for both
-        await(() -> dialog.getState() == State.PREPARED && button(dialog, "Replace").isEnabled());
+        awaitPrepared(dialog);
 
         // two parts and the summary of the active branch
         assertThat(roots(dialog)).isEqualTo(3);
@@ -341,7 +345,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Search for").setValue("John");
         field(dialog, "Replace with").setValue("Jon");
         button(dialog, "Search").click();
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
         assertThat(roots(dialog)).isEqualTo(4);
 
         button(dialog, "Replace").click();
@@ -367,7 +371,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Search for").setValue("John");
         field(dialog, "Replace with").setValue("Jon");
         button(dialog, "Search").click();
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
         // only the summary of m3
         assertThat(roots(dialog)).isEqualTo(1);
 
@@ -387,7 +391,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Search for").setValue("Anna");
         field(dialog, "Replace with").setValue("Ann");
         button(dialog, "Search").click();
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
 
         button(dialog, "Replace").click();
         await(() -> replaced.get() == 1);
@@ -406,7 +410,7 @@ class ManuscriptSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Search for").setValue("Anna");
         field(dialog, "Replace with").setValue("Ann");
         button(dialog, "Search").click();
-        await(() -> dialog.getState() == State.PREPARED);
+        awaitPrepared(dialog);
 
         button(dialog, "Replace").click();
 

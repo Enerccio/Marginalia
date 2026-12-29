@@ -102,6 +102,11 @@ class LorebookSearchReplaceDialogTest extends MarginaliaTestBase {
                 .filter(b -> label.equals(b.getLabel())).findFirst().orElseThrow();
     }
 
+    /** The search is over. The state is set before the buttons are enabled (a page would hold the lock meanwhile): waits for both. */
+    private static void awaitPrepared(LorebookSearchReplaceDialog dialog) throws InterruptedException {
+        await(() -> dialog.getState() == State.PREPARED && button(dialog, "Replace").isEnabled());
+    }
+
     private static void await(BooleanSupplier condition) throws InterruptedException {
         for (int i = 0; i < 500 && !condition.getAsBoolean(); i++) {
             Thread.sleep(20);
@@ -119,8 +124,7 @@ class LorebookSearchReplaceDialogTest extends MarginaliaTestBase {
         field(dialog, "Replace with").setValue("Ron");
 
         button(dialog, "Search").click();
-        // the state is set before the buttons are enabled, wait for both
-        await(() -> dialog.getState() == State.PREPARED && button(dialog, "Replace").isEnabled());
+        awaitPrepared(dialog);
 
         assertThat(button(dialog, "Replace").isEnabled()).isTrue();
         assertThat(entryService.find(harry.getId()).getName()).isEqualTo("Harry");
