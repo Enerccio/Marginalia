@@ -9,7 +9,7 @@ covers:
   - marginalia/plugins/image-generator/src/main/java/com/github/enerccio/marginalia/extensions/imagegenerator
   - marginalia/plugins/audiobook/src/main/java/com/github/enerccio/marginalia/extensions/audiobook
   - marginalia/libs/http-hooks
-verified: 305b0b87f
+verified: 59d246414
 ---
 
 # GPU locks

@@ -9,7 +9,7 @@ covers:
   - Dockerfile
   - .github/workflows/server.yml
   - .github/workflows/desktop.yml
-verified: 305b0b87f
+verified: 59d246414
 ---
 
 # Libraries for plugins
