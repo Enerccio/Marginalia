@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Character Tracker**: **Import characters from lore with AI** shows the reasoning of the model.
 - **Agents** can change only the scene setting, point of view or present characters of a part (`set-part-fields`) without giving its
   instructions. The same for `set-book-info` without the name, `set-book-prompts` without the master template and `update-planned-scene`
   without the title.

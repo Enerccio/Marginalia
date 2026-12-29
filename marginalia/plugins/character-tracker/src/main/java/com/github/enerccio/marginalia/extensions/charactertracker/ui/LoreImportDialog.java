@@ -20,6 +20,7 @@ import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.ui.widgets.ModelProtocolPicker;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.ScrollPanel;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.extensions.charactertracker.lore.ExtractedCastWithRelations;
@@ -33,11 +34,13 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.markdown.Markdown;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -81,6 +84,8 @@ public class LoreImportDialog extends Dialog {
     private final Button readButton = new Button();
     private final ProgressBar progress = new ProgressBar();
     private final Span status = new Span();
+    private final Markdown reasoningMarkdown = new Markdown();
+    private final Details reasoningDetails = new Details();
     private final Div errors = new Div();
     private final Span summary = new Span();
     private final Grid<CharacterCandidate> characterGrid = new Grid<>();
@@ -92,6 +97,12 @@ public class LoreImportDialog extends Dialog {
     private volatile boolean working;
     /** Counts the requests: the callbacks of a request that was stopped (or of an earlier run) are dead. */
     private volatile int requestId;
+    /** What the model thought in the requests of the run before the current one, each under its heading. */
+    private String earlierReasoning = "";
+    /** The heading of the current request over its reasoning. */
+    private String reasoningHeading = "";
+    /** What the model thinks in the current request, written by the thread of the stream. */
+    private StringBuffer reasoning = new StringBuffer();
     private Findings findings;
     private List<List<LoreText>> parts = List.of();
     private int part;
@@ -158,6 +169,13 @@ public class LoreImportDialog extends Dialog {
 
         progress.setVisible(false);
         status.addClassNames(CssStyles.TEXT_S, CssStyles.TEXT_SECONDARY);
+        // a box of its own: a long reasoning does not push what was found out of sight
+        ScrollPanel reasoningScroll = new ScrollPanel(reasoningMarkdown);
+        reasoningScroll.setHeight("25vh");
+        reasoningDetails.setSummaryText(loc.getValue(M_L.LABEL_REASONING));
+        reasoningDetails.add(reasoningScroll);
+        reasoningDetails.setWidthFull();
+        reasoningDetails.setVisible(false);
         errors.addClassNames(CssStyles.TEXT_S, CssStyles.TEXT_ERROR, CssStyles.PRE_WRAP);
         errors.setVisible(false);
         summary.addClassNames(CssStyles.TEXT_S);
@@ -188,7 +206,7 @@ public class LoreImportDialog extends Dialog {
         relationGrid.addSelectionListener(_ -> updateImportButton());
 
         VerticalLayout content = new VerticalLayout(modelPicker, relationsBox, instructions, info, promptHint, readButton,
-                progress, status, errors, summary, characterGrid, relationGrid);
+                progress, status, reasoningDetails, errors, summary, characterGrid, relationGrid);
         content.setPadding(false);
         content.getThemeList().add("spacing-s");
         add(content);
@@ -283,6 +301,10 @@ public class LoreImportDialog extends Dialog {
         }
         findings = new Findings();
         part = 0;
+        earlierReasoning = "";
+        reasoning = new StringBuffer();
+        showReasoning();
+        reasoningDetails.setOpened(true);
         errors.setText("");
         errors.setVisible(false);
         summary.setText("");
@@ -314,6 +336,10 @@ public class LoreImportDialog extends Dialog {
                 parts.stream().mapToInt(List::size).sum());
         status.setText(where + " · " + T.localized(THINKING));
         progress.setValue((double) part / parts.size());
+        earlierReasoning = reasoningSoFar();
+        reasoningHeading = parts.size() > 1 ? "**" + where + "**\n\n" : "";
+        StringBuffer thought = new StringBuffer();
+        reasoning = thought;
 
         AI ai = modelPicker.getAi();
         Protocol protocol = modelPicker.getProtocol();
@@ -328,14 +354,27 @@ public class LoreImportDialog extends Dialog {
             InferenceService.InferenceAsyncCallback callback = new InferenceService.InferenceAsyncCallback() {
                 private final StringBuilder answer = new StringBuilder();
                 private long lastPreview;
+                private long lastReasoning;
 
                 @Override
                 public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String text) {
-                    if (chunkType != InferenceService.ChunkType.REASONING) {
-                        answer.append(text);
-                    }
                     long now = System.currentTimeMillis();
-                    if (chunkType != InferenceService.ChunkType.REASONING && now - lastPreview > PREVIEW_MILLIS) {
+                    if (chunkType == InferenceService.ChunkType.REASONING) {
+                        thought.append(text);
+                        if (now - lastReasoning > PREVIEW_MILLIS) {
+                            lastReasoning = now;
+                            ui.access(() -> {
+                                if (id == requestId) {
+                                    showReasoning();
+                                }
+                                UIPushGuard.push(ui);
+                            });
+                        }
+                        controller.continueInference();
+                        return;
+                    }
+                    answer.append(text);
+                    if (now - lastPreview > PREVIEW_MILLIS) {
                         lastPreview = now;
                         int count = written(answer.toString(), relations);
                         ui.access(() -> {
@@ -402,6 +441,20 @@ public class LoreImportDialog extends Dialog {
         }
     }
 
+    /** The reasoning of the run, all its requests. */
+    private String reasoningSoFar() {
+        if (StringUtils.isBlank(reasoning)) {
+            return earlierReasoning;
+        }
+        return (earlierReasoning.isEmpty() ? "" : earlierReasoning + "\n\n") + reasoningHeading + reasoning.toString().strip();
+    }
+
+    private void showReasoning() {
+        String text = reasoningSoFar();
+        reasoningMarkdown.setContent(text);
+        reasoningDetails.setVisible(!text.isEmpty());
+    }
+
     /** The characters an answer that is still being written has so far. */
     private static int written(String answer, boolean relations) {
         try {
@@ -417,6 +470,7 @@ public class LoreImportDialog extends Dialog {
         if (!working) {
             return;
         }
+        showReasoning();
         try {
             findings.add(LoreCharacterImport.read(answer, relations));
         } catch (Exception e) {
@@ -442,6 +496,9 @@ public class LoreImportDialog extends Dialog {
     /** Shows what was found for review, everything checked. */
     private void showFindings() {
         updateControls();
+        showReasoning();
+        // the room is for the findings now, the reasoning can be opened again
+        reasoningDetails.setOpened(false);
         if (findings == null) {
             return;
         }

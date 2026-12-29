@@ -66,7 +66,10 @@ const reviewThreadMoreRule = {
 const loreCastRule = {
   name: 'character-lore-import',
   when: ctx => ctx.text.includes('You read the lorebook of a story'),
-  reply: ctx => JSON.stringify(ctx.text.includes('"relationships" is the list') ? loreCast : { characters: loreCast.characters }),
+  reply: ctx => ({
+    reply: JSON.stringify(ctx.text.includes('"relationships" is the list') ? loreCast : { characters: loreCast.characters }),
+    reasoning: 'The entries about people come first, then the ones about places that mention somebody. A character that is only named in passing has no entry of its own, but still belongs in the cast.',
+  }),
 };
 
 const reviewRule = {

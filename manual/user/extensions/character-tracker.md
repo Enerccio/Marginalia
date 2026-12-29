@@ -193,6 +193,9 @@ ones found so far, so the model uses the same names and does not list a characte
 runs and how many characters the model has written; the button turns into **Stop**, which ends the import and keeps
 what was found until then. A request that fails or whose answer can't be read is reported under the button.
 
+When the model sends its reasoning, **Reasoning** shows it while it is written, of every request of the import. It closes when
+the results are there; open it again to read why the model listed what it did.
+
 Then the dialog lists what it found, everything checked:
 
 - **Characters**: the new ones (*New*) and the ones you already have whose tagline or note is still empty, or whose color is
