@@ -196,6 +196,30 @@ class AgentSubagentsTest extends AgentTestBase {
     }
 
     @Test
+    void aSubagentGetsItsThinkingBackBetweenItsToolCalls() throws Exception {
+        Agent agent = agentWith(1);
+        var ai = (com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible) aiService.find(
+                agentService.resolveProfile(agent.getMainProfile()).ai());
+        ai.setReasoningPassthrough(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough.TOOL_CALLS);
+        aiService.save(ai);
+        llm.respondWith(request -> {
+            if (isSub(request)) {
+                return request.getMessages("tool").isEmpty()
+                        ? MockLLMResponse.toolCall("get-book-info", "{}").withReasoning("I will read the book first.")
+                        : MockLLMResponse.text("No parts.");
+            }
+            return request.getMessages("tool").isEmpty() ? MockLLMResponse.toolCall("spawn_agent", "{\"task\":\"Count the parts.\"}")
+                    : MockLLMResponse.toolCall("finish", "{\"summary\":\"done\"}");
+        });
+
+        AgentRun run = await(startRun(agent));
+
+        assertThat(run.getStatus()).isEqualTo(AgentRunStatus.DONE);
+        MockLLMRequest second = llm.getCompletionRequests().stream().filter(AgentSubagentsTest::isSub).toList().getLast();
+        assertThat(second.getBody().getAsJsonArray("messages").toString()).contains("\"reasoning_content\":\"I will read the book first.\"");
+    }
+
+    @Test
     void withMoreTheCallReturnsAtOnceAndTheAnswerIsAwaited() throws Exception {
         Agent agent = agentWith(3);
         script("Found three parts.",

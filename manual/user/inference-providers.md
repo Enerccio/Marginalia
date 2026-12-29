@@ -178,7 +178,7 @@ earlier message, in the next request:
 | **Between tool calls** | Only while the tool calls of one answer go on: the model that called a tool gets its own thinking back with the result. A new message of yours starts without the old thinking. This is what Google asks for Gemma 4 (*thoughts must not be removed between the function calls*, but removed between turns). |
 | **Always** | Also with the earlier answers that have thinking, where the chat keeps it (the plot wizard of the Arc Outline does). A server whose template drops old thinking by itself, like the one of Gemma 4, ignores it. |
 
-It applies to the tool loop (the plot wizard, the generators that use tools) and to agents: an agent gets the thinking of
+It applies to the tool loop (the plot wizard, the generators that use tools) and to agents and their sub-agents: an agent gets the thinking of
 its earlier rounds back as long as the tool calls of one turn go on (the thinking is kept with the message in the
 console, not in the stored message). The server has to take the field: llama.cpp does (it reads
 `reasoning_content`, not `reasoning`), also behind LiteLLM; a provider that rejects unknown message fields fails, then

@@ -2991,6 +2991,7 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             List<LLMChatMessage> payload = new ArrayList<>();
             payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system.toString()));
             payload.addAll(coalesced(conversation));
+            markCurrentTurn(payload, true);
             return payload;
         }
 

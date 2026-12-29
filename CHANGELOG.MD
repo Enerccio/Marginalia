@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Stopped generations**: ending a request while its answer arrives always gives the connection to the model back, and the **Prompt
+  History** shows it as cancelled with the text and the reasoning that came.
+- **Sub-agents** get their thinking back between their tool calls when the provider is set to **Send the thinking back** *Between tool calls*.
 - **Character Tracker**: **Import characters from lore with AI** shows the reasoning of the model.
 - **Agents** can change only the scene setting, point of view or present characters of a part (`set-part-fields`) without giving its
   instructions. The same for `set-book-info` without the name, `set-book-prompts` without the master template and `update-planned-scene`

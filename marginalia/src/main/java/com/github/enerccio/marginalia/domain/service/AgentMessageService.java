@@ -6,6 +6,7 @@ import com.github.enerccio.marginalia.domain.model.impl.AgentMessage;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.repository.AgentMessageRepository;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 
 import java.util.List;
 
@@ -38,10 +39,16 @@ public interface AgentMessageService extends ExtendableService<AgentMessage, Age
         }
 
         /**
-         * The messages the sub-agent is sent: what it said and was told, not how it ended.
+         * The messages the sub-agent is sent: what it said (with its thinking, for an AI that is sent it back) and was told, not how it ended.
          */
         public List<LLMChatMessage> conversation() {
-            return rows.stream().filter(row -> row.getThreadEnd() == null && !row.isRewound()).map(AgentMessage::toChatMessage).toList();
+            return rows.stream().filter(row -> row.getThreadEnd() == null && !row.isRewound()).map(row -> {
+                LLMChatMessage message = row.toChatMessage();
+                if (message.getRole() == LLMRole.ASSISTANT) {
+                    message.setReasoning(row.getReasoning());
+                }
+                return message;
+            }).toList();
         }
 
         /**
