@@ -133,7 +133,7 @@ public class PartEditCommands extends ManuscriptWriteSupport {
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "part", type = String.class),
-                    @CommandParameter(name = "instructions", type = String.class)}),
+                    @CommandParameter(name = "instructions", type = String.class, optional = true)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_PART_FIELDS,
             description = M_L.DESC_COMMAND_SET_PART_FIELDS,
@@ -149,7 +149,7 @@ public class PartEditCommands extends ManuscriptWriteSupport {
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "part", type = String.class),
-                    @CommandParameter(name = "instructions", type = String.class),
+                    @CommandParameter(name = "instructions", type = String.class, optional = true),
                     @CommandParameter(name = "scene", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_PART_FIELDS,
@@ -167,7 +167,7 @@ public class PartEditCommands extends ManuscriptWriteSupport {
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "part", type = String.class),
-                    @CommandParameter(name = "instructions", type = String.class),
+                    @CommandParameter(name = "instructions", type = String.class, optional = true),
                     @CommandParameter(name = "scene", type = String.class),
                     @CommandParameter(name = "pov", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
@@ -187,7 +187,7 @@ public class PartEditCommands extends ManuscriptWriteSupport {
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "part", type = String.class),
-                    @CommandParameter(name = "instructions", type = String.class),
+                    @CommandParameter(name = "instructions", type = String.class, optional = true),
                     @CommandParameter(name = "scene", type = String.class),
                     @CommandParameter(name = "pov", type = String.class),
                     @CommandParameter(name = "present", type = String.class)}),

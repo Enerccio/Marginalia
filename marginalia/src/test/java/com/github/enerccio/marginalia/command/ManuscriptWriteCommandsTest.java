@@ -1,5 +1,13 @@
 package com.github.enerccio.marginalia.command;
 
+import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
+import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
+import com.github.enerccio.marginalia.domain.service.agent.CommandCage;
+import com.github.enerccio.marginalia.domain.service.agent.CommandFunctions;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.TreeMap;
 import com.github.enerccio.marginalia.bound.AgenticSessionPoint;
 import com.github.enerccio.marginalia.domain.collections.SummaryType;
 import com.github.enerccio.marginalia.domain.model.impl.*;
@@ -173,6 +181,51 @@ class ManuscriptWriteCommandsTest extends GenerationTestBase {
         JsonObject result = run("/replace-part-text " + first.getUuid() + " \"Brand new.\"");
         assertThat(reload(first).getResponse()).isEqualTo("Brand new.");
         assertThat(result.get("words").getAsInt()).isEqualTo(2);
+    }
+
+    private FunctionSet functions(String... names) {
+        return CommandFunctions.create(commands, List.of(names), DestructiveCommandMode.AUTO, _ -> "", null, null, null, null,
+                new CommandCage(scope(), null));
+    }
+
+    private void call(FunctionSet functions, String name, String arguments) throws Exception {
+        functions.call(name, arguments, Runnable::run, () -> false).get(30, TimeUnit.SECONDS);
+    }
+
+    @Test
+    void anAgentLeavesOutTheFieldsItDoesNotChange() throws Exception {
+        FunctionSet functions = functions("set-part-fields", "set-book-info", "set-book-prompts", "update-planned-scene");
+        Map<String, List<String>> required = new TreeMap<>();
+        for (FunctionDefinition function : functions.getDefinitions()) {
+            List<String> names = new ArrayList<>();
+            function.getParametersSchema().path("required").forEach(name -> names.add(name.asText()));
+            required.put(function.getName(), names);
+        }
+        // get-planned-scenes is linked to the command that changes a scene
+        assertThat(required).isEqualTo(Map.of("get-planned-scenes", List.of(), "set-part-fields", List.of("part"), "set-book-info", List.of(),
+                "set-book-prompts", List.of(), "update-planned-scene", List.of("scene")));
+
+        run("/set-part-fields " + first.getUuid() + " \"Write a kiss\"");
+        call(functions, "set-part-fields", "{\"part\":\"" + first.getUuid() + "\",\"scene\":\"A cold forest\"}");
+        assertThat(reload(first).getSceneSetting()).isEqualTo("A cold forest");
+        assertThat(reload(first).getInstructions()).isEqualTo("Write a kiss");
+
+        String name = book().getName();
+        call(functions, "set-book-info", "{\"tense\":\"Present\"}");
+        assertThat(book().getTense()).isEqualTo("Present");
+        assertThat(book().getName()).isEqualTo(name);
+
+        String template = book().getTemplate();
+        call(functions, "set-book-prompts", "{\"userPrompt\":\"{{instructions}} please\"}");
+        assertThat(book().getUserPrompt()).isEqualTo("{{instructions}} please");
+        assertThat(book().getTemplate()).isEqualTo(template);
+
+        commands.executeLine("/add-planned-scene Uno \"Old instructions\"", false, scope()).get(30, TimeUnit.SECONDS);
+        call(functions, "update-planned-scene", "{\"scene\":1,\"instructions\":\"New instructions\"}");
+        assertThat(book().getPlan()).singleElement().satisfies(scene -> {
+            assertThat(scene.getTitle()).isEqualTo("Uno");
+            assertThat(scene.getInstructions()).isEqualTo("New instructions");
+        });
     }
 
     @Test

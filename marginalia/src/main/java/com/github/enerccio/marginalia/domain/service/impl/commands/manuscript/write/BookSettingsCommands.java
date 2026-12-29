@@ -30,7 +30,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_INFO,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "name", type = String.class)}),
+                    @CommandParameter(name = "name", type = String.class, optional = true)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_BOOK_INFO,
             description = M_L.DESC_COMMAND_SET_BOOK_INFO,
@@ -44,7 +44,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_INFO,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "name", type = String.class),
+                    @CommandParameter(name = "name", type = String.class, optional = true),
                     @CommandParameter(name = "description", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_BOOK_INFO,
@@ -60,7 +60,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_INFO,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "name", type = String.class),
+                    @CommandParameter(name = "name", type = String.class, optional = true),
                     @CommandParameter(name = "description", type = String.class),
                     @CommandParameter(name = "pov", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
@@ -78,7 +78,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_INFO,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "name", type = String.class),
+                    @CommandParameter(name = "name", type = String.class, optional = true),
                     @CommandParameter(name = "description", type = String.class),
                     @CommandParameter(name = "pov", type = String.class),
                     @CommandParameter(name = "tense", type = String.class)}),
@@ -98,7 +98,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_INFO,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "name", type = String.class),
+                    @CommandParameter(name = "name", type = String.class, optional = true),
                     @CommandParameter(name = "description", type = String.class),
                     @CommandParameter(name = "pov", type = String.class),
                     @CommandParameter(name = "tense", type = String.class),
@@ -120,7 +120,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_INFO,
             dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "name", type = String.class),
+                    @CommandParameter(name = "name", type = String.class, optional = true),
                     @CommandParameter(name = "description", type = String.class),
                     @CommandParameter(name = "pov", type = String.class),
                     @CommandParameter(name = "tense", type = String.class),
@@ -144,7 +144,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_PROMPTS,
             dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "template", type = String.class)}),
+                    @CommandParameter(name = "template", type = String.class, optional = true)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_BOOK_PROMPTS,
             description = M_L.DESC_COMMAND_SET_BOOK_PROMPTS,
@@ -158,7 +158,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_PROMPTS,
             dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "template", type = String.class),
+                    @CommandParameter(name = "template", type = String.class, optional = true),
                     @CommandParameter(name = "userPrompt", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_SET_BOOK_PROMPTS,
@@ -174,7 +174,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_PROMPTS,
             dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "template", type = String.class),
+                    @CommandParameter(name = "template", type = String.class, optional = true),
                     @CommandParameter(name = "userPrompt", type = String.class),
                     @CommandParameter(name = "summaryPrompt", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
@@ -192,7 +192,7 @@ public class BookSettingsCommands extends ManuscriptWriteSupport {
     @Command(commandName = SET_BOOK_PROMPTS,
             dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
-                    @CommandParameter(name = "template", type = String.class),
+                    @CommandParameter(name = "template", type = String.class, optional = true),
                     @CommandParameter(name = "userPrompt", type = String.class),
                     @CommandParameter(name = "summaryPrompt", type = String.class),
                     @CommandParameter(name = "metaSummaryPrompt", type = String.class)}),

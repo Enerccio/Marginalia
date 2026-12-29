@@ -154,7 +154,7 @@ public class PlannerCommands extends ManuscriptReadSupport {
     @Command(commandName = UPDATE, linkedCommand = GET, dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "scene", type = Integer.class),
-                    @CommandParameter(name = "title", type = String.class)}),
+                    @CommandParameter(name = "title", type = String.class, optional = true)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_UPDATE_PLANNED_SCENE,
             description = M_L.DESC_COMMAND_UPDATE_PLANNED_SCENE,
@@ -169,7 +169,7 @@ public class PlannerCommands extends ManuscriptReadSupport {
     @Command(commandName = UPDATE, linkedCommand = GET, dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "scene", type = Integer.class),
-                    @CommandParameter(name = "title", type = String.class),
+                    @CommandParameter(name = "title", type = String.class, optional = true),
                     @CommandParameter(name = "instructions", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
     @MarginaliaCommandTexts(humanName = M_L.LABEL_COMMAND_UPDATE_PLANNED_SCENE,
@@ -186,7 +186,7 @@ public class PlannerCommands extends ManuscriptReadSupport {
     @Command(commandName = UPDATE, linkedCommand = GET, dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "scene", type = Integer.class),
-                    @CommandParameter(name = "title", type = String.class),
+                    @CommandParameter(name = "title", type = String.class, optional = true),
                     @CommandParameter(name = "instructions", type = String.class),
                     @CommandParameter(name = "sceneSetting", type = String.class)}),
             returns = @CommandReturn(name = "result", type = String.class))
@@ -205,7 +205,7 @@ public class PlannerCommands extends ManuscriptReadSupport {
     @Command(commandName = UPDATE, linkedCommand = GET, dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "scene", type = Integer.class),
-                    @CommandParameter(name = "title", type = String.class),
+                    @CommandParameter(name = "title", type = String.class, optional = true),
                     @CommandParameter(name = "instructions", type = String.class),
                     @CommandParameter(name = "sceneSetting", type = String.class),
                     @CommandParameter(name = "povCharacter", type = String.class)}),
@@ -226,7 +226,7 @@ public class PlannerCommands extends ManuscriptReadSupport {
     @Command(commandName = UPDATE, linkedCommand = GET, dataSeverity = CommandDataSeverity.DESTRUCTIVE,
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "scene", type = Integer.class),
-                    @CommandParameter(name = "title", type = String.class),
+                    @CommandParameter(name = "title", type = String.class, optional = true),
                     @CommandParameter(name = "instructions", type = String.class),
                     @CommandParameter(name = "sceneSetting", type = String.class),
                     @CommandParameter(name = "povCharacter", type = String.class),

@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **Agents** can change only the scene setting, point of view or present characters of a part (`set-part-fields`) without giving its
+  instructions. The same for `set-book-info` without the name, `set-book-prompts` without the master template and `update-planned-scene`
+  without the title.
+
 ## [1.14.0] - 2026-12-29
 
 ### Added
