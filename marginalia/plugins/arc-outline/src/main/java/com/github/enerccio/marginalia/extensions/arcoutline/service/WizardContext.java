@@ -9,6 +9,7 @@ import com.github.enerccio.marginalia.extensions.arcoutline.service.ArcOutlineSe
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.ToLongFunction;
 
 /**
@@ -144,6 +145,18 @@ public final class WizardContext {
         return text.toString();
     }
 
+    /**
+     * {@link #sentText(WizardMessage)} with the thinking of the message, when the AI is sent it back.
+     *
+     * @param sendsReasoning whether the thinking of a message of the request is sent ({@code AI.sendsReasoning})
+     */
+    public static String sentText(WizardMessage message, Predicate<LLMChatMessage> sendsReasoning) {
+        StringBuilder text = new StringBuilder(sentText(message));
+        toPayload(List.of(message)).stream().filter(sent -> sent.getReasoning() != null).filter(sendsReasoning)
+                .forEach(sent -> text.append('\n').append(sent.getReasoning()));
+        return text.toString();
+    }
+
     private static String boundedResult(WizardCall call) {
         String result = call.getResult() == null ? "" : call.getResult();
         return result.length() <= MAX_RESULT_CHARS ? result : result.substring(0, MAX_RESULT_CHARS) + " ...[cut]";
@@ -211,14 +224,16 @@ public final class WizardContext {
      * it would answer nothing.
      *
      * @param room   what the model takes minus the system prompt
+     * @param sendsReasoning whether the thinking of a message of the request is sent, then it takes room too
      * @param tokens the number of tokens of a text
      */
-    public static List<WizardMessage> historyThatFits(List<WizardMessage> history, long room, ToLongFunction<String> tokens) {
+    public static List<WizardMessage> historyThatFits(List<WizardMessage> history, long room, Predicate<LLMChatMessage> sendsReasoning,
+                                                      ToLongFunction<String> tokens) {
         List<WizardMessage> chosen = new ArrayList<>();
         long used = 0;
         for (int i = history.size() - 1; i >= 0; i--) {
             WizardMessage message = history.get(i);
-            long size = tokens.applyAsLong(sentText(message));
+            long size = tokens.applyAsLong(sentText(message, sendsReasoning));
             if (!chosen.isEmpty() && used + size > room) {
                 break;
             }

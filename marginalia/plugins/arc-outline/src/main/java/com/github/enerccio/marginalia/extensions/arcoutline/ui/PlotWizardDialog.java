@@ -476,7 +476,7 @@ public class PlotWizardDialog extends Dialog {
             WizardPrompt prompt = service.buildWizardPrompt(manuscript, service.limitOf(ai), outline.get(), options, promptArea.getValue(), capacity);
             String system = WizardContext.withSummary(prompt.system(), WizardContext.lastSummary(chat.getMessages()));
             long tokens = service.countTokens(system) + WizardContext.sinceSummary(chat.getMessages()).stream()
-                    .mapToLong(m -> service.countTokens(m.getText())).sum();
+                    .mapToLong(m -> service.countTokens(WizardContext.sentText(m, sent -> ai != null && ai.sendsReasoning(sent)))).sum();
             StringBuilder text = new StringBuilder(T.localized(THE_MODEL_GETS).formatted(prompt.summaries(), prompt.storyParts()));
             if (capacity <= 0) {
                 text.append(' ').append(T.localized(PROMPT_SENT_TO_THE_MODEL).formatted(format.format(tokens)));
@@ -857,7 +857,7 @@ public class PlotWizardDialog extends Dialog {
         }
         List<WizardMessage> history = WizardContext.sinceSummary(chat.getMessages());
         if (capacity > 0) {
-            history = WizardContext.historyThatFits(history, capacity - service.countTokens(system), service::countTokens);
+            history = WizardContext.historyThatFits(history, capacity - service.countTokens(system), ai::sendsReasoning, service::countTokens);
         }
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system));

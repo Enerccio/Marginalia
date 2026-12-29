@@ -2,6 +2,9 @@ package com.github.enerccio.marginalia.domain.agents;
 
 import com.github.enerccio.marginalia.domain.collections.AgentRunStatus;
 import com.github.enerccio.marginalia.domain.collections.DestructiveCommandMode;
+import com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
+import com.github.enerccio.marginalia.domain.model.AgentModelProfile;
 import com.github.enerccio.marginalia.domain.model.impl.Agent;
 import com.github.enerccio.marginalia.domain.model.impl.AgentRun;
 import com.github.enerccio.marginalia.domain.service.AgentMessageService;
@@ -144,6 +147,53 @@ class AgentContextTest extends AgentTestBase {
         assertThat(history.get(2).estimated()).containsKey(Kind.SUMMARY).doesNotContainKeys(Kind.USER, Kind.ASSISTANT);
         assertThat(history.get(3).estimated()).containsKeys(Kind.SUMMARY, Kind.ASSISTANT).doesNotContainKey(Kind.USER);
         assertThat(history.get(3).estimatedTokens()).isLessThan(history.get(1).estimatedTokens());
+    }
+
+    /** The context of a turn with a call and its answer, and the start of the next, on an AI that is sent the thinking back as said. */
+    private AgentContext contextWithThinking(ReasoningPassthrough mode, boolean nextTurn) throws Exception {
+        loginAgentUser();
+        Agent agent = newAgent(manuscript());
+        agent.setAllowedCommands(List.of("get-book-info"));
+        var ai = createAI();
+        ai.setReasoningPassthrough(mode);
+        aiService.save(ai);
+        agent.getModelProfiles().clear();
+        agent.getModelProfiles().add(new AgentModelProfile("overseer", ai.getUuid(), protocol().getUuid()));
+        agent = agentService.save(agent);
+        AgentRun run = agentRunService.start(agent);
+        messageService.append(run, List.of(LLMChatMessage.of(LLMRole.USER, "Count the parts")));
+        messageService.appendAnswer(run, LLMChatMessage.ofToolCalls(null, List.of(LLMToolCall.of("c1", "get-book-info", "{}"))), 100,
+                "I should look at the book before I say anything about it");
+        messageService.append(run, List.of(LLMChatMessage.ofToolResult("c1", "A book")));
+        if (nextTurn) {
+            messageService.append(run, List.of(LLMChatMessage.of(LLMRole.USER, "And now?")));
+            messageService.appendAnswer(run, LLMChatMessage.ofToolCalls(null, List.of(LLMToolCall.of("c2", "get-book-info", "{}"))), 200, null);
+        }
+        return runner.context(run);
+    }
+
+    @Test
+    void theThinkingIsCountedWhenTheModelIsSentItBack() throws Exception {
+        AgentContext none = contextWithThinking(ReasoningPassthrough.NONE, false);
+        AgentContext between = contextWithThinking(ReasoningPassthrough.TOOL_CALLS, false);
+        AgentContext always = contextWithThinking(ReasoningPassthrough.ALWAYS, false);
+
+        assertThat(none.toMarkdown()).doesNotContain("I should look at the book");
+        assertThat(between.toMarkdown()).contains("[thinking]\nI should look at the book");
+        assertThat(between.tokens(Kind.ASSISTANT)).isGreaterThan(none.tokens(Kind.ASSISTANT)).isEqualTo(always.tokens(Kind.ASSISTANT));
+        assertThat(between.history().getFirst().estimated().get(Kind.ASSISTANT)).isEqualTo(between.tokens(Kind.ASSISTANT));
+    }
+
+    @Test
+    void theThinkingOfAnEarlierTurnIsCountedOnlyWhenItIsAlwaysSent() throws Exception {
+        AgentContext none = contextWithThinking(ReasoningPassthrough.NONE, true);
+        AgentContext between = contextWithThinking(ReasoningPassthrough.TOOL_CALLS, true);
+        AgentContext always = contextWithThinking(ReasoningPassthrough.ALWAYS, true);
+
+        assertThat(between.tokens(Kind.ASSISTANT)).isEqualTo(none.tokens(Kind.ASSISTANT)).isLessThan(always.tokens(Kind.ASSISTANT));
+        // at the first answer its turn was going on, at the second it was over
+        assertThat(between.history().get(0).estimated().get(Kind.ASSISTANT)).isGreaterThan(none.history().get(0).estimated().get(Kind.ASSISTANT));
+        assertThat(between.history().get(1).estimated().get(Kind.ASSISTANT)).isEqualTo(none.history().get(1).estimated().get(Kind.ASSISTANT));
     }
 
     @Test

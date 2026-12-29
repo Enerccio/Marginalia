@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Agents** can change only the scene setting, point of view or present characters of a part (`set-part-fields`) without giving its
   instructions. The same for `set-book-info` without the name, `set-book-prompts` without the master template and `update-planned-scene`
   without the title.
+- **Send the thinking back**: the thinking an agent is sent back counts in the estimates of its context (the **Context** tab, what fits the
+  request of a compaction), and in the plot wizard of the **Arc Outline** it counts in what fits of the chat and in the size shown.
 
 ## [1.14.0] - 2026-12-29
 

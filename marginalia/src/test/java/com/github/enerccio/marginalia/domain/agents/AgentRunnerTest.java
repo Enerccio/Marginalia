@@ -2349,6 +2349,37 @@ class AgentRunnerTest extends AgentTestBase {
         assertThat(transcript(run).getFirst().getContent()).contains(String.format(new Defaults().agentCompactedTrimmed(), 3));
     }
 
+    /** How many messages of the user, of the model and results the request for the summary of a run with a long thinking had. */
+    private int messagesOfACompactionAfterALongThinking(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough mode) throws Exception {
+        Agent agent = readingAgentWithPassthrough(mode);
+        llm.enqueue(MockLLMResponse.toolCall("get-book-info", "{}").withReasoning("I think about it. ".repeat(8_000)).usage(100, 10),
+                MockLLMResponse.text("Counted.").usage(100, 10), MockLLMResponse.text("The summary."));
+        AgentRun run = await(startConversation(agent));
+        agent = agentService.findForUser(agent.getUuid());
+        agent.setContextCap(30_000);
+        agentService.save(agent);
+        runner.command(agentRunService.find(run.getId()), "/compact");
+        run = await(run);
+        assertThat(transcript(run)).as(run.getStatus() + " " + run.getStatusReason()).hasSize(1);
+        return (int) java.util.stream.StreamSupport.stream(llm.lastCompletionRequest().getBody().getAsJsonArray("messages").spliterator(), false)
+                .filter(message -> !"system".equals(message.getAsJsonObject().get("role").getAsString())).count();
+    }
+
+    @Test
+    void theThinkingThatIsSentBackCountsForWhatFitsTheSummaryRequest() throws Exception {
+        assertThat(messagesOfACompactionAfterALongThinking(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough.ALWAYS)).as("the rounds before the last answer are left out").isEqualTo(2);
+    }
+
+    @Test
+    void theThinkingThatIsNotSentBackTakesNoRoomInTheSummaryRequest() throws Exception {
+        assertThat(messagesOfACompactionAfterALongThinking(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough.NONE)).isEqualTo(5);
+    }
+
+    @Test
+    void theThinkingBetweenToolCallsTakesNoRoomInTheSummaryRequest() throws Exception {
+        assertThat(messagesOfACompactionAfterALongThinking(com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough.TOOL_CALLS)).as("the request ends the turn").isEqualTo(5);
+    }
+
     @Test
     void aCompactionThatFailsLeavesTheTranscriptAndSaysSo() throws Exception {
         Agent agent = readingAgent();

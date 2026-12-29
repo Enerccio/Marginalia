@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.arcoutline;
 
+import com.github.enerccio.llm.commons.domain.collections.ReasoningPassthrough;
+import com.github.enerccio.llm.commons.domain.model.impl.OpenAICompatible;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 import com.github.enerccio.llm.commons.domain.service.tool.ToolSet;
 import com.github.enerccio.marginalia.extensions.arcoutline.model.WizardChat;
@@ -84,7 +86,7 @@ class PlotWizardTest {
     @Test
     void theModelGetsTheNewestMessagesThatFit() {
         List<WizardMessage> chat = List.of(user("aaaaaaaaaa"), model("bbbbbbbbbb"), user("cccccccccc"), model("dddddddddd"), user("eeeeeeeeee"));
-        List<WizardMessage> chosen = WizardContext.historyThatFits(chat, 30, PlotWizardTest::tokens);
+        List<WizardMessage> chosen = WizardContext.historyThatFits(chat, 30, _ -> false, PlotWizardTest::tokens);
         // three messages fit; the chat has to start with the author
         assertEquals(List.of("cccccccccc", "dddddddddd", "eeeeeeeeee"), chosen.stream().map(WizardMessage::getText).toList());
     }
@@ -92,13 +94,28 @@ class PlotWizardTest {
     @Test
     void aChatThatWouldStartWithTheModelStartsWithTheNextMessageOfTheAuthor() {
         List<WizardMessage> chat = List.of(user("aaaaaaaaaa"), model("bbbbbbbbbb"), user("cccccccccc"));
-        List<WizardMessage> chosen = WizardContext.historyThatFits(chat, 20, PlotWizardTest::tokens);
+        List<WizardMessage> chosen = WizardContext.historyThatFits(chat, 20, _ -> false, PlotWizardTest::tokens);
         assertEquals(List.of("cccccccccc"), chosen.stream().map(WizardMessage::getText).toList());
     }
 
     @Test
+    void theThinkingTakesRoomWhenItIsSentBack() {
+        WizardMessage thought = model("bbbbbbbbbb");
+        thought.setReasoning("x".repeat(100));
+        List<WizardMessage> chat = List.of(user("aaaaaaaaaa"), thought, user("cccccccccc"));
+        OpenAICompatible ai = new OpenAICompatible();
+        assertEquals(3, WizardContext.historyThatFits(chat, 30, ai::sendsReasoning, PlotWizardTest::tokens).size());
+        // an earlier turn: its thinking is not sent between the tool calls of this one
+        ai.setReasoningPassthrough(ReasoningPassthrough.TOOL_CALLS);
+        assertEquals(3, WizardContext.historyThatFits(chat, 30, ai::sendsReasoning, PlotWizardTest::tokens).size());
+        ai.setReasoningPassthrough(ReasoningPassthrough.ALWAYS);
+        assertEquals(1, WizardContext.historyThatFits(chat, 30, ai::sendsReasoning, PlotWizardTest::tokens).size());
+        assertEquals(3, WizardContext.historyThatFits(chat, 131, ai::sendsReasoning, PlotWizardTest::tokens).size());
+    }
+
+    @Test
     void theNewestMessageIsKeptEvenWhenItAloneIsTooLong() {
-        List<WizardMessage> chosen = WizardContext.historyThatFits(List.of(user("a very long message of the author")), 5, PlotWizardTest::tokens);
+        List<WizardMessage> chosen = WizardContext.historyThatFits(List.of(user("a very long message of the author")), 5, _ -> false, PlotWizardTest::tokens);
         assertEquals(1, chosen.size());
     }
 

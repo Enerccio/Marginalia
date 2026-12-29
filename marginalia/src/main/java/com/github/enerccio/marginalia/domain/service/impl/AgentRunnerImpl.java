@@ -2084,10 +2084,11 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                 throw new IllegalStateException("There is nothing to compact");
             }
             List<LLMChatMessage> history = new ArrayList<>(transcript);
-            int dropped = fit(history);
             String prompt = agentService.getCompactionPrompt(agent).strip();
-            history.add(LLMChatMessage.of(LLMRole.USER, focus.isEmpty() ? prompt
-                    : prompt + (who == Compaction.AGENT ? "\n\nYou asked the summary to stress: " : "\n\nThe author wants the summary to stress: ") + focus));
+            LLMChatMessage request = LLMChatMessage.of(LLMRole.USER, focus.isEmpty() ? prompt
+                    : prompt + (who == Compaction.AGENT ? "\n\nYou asked the summary to stress: " : "\n\nThe author wants the summary to stress: ") + focus);
+            int dropped = fit(history, request);
+            history.add(request);
 
             Round round = ask(inference, profile, payload(history), tools);
             changeLock.lock();
@@ -2141,15 +2142,19 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
          * model with room for the summary it writes (80% of the cap of the context); a compaction that is asked for
          * after the context is full can still be done this way.
          *
+         * @param request what asks for the summary, the last message of the request: a message of a user, so the turn is over and the
+         *                thinking of an AI that gets it back only between the tool calls is not sent
          * @return how many messages were left out
          */
-        private int fit(List<LLMChatMessage> history) throws Exception {
+        private int fit(List<LLMChatMessage> history, LLMChatMessage request) throws Exception {
             long cap = progress.contextCap;
             if (cap <= 0) {
                 return 0;
             }
             long room = cap * 8 / 10;
-            long used = estimate(payload(history)) + toolTokens();
+            List<LLMChatMessage> asked = new ArrayList<>(history);
+            asked.add(request);
+            long used = estimate(payload(asked)) + toolTokens();
             int dropped = 0;
             while (used > room && history.size() > 1) {
                 used -= estimate(List.of(history.removeFirst()));
@@ -2175,10 +2180,16 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             return tokens;
         }
 
+        /**
+         * About how many tokens the messages of a {@link #payload} have, with the thinking the AI is sent back.
+         */
         private long estimate(List<LLMChatMessage> messages) throws Exception {
             long tokens = 0;
             for (LLMChatMessage message : messages) {
                 tokens += inference.countTokensApprox(StringUtils.defaultString(message.getContent()));
+                if (sendsReasoning(message)) {
+                    tokens += inference.countTokensApprox(message.getReasoning());
+                }
                 for (LLMToolCall call : message.getToolCalls()) {
                     tokens += inference.countTokensApprox(StringUtils.defaultString(call.getArguments()));
                 }
@@ -2677,7 +2688,8 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                     calls.add(LLMToolCall.of(call.getId(), call.getName(), "{}", call.getSignature()));
                 }
             }
-            return broken ? LLMChatMessage.ofToolCalls(message.getContent(), calls) : message;
+            return broken ? LLMChatMessage.ofToolCalls(message.getContent(), calls)
+                    .withReasoning(message.getReasoning(), message.isReasoningInTurn()) : message;
         }
 
         private static boolean isJson(String text) {
@@ -2763,16 +2775,18 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             List<LLMChatMessage> payload = new ArrayList<>();
             payload.add(LLMChatMessage.of(LLMRole.SYSTEM, systemParts().stream().map(SystemPart::text).collect(Collectors.joining("\n\n"))));
             payload.addAll(withImages(coalesced(transcript)));
-            markCurrentTurn(payload);
+            markCurrentTurn(payload, true);
             return payload;
         }
 
         /**
          * Tells which thinking is of the turn that goes on: the answers after the last message of a user (the author, or the runner
          * speaking for them). An AI that is set to get the thinking back between the tool calls of one turn sends only these.
+         *
+         * @param goesOn whether the turn goes on; when it is over, the next request starts with a message of a user
          */
-        private static void markCurrentTurn(List<LLMChatMessage> payload) {
-            boolean turn = true;
+        private static void markCurrentTurn(List<LLMChatMessage> payload, boolean goesOn) {
+            boolean turn = goesOn;
             for (int i = payload.size() - 1; i >= 0; i--) {
                 LLMChatMessage message = payload.get(i);
                 if (message.getRole() == LLMRole.USER) {
@@ -2782,6 +2796,13 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                     message.setReasoningInTurn(turn);
                 }
             }
+        }
+
+        /**
+         * Whether the model is sent the thinking of the message back, see {@link #markCurrentTurn}.
+         */
+        private boolean sendsReasoning(LLMChatMessage message) {
+            return profile != null && message.getReasoning() != null && profile.ai().sendsReasoning(message);
         }
 
         // ------------------------------------------------------------------ the context, taken apart
@@ -2828,7 +2849,11 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                 List<AgentMessage> rows = messageService.messages(run);
                 boolean startsWithSummary = rows.stream().filter(row -> !row.isCompacted() && !row.isRewound()).findFirst()
                         .map(AgentMessage::isSummary).orElse(false);
-                parts.addAll(messageParts(coalesced(messageService.transcript(run)), startsWithSummary));
+                List<LLMChatMessage> conversation = coalesced(messageService.transcript(run));
+                // an answer without calls ended the turn, the author speaks next
+                markCurrentTurn(conversation, conversation.isEmpty() || conversation.getLast().getRole() != LLMRole.ASSISTANT
+                        || conversation.getLast().hasToolCalls());
+                parts.addAll(messageParts(conversation, startsWithSummary));
                 List<AgentContext.Point> history = new ArrayList<>();
                 long reported = 0;
                 // what the prompt and the tools weigh is the same at every answer, as far as it is known
@@ -2843,8 +2868,10 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                     live = replay(live, row);
                     if (row.getContextTokens() != null && row.getContextTokens() > 0) {
                         Map<AgentContext.Kind, Long> estimated = new EnumMap<>(fixed);
+                        // the thinking that is sent back depends on where the turn began at this answer
+                        markCurrentTurn(live.stream().map(LiveRow::message).toList(), true);
                         for (LiveRow read : live) {
-                            estimated.merge(read.kind(), read.tokens(), Long::sum);
+                            estimated.merge(read.kind(), read.tokens() + (sendsReasoning(read.message()) ? read.reasoningTokens() : 0), Long::sum);
                         }
                         history.add(new AgentContext.Point(history.size() + 1, row.getContextTokens(), estimated));
                         reported = row.getContextTokens();
@@ -2861,9 +2888,9 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
         }
 
         /**
-         * A message of the conversation the model read at some answer: its kind and its estimated tokens.
+         * A message of the conversation the model read at some answer: its kind and its estimated tokens, those of its thinking apart.
          */
-        private record LiveRow(AgentMessage row, AgentContext.Kind kind, long tokens) {
+        private record LiveRow(AgentMessage row, AgentContext.Kind kind, LLMChatMessage message, long tokens, long reasoningTokens) {
         }
 
         /**
@@ -2889,13 +2916,18 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                 case TOOL -> AgentContext.Kind.RESULT;
                 default -> row.isSummary() ? AgentContext.Kind.SUMMARY : AgentContext.Kind.USER;
             };
-            next.add(new LiveRow(row, kind, tokens));
+            long reasoningTokens = 0;
+            if (message.getRole() == LLMRole.ASSISTANT) {
+                message.setReasoning(row.getReasoning());
+                reasoningTokens = message.getReasoning() == null ? 0 : count(message.getReasoning());
+            }
+            next.add(new LiveRow(row, kind, message, tokens, reasoningTokens));
             return next;
         }
 
         /**
          * The messages of the conversation as the model reads them. An image shows as its name: what the model sees of it is
-         * the picture, which the context does not hold as text.
+         * the picture, which the context does not hold as text. The thinking of an answer is in it when the AI is sent it back.
          */
         private List<AgentContext.Part> messageParts(List<LLMChatMessage> conversation, boolean startsWithSummary) throws Exception {
             List<AgentContext.Part> parts = new ArrayList<>();
@@ -2920,6 +2952,10 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
                             text.append(text.isEmpty() ? "" : "\n\n").append("[call ").append(call.getId()).append("] ").append(call.getName())
                                     .append('\n').append(StringUtils.defaultString(call.getArguments()));
                             tokens += count(call.getName() + " " + StringUtils.defaultString(call.getArguments()));
+                        }
+                        if (sendsReasoning(message)) {
+                            text.insert(0, "[thinking]\n" + message.getReasoning() + (text.isEmpty() ? "" : "\n\n[answer]\n"));
+                            tokens += count(message.getReasoning());
                         }
                         title += names.isEmpty() ? "" : " -> " + String.join(", ", names);
                     }
@@ -2973,11 +3009,7 @@ public class AgentRunnerImpl implements AgentRunner, SmartInitializingSingleton,
             }
             if (progress.contextCap > 0) {
                 if (progress.contextTokens == 0) {
-                    long estimate = toolTokens();
-                    for (LLMChatMessage message : payload(transcript)) {
-                        estimate += inference.countTokensApprox(StringUtils.defaultString(message.getContent()));
-                    }
-                    progress.contextTokens = estimate;
+                    progress.contextTokens = toolTokens() + estimate(payload(transcript));
                 }
                 if (progress.contextTokens >= progress.contextCap) {
                     return "The context of the model is full (" + progress.contextTokens + " of " + progress.contextCap
