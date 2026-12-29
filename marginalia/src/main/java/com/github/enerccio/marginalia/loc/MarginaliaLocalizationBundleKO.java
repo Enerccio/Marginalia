@@ -926,6 +926,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SENT_AS, "전송 형태");
         setValue(M_L.LABEL_FULL_ENTRY, "전체 항목");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "로어 항목의 짧은 버전 설정");
+        setValue(M_L.LABEL_NEW_BEGINNING, "새로운 시작");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1736,6 +1737,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "이야기가 없는 로어북의 에이전트. 기본값은 로어북 명령과 로어북을 다루는 확장 기능의 명령입니다. 이름 생성기처럼 이야기 없이 쓸 수 있는 다른 명령은 체크하세요.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "파일에 들어갈 가장 높은 콘텐츠 등급입니다. 등급이 이보다 높은 하위 로어북, 항목, 섹션은 제외됩니다. 비우면 전부 내보냅니다.");
         setValue(M_L.HELP_SHORT_VERSION, "모델은 항목 대신 이 몇 줄을 받고, 장면에 필요할 때 전체 항목을 열 수 있습니다. 필터가 일치하지 않을 때도 보내므로 모델은 항목이 있다는 것을 계속 압니다.");
+        setValue(M_L.HELP_NEW_BEGINNING, "파트가 없는 상태로 이야기를 열어 다른 시작을 쓸 수 있게 합니다. 다른 분기는 그대로 유지됩니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

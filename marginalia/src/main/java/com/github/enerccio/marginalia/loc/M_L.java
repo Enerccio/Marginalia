@@ -918,6 +918,7 @@ public enum M_L implements LocalizationKey {
     LABEL_SENT_AS,
     LABEL_FULL_ENTRY,
     LABEL_COMMAND_SET_LORE_SHORT_VERSION,
+    LABEL_NEW_BEGINNING,
 
     // --- ENUM ---
     ENUM_BACKUP_STRATEGY_NONE,
@@ -1728,6 +1729,7 @@ public enum M_L implements LocalizationKey {
     HELP_LOREBOOK_AGENT_COMMANDS,
     HELP_EXPORT_RATING_LIMIT,
     HELP_SHORT_VERSION,
+    HELP_NEW_BEGINNING,
 
     // --- DESC ---
     DESC_AGENT_COMMAND_COMPACT,

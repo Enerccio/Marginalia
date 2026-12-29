@@ -927,6 +927,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SENT_AS, "Inviata come");
         setValue(M_L.LABEL_FULL_ENTRY, "Voce completa");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Imposta la versione breve di una voce di lore");
+        setValue(M_L.LABEL_NEW_BEGINNING, "Nuovo inizio");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Nessun backup");
@@ -1737,6 +1738,7 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Gli agenti di un lorebook, che non hanno una storia. Per impostazione predefinita i comandi dei lorebook e delle estensioni che lavorano sui lorebook; seleziona altri che possono usare senza storia, come i generatori di nomi.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "La classificazione dei contenuti più alta che entra nel file: i sotto-lorebook, le voci e le sezioni classificati oltre vengono omessi. Vuoto: si esporta tutto.");
         setValue(M_L.HELP_SHORT_VERSION, "Il modello riceve queste poche righe al posto della voce e può aprire la voce completa quando la scena ne ha bisogno. Vengono inviate anche quando il filtro non corrisponde, così il modello sa che la voce esiste.");
+        setValue(M_L.HELP_NEW_BEGINNING, "Apre la storia senza alcuna parte, per scrivere un altro inizio. Gli altri rami restano come sono.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");

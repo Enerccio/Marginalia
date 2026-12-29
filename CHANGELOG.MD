@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **New beginning** in the **Branch view** opens the story without any part, to write another beginning of the book that shares nothing with
+  the other branches. They stay as they are.
+
 ### Fixed
 
 - **Stopped generations**: ending a request while its answer arrives always gives the connection to the model back, and the **Prompt

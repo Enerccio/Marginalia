@@ -927,6 +927,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SENT_AS, "Envoyée comme");
         setValue(M_L.LABEL_FULL_ENTRY, "Entrée complète");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Définir la version courte d'une entrée de lore");
+        setValue(M_L.LABEL_NEW_BEGINNING, "Nouveau début");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1737,6 +1738,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "Les agents d'un lorebook, qui n'ont pas d'histoire. Par défaut les commandes des lorebooks et des extensions qui travaillent sur les lorebooks ; cochez celles qu'ils peuvent utiliser sans histoire, comme les générateurs de noms.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "La classification du contenu la plus élevée qui va dans le fichier : les sous-lorebooks, les entrées et les sections classés au-dessus sont omis. Vide : tout est exporté.");
         setValue(M_L.HELP_SHORT_VERSION, "Le modèle reçoit ces quelques lignes à la place de l'entrée et peut ouvrir l'entrée complète quand la scène en a besoin. Elles sont envoyées même quand le filtre ne correspond pas : le modèle sait ainsi que l'entrée existe.");
+        setValue(M_L.HELP_NEW_BEGINNING, "Ouvre l'histoire sans aucune partie, pour écrire un autre début. Les autres branches restent telles quelles.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Résume tout jusqu'ici et remplace les tours précédents par le résumé, pour libérer le contexte. L'argument, s'il y en a un, indique sur quoi le résumé doit insister.");

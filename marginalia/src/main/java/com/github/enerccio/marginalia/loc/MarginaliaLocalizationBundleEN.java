@@ -926,6 +926,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SENT_AS, "Sent as");
         setValue(M_L.LABEL_FULL_ENTRY, "Full entry");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Set the short version of a lore entry");
+        setValue(M_L.LABEL_NEW_BEGINNING, "New beginning");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1736,6 +1737,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "The agents of a lorebook, which have no story. By default the commands of the lorebooks and of the extensions that work on lorebooks; check others they can use without a story, such as name generators.");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "The highest content rating that goes into the file: sub lorebooks, entries and sections rated above it are left out. Empty: everything is exported.");
         setValue(M_L.HELP_SHORT_VERSION, "The model gets these few lines instead of the entry, and can open the full entry when the scene needs it. They are sent also when the filter does not match, so the model still knows that the entry exists.");
+        setValue(M_L.HELP_NEW_BEGINNING, "Opens the story without any part, to write another beginning. The other branches stay as they are.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

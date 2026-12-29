@@ -927,6 +927,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SENT_AS, "发送形式");
         setValue(M_L.LABEL_FULL_ENTRY, "完整条目");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "设置设定条目的简短版本");
+        setValue(M_L.LABEL_NEW_BEGINNING, "新的开头");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1737,6 +1738,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "世界书的代理，它们没有故事。默认包含世界书的命令以及处理世界书的扩展的命令；请勾选它们无需故事也能使用的其他命令，例如名字生成器。");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "可写入文件的最高内容分级：分级高于它的子世界书、条目和段落会被略去。留空则全部导出。");
         setValue(M_L.HELP_SHORT_VERSION, "模型收到的是这几行文字而不是整个条目，场景需要时可以打开完整条目。过滤器不匹配时也会发送，因此模型始终知道该条目存在。");
+        setValue(M_L.HELP_NEW_BEGINNING, "以没有任何部分的状态打开故事，以便撰写另一个开头。其他分支保持不变。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

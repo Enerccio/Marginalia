@@ -926,6 +926,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_SENT_AS, "送信形式");
         setValue(M_L.LABEL_FULL_ENTRY, "エントリ全体");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "ロアエントリの短縮版を設定");
+        setValue(M_L.LABEL_NEW_BEGINNING, "新しい書き出し");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1736,6 +1737,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_LOREBOOK_AGENT_COMMANDS, "ロアブックのエージェント（ストーリーはありません）。既定ではロアブックのコマンドと、ロアブックを扱う拡張機能のコマンド。名前ジェネレーターなど、ストーリーなしで使えるほかのコマンドはチェックしてください。");
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "ファイルに含めるコンテンツのレーティングの上限です。これを超えるサブロアブック、エントリ、セクションは除かれます。空欄ならすべてエクスポートします。");
         setValue(M_L.HELP_SHORT_VERSION, "モデルはエントリの代わりにこの数行を受け取り、場面に必要なときはエントリ全体を開けます。フィルターが一致しないときも送られるので、モデルはエントリの存在を忘れません。");
+        setValue(M_L.HELP_NEW_BEGINNING, "パートのない状態でストーリーを開き、別の書き出しを書けるようにします。ほかのブランチはそのまま残ります。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

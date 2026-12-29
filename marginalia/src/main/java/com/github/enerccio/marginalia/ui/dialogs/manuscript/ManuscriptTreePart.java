@@ -59,6 +59,7 @@ public class ManuscriptTreePart implements ManuscriptDialogPart {
 
     private ComboBox<String> searchBox;
     private Span searchStatus;
+    private Button newBeginningButton;
     private final List<String> searchHistory = new ArrayList<>();
     private boolean updatingSearchBox;
     // the search shown in the tree: query (null: none) and the parts found with the text around the match
@@ -137,7 +138,11 @@ public class ManuscriptTreePart implements ManuscriptDialogPart {
         searchStatus = new Span();
         searchStatus.addClassName(CssStyles.TEXT_SECONDARY);
 
-        HorizontalLayout bar = new HorizontalLayout(searchBox, searchButton, includeVersions, searchStatus);
+        newBeginningButton = new Button(loc.getValue(M_L.LABEL_NEW_BEGINNING), VaadinIcon.PLUS.create());
+        newBeginningButton.setTooltipText(loc.getValue(M_L.HELP_NEW_BEGINNING));
+        newBeginningButton.addClickListener(event -> startNewBeginning());
+
+        HorizontalLayout bar = new HorizontalLayout(searchBox, searchButton, includeVersions, newBeginningButton, searchStatus);
         bar.setAlignItems(FlexComponent.Alignment.CENTER);
         bar.setWidthFull();
         bar.addClassName(CssStyles.TREE_TOOLBAR);
@@ -324,6 +329,8 @@ public class ManuscriptTreePart implements ManuscriptDialogPart {
 
         try {
             List<ChatMessage> allMessages = chatMessageService.getAllMessages(manuscript);
+            // a book without parts is at its beginning already
+            newBeginningButton.setEnabled(allMessages != null && !allMessages.isEmpty());
             if (allMessages == null || allMessages.isEmpty()) {
                 return;
             }
@@ -677,6 +684,30 @@ public class ManuscriptTreePart implements ManuscriptDialogPart {
                    %s
                </div>
                """.formatted(msg.getId(), cardTooltip, dateHtml, sceneHtml, presentHtml, instructionsHtml, hitHtml);
+    }
+
+    /**
+     * "New beginning": the book has no active part, so the story opens empty and what is written next is another first part. The
+     * branches stay; nothing is stored until something is written, clicking the end of a branch goes back to it.
+     */
+    @PublicAPI(from = "1.14.1",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "current", type = Manuscript.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void startNewBeginning() {
+        try {
+            Manuscript current = parent.refreshManuscript();
+            if (current == null) {
+                return;
+            }
+            if (current.getActiveLeaf() != null) {
+                current.setActiveLeaf(null);
+                parent.save();
+            }
+            parent.selectStoryPart();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /**

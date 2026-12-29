@@ -21,12 +21,13 @@ the first part to an end is a branch.
 The **active branch** is the one the [story editor](story-editor.md) shows and continues. Only its parts are sent to
 the model; the other branches don't influence the story.
 
-There are three ways to get a new branch:
+There are four ways to get a new branch:
 
 | | What happens | The old version |
 |---|---|---|
 | **Swipe** (last part) | The model writes another version of the last part. | Stays as a separate branch. |
 | **Branch Story** (any part) | The story continues from this part on a new branch. | The parts after it stay on the old branch. |
+| **New beginning** ([Branch view](#the-branch-view)) | The story starts again from nothing. | All its parts stay on their branches. |
 | **Regenerate** (last part) | The model writes the last part again, in place. | Replaced - no branch is created. |
 
 *Swipe* and *Regenerate* are in the menu of the last part only; *Branch Story* is in the menu of every part.
@@ -50,6 +51,16 @@ story editor now ends with that part. Continue with **+** as usual.
 The parts that came after it are not lost: they stay on the old branch.
 
 [Summaries](summaries.md) of the copied part are copied with it.
+
+## Starting again from nothing
+
+To write another beginning that shares nothing with the story so far, choose **New beginning** in the
+[Branch view](#the-branch-view). The *Story* tab opens without any part; continue with **+** as in a new book. The model
+gets none of the old parts, only the book's settings and its lorebooks.
+
+The other branches stay as they are. Until you write the first part nothing is added to the tree, and you can go back at any
+time by clicking the last part of another branch. A book that is [published](publishing.md) shows its active branch, so its
+readers see an empty story until the new one has a part.
 
 ## The Branch view
 

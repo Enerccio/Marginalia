@@ -957,7 +957,8 @@ public class ChatMessageServiceImpl extends ExtendableServiceImpl<ChatMessage, C
     private ChatMessage createPart(Manuscript manuscript, ChatMessage parent, String text, TurnInput input, long tokens, RevisionOrigin origin) throws Exception {
         Manuscript book = ownBook(manuscript);
         ChatMessage above = parent == null ? null : ownPart(book, parent);
-        if (above == null && hasAnyMessages(book)) {
+        // without an active part the author has opened a new beginning: the part is another first part of the book
+        if (above == null && book.getActiveLeaf() != null) {
             throw new IllegalArgumentException("The book has parts already, say after which part the new one comes");
         }
         ChatMessage created = newPart(text, input, tokens);
