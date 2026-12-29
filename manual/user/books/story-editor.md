@@ -491,6 +491,9 @@ translation, the Conlang designer, a chat of Side Query (and its naming of the t
 runs from **all your open pages** (another tab, the phone), not only the ones started on this page. Nothing running, nothing shown.
 The window of the Knowledge, State and Character Trackers is an entry of the panel too: closed while the model works, it folds into it.
 
+The text of the model follows its newest words. Scroll up in it to read what came before: it stays where you are, and goes on following
+when you scroll back to the end or close the panel and open it again.
+
 ![The panel of the runs opened: the redraft folded into it, with the end of the model's text, Open and Stop](../../images/runs-panel.png)
 
 - **Closed** it is a small bar: the first run, how many more (*Translating the speech of the part... · 2 more*) and a moving bar

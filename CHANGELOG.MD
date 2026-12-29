@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The model's text in the panel of the runs**, and in the progress windows of the trackers, can be scrolled up while the model writes: it
+  stays there and follows the newest words again at the end, or when the panel is closed and opened. It also goes back further.
 - **Stopped generations**: ending a request while its answer arrives always gives the connection to the model back, and the **Prompt
   History** shows it as cancelled with the text and the reasoning that came.
 - **Sub-agents** get their thinking back between their tool calls when the provider is set to **Send the thinking back** *Between tool calls*.

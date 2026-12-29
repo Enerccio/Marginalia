@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.extensions.storytracker.ui;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun.Phase;
 import com.github.enerccio.marginalia.extensions.storytracker.run.TrackerRun.Status;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.widgets.FloatingWindow;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
@@ -52,6 +53,9 @@ public class ProgressPanel<P extends TrackerRun.Proposal> extends Dialog {
     private TrackerRun.Thought shownLastThought;
     private int shownThoughts = -1;
     private int shownLog = -1;
+    /** Whether the live boxes were shown before this update: a new request is followed from its end again. */
+    private boolean wasWriting;
+    private boolean wasAnswering;
     /** The live boxes show the end of what the model writes: a long reasoning would be sent whole to the browser every time. */
     private static final int LIVE_CHARS = 6000;
     /** The page shows the latest thoughts only, each cut to its end. */
@@ -192,13 +196,15 @@ public class ProgressPanel<P extends TrackerRun.Proposal> extends Dialog {
         liveDetails.setVisible(writing);
         content.setWidth(writing ? "36em" : null);
         if (writing) {
-            liveReasoning.setText(cut(live[0], LIVE_CHARS));
-            liveAnswer.setText(cut(live[1], LIVE_CHARS));
+            // the newest words are the ones to see: the boxes follow the end until the user scrolls up
+            JavascriptLibrary.showLiveText(liveReasoning.getElement(), cut(live[0], LIVE_CHARS), !wasWriting);
             liveAnswer.setVisible(!live[1].isEmpty());
-            // the newest words are the ones to see: the boxes keep scrolled to the end
-            liveReasoning.getElement().executeJs("this.scrollTop = this.scrollHeight");
-            liveAnswer.getElement().executeJs("this.scrollTop = this.scrollHeight");
+            if (!live[1].isEmpty()) {
+                JavascriptLibrary.showLiveText(liveAnswer.getElement(), cut(live[1], LIVE_CHARS), !wasAnswering);
+            }
         }
+        wasWriting = writing;
+        wasAnswering = writing && !live[1].isEmpty();
     }
 
     private static String cut(String text, int max) {

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.ui.components;
 
+import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.ui.components.PageRuns;
 import com.github.enerccio.llm.commons.ui.components.RunCorner;
 
@@ -122,7 +123,8 @@ class RunCornerTest extends MarginaliaTestBase {
             run.chunk(false, "Guten Tag.");
             // the text is shown a moment later, not for every piece (here: when the list is drawn again)
             corner.setExpandedForTest(true);
-            assertThat(texts(corner)).contains("Er sagte: Guten Tag.").contains("The model is writing");
+            assertThat(corner.shownTextsForTest()).containsExactly("Er sagte: Guten Tag.");
+            assertThat(texts(corner)).contains("The model is writing");
 
             buttons(corner).stream().filter(b -> b.getText().equals("Stop")).findFirst().orElseThrow().click();
             assertThat(stopped.get()).isEqualTo(1);
@@ -134,6 +136,45 @@ class RunCornerTest extends MarginaliaTestBase {
         corner.refreshForTest();
         assertThat(corner.panelForTest().isVisible()).as("nothing runs").isFalse();
         assertThat(run.getOutcome()).isEqualTo(Runs.Outcome.STOPPED);
+    }
+
+    @Test
+    void theEntryOfARunStaysInThePageWhenAnotherStartsAndEnds() throws Exception {
+        RunCorner corner = new RunCorner();
+        ui.add(corner);
+        Runs.Run run = Runs.run("summaries", () -> "Generating summaries").start();
+        Runs.Run second = null;
+        try {
+            run.requestStarted();
+            run.chunk(true, "Let me see.");
+            corner.setExpandedForTest(true);
+            Component box = textBox(corner);
+
+            second = Runs.run("test", () -> "Second one").start();
+            corner.refreshForTest();
+            assertThat(texts(corner)).contains("Generating summaries").contains("Second one");
+            assertThat(textBox(corner)).as("the box the user may have scrolled is the same").isSameAs(box);
+            second.end();
+            second.dismiss();
+            corner.refreshForTest();
+            assertThat(texts(corner)).doesNotContain("Second one");
+            assertThat(textBox(corner)).isSameAs(box);
+
+            corner.setExpandedForTest(false);
+            corner.setExpandedForTest(true);
+            assertThat(textBox(corner)).as("closed and opened again it follows the text from its end").isNotSameAs(box);
+        } finally {
+            run.end();
+            if (second != null) {
+                second.end();
+            }
+            Runs.reset();
+        }
+    }
+
+    private static Component textBox(RunCorner corner) {
+        return all(corner.panelForTest()).filter(c -> c.isVisible() && c.getElement().getClassList().contains(CssStyles.RUN_CORNER_TEXT))
+                .findFirst().orElseThrow();
     }
 
     @Test
