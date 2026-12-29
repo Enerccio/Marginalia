@@ -1,7 +1,7 @@
 ---
 label: Building from source
 order: 990
-verified: 59d246414
+verified: 8dc33be8a
 covers:
   - pom.xml
   - marginalia/pom.xml
