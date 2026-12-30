@@ -27,7 +27,7 @@ covers:
   - marginalia/plugins/lore-updater/src/main/java/com/github/enerccio/marginalia/extensions/loreupdater/service/VcsBridge.java
   - marginalia/plugins/reallang-translator/src/main/java/com/github/enerccio/marginalia/extensions/reallangtranslator/ReallangTranslatorExtension.java
   - marginalia/plugins/audiobook/src/main/java/com/github/enerccio/marginalia/extensions/audiobook/service/RealLanguageBridge.java
-verified: ab4dcd26d
+verified: e5496f661
 ---
 
 # Sharing data between extensions
