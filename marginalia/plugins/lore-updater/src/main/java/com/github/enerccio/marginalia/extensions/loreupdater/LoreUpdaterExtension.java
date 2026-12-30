@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions.loreupdater;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
+import com.github.enerccio.marginalia.domain.service.ModelReferenceService;
+import com.github.enerccio.marginalia.extensions.loreupdater.model.LoreLayer;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.extensions.ExtensionService;
@@ -54,6 +57,12 @@ import static com.github.enerccio.marginalia.extensions.loreupdater.LoreUpdaterL
 @Configurable
 public class LoreUpdaterExtension implements ApplicationExtension {
 
+    @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
     private static final TabDockIcon ICON = TabDockIcon.glyph(
             "<path d='M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h5'/><path d='M17 15l3 3-3 3'/>");
 
@@ -83,6 +92,10 @@ public class LoreUpdaterExtension implements ApplicationExtension {
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         log = parentService.createLogger(bundle);
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(LORE_UPDATER),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(LoreLayer.KEY), Set.of("aiUuid")))));
         service.setVcs(new VcsBridge(parentService));
         try {
             inheritedSettingRegistry.register(bundle.getSymbolicName(), InheritedSetting.textArea(LoreUpdaterService.PROMPT,

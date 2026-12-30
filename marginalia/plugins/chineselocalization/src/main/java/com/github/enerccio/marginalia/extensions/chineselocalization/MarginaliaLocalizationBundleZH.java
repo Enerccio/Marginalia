@@ -1739,6 +1739,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "可写入文件的最高内容分级：分级高于它的子世界书、条目和段落会被略去。留空则全部导出。");
         setValue(M_L.HELP_SHORT_VERSION, "模型收到的是这几行文字而不是整个条目，场景需要时可以打开完整条目。过滤器不匹配时也会发送，因此模型始终知道该条目存在。");
         setValue(M_L.HELP_NEW_BEGINNING, "以没有任何部分的状态打开故事，以便撰写另一个开头。其他分支保持不变。");
+        setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "每本书及其自动批注使用的模型，以及你用于新书和批注的默认模型。");
+        setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "每个智能体的所有模型。对管理员来说还包括帮助助手的模型。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

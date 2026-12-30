@@ -75,10 +75,11 @@ public class PhoneAIPart implements WorkspaceComponent {
         return loc.getValue(M_L.LABEL_MODELS);
     }
 
-    @PublicAPI(from = "1.1.0",
+    @PublicAPI(from = "1.14.1",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "mainLayout", type = VerticalLayout.class),
-                    @APILocals(name = "addModelButton", type = Button.class)})
+                    @APILocals(name = "addModelButton", type = Button.class),
+                    @APILocals(name = "replaceModelButton", type = Button.class)})
     @Override
     public Component create() throws Exception {
         VerticalLayout mainLayout = new VerticalLayout();
@@ -103,7 +104,14 @@ public class PhoneAIPart implements WorkspaceComponent {
         // the five buttons would take half of the width: they go under the text
         grid.addComponentColumn(this::createCard).setFlexGrow(1);
 
-        mainLayout.add(addModelButton, grid);
+        Button replaceModelButton = new Button(loc.getValue(L.LABEL_REPLACE_MODEL), Solid.RIGHT_LEFT.create(), event -> {
+            ReplaceModelDialog dialog = new ReplaceModelDialog(this::refreshGrid);
+            dialog.create();
+            dialog.open();
+        });
+        replaceModelButton.setWidthFull();
+
+        mainLayout.add(addModelButton, replaceModelButton, grid);
         mainLayout.setFlexGrow(1, grid);
 
         refreshGrid();

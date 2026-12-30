@@ -1738,6 +1738,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "ファイルに含めるコンテンツのレーティングの上限です。これを超えるサブロアブック、エントリ、セクションは除かれます。空欄ならすべてエクスポートします。");
         setValue(M_L.HELP_SHORT_VERSION, "モデルはエントリの代わりにこの数行を受け取り、場面に必要なときはエントリ全体を開けます。フィルターが一致しないときも送られるので、モデルはエントリの存在を忘れません。");
         setValue(M_L.HELP_NEW_BEGINNING, "パートのない状態でストーリーを開き、別の書き出しを書けるようにします。ほかのブランチはそのまま残ります。");
+        setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "各本のモデルとその自動注釈のモデル、および新しい本と注釈に使う既定のモデル。");
+        setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "各エージェントのすべてのモデル。管理者の場合はヘルプアシスタントのモデルも含みます。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

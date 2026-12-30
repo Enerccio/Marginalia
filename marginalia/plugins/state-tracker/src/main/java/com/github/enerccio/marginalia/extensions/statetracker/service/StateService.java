@@ -33,7 +33,7 @@ import static com.github.enerccio.marginalia.extensions.statetracker.StateTracke
 public class StateService implements TrackerStore<StateBook> {
 
     /** Key of the settings new books start with in the attributes of the user settings, see {@link #getBookDefaults}. */
-    static final String BOOK_DEFAULTS_KEY = StateBook.KEY + ".bookDefaults";
+    public static final String BOOK_DEFAULTS_KEY = StateBook.KEY + ".bookDefaults";
 
     @Autowired
     private ManuscriptService manuscriptService;

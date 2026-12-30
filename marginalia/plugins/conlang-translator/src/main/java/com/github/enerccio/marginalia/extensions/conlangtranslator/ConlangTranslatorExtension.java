@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.conlangtranslator;
 
+import com.github.enerccio.marginalia.extensions.conlangtranslator.model.UserDefaults;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -71,6 +72,12 @@ import static com.github.enerccio.marginalia.extensions.conlangtranslator.Conlan
  */
 @Configurable
 public class ConlangTranslatorExtension implements ApplicationExtension, ExtensionHasCss {
+
+    @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
 
     @Autowired
     private UserExtensionContainer userExtensions;
@@ -151,6 +158,10 @@ public class ConlangTranslatorExtension implements ApplicationExtension, Extensi
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         log = parentService.createLogger(bundle);
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(CONLANG_TRANSLATOR),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(BookSettings.KEY, UserDefaults.KEY), Set.of("aiUuid", "designerAiUuid"), Set.of(ConlangInherited.AI)))));
         com.github.enerccio.marginalia.extensions.translatorcommon.service.PluginLog.set(log);
         owner = bundle.getSymbolicName();
         runs = new TranslationRuns(translationService, log);

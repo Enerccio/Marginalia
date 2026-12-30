@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reallangtranslator;
 
+import com.github.enerccio.marginalia.extensions.reallangtranslator.model.UserDefaults;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.llm.commons.domain.service.run.Runs;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -76,6 +77,12 @@ import static com.github.enerccio.marginalia.extensions.reallangtranslator.Reall
 public class ReallangTranslatorExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
+    @Autowired
     private UserExtensionContainer userExtensions;
 
     private static final String MENU_ITEM_KEY = "reallangtranslator.translate";
@@ -144,6 +151,10 @@ public class ReallangTranslatorExtension implements ApplicationExtension, Extens
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         log = parentService.createLogger(bundle);
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(REAL_LANGUAGE_TRANSLATOR),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(BookSettings.KEY, UserDefaults.KEY), Set.of("aiUuid"), Set.of(RealInherited.AI)))));
         PluginLog.set(log);
         owner = bundle.getSymbolicName();
         runs = new TranslationRuns(translationService, log);

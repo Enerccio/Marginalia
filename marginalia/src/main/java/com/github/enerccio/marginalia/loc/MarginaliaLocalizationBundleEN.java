@@ -1738,6 +1738,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "The highest content rating that goes into the file: sub lorebooks, entries and sections rated above it are left out. Empty: everything is exported.");
         setValue(M_L.HELP_SHORT_VERSION, "The model gets these few lines instead of the entry, and can open the full entry when the scene needs it. They are sent also when the filter does not match, so the model still knows that the entry exists.");
         setValue(M_L.HELP_NEW_BEGINNING, "Opens the story without any part, to write another beginning. The other branches stay as they are.");
+        setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "The model of each book and of its automatic annotations, and your default models for new books and for annotating.");
+        setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "Every model of each agent. For an administrator also the model of the help assistant.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

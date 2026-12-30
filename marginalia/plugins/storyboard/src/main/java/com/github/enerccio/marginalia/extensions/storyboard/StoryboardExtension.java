@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.storyboard;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
+import com.github.enerccio.marginalia.domain.service.ModelReferenceService;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -24,11 +26,19 @@ import com.github.enerccio.marginalia.extensions.storyboard.ui.StoryboardDialog;
 import com.github.enerccio.marginalia.extensions.storyboard.ui.StoryboardSettingsForm;
 import com.github.enerccio.marginalia.extensions.storyboard.ui.StoryboardStyles;
 
+import java.util.Set;
+
 import static com.github.enerccio.marginalia.extensions.storyboard.StoryboardLocalization.*;
 
 /** Adds <i>Storyboard</i> to the settings menu of the story: a window that turns parts of the story into a script and descriptions of video clips. */
 @Configurable
 public class StoryboardExtension implements ApplicationExtension, ExtensionHasCss {
+
+    @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
 
     /** The sources of the notifications that a script and that the clips of a scene are written. */
     public static final String NOTIFY_SCRIPT = StoryboardSettings.KEY + ".script";
@@ -48,6 +58,10 @@ public class StoryboardExtension implements ApplicationExtension, ExtensionHasCs
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         StoryboardLog.install(parentService.createLogger(bundle));
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(STORYBOARD),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(StoryboardSettings.KEY), Set.of("aiId")))));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_SCRIPT, () -> T.localized(STORYBOARD_WRITE_A_SCRIPT), false));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_CLIPS, () -> T.localized(STORYBOARD_MAKE_CLIPS), false));
         menuRegistry.register(bundle.getSymbolicName(),

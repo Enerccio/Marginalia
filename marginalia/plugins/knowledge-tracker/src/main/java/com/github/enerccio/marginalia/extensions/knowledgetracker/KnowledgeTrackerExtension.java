@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.knowledgetracker;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.*;
@@ -61,6 +62,12 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService;
 public class KnowledgeTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
+    @Autowired
     private UserExtensionContainer userExtensions;
 
     /** The icon of the tab in the bar of the minimized tabs: a brain, two halves, on a 24 x 24 grid. */
@@ -119,6 +126,10 @@ public class KnowledgeTrackerExtension implements ApplicationExtension, Extensio
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         log = parentService.createLogger(bundle);
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(KnowledgeTrackerLocalization.KNOWLEDGE_TRACKER),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(KnowledgeState.KEY, KnowledgeStateService.BOOK_DEFAULTS_KEY), Set.of("aiUuid")))));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_EXTRACT, () -> T.localized(KnowledgeTrackerLocalization.KNOWLEDGE_TRACKER_READ_THE_STORY)));
         try {
             // what books and folders inherit (their dialogs get the fields); the user level is in the Knowledge tab

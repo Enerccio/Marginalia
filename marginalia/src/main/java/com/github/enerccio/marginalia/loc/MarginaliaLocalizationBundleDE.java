@@ -1738,6 +1738,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "Die höchste Inhaltseinstufung, die in die Datei kommt: Unter-Lorebooks, Einträge und Abschnitte darüber werden weggelassen. Leer: Alles wird exportiert.");
         setValue(M_L.HELP_SHORT_VERSION, "Das Modell bekommt diese wenigen Zeilen statt des Eintrags und kann den ganzen Eintrag öffnen, wenn die Szene ihn braucht. Sie werden auch gesendet, wenn der Filter nicht passt, damit das Modell weiß, dass es den Eintrag gibt.");
         setValue(M_L.HELP_NEW_BEGINNING, "Öffnet die Geschichte ohne Abschnitte, um einen anderen Anfang zu schreiben. Die anderen Zweige bleiben, wie sie sind.");
+        setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "Das Modell jedes Buchs und seiner automatischen Anmerkungen sowie deine Standardmodelle für neue Bücher und zum Anmerken.");
+        setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "Alle Modelle jedes Agenten. Für Administratoren auch das Modell des Hilfeassistenten.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");

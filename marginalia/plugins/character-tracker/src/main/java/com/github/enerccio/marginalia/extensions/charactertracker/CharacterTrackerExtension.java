@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions.charactertracker;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
+import com.github.enerccio.marginalia.domain.service.ModelReferenceService;
+import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterTrackerSettings;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
 import com.github.enerccio.llm.commons.extensions.ExtensionService;
@@ -66,6 +69,12 @@ import static com.github.enerccio.marginalia.extensions.charactertracker.Charact
 @Configurable
 public class CharacterTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
+    @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon CHARACTERS_ICON = TabDockIcon.glyph(
             "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/>");
@@ -111,6 +120,10 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         log = parentService.createLogger(bundle);
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(CHARACTER_TRACKER),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(CharacterTrackerData.KEY, CharacterTrackerSettings.KEY), Set.of("aiUuid")))));
         try {
             // the Characters tab in the left sidebar of the story view (the drawer on a phone), next to the outline
             storyPartDecorator = new ExtensionDecorator() {

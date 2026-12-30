@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.statetracker;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
+import com.github.enerccio.marginalia.domain.service.ModelReferenceService;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.service.CommandService;
@@ -58,6 +60,12 @@ import static com.github.enerccio.marginalia.extensions.statetracker.StateTracke
 public class StateTrackerExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
+    @Autowired
     private UserExtensionContainer userExtensions;
 
     /** The icon of the tab in the bar of the minimized tabs: a shirt, on a 24 x 24 grid. */
@@ -104,6 +112,10 @@ public class StateTrackerExtension implements ApplicationExtension, ExtensionHas
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         log = parentService.createLogger(bundle);
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(StateTrackerLocalization.STATE_TRACKER),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(StateBook.KEY, StateService.BOOK_DEFAULTS_KEY), Set.of("aiUuid")))));
         try {
             // what books and folders inherit (their dialogs get the fields); the user level is in the State Tracker section of the settings
             StateInherited.register(inheritedSettingRegistry, bundle.getSymbolicName(), stateService::getUserPrompt);

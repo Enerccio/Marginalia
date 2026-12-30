@@ -402,6 +402,15 @@
     <bean class="com.github.enerccio.llm.commons.extensions.UserExtensionContainer" />
     <bean class="com.github.enerccio.llm.commons.extensions.InferenceScopeActions" />
 
+    <!-- replacing a model by another one everywhere (ReplaceModelDialog): the areas in the order they are shown, what the extensions do,
+         and where the attributes of the books, folders and settings hold a model -->
+    <bean class="com.github.enerccio.llm.commons.extensions.ModelReplacers" />
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.ModelReferenceServiceImpl" />
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.BookModelScope" />
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.AgentModelScope" />
+    <bean class="com.github.enerccio.llm.commons.domain.service.impl.ExtensionModelScope" />
+    <bean class="com.github.enerccio.llm.commons.domain.service.impl.ModelReplacementServiceImpl" />
+
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.ExtensionServiceImpl" />
 
     <bean class="com.github.enerccio.marginalia.domain.service.impl.BackupServiceImpl" />

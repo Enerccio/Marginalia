@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
+import com.github.enerccio.marginalia.domain.service.ModelReferenceService;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
@@ -24,6 +26,8 @@ import org.osgi.framework.Bundle;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.Set;
+
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
 
 /**
@@ -32,6 +36,12 @@ import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGene
  */
 @Configurable
 public class MangaGeneratorExtension implements ApplicationExtension, ExtensionHasCss {
+
+    @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
 
     @Autowired
     private UserExtensionContainer userExtensions;
@@ -58,6 +68,10 @@ public class MangaGeneratorExtension implements ApplicationExtension, ExtensionH
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         MangaGeneratorLog.install(parentService.createLogger(bundle));
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(MANGA_GENERATOR),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(MangaSettings.KEY), Set.of("selectedAiId")))));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_SCRIPT, () -> T.localized(MANGA_GENERATOR_WRITE_A_SCRIPT), true));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_TAGS, () -> T.localized(MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS), true));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_TRANSLATION, () -> T.localized(MANGA_GENERATOR_TRANSLATE_A_SCRIPT), true));

@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.stconverter;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
+import com.github.enerccio.marginalia.domain.service.ModelReferenceService;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.extensions.ExtensionService;
 import com.github.enerccio.llm.commons.extensions.ExtensionService.ExtendableMethodContext;
@@ -43,6 +45,12 @@ import static com.github.enerccio.marginalia.extensions.stconverter.STConverterL
 @Configurable
 public class STConverterExtension implements ApplicationExtension, ExtensionHasCss {
 
+    @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
     /** The icon of the tab in the bar of the minimized tabs: a glyph on a 24 x 24 grid. */
     private static final TabDockIcon CONVERTER_ICON = TabDockIcon.glyph(
             "<path d='M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4'/>");
@@ -64,6 +72,10 @@ public class STConverterExtension implements ApplicationExtension, ExtensionHasC
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         STConverterLog.install(parentService.createLogger(bundle));
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(CONVERTER),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(ConverterData.KEY), Set.of("aiId")))));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_CONVERT, () -> T.localized(STConverterLocalization.CONVERTER_CONVERT_THE_CHAT)));
         try {
             storyPartDecorator = new ExtensionDecorator() {

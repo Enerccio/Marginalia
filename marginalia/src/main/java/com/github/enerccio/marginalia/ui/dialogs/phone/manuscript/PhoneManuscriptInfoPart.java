@@ -36,6 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.List;
+import java.util.Objects;
 
 @Configurable
 @Extendable
@@ -69,6 +70,8 @@ public class PhoneManuscriptInfoPart implements PhoneManuscriptDialogPart {
     private InheritedLanguageCombo languageCombo;
     private HistoryLimitField historyLimitField;
     private ComboBox<AI> aiCombo;
+    // the model the combo box was loaded with
+    private AI shownAi;
     @PublicAPI(from = "1.1.0", type = ComboBox.class)
     private ComboBox<Protocol> protocolCombo;
     private Checkbox publishedCheckbox;
@@ -246,7 +249,11 @@ public class PhoneManuscriptInfoPart implements PhoneManuscriptDialogPart {
             manuscript.setDescription(descriptionField.getValue());
             manuscript.setLanguage(languageCombo.getValue());
             manuscript.setHistoryMaxVersions(historyLimitField.getValue());
-            manuscript.setAi(aiCombo.getValue());
+            // only what was picked here: the model may have been replaced since the book was shown (ReplaceModelDialog, another page)
+            if (!Objects.equals(aiCombo.getValue(), shownAi)) {
+                manuscript.setAi(aiCombo.getValue());
+                shownAi = aiCombo.getValue();
+            }
             manuscript.setProtocol(protocolCombo.getValue());
             manuscript.setPublished(Boolean.TRUE.equals(publishedCheckbox.getValue()));
             manuscript.setShowImagesToReaders(Boolean.TRUE.equals(showImagesCheckbox.getValue()));
@@ -325,6 +332,7 @@ public class PhoneManuscriptInfoPart implements PhoneManuscriptDialogPart {
             languageCombo.load(manuscript.getOwnLanguage(), manuscript.getFolder());
             historyLimitField.load(manuscript.getHistoryMaxVersions(), manuscriptService.resolveInheritedHistoryLimit(manuscript.getFolder()));
             aiCombo.setValue(manuscript.getAi());
+            shownAi = aiCombo.getValue();
             protocolCombo.setValue(manuscript.getProtocol());
             tags.setForEntity(manuscript);
 

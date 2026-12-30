@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.reviewer;
 
+import com.github.enerccio.llm.commons.extensions.ModelReplacers;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
@@ -43,6 +44,12 @@ import com.github.enerccio.llm.commons.extensions.ExtensionService;
 public class ReviewerExtension implements ApplicationExtension, ExtensionHasCss {
 
     @Autowired
+    private ModelReplacers modelReplacers;
+
+    @Autowired
+    private ModelReferenceService modelReferences;
+
+    @Autowired
     private UserExtensionContainer userExtensions;
 
     // the group of the menu of a part, which the items of the sub menu name in their path
@@ -82,6 +89,10 @@ public class ReviewerExtension implements ApplicationExtension, ExtensionHasCss 
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
+        // the model chosen for the extension, when the user replaces it by another one
+        modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(REVIEWER_SETTINGS),
+                replacement -> modelReferences.replace(replacement,
+                        new ModelReferenceService.Places(Set.of(ReviewerSettings.KEY), Set.of("selectedAiId")))));
         String owner = bundle.getSymbolicName();
         notificationService.register(owner, new NotificationService.Source(NOTIFY_REVIEW, () -> T.localized(REVIEWER_GENERATE_A_REVIEW)));
         try {

@@ -33,7 +33,7 @@ public class KnowledgeStateService implements TrackerStore<KnowledgeState> {
     static final String USER_SEPARATORS_KEY = KnowledgeState.KEY + ".separators";
 
     /** Key of the settings new books start with in the attributes of the user settings, see {@link #getBookDefaults}. */
-    static final String BOOK_DEFAULTS_KEY = KnowledgeState.KEY + ".bookDefaults";
+    public static final String BOOK_DEFAULTS_KEY = KnowledgeState.KEY + ".bookDefaults";
 
     @Autowired
     private ManuscriptService manuscriptService;

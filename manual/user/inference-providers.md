@@ -296,6 +296,25 @@ Each book has its model in the **Model** field of its **About** tab. To use a pr
 as **Default Model** in the **Settings** tab. Changing the provider of a book takes effect with the next generated
 part; parts written before stay as they are.
 
+## Replacing a model
+
+**Replace a model** on the **Inference Providers** tab puts another model everywhere the first one is used, for example
+when you change to a new server. Choose the **Model to replace** and what to **Replace it with**, and check where:
+
+- **Books**: the model of each of your books and of its automatic annotations, and your default models for new books and for
+  annotating in the **Settings** tab.
+- **Agents**: every model of each of your [agents](agents.md); for an administrator also the model of the help assistant, when
+  the new model is their own.
+- **Extensions**: the models chosen in the settings of the extensions, in your books and in your folders. Only extensions that are
+  loaded are changed.
+
+Only what is yours is changed, also when other users use the same shared model. The protocols stay as they are, and so do the dates
+of the last change: the books keep their place in the list. Books in the trash keep their model.
+
+A model that is in use can't be replaced: a request to it is answered or waits, something that asked it still works, or an agent
+with it works or waits for you. The window says what uses it; wait for it, or stop or pause it, then try again. When one of the
+places can't be changed, nothing is.
+
 ## Troubleshooting
 
 | Problem | What to check |

@@ -1739,6 +1739,8 @@ public class MarginaliaLocalizationBundleIT extends TextBundleBase<M_L> {
         setValue(M_L.HELP_EXPORT_RATING_LIMIT, "La classificazione dei contenuti più alta che entra nel file: i sotto-lorebook, le voci e le sezioni classificati oltre vengono omessi. Vuoto: si esporta tutto.");
         setValue(M_L.HELP_SHORT_VERSION, "Il modello riceve queste poche righe al posto della voce e può aprire la voce completa quando la scena ne ha bisogno. Vengono inviate anche quando il filtro non corrisponde, così il modello sa che la voce esiste.");
         setValue(M_L.HELP_NEW_BEGINNING, "Apre la storia senza alcuna parte, per scrivere un altro inizio. Gli altri rami restano come sono.");
+        setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "Il modello di ogni libro e delle sue annotazioni automatiche, e i tuoi modelli predefiniti per i nuovi libri e per annotare.");
+        setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "Tutti i modelli di ogni agente. Per un amministratore anche il modello dell'assistente della guida.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Riassume tutto finora e sostituisce i turni precedenti con il riassunto, per liberare il contesto. L'argomento, se presente, è ciò che il riassunto deve mettere in evidenza.");
