@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.extensions.sidequery.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.extensions.sidequery.model.SideQueryMessage;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -113,6 +114,7 @@ public class SideQueryMessageCard extends VerticalLayout {
         reasoningMarkdown = new Markdown();
         reasoningDetails = new Details(T.localized(THINKING_PROCESS), reasoningMarkdown);
         reasoningDetails.setWidthFull();
+        reasoningDetails.addClassName(MarginaliaCssStyles.REASONING_BLOCK);
         reasoningDetails.addOpenedChangeListener(e -> message.setReasoningOpened(e.isOpened()));
 
         contentMarkdown = new Markdown();

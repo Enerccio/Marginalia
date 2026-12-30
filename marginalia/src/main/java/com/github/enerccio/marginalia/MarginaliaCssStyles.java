@@ -56,6 +56,7 @@ public final class MarginaliaCssStyles {
     // --- Story messages and summaries ---
     public static final String CHAT_MESSAGE_CONTENT = "chat-message-content";
     public static final String CHAT_MESSAGE_META = "chat-message-meta";
+    public static final String REASONING_BLOCK = "reasoning-block";
     public static final String GENERATED_TEXT = "generated-text";
     public static final String SEARCH_MATCH = "search-match";
     public static final String SEARCH_MATCH_CURRENT = "search-match-current";

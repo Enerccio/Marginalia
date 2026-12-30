@@ -385,6 +385,17 @@ vaadin-markdown.agent-report td {
     background-color: var(--lumo-contrast-5pct);
 }
 
+/* The reasoning of the model above the text of a message, opened: a box of its own, so that one sees where it ends and the text starts.
+   The color is lighter than that of code, and code (translucent too) lies over it: a code block in the reasoning stays visible. */
+.reasoning-block[opened] {
+    box-sizing: border-box;
+    margin-bottom: var(--lumo-space-m);
+    padding: 0 var(--lumo-space-s) var(--lumo-space-xs);
+    border-left: 3px solid var(--lumo-contrast-30pct);
+    border-radius: var(--lumo-border-radius-s);
+    background-color: var(--lumo-contrast-5pct);
+}
+
 /* Text of a part that is still the one the LLM wrote (the highlight of the story's diff view) */
 .generated-text {
     background-color: var(--lumo-primary-color-10pct);

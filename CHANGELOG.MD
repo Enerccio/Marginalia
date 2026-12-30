@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **New beginning** in the **Branch view** opens the story without any part, to write another beginning of the book that shares nothing with
   the other branches. They stay as they are.
 
+### Changed
+
+- **The reasoning** above the text of a part, and in the messages of **Side Query**, has a background of its own while it is open, so one sees
+  where it ends.
+
 ### Fixed
 
 - **The model's text in the panel of the runs**, and in the progress windows of the trackers, can be scrolled up while the model writes: it
