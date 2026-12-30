@@ -9,6 +9,7 @@ covers:
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ModelReplacers.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/components/ModelReplacement.java
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/domain/service/ModelReplacementService.java
+verified: ab4dcd26d
 ---
 
 # Replacing a model

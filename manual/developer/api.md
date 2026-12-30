@@ -22,7 +22,7 @@ covers:
   - marginalia/src/main/resources/META-INF/spring/services-config.xml
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/main/WebappApplicationInitializer.java
   - tools/marginalia_api.py
-verified: d26db4e69
+verified: ab4dcd26d
 ---
 
 # HTTP API

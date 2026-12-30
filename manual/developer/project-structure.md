@@ -1,7 +1,7 @@
 ---
 label: Project structure
 order: 970
-verified: e46fcd526
+verified: ab4dcd26d
 covers:
   - pom.xml
   - marginalia/src
