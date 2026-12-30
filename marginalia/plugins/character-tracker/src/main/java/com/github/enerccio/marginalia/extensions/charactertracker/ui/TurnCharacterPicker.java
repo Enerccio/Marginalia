@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.extensions.charactertracker.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.llm.commons.ui.widgets.LazyContextMenu;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.CharacterBook;
 import com.github.enerccio.marginalia.extensions.charactertracker.model.StoryCharacter;
@@ -8,7 +9,6 @@ import com.github.enerccio.marginalia.extensions.charactertracker.service.Charac
 import com.github.enerccio.marginalia.ui.dialogs.story.NewTurnForm;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import org.apache.commons.lang3.StringUtils;
@@ -28,7 +28,7 @@ public final class TurnCharacterPicker {
     }
 
     /**
-     * Adds the buttons to the fields. The characters are read when the form is built and again when a list is opened.
+     * Adds the buttons to the fields. The characters are read each time a list opens.
      */
     public static void attach(NewTurnForm form, TextField pov, TextArea present, Manuscript manuscript,
                               CharacterTrackerService service) {
@@ -53,30 +53,24 @@ public final class TurnCharacterPicker {
         button.setTooltipText(tooltip);
         button.getElement().setAttribute("aria-label", tooltip);
 
-        ContextMenu menu = new ContextMenu();
-        menu.setTarget(button);
-        menu.setOpenOnClick(true);
-        Runnable fill = () -> {
-            menu.removeAll();
+        // the characters may have been added or renamed since the form was built: the list is read before each opening, never while it is
+        // open (the browser would keep showing items the server has dropped, and a click on them does nothing)
+        LazyContextMenu[] menu = new LazyContextMenu[1];
+        menu[0] = new LazyContextMenu(button, () -> {
+            menu[0].removeAll();
             boolean any = false;
             for (StoryCharacter character : book(manuscript, service).sortedCharacters()) {
                 if (StringUtils.isNotBlank(character.getName())) {
                     String name = character.getName().strip();
-                    menu.addItem(name, _ -> onPick.accept(name));
+                    menu[0].addItem(name, _ -> onPick.accept(name));
                     any = true;
                 }
             }
             if (!any) {
-                menu.addItem(T.localized(THERE_ARE_NO_CHARACTERS_YET)).setEnabled(false);
-            }
-        };
-        fill.run();
-        // the characters may have been added or renamed since, the list is read again when it opens
-        menu.addOpenedChangeListener(event -> {
-            if (event.isOpened()) {
-                fill.run();
+                menu[0].addItem(T.localized(THERE_ARE_NO_CHARACTERS_YET)).setEnabled(false);
             }
         });
+        menu[0].setOpenOnClick(true);
         return button;
     }
 
