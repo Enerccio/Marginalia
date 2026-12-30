@@ -38,6 +38,7 @@ import com.github.enerccio.marginalia.extensions.storytracker.ui.ProgressPanel;
 import com.github.enerccio.marginalia.extensions.storytracker.ui.StoryTrackerStyles;
 import com.github.enerccio.marginalia.ui.dialogs.BookWindows;
 import com.github.enerccio.marginalia.ui.dialogs.story.NewTurnForm;
+import com.github.enerccio.marginalia.ui.dialogs.story.TurnDetailsForm;
 import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
 import com.github.enerccio.marginalia.ui.main.Main;
 import com.github.enerccio.llm.commons.ui.widgets.TabDock;
@@ -53,6 +54,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -108,13 +110,14 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
 
     private StoryFollower<Proposal> follower;
     private ExtensionDecorator storyPartDecorator;
+    private ExtensionDecorator turnDetailsDecorator;
     private Registration reserveRegistration;
     private Registration payloadRegistration;
     private Registration afterPartRegistration;
     private Registration cleanupRegistration;
 
     private final Set<TabDock> activeTabSheets = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
-    /** The POV field of every new turn form with a picker, with its present characters field. */
+    /** The POV field of every new turn form and turn details with a picker, with its present characters field. */
     private final Map<TextField, TextArea> activePickers = Collections.synchronizedMap(new WeakHashMap<>());
 
     @Override
@@ -171,6 +174,30 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
                     "com.github.enerccio.marginalia.ui.dialogs.phone.manuscript.PhoneManuscriptStoryPart",
                     "renderStoryContent"
             );
+
+            // the same lists at the turn details of a part, while they can be changed (the last part of the branch)
+            turnDetailsDecorator = new ExtensionDecorator() {
+                @Override
+                public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {}
+
+                @Override
+                public void onMethodLeave(Object instrumented, ExtendableMethodContext context, Throwable throwing) throws Exception {
+                    TextField pov = context.getReflectiveFieldValue(instrumented, "povField", TextField.class);
+                    TextArea present = context.getReflectiveFieldValue(instrumented, "presentField", TextArea.class);
+                    if (pov == null || present == null || !(instrumented instanceof TurnDetailsForm form)) {
+                        return;
+                    }
+                    if (activePickers.containsKey(pov)) {
+                        TurnCharacterPicker.setVisible(pov, present, !pov.isReadOnly());
+                    } else {
+                        TurnCharacterPicker.attach(form, pov, present, form.getMessage().getParentScript(), service);
+                        activePickers.put(pov, present);
+                    }
+                }
+            };
+            for (String method : List.of("addTo", "setLastMessage")) {
+                extensionService.registerDecorator(turnDetailsDecorator, "com.github.enerccio.marginalia.ui.dialogs.story.TurnDetailsForm", method);
+            }
 
             // what books and folders inherit (their dialogs get the fields); the user level is in the section of the settings
             RelationInherited.register(inheritedSettingRegistry, bundle.getSymbolicName(), service::getUserPrompt);
@@ -319,6 +346,9 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
         }
         if (storyPartDecorator != null) {
             extensionService.unregisterDecorator(storyPartDecorator);
+        }
+        if (turnDetailsDecorator != null) {
+            extensionService.unregisterDecorator(turnDetailsDecorator);
         }
         if (reserveRegistration != null) {
             reserveRegistration.unregister();

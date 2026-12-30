@@ -25,9 +25,15 @@ import java.util.function.Supplier;
 public class TurnDetailsForm {
 
     private final TextArea sceneField;
+    @PublicAPI(from = "1.14.1", type = TextField.class)
     private final TextField povField;
+    @PublicAPI(from = "1.14.1", type = TextArea.class)
     private final TextArea presentField;
     private final TextArea instructionsField;
+
+    private final Supplier<ChatMessage> current;
+    private final BooleanSupplier isLast;
+    private final Runnable save;
 
     /**
      * @param message the part the fields are filled from
@@ -36,6 +42,9 @@ public class TurnDetailsForm {
      * @param save    saves the changed message
      */
     public TurnDetailsForm(Localization loc, ChatMessage message, Supplier<ChatMessage> current, BooleanSupplier isLast, Runnable save) {
+        this.current = current;
+        this.isLast = isLast;
+        this.save = save;
         boolean last = isLast.getAsBoolean();
 
         sceneField = new TextArea(loc.getValue(M_L.LABEL_SCENE_SETTING), StringUtils.defaultString(message.getSceneSetting()), "");
@@ -97,6 +106,39 @@ public class TurnDetailsForm {
         povField.setReadOnly(!isLast);
         presentField.setReadOnly(!isLast);
         instructionsField.setReadOnly(!isLast);
+    }
+
+    /** The part the details belong to, as it is now. */
+    @PublicAPI(from = "1.14.1",
+            returns = @APIReturn(type = ChatMessage.class))
+    public ChatMessage getMessage() {
+        return current.get();
+    }
+
+    /** Puts a POV character into the field and saves it with the part, as if it was typed; nothing when the part is not the last one. */
+    @PublicAPI(from = "1.14.1",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "povCharacter", type = String.class)})
+    public void setPovCharacter(String povCharacter) {
+        if (!isLast.getAsBoolean()) {
+            return;
+        }
+        povField.setValue(StringUtils.defaultString(povCharacter));
+        current.get().setPovCharacter(povField.getValue());
+        save.run();
+    }
+
+    /** Puts the present characters into the field and saves them with the part, as if they were typed; nothing when it is not the last one. */
+    @PublicAPI(from = "1.14.1",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "presentCharacters", type = String.class)})
+    public void setPresentCharacters(String presentCharacters) {
+        if (!isLast.getAsBoolean()) {
+            return;
+        }
+        presentField.setValue(StringUtils.defaultString(presentCharacters));
+        current.get().setPresentCharacters(presentField.getValue());
+        save.run();
     }
 
     @PublicAPI(from = "1.2.0",

@@ -7,6 +7,8 @@ import com.github.enerccio.marginalia.extensions.charactertracker.model.Characte
 import com.github.enerccio.marginalia.extensions.charactertracker.model.StoryCharacter;
 import com.github.enerccio.marginalia.extensions.charactertracker.service.CharacterTrackerService;
 import com.github.enerccio.marginalia.ui.dialogs.story.NewTurnForm;
+import com.github.enerccio.marginalia.ui.dialogs.story.TurnDetailsForm;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -18,7 +20,7 @@ import java.util.function.Consumer;
 import static com.github.enerccio.marginalia.extensions.charactertracker.CharacterTrackerLocalization.*;
 
 /**
- * A button at the end of the POV character and the present characters of the new turn form that lists the characters
+ * A button at the end of the POV character and the present characters of the new turn, and of the turn details of a part, that lists the characters
  * of the book; a click on a name puts it into the field (the POV character is replaced, the name is added to the
  * present characters). The fields stay free text, so a name can still be typed.
  */
@@ -28,14 +30,39 @@ public final class TurnCharacterPicker {
     }
 
     /**
-     * Adds the buttons to the fields. The characters are read each time a list opens.
+     * Adds the buttons to the fields of the new turn. The characters are read each time a list opens.
      */
     public static void attach(NewTurnForm form, TextField pov, TextArea present, Manuscript manuscript,
                               CharacterTrackerService service) {
-        pov.setSuffixComponent(createButton(manuscript, service, T.localized(PICK_THE_POV_CHARACTER),
-                name -> form.setPovCharacter(name)));
+        attach(pov, present, manuscript, service, form::setPovCharacter, form::setPresentCharacters);
+    }
+
+    /**
+     * Adds the buttons to the fields of the turn details of a part; a pick is saved with the part. They are shown while the details can be
+     * changed, see {@link #setVisible}.
+     */
+    public static void attach(TurnDetailsForm form, TextField pov, TextArea present, Manuscript manuscript,
+                              CharacterTrackerService service) {
+        attach(pov, present, manuscript, service, form::setPovCharacter, form::setPresentCharacters);
+        setVisible(pov, present, !pov.isReadOnly());
+    }
+
+    private static void attach(TextField pov, TextArea present, Manuscript manuscript, CharacterTrackerService service,
+                               Consumer<String> setPov, Consumer<String> setPresent) {
+        pov.setSuffixComponent(createButton(manuscript, service, T.localized(PICK_THE_POV_CHARACTER), setPov));
         present.setSuffixComponent(createButton(manuscript, service, T.localized(ADD_A_PRESENT_CHARACTER),
-                name -> form.setPresentCharacters(withName(form.toTurnInput().presentCharacters(), name))));
+                name -> setPresent.accept(withName(present.getValue(), name))));
+    }
+
+    /**
+     * Shows or hides the buttons of the fields that have them.
+     */
+    public static void setVisible(TextField pov, TextArea present, boolean visible) {
+        for (Component button : new Component[]{pov.getSuffixComponent(), present.getSuffixComponent()}) {
+            if (button != null) {
+                button.setVisible(visible);
+            }
+        }
     }
 
     /**

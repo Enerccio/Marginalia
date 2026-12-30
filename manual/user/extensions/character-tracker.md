@@ -48,6 +48,9 @@ A name chosen in the list of the **POV character** replaces what is in the field
 so a character you added a moment ago is in it. You can still type any name, and a name in the field does not have to be
 a character of the book.
 
+The same lists are in the [turn details](../books/story-editor.md#turn-details) of the last part of the branch; a chosen name is saved with the
+part right away.
+
 ## The character dialog
 
 **Add** (the button with the plus; its tooltip reads *Add new character*) and the pen open the same dialog:
@@ -273,4 +276,4 @@ The [plot wizard](arc-outline.md) of the Arc Outline uses the same commands when
 ## Phone
 
 The tab is in the drawer of the story, next to the outline, like the [Author's Note](authors-note.md). The buttons for the
-POV and present characters are in the new turn form of the phone too.
+POV and present characters are in the new turn form and the turn details of the phone too.

@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Character Tracker**: the characters can be picked in the **Turn Details** of the last part too, for **POV Character** and **Present
+  Characters**.
 - **The reasoning** above the text of a part, and in the messages of **Side Query**, has a background of its own while it is open, so one sees
   where it ends.
 
