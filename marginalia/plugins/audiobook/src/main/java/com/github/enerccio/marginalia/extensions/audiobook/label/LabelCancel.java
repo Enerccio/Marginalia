@@ -35,6 +35,11 @@ public final class LabelCancel {
         }
     }
 
+    /** What this thread asks whether it was stopped, for a request that runs on other threads; null when nobody can stop it. */
+    public static BooleanSupplier current() {
+        return CURRENT.get();
+    }
+
     /** True when the user stopped what this thread does. */
     public static boolean requested() {
         BooleanSupplier stop = CURRENT.get();

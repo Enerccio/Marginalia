@@ -16,6 +16,7 @@ import com.github.enerccio.marginalia.extensions.reallangtranslator.translate.*;
 import com.github.enerccio.marginalia.extensions.translatorcommon.model.Speakers;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.ModelClient;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.ModelSelection;
+import com.github.enerccio.marginalia.extensions.translatorcommon.service.RunProgress;
 import com.github.enerccio.marginalia.extensions.translatorcommon.service.TranslationWriter;
 import com.github.enerccio.marginalia.extensions.translatorcommon.translate.*;
 import org.apache.commons.lang3.StringUtils;
@@ -26,6 +27,10 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 
 /**
  * Translates the direct speech of a part into the language of the book: asks the model (one request for a part), checks the answer, writes the
@@ -90,6 +95,9 @@ public class TranslationService {
 
     /** How much of the story before and after a selected sentence the model reads (characters). */
     private static final int AROUND = 400;
+
+    /** How often the caller of {@link #translateLines} is asked whether it stopped. */
+    private static final long STOP_POLL_MILLIS = 200;
 
     @Autowired
     private ManuscriptService manuscriptService;
@@ -498,6 +506,71 @@ public class TranslationService {
         }
         boolean wrong = ScriptCheck.problem(language.getScript(), answer.text()) != null;
         return new Quick(Status.TRANSLATED, answer.text(), answer.reading(), answer.choice(), model.ai().getName(), wrong);
+    }
+
+    /**
+     * Translates lines of the book (narration and speech) into a language of the library, whether the book has that language or not; nothing is written. One
+     * request, with the model, the protocol and the glossary the book has for the translation.
+     *
+     * @param before  the lines before, with their translation; may be empty
+     * @param stopped asked while the request goes; a request that was stopped ends with a {@link CancellationException}
+     * @param chunks  told what the model writes as it comes ({@code true}: its reasoning), null for nobody
+     * @return the translations in the order of the lines, null for a line the model left out
+     * @throws IllegalArgumentException when the language is not in the library
+     * @throws IllegalStateException    when there is no model for the request
+     */
+    public List<String> translateLines(Manuscript manuscript, String languageId, List<LinesTranslation.Line> before, List<LinesTranslation.Line> lines,
+                                       BooleanSupplier stopped, BiConsumer<Boolean, String> chunks) throws Exception {
+        if (lines.isEmpty()) {
+            return List.of();
+        }
+        Manuscript book = manuscriptService.find(manuscript);
+        if (book == null) {
+            throw new IllegalArgumentException("The book does not exist");
+        }
+        RealLanguage language = RealStore.find(settingService.getOrCreate(UserSetting.class).getAttributes(), languageId);
+        if (language == null) {
+            throw new IllegalArgumentException("The language is not in the library of the Real Language Translator");
+        }
+        BookSettings settings = resolve(book);
+        ModelSelection model = resolveModel(book, settings);
+        if (model == null) {
+            throw new IllegalStateException("There is no model for the translation: the book has none and neither have your defaults");
+        }
+        TranslationPrompt.Request request = LinesTranslation.build(language, glossary.active(book, language), settings.speakersOf(languageId), before, lines);
+        RunProgress progress = new RunProgress(chunks == null ? null : new RunProgress.Listener() {
+            @Override
+            public void requestStarted() {
+            }
+
+            @Override
+            public void chunk(boolean reasoning, String text) {
+                chunks.accept(reasoning, text);
+            }
+        });
+        // the request blocks this thread, so the question whether the caller stopped is asked by another one
+        AtomicBoolean over = new AtomicBoolean();
+        Thread watch = stopped == null ? null : Thread.ofVirtual().name("reallang-lines-stop").start(() -> {
+            try {
+                while (!over.get()) {
+                    if (stopped.getAsBoolean()) {
+                        progress.stop();
+                        return;
+                    }
+                    Thread.sleep(STOP_POLL_MILLIS);
+                }
+            } catch (InterruptedException e) {
+                // the request is over
+            }
+        });
+        try (RunProgress.Binding _ = progress.bind()) {
+            return LinesTranslation.parse(modelClient.ask(model, book, request.system(), request.user()), lines.size());
+        } finally {
+            over.set(true);
+            if (watch != null) {
+                watch.interrupt();
+            }
+        }
     }
 
     /**

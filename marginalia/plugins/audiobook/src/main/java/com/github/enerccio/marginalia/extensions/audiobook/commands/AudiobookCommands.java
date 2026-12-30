@@ -13,6 +13,7 @@ import com.github.enerccio.marginalia.extensions.audiobook.script.VoiceRef;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService.AudioState;
 import com.github.enerccio.marginalia.extensions.audiobook.studio.StudioScript;
+import com.github.enerccio.marginalia.extensions.audiobook.translate.BookTranslation;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -33,6 +34,7 @@ public class AudiobookCommands {
     public static final String CONVERT = "audiobook-convert";
     public static final String STOP = "audiobook-stop";
     public static final String SET_PART_STATUS = "audiobook-set-part-status";
+    public static final String SET_LANGUAGE = "audiobook-set-language";
     public static final String CAST = "audiobook-cast";
 
     private static final Gson GSON = new Gson();
@@ -55,7 +57,7 @@ public class AudiobookCommands {
     @Command(commandName = STATUS, humanNameText = "Audiobook status", dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             descriptionText = "Tells which parts of the book have audio and what is in the queue.",
             llmDescriptionText = "Returns JSON: the speech server in use, whether the cast gives a narrator, how the book converts by itself, the counts of the parts with text by the state of their audio "
-                    + "(none, ready, older-than-text, older-than-script), the status of each part in the studio, and the conversion jobs of the user (waiting, running, done, failed). Parts are numbered among the "
+                    + "(none, ready, older-than-text, older-than-script, other-language: not the one the book is spoken in now), the language the book is translated into and the ones it can be, the status of each part in the studio, and the conversion jobs of the user (waiting, running, done, failed). Parts are numbered among the "
                     + "parts with text of the active branch. With from..to only those parts are listed one by one.",
             signature = @CommandParameterSignature,
             returns = @CommandReturn(name = "result", type = String.class, descriptionText = "JSON: the state of the audiobook"))
@@ -66,7 +68,7 @@ public class AudiobookCommands {
     @Command(commandName = STATUS, humanNameText = "Audiobook status", dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             descriptionText = "Tells which parts of the book have audio and what is in the queue.",
             llmDescriptionText = "Returns JSON: the speech server in use, whether the cast gives a narrator, how the book converts by itself, the counts of the parts with text by the state of their audio "
-                    + "(none, ready, older-than-text, older-than-script), the status of each part in the studio, and the conversion jobs of the user (waiting, running, done, failed). Parts are numbered among the "
+                    + "(none, ready, older-than-text, older-than-script, other-language: not the one the book is spoken in now), the language the book is translated into and the ones it can be, the status of each part in the studio, and the conversion jobs of the user (waiting, running, done, failed). Parts are numbered among the "
                     + "parts with text of the active branch. With from..to only those parts are listed one by one.",
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "from", type = String.class, optional = true, descriptionText = PARAM_FROM)}),
@@ -78,7 +80,7 @@ public class AudiobookCommands {
     @Command(commandName = STATUS, humanNameText = "Audiobook status", dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
             descriptionText = "Tells which parts of the book have audio and what is in the queue.",
             llmDescriptionText = "Returns JSON: the speech server in use, whether the cast gives a narrator, how the book converts by itself, the counts of the parts with text by the state of their audio "
-                    + "(none, ready, older-than-text, older-than-script), the status of each part in the studio, and the conversion jobs of the user (waiting, running, done, failed). Parts are numbered among the "
+                    + "(none, ready, older-than-text, older-than-script, other-language: not the one the book is spoken in now), the language the book is translated into and the ones it can be, the status of each part in the studio, and the conversion jobs of the user (waiting, running, done, failed). Parts are numbered among the "
                     + "parts with text of the active branch. With from..to only those parts are listed one by one.",
             signature = @CommandParameterSignature({
                     @CommandParameter(name = "from", type = String.class, optional = true, descriptionText = PARAM_FROM),
@@ -107,6 +109,11 @@ public class AudiobookCommands {
         }
         result.addProperty("narrator", backend != null && (hasNarrator(cast, settings) || hasText(backend.getNarratorVoice())));
         result.addProperty("auto", service.autoModeOf(book).id());
+        BookTranslation language = service.translationOf(book);
+        result.addProperty("translatedInto", language == null ? null : language.name());
+        JsonArray languages = new JsonArray();
+        service.translationLanguages().forEach(l -> languages.add(l.name()));
+        result.add("languages", languages);
 
         Map<AudioState, Integer> counts = new EnumMap<>(AudioState.class);
         JsonArray list = new JsonArray();
@@ -373,6 +380,37 @@ public class AudiobookCommands {
         context.setReturn(GSON.toJson(result));
     }
 
+    @Command(commandName = SET_LANGUAGE, humanNameText = "Set the language of the audiobook", dataSeverity = CommandDataSeverity.NON_DESTRUCTIVE,
+            descriptionText = "Chooses the language the book is translated into before it is spoken.",
+            llmDescriptionText = "Chooses the language of the library of the Real Language Translator (its extension has to be loaded) that every line of the book is translated into before it is spoken, "
+                    + "or 'original' for the words of the book. Nothing is made: the parts are spoken in the language the next time they are converted. Returns the language and what keeps the speech server from "
+                    + "speaking it, if anything.",
+            signature = @CommandParameterSignature({
+                    @CommandParameter(name = "language", type = String.class, descriptionText = "The name or the id of a language of the library, or 'original'")}),
+            returns = @CommandReturn(name = "result", type = String.class, descriptionText = "JSON: the language"))
+    public void setLanguage(CommandContext context) throws Exception {
+        Manuscript book = userBook(context);
+        String wanted = String.valueOf(context.get("language", String.class)).strip();
+        BookTranslation language = null;
+        if (!"original".equalsIgnoreCase(wanted)) {
+            if (!service.canTranslate()) {
+                throw new IllegalStateException("The Real Language Translator is not loaded: only 'original' can be chosen");
+            }
+            List<BookTranslation> languages = service.translationLanguages();
+            language = languages.stream().filter(l -> wanted.equals(l.id()) || wanted.equalsIgnoreCase(l.name())).findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("No language " + wanted + "; the library has: "
+                            + String.join(", ", languages.stream().map(BookTranslation::name).toList())));
+        }
+        service.saveTranslation(book, language);
+        JsonObject result = new JsonObject();
+        result.addProperty("translatedInto", language == null ? null : language.name());
+        String problem = service.cannotSpeak(language, service.selectedBackend());
+        if (problem != null) {
+            result.addProperty("problem", problem);
+        }
+        context.setReturn(GSON.toJson(result));
+    }
+
     // ---- helpers
 
     /** The book of the user. Refused to an agent: its book is a working copy, the audio is made for the real one. */
@@ -435,6 +473,7 @@ public class AudiobookCommands {
             case READY -> "ready";
             case OLDER_THAN_THE_TEXT -> "older-than-text";
             case OLDER_THAN_THE_SCRIPT -> "older-than-script";
+            case OTHER_LANGUAGE -> "other-language";
         };
     }
 

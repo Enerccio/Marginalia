@@ -181,6 +181,66 @@ public final class AudiobookFiles {
         }
     }
 
+    /**
+     * What a chapter shows in the video.
+     *
+     * @param lines what is spoken in it
+     */
+    public record VideoChapter(Chapter chapter, List<SpokenLine> lines) {
+    }
+
+    /**
+     * @param spoken   what the player calls the subtitles in the language that is spoken
+     * @param language the two letter code of that language, null when it is not known
+     * @param original what the player calls the words of the book beside a translation, null when nothing is translated
+     * @param burned   the spoken words are drawn into the picture, for every player; else the player turns them on and off
+     */
+    public record SubtitleNames(String spoken, String language, String original, boolean burned) {
+    }
+
+    /**
+     * One mp4 of all the chapters over a plain picture with the spoken words as subtitles (and the words of the book as a second choice when they are
+     * spoken in translation), the chapters marked; needs ffmpeg, see {@link Ffmpeg#canMakeVideo()}.
+     */
+    public static void video(List<VideoChapter> chapters, String book, String author, SubtitleNames names, Path target) throws BackendException {
+        Path folder = null;
+        try {
+            folder = Files.createTempDirectory("audiobook-export");
+            Joined joined = join(chapters.stream().map(VideoChapter::chapter).toList(), folder);
+            List<Subtitles.Cue> spoken = new ArrayList<>();
+            List<Subtitles.Cue> original = new ArrayList<>();
+            for (int i = 0; i < chapters.size(); i++) {
+                Id3Tag.Chapter mark = joined.marks().get(i);
+                double start = mark.startMillis() / 1000.0;
+                double end = mark.endMillis() / 1000.0;
+                spoken.addAll(Subtitles.cues(chapters.get(i).lines(), false, start, end));
+                original.addAll(Subtitles.cues(chapters.get(i).lines(), true, start, end));
+            }
+            List<Ffmpeg.Track> tracks = new ArrayList<>();
+            if (!names.burned() && !spoken.isEmpty()) {
+                tracks.add(new Ffmpeg.Track(Subtitles.webVtt(spoken), names.spoken(), iso3(names.language())));
+            }
+            if (names.original() != null && !original.isEmpty()) {
+                tracks.add(new Ffmpeg.Track(Subtitles.webVtt(original), names.original(), null));
+            }
+            Ffmpeg.video(joined.audio(), joined.marks().getLast().endMillis() / 1000.0, iso3(names.language()), book, author, book, joined.marks(), tracks,
+                    names.burned() && !spoken.isEmpty() ? Subtitles.webVtt(spoken) : null, target);
+        } catch (IOException e) {
+            throw new BackendException("The video could not be made: " + e.getMessage(), e);
+        } finally {
+            deleteAll(folder);
+        }
+    }
+
+    private static String iso3(String code) {
+        try {
+            String three = code == null ? "" : java.util.Locale.of(code).getISO3Language();
+            return three.isEmpty() ? null : three;
+        } catch (java.util.MissingResourceException e) {
+            return null;
+        }
+    }
+
     private static void deleteQuietly(Path file) {
         if (file != null) {
             try {

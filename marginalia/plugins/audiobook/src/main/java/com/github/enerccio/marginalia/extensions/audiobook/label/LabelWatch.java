@@ -15,6 +15,10 @@ public final class LabelWatch {
         /** The model is asked about the pieces {@code from} to {@code to} (0 based, {@code to} exclusive) of {@code total}. */
         void window(int from, int to, int total);
 
+        /** The lines {@code from} to {@code to} (0 based, {@code to} exclusive) of the {@code total} that have to be translated are asked for. */
+        default void translating(int from, int to, int total) {
+        }
+
         /** A piece of what the model wrote: its reasoning, or the answer. */
         void chunk(boolean reasoning, String text);
     }
@@ -42,6 +46,14 @@ public final class LabelWatch {
     /** The watcher of this thread, null when nobody watches. */
     public static Listener current() {
         return CURRENT.get();
+    }
+
+    /** Tells the watcher of this thread that lines are translated. */
+    public static void translating(int from, int to, int total) {
+        Listener listener = CURRENT.get();
+        if (listener != null) {
+            listener.translating(from, to, total);
+        }
     }
 
     /** Tells the watcher of this thread that a window of pieces is asked about. */

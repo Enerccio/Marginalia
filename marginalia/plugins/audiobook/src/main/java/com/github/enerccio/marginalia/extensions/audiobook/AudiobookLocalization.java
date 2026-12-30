@@ -461,6 +461,27 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
     public static final String DELETE_THE_REASONING = "Delete the reasoning";
     public static final String DELETE_THE_STORED_REASONING_OF_THIS_PART_QUESTION = "Delete everything the model said while it labelled this part? The labels and the audio stay. This cannot be undone.";
     public static final String THIS_PART_HAS_NO_STORED_REASONING = "This part has no stored reasoning";
+    public static final String TRANSLATE_INTO = "Translate into";
+    public static final String NOT_TRANSLATED = "Not translated";
+    public static final String TRANSLATE_INTO_HELP = "Every line, the narration too, is translated into this language before it is spoken. The languages, the model and the glossary are those of the Real Language Translator. The choice is kept in the book.";
+    public static final String THE_TRANSLATOR_IS_NOT_LOADED = "The Real Language Translator is not loaded: only parts that are already translated can be spoken in %s";
+    public static final String THE_LIBRARY_HAS_NO_LANGUAGE = "To have the book spoken in another language, add the language in the settings of the Real Language Translator";
+    public static final String THE_LANGUAGE_IS_NOT_KNOWN = "The speech server needs to know which language %s is: write its English name (German, Japanese) into the language in the settings of the Real Language Translator";
+    public static final String THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE = "Chatterbox Multilingual does not speak %s";
+    public static final String THE_BACKEND_SPEAKS_ENGLISH_ONLY = "The speech model of the backend speaks English only: %s needs a backend with Chatterbox Multilingual or Higgs Audio v3";
+    public static final String REMOVE_TRANSLATION = "Remove translation";
+    public static final String THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED = "The translation of %s parts will be removed; it is made again when they are generated.";
+    public static final String TRANSLATION_REMOVED_FOR_PARTS = "Translation removed for %s parts";
+    public static final String PART_GENERATED_IN_ANOTHER_LANGUAGE = "Generated (in another language)";
+    public static final String THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE = "The script is not in the language the book is spoken in now: annotate the part again";
+    public static final String AUDIO_IN_ANOTHER_LANGUAGE = "audio in another language";
+    public static final String AUDIOBOOK_VIDEO = "Audiobook (video with subtitles)";
+    public static final String SUBTITLES = "Subtitles";
+    public static final String SUBTITLES_THE_PLAYER_SHOWS = "Shown by the player";
+    public static final String SUBTITLES_IN_THE_PICTURE = "Drawn into the picture";
+    public static final String SUBTITLES_HELP = "The player can turn its subtitles on and off. Subtitles in the picture are seen everywhere, also where a video is uploaded; making the video takes longer.";
+    public static final String ORIGINAL_TEXT = "Original text";
+    public static final String PARTS_WITHOUT_SUBTITLES = "These chapters have no subtitles, convert their parts again: %s";
 
     @Override
     protected void loadKeys() {
@@ -3822,5 +3843,173 @@ public class AudiobookLocalization extends PluginLocalizationBundle {
         de(THIS_PART_HAS_NO_STORED_REASONING, "Dieser Teil hat kein gespeichertes Reasoning");
         ko(THIS_PART_HAS_NO_STORED_REASONING, "이 파트에는 저장된 추론이 없습니다");
         it(THIS_PART_HAS_NO_STORED_REASONING, "Questa parte non ha un ragionamento salvato");
+
+        ja(TRANSLATE_INTO, "翻訳先の言語");
+        zh(TRANSLATE_INTO, "翻译成");
+        fr(TRANSLATE_INTO, "Traduire en");
+        es(TRANSLATE_INTO, "Traducir a");
+        de(TRANSLATE_INTO, "Übersetzen in");
+        ko(TRANSLATE_INTO, "번역할 언어");
+        it(TRANSLATE_INTO, "Traduci in");
+
+        ja(NOT_TRANSLATED, "翻訳しない");
+        zh(NOT_TRANSLATED, "不翻译");
+        fr(NOT_TRANSLATED, "Pas de traduction");
+        es(NOT_TRANSLATED, "Sin traducir");
+        de(NOT_TRANSLATED, "Nicht übersetzt");
+        ko(NOT_TRANSLATED, "번역 안 함");
+        it(NOT_TRANSLATED, "Non tradotto");
+
+        ja(TRANSLATE_INTO_HELP, "地の文も含めて、すべての行をこの言語に翻訳してから読み上げます。言語、モデル、用語集は「実在言語トランスレーター」のものを使います。選択は本に保存されます。");
+        zh(TRANSLATE_INTO_HELP, "每一行（包括叙述）在朗读之前都会翻译成这种语言。语言、模型和术语表来自“现实语言翻译器”。选择保存在书中。");
+        fr(TRANSLATE_INTO_HELP, "Chaque ligne, narration comprise, est traduite dans cette langue avant d'être lue. Les langues, le modèle et le glossaire sont ceux du Traducteur de langues réelles. Le choix est gardé dans le livre.");
+        es(TRANSLATE_INTO_HELP, "Cada línea, también la narración, se traduce a este idioma antes de leerse. Los idiomas, el modelo y el glosario son los del Traductor de idiomas reales. La elección se guarda en el libro.");
+        de(TRANSLATE_INTO_HELP, "Jede Zeile, auch die Erzählung, wird vor dem Sprechen in diese Sprache übersetzt. Sprachen, Modell und Glossar sind die des Übersetzers für echte Sprachen. Die Wahl wird im Buch gespeichert.");
+        ko(TRANSLATE_INTO_HELP, "내레이션을 포함한 모든 줄을 이 언어로 번역한 뒤 읽습니다. 언어, 모델, 용어집은 실제 언어 번역기의 것을 사용합니다. 선택은 책에 저장됩니다.");
+        it(TRANSLATE_INTO_HELP, "Ogni riga, anche la narrazione, viene tradotta in questa lingua prima di essere letta. Le lingue, il modello e il glossario sono quelli del Traduttore di lingue reali. La scelta resta nel libro.");
+
+        ja(THE_TRANSLATOR_IS_NOT_LOADED, "「実在言語トランスレーター」が読み込まれていません。%s で読み上げられるのは翻訳済みのパートだけです");
+        zh(THE_TRANSLATOR_IS_NOT_LOADED, "“现实语言翻译器”未加载：只有已翻译的章节才能用%s朗读");
+        fr(THE_TRANSLATOR_IS_NOT_LOADED, "Le Traducteur de langues réelles n'est pas chargé : seules les parties déjà traduites peuvent être lues en %s");
+        es(THE_TRANSLATOR_IS_NOT_LOADED, "El Traductor de idiomas reales no está cargado: solo las partes ya traducidas pueden leerse en %s");
+        de(THE_TRANSLATOR_IS_NOT_LOADED, "Der Übersetzer für echte Sprachen ist nicht geladen: Nur bereits übersetzte Abschnitte können auf %s gesprochen werden");
+        ko(THE_TRANSLATOR_IS_NOT_LOADED, "실제 언어 번역기가 로드되지 않았습니다: 이미 번역된 파트만 %s(으)로 읽을 수 있습니다");
+        it(THE_TRANSLATOR_IS_NOT_LOADED, "Il Traduttore di lingue reali non è caricato: solo le parti già tradotte possono essere lette in %s");
+
+        ja(THE_LIBRARY_HAS_NO_LANGUAGE, "本を別の言語で読み上げるには、「実在言語トランスレーター」の設定で言語を追加してください");
+        zh(THE_LIBRARY_HAS_NO_LANGUAGE, "要用另一种语言朗读本书，请在“现实语言翻译器”的设置中添加该语言");
+        fr(THE_LIBRARY_HAS_NO_LANGUAGE, "Pour faire lire le livre dans une autre langue, ajoutez la langue dans les réglages du Traducteur de langues réelles");
+        es(THE_LIBRARY_HAS_NO_LANGUAGE, "Para que el libro se lea en otro idioma, añade el idioma en los ajustes del Traductor de idiomas reales");
+        de(THE_LIBRARY_HAS_NO_LANGUAGE, "Damit das Buch in einer anderen Sprache gesprochen wird, füge die Sprache in den Einstellungen des Übersetzers für echte Sprachen hinzu");
+        ko(THE_LIBRARY_HAS_NO_LANGUAGE, "책을 다른 언어로 읽으려면 실제 언어 번역기 설정에서 언어를 추가하세요");
+        it(THE_LIBRARY_HAS_NO_LANGUAGE, "Per far leggere il libro in un'altra lingua, aggiungi la lingua nelle impostazioni del Traduttore di lingue reali");
+
+        ja(THE_LANGUAGE_IS_NOT_KNOWN, "音声サーバーは %s がどの言語かを知る必要があります。「実在言語トランスレーター」の設定で、その言語に英語名 (German、Japanese) を書いてください");
+        zh(THE_LANGUAGE_IS_NOT_KNOWN, "语音服务器需要知道%s是哪种语言：请在“现实语言翻译器”的设置中为该语言写上英文名称（German、Japanese）");
+        fr(THE_LANGUAGE_IS_NOT_KNOWN, "Le serveur vocal doit savoir quelle langue est %s : écrivez son nom anglais (German, Japanese) dans la langue, dans les réglages du Traducteur de langues réelles");
+        es(THE_LANGUAGE_IS_NOT_KNOWN, "El servidor de voz necesita saber qué idioma es %s: escribe su nombre en inglés (German, Japanese) en el idioma, en los ajustes del Traductor de idiomas reales");
+        de(THE_LANGUAGE_IS_NOT_KNOWN, "Der Sprachserver muss wissen, welche Sprache %s ist: Trage ihren englischen Namen (German, Japanese) bei der Sprache in den Einstellungen des Übersetzers für echte Sprachen ein");
+        ko(THE_LANGUAGE_IS_NOT_KNOWN, "음성 서버가 %s이(가) 어떤 언어인지 알아야 합니다: 실제 언어 번역기 설정에서 해당 언어에 영어 이름(German, Japanese)을 적으세요");
+        it(THE_LANGUAGE_IS_NOT_KNOWN, "Il server vocale deve sapere quale lingua è %s: scrivi il suo nome inglese (German, Japanese) nella lingua, nelle impostazioni del Traduttore di lingue reali");
+
+        ja(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual は %s を話せません");
+        zh(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual 不支持%s");
+        fr(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual ne parle pas %s");
+        es(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual no habla %s");
+        de(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual spricht kein %s");
+        ko(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual은 %s을(를) 지원하지 않습니다");
+        it(THE_MODEL_DOES_NOT_SPEAK_THE_LANGUAGE, "Chatterbox Multilingual non parla %s");
+
+        ja(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "バックエンドの音声モデルは英語しか話せません。%s には Chatterbox Multilingual か Higgs Audio v3 のバックエンドが必要です");
+        zh(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "该后端的语音模型只会说英语：%s需要使用 Chatterbox Multilingual 或 Higgs Audio v3 的后端");
+        fr(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "Le modèle vocal du backend ne parle qu'anglais : pour %s, il faut un backend avec Chatterbox Multilingual ou Higgs Audio v3");
+        es(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "El modelo de voz del backend solo habla inglés: %s necesita un backend con Chatterbox Multilingual o Higgs Audio v3");
+        de(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "Das Sprachmodell des Backends spricht nur Englisch: %s braucht ein Backend mit Chatterbox Multilingual oder Higgs Audio v3");
+        ko(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "백엔드의 음성 모델은 영어만 합니다: %s에는 Chatterbox Multilingual 또는 Higgs Audio v3 백엔드가 필요합니다");
+        it(THE_BACKEND_SPEAKS_ENGLISH_ONLY, "Il modello vocale del backend parla solo inglese: per %s serve un backend con Chatterbox Multilingual o Higgs Audio v3");
+
+        ja(REMOVE_TRANSLATION, "翻訳を削除");
+        zh(REMOVE_TRANSLATION, "移除翻译");
+        fr(REMOVE_TRANSLATION, "Retirer la traduction");
+        es(REMOVE_TRANSLATION, "Quitar la traducción");
+        de(REMOVE_TRANSLATION, "Übersetzung entfernen");
+        ko(REMOVE_TRANSLATION, "번역 제거");
+        it(REMOVE_TRANSLATION, "Rimuovi la traduzione");
+
+        ja(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "%s パートの翻訳を削除します。生成時にもう一度翻訳されます。");
+        zh(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "将移除 %s 个章节的翻译；生成时会重新翻译。");
+        fr(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "La traduction de %s parties sera retirée ; elle est refaite quand on les génère.");
+        es(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "Se quitará la traducción de %s partes; se hace de nuevo al generarlas.");
+        de(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "Die Übersetzung von %s Abschnitten wird entfernt; beim Generieren wird sie neu gemacht.");
+        ko(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "파트 %s개의 번역이 제거됩니다. 생성할 때 다시 번역됩니다.");
+        it(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED, "La traduzione di %s parti verrà rimossa; viene rifatta quando si generano.");
+
+        ja(TRANSLATION_REMOVED_FOR_PARTS, "%s パートの翻訳を削除しました");
+        zh(TRANSLATION_REMOVED_FOR_PARTS, "已移除 %s 个章节的翻译");
+        fr(TRANSLATION_REMOVED_FOR_PARTS, "Traduction retirée pour %s parties");
+        es(TRANSLATION_REMOVED_FOR_PARTS, "Traducción quitada en %s partes");
+        de(TRANSLATION_REMOVED_FOR_PARTS, "Übersetzung entfernt für %s Abschnitte");
+        ko(TRANSLATION_REMOVED_FOR_PARTS, "파트 %s개의 번역을 제거했습니다");
+        it(TRANSLATION_REMOVED_FOR_PARTS, "Traduzione rimossa per %s parti");
+
+        ja(PART_GENERATED_IN_ANOTHER_LANGUAGE, "生成済み(別の言語)");
+        zh(PART_GENERATED_IN_ANOTHER_LANGUAGE, "已生成（另一种语言）");
+        fr(PART_GENERATED_IN_ANOTHER_LANGUAGE, "Générée (dans une autre langue)");
+        es(PART_GENERATED_IN_ANOTHER_LANGUAGE, "Generada (en otro idioma)");
+        de(PART_GENERATED_IN_ANOTHER_LANGUAGE, "Generiert (in einer anderen Sprache)");
+        ko(PART_GENERATED_IN_ANOTHER_LANGUAGE, "생성됨 (다른 언어)");
+        it(PART_GENERATED_IN_ANOTHER_LANGUAGE, "Generato (in un'altra lingua)");
+
+        ja(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "スクリプトは、この本を現在読み上げる言語になっていません。パートにもう一度注釈を付けてください");
+        zh(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "脚本不是本书当前朗读所用的语言：请重新标注该章节");
+        fr(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "Le script n'est pas dans la langue dans laquelle le livre est lu maintenant : annotez de nouveau la partie");
+        es(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "El guion no está en el idioma en que se lee ahora el libro: anota la parte de nuevo");
+        de(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "Das Skript ist nicht in der Sprache, in der das Buch jetzt gesprochen wird: Annotiere den Abschnitt neu");
+        ko(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "스크립트가 지금 책을 읽는 언어가 아닙니다: 파트에 다시 주석을 다세요");
+        it(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE, "Il copione non è nella lingua in cui il libro viene letto ora: annota di nuovo la parte");
+
+        ja(AUDIO_IN_ANOTHER_LANGUAGE, "音声が別の言語");
+        zh(AUDIO_IN_ANOTHER_LANGUAGE, "音频是另一种语言");
+        fr(AUDIO_IN_ANOTHER_LANGUAGE, "audio dans une autre langue");
+        es(AUDIO_IN_ANOTHER_LANGUAGE, "audio en otro idioma");
+        de(AUDIO_IN_ANOTHER_LANGUAGE, "Audio in einer anderen Sprache");
+        ko(AUDIO_IN_ANOTHER_LANGUAGE, "다른 언어의 오디오");
+        it(AUDIO_IN_ANOTHER_LANGUAGE, "audio in un'altra lingua");
+
+        ja(AUDIOBOOK_VIDEO, "オーディオブック (字幕付き動画)");
+        zh(AUDIOBOOK_VIDEO, "有声书（带字幕的视频）");
+        fr(AUDIOBOOK_VIDEO, "Livre audio (vidéo sous-titrée)");
+        es(AUDIOBOOK_VIDEO, "Audiolibro (vídeo con subtítulos)");
+        de(AUDIOBOOK_VIDEO, "Hörbuch (Video mit Untertiteln)");
+        ko(AUDIOBOOK_VIDEO, "오디오북 (자막이 있는 동영상)");
+        it(AUDIOBOOK_VIDEO, "Audiolibro (video con sottotitoli)");
+
+        ja(SUBTITLES, "字幕");
+        zh(SUBTITLES, "字幕");
+        fr(SUBTITLES, "Sous-titres");
+        es(SUBTITLES, "Subtítulos");
+        de(SUBTITLES, "Untertitel");
+        ko(SUBTITLES, "자막");
+        it(SUBTITLES, "Sottotitoli");
+
+        ja(SUBTITLES_THE_PLAYER_SHOWS, "プレーヤーが表示");
+        zh(SUBTITLES_THE_PLAYER_SHOWS, "由播放器显示");
+        fr(SUBTITLES_THE_PLAYER_SHOWS, "Affichés par le lecteur");
+        es(SUBTITLES_THE_PLAYER_SHOWS, "Los muestra el reproductor");
+        de(SUBTITLES_THE_PLAYER_SHOWS, "Vom Player angezeigt");
+        ko(SUBTITLES_THE_PLAYER_SHOWS, "플레이어가 표시");
+        it(SUBTITLES_THE_PLAYER_SHOWS, "Mostrati dal lettore");
+
+        ja(SUBTITLES_IN_THE_PICTURE, "映像に焼き込む");
+        zh(SUBTITLES_IN_THE_PICTURE, "嵌入画面");
+        fr(SUBTITLES_IN_THE_PICTURE, "Incrustés dans l'image");
+        es(SUBTITLES_IN_THE_PICTURE, "Incrustados en la imagen");
+        de(SUBTITLES_IN_THE_PICTURE, "Ins Bild eingebrannt");
+        ko(SUBTITLES_IN_THE_PICTURE, "화면에 삽입");
+        it(SUBTITLES_IN_THE_PICTURE, "Impressi nell'immagine");
+
+        ja(SUBTITLES_HELP, "プレーヤーが表示する字幕はオン・オフできます。映像に焼き込んだ字幕は、動画をアップロードした先を含めどこでも表示されますが、作成に時間がかかります。");
+        zh(SUBTITLES_HELP, "播放器显示的字幕可以开关。嵌入画面的字幕在任何地方都能看到，上传视频后也一样；但制作视频需要更长时间。");
+        fr(SUBTITLES_HELP, "Les sous-titres du lecteur s'activent et se désactivent. Ceux de l'image se voient partout, aussi là où une vidéo est mise en ligne ; la vidéo est plus longue à faire.");
+        es(SUBTITLES_HELP, "Los subtítulos del reproductor se activan y desactivan. Los de la imagen se ven en todas partes, también donde se suba el vídeo; hacer el vídeo tarda más.");
+        de(SUBTITLES_HELP, "Untertitel des Players lassen sich ein- und ausschalten. Untertitel im Bild sind überall zu sehen, auch dort, wo ein Video hochgeladen wird; das Video zu erstellen dauert länger.");
+        ko(SUBTITLES_HELP, "플레이어 자막은 켜고 끌 수 있습니다. 화면에 삽입한 자막은 동영상을 올린 곳을 포함해 어디서나 보이지만, 만드는 데 더 오래 걸립니다.");
+        it(SUBTITLES_HELP, "I sottotitoli del lettore si attivano e disattivano. Quelli nell'immagine si vedono ovunque, anche dove si carica il video; creare il video richiede più tempo.");
+
+        ja(ORIGINAL_TEXT, "原文");
+        zh(ORIGINAL_TEXT, "原文");
+        fr(ORIGINAL_TEXT, "Texte original");
+        es(ORIGINAL_TEXT, "Texto original");
+        de(ORIGINAL_TEXT, "Originaltext");
+        ko(ORIGINAL_TEXT, "원문");
+        it(ORIGINAL_TEXT, "Testo originale");
+
+        ja(PARTS_WITHOUT_SUBTITLES, "次の章には字幕がありません。パートをもう一度変換してください: %s");
+        zh(PARTS_WITHOUT_SUBTITLES, "以下章节没有字幕，请重新转换对应部分：%s");
+        fr(PARTS_WITHOUT_SUBTITLES, "Ces chapitres n'ont pas de sous-titres, convertissez de nouveau leurs parties : %s");
+        es(PARTS_WITHOUT_SUBTITLES, "Estos capítulos no tienen subtítulos, convierte de nuevo sus partes: %s");
+        de(PARTS_WITHOUT_SUBTITLES, "Diese Kapitel haben keine Untertitel, konvertiere ihre Abschnitte noch einmal: %s");
+        ko(PARTS_WITHOUT_SUBTITLES, "다음 챕터에는 자막이 없습니다. 파트를 다시 변환하세요: %s");
+        it(PARTS_WITHOUT_SUBTITLES, "Questi capitoli non hanno sottotitoli, converti di nuovo le loro parti: %s");
     }
 }

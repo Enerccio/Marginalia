@@ -12,6 +12,8 @@ import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.AudioKind;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;
 import com.github.enerccio.marginalia.extensions.audiobook.export.AudiobookExporter;
+import com.github.enerccio.marginalia.extensions.audiobook.export.AudiobookFiles;
+import com.github.enerccio.marginalia.extensions.audiobook.export.SpokenLine;
 import com.github.enerccio.marginalia.extensions.audiobook.label.*;
 import com.github.enerccio.marginalia.extensions.audiobook.model.*;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.AudioStore;
@@ -20,7 +22,9 @@ import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionQueue
 import com.github.enerccio.marginalia.extensions.audiobook.queue.Voices;
 import com.github.enerccio.marginalia.extensions.audiobook.script.*;
 import com.github.enerccio.marginalia.extensions.audiobook.studio.StudioScript;
+import com.github.enerccio.marginalia.extensions.audiobook.studio.StudioSegment;
 import com.github.enerccio.marginalia.extensions.audiobook.studio.StudioStore;
+import com.github.enerccio.marginalia.extensions.audiobook.translate.*;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.HookKeys;
 import com.github.enerccio.marginalia.extensions.httphooks.HookRunner;
@@ -95,6 +99,8 @@ public class AudiobookService {
 
     private final Map<Long, ConversionQueue> queues = new ConcurrentHashMap<>();
     private GenerationTracker tracker;
+    /** The way to the Real Language Translator; nothing is found without an application (the tests). */
+    private volatile RealLanguageBridge translator = new RealLanguageBridge(null);
 
     private final Gson gson = new Gson();
 
@@ -322,7 +328,7 @@ public class AudiobookService {
         }
     }
 
-    /** What the plugin keeps in the book under {@code audiobook}: the cast and the spoken form. */
+    /** What the plugin keeps in the book under {@code audiobook}: the cast, the spoken form and the language it is spoken in. */
     private <T> T readBook(Manuscript manuscript, String name, Class<T> type, java.util.function.Supplier<T> none) {
         JsonObject attrs = manuscript.getAttributes();
         if (attrs != null && attrs.has(BOOK_KEY) && attrs.get(BOOK_KEY).isJsonObject() && attrs.getAsJsonObject(BOOK_KEY).has(name)) {
@@ -380,6 +386,107 @@ public class AudiobookService {
     /** Stores the spoken form with the book; the parts are spelled that way the next time their script is made. */
     public void saveSpoken(Manuscript manuscript, SpokenSettings spoken) {
         writeBook(manuscript, "spoken", spoken);
+    }
+
+    // --- the translation ---
+
+    /** Where the Real Language Translator is looked for; called when the extension loads. */
+    public void setTranslator(RealLanguageBridge translator) {
+        this.translator = translator;
+    }
+
+    public RealLanguageBridge translator() {
+        return translator;
+    }
+
+    /** Whether the Real Language Translator is loaded now, so that a book can be spoken in another language. */
+    public boolean canTranslate() {
+        return translator.isAvailable();
+    }
+
+    /** The languages a book can be spoken in: the ones of the user's library, none while the translator is not loaded. */
+    public List<BookTranslation> translationLanguages() {
+        try {
+            return translator.languages();
+        } catch (Exception e) {
+            AudiobookLog.get().warn("The languages of the Real Language Translator could not be read: {}", e.getMessage(), e);
+            return List.of();
+        }
+    }
+
+    /** The language the book is spoken in when it is not its own, null when its words are read as they are. */
+    public BookTranslation translationOf(Manuscript manuscript) {
+        BookTranslation language = readBook(manuscript, "translation", BookTranslation.class, () -> null);
+        return language == null || StringUtils.isBlank(language.id()) ? null : language;
+    }
+
+    /** Stores the language the book is spoken in, null for its own; the parts are spoken in it the next time they are made. */
+    public void saveTranslation(Manuscript manuscript, BookTranslation language) {
+        writeBook(manuscript, "translation", language);
+    }
+
+    /** Whether the model of the backend (or another backend of the user) speaks the language; null when it does, else why not. */
+    public String cannotSpeak(BookTranslation language, BackendConfig backend) {
+        try {
+            if (language != null && backend != null) {
+                Translated.modelFor(language, backend, models());
+            }
+            return null;
+        } catch (IllegalStateException e) {
+            return e.getMessage();
+        }
+    }
+
+    /** The speech models the user has a backend for. */
+    private Set<String> models() {
+        return backends().stream().map(BackendConfig::getModel).collect(Collectors.toSet());
+    }
+
+    /** Forgets the translation of the part into the language the book is spoken in: it is translated again when the part is made. Not for a part that is in the queue. */
+    public void removeTranslation(Manuscript manuscript, String partUuid) {
+        if (busy(partUuid)) {
+            throw new IllegalStateException("The part is in the queue");
+        }
+        BookTranslation language = translationOf(manuscript);
+        if (language != null) {
+            new PartTranslationStore(chatMessageService).clear(partUuid, language.key());
+        }
+    }
+
+    /**
+     * The language the book is spoken in as it is when a job runs. The library of the translator may have changed since it was chosen (another name, another
+     * script): the book gets the language as it is now.
+     */
+    private BookTranslation translationOfBook(String bookId) throws Exception {
+        Manuscript book = manuscriptService.findForUser(bookId);
+        BookTranslation chosen = book == null ? null : translationOf(book);
+        if (chosen == null || !translator.isAvailable()) {
+            return chosen;
+        }
+        BookTranslation now = translator.languages().stream().filter(l -> chosen.id().equals(l.id())).findFirst().orElse(null);
+        if (now == null || now.equals(chosen)) {
+            return chosen;
+        }
+        saveTranslation(book, now);
+        return now;
+    }
+
+    /**
+     * The lines of the part in the language of the book: the ones that are stored, and the rest from the Real Language Translator. The words of the book are
+     * never spoken in their place.
+     */
+    private Translated translate(String partUuid, String bookId, BookTranslation language, List<SourceLine> lines) throws Exception {
+        PartTranslationStore store = new PartTranslationStore(chatMessageService);
+        LineTranslator lineTranslator = (previous, missing) -> {
+            if (!translator.isAvailable()) {
+                throw new IllegalStateException("The part has to be translated into " + language.name() + " and the Real Language Translator is not loaded");
+            }
+            return translator.translator(manuscriptService.findForUser(bookId), language).translate(previous, missing);
+        };
+        boolean complete = PartTranslator.complete(partUuid, lines, language.key(), store);
+        Map<Integer, String> texts = PartTranslator.translate(partUuid, lines, language.key(), store, lineTranslator);
+        AudiobookLog.get().info("Translation of part {} into {}: {} ({} lines)", partUuid, language.name(), complete ? "from the store" : "asked of the model", lines.size());
+        return new Translated(language, texts);
     }
 
     /**
@@ -1360,7 +1467,9 @@ public class AudiobookService {
         /** Joined audio made from the text the part has now. */
         CURRENT,
         /** Joined audio made from an older text of the part: it is not played, and is made again. */
-        OUTDATED
+        OUTDATED,
+        /** Joined audio of the text the part has now, in another language than the book is spoken in now. */
+        OTHER_LANGUAGE
     }
 
     /**
@@ -1376,10 +1485,26 @@ public class AudiobookService {
 
     /** The state of a part, from what is stored with it. */
     static PartState stateOf(int number, ChatMessage part, boolean finalStatus) {
+        return stateOf(number, part, finalStatus, false);
+    }
+
+    /** @param otherLanguage whether the script of the part is in another language than the book is spoken in */
+    static PartState stateOf(int number, ChatMessage part, boolean finalStatus, boolean otherLanguage) {
         PlayableParts.Ref ref = PlayableParts.ref(part);
         StoredAudio audio = ref == null ? StoredAudio.NONE
-                : PartScript.stale(ref.sourceHash(), part.getResponse()) ? StoredAudio.OUTDATED : StoredAudio.CURRENT;
+                : PartScript.stale(ref.sourceHash(), part.getResponse()) ? StoredAudio.OUTDATED
+                : otherLanguage ? StoredAudio.OTHER_LANGUAGE : StoredAudio.CURRENT;
         return new PartState(number, part.getUuid(), title(number, part), PartLabelStore.has(part), audio, finalStatus);
+    }
+
+    /** Whether the script (a part without one was read as it is written) is in another language than {@code chosen}. */
+    static boolean inAnotherLanguage(StudioScript script, BookTranslation chosen) {
+        return !Objects.equals(script == null ? null : script.languageKey(), chosen == null ? null : chosen.key());
+    }
+
+    /** Whether the script was made before the book was switched to the language it is spoken in now. */
+    public boolean scriptInAnotherLanguage(Manuscript manuscript, StudioScript script) {
+        return inAnotherLanguage(script, translationOf(manuscript));
     }
 
     private static String title(int number, ChatMessage part) {
@@ -1391,10 +1516,11 @@ public class AudiobookService {
     public List<PartState> partStates(Manuscript manuscript) throws Exception {
         List<ChatMessage> parts = speakableParts(manuscript);
         StudioStore studio = studioStore();
+        BookTranslation language = translationOf(manuscript);
         List<PartState> states = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) {
             StudioScript stored = studio.find(parts.get(i).getUuid());
-            states.add(stateOf(i + 1, parts.get(i), stored != null && stored.status() == StudioScript.Status.FINAL));
+            states.add(stateOf(i + 1, parts.get(i), stored != null && stored.status() == StudioScript.Status.FINAL, inAnotherLanguage(stored, language)));
         }
         return states;
     }
@@ -1406,7 +1532,13 @@ public class AudiobookService {
             return null;
         }
         StudioScript stored = studioStore().find(partUuid);
-        return stateOf(number, part, stored != null && stored.status() == StudioScript.Status.FINAL);
+        return stateOf(number, part, stored != null && stored.status() == StudioScript.Status.FINAL, inAnotherLanguage(stored, translationOfPart(part)));
+    }
+
+    /** The language the book of the part is spoken in. */
+    private BookTranslation translationOfPart(ChatMessage part) throws Exception {
+        Manuscript book = part.getParentScript() == null ? null : manuscriptService.find(part.getParentScript().getId());
+        return book == null ? null : translationOf(book);
     }
 
     /** True when the part waits in the queue or is being made: its audio and labels can't be taken away under the job. */
@@ -1696,9 +1828,10 @@ public class AudiobookService {
         return script != null && script.status() == StudioScript.Status.FINAL;
     }
 
-    /** What the audio of a part is worth: there is none, it was made from an older text or script, or it is what the part says now. */
+    /** What the audio of a part is worth: there is none, it was made from an older text or script, in another language than the book is
+     * spoken in now, or it is what the part says now. */
     public enum AudioState {
-        MISSING, OLDER_THAN_THE_TEXT, OLDER_THAN_THE_SCRIPT, READY
+        MISSING, OLDER_THAN_THE_TEXT, OLDER_THAN_THE_SCRIPT, OTHER_LANGUAGE, READY
     }
 
     /** Whether the part has audio and whether it is still the audio of the text and of the script of the studio. For the current user. */
@@ -1714,6 +1847,9 @@ public class AudiobookService {
         StudioScript script = studioStore().find(partUuid);
         if (script != null && !script.toPartScript().joinKey().equals(made.joinKey())) {
             return AudioState.OLDER_THAN_THE_SCRIPT;
+        }
+        if (inAnotherLanguage(script, translationOfPart(stored))) {
+            return AudioState.OTHER_LANGUAGE;
         }
         return AudioState.READY;
     }
@@ -1734,13 +1870,65 @@ public class AudiobookService {
             if (state == AudioState.OLDER_THAN_THE_SCRIPT) {
                 return AudiobookExporter.PartAudio.missing(T.localized(AUDIO_OLDER_THAN_THE_SCRIPT));
             }
+            if (state == AudioState.OTHER_LANGUAGE) {
+                return AudiobookExporter.PartAudio.missing(T.localized(AUDIO_IN_ANOTHER_LANGUAGE));
+            }
             // the file of the part is read by the export where it is, it is never loaded here
             java.io.File file = new ResourceAudioStore(resourceService, chatMessageService).partFile(partUuid);
-            return file == null || !file.isFile() ? AudiobookExporter.PartAudio.missing(T.localized(NO_AUDIO)) : AudiobookExporter.PartAudio.of(file.toPath());
+            return file == null || !file.isFile() ? AudiobookExporter.PartAudio.missing(T.localized(NO_AUDIO))
+                    : AudiobookExporter.PartAudio.of(file.toPath(), translatedTitle(chatMessageService.findForUser(partUuid), studioStore().find(partUuid)));
         } catch (Exception e) {
             AudiobookLog.get().warn("The audio of a part could not be read for the export: {}", e.getMessage(), e);
             return AudiobookExporter.PartAudio.missing(String.valueOf(e.getMessage()));
         }
+    }
+
+    /** The heading of a part that is spoken in translation, null when the part has no heading or is not translated. */
+    static String translatedTitle(ChatMessage part, StudioScript script) {
+        if (script == null || script.language() == null || script.segments().isEmpty() || !part.getResponse().stripLeading().startsWith("#")) {
+            return null;
+        }
+        String heading = script.segments().getFirst().translation();
+        return heading == null || heading.isBlank() ? null : AudiobookFiles.titleOf("# " + heading, 0, "");
+    }
+
+    /**
+     * What is said in a part and when, from the pieces its audio was joined from; null when it is not known (a piece or the script is gone). For a part
+     * whose audio is up to date ({@link #exportableAudio}). For the current user.
+     */
+    public AudiobookExporter.PartLines spokenLines(String partUuid) {
+        try {
+            StudioScript script = studioStore().find(partUuid);
+            if (script == null || script.segments().isEmpty()) {
+                return null;
+            }
+            ResourceAudioStore store = new ResourceAudioStore(resourceService, chatMessageService);
+            List<byte[]> pieces = new ArrayList<>();
+            List<Double> pauses = new ArrayList<>();
+            for (StudioSegment segment : script.segments()) {
+                byte[] audio = store.segment(partUuid, segment.entry().key());
+                if (audio == null) {
+                    return null;
+                }
+                pieces.add(audio);
+                pauses.add(segment.entry().pauseAfter());
+            }
+            return new AudiobookExporter.PartLines(lines(script, pieces, AudioKind.joinMarked(pieces, pauses).starts()), script.language());
+        } catch (Exception e) {
+            AudiobookLog.get().warn("The lines of a part could not be timed: {}", e.getMessage(), e);
+            return null;
+        }
+    }
+
+    private static List<SpokenLine> lines(StudioScript script, List<byte[]> pieces, double[] starts) throws BackendException {
+        List<SpokenLine> lines = new ArrayList<>();
+        for (int i = 0; i < pieces.size(); i++) {
+            StudioSegment segment = script.segments().get(i);
+            boolean translated = segment.translation() != null;
+            lines.add(new SpokenLine(starts[i], starts[i] + AudioKind.seconds(pieces.get(i)), translated ? segment.translation() : segment.source(),
+                    translated ? segment.source() : null));
+        }
+        return lines;
     }
 
     /**
@@ -1899,6 +2087,12 @@ public class AudiobookService {
         Cast cast = castOfBook(bookId);
         java.util.function.Function<String, Actor> actors = settings::findActor;
         VoiceRef narrator = requireNarrator(backend, cast, actors);
+        BookTranslation translation = translationOfBook(bookId);
+        Set<String> models = models();
+        if (translation != null) {
+            // nobody can speak it: said before the language models are asked
+            Translated.modelFor(translation, backend, models);
+        }
         String text = part.getResponse();
         List<Piece> pieces = PieceSplitter.split(text);
         SpokenForm form = spokenFormOfBook(bookId);
@@ -1915,7 +2109,12 @@ public class AudiobookService {
             }
         }
         if (pieces.isEmpty() || (options == null && kept == null)) {
-            fresh = ScriptBuilder.studio(text, narrator, backend, SEED, form);
+            Translated translated = translation == null ? null : translate(partUuid, bookId, translation, ScriptBuilder.paragraphs(text).stream()
+                    .map(p -> new SourceLine(p.id(), p.words(), null)).toList());
+            // the narrator may have a voice for the language
+            VoiceRef reader = translated == null || translated.code() == null ? narrator
+                    : cast.voice(Cast.NARRATOR, Delivery.NEUTRAL.name(), translated.code(), actors, narrator);
+            fresh = ScriptBuilder.studio(text, reader, backend, SEED, form, translated, models);
         } else {
             Map<Integer, PieceLabel> labels = new LinkedHashMap<>();
             if (kept != null) {
@@ -1932,7 +2131,7 @@ public class AudiobookService {
                 }
                 labels.putAll(asked.labels());
             }
-            Set<String> models = backends().stream().map(BackendConfig::getModel).collect(Collectors.toSet());
+            Translated translated = translation == null ? null : translate(partUuid, bookId, translation, ScriptFromLabels.lines(pieces, labels));
             java.util.function.Predicate<VoiceRef> shiftable = shiftable();
             boolean[] learned = {false};
             ScriptFromLabels.VoiceChooser chooser = new ScriptFromLabels.VoiceChooser() {
@@ -1957,12 +2156,13 @@ public class AudiobookService {
                     return cast.genderOf(speaker, label == null ? null : label.gender(), actors);
                 }
             };
-            fresh = ScriptFromLabels.studio(text, pieces, labels, backend, chooser, models, SEED, form, !backend.isDramaBox() && emotionBackend() != null);
+            fresh = ScriptFromLabels.studio(text, pieces, labels, backend, chooser, models, SEED, form,
+                    !backend.isDramaBox() && emotionBackend() != null && (translated == null || translated.english()), translated);
             if (learned[0]) {
                 keepExtras(bookId, cast);
             }
         }
-        StudioScript merged = StudioScript.merge(stored, fresh);
+        StudioScript merged = StudioScript.merge(store.find(partUuid, fresh.languageKey()), fresh);
         store.put(partUuid, merged);
         return merged.toPartScript();
     }

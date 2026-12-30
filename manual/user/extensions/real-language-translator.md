@@ -197,6 +197,10 @@ the English in footnotes* or *the English with the translation in footnotes*. Th
 
 ![The export dialog with the translated speech](../../images/plugin-reallang-export.png)
 
+## Together with the Audiobook
+
+The [Audiobook](audiobook.md#an-audiobook-in-another-language) can have a whole book, narration and speech, translated into a language of your library and spoken in it. It uses the model, the rules and the glossary set here, the story keeps its text.
+
 ## Together with the Conlang Translator
 
 A book may hold both: an invented language for the elves and Japanese for the town. Each plugin has its own speakers, its own language setting and its own passages, and the passages of the two do not

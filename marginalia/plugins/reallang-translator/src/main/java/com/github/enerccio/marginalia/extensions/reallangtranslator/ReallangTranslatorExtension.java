@@ -21,6 +21,7 @@ import com.github.enerccio.marginalia.extensions.reallangtranslator.commands.Rea
 import com.github.enerccio.marginalia.extensions.reallangtranslator.model.BookSettings;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.service.*;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.service.TranslationService.Outcome;
+import com.github.enerccio.marginalia.extensions.reallangtranslator.translate.LinesTranslation;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.ui.ExtractionTools;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.ui.LanguageSettingsForm;
 import com.github.enerccio.marginalia.extensions.reallangtranslator.ui.ReallangBookView;
@@ -58,6 +59,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.*;
 import java.util.concurrent.CancellationException;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 
 import static com.github.enerccio.marginalia.extensions.reallangtranslator.ReallangTranslatorLocalization.*;
 
@@ -227,6 +229,36 @@ public class ReallangTranslatorExtension implements ApplicationExtension, Extens
         } catch (Exception e) {
             throw new IllegalStateException("Failed to load the Real Language Translator extension", e);
         }
+    }
+
+    // ---- what other extensions call by reflection (the Audiobook), with types of the JDK and the application only: a contract, see the README
+
+    /**
+     * The languages of the library of the current user.
+     *
+     * @return of each its {@code id}, its {@code name}, its {@code tongue} (the language as a model names it) and its {@code script} (the name of a {@code Script})
+     */
+    public List<Map<String, String>> lineLanguages() throws Exception {
+        return library.languages().stream().map(language -> Map.of("id", language.getId(), "name", language.getName(), "tongue", language.getTongue(),
+                "script", language.getScript().name())).toList();
+    }
+
+    /**
+     * Translates lines of the book, narration and speech, into a language of the library of the current user, in one request. Nothing is written into the book.
+     *
+     * @param before  the lines before these, for the context: {@code text}, {@code speaker} (missing or empty: the narration) and {@code translation}
+     * @param lines   the lines to translate: {@code text} and {@code speaker}
+     * @param stopped asked while the request goes; when it says true the request is cancelled and a {@link java.util.concurrent.CancellationException} is thrown
+     * @param chunks  told what the model writes as it comes ({@code true}: its reasoning); may be null
+     * @return the translations in the order of the lines, null for a line the model left out
+     */
+    public List<String> translateLines(Manuscript book, String languageId, List<Map<String, String>> before, List<Map<String, String>> lines,
+                                       BooleanSupplier stopped, BiConsumer<Boolean, String> chunks) throws Exception {
+        return translationService.translateLines(book, languageId, linesOf(before), linesOf(lines), stopped, chunks);
+    }
+
+    private static List<LinesTranslation.Line> linesOf(List<Map<String, String>> lines) {
+        return lines.stream().map(line -> new LinesTranslation.Line(line.getOrDefault("text", ""), line.getOrDefault("speaker", ""), line.get("translation"))).toList();
     }
 
     /**

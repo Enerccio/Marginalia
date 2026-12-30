@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   budget).
 - **New beginning** in the **Branch view** opens the story without any part, to write another beginning of the book that shares nothing with
   the other branches. They stay as they are.
+- **Audiobook**: **Translate into** in *Convert to audio* has the whole book, narration and speech, translated into a language of the **Real Language
+  Translator** before it is spoken (while that extension is loaded; the translation is kept with the part; `/audiobook-set-language`), and with ffmpeg
+  the export has a **video with subtitles**, shown by the player or drawn into the picture. Extensions can call the translator's `lineLanguages` and
+  `translateLines`.
 - **Replace a model** on the **Inference Providers** tab puts another model everywhere the first one is used: in the books and the default
   models, the agents and the extensions, as you check. The dates of the last change stay, and a model that is in use can't be replaced.
   Extensions that store a model take part with the platform's `ModelReplacers`; `ModelReferenceService` replaces what they keep in the

@@ -105,6 +105,7 @@ class CommandsTest {
             Map.entry("TranslationService.translateSelection", "reallang-translate-sentence"),
             Map.entry("TranslationService.translateMissing", "reallang-translate-part"),
             Map.entry("TranslationService.translateMissingIn", "reallang-translate-part"),
+            Map.entry("TranslationService.translateLines", "for the other extensions only (the audiobook keeps the result): it stores nothing"),
             Map.entry("TranslationService.quickTranslate", "reallang-translate-text"),
             Map.entry("BookReal.languageOf", "reallang-status"),
             Map.entry("BookReal.languages", "reallang-status"),

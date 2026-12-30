@@ -7,4 +7,16 @@ public interface StudioStore {
     StudioScript find(String partId);
 
     void put(String partId, StudioScript script);
+
+    /**
+     * The script of the part in a language: the one that is stored when it is in it, else the one that was put away when the book was switched to another
+     * language, so that what a person changed in it is not lost.
+     *
+     * @param languageKey {@link StudioScript#languageKey()}, null for the words of the book
+     * @return null when there is none in the language
+     */
+    default StudioScript find(String partId, String languageKey) {
+        StudioScript stored = find(partId);
+        return stored != null && java.util.Objects.equals(stored.languageKey(), languageKey) ? stored : null;
+    }
 }

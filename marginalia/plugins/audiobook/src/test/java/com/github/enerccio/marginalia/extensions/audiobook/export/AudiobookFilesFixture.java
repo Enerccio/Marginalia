@@ -51,4 +51,9 @@ public final class AudiobookFilesFixture {
     public static byte[] m4b(List<AudiobookFiles.Chapter> chapters, String book, String author) throws Exception {
         return read(target -> AudiobookFiles.m4b(chapters, book, author, target));
     }
+
+    /** The video, one char for each byte but with the text of it (UTF-8 is not used by the tests). */
+    public static String video(List<AudiobookFiles.VideoChapter> chapters, String book, String author, AudiobookFiles.SubtitleNames names) throws Exception {
+        return new String(read(target -> AudiobookFiles.video(chapters, book, author, names, target)), java.nio.charset.StandardCharsets.ISO_8859_1);
+    }
 }

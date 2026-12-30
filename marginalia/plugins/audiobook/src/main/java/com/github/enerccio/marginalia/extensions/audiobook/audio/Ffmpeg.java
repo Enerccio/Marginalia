@@ -232,9 +232,128 @@ public final class Ffmpeg {
     }
 
     private static java.util.Set<String> filtersOf(Path program) {
+        return listed(program, "-filters");
+    }
+
+    private static final java.util.Map<Path, java.util.Set<String>> ENCODERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The encoders of the picture of a video in the order they are preferred, with their options: H.264 plays everywhere, a build without it has MPEG-4. */
+    private static final java.util.Map<String, List<String>> VIDEO_ENCODERS = new java.util.LinkedHashMap<>();
+
+    static {
+        VIDEO_ENCODERS.put("libx264", List.of("-preset", "veryfast", "-tune", "stillimage", "-crf", "28"));
+        VIDEO_ENCODERS.put("libopenh264", List.of("-b:v", "300k"));
+        VIDEO_ENCODERS.put("mpeg4", List.of("-q:v", "6"));
+    }
+
+    /** The encoder a video is made with, null when ffmpeg is not there or can't make one. */
+    static String videoEncoder() {
+        Path program = locate();
+        if (program == null) {
+            return null;
+        }
+        java.util.Set<String> have = ENCODERS.computeIfAbsent(program, p -> listed(p, "-encoders"));
+        return VIDEO_ENCODERS.keySet().stream().filter(have::contains).findFirst().orElse(null);
+    }
+
+    /** Whether ffmpeg is there and can make a video. */
+    public static boolean canMakeVideo() {
+        return videoEncoder() != null;
+    }
+
+    /** Whether the subtitles can be drawn into the picture (a build with libass). */
+    public static boolean canBurnSubtitles() {
+        return canMakeVideo() && hasFilter("subtitles");
+    }
+
+    /**
+     * Subtitles of a video that the player can turn on and off.
+     *
+     * @param webVtt   the subtitles as WebVTT
+     * @param title    what the player calls them
+     * @param language the ISO 639-2 code, null when it is not known
+     */
+    public record Track(String webVtt, String title, String language) {
+    }
+
+    private static final String BACKGROUND = "0x1b1f27";
+    /** How drawn subtitles look: in the middle of the empty picture (10 in the old numbering of the alignments, which this option takes; the
+     * sizes are for a picture 288 high). */
+    private static final String BURNED_STYLE = "Alignment=10,FontSize=20,MarginL=24,MarginR=24,Outline=1,Shadow=0";
+
+    /**
+     * Makes an mp4 of the audio over a plain picture, with chapters and subtitles, from file to file.
+     *
+     * @param seconds  the length of the audio
+     * @param language the ISO 639-2 code of what is spoken, null when it is not known
+     * @param tracks   the subtitles beside the picture, the first is on by default
+     * @param burned   the subtitles that are drawn into the picture (WebVTT), null for none; needs {@link #canBurnSubtitles()}
+     * @throws BackendException when ffmpeg is not there or fails
+     */
+    public static void video(Input audio, double seconds, String language, String title, String author, String album, List<Id3Tag.Chapter> chapters, List<Track> tracks,
+                             String burned, Path out) throws BackendException {
+        String encoder = videoEncoder();
+        if (encoder == null) {
+            throw new BackendException("ffmpeg is not installed, or it can't make a video");
+        }
+        Path folder = null;
+        try {
+            folder = Files.createTempDirectory("audiobook-ffmpeg");
+            String length = String.format(java.util.Locale.ROOT, "%.3f", seconds);
+            // a picture that does not change needs few frames; drawn subtitles change on a frame
+            int rate = burned == null ? 5 : 10;
+            List<String> arguments = new ArrayList<>(audio.options());
+            arguments.addAll(List.of("-i", audio.file().toAbsolutePath().toString()));
+            Files.writeString(folder.resolve("chapters.txt"), metadata(title, author, album, chapters), StandardCharsets.UTF_8);
+            arguments.addAll(List.of("-i", "chapters.txt", "-f", "lavfi", "-i", "color=c=" + BACKGROUND + ":s=1280x720:r=" + rate + ":d=" + length));
+            for (int i = 0; i < tracks.size(); i++) {
+                Files.writeString(folder.resolve("track" + i + ".vtt"), tracks.get(i).webVtt(), StandardCharsets.UTF_8);
+                arguments.addAll(List.of("-f", "webvtt", "-i", "track" + i + ".vtt"));
+            }
+            arguments.addAll(List.of("-map", "2:v", "-map", "0:a"));
+            for (int i = 0; i < tracks.size(); i++) {
+                arguments.addAll(List.of("-map", (i + 3) + ":s"));
+            }
+            arguments.addAll(List.of("-map_metadata", "1", "-map_chapters", "1"));
+            if (burned != null) {
+                // the file is named without a folder: nothing in the name has to be escaped for the filter
+                Files.writeString(folder.resolve("burned.vtt"), burned, StandardCharsets.UTF_8);
+                arguments.addAll(List.of("-vf", "subtitles=f=burned.vtt:force_style='" + BURNED_STYLE + "'"));
+            }
+            arguments.addAll(List.of("-c:v", encoder));
+            arguments.addAll(VIDEO_ENCODERS.get(encoder));
+            arguments.addAll(List.of("-pix_fmt", "yuv420p", "-g", String.valueOf(rate * 10), "-c:a", "aac", "-b:a", BITRATE));
+            if (language != null) {
+                arguments.addAll(List.of("-metadata:s:a:0", "language=" + language));
+            }
+            if (!tracks.isEmpty()) {
+                arguments.addAll(List.of("-c:s", "mov_text"));
+            }
+            for (int i = 0; i < tracks.size(); i++) {
+                Track track = tracks.get(i);
+                if (track.language() != null) {
+                    arguments.addAll(List.of("-metadata:s:s:" + i, "language=" + track.language()));
+                }
+                arguments.addAll(List.of("-metadata:s:s:" + i, "title=" + track.title(), "-metadata:s:s:" + i, "handler_name=" + track.title(),
+                        "-disposition:s:" + i, i == 0 && burned == null ? "default" : "0"));
+            }
+            arguments.addAll(List.of("-t", length, "-movflags", "+faststart", "-f", "mp4"));
+            // a long book is a long video: at worst as long as listening to it
+            launch(folder, arguments, out, TIMEOUT_MINUTES + Math.round(seconds / 60));
+        } catch (IOException e) {
+            throw new BackendException("ffmpeg could not be run: " + e.getMessage(), e);
+        } finally {
+            if (folder != null) {
+                deleteAll(folder);
+            }
+        }
+    }
+
+    /** The names ffmpeg lists for {@code -filters} or {@code -encoders}. */
+    private static java.util.Set<String> listed(Path program, String what) {
         java.util.Set<String> names = new java.util.HashSet<>();
         try {
-            Process process = new ProcessBuilder(program.toString(), "-hide_banner", "-filters").redirectErrorStream(true).start();
+            Process process = new ProcessBuilder(program.toString(), "-hide_banner", what).redirectErrorStream(true).start();
             try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
                 // " ..C rubberband        A->A       Apply time-stretching and pitch-shifting."
                 reader.lines().map(String::strip).map(line -> line.split("\\s+")).filter(parts -> parts.length > 2).forEach(parts -> names.add(parts[1]));
@@ -386,31 +505,39 @@ public final class Ffmpeg {
      * @return the log of ffmpeg (it has the measurements)
      */
     private static String process(Path folder, Input input, String metadata, List<String> options, Path out) throws BackendException, IOException {
-        Path program = locate();
-        if (program == null) {
-            throw new BackendException("ffmpeg is not installed");
-        }
-        Path log = folder.resolve("ffmpeg.log");
-        List<String> command = new ArrayList<>(List.of(program.toString(), "-nostdin", "-hide_banner", "-y"));
-        command.addAll(input.options());
-        command.addAll(List.of("-i", input.file().toString()));
+        List<String> command = new ArrayList<>(input.options());
+        command.addAll(List.of("-i", input.file().toAbsolutePath().toString()));
         if (metadata != null) {
             Path meta = folder.resolve("chapters.txt");
             Files.writeString(meta, metadata, StandardCharsets.UTF_8);
             command.addAll(List.of("-i", meta.toString()));
         }
         command.addAll(options);
-        command.add(out == null ? "-" : out.toString());
+        return launch(folder, command, out, TIMEOUT_MINUTES);
+    }
+
+    /** Runs ffmpeg with the arguments in the folder and waits for it; one that takes too long or is not wanted any more is ended. */
+    private static String launch(Path folder, List<String> arguments, Path out, long minutes) throws BackendException, IOException {
+        Path program = locate();
+        if (program == null) {
+            throw new BackendException("ffmpeg is not installed");
+        }
+        Path log = folder.resolve("ffmpeg.log");
+        List<String> command = new ArrayList<>(List.of(program.toString(), "-nostdin", "-hide_banner", "-y"));
+        command.addAll(arguments);
+        command.add(out == null ? "-" : out.toAbsolutePath().toString());
+        Process process = null;
         try {
-            Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
-            if (!process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES)) {
+            process = new ProcessBuilder(command).directory(folder.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            if (!process.waitFor(minutes, TimeUnit.MINUTES)) {
                 process.destroyForcibly();
-                throw new BackendException("ffmpeg did not finish in " + TIMEOUT_MINUTES + " minutes");
+                throw new BackendException("ffmpeg did not finish in " + minutes + " minutes");
             }
             if (process.exitValue() != 0 || (out != null && (!Files.isRegularFile(out) || Files.size(out) == 0))) {
                 throw new BackendException("ffmpeg failed: " + tail(log));
             }
         } catch (InterruptedException e) {
+            process.destroyForcibly();
             Thread.currentThread().interrupt();
             throw new BackendException("Interrupted", e);
         }

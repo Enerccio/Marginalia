@@ -15,5 +15,8 @@ export field and contributor, and the commands (`reallang-*`). The translation i
 checked for the quote, the script and the glossary of names ([`Glossary`](src/main/java/com/github/enerccio/marginalia/extensions/reallangtranslator/model/Glossary.java): the language, the folders and the book, merged; a name the model had to choose is proposed to the book). What is left is in [TODO.md](TODO.md); the plan and the decisions are in the *Real languages* section of the
 [Conlang Translator's TODO](../conlang-translator/TODO.md). The user's page is [Real Language Translator](../../../manual/user/extensions/real-language-translator.md).
 
+**Called by other extensions** (by reflection, see [Sharing data between extensions](../../../manual/developer/plugins/ipc.md#offering-something-to-be-called)): `ReallangTranslatorExtension.lineLanguages()` and
+`translateLines(...)` are a contract with the [Audiobook](../audiobook/README.md) (`RealLanguageBridge`): keep the names and signatures, or change the caller in the same commit.
+
 Build (the same source tree as the application): `mvn install -DskipTests` in `marginalia/`, `mvn install -DskipTests` in `marginalia/libs/translator-common`, then `mvn package` here, and
 load the JAR in *Admin → Extensions*.

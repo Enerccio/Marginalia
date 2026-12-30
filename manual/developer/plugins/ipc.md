@@ -25,6 +25,8 @@ covers:
   - marginalia/plugins/conlang-translator/src/main/java/com/github/enerccio/marginalia/extensions/conlangtranslator/service/NameGeneratorBridge.java
   - marginalia/plugins/temporary-npcs/src/main/java/com/github/enerccio/marginalia/extensions/temporarynpcs/service/LoreGeneratorBridge.java
   - marginalia/plugins/lore-updater/src/main/java/com/github/enerccio/marginalia/extensions/loreupdater/service/VcsBridge.java
+  - marginalia/plugins/reallang-translator/src/main/java/com/github/enerccio/marginalia/extensions/reallangtranslator/ReallangTranslatorExtension.java
+  - marginalia/plugins/audiobook/src/main/java/com/github/enerccio/marginalia/extensions/audiobook/service/RealLanguageBridge.java
 verified: ab4dcd26d
 ---
 
@@ -243,6 +245,10 @@ The Lorebook VCS has `LorebookVCSExtension.keepCurrentRevision(Lorebook, Loreboo
 text as the first revision) and `addRevision(Lorebook, LorebookEntry)` (the entry as it is becomes the current revision); the
 Lore Updater calls them through its `VcsBridge` around writing a version into an entry, and writes the entry alone when the
 Lorebook VCS is not loaded.
+The Real Language Translator has `ReallangTranslatorExtension.lineLanguages()` (the languages of the user's library as maps of strings) and
+`translateLines(Manuscript, String, List<Map<String, String>>, List<Map<String, String>>, BooleanSupplier, BiConsumer<Boolean, String>)`, one request that
+translates numbered lines with the book's model and glossary: lines are maps of JDK strings, the caller stops it with the `BooleanSupplier` and hears the
+reasoning and the answer as they come. The Audiobook calls them through its `RealLanguageBridge` and stores the answers itself; without the translator it leaves the feature out.
 (The Name generator and the Name provider had `categories()`,
 `newFunctions()` and `functions()` for the bridges; they are gone, their suites are offered through `ToolService`.)
 

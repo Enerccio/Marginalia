@@ -22,7 +22,8 @@ that you named; the audio is stored in your own installation, as resources linke
   files the server has. A narrator needs a calm, steady reading voice.
 - For a book with several voices, a language model that can label the text. It is the model of the book by default.
 - **ffmpeg** is optional. Without it everything works with mp3. With it on the server (it is in the Docker image, and on a desktop it is found on the `PATH` or in the usual
-  folders such as `/opt/homebrew/bin`; the variable `MARGINALIA_FFMPEG` names it when it is somewhere else) the export gets the format **m4b**, and an administrator can store the audio as wav.
+  folders such as `/opt/homebrew/bin`; the variable `MARGINALIA_FFMPEG` names it when it is somewhere else) the export gets the formats **m4b** and **video with subtitles**, and an administrator can store the audio as wav.
+- The [Real Language Translator](real-language-translator.md) is optional. With it the audiobook can be spoken in [another language](#an-audiobook-in-another-language) than the book is written in.
 
 ## The settings
 
@@ -351,6 +352,24 @@ How a part is made, so you know what to expect:
 - **The whole audiobook** joins every part that has up to date audio into one mp3 with a chapter mark for each part and shows a download link under the list (the parts left out are named). The same file is the export format *one mp3 with chapter marks*.
 - **Stop all** cancels the waiting parts and stops the running one at once: the request to the language model (the labelling) or to the speech server (the piece being spoken) is dropped, not waited for. A batch stopped before it began does not send the requests before it, so the language model stays loaded. A part whose pieces were all made before the stop still gets its audio (it is only joined); the others keep the pieces they have, and the next run makes only the missing ones. **Download** gives the mp3 of a done part.
 
+### An audiobook in another language
+
+While the [Real Language Translator](real-language-translator.md) is loaded, the dialog has **Translate into**: a language of the translator's library, or *Not translated*. Every line of
+the parts, the narration as well as the speech, is translated into that language and the translation is what the speech server speaks. The book itself is not changed. The choice belongs to the book.
+
+- **What translates:** the model, the protocol, the rules of the language and the [glossary](real-language-translator.md#the-glossary-of-names-and-special-words) of the book in the Real Language Translator.
+- A language set to romaji is written in kana and kanji here, because a voice reads those.
+- **Who speaks stays:** a line keeps its speaker, voice, delivery and sound tags. The parts are labelled first (from the text of the book), then translated, then spoken, and the language model is asked for everything before the speech
+  starts, not line by line. While a part is translated its row says *Translating lines 1-24 of 120*.
+- **A translation is kept with the part.** Making the audio again, with another voice for example, asks for no translation, and in a changed part only the changed lines are translated. **Regenerate** keeps it too;
+  **Remove translation** in the plan is how you ask for a new one, also after you changed the rules or the glossary of the language.
+- **Changing the language** marks the audio made before as *Generated (in another language)*: such a part is not exported or joined until it is made in the new language. The scripts, the translations and the pieces of the
+  language before are kept, so going back to it needs little work.
+- **The speech model has to speak the language.** Chatterbox Multilingual and Higgs Audio v3 do; the dialog says when the chosen backend can't, or when it does not know the language: write the English name (German, Japanese) into **The language as the model names it** in the Real Language Translator then.
+- **In the studio** a piece shows its text in the book above the spoken text, which is the translation: correct it there like any other piece.
+- The English rules of the pronunciation (numbers, abbreviations) are left out for a translated text, the model writes these in words; the dictionary of the book applies.
+- **When the Real Language Translator is not loaded**, parts that are already translated can still be made. Another part stops with a message; it is never spoken untranslated.
+
 ## The Audiobook studio
 
 *Tools menu → **Audiobook studio*** (the voice of the selected piece, with a preview, is beside its speaker) is where the final audiobook is made, a part at a time: you see the script, change it, listen to a
@@ -374,8 +393,8 @@ piece and make the part.
 
 ## Exporting
 
-The audiobook is a format of the book's *Export story*: **Audiobook (one mp3 per chapter, in a zip)**, **Audiobook (one mp3 with chapter marks)** and, when ffmpeg is installed, **Audiobook (one m4b with chapters)**. They are made of the audio of the parts that
-are up to date: a part that has no audio, or audio older than its text or than its script in the studio, is left out and the window
+The audiobook is a format of the book's *Export story*: **Audiobook (one mp3 per chapter, in a zip)**, **Audiobook (one mp3 with chapter marks)** and, when ffmpeg is installed, **Audiobook (one m4b with chapters)** and **Audiobook (video with subtitles)**. They are made of the audio of the parts that
+are up to date: a part that has no audio, audio older than its text or than its script in the studio, or audio in another language than the book is spoken in now, is left out and the window
 says which. The mp3 files carry ID3 tags (the title of the book, the chapter, the track), and the single file has
 chapter marks that players such as VLC and most audiobook apps show; the zip has a playlist. The check box **Audiobook: only the parts marked final**
 limits the export to the parts you finished in the studio.
@@ -383,13 +402,24 @@ limits the export to the parts you finished in the studio.
 The **m4b** is the format Apple Books and most phone audiobook apps want: AAC audio (64 kbit/s, enough for speech) in an MP4 container with the chapters, the title, the author and the genre. ffmpeg makes it, so the format is
 offered only on a server that has ffmpeg. Audio stored as mp3 is encoded a second time for it; audio stored as wav is encoded once.
 
+### A video with subtitles
+
+**Audiobook (video with subtitles)** is an mp4 with a plain dark picture, the audio, the chapters, and the text of the book as subtitles in step with the voice: each line is shown while it is spoken. It is for a player on a
+television or a computer, or for a site that takes videos only. It is offered on a server whose ffmpeg can encode H.264 video. **Subtitles** has two ways:
+
+- **Shown by the player:** the subtitles are a track of the file that the player turns on and off. A [translated audiobook](#an-audiobook-in-another-language) has two: what is spoken, shown first, and the original text.
+- **Drawn into the picture:** they are seen everywhere, also where a video is uploaded and tracks are dropped. A translated audiobook has the spoken language in the picture and the original text as a track. Making the video takes longer. It is offered when the ffmpeg of the server can draw subtitles (it is built with libass).
+
+A long line is shown in several steps, whose times are estimated from the length of the text inside the exact time of the line. A chapter whose audio does not have the times of its lines is in the video without subtitles, and the window names it: convert its
+parts again.
+
 ### How the audio is stored
 
 An administrator chooses it for the whole installation in *Settings → Extension Settings → Audiobook Settings* (the last section, seen only by administrators):
 
 - **mp3** (default): small, joined without a decoder, no ffmpeg needed. The m4b is a second lossy step.
 - **wav**: lossless, about ten times the size (an hour of speech is about 170 MB), needs ffmpeg. The pieces are asked from the speech server as wav and joined as wav; the browser plays it as it is;
-  the mp3 and zip exports are encoded by ffmpeg (96 kbit/s) and the m4b is encoded once.
+  the mp3 and zip exports are encoded by ffmpeg (96 kbit/s) and the m4b and the video are encoded once.
 
 The choice applies to what is made from then on. Parts made before keep their audio and are understood as they are; a part of both kinds (a locked piece of the studio from before) is joined as wav, and an export of
 parts of both kinds works, but needs ffmpeg.
@@ -435,10 +465,11 @@ numbers them, or named by their handle.
 
 | Command | What it does |
 |---|---|
-| `/audiobook-status [from [to]]` | The speech server in use, the way the book converts by itself, how many parts have audio (none, ready, older than the text, older than the script), the status of each listed part in the studio, and the queue. Slow only when the book is long. |
+| `/audiobook-status [from [to]]` | The speech server in use, the way the book converts by itself, the language it is translated into and the ones it can be, how many parts have audio (none, ready, older than the text, older than the script, in another language), the status of each listed part in the studio, and the queue. Slow only when the book is long. |
 | `/audiobook-convert [from [to [labelling [what [wait]]]]]` | Puts the parts into the queue (the whole book without arguments, one part when only `from` is given). `labelling` `true` uses the model of the book; `what` is `audio` or `script` (only the script for the studio, nothing is spoken). With `wait` `true` the command stays until the jobs are over, shows how far they are and tells how each ended; stopping it cancels the jobs that have not started. |
 | `/audiobook-stop` | Cancels the waiting parts; the running one stops after its piece. |
 | `/audiobook-set-part-status part status` | `draft`, `reviewed` or `final` in the studio; the part needs a script. |
+| `/audiobook-set-language language` | The language the book is translated into, by the name or the id it has in the Real Language Translator, or `original`. Nothing is made until the parts are converted. |
 | `/audiobook-cast` | The narrator, the fallback and the characters of the cast with their actors, the base actors of unnamed speakers and the unnamed speakers met so far (gender, age, variation). |
 
 ![The result of a command](../../images/plugin-audiobook-command.png)

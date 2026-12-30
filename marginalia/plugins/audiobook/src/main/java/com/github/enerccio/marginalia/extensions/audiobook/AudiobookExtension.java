@@ -23,6 +23,7 @@ import com.github.enerccio.marginalia.extensions.audiobook.model.AutoMode;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionJob;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService;
 import com.github.enerccio.marginalia.extensions.audiobook.service.PlayableParts;
+import com.github.enerccio.marginalia.extensions.audiobook.service.RealLanguageBridge;
 import com.github.enerccio.marginalia.extensions.audiobook.ui.*;
 import com.github.enerccio.llm.commons.ui.main.ApplicationEntryPoint;
 import com.github.enerccio.marginalia.ui.main.Main;
@@ -88,12 +89,17 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
     private Registration afterPartRegistration;
     private AudiobookCommands commands;
     private final List<AudiobookExporter> exporters = new java.util.ArrayList<>();
-    /** The check box of each open export dialog. */
-    private final Map<Object, Checkbox> finalOnly = Collections.synchronizedMap(new WeakHashMap<>());
+    /** What this plugin asks in an export dialog. */
+    private record ExportChoices(Checkbox finalOnly, Select<Boolean> burned) {
+    }
+
+    /** The choices of each open export dialog. */
+    private final Map<Object, ExportChoices> exportChoices = Collections.synchronizedMap(new WeakHashMap<>());
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         AudiobookLog.install(parentService.createLogger(bundle));
+        audiobookService.setTranslator(new RealLanguageBridge(parentService));
         audiobookService.start();
         // the story editor loads other books into the same instance, so the book is read when the item is chosen
         menuRegistry.register(bundle.getSymbolicName(),
@@ -141,11 +147,12 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
         }
         // the audiobook as a format of the export of the book, and the choice of the parts that are final
         for (AudiobookExporter.Format format : AudiobookExporter.Format.values()) {
-            if (format == AudiobookExporter.Format.M4B && !Ffmpeg.available()) {
-                // the m4b is made by ffmpeg: without it the format is not offered
+            if (!format.available()) {
+                // the m4b and the video are made by ffmpeg: without it the format is not offered
                 continue;
             }
-            AudiobookExporter exporter = new AudiobookExporter(format, part -> audiobookService.exportableAudio(part.getUuid()));
+            AudiobookExporter exporter = new AudiobookExporter(format, part -> audiobookService.exportableAudio(part.getUuid()),
+                    part -> audiobookService.spokenLines(part.getUuid()), false);
             exporters.add(exporter);
             exporterService.registerExporter(exporter);
         }
@@ -166,16 +173,33 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
                 Checkbox choice = new Checkbox(T.localized(ONLY_THE_PARTS_MARKED_FINAL));
                 choice.setVisible(format.getValue() instanceof AudiobookExporter);
                 format.addValueChangeListener(e -> choice.setVisible(e.getValue() instanceof AudiobookExporter));
-                finalOnly.put(instrumented, choice);
+                Select<Boolean> subtitles = new Select<>();
+                subtitles.setLabel(T.localized(SUBTITLES));
+                subtitles.setItems(false, true);
+                subtitles.setItemLabelGenerator(burned -> T.localized(burned ? SUBTITLES_IN_THE_PICTURE : SUBTITLES_THE_PLAYER_SHOWS));
+                subtitles.setHelperText(T.localized(SUBTITLES_HELP));
+                subtitles.setValue(false);
+                subtitles.setVisible(isVideo(format.getValue()));
+                format.addValueChangeListener(e -> subtitles.setVisible(isVideo(e.getValue())));
+                exportChoices.put(instrumented, new ExportChoices(choice, subtitles));
                 context.getCurrentReturn(List.class).add(choice);
+                if (Ffmpeg.canBurnSubtitles()) {
+                    context.getCurrentReturn(List.class).add(subtitles);
+                }
             }
         };
         exportDecorator = new ExtensionDecorator() {
             @Override
             @SuppressWarnings("unchecked")
             public void onMethodEnter(Object instrumented, ExtendableMethodContext context) throws Exception {
-                Checkbox choice = finalOnly.get(instrumented);
-                if (choice == null || !choice.getValue() || !(context.getMethodArgument("exporter", ExporterService.Exporter.class) instanceof AudiobookExporter)) {
+                ExportChoices choices = exportChoices.get(instrumented);
+                if (choices == null || !(context.getMethodArgument("exporter", ExporterService.Exporter.class) instanceof AudiobookExporter exporter)) {
+                    return;
+                }
+                if (isVideo(exporter) && Boolean.TRUE.equals(choices.burned().getValue())) {
+                    context.registerMethodArgument("exporter", exporter.withBurnedSubtitles(), ExporterService.Exporter.class);
+                }
+                if (!choices.finalOnly().getValue()) {
                     return;
                 }
                 List<ChatMessage> parts = context.getMethodArgument("messages", List.class);
@@ -295,6 +319,10 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
         }
     }
 
+    private static boolean isVideo(Object exporter) {
+        return exporter instanceof AudiobookExporter audiobook && audiobook.format() == AudiobookExporter.Format.VIDEO;
+    }
+
     @Override
     public String getCss(ApplicationEntryPoint entryPoint) {
         // the settings and the conversion are in the workspace, the player in the viewer
@@ -332,7 +360,6 @@ public class AudiobookExtension implements ApplicationExtension, ExtensionHasCss
         }
         exporters.forEach(exporterService::unregisterExporter);
         exporters.clear();
-        finalOnly.clear();
-
+        exportChoices.clear();
     }
 }

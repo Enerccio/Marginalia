@@ -354,7 +354,7 @@ public class ConversionQueue implements AutoCloseable {
                 } finally {
                     keepReasoning(job, run);
                 }
-                if (job.state() == State.RUNNING && job.snapshot().message().startsWith(LABELLING)) {
+                if (job.state() == State.RUNNING && (job.snapshot().message().startsWith(LABELLING) || job.snapshot().message().startsWith(TRANSLATING))) {
                     job.set(State.RUNNING, "");
                     fire(job);
                 }
@@ -437,6 +437,8 @@ public class ConversionQueue implements AutoCloseable {
 
     /** The start of the message of a job while the model labels its part. */
     static final String LABELLING = "Labelling ";
+    /** The start of the message of a job while the lines of its part are translated. */
+    static final String TRANSLATING = "Translating ";
 
     private com.github.enerccio.marginalia.extensions.audiobook.label.LabelWatch.Listener watcher(ConversionJob job, LabelTrace run) {
         return new com.github.enerccio.marginalia.extensions.audiobook.label.LabelWatch.Listener() {
@@ -446,6 +448,15 @@ public class ConversionQueue implements AutoCloseable {
                 job.trace().startWindow(title);
                 run.startWindow(title);
                 job.set(State.RUNNING, LABELLING + title);
+                fire(job);
+            }
+
+            @Override
+            public void translating(int from, int to, int total) {
+                String title = "lines " + (from + 1) + "-" + to + " of " + total;
+                job.trace().startWindow("translation, " + title);
+                run.startWindow("translation, " + title);
+                job.set(State.RUNNING, TRANSLATING + title);
                 fire(job);
             }
 

@@ -31,4 +31,12 @@ class WordMatchTest {
         assertEquals(1.0, WordMatch.errorRate("", "something"));
         assertEquals(1.0, WordMatch.errorRate("words here", ""));
     }
+
+    @Test
+    void aLanguageWithoutSpacesIsComparedByItsCharacters() {
+        assertEquals(0, WordMatch.errorRate("彼女は、歩いた。", "彼女は歩いた"));
+        assertEquals(1.0 / 6, WordMatch.errorRate("彼女は歩いた", "彼女は歩いて"), 0.001);
+        assertEquals(3, WordMatch.count("彼女は歩いた。"), "two characters are about a word");
+        assertEquals(3, WordMatch.count("Three plain words."));
+    }
 }

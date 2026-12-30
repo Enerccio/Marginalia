@@ -12,6 +12,9 @@ import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionJob.S
 import com.github.enerccio.marginalia.extensions.audiobook.queue.ConversionQueue;
 import com.github.enerccio.marginalia.extensions.audiobook.queue.LabelTrace;
 import com.github.enerccio.marginalia.extensions.audiobook.service.AudiobookService;
+import com.github.enerccio.marginalia.extensions.audiobook.translate.BookTranslation;
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.ModelProtocolPicker;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
@@ -32,6 +35,7 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.server.StreamResource;
 import org.apache.commons.lang3.StringUtils;
+import org.osgi.framework.Bundle;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -54,8 +58,11 @@ public class ConvertDialog extends Dialog {
 
     /** What a plan does to a part; they are carried out in this order. */
     private enum Step {
-        DELETE_AUDIO, REMOVE_LABELS, GENERATE
+        DELETE_AUDIO, REMOVE_LABELS, REMOVE_TRANSLATION, GENERATE
     }
+
+    /** All again but the translation, which is kept for the text it was made from. */
+    private static final EnumSet<Step> REGENERATION = EnumSet.of(Step.DELETE_AUDIO, Step.REMOVE_LABELS, Step.GENERATE);
 
     /** A part of the list: what it has, what is planned for it, and its job. */
     private static final class Row {
@@ -77,6 +84,23 @@ public class ConvertDialog extends Dialog {
     private final Button load = new Button(T.localized(LOAD), Solid.ARROW_ROTATE_RIGHT.create(), e -> load());
     private final Button editCast = new Button(T.localized(CAST), Solid.MASKS_THEATER.create());
     private final Button pronunciation = new Button(T.localized(PRONUNCIATION), Solid.LANGUAGE.create());
+    /** The language the book is spoken in, empty for its own; not there without the Real Language Translator. */
+    private final Select<BookTranslation> translateInto = new Select<>();
+    private final Span translationHint = new Span();
+    private final Button removeTranslation = planButton(REMOVE_TRANSLATION, Solid.LANGUAGE, EnumSet.of(Step.REMOVE_TRANSLATION), false);
+    private boolean fillingLanguages;
+    /** The translator can be loaded or stopped while the window is open. Held weakly by the application, so it is a field. */
+    private final OsgiService.ExtensionListener extensions = new OsgiService.ExtensionListener() {
+        @Override
+        public void extensionLoaded(Bundle bundle, ApplicationExtension extension) {
+            UIUtils.accessComponent(ConvertDialog.this, ConvertDialog.this::fillLanguages);
+        }
+
+        @Override
+        public void extensionUnloaded(Bundle bundle, ApplicationExtension extension) {
+            UIUtils.accessComponent(ConvertDialog.this, ConvertDialog.this::fillLanguages);
+        }
+    };
     private final Checkbox label = new Checkbox(T.localized(LABEL_WITH_A_LANGUAGE_MODEL));
     private final ModelProtocolPicker modelPicker = new ModelProtocolPicker();
     private final Button start = new Button(T.localized(START), Solid.PLAY.create(), e -> start());
@@ -128,7 +152,17 @@ public class ConvertDialog extends Dialog {
         pronunciation.addClickListener(e -> new SpokenFormDialog(service, manuscript, () -> Notification.success(T.localized(THE_PRONUNCIATION_IS_STORED))).open());
         editCast.addClickListener(e -> new CastDialog(service, manuscript, () -> Notification.success(T.localized(THE_CAST_IS_STORED))).open());
 
-        HorizontalLayout form = new HorizontalLayout(backend, load, editCast, pronunciation);
+        translateInto.setLabel(T.localized(TRANSLATE_INTO));
+        translateInto.setTooltipText(T.localized(TRANSLATE_INTO_HELP));
+        translateInto.setEmptySelectionAllowed(true);
+        translateInto.setEmptySelectionCaption(T.localized(NOT_TRANSLATED));
+        translateInto.setItemLabelGenerator(l -> l == null ? T.localized(NOT_TRANSLATED) : l.name());
+        translateInto.addValueChangeListener(e -> languageChosen());
+        backend.addValueChangeListener(e -> describeTranslation());
+        translationHint.addClassName(CssStyles.HINT_TEXT);
+        fillLanguages();
+
+        HorizontalLayout form = new HorizontalLayout(backend, translateInto, load, editCast, pronunciation);
         form.setAlignItems(FlexComponent.Alignment.END);
         form.setWrap(true);
 
@@ -144,7 +178,7 @@ public class ConvertDialog extends Dialog {
         grid.setHeight("22em");
 
         Button generate = planButton(GENERATE, Solid.PLAY, EnumSet.of(Step.GENERATE), false);
-        Button regenerate = planButton(REGENERATE, Solid.ROTATE, EnumSet.allOf(Step.class), true);
+        Button regenerate = planButton(REGENERATE, Solid.ROTATE, REGENERATION, true);
         Button deleteAudio = planButton(DELETE_AUDIO, Solid.TRASH, EnumSet.of(Step.DELETE_AUDIO), false);
         Button removeLabels = planButton(REMOVE_LABELS, Solid.TAG, EnumSet.of(Step.REMOVE_LABELS), false);
         Button clearPlan = new Button(T.localized(CLEAR_THE_PLAN), Solid.XMARK.create(), e -> {
@@ -153,7 +187,7 @@ public class ConvertDialog extends Dialog {
             grid.recalculateColumnWidths();
         });
         clearPlan.setThemeName("tertiary");
-        HorizontalLayout planning = new HorizontalLayout(generate, regenerate, deleteAudio, removeLabels, clearPlan, start);
+        HorizontalLayout planning = new HorizontalLayout(generate, regenerate, deleteAudio, removeLabels, removeTranslation, clearPlan, start);
         planning.setWrap(true);
         planning.setAlignItems(FlexComponent.Alignment.CENTER);
 
@@ -177,7 +211,7 @@ public class ConvertDialog extends Dialog {
         Div player = new Div();
         player.getElement().appendChild(audio);
 
-        VerticalLayout content = new VerticalLayout(hint, form, labelling, labelHint, grid, planning, player, wholeLink);
+        VerticalLayout content = new VerticalLayout(hint, form, translationHint, labelling, labelHint, grid, planning, player, wholeLink);
         content.setPadding(false);
         add(content);
         addDetachListener(e -> replaceWholeFile(null));
@@ -193,6 +227,61 @@ public class ConvertDialog extends Dialog {
         whole.setTooltipText(T.localized(DOWNLOAD_THE_AUDIOBOOK_HELP));
         Button close = new Button(T.localized(CLOSE), e -> close());
         getFooter().add(whole, stop, clear, close);
+    }
+
+    /** The languages of the library, and the one of the book (also when it can't be translated into now: then the book can only go back to its own). */
+    private void fillLanguages() {
+        BookTranslation chosen = service.translationOf(manuscript);
+        boolean loaded = service.canTranslate();
+        List<BookTranslation> languages = new ArrayList<>(loaded ? service.translationLanguages() : List.of());
+        BookTranslation value = chosen == null ? null : languages.stream().filter(l -> chosen.id().equals(l.id())).findFirst().orElse(null);
+        if (chosen != null && value == null) {
+            languages.add(chosen);
+            value = chosen;
+        }
+        fillingLanguages = true;
+        try {
+            translateInto.setItems(languages);
+            translateInto.setValue(value);
+        } finally {
+            fillingLanguages = false;
+        }
+        translateInto.setVisible(loaded || chosen != null);
+        describeTranslation();
+    }
+
+    private void languageChosen() {
+        if (fillingLanguages) {
+            return;
+        }
+        try {
+            service.saveTranslation(manuscript, translateInto.getValue());
+        } catch (RuntimeException e) {
+            AudiobookLog.get().warn("The language of the audiobook could not be stored: {}", e.getMessage(), e);
+            Notification.error(String.valueOf(e.getMessage()));
+        }
+        describeTranslation();
+        if (!rows.isEmpty()) {
+            // the audio that was made may be in another language now
+            load();
+        }
+    }
+
+    /** What the translation needs that is not there. */
+    private void describeTranslation() {
+        BookTranslation chosen = translateInto.getValue();
+        boolean loaded = service.canTranslate();
+        String problem = null;
+        if (chosen != null && !loaded) {
+            problem = T.localized(THE_TRANSLATOR_IS_NOT_LOADED).formatted(chosen.name());
+        } else if (chosen != null) {
+            problem = service.cannotSpeak(chosen, backend.getValue());
+        } else if (loaded && translateInto.getListDataView().getItemCount() == 0) {
+            problem = T.localized(THE_LIBRARY_HAS_NO_LANGUAGE);
+        }
+        translationHint.setText(problem == null ? "" : problem);
+        translationHint.setVisible(problem != null);
+        removeTranslation.setVisible(chosen != null);
     }
 
     /** A button that adds steps to the plan of the selected parts (or, for {@code replace}, makes them the plan). */
@@ -299,16 +388,22 @@ public class ConvertDialog extends Dialog {
         }
         long audioGoes = planned.stream().filter(r -> r.plan.contains(Step.DELETE_AUDIO)).count();
         long labelsGo = planned.stream().filter(r -> r.plan.contains(Step.REMOVE_LABELS)).count();
-        if (audioGoes + labelsGo == 0) {
+        long translationsGo = planned.stream().filter(r -> r.plan.contains(Step.REMOVE_TRANSLATION)).count();
+        if (audioGoes + labelsGo + translationsGo == 0) {
             apply(planned, chosen);
             return;
         }
-        ConfirmDialog.show(T.localized(APPLY_THE_PLAN_QUESTION).formatted(audioGoes, labelsGo), () -> apply(planned, chosen));
+        String question = T.localized(APPLY_THE_PLAN_QUESTION).formatted(audioGoes, labelsGo);
+        if (translationsGo > 0) {
+            question = T.localized(THE_TRANSLATION_OF_PARTS_WILL_BE_REMOVED).formatted(translationsGo) + " " + question;
+        }
+        ConfirmDialog.show(question, () -> apply(planned, chosen));
     }
 
     private void apply(List<Row> planned, BackendConfig chosen) {
         int audioDeleted = 0;
         int labelsRemoved = 0;
+        int translationsRemoved = 0;
         int busy = 0;
         List<Row> generate = new ArrayList<>();
         for (Row row : planned) {
@@ -325,6 +420,10 @@ public class ConvertDialog extends Dialog {
                     service.removeLabels(row.state.uuid());
                     labelsRemoved++;
                 }
+                if (row.plan.contains(Step.REMOVE_TRANSLATION)) {
+                    service.removeTranslation(manuscript, row.state.uuid());
+                    translationsRemoved++;
+                }
                 if (row.plan.contains(Step.GENERATE)) {
                     generate.add(row);
                 }
@@ -340,6 +439,9 @@ public class ConvertDialog extends Dialog {
         }
         if (audioDeleted + labelsRemoved > 0) {
             Notification.success(T.localized(THE_PLAN_WAS_CARRIED_OUT).formatted(audioDeleted, labelsRemoved));
+        }
+        if (translationsRemoved > 0) {
+            Notification.success(T.localized(TRANSLATION_REMOVED_FOR_PARTS).formatted(translationsRemoved));
         }
         if (busy > 0) {
             Notification.error(T.localized(PARTS_IN_THE_QUEUE_ARE_LEFT_OUT).formatted(busy));
@@ -460,7 +562,7 @@ public class ConvertDialog extends Dialog {
         HorizontalLayout buttons = new HorizontalLayout();
         buttons.setSpacing(false);
         String uuid = row.state.uuid();
-        if (row.state.audio() == AudiobookService.StoredAudio.CURRENT) {
+        if (row.state.audio() == AudiobookService.StoredAudio.CURRENT || row.state.audio() == AudiobookService.StoredAudio.OTHER_LANGUAGE) {
             Button play = new Button(Solid.PLAY.create(), e -> play(uuid));
             play.setThemeName("tertiary small");
             play.setTooltipText(T.localized(PLAY));
@@ -513,13 +615,14 @@ public class ConvertDialog extends Dialog {
         String text = switch (state.audio()) {
             case CURRENT -> T.localized(PART_GENERATED);
             case OUTDATED -> T.localized(PART_GENERATED_TEXT_CHANGED);
+            case OTHER_LANGUAGE -> T.localized(PART_GENERATED_IN_ANOTHER_LANGUAGE);
             case NONE -> state.labelled() ? T.localized(PART_LABELLED) : T.localized(PART_NOT_GENERATED);
         };
         return state.finalStatus() ? text + " (" + T.localized(PART_FINAL) + ")" : text;
     }
 
     private static String planText(EnumSet<Step> plan) {
-        if (plan.equals(EnumSet.allOf(Step.class))) {
+        if (plan.equals(REGENERATION)) {
             return T.localized(REGENERATE);
         }
         List<String> names = new ArrayList<>();
@@ -527,6 +630,7 @@ public class ConvertDialog extends Dialog {
             names.add(T.localized(switch (step) {
                 case DELETE_AUDIO -> DELETE_AUDIO;
                 case REMOVE_LABELS -> REMOVE_LABELS;
+                case REMOVE_TRANSLATION -> REMOVE_TRANSLATION;
                 case GENERATE -> GENERATE;
             }));
         }
@@ -547,11 +651,13 @@ public class ConvertDialog extends Dialog {
     protected void onAttach(AttachEvent attachEvent) {
         super.onAttach(attachEvent);
         queue.addListener(listener);
+        service.translator().addListener(extensions);
     }
 
     @Override
     protected void onDetach(DetachEvent detachEvent) {
         queue.removeListener(listener);
+        service.translator().removeListener(extensions);
         super.onDetach(detachEvent);
     }
 }

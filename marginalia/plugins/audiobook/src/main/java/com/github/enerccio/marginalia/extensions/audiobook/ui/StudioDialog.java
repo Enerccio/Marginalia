@@ -538,7 +538,8 @@ public class StudioDialog extends Dialog {
         fill();
         if (chosen != null) {
             boolean stale = script != null && com.github.enerccio.marginalia.extensions.audiobook.script.PartScript.stale(script.sourceHash(), chosen.getResponse());
-            message.setText(script == null ? T.localized(THIS_PART_HAS_NO_SCRIPT_YET) : stale ? T.localized(THE_TEXT_CHANGED_ANNOTATE_AGAIN) : "");
+            message.setText(script == null ? T.localized(THIS_PART_HAS_NO_SCRIPT_YET) : stale ? T.localized(THE_TEXT_CHANGED_ANNOTATE_AGAIN)
+                    : service.scriptInAnotherLanguage(manuscript, script) ? T.localized(THE_SCRIPT_IS_IN_ANOTHER_LANGUAGE) : "");
         }
         updateButtons();
     }

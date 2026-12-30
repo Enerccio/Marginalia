@@ -76,6 +76,11 @@ public final class SpokenForm {
         return new SpokenForm(settings.getRules() == SpokenSettings.Rules.ENGLISH, settings.getChapterWord().strip(), entries);
     }
 
+    /** The same without the English rules (numbers, abbreviations, chapters), for a text in another language; the dictionary of the book stays. */
+    public SpokenForm withoutEnglishRules() {
+        return new SpokenForm(false, chapterWord, dictionary);
+    }
+
     /**
      * @param heading whether the piece is a heading (a numbered heading is read as a chapter)
      * @return the text for the voice; empty for a scene break (nothing is said, a longer pause is made by the caller)

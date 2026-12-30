@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions.audiobook.label;
 
+import com.github.enerccio.marginalia.extensions.audiobook.translate.SoundTags;
+import com.github.enerccio.marginalia.extensions.audiobook.translate.SourceLine;
+import com.github.enerccio.marginalia.extensions.audiobook.translate.Translated;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
 import com.github.enerccio.marginalia.extensions.audiobook.script.*;
 import com.github.enerccio.marginalia.extensions.audiobook.studio.StudioScript;
@@ -90,6 +93,19 @@ public final class ScriptFromLabels {
      */
     public static StudioScript studio(String text, List<Piece> pieces, Map<Integer, PieceLabel> labels, BackendConfig backend, VoiceChooser voice,
                                       Set<String> availableModels, int seed, SpokenForm form, boolean emotions) {
+        return studio(text, pieces, labels, backend, voice, availableModels, seed, form, emotions, null);
+    }
+
+    /**
+     * @param translated the pieces in the language the book is spoken in, null for the words of the book. The speakers, the delivery, the sounds and the pauses are
+     *                   the ones of the book, only the words are the translation's.
+     */
+    public static StudioScript studio(String text, List<Piece> pieces, Map<Integer, PieceLabel> labels, BackendConfig backend, VoiceChooser voice,
+                                      Set<String> availableModels, int seed, SpokenForm form, boolean emotions, Translated translated) {
+        // another language than English is spoken by one model, and none of the English rules fits it
+        String spokenLanguage = translated == null ? null : translated.code();
+        String translatedModel = translated == null ? null : translated.model(backend, availableModels);
+        SpokenForm speller = spokenLanguage == null ? form : form.withoutEnglishRules();
         List<StudioSegment> entries = new ArrayList<>();
         // Higgs only: Turbo books keep the script (and the audio) they had
         Map<Integer, String> cues = backend.isHiggs() ? SoundCues.find(pieces, labels, Tags.HIGGS) : Map.of();
@@ -100,9 +116,12 @@ public final class ScriptFromLabels {
             double intensity = label == null ? 0.5 : Math.max(0, Math.min(1, label.intensity()));
 
             String model = backend.getModel();
-            String language = Languages.ofScript(piece.text());
+            String translation = translated == null ? null : translated.text(piece.id());
+            String language = translated == null ? Languages.ofScript(piece.text()) : spokenLanguage;
             // Higgs reads many languages itself: the piece stays with the voice of the book
-            if (language != null && !backend.isHiggs() && availableModels.contains(BackendConfig.MODEL_MULTILINGUAL)) {
+            if (translated != null) {
+                model = translatedModel;
+            } else if (language != null && !backend.isHiggs() && availableModels.contains(BackendConfig.MODEL_MULTILINGUAL)) {
                 model = BackendConfig.MODEL_MULTILINGUAL;
             } else {
                 language = null;
@@ -118,8 +137,12 @@ public final class ScriptFromLabels {
             boolean drama = BackendConfig.MODEL_DRAMABOX.equals(model);
             // on Higgs whatever the narrator reads is read plainly: no sounds, no mood (also a speech the model left to the narrator)
             boolean plain = higgs && NARRATOR.equals(speaker);
-            String said = form.apply(plain ? piece.text() : withCue(spoken(piece, label, Tags.forModel(model)), higgs ? cues.get(piece.id()) : null),
-                    piece.heading());
+            String words = translation == null ? piece.text() : translation;
+            String tagged = plain ? words : spoken(piece, label, Tags.forModel(model));
+            if (translation != null && !plain) {
+                tagged = SoundTags.transfer(tagged, words);
+            }
+            String said = speller.apply(plain ? words : withCue(tagged, higgs ? cues.get(piece.id()) : null), piece.heading());
             if (higgs && !said.isEmpty()) {
                 // Higgs voices the delivery and the sounds as tokens in the text
                 said = HiggsText.render(said, piece.kind() == Piece.Kind.SPEECH && !plain, delivery, intensity);
@@ -133,8 +156,7 @@ public final class ScriptFromLabels {
                 if (!entries.isEmpty()) {
                     StudioSegment last = entries.getLast();
                     double pause = i == pieces.size() - 1 ? 0 : Math.max(last.entry().pauseAfter(), ScriptBuilder.PAUSE_SCENE_BREAK);
-                    entries.set(entries.size() - 1, new StudioSegment(last.entry().withPause(pause), last.source(), last.delivery(), last.intensity(),
-                            last.locked(), last.takes()));
+                    entries.set(entries.size() - 1, last.withPause(pause));
                 }
                 continue;
             }
@@ -144,13 +166,22 @@ public final class ScriptFromLabels {
                     // DramaBox takes none of these: the same for every backend, so that a change of theirs does not make its pieces again
                     drama ? BackendConfig.DEFAULT_CFG_WEIGHT : backend.getCfgWeight(), drama ? BackendConfig.DEFAULT_TEMPERATURE : backend.getTemperature(),
                     drama ? BackendConfig.DEFAULT_SPEED : backend.getSpeed(), seed, drama ? BackendConfig.DEFAULT_CHUNK_SIZE : backend.getChunkSize(),
-                    backend.getFormat(), pause(pieces, i)), piece.text(), delivery.name(), intensity));
+                    backend.getFormat(), pause(pieces, i)), piece.text(), delivery.name(), intensity, translation));
         }
-        return new StudioScript(entries, Hashes.sha256(text == null ? "" : text), StudioScript.Status.DRAFT);
+        return new StudioScript(entries, Hashes.sha256(text == null ? "" : text), StudioScript.Status.DRAFT,
+                translated == null ? null : translated.language());
     }
 
     /** A piece that starts with an italic span: {@code *...*}, {@code _..._} (also bold): the form of a thought or a letter, and of an emphasis. */
     private static final Pattern STARTS_ITALIC = Pattern.compile("^[*_]{1,3}[^*_\\s].*?[*_]{1,3}");
+
+    /** The pieces as lines to translate, each with who says it. */
+    public static List<SourceLine> lines(List<Piece> pieces, Map<Integer, PieceLabel> labels) {
+        return pieces.stream().map(piece -> {
+            String speaker = speaker(piece, labels.get(piece.id()));
+            return new SourceLine(piece.id(), piece.text(), NARRATOR.equals(speaker) ? null : speaker);
+        }).toList();
+    }
 
     /**
      * Who says a piece. The model decides who says speech. Narration is the narrator, also when it is told from a character's point of view
