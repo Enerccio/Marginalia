@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Limit the reasoning** of a model: a **Reasoning Token Budget** in the general settings of the provider, lower than its Max Response
+  Tokens. The model stops thinking there and writes the answer (llama.cpp, vLLM, OpenRouter, and the Claude and Gemini models that take a
+  budget).
 - **New beginning** in the **Branch view** opens the story without any part, to write another beginning of the book that shares nothing with
   the other branches. They stay as they are.
 - **Replace a model** on the **Inference Providers** tab puts another model everywhere the first one is used: in the books and the default

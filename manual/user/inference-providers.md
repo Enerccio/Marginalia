@@ -113,6 +113,7 @@ test then only needs the one-token answer.
 | **Merge subsequent roles** | Before a request is sent, consecutive messages of the same role (user, user, user) are joined into one message, separated by an empty line. Use it with a llama.cpp server and a model with sliding window attention (Gemma) when a plugin inserts a block as a user message just before your latest one (for example the Knowledge Tracker or State Tracker): the block then becomes the start of the latest user message, where llama.cpp keeps a checkpoint of the prompt, so the story before it stays cached and only the end is read again. Function calls and their results are never joined, nor two messages that both have images. |
 | **Needs Jailbreak**, **Jailbreak Prompt** | An extra prompt for models that refuse to write some content. When checked, the jailbreak prompt is put at the very beginning of the prompt. |
 | **Enable Reasoning**, **Reasoning Effort** | For reasoning ("thinking") models, see [Reasoning models](#reasoning-models). |
+| **Limit the reasoning**, **Reasoning Token Budget** | (with *Enable Reasoning*) How many tokens the model may think in an answer, see [Limiting the reasoning](#limiting-the-reasoning). Must be lower than *Max Response Tokens*. |
 
 Marginalia keeps **Max Response Tokens** of the context free for the response and fills the rest with the prompt:
 templates, [lorebook](lorebooks/index.md) entries and [summaries](books/summaries.md) are counted in, and the oldest
@@ -166,6 +167,26 @@ think at its default.
 When the model returns its reasoning (as `reasoning_content` or `reasoning`, depending on the server), it is shown
 above the generated part under **View Reasoning**. The reasoning is not part of the story and is not sent back to the
 model, unless you set **Send the thinking back** (below).
+
+### Limiting the reasoning
+
+Check **Limit the reasoning** and enter a **Reasoning Token Budget** to stop a model that thinks too long: after that many tokens it
+stops thinking and writes the answer. It is off by default and can be used with reasoning enabled and an effort other than *None*.
+
+The reasoning counts toward the response, so the budget must be lower than **Max Response Tokens**; the provider can't be saved
+otherwise. When a [protocol](protocols.md) allows a shorter response, the budget is lowered with it.
+
+The service has to support a budget:
+
+| Service | What is sent |
+|---|---|
+| OpenAI compatible | `thinking_budget_tokens` (llama.cpp, also behind LiteLLM) and `thinking_token_budget` (vLLM, started with a reasoning parser). A llama.cpp server uses it when no budget was set on its command line. A service that knows neither ignores them or refuses the request; then turn the limit off. |
+| OpenRouter | `reasoning.max_tokens`, instead of the effort: it takes only one of them. |
+| [Anthropic](extensions/anthropic.md#reasoning), [Google Gen AI](extensions/google-genai.md#reasoning) | The thinking budget of the model, for the models that take one. |
+| [Grok](extensions/grok.md#reasoning) | There is no budget, the setting is not shown. |
+
+For a service with another name for it, leave the limit off and put the field into **Additional Parameters**, which also win over the
+fields above.
 
 ### Send the thinking back
 

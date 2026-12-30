@@ -70,6 +70,8 @@ The reasoning settings are those of the general settings of the provider, like f
   **Reasoning Effort** sets how much it thinks: for Gemini 3 models it is the thinking level (low, medium, high), for the
   earlier models a budget of 1 024, 8 192 or 24 576 thinking tokens. **None** is the same as off; with **Custom** the
   model thinks as much as it does by default.
+- A [Reasoning Token Budget](../inference-providers.md#limiting-the-reasoning) is sent as the thinking budget, instead of the level or
+  budget of the effort. Each model has its own range and refuses a budget outside of it.
 
 Thinking tokens count as generated tokens, and they are taken from the response size you set: if the model uses it all for
 thinking, the story part comes back empty and the error says the response size was used up. Raise **Max Response Tokens**

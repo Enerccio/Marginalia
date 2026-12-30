@@ -67,6 +67,9 @@ The reasoning settings are those of the general settings of the provider, like f
   how much to think. For the earlier models (Claude 4.5 and before, Haiku 4.5 among them) it is a budget of 1 024, 8 192 or
   24 576 thinking tokens. **None** is the same as off; **Custom** gives the earlier models 8 192 tokens and leaves the
   effort of the newer ones to the model.
+- A [Reasoning Token Budget](../inference-providers.md#limiting-the-reasoning) replaces the tokens of the effort for the models before
+  Claude 4.6; below 1 024 tokens, the least Anthropic allows, they do not think. Claude 4.6 and later decide by themselves and use only
+  the effort.
 
 Thinking tokens count as generated tokens, and they are taken from the response size you set: if the model uses it all for
 thinking, the story part comes back empty and the error says the response size was used up. Raise **Max Response Tokens**
