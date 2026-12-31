@@ -34,6 +34,7 @@ public final class ComicPrompts {
             - Write the prompts and the places in English.
             - List every person who is in the picture, also at its edge or from behind. A person in square brackets is drawn: when somebody only looks at or talks to a person who is not in the picture, say "looks to the left out of the picture" instead of the name.
             - Say for every person where they look, what each hand does, and what they do not touch.
+            - When a facial expression matters, show that face from the front or in three-quarter view and close enough: in profile or far away it gets lost.
             - One simple moment per panel. If two things happen, choose the more important one.
             - The size of the panels is fixed: {{sizes}}. Frame them for it.
             - Vary the distance and the angle of the camera between the panels, and follow the camera of the script.
