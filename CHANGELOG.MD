@@ -20,8 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `translateLines`.
 - **Manga Generator**: **Draw pages** turns the scripts into finished pages. The model plans the panels, the backends of the **Image
   Generator** draw character sheets and then the panels after them, a model that reads images checks each one, and a panel with a mistake is
-  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. Every panel can be accepted, corrected and
-  drawn again, a LoRA can be chosen for the sheets and for the panels, bubbles are dragged, and the pages are downloaded as PNG. Characters, sheets and places are kept with the book.
+  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. A character can have several **outfits**, chosen for every panel by the model or by you. Every panel can be accepted, corrected and
+  drawn again, a LoRA can be chosen for the sheets and for the panels, bubbles are dragged, and the pages are downloaded as PNG. Characters, outfits, sheets and places are kept with the book.
 - **Image Generator**: a ComfyUI workflow can take **reference pictures** (`{{image1}}` to `{{image9}}`), and a **gate** in front of a ComfyUI
   that shares its GPU is asked to start it before every image. Other extensions draw with its backends: `imageBackends`, `imageLoras` and `drawImages`.
 - **Replace a model** on the **Inference Providers** tab puts another model everywhere the first one is used: in the books and the default

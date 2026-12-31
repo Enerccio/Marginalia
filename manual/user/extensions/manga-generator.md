@@ -123,8 +123,8 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | Who | Does |
 |---|---|
 | The planning model | writes the order of every panel from the script, finds the characters, and places the bubbles when it reads images |
-| The image model of the sheets | draws a **character sheet** once for each character, from text |
-| The image model of the panels | draws every panel after the sheets of its characters and the panel before it at the same place |
+| The image model of the sheets | draws the first **character sheet** of each character, from text |
+| The image model of the panels | draws every panel after the sheets of its characters and the panel before it at the same place, and the sheets of further outfits |
 | The checking model | compares each picture with the sheets and the order; it has to read images |
 | Marginalia | numbers the reference pictures, repeats the fixed descriptions, lays out the page, draws the frames, bubbles and letters |
 
@@ -167,11 +167,15 @@ strength; [Choosing a LoRA](image-generator.md#choosing-a-lora) tells how to wri
 
 The tab **Characters and look** belongs to the book: all its mangas and pages use the same characters, sheets and places.
 
-- **Find characters** has the planning model list the characters of the scripts that are missing, described from the scripts and the lore.
+- **Find characters** has the planning model list the characters and outfits of the scripts that are missing, described from the scripts and the lore.
   You can also add one by hand. The **look** is English and goes into every panel word for word, so write what is always true: age, build,
-  hair, eyes, accessories, clothes with their colours.
-- **Draw the sheet** draws the character from the look; do it again until you like it, or upload a picture of your own. A character without a
-  sheet looks different in every panel, so you are asked before such a page is drawn.
+  hair, eyes, accessories.
+- **Outfits**: what a character wears, with the colours, and a sheet for each. Every character has a usual one; **Add an outfit** for a uniform, an
+  evening dress or a costume, also for a haircut or an injury that lasts. Give it a clear name: the planning model chooses the outfit of every panel by
+  it, and keeps it until the script changes it, also on the next page. You can choose another one for a panel on the tab **Panels**.
+- **Draw the sheet** draws the first sheet of a character from the look and the clothes; do it again until you like it, or upload a picture of your
+  own. The sheets of the other outfits are drawn after it by the image model of the panels, so the face stays the same. When you draw the usual
+  one again, draw the others again too. An outfit without a sheet looks different in every panel, so you are asked before such a page is drawn.
 - **Places** are added by the planning. Their words, with the light, go into every panel there.
 - **Read from right to left** puts the first panel of a pair on the right.
 
@@ -180,7 +184,7 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
 1. **Add pages** takes pages of the scripts over: a page starts with a heading like `# PAGE 1`, its panels with `## PANEL 1`. You can take the
    translated scripts instead, then the bubbles are in that language. A page keeps the script it was added with.
 2. **Plan the page** writes the orders, one for each panel of the script. Look at them on the tab **Panels** and change what you like: what
-   is seen (English, characters in square brackets), the characters, the place, the texts. Everybody in square brackets is drawn after their sheet, so
+   is seen (English, characters in square brackets), the characters and their outfits, the place, the texts. Everybody in square brackets is drawn after their sheet, so
    describe a person who is not in the picture without brackets.
 3. **Draw the page** does everything that is left to do: it plans when there is no plan, draws the panels, checks them, corrects a wrong
    detail in the picture or draws a wrong pose again, and places the bubbles. **Draw all pages** does it for all pages, first all plans,

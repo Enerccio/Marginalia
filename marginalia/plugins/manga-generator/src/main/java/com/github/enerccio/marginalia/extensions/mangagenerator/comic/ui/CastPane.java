@@ -51,7 +51,7 @@ class CastPane extends VerticalLayout {
                 window.service().addCharacters(window.book(), window.manga(), stopped::get), false));
         find.setTooltipText(T.localized(FIND_CHARACTERS_HELP));
         sheets = new Button(T.localized(DRAW_MISSING_SHEETS), Solid.PAINTBRUSH.create(), e -> drawSheets(window.data().characters.stream()
-                .filter(character -> character.sheet == null).toList()));
+                .flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.sheet == null).map(outfit -> outfit.id).toList()));
         Button add = new Button(T.localized(ADD_A_CHARACTER), Solid.PLUS.create(), e -> {
             window.change(data -> data.characters.add(new ComicCharacter()));
             refresh();
@@ -91,7 +91,7 @@ class CastPane extends VerticalLayout {
 
     void refresh() {
         ComicData data = window.data();
-        String now = data.characters.stream().map(character -> character.id).toList() + "/" + data.places.size();
+        String now = data.characters.stream().map(character -> character.id + character.outfits.stream().map(outfit -> outfit.id).toList()).toList() + "/" + data.places.size();
         if (!now.equals(shown)) {
             shown = now;
             drawButtons.clear();
@@ -103,7 +103,7 @@ class CastPane extends VerticalLayout {
                 places.add(row(data.places.get(i), i));
             }
         }
-        data.characters.forEach(character -> ComicDialog.show(pictures.get(character.id), character.sheet));
+        data.characters.forEach(character -> character.outfits.forEach(outfit -> ComicDialog.show(pictures.get(outfit.id), outfit.sheet)));
         String own = data.style == null ? "" : data.style;
         if (!own.equals(style.getValue())) {
             style.setValue(own);
@@ -119,18 +119,50 @@ class CastPane extends VerticalLayout {
         drawButtons.forEach(button -> button.setEnabled(!busy));
     }
 
-    private HorizontalLayout card(ComicCharacter character) {
+    static String outfitName(ComicOutfit outfit) {
+        return outfit.name.isBlank() ? T.localized(USUAL_OUTFIT) : outfit.name.strip();
+    }
+
+    private VerticalLayout card(ComicCharacter character) {
         String id = character.id;
-        Image picture = ComicDialog.picture(character.sheet, T.localized(CHARACTER_SHEET));
+        TextField name = new TextField(T.localized(NAME_IN_THE_SCRIPT));
+        name.setValue(character.name);
+        name.addValueChangeListener(e -> edit(id, each -> each.name = e.getValue().strip()));
+        TextArea look = new TextArea(T.localized(LOOK));
+        look.setWidthFull();
+        look.setHelperText(T.localized(LOOK_HELP));
+        look.setValue(character.look);
+        look.addValueChangeListener(e -> edit(id, each -> each.look = e.getValue().strip()));
+        Button add = new Button(T.localized(ADD_AN_OUTFIT), Solid.PLUS.create(), e -> {
+            edit(id, each -> each.outfits.add(new ComicOutfit()));
+            refresh();
+        });
+        add.setTooltipText(T.localized(ADD_AN_OUTFIT_HELP));
+        add.setThemeName("small");
+        Button remove = new Button(T.localized(DELETE), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_CHARACTER_QUESTION), () -> {
+            window.change(data -> data.characters.removeIf(each -> each.id.equals(id)));
+            window.refresh();
+        }));
+        remove.setThemeName("tertiary error small");
+        VerticalLayout card = new VerticalLayout(name, look);
+        character.outfits.forEach(outfit -> card.add(outfitRow(character, outfit)));
+        card.add(new HorizontalLayout(add, remove));
+        card.addClassName(MangaStyles.CARD);
+        return card;
+    }
+
+    private HorizontalLayout outfitRow(ComicCharacter character, ComicOutfit outfit) {
+        String id = outfit.id;
+        boolean usual = outfit == character.usual();
+        Image picture = ComicDialog.picture(outfit.sheet, T.localized(CHARACTER_SHEET));
         pictures.put(id, picture);
-        Button draw = new Button(T.localized(DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> drawSheets(window.data().characters.stream()
-                .filter(each -> each.id.equals(id)).toList()));
+        Button draw = new Button(T.localized(DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> drawSheets(List.of(id)));
         draw.setThemeName("small");
         drawButtons.add(draw);
         Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
             try {
                 String uuid = window.store().store(bytes);
-                edit(id, each -> each.sheet = uuid);
+                editOutfit(id, each -> each.sheet = uuid);
                 window.refresh();
             } catch (Exception e) {
                 window.failed(e);
@@ -147,30 +179,36 @@ class CastPane extends VerticalLayout {
         left.setPadding(false);
         left.setWidth("20em");
 
-        TextField name = new TextField(T.localized(NAME_IN_THE_SCRIPT));
-        name.setValue(character.name);
-        name.addValueChangeListener(e -> edit(id, each -> each.name = e.getValue().strip()));
-        TextArea look = new TextArea(T.localized(LOOK));
-        look.setWidthFull();
-        look.setHelperText(T.localized(LOOK_HELP));
-        look.setValue(character.look);
-        look.addValueChangeListener(e -> edit(id, each -> each.look = e.getValue().strip()));
-        Button remove = new Button(T.localized(DELETE), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_CHARACTER_QUESTION), () -> {
-            window.change(data -> data.characters.removeIf(each -> each.id.equals(id)));
-            window.refresh();
-        }));
-        remove.setThemeName("tertiary error small");
-        VerticalLayout right = new VerticalLayout(name, look, remove);
+        TextField name = new TextField(T.localized(OUTFIT));
+        name.setValue(outfit.name);
+        name.setPlaceholder(T.localized(usual ? USUAL_OUTFIT : OUTFIT_EXAMPLE));
+        name.addValueChangeListener(e -> editOutfit(id, each -> each.name = e.getValue().strip()));
+        TextArea clothes = new TextArea(T.localized(CLOTHES));
+        clothes.setWidthFull();
+        clothes.setHelperText(T.localized(CLOTHES_HELP));
+        clothes.setValue(outfit.clothes);
+        clothes.addValueChangeListener(e -> editOutfit(id, each -> each.clothes = e.getValue().strip()));
+        VerticalLayout right = new VerticalLayout(name, clothes);
+        if (!usual) {
+            Button remove = new Button(T.localized(DELETE_THE_OUTFIT), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_OUTFIT_QUESTION), () -> {
+                window.change(data -> data.characters.forEach(each -> each.outfits.removeIf(one -> one.id.equals(id))));
+                window.refresh();
+            }));
+            remove.setThemeName("tertiary error small");
+            right.add(remove);
+        }
         right.setPadding(false);
         right.setMinWidth("18em");
         right.setWidth("0");
-        HorizontalLayout card = new HorizontalLayout(left, right);
-        card.setWidthFull();
-        card.setPadding(true);
-        card.setWrap(true);
-        card.setFlexGrow(1, right);
-        card.addClassName(MangaStyles.CARD);
-        return card;
+        HorizontalLayout row = new HorizontalLayout(left, right);
+        row.setWidthFull();
+        row.setWrap(true);
+        row.setFlexGrow(1, right);
+        return row;
+    }
+
+    private void editOutfit(String id, Consumer<ComicOutfit> edit) {
+        window.change(data -> data.characters.stream().flatMap(each -> each.outfits.stream()).filter(each -> each.id.equals(id)).forEach(edit));
     }
 
     private void edit(String id, Consumer<ComicCharacter> edit) {
@@ -209,8 +247,10 @@ class CastPane extends VerticalLayout {
         });
     }
 
-    private void drawSheets(List<ComicCharacter> wanted) {
-        List<String> ids = wanted.stream().filter(character -> !character.look.isBlank()).map(character -> character.id).toList();
+    private void drawSheets(List<String> outfits) {
+        // the usual outfit can be a part of the look, another one has to say what is different
+        List<String> ids = window.data().characters.stream().flatMap(character -> character.outfits.stream().filter(outfit -> outfits.contains(outfit.id))
+                .filter(outfit -> outfit == character.usual() ? !character.look.isBlank() : !outfit.clothes.isBlank())).map(outfit -> outfit.id).toList();
         if (ids.isEmpty()) {
             Notification.warning(T.localized(DESCRIBE_THE_CHARACTER_FIRST));
             return;

@@ -114,27 +114,63 @@ public class ComicRunner {
 
     // --- the sheets ---
 
-    /** Draws the sheets of the characters, also of those that have one. */
-    public void drawSheets(Collection<String> characterIds) throws Exception {
-        List<ComicCharacter> todo = new ArrayList<>(store.load().characters.stream().filter(character -> characterIds.contains(character.id)
-                && !character.look.isBlank()).toList());
-        int all = todo.size();
-        ComicCharacter[] current = new ComicCharacter[1];
-        draw(true, () -> {
+    private record Sheet(ComicCharacter character, ComicOutfit outfit) {
+    }
+
+    /**
+     * Draws the sheets of the outfits, also of those that have one. The first sheet of a character is drawn from the text; the other outfits after it by the
+     * backend of the panels, which keeps the face.
+     */
+    public void drawSheets(Collection<String> outfitIds) throws Exception {
+        List<Sheet> fromText = new ArrayList<>();
+        List<Sheet> fromSheet = new ArrayList<>();
+        for (ComicCharacter character : store.load().characters) {
+            boolean face = character.anySheet() != null;
+            for (ComicOutfit outfit : character.outfits) {
+                if (!outfitIds.contains(outfit.id) || character.lookIn(outfit).isEmpty()) {
+                    continue;
+                }
+                // the usual outfit again is another try at the character
+                boolean again = outfit == character.usual() && outfit.sheet != null;
+                boolean onlyOne = character.outfits.stream().noneMatch(other -> other != outfit && other.sheet != null);
+                if (drawing.references() < 1 || again || !face || onlyOne && outfit.sheet != null || outfit.clothes.isBlank()) {
+                    fromText.add(new Sheet(character, outfit));
+                    face = true;
+                } else {
+                    fromSheet.add(new Sheet(character, outfit));
+                }
+            }
+        }
+        int all = fromText.size() + fromSheet.size();
+        drawSheets(fromText, false, 0, all);
+        if (!stop.getAsBoolean()) {
+            drawSheets(fromSheet, true, fromText.size(), all);
+        }
+    }
+
+    private void drawSheets(List<Sheet> sheets, boolean fromSheet, int before, int all) throws Exception {
+        List<Sheet> todo = new ArrayList<>(sheets);
+        String[] current = new String[1];
+        draw(!fromSheet, () -> {
             if (todo.isEmpty()) {
                 return null;
             }
-            current[0] = todo.removeFirst();
-            progress.doing(T.localized(DRAWING_THE_SHEET).formatted(current[0].name, all - todo.size(), all));
-            return new Picture(ComicPrompts.sheet(orElse(settings.sheetPrompt, ComicPrompts.SHEET), current[0]), List.of(), settings.sheetWidth, settings.sheetHeight,
-                    newSeed());
+            Sheet sheet = todo.removeFirst();
+            current[0] = sheet.outfit.id;
+            String name = sheet.character.name + (sheet.character.outfits.size() < 2 || sheet.outfit.name.isBlank() ? "" : " (" + sheet.outfit.name + ")");
+            progress.doing(T.localized(DRAWING_THE_SHEET).formatted(name, before + sheets.size() - todo.size(), all));
+            // read again: the sheet it is drawn after may be of this run
+            String face = fromSheet ? store.load().characters.stream().filter(character -> character.id.equals(sheet.character.id)).flatMap(character -> character.outfits.stream())
+                    .filter(outfit -> !outfit.id.equals(sheet.outfit.id) && outfit.sheet != null).map(outfit -> outfit.sheet).findFirst().orElse(null) : null;
+            return new Picture(face == null ? ComicPrompts.sheet(orElse(settings.sheetPrompt, ComicPrompts.SHEET), sheet.character, sheet.outfit)
+                    : ComicPrompts.outfit(sheet.character, sheet.outfit), face == null ? List.of() : List.of(store.read(face)), settings.sheetWidth, settings.sheetHeight, newSeed());
         }, (picture, error) -> {
             if (picture == null) {
                 throw new IllegalStateException(error);
             }
             String uuid = store.store(picture);
-            String id = current[0].id;
-            store.update(data -> data.characters.stream().filter(character -> character.id.equals(id)).forEach(character -> character.sheet = uuid));
+            store.update(data -> data.characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(current[0]))
+                    .forEach(outfit -> outfit.sheet = uuid));
             progress.changed();
         });
     }
@@ -151,14 +187,14 @@ public class ComicRunner {
             ComicData data = store.load();
             int count = Math.max(1, new ScriptPages.ScriptPage(page.title, page.script).panels());
             String layout = PageLayout.fitting(page.layout, count);
-            List<ComicCharacter> seen = models.seesPictures(Models.Job.PLAN) ? data.characters.stream().filter(character -> character.isUsable() && character.sheet != null
+            List<ComicCharacter> seen = models.seesPictures(Models.Job.PLAN) ? data.characters.stream().filter(character -> character.isUsable() && character.anySheet() != null
                     && character.isIn(page.script)).toList() : List.of();
-            String prompt = ComicPrompts.plan(orElse(settings.planPrompt, ComicPrompts.PLAN), data, page.script, PageLayout.wide(layout));
+            String prompt = ComicPrompts.plan(orElse(settings.planPrompt, ComicPrompts.PLAN), data, page, PageLayout.wide(layout));
             if (!seen.isEmpty()) {
                 prompt = "The pictures are the character sheets of: " + String.join(", ", seen.stream().map(character -> character.name.strip()).toList()) + ".\n\n" + prompt;
             }
             try {
-                ComicAnswers.Plan plan = models.ask(Models.Job.PLAN, prompt, pictures(seen), ComicAnswers.Plan.class);
+                ComicAnswers.Plan plan = models.ask(Models.Job.PLAN, prompt, pictures(seen.stream().map(ComicCharacter::anySheet).toList()), ComicAnswers.Plan.class);
                 store.update(current -> {
                     ComicPage target = current.page(page.id);
                     // the author may have removed or planned it meanwhile
@@ -194,12 +230,27 @@ public class ComicRunner {
             ComicPanel panel = new ComicPanel();
             panel.place = planned.place() == null ? "" : planned.place().strip();
             if (planned.characters() != null) {
-                planned.characters().stream().filter(name -> name != null).map(name -> data.character(name.replaceAll("[\\[\\]]", "")))
-                        .filter(character -> character != null).map(character -> character.name.strip()).distinct().forEach(panel.characters::add);
+                for (ComicAnswers.Worn worn : planned.characters()) {
+                    ComicCharacter character = worn == null || worn.name() == null ? null : data.character(worn.name().replaceAll("[\\[\\]]", ""));
+                    if (character != null && !panel.characters.contains(character.name.strip())) {
+                        panel.characters.add(character.name.strip());
+                        ComicOutfit outfit = character.outfit(worn.outfit());
+                        if (outfit != null) {
+                            panel.outfits.put(character.id, outfit.id);
+                        }
+                    }
+                }
             }
             panel.prompt = planned.prompt() == null ? "" : planned.prompt().strip();
             // the model lists only the main one at times and orders others in the prompt
             panel.characters = new ArrayList<>(PanelOrder.seen(data, panel).stream().map(character -> character.name.strip()).toList());
+            for (ComicCharacter character : PanelOrder.seen(data, panel)) {
+                // nobody changes clothes because the model did not say what they wear
+                ComicOutfit worn = panel.outfits.containsKey(character.id) ? null : PanelOrder.wornLast(data, page, character);
+                if (worn != null) {
+                    panel.outfits.put(character.id, worn.id);
+                }
+            }
             if (planned.texts() != null) {
                 planned.texts().stream().filter(text -> text != null && text.text() != null && !text.text().isBlank())
                         .forEach(text -> panel.texts.add(new PanelText(text.kind() == null ? TextKind.SPEECH : text.kind(),
@@ -321,13 +372,13 @@ public class ComicRunner {
                 continue;
             }
             progress.doing(T.localized(CHECKING_THE_PANELS).formatted(i + 1, todo.size()));
-            List<ComicCharacter> seen = PanelOrder.seen(data, panel).stream().filter(character -> character.sheet != null).toList();
-            List<byte[]> pictures = pictures(seen);
+            List<ComicCharacter> seen = PanelOrder.seen(data, panel).stream().filter(character -> character.anySheet() != null).toList();
+            List<byte[]> pictures = pictures(seen.stream().map(character -> panel.outfitOf(character).sheet == null ? character.anySheet() : panel.outfitOf(character).sheet).toList());
             pictures.add(store.read(panel.picture));
             String checked = panel.picture;
             try {
                 ComicAnswers.Check check = models.ask(Models.Job.CHECK, ComicPrompts.check(orElse(settings.checkPrompt, ComicPrompts.CHECK),
-                        seen.stream().map(character -> character.name.strip()).toList(), data, panel), pictures, ComicAnswers.Check.class);
+                        seen, data, panel), pictures, ComicAnswers.Check.class);
                 store.update(current -> onPanel(current, id, target -> {
                     // not when the author did something with it meanwhile
                     if (target.work == PanelWork.CHECK && checked.equals(target.picture)) {
@@ -501,10 +552,10 @@ public class ComicRunner {
         }
     }
 
-    private List<byte[]> pictures(List<ComicCharacter> characters) throws Exception {
+    private List<byte[]> pictures(List<String> sheets) throws Exception {
         List<byte[]> pictures = new ArrayList<>();
-        for (ComicCharacter character : characters) {
-            pictures.add(store.read(character.sheet));
+        for (String sheet : sheets) {
+            pictures.add(store.read(sheet));
         }
         return pictures;
     }

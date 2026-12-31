@@ -11,7 +11,8 @@ import java.util.regex.Pattern;
 
 /**
  * What the image model gets for a panel. It knows no names: the names in the prompt become "the person from image 1", with the fixed description of the
- * character at the first one. The numbers follow the reference pictures, which are chosen here: the sheets of the characters, then the latest good
+ * character at the first one. The numbers follow the reference pictures, which are chosen here: the sheets of the characters in
+ * what they wear in the panel, then the latest good
  * panel of the same place.
  */
 public final class PanelOrder {
@@ -69,6 +70,7 @@ public final class PanelOrder {
         StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, poses, directions of view, clothes, background and style. Change only this: ");
         List<ComicCharacter> seen = seen(data, panel);
         ComicPanel fix = new ComicPanel();
+        fix.outfits = panel.outfits;
         fix.prompt = panel.change == null ? "" : panel.change;
         // only the character the change is about, and no sheet when there are others in the picture: the model draws the person of the sheet over them
         fix.characters = seen.stream().map(character -> character.name).filter(name -> namePattern(name).matcher(fix.prompt).find()).toList();
@@ -104,6 +106,22 @@ public final class PanelOrder {
         return before;
     }
 
+    /** What the character wore last in the manga, up to the panels this page has so far; null when they were not seen yet. */
+    public static ComicOutfit wornLast(ComicData data, ComicPage page, ComicCharacter character) {
+        ComicOutfit worn = null;
+        for (ComicPage each : data.pagesOf(page.manga)) {
+            for (ComicPanel panel : each.panels) {
+                if (seen(data, panel).contains(character)) {
+                    worn = panel.outfitOf(character);
+                }
+            }
+            if (each.id.equals(page.id)) {
+                break;
+            }
+        }
+        return worn;
+    }
+
     public static boolean samePlace(ComicPanel one, ComicPanel other) {
         return !one.place.isBlank() && one.place.strip().equalsIgnoreCase(other.place.strip());
     }
@@ -117,11 +135,17 @@ public final class PanelOrder {
         });
         StringBuilder unnamed = new StringBuilder();
         for (ComicCharacter character : seen(data, panel)) {
-            String look = character.look.strip().replaceAll("[.\\s]+$", "");
+            ComicOutfit outfit = panel.outfitOf(character);
+            String look = character.lookIn(outfit);
             String person = "the person";
-            if (character.sheet != null && references.size() < maxReferences) {
-                references.add(character.sheet);
+            // without a sheet of the outfit another one still gives the face
+            String sheet = outfit.sheet == null ? character.anySheet() : outfit.sheet;
+            if (sheet != null && references.size() < maxReferences) {
+                references.add(sheet);
                 person += " from image " + references.size();
+                if (outfit.sheet == null) {
+                    look += (look.isEmpty() ? "" : ", ") + "not the clothes of image " + references.size();
+                }
             }
             String full = look.isEmpty() ? person : person + " (" + look + ")";
             Matcher matcher = namePattern(character.name).matcher(text);

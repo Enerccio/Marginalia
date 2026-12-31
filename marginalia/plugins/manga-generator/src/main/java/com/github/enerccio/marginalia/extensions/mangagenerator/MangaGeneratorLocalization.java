@@ -216,17 +216,17 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String STATE_UNCHECKED = "Not checked";
     public static final String WHAT_TO_CHANGE = "What to change";
     public static final String WHAT_TO_CHANGE_HELP = "One instruction in English, for example: Give [Anna] her red scarf back. A pose is better drawn again.";
-    public static final String CHARACTERS_HELP = "The description and the sheet of a character go into every panel, so the character looks the same on all pages of the book.";
+    public static final String CHARACTERS_HELP = "The description of a character and the sheet of the outfit go into every panel, so the character looks the same on all pages of the book.";
     public static final String ADD_A_CHARACTER = "Add a character";
     public static final String FIND_CHARACTERS = "Find characters";
-    public static final String FIND_CHARACTERS_HELP = "The model lists the characters of the scripts that are missing here and describes them from the lore";
+    public static final String FIND_CHARACTERS_HELP = "The model lists the characters of the scripts and their outfits that are missing here and describes them from the lore";
     public static final String DRAW_MISSING_SHEETS = "Draw missing sheets";
     public static final String DRAW_THE_SHEET = "Draw the sheet";
     public static final String UPLOAD_A_SHEET = "Upload a sheet";
     public static final String CHARACTER_SHEET = "Character sheet";
     public static final String NAME_IN_THE_SCRIPT = "Name in the script";
     public static final String LOOK = "Look";
-    public static final String LOOK_HELP = "How the character always looks, in English: age, build, hair, eyes, accessories, clothes with their colours. After a change, draw the sheet again.";
+    public static final String LOOK_HELP = "How the character always looks, in English: age, build, hair, eyes, accessories. What they wear belongs to the outfits. After a change, draw the sheet again.";
     public static final String DELETE_THE_CHARACTER_QUESTION = "Delete this character and the sheet?";
     public static final String DESCRIBE_THE_CHARACTER_FIRST = "Describe the look of a character first";
     public static final String PLACES = "Places";
@@ -274,6 +274,16 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String NO_LORA = "None";
     public static final String LORA_HELP = "A file of the server for the image model of this backend; you can also type its name";
     public static final String LORA_NEEDS_A_PLACEHOLDER = "The workflow of this backend has no {{lora}} in a LoRA loader";
+    public static final String OUTFIT = "Outfit";
+    public static final String OUTFIT_OF = "Outfit of %s";
+    public static final String USUAL_OUTFIT = "Usual";
+    public static final String OUTFIT_EXAMPLE = "For example: evening dress";
+    public static final String CLOTHES = "Clothes";
+    public static final String CLOTHES_HELP = "What the character wears, in English, with the colours; also anything else that is different only in this outfit";
+    public static final String ADD_AN_OUTFIT = "Add an outfit";
+    public static final String ADD_AN_OUTFIT_HELP = "Its sheet is drawn after a sheet the character has, so the face stays the same. The planning chooses the outfit of every panel by its name.";
+    public static final String DELETE_THE_OUTFIT = "Delete the outfit";
+    public static final String DELETE_THE_OUTFIT_QUESTION = "Delete this outfit and its sheet? Panels with it take the usual one.";
 
     @Override
     protected void loadKeys() {
@@ -1878,13 +1888,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(LOOK, "외모");
         it(LOOK, "Aspetto");
 
-        ja(LOOK_HELP, "いつもの外見を英語で: 年齢、体格、髪、目、小物、服と色。変更後は設定画を描き直してください。");
-        zh(LOOK_HELP, "角色固定的外貌，用英文书写：年龄、体型、头发、眼睛、配饰、衣服及颜色。修改后请重新绘制设定图。");
-        fr(LOOK_HELP, "L’aspect constant du personnage, en anglais : âge, carrure, cheveux, yeux, accessoires, vêtements et couleurs. Après une modification, redessinez la planche.");
-        es(LOOK_HELP, "Cómo se ve siempre el personaje, en inglés: edad, complexión, pelo, ojos, accesorios, ropa con sus colores. Tras un cambio, dibuja la hoja de nuevo.");
-        de(LOOK_HELP, "Wie die Figur immer aussieht, auf Englisch: Alter, Statur, Haare, Augen, Accessoires, Kleidung mit Farben. Nach einer Änderung den Bogen neu zeichnen.");
-        ko(LOOK_HELP, "캐릭터의 변하지 않는 모습을 영어로: 나이, 체격, 머리, 눈, 소품, 옷과 색. 바꾼 뒤에는 설정화를 다시 그리세요.");
-        it(LOOK_HELP, "Come appare sempre il personaggio, in inglese: età, corporatura, capelli, occhi, accessori, vestiti con i colori. Dopo una modifica, ridisegna la scheda.");
+        ja(LOOK_HELP, "いつもの外見を英語で: 年齢、体格、髪、目、小物。着ているものは衣装に書きます。変更後は設定画を描き直してください。");
+        zh(LOOK_HELP, "角色固定的外貌，用英文书写：年龄、体型、头发、眼睛、配饰。穿着写在服装中。修改后请重新绘制设定图。");
+        fr(LOOK_HELP, "L’aspect constant du personnage, en anglais : âge, carrure, cheveux, yeux, accessoires. Ce qu’il porte va dans les tenues. Après une modification, redessinez la planche.");
+        es(LOOK_HELP, "Cómo se ve siempre el personaje, en inglés: edad, complexión, pelo, ojos, accesorios. Lo que lleva va en los atuendos. Tras un cambio, dibuja la hoja de nuevo.");
+        de(LOOK_HELP, "Wie die Figur immer aussieht, auf Englisch: Alter, Statur, Haare, Augen, Accessoires. Was sie trägt, gehört zu den Outfits. Nach einer Änderung den Bogen neu zeichnen.");
+        ko(LOOK_HELP, "캐릭터의 변하지 않는 모습을 영어로: 나이, 체격, 머리, 눈, 소품. 입는 옷은 의상에 적습니다. 바꾼 뒤에는 설정화를 다시 그리세요.");
+        it(LOOK_HELP, "Come appare sempre il personaggio, in inglese: età, corporatura, capelli, occhi, accessori. Quello che indossa va negli abbigliamenti. Dopo una modifica, ridisegna la scheda.");
 
         ja(DELETE_THE_CHARACTER_QUESTION, "このキャラクターと設定画を削除しますか?");
         zh(DELETE_THE_CHARACTER_QUESTION, "删除此角色及其设定图？");
@@ -2261,5 +2271,85 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(LORA_NEEDS_A_PLACEHOLDER, "Der Workflow dieses Backends hat kein {{lora}} in einem LoRA-Loader");
         ko(LORA_NEEDS_A_PLACEHOLDER, "이 백엔드의 워크플로에 있는 LoRA 로더에 {{lora}}가 없습니다");
         it(LORA_NEEDS_A_PLACEHOLDER, "Il workflow di questo backend non ha {{lora}} in un caricatore di LoRA");
+
+        ja(OUTFIT, "衣装");
+        zh(OUTFIT, "服装");
+        fr(OUTFIT, "Tenue");
+        es(OUTFIT, "Atuendo");
+        de(OUTFIT, "Outfit");
+        ko(OUTFIT, "의상");
+        it(OUTFIT, "Abbigliamento");
+
+        ja(OUTFIT_OF, "%s の衣装");
+        zh(OUTFIT_OF, "%s 的服装");
+        fr(OUTFIT_OF, "Tenue de %s");
+        es(OUTFIT_OF, "Atuendo de %s");
+        de(OUTFIT_OF, "Outfit von %s");
+        ko(OUTFIT_OF, "%s의 의상");
+        it(OUTFIT_OF, "Abbigliamento di %s");
+
+        ja(USUAL_OUTFIT, "いつもの");
+        zh(USUAL_OUTFIT, "日常");
+        fr(USUAL_OUTFIT, "Habituelle");
+        es(USUAL_OUTFIT, "Habitual");
+        de(USUAL_OUTFIT, "Üblich");
+        ko(USUAL_OUTFIT, "평소");
+        it(USUAL_OUTFIT, "Abituale");
+
+        ja(OUTFIT_EXAMPLE, "例: イブニングドレス");
+        zh(OUTFIT_EXAMPLE, "例如：晚礼服");
+        fr(OUTFIT_EXAMPLE, "Par exemple : robe de soirée");
+        es(OUTFIT_EXAMPLE, "Por ejemplo: vestido de noche");
+        de(OUTFIT_EXAMPLE, "Zum Beispiel: Abendkleid");
+        ko(OUTFIT_EXAMPLE, "예: 이브닝드레스");
+        it(OUTFIT_EXAMPLE, "Per esempio: abito da sera");
+
+        ja(CLOTHES, "服装");
+        zh(CLOTHES, "衣着");
+        fr(CLOTHES, "Vêtements");
+        es(CLOTHES, "Ropa");
+        de(CLOTHES, "Kleidung");
+        ko(CLOTHES, "옷");
+        it(CLOTHES, "Vestiti");
+
+        ja(CLOTHES_HELP, "キャラクターが着ているもの。英語で、色も書きます。この衣装のときだけ違うほかの点も書けます");
+        zh(CLOTHES_HELP, "角色的穿着，用英文书写并注明颜色；也可写仅在此服装下不同的其他特征");
+        fr(CLOTHES_HELP, "Ce que porte le personnage, en anglais, avec les couleurs ; et tout ce qui ne change qu’avec cette tenue");
+        es(CLOTHES_HELP, "Lo que lleva el personaje, en inglés, con los colores; también lo demás que solo cambia con este atuendo");
+        de(CLOTHES_HELP, "Was die Figur trägt, auf Englisch, mit den Farben; auch alles andere, was nur in diesem Outfit anders ist");
+        ko(CLOTHES_HELP, "캐릭터가 입는 옷을 영어로, 색과 함께. 이 의상에서만 다른 점도 적습니다");
+        it(CLOTHES_HELP, "Che cosa indossa il personaggio, in inglese, con i colori; anche ogni altra cosa diversa solo in questo abbigliamento");
+
+        ja(ADD_AN_OUTFIT, "衣装を追加");
+        zh(ADD_AN_OUTFIT, "添加服装");
+        fr(ADD_AN_OUTFIT, "Ajouter une tenue");
+        es(ADD_AN_OUTFIT, "Añadir un atuendo");
+        de(ADD_AN_OUTFIT, "Outfit hinzufügen");
+        ko(ADD_AN_OUTFIT, "의상 추가");
+        it(ADD_AN_OUTFIT, "Aggiungi un abbigliamento");
+
+        ja(ADD_AN_OUTFIT_HELP, "設定画は既存の設定画をもとに描かれるので、顔は同じままです。プランニングが各コマの衣装を名前で選びます。");
+        zh(ADD_AN_OUTFIT_HELP, "其设定图根据角色已有的设定图绘制，因此面容不变。规划时按名称为每一格选择服装。");
+        fr(ADD_AN_OUTFIT_HELP, "Sa planche est dessinée d’après une planche existante du personnage, le visage reste donc le même. La planification choisit la tenue de chaque case par son nom.");
+        es(ADD_AN_OUTFIT_HELP, "Su hoja se dibuja a partir de una que ya tiene el personaje, así la cara no cambia. La planificación elige el atuendo de cada viñeta por su nombre.");
+        de(ADD_AN_OUTFIT_HELP, "Der Bogen wird nach einem vorhandenen Bogen der Figur gezeichnet, so bleibt das Gesicht gleich. Die Planung wählt das Outfit jedes Panels nach dem Namen.");
+        ko(ADD_AN_OUTFIT_HELP, "이미 있는 설정화를 바탕으로 그려 얼굴이 그대로입니다. 계획 단계에서 컷마다 이름으로 의상을 고릅니다.");
+        it(ADD_AN_OUTFIT_HELP, "La scheda è disegnata da una che il personaggio ha già, così il viso resta uguale. La pianificazione sceglie l’abbigliamento di ogni vignetta dal nome.");
+
+        ja(DELETE_THE_OUTFIT, "衣装を削除");
+        zh(DELETE_THE_OUTFIT, "删除服装");
+        fr(DELETE_THE_OUTFIT, "Supprimer la tenue");
+        es(DELETE_THE_OUTFIT, "Eliminar el atuendo");
+        de(DELETE_THE_OUTFIT, "Outfit löschen");
+        ko(DELETE_THE_OUTFIT, "의상 삭제");
+        it(DELETE_THE_OUTFIT, "Elimina l’abbigliamento");
+
+        ja(DELETE_THE_OUTFIT_QUESTION, "この衣装と設定画を削除しますか？ 使っているコマはいつもの衣装になります。");
+        zh(DELETE_THE_OUTFIT_QUESTION, "删除此服装及其设定图？使用它的画格将改用日常服装。");
+        fr(DELETE_THE_OUTFIT_QUESTION, "Supprimer cette tenue et sa planche ? Les cases qui l’utilisent prennent la tenue habituelle.");
+        es(DELETE_THE_OUTFIT_QUESTION, "¿Eliminar este atuendo y su hoja? Las viñetas que lo usan toman el habitual.");
+        de(DELETE_THE_OUTFIT_QUESTION, "Dieses Outfit und seinen Bogen löschen? Panels damit nehmen das übliche.");
+        ko(DELETE_THE_OUTFIT_QUESTION, "이 의상과 설정화를 삭제할까요? 사용하던 컷은 평소 의상이 됩니다.");
+        it(DELETE_THE_OUTFIT_QUESTION, "Eliminare questo abbigliamento e la sua scheda? Le vignette che lo usano prendono quello abituale.");
     }
 }

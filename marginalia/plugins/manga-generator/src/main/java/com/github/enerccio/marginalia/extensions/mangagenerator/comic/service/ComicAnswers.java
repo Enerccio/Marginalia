@@ -28,9 +28,15 @@ public final class ComicAnswers {
     @JsonPropertyOrder({"place", "characters", "prompt", "texts"})
     @LLMSchema(description = "A panel")
     public record Panel(@LLMField(description = "The name of the place") String place,
-                        @LLMField(description = "The names of the characters that are seen, the most important first") List<String> characters,
+                        @LLMField(description = "The characters that are seen, the most important first") List<Worn> characters,
                         @LLMField(description = "What is seen, in English, names in square brackets", minLength = 1) String prompt,
                         @LLMField(description = "The texts on the panel, empty for none") List<Text> texts) {
+    }
+
+    @JsonPropertyOrder({"name", "outfit"})
+    @LLMSchema(description = "A character in a panel")
+    public record Worn(@LLMField(description = "The name as in the list", minLength = 1) String name,
+                       @LLMField(description = "The name of the outfit as in the list; empty when the list has none for this character") String outfit) {
     }
 
     @JsonPropertyOrder({"kind", "speaker", "text"})
@@ -73,12 +79,19 @@ public final class ComicAnswers {
     }
 
     @LLMSchema(description = "The characters of the script")
-    public record Cast(@LLMField(description = "The characters that are missing in the list, empty when none is") List<Person> characters) {
+    public record Cast(@LLMField(description = "The characters and outfits that are missing in the list, empty when none is") List<Person> characters) {
     }
 
-    @JsonPropertyOrder({"name", "look"})
+    @JsonPropertyOrder({"name", "look", "outfits"})
     @LLMSchema(description = "A character")
     public record Person(@LLMField(description = "The name as the script writes it", minLength = 1) String name,
-                         @LLMField(description = "How the character always looks, in English, without the name") String look) {
+                         @LLMField(description = "How the character always looks, in English, without the name and the clothes; empty for a character of the list") String look,
+                         @LLMField(description = "What the character wears, the usual outfit first") List<Outfit> outfits) {
+    }
+
+    @JsonPropertyOrder({"name", "clothes"})
+    @LLMSchema(description = "An outfit")
+    public record Outfit(@LLMField(description = "A short name, for example usual or evening dress", minLength = 1) String name,
+                         @LLMField(description = "The clothes with their colours, in English") String clothes) {
     }
 }

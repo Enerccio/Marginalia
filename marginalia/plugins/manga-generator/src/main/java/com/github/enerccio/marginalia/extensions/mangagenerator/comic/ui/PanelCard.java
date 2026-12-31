@@ -4,6 +4,7 @@ import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicRunner;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaStyles;
@@ -43,6 +44,7 @@ class PanelCard extends HorizontalLayout {
     private final Button check;
     /** Whether the bubble of each text points to somebody: the model says so when it places them. */
     private final List<Checkbox> tails = new ArrayList<>();
+    private final HorizontalLayout outfits = new HorizontalLayout();
 
     PanelCard(ComicDialog window, ComicPanel panel, int number) {
         this.window = window;
@@ -114,7 +116,10 @@ class PanelCard extends HorizontalLayout {
             List<String> chosen = new ArrayList<>(p.characters.stream().filter(e.getValue()::contains).toList());
             e.getValue().stream().filter(name -> !chosen.contains(name)).forEach(chosen::add);
             p.characters = chosen;
+            showOutfits(p);
         }));
+        outfits.setWrap(true);
+        showOutfits(panel);
         ComboBox<String> place = new ComboBox<>(T.localized(PLACE));
         place.setItems(Stream.concat(window.data().places.stream().map(each -> each.name), Stream.of(panel.place)).filter(name -> !name.isBlank()).distinct().toList());
         place.setClearButtonVisible(true);
@@ -136,12 +141,35 @@ class PanelCard extends HorizontalLayout {
             window.refresh();
         });
         addText.setThemeName("tertiary small");
-        VerticalLayout right = new VerticalLayout(prompt, who, texts, addText);
+        VerticalLayout right = new VerticalLayout(prompt, who, outfits, texts, addText);
         right.setPadding(false);
         right.setMinWidth("20em");
         add(left, right);
         setFlexGrow(1, right);
         right.setWidth("0");
+    }
+
+    /** A choice for everybody in the panel who has more than one outfit. */
+    private void showOutfits(ComicPanel panel) {
+        outfits.removeAll();
+        for (ComicCharacter character : PanelOrder.seen(window.data(), panel)) {
+            if (character.outfits.size() < 2) {
+                continue;
+            }
+            Select<ComicOutfit> outfit = new Select<>();
+            outfit.setLabel(T.localized(OUTFIT_OF).formatted(character.name.strip()));
+            outfit.setItems(character.outfits);
+            outfit.setItemLabelGenerator(each -> each == null ? "" : CastPane.outfitName(each));
+            outfit.setValue(panel.outfitOf(character));
+            String of = character.id;
+            outfit.addValueChangeListener(e -> {
+                if (e.getValue() != null) {
+                    edit(p -> p.outfits.put(of, e.getValue().id));
+                }
+            });
+            outfits.add(outfit);
+        }
+        outfits.setVisible(outfits.getComponentCount() > 0);
     }
 
     private HorizontalLayout textRow(PanelText text, int index) {

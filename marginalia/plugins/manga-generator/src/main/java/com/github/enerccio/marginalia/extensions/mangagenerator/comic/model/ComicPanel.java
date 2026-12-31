@@ -1,7 +1,9 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.model;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** A panel of a drawn page: what was ordered, the picture and what the check said. */
@@ -12,6 +14,8 @@ public class ComicPanel {
     public String place = "";
     /** The names of the characters that are seen, the most important first. */
     public List<String> characters = new ArrayList<>();
+    /** What they wear: the id of the character with the id of the outfit; the usual one without an entry. */
+    public Map<String, String> outfits = new HashMap<>();
     /** What is seen, with the names of the characters in square brackets. */
     public String prompt = "";
     public List<PanelText> texts = new ArrayList<>();
@@ -32,6 +36,11 @@ public class ComicPanel {
     public int rounds;
     /** Why the last work failed, null when it did not. */
     public String error;
+
+    public ComicOutfit outfitOf(ComicCharacter character) {
+        String id = outfits.get(character.id);
+        return character.outfits.stream().filter(outfit -> outfit.id.equals(id)).findFirst().orElseGet(character::usual);
+    }
 
     /** Whether the check (or the author) found the picture wrong. */
     public boolean isBad() {

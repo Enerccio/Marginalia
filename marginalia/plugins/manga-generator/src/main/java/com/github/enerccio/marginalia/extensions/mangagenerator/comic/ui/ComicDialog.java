@@ -44,11 +44,11 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
 
@@ -451,10 +451,18 @@ public class ComicDialog extends Dialog {
 
     /** The names of the characters on the pages that have no sheet: they would look different in every panel. */
     private String without(Collection<ComicPage> pages) {
-        return data.characters.stream().filter(character -> character.isUsable() && character.sheet == null)
-                .filter(character -> pages.stream().anyMatch(page -> page.panels.isEmpty() ? character.isIn(page.script)
-                        : page.panels.stream().anyMatch(panel -> PanelOrder.seen(data, panel).contains(character))))
-                .map(character -> character.name.strip()).collect(Collectors.joining(", "));
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        for (ComicPage page : pages) {
+            if (page.panels.isEmpty()) {
+                data.characters.stream().filter(character -> character.isUsable() && character.anySheet() == null && character.isIn(page.script))
+                        .forEach(character -> names.add(character.name.strip()));
+            }
+            for (ComicPanel panel : page.panels) {
+                PanelOrder.seen(data, panel).stream().filter(character -> panel.outfitOf(character).sheet == null).forEach(character -> names.add(character.name.strip()
+                        + (character.outfits.size() < 2 ? "" : " (" + CastPane.outfitName(panel.outfitOf(character)) + ")")));
+            }
+        }
+        return String.join(", ", names);
     }
 
     /** Does what is left to do on the open page; while something runs the panel waits in the store, the run finds it. */

@@ -82,9 +82,12 @@ Each pass is its own kind of work for a server's prompt cache: the requests send
 user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package `comic`:
 
 - `logic`: `ScriptPages` (a script into pages), `PageLayout` (rows of one or two panels), `PanelOrder` (what the image model gets: it
-  knows no names, so `[Anna]` becomes *the person from image 1* with the fixed description; the references are the sheets, then the latest
+  knows no names, so `[Anna]` becomes *the person from image 1* with the fixed description; the references are the sheets of the outfits they wear, then the latest
   panel of the same place that was not found wrong; `seen` is everybody the panel lists or its prompt names in brackets), `BubbleSize` (about how big
   a text is: told to the model that places the bubbles, and used to keep them beside the face of the speaker).
+- `model`: a `ComicCharacter` has the look that never changes and a list of `ComicOutfit` (name, clothes, sheet; the first is the usual one). A `ComicPanel`
+  keeps the outfit of each character by its id. The model of the planning chooses it by name; when it names none, the character keeps what they wore last
+  (`PanelOrder.wornLast`). A further outfit's sheet is an edit of a sheet the character has.
 - `service/ComicRunner`: the work, on a thread of its own, in batches of one kind (plans, drawings, checks, bubbles), stored after each
   step. It knows only its interfaces `Models`, `Drawing` and `Store`, so `ComicRunnerTest` runs it without a server. A wrong detail is an
   edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up.

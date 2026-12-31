@@ -197,16 +197,46 @@ public class ComicService {
         store.update(data -> {
             added[0] = 0;
             for (ComicAnswers.Person person : cast.characters() == null ? List.<ComicAnswers.Person>of() : cast.characters()) {
-                if (person != null && StringUtils.isNotBlank(person.name()) && data.character(person.name()) == null) {
-                    ComicCharacter character = new ComicCharacter();
-                    character.name = person.name().strip();
-                    character.look = StringUtils.defaultString(person.look()).strip();
-                    data.characters.add(character);
-                    added[0]++;
-                }
+                added[0] += add(data, person);
             }
         });
         return added[0];
+    }
+
+    /** Adds the character, or the outfits that a character of the list does not have. */
+    static int add(ComicData data, ComicAnswers.Person person) {
+        if (person == null || StringUtils.isBlank(person.name())) {
+            return 0;
+        }
+        int added = 0;
+        ComicCharacter character = data.character(person.name());
+        boolean isNew = character == null;
+        if (isNew) {
+            character = new ComicCharacter();
+            character.name = person.name().strip();
+            character.look = StringUtils.defaultString(person.look()).strip();
+            data.characters.add(character);
+            added++;
+        }
+        boolean first = isNew;
+        for (ComicAnswers.Outfit found : person.outfits() == null ? List.<ComicAnswers.Outfit>of() : person.outfits()) {
+            if (found == null || StringUtils.isBlank(found.clothes())) {
+                continue;
+            }
+            if (first) {
+                // the first is the usual one, whatever the model calls it
+                character.usual().clothes = found.clothes().strip();
+                character.usual().name = ComicOutfit.USUAL.equalsIgnoreCase(StringUtils.strip(found.name())) ? "" : StringUtils.defaultString(found.name()).strip();
+                first = false;
+            } else if (StringUtils.isNotBlank(found.name()) && character.outfits.stream().noneMatch(outfit -> outfit.modelName().equalsIgnoreCase(found.name().strip()))) {
+                ComicOutfit outfit = new ComicOutfit();
+                outfit.name = found.name().strip();
+                outfit.clothes = found.clothes().strip();
+                character.outfits.add(outfit);
+                added++;
+            }
+        }
+        return added;
     }
 
     /** Removes the pages of a manga that is deleted; the characters stay with the book. */

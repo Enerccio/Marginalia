@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 
 import java.util.List;
@@ -27,6 +28,8 @@ public final class ComicPrompts {
             An image model draws every panel separately. It knows nothing about the story or the other panels. It sees only the character sheets of the characters you list and your prompt. So every prompt must be complete: who is in the picture, what they do, exact pose, facial expression, camera angle and framing. Say what is visible, not what is felt or smelled. The drawing style, the look of the characters and the look of the place are added automatically. Never ask for text or speech bubbles in the picture.
 
             Characters: write their names in square brackets, exactly as in the list, for example [Anna] opens the door. Do not describe their hair, face or usual clothes, that is added; do say it when something differs in this panel, for example a wet coat. People who are not in the list have no name for the image model: describe them.
+
+            Outfits: some characters have several. Give for each character of each panel the name of the outfit the story calls for at that moment, exactly as in the list. A character keeps an outfit until the script changes it, also from page to page. When no outfit of the list fits, take the nearest one and describe the clothes in the prompt.
 
             Places: give every place a short name and describe it once, with its light and the time of day. Use the names of the places that are known already when it is the same place. When the light changes, it is another place with another name.
 
@@ -66,7 +69,8 @@ public final class ComicPrompts {
 
     private static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
-            For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, clothes with their colours. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.{{lore}}
+            For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, without clothes. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.
+            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and their colours, and another one only when the script or the background really dresses them differently for a while, for example a uniform, a night dress or a costume. A coat that is taken off or a dirty shirt is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
 
             THE SCRIPT:
             {{script}}""";
@@ -74,8 +78,8 @@ public final class ComicPrompts {
     private ComicPrompts() {
     }
 
-    public static String plan(String prompt, ComicData data, String script, List<Boolean> wide) {
-        String characters = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> "- " + character.name.strip() + ": " + character.look.strip())
+    public static String plan(String prompt, ComicData data, ComicPage page, List<Boolean> wide) {
+        String characters = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> "- " + character.name.strip() + ": " + looks(data, page, character))
                 .collect(Collectors.joining("\n"));
         String places = data.places.stream().map(place -> "- " + place.name + ": " + place.look).collect(Collectors.joining("\n"));
         StringBuilder sizes = new StringBuilder();
@@ -83,14 +87,29 @@ public final class ComicPrompts {
             sizes.append(i == 0 ? "" : ", ").append("panel ").append(i + 1).append(wide.get(i) ? " is wide" : " is nearly square");
         }
         return fill(prompt, "count", String.valueOf(wide.size()), "sizes", sizes.toString(), "characters", characters.isEmpty() ? "-" : characters,
-                "places", places.isEmpty() ? "-" : places, "script", script.strip());
+                "places", places.isEmpty() ? "-" : places, "script", page.script.strip());
     }
 
-    /** @param sheets the names of the characters whose sheets are sent before the drawing, in their order */
-    public static String check(String prompt, List<String> sheets, ComicData data, ComicPanel panel) {
+    /** The look, and the outfits when there is something to choose. */
+    private static String looks(ComicData data, ComicPage page, ComicCharacter character) {
+        if (character.outfits.size() < 2) {
+            return character.lookIn(character.usual());
+        }
+        ComicOutfit worn = PanelOrder.wornLast(data, page, character);
+        return character.look.strip() + character.outfits.stream().map(outfit -> "\n  - outfit \"" + outfit.modelName() + "\": " + outfit.clothes.strip())
+                .collect(Collectors.joining()) + (worn == null ? "" : "\n  - worn just before this page: \"" + worn.modelName() + "\"");
+    }
+
+    /** @param sheets the characters whose sheets are sent before the drawing, in their order */
+    public static String check(String prompt, List<ComicCharacter> sheets, ComicData data, ComicPanel panel) {
         StringBuilder pictures = new StringBuilder();
         for (int i = 0; i < sheets.size(); i++) {
-            pictures.append("Picture ").append(i + 1).append(" is the character sheet of ").append(sheets.get(i)).append(". ");
+            pictures.append("Picture ").append(i + 1).append(" is the character sheet of ").append(sheets.get(i).name.strip()).append(". ");
+            ComicOutfit outfit = panel.outfitOf(sheets.get(i));
+            if (outfit.sheet == null) {
+                pictures.append("In this panel ").append(sheets.get(i).name.strip()).append(" wears something else than on the sheet")
+                        .append(outfit.clothes.isBlank() ? ". " : ": " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". ");
+            }
         }
         pictures.append(sheets.isEmpty() ? "The picture is the drawn panel." : "The last picture is the drawn panel.");
         ComicPlace place = data.place(panel.place);
@@ -107,18 +126,27 @@ public final class ComicPrompts {
                     .append(" (").append(2 * sizes.get(i).halfWidth()).append(" wide, ").append(2 * sizes.get(i).halfHeight()).append(" high)\n");
         }
         // the model sees only the panel: it must know who is who
-        String speakers = panel.texts.stream().map(text -> data.character(text.speaker)).filter(character -> character != null && !character.look.isBlank())
-                .distinct().map(character -> " " + character.name.strip() + " is: " + character.look.strip().replaceAll("[.\\s]+$", "") + ".").collect(Collectors.joining());
+        String speakers = panel.texts.stream().map(text -> data.character(text.speaker)).filter(character -> character != null && !character.lookIn(panel.outfitOf(character)).isEmpty())
+                .distinct().map(character -> " " + character.name.strip() + " is: " + character.lookIn(panel.outfitOf(character)) + ".").collect(Collectors.joining());
         return fill(BUBBLES, "texts", texts.toString().stripTrailing(), "speakers", speakers, "side", data.rightToLeft ? "right" : "left");
     }
 
     public static String cast(ComicData data, String script, String lore) {
-        String known = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip()).collect(Collectors.joining(", "));
+        String known = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip() + " (outfits: "
+                + character.outfits.stream().map(ComicOutfit::modelName).collect(Collectors.joining(", ")) + ")").collect(Collectors.joining(", "));
         return fill(CAST, "known", known.isEmpty() ? "it is empty" : known, "lore", lore.isBlank() ? "" : "\n\nTHE BACKGROUND:\n" + lore.strip(), "script", script.strip());
     }
 
-    public static String sheet(String prompt, ComicCharacter character) {
-        String look = character.look.strip();
+    /** The sheet of another outfit, drawn after a sheet the character has: from the text alone it would be another face. */
+    public static String outfit(ComicCharacter character, ComicOutfit outfit) {
+        return "Character reference sheet on a plain white background, in the drawing style of image 1: the same person as in image 1"
+                + (character.look.isBlank() ? "" : " (" + character.look.strip().replaceAll("[.\\s]+$", "") + ")") + ", shown twice side by side: full body front view "
+                + "on the left, full body side view on the right, arms relaxed, feet visible. Keep the face, the hair, the age and the build of image 1. Replace all "
+                + "clothes of image 1; now: " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". No text.";
+    }
+
+    public static String sheet(String prompt, ComicCharacter character, ComicOutfit outfit) {
+        String look = character.lookIn(outfit);
         return prompt.contains("{{look}}") ? fill(prompt, "look", look) : prompt.strip() + " " + look;
     }
 

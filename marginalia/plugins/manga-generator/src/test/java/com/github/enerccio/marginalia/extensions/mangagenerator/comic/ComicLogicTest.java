@@ -18,7 +18,7 @@ class ComicLogicTest {
         ComicCharacter character = new ComicCharacter();
         character.name = name;
         character.look = look;
-        character.sheet = sheet;
+        character.usual().sheet = sheet;
         return character;
     }
 
@@ -141,7 +141,7 @@ class ComicLogicTest {
     @Test
     void aCharacterWithoutASheetIsDescribedAndAForgottenOneIsAdded() {
         ComicData data = cast();
-        data.characters.getFirst().sheet = null;
+        data.characters.getFirst().usual().sheet = null;
         ComicPanel panel = panel("", null, "[Ann] runs with [Cleo].", "Ann", "Bob");
         assertEquals("The person (a tall girl with a red scarf) runs with Cleo. Also in the picture: the person from image 1 (an old man).\nS",
                 PanelOrder.draw(data, page(data, "m", panel), panel, "S", 3).prompt());
@@ -173,6 +173,41 @@ class ComicLogicTest {
         assertTrue(order.prompt().startsWith("The person from image 1 (a tall girl with a red scarf) looks at the person from image 2 (an old man) who kneels."), order.prompt());
         assertTrue(data.character("Bob Smith").isIn("Bob: hello"));
         assertFalse(data.character("Bob Smith").isIn("Bobby: hello"));
+    }
+
+    @Test
+    void theSheetAndTheClothesAreThoseOfTheOutfitOfThePanel() {
+        ComicData data = cast();
+        ComicCharacter ann = data.characters.getFirst();
+        ann.look = "a tall girl";
+        ann.usual().clothes = "a red scarf.";
+        ComicOutfit gown = new ComicOutfit();
+        gown.name = "Evening gown";
+        gown.clothes = "a black gown";
+        gown.sheet = "sheet-gown";
+        ann.outfits.add(gown);
+        ComicPanel before = panel("", null, "[Ann] walks.", "Ann");
+        ComicPanel panel = panel("", null, "[Ann] sits.", "Ann");
+        panel.outfits.put(ann.id, gown.id);
+        ComicPage page = page(data, "m", before, panel);
+        assertEquals(List.of("sheet-ann"), PanelOrder.draw(data, page, before, "S", 3).references());
+        assertEquals("The person from image 1 (a tall girl; clothes: a red scarf) walks.\nS", PanelOrder.draw(data, page, before, "S", 3).prompt());
+        assertEquals(List.of("sheet-gown"), PanelOrder.draw(data, page, panel, "S", 3).references());
+        assertSame(gown, PanelOrder.wornLast(data, page, ann));
+        panel.change = "Lift the hand of [Ann].";
+        panel.picture = "drawn";
+        assertEquals(List.of("drawn", "sheet-gown"), PanelOrder.change(data, panel, 3).references());
+        // no sheet of the outfit yet: the face of another one
+        gown.sheet = null;
+        PanelOrder.Order order = PanelOrder.draw(data, page, panel, "S", 3);
+        assertEquals(List.of("sheet-ann"), order.references());
+        assertEquals("The person from image 1 (a tall girl; clothes: a black gown, not the clothes of image 1) sits.\nS", order.prompt());
+        assertSame(gown, ann.outfit("evening GOWN"));
+        assertSame(gown, ann.outfit("gown"));
+        assertSame(ann.usual(), ann.outfit("usual"));
+        assertNull(ann.outfit("coat"));
+        ann.outfits.remove(gown);
+        assertSame(ann.usual(), panel.outfitOf(ann));
     }
 
     @Test

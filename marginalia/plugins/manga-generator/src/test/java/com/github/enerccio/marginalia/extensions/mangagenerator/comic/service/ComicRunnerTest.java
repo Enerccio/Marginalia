@@ -60,6 +60,7 @@ class ComicRunnerTest {
     private String drawError;
     private Runnable whileDrawing = () -> { };
     private String pageId;
+    private static String outfit;
 
     private final ComicRunner.Models models = new ComicRunner.Models() {
         @Override
@@ -84,7 +85,7 @@ class ComicRunnerTest {
     };
 
     private static ComicAnswers.Panel planned(String place, String prompt, String text) {
-        return new ComicAnswers.Panel(place, List.of("[ann]", "Nobody"), prompt, text == null ? null : List.of(new ComicAnswers.Text(TextKind.SPEECH, "Ann", text)));
+        return new ComicAnswers.Panel(place, List.of(new ComicAnswers.Worn("[ann]", outfit), new ComicAnswers.Worn("Nobody", "")), prompt, text == null ? null : List.of(new ComicAnswers.Text(TextKind.SPEECH, "Ann", text)));
     }
 
     private final ComicRunner.Drawing drawing = new ComicRunner.Drawing() {
@@ -123,12 +124,13 @@ class ComicRunnerTest {
 
     @BeforeEach
     void setUp() {
+        outfit = null;
         store.pictures.put("sheet", "sheet".getBytes(StandardCharsets.UTF_8));
         store.update(data -> {
             ComicCharacter ann = new ComicCharacter();
             ann.name = "Ann";
             ann.look = "a tall girl";
-            ann.sheet = "sheet";
+            ann.usual().sheet = "sheet";
             data.characters.add(ann);
             ComicPage page = new ComicPage();
             page.manga = "m";
@@ -262,13 +264,76 @@ class ComicRunnerTest {
 
     @Test
     void aSheetIsDrawnFromTheDescription() throws Exception {
-        String id = store.load().characters.getFirst().id;
+        String id = store.load().characters.getFirst().usual().id;
         runner().drawSheets(List.of(id));
         assertTrue(drawn.getFirst().prompt().endsWith("a tall girl"), drawn.getFirst().prompt());
-        assertEquals("stored-pic1", store.load().characters.getFirst().sheet);
+        assertEquals("stored-pic1", store.load().characters.getFirst().usual().sheet);
         drawError = "refused";
         assertThrows(IllegalStateException.class, () -> runner().drawSheets(List.of(id)));
-        assertEquals("stored-pic1", store.load().characters.getFirst().sheet);
+        assertEquals("stored-pic1", store.load().characters.getFirst().usual().sheet);
+    }
+
+    private String addGown() {
+        ComicOutfit gown = new ComicOutfit();
+        gown.name = "gown";
+        gown.clothes = "a black gown";
+        store.update(data -> data.characters.getFirst().outfits.add(gown));
+        return gown.id;
+    }
+
+    @Test
+    void anotherOutfitIsDrawnAfterTheFirstSheet() throws Exception {
+        String gown = addGown();
+        runner().drawSheets(List.of(gown));
+        assertEquals(List.of("draw [sheet]"), log);
+        assertTrue(drawn.getFirst().prompt().contains("the same person as in image 1 (a tall girl)"), drawn.getFirst().prompt());
+        assertTrue(drawn.getFirst().prompt().contains("a black gown"));
+        assertEquals("stored-pic1", store.load().characters.getFirst().outfits.getLast().sheet);
+        // both are missing: the first from the text, the other after it
+        log.clear();
+        store.update(data -> data.characters.getFirst().outfits.forEach(each -> each.sheet = null));
+        runner().drawSheets(store.load().characters.getFirst().outfits.stream().map(each -> each.id).toList());
+        assertEquals(List.of("sheet []", "draw [pic2]"), log);
+        // the usual one again is another try at the character
+        log.clear();
+        runner().drawSheets(List.of(store.load().characters.getFirst().usual().id));
+        assertEquals(List.of("sheet []"), log);
+    }
+
+    @Test
+    void theChosenOutfitIsDrawnCheckedAndKeptOnTheNextPage() throws Exception {
+        String gown = addGown();
+        store.pictures.put("gown", "gown".getBytes(StandardCharsets.UTF_8));
+        store.update(data -> data.characters.getFirst().outfits.getLast().sheet = "gown");
+        outfit = "Gown";
+        runner().make(List.of(pageId));
+        String ann = store.load().characters.getFirst().id;
+        assertTrue(panels().stream().allMatch(panel -> gown.equals(panel.outfits.get(ann))));
+        assertEquals("draw [gown]", log.get(1));
+        assertTrue(log.contains("CHECK [gown, pic1]"), log.toString());
+        ComicPage next = new ComicPage();
+        next.manga = "m";
+        next.script = store.load().page(pageId).script;
+        store.update(data -> data.pages.add(next));
+        String prompt = ComicPrompts.plan(ComicPrompts.PLAN, store.load(), next, List.of(true));
+        assertTrue(prompt.contains("- outfit \"usual\": ") && prompt.contains("- outfit \"gown\": a black gown"), prompt);
+        assertTrue(prompt.contains("worn just before this page: \"gown\""), prompt);
+        outfit = "";
+        runner().plan(List.of(next.id));
+        assertTrue(store.load().page(next.id).panels.stream().allMatch(panel -> gown.equals(panel.outfits.get(ann))));
+    }
+
+    @Test
+    void foundOutfitsAreAddedToTheCharacterThatIsThere() {
+        ComicData data = store.load();
+        ComicAnswers.Outfit usual = new ComicAnswers.Outfit("usual", "a red scarf");
+        ComicAnswers.Outfit coat = new ComicAnswers.Outfit("winter coat", "a grey coat");
+        assertEquals(1, ComicService.add(data, new ComicAnswers.Person("ann", "", List.of(usual, coat))));
+        assertEquals(List.of("usual", "winter coat"), data.character("Ann").outfits.stream().map(ComicOutfit::modelName).toList());
+        assertEquals("sheet", data.character("Ann").usual().sheet);
+        assertEquals(0, ComicService.add(data, new ComicAnswers.Person("Ann", "", List.of(coat))));
+        assertEquals(2, ComicService.add(data, new ComicAnswers.Person("Bob", "an old man", List.of(usual, coat))));
+        assertEquals("an old man; clothes: a red scarf", data.character("Bob").lookIn(data.character("Bob").usual()));
     }
 
     @Test
