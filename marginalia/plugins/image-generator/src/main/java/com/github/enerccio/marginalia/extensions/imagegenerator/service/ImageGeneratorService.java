@@ -22,6 +22,7 @@ import com.github.enerccio.marginalia.extensions.httphooks.HookRunner;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLocalization;
 import com.github.enerccio.marginalia.extensions.imagegenerator.defaults.ImageGeneratorDefaults;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendConfig;
+import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendType;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.ImageSettings;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.PromptForm;
 import com.google.gson.Gson;
@@ -34,6 +35,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
+
+import static com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLocalization.*;
 
 /**
  * What the image generator does with the book: keeps the backends of the user, asks the language model for the prompt of a part,
@@ -494,7 +497,8 @@ public class ImageGeneratorService {
     public ImageBackend createBackend(BackendConfig config) {
         String key = reveal(config);
         return switch (config.getType()) {
-            case COMFYUI -> new ComfyUiBackend(config, key);
+            case COMFYUI -> config.getGate().isBlank() ? new ComfyUiBackend(config, key)
+                    : new GatedBackend(new ComfyUiBackend(config, key), new ServerGate(config.getGate(), config.getGateOrigin(), config.isLocal()));
             case OPENAI -> new OpenAiImagesBackend(config, key);
         };
     }
@@ -504,28 +508,54 @@ public class ImageGeneratorService {
      * requests before and after it run around it. Called from a worker thread.
      */
     public byte[] generate(BackendConfig config, ImageRequest request, ImageBackend.Cancel cancel) throws BackendException {
-        UnaryOperator<String> reveal = this::reveal;
-        // a proxy (LiteLLM) wants its key on the unload request too: the key of the requests, else the api key
-        String protectedKey = StringUtils.isNotBlank(config.getProtectedHooksKey()) ? config.getProtectedHooksKey() : config.getProtectedApiKey();
-        String key = protectedKey == null ? null : reveal(protectedKey);
-        return ImageJob.run(
-                c -> takeGpu(config.getGpuLock(), config.getModel(), c),
-                createBackend(config),
-                // before: in order, the first failure stops the image
-                () -> HookRunner.runAll(HookKeys.withBearer(config.getBeforeHooks(), key, reveal), config.isLocal(), reveal),
-                // after: every request is made, also when one failed; the first failure is reported
-                () -> {
-                    String error = HookRunner.runAllRegardless(HookKeys.withBearer(config.getAfterHooks(), key, reveal), config.isLocal(), reveal);
-                    if (error != null) {
-                        throw new BackendException(error);
-                    }
-                },
-                request, cancel);
+        return ImageJob.run(c -> takeGpu(config, c), createBackend(config), before(config), after(config), request, cancel);
     }
 
-    /** {@code model} fills {{model}} of the steps of the lock (null: none). */
-    private ImageJob.Lease takeGpu(String lockUuid, String model, ImageBackend.Cancel cancel) throws BackendException {
-        if (gpuService == null || StringUtils.isBlank(lockUuid)) {
+    /** Makes many images in a row on the backend, see {@link ImageBatch}. Called from a worker thread. */
+    public void generateAll(BackendConfig config, ImageBatch.Work work, ImageBackend.Cancel cancel) throws BackendException {
+        ImageBatch.run(c -> takeGpu(config, c), createBackend(config), before(config), after(config), work, cancel);
+    }
+
+    /** The key of the requests around the images: a proxy (LiteLLM) wants one on the unload request too; the key of the requests, else the api key. */
+    private String hooksKey(BackendConfig config) {
+        String protectedKey = StringUtils.isNotBlank(config.getProtectedHooksKey()) ? config.getProtectedHooksKey() : config.getProtectedApiKey();
+        return protectedKey == null ? null : reveal(protectedKey);
+    }
+
+    /** In order, the first failure stops the image. */
+    private ImageJob.Hooks before(BackendConfig config) {
+        UnaryOperator<String> reveal = this::reveal;
+        String key = hooksKey(config);
+        return () -> HookRunner.runAll(HookKeys.withBearer(config.getBeforeHooks(), key, reveal), config.isLocal(), reveal);
+    }
+
+    /** Every request is made, also when one failed; the first failure is reported. */
+    private ImageJob.Hooks after(BackendConfig config) {
+        UnaryOperator<String> reveal = this::reveal;
+        String key = hooksKey(config);
+        return () -> {
+            String error = HookRunner.runAllRegardless(HookKeys.withBearer(config.getAfterHooks(), key, reveal), config.isLocal(), reveal);
+            if (error != null) {
+                throw new BackendException(error);
+            }
+        };
+    }
+
+    /** What {@link ImageBackend.Cancel#waiting} tells, for the user. */
+    public static String waitingText(ServerGate.Status status) {
+        if (status == null) {
+            return "";
+        }
+        return "queued".equals(status.state()) && status.holder() != null ? T.localized(WAITING_FOR_THE_GPU).formatted(status.holder())
+                : T.localized(STARTING_THE_IMAGE_SERVER);
+    }
+
+    /** The model of the backend fills {{model}} of the steps of the lock. */
+    private ImageJob.Lease takeGpu(BackendConfig config, ImageBackend.Cancel cancel) throws BackendException {
+        String lockUuid = config.getGpuLock();
+        String model = config.getModel();
+        // a gate takes the card by itself: with a lock held here both would wait for each other
+        if (gpuService == null || StringUtils.isBlank(lockUuid) || config.getType() == BackendType.COMFYUI && !config.getGate().isBlank()) {
             return () -> {
             };
         }

@@ -1,0 +1,303 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.github.enerccio.llm.commons.domain.components.TokenLimits;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
+import com.github.enerccio.llm.commons.domain.service.*;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
+import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
+import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.marginalia.domain.service.ManuscriptService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
+
+/** The drawn pages of the books of the user: their storage, the settings, and what a {@link ComicRunner} needs of the application. */
+@Configurable
+public class ComicService {
+
+    @Autowired
+    private SettingService settingService;
+    @Autowired
+    private AIService aiService;
+    @Autowired
+    private ProtocolService protocolService;
+    @Autowired
+    private InferenceServices inferenceServices;
+    @Autowired
+    private ManuscriptService manuscriptService;
+    @Autowired
+    private ResourceService resourceService;
+
+    private final MangaService mangas;
+    private final ImageBridge images;
+    private final Gson gson = new Gson();
+
+    public ComicService(MangaService mangas, ImageBridge images) {
+        this.mangas = mangas;
+        this.images = images;
+    }
+
+    public ImageBridge images() {
+        return images;
+    }
+
+    public ComicStore store(Manuscript book) {
+        return new ComicStore(book, manuscriptService, resourceService);
+    }
+
+    // --- settings ---
+
+    public ComicSettings settings() {
+        try {
+            JsonObject attributes = settingService.getOrCreate(UserSetting.class).getAttributes();
+            ComicSettings settings = attributes != null && attributes.has(ComicSettings.KEY)
+                    ? gson.fromJson(attributes.get(ComicSettings.KEY), ComicSettings.class) : null;
+            return settings == null ? new ComicSettings() : settings;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Puts the settings into the user settings that are being edited; the caller saves them. */
+    public void saveSettings(ComicSettings settings, UserSetting userSetting) {
+        if (userSetting.getAttributes() == null) {
+            userSetting.setAttributes(new JsonObject());
+        }
+        userSetting.getAttributes().add(ComicSettings.KEY, gson.toJsonTree(settings));
+    }
+
+    public void saveSettings(ComicSettings settings) throws Exception {
+        UserSetting userSetting = settingService.getOrCreate(UserSetting.class);
+        saveSettings(settings, userSetting);
+        settingService.save(userSetting);
+    }
+
+    public AI findAi(Long id) throws Exception {
+        AI ai = id == null ? null : aiService.find(id);
+        return ai == null || ai.isDeleted() ? null : ai;
+    }
+
+    public Protocol findProtocol(Long id) throws Exception {
+        Protocol protocol = id == null ? null : protocolService.find(id);
+        return protocol == null || protocol.isDeleted() ? null : protocol;
+    }
+
+    public AI planAi(ComicSettings settings, Manuscript book) throws Exception {
+        AI ai = findAi(settings.planAiId);
+        return ai != null ? ai : mangas.resolveAI(mangas.getSettings(), book);
+    }
+
+    private Protocol planProtocol(ComicSettings settings, Manuscript book) throws Exception {
+        Protocol protocol = findProtocol(settings.planProtocolId);
+        return protocol != null ? protocol : mangas.resolveProtocol(mangas.getSettings(), book);
+    }
+
+    /** The model that checks the pictures, else the one that plans. */
+    public AI checkAi(ComicSettings settings, Manuscript book) throws Exception {
+        AI ai = findAi(settings.checkAiId);
+        return ai != null ? ai : planAi(settings, book);
+    }
+
+    // --- the work ---
+
+    /** Everything a run needs, for the current user. */
+    public ComicRunner runner(Manuscript book, ComicRunner.Progress progress, BooleanSupplier stop) throws Exception {
+        ComicSettings settings = settings();
+        AI planAi = planAi(settings, book);
+        Protocol planProtocol = planProtocol(settings, book);
+        AI checkAi = checkAi(settings, book);
+        Protocol own = findProtocol(settings.checkProtocolId);
+        Protocol checkProtocol = own != null ? own : planProtocol;
+        ComicRunner.Models models = new ComicRunner.Models() {
+            @Override
+            public <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception {
+                boolean check = job == Job.CHECK;
+                return ComicService.this.ask(check ? checkAi : planAi, check ? checkProtocol : planProtocol, "comic-" + job.name().toLowerCase(Locale.ROOT), prompt,
+                        pictures, answer, stop);
+            }
+
+            @Override
+            public boolean seesPictures(Job job) {
+                AI ai = job == Job.CHECK ? checkAi : planAi;
+                return ai != null && ai.isMultimodal();
+            }
+        };
+        ImageBridge.Backend panels = images.backend(settings.panelBackend);
+        ImageBridge.Backend sheets = images.backend(settings.sheetBackend);
+        ComicRunner.Drawing drawing = new ComicRunner.Drawing() {
+            @Override
+            public int references() {
+                return panels == null ? 0 : panels.references();
+            }
+
+            @Override
+            public void draw(boolean forSheets, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done) throws Exception {
+                ImageBridge.Backend backend = forSheets ? sheets : panels;
+                if (backend == null) {
+                    // nothing to draw is no reason to complain
+                    if (next.get() == null) {
+                        return;
+                    }
+                    throw new IllegalStateException(T.localized(CHOOSE_THE_IMAGE_BACKENDS));
+                }
+                images.draw(backend.id(), next, done, waiting -> {
+                    if (!waiting.isEmpty()) {
+                        progress.doing(waiting);
+                    }
+                }, stop);
+            }
+        };
+        return new ComicRunner(store(book), models, drawing, settings, progress, stop);
+    }
+
+    /** Asks the model for the characters of the scripts that are not in the list yet and adds them; blocks. */
+    public int addCharacters(Manuscript book, Manga manga, BooleanSupplier stop) throws Exception {
+        String script = manga.getSections().stream().map(MangaSection::getScript).filter(StringUtils::isNotBlank).collect(Collectors.joining("\n\n"));
+        if (script.isEmpty()) {
+            throw new IllegalStateException(T.localized(WRITE_A_SCRIPT_FIRST));
+        }
+        ComicSettings settings = settings();
+        AI ai = planAi(settings, book);
+        Protocol protocol = planProtocol(settings, book);
+        ComicStore store = store(book);
+        InferenceService service = inferenceServices.forAIOrThrow(ai);
+        int limit = TokenLimits.promptTokens(ai, protocol);
+        String bare = ComicPrompts.cast(store.load(), script, "");
+        long room = limit <= 0 ? Long.MAX_VALUE : Math.max(0, limit - service.countTokensApprox(bare));
+        String prompt = ComicPrompts.cast(store.load(), script, mangas.lore(book, ai, script, room));
+        ComicAnswers.Cast cast = ask(ai, protocol, "comic-cast", prompt, List.of(), ComicAnswers.Cast.class, stop);
+        int[] added = new int[1];
+        store.update(data -> {
+            added[0] = 0;
+            for (ComicAnswers.Person person : cast.characters() == null ? List.<ComicAnswers.Person>of() : cast.characters()) {
+                if (person != null && StringUtils.isNotBlank(person.name()) && data.character(person.name()) == null) {
+                    ComicCharacter character = new ComicCharacter();
+                    character.name = person.name().strip();
+                    character.look = StringUtils.defaultString(person.look()).strip();
+                    data.characters.add(character);
+                    added[0]++;
+                }
+            }
+        });
+        return added[0];
+    }
+
+    /** Removes the pages of a manga that is deleted; the characters stay with the book. */
+    public void forget(Manuscript book, String manga) throws Exception {
+        if (manga != null && !store(book).load().pagesOf(manga).isEmpty()) {
+            store(book).update(data -> data.pages.removeIf(page -> manga.equals(page.manga)));
+        }
+    }
+
+    /** An answer that is not in the form that was asked for: worth another try. */
+    private static class FormException extends IllegalStateException {
+        FormException(String message) {
+            super(message);
+        }
+    }
+
+    private <T> T ask(AI ai, Protocol protocol, String scope, String prompt, List<byte[]> pictures, Class<T> answer, BooleanSupplier stop) throws Exception {
+        try {
+            return askOnce(ai, protocol, scope, prompt, pictures, answer, stop);
+        } catch (FormException e) {
+            return askOnce(ai, protocol, scope, prompt, pictures, answer, stop);
+        }
+    }
+
+    /** One request, on the thread of the caller: nothing of it holds the model or its GPU when this returns. */
+    private <T> T askOnce(AI ai, Protocol protocol, String scope, String prompt, List<byte[]> pictures, Class<T> answer, BooleanSupplier stop) throws Exception {
+        InferenceService service = inferenceServices.forAIOrThrow(ai);
+        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, prompt);
+        message.setImagesFirst(true);
+        for (byte[] picture : pictures) {
+            message.addAttachment(LLMAttachment.of("image/" + ComicStore.extension(picture).replace("jpg", "jpeg"), picture));
+        }
+        JsonNode schema = StructuredOutputs.schemaOf(answer);
+        CompletableFuture<String> result = new CompletableFuture<>();
+        InferenceService.InferenceAsyncCallback callback = new InferenceService.InferenceAsyncCallback() {
+            private final StringBuilder text = new StringBuilder();
+
+            @Override
+            public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String chunk) {
+                if (chunkType != InferenceService.ChunkType.REASONING) {
+                    text.append(chunk);
+                }
+                controller.continueInference();
+            }
+
+            @Override
+            public void onCompletion() {
+                result.complete(text.toString());
+            }
+
+            @Override
+            public void onCancel() {
+                result.completeExceptionally(new CancellationException());
+            }
+
+            @Override
+            public void onError(Throwable exception) {
+                result.completeExceptionally(exception);
+            }
+
+            @Override
+            public boolean isDead() {
+                return stop.getAsBoolean();
+            }
+        };
+        CancellationToken token;
+        try (InferenceSession _ = InferenceSession.open(MangaService.SESSION_KIND, scope)) {
+            token = service.stream(List.of(message), protocol, schema, null, callback);
+        }
+        while (true) {
+            try {
+                String text = result.get(300, TimeUnit.MILLISECONDS);
+                SchemaCheck check = StructuredOutputs.validate(schema, text);
+                if (!check.valid()) {
+                    // the errors quote the answer: story text is not for the log of a release
+                    MangaGeneratorLog.get().debug("The answer does not have the form it was asked for: {}", check.errors());
+                    throw new FormException(T.localized(THE_ANSWER_HAS_ANOTHER_FORM));
+                }
+                return StructuredOutputs.parse(text, answer);
+            } catch (TimeoutException e) {
+                if (stop.getAsBoolean()) {
+                    token.cancel();
+                    throw new CancellationException();
+                }
+            } catch (InterruptedException e) {
+                token.cancel();
+                Thread.currentThread().interrupt();
+                throw e;
+            } catch (ExecutionException e) {
+                throw e.getCause() instanceof Exception cause ? cause : e;
+            }
+        }
+    }
+}

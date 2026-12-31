@@ -1,0 +1,173 @@
+package com.github.enerccio.marginalia.extensions.imagegenerator.service;
+
+import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
+import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendConfig;
+import com.google.gson.JsonObject;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Reference pictures in a workflow, the images of a batch, and a server behind a gate that is taken away in the middle. */
+class ReferencePicturesTest {
+
+    private static final String WORKFLOW = """
+            {"a": {"inputs": {"image": "{{image1}}"}}, "b": {"inputs": {"image": "{{image2}}"}},
+             "scaled": {"inputs": {"image": ["b", 0], "size": 1}},
+             "p": {"inputs": {"prompt": "{{prompt}}", "image1": ["a", 0], "image2": ["scaled", 0]}}, "k": {"inputs": {"positive": ["p", 0], "seed": {{seed}}}}}""";
+
+    private static ImageRequest request(int pictures) {
+        List<byte[]> references = new ArrayList<>();
+        for (int i = 0; i < pictures; i++) {
+            references.add(FakeServer.PNG);
+        }
+        return new ImageRequest("a castle", "", 7L, 512, 512, null, 1, references);
+    }
+
+    /** The workflows that come with the manga generator. */
+    @Test
+    void theWorkflowsForMangaPagesCanBeFilled() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Path.of("..", "manga-generator", "workflows");
+        String sheets = java.nio.file.Files.readString(folder.resolve("character-sheets-krea2.json"));
+        String panels = java.nio.file.Files.readString(folder.resolve("panels-qwen-image-edit-2511.json"));
+        assertEquals(0, WorkflowTemplate.references(sheets));
+        assertEquals(3, WorkflowTemplate.references(panels));
+        ImageRequest request = new ImageRequest("a \"sheet\"", "", 5, 1344, 768, null, 1, List.of(new byte[]{1}));
+        assertEquals("a \"sheet\"", WorkflowTemplate.fill(sheets, request, List.of()).getAsJsonObject("prompt").getAsJsonObject("inputs").get("text").getAsString());
+        com.google.gson.JsonObject filled = WorkflowTemplate.fill(panels, request, List.of("a.png"));
+        assertEquals("a.png", filled.getAsJsonObject("image1").getAsJsonObject("inputs").get("image").getAsString());
+        assertEquals(1344, filled.getAsJsonObject("canvas").getAsJsonObject("inputs").get("width").getAsInt());
+        assertFalse(filled.has("image2"));
+        assertFalse(filled.getAsJsonObject("prompt").getAsJsonObject("inputs").has("image3"));
+    }
+
+    @Test
+    void thePlacesWithoutAPictureLeaveTheWorkflow() throws Exception {
+        assertEquals(2, WorkflowTemplate.references(WORKFLOW));
+        JsonObject two = WorkflowTemplate.fill(WORKFLOW, request(2), List.of("x.png", "y.png"));
+        assertEquals("x.png", two.getAsJsonObject("a").getAsJsonObject("inputs").get("image").getAsString());
+        assertEquals("y.png", two.getAsJsonObject("b").getAsJsonObject("inputs").get("image").getAsString());
+
+        JsonObject one = WorkflowTemplate.fill(WORKFLOW, request(1), List.of("x.png"));
+        assertEquals(java.util.Set.of("a", "p", "k"), one.keySet());
+        assertFalse(one.getAsJsonObject("p").getAsJsonObject("inputs").has("image2"));
+        assertTrue(one.getAsJsonObject("p").getAsJsonObject("inputs").has("image1"));
+        assertThrows(BackendException.class, () -> WorkflowTemplate.fill(WORKFLOW, request(3), List.of("x", "y", "z")));
+    }
+
+    private static void comfy(FakeServer server, AtomicBoolean gone) {
+        server.json("/upload/image", 200, "{\"name\": \"up.png\"}");
+        server.json("/prompt", 200, "{\"prompt_id\": \"abc\"}");
+        server.on("/history/abc", exchange -> {
+            // the card was given away in the middle: ComfyUI does not answer as before
+            boolean lost = gone.getAndSet(false);
+            FakeServer.reply(exchange, lost ? 502 : 200, "application/json",
+                    "{\"abc\": {\"outputs\": {\"9\": {\"images\": [{\"filename\": \"f.png\"}]}}}}".getBytes());
+        });
+        server.on("/view", exchange -> FakeServer.reply(exchange, 200, "image/png", FakeServer.PNG));
+    }
+
+    private static BackendConfig config(FakeServer server) {
+        BackendConfig config = new BackendConfig();
+        config.setBaseUrl(server.url());
+        config.setWorkflow(WORKFLOW);
+        return config;
+    }
+
+    @Test
+    void theReferencesAreUploadedBeforeTheWorkflowIsQueued() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            comfy(server, new AtomicBoolean());
+            new ComfyUiBackend(config(server), null, 5).generate(request(2), () -> false);
+            assertEquals(2, server.count("/upload/image"));
+            assertEquals("/upload/image", server.calls.get(0).path());
+            assertTrue(server.calls.get(2).body().contains("up.png"));
+        }
+    }
+
+    @Test
+    void anImageIsMadeAgainWhenTheGateTookTheServerAway() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            AtomicBoolean gone = new AtomicBoolean(true);
+            comfy(server, gone);
+            // busy, still giving back, starting, on; taken away during the first image; on again
+            Iterator<String> states = List.of("off", "off", "queued", "switching", "on", "off", "off", "on").iterator();
+            server.on("/_gpu/status", exchange -> {
+                String state = states.next();
+                FakeServer.reply(exchange, 200, "application/json", ("{\"state\": \"" + state + "\", \"ready\": " + "on".equals(state)
+                        + ", \"holder\": \"Joi\", \"position\": 1, \"error\": null}").getBytes());
+            });
+            AtomicBoolean refused = new AtomicBoolean();
+            server.on("/_gpu/start", exchange -> {
+                assertEquals("https://studio", exchange.getRequestHeaders().getFirst("Origin"));
+                FakeServer.reply(exchange, refused.getAndSet(true) ? 200 : 409, "application/json", "{}".getBytes());
+            });
+            List<String> waited = new ArrayList<>();
+            GatedBackend backend = new GatedBackend(new ComfyUiBackend(config(server), null, 5), new ServerGate(server.url(), "https://studio", true, 5));
+            byte[] image = backend.generate(request(1), new ImageBackend.Cancel() {
+                @Override
+                public boolean isCancelled() {
+                    return false;
+                }
+
+                @Override
+                public void waiting(ServerGate.Status status) {
+                    waited.add(status == null ? "-" : status.state());
+                }
+            });
+            assertArrayEquals(FakeServer.PNG, image);
+            assertEquals(List.of("off", "off", "queued", "switching", "-", "off", "-"), waited);
+            assertEquals(3, server.count("/_gpu/start"));
+            assertEquals(2, server.count("/prompt"));
+            assertEquals(2, server.count("/upload/image"), "the pictures are sent again");
+        }
+    }
+
+    @Test
+    void aGateThatCannotStartTheServerIsAnError() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            server.json("/_gpu/status", 200, "{\"state\": \"off\", \"ready\": false, \"error\": \"no container\"}");
+            server.json("/_gpu/start", 200, "{}");
+            BackendException e = assertThrows(BackendException.class, () -> new ServerGate(server.url(), "", true, 5).ensure(() -> false));
+            assertTrue(e.getMessage().contains("no container"));
+        }
+    }
+
+    @Test
+    void aBatchTakesTheGpuOnceAndGoesOnAfterAFailedImage() throws Exception {
+        List<String> events = new ArrayList<>();
+        Iterator<ImageRequest> images = List.of(request(0), request(1), request(0)).iterator();
+        ImageBackend backend = new ImageBackend() {
+            @Override
+            public byte[] generate(ImageRequest request, Cancel cancel) throws BackendException {
+                if (!request.references().isEmpty()) {
+                    throw new BackendException("broken");
+                }
+                return FakeServer.PNG;
+            }
+
+            @Override
+            public void test() {
+            }
+        };
+        ImageBatch.run(cancel -> {
+            events.add("take");
+            return () -> events.add("give back");
+        }, backend, () -> events.add("before"), () -> events.add("after"), new ImageBatch.Work() {
+            @Override
+            public ImageRequest next() {
+                return images.hasNext() ? images.next() : null;
+            }
+
+            @Override
+            public void done(byte[] image, BackendException error) {
+                events.add(image == null ? error.getMessage() : "image");
+            }
+        }, () -> false);
+        assertEquals(List.of("take", "before", "image", "broken", "image", "after", "give back"), events);
+    }
+}

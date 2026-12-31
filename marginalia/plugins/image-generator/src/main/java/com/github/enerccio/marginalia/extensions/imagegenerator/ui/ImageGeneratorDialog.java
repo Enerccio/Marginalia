@@ -581,7 +581,22 @@ public class ImageGeneratorDialog extends Dialog {
             byte[] bytes = null;
             String error = null;
             try {
-                bytes = service.generate(backend, request, cancel::get);
+                bytes = service.generate(backend, request, new ImageBackend.Cancel() {
+                    @Override
+                    public boolean isCancelled() {
+                        return cancel.get();
+                    }
+
+                    @Override
+                    public void waiting(ServerGate.Status waiting) {
+                        inRequest(ui, () -> {
+                            if (making) {
+                                status.setText(waiting == null ? T.localized(GENERATING_THE_IMAGE) : ImageGeneratorService.waitingText(waiting));
+                                UIPushGuard.push(ui);
+                            }
+                        });
+                    }
+                });
                 if (ImageFormats.extension(bytes) == null) {
                     bytes = null;
                     error = T.localized(THE_IMAGE_IS_NOT_VALID);

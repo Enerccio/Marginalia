@@ -1,0 +1,55 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.model;
+
+import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
+
+/** The drawn pages of a book, in its attributes under a key of their own: the scripts are saved by another window. */
+public class ComicData {
+
+    public static final String KEY = MangaSettings.KEY + ".comic";
+
+    public List<ComicCharacter> characters = new ArrayList<>();
+    public List<ComicPlace> places = new ArrayList<>();
+    public List<ComicPage> pages = new ArrayList<>();
+    /** The drawing style of the book, put behind every prompt; null for the user's. */
+    public String style;
+    /** The first panel of a row is on the right. */
+    public boolean rightToLeft;
+
+    public List<ComicPage> pagesOf(String manga) {
+        return pages.stream().filter(page -> Objects.equals(page.manga, manga)).toList();
+    }
+
+    public ComicPage page(String id) {
+        return pages.stream().filter(page -> page.id.equals(id)).findFirst().orElse(null);
+    }
+
+    public ComicPanel panel(String id) {
+        return pages.stream().flatMap(page -> page.panels.stream()).filter(panel -> panel.id.equals(id)).findFirst().orElse(null);
+    }
+
+    public ComicCharacter character(String name) {
+        return name == null ? null : characters.stream().filter(character -> character.isUsable() && character.name.strip().equalsIgnoreCase(name.strip()))
+                .findFirst().orElse(null);
+    }
+
+    public ComicPlace place(String name) {
+        return name == null || name.isBlank() ? null : places.stream().filter(place -> place.name.equalsIgnoreCase(name.strip())).findFirst().orElse(null);
+    }
+
+    /** The uuids of the pictures the pages and the sheets name. */
+    public Set<String> pictures() {
+        Set<String> pictures = new HashSet<>();
+        characters.forEach(character -> pictures.add(character.sheet));
+        pages.stream().flatMap(page -> page.panels.stream()).flatMap(panel -> Stream.of(panel.picture, panel.previous).filter(Objects::nonNull))
+                .forEach(pictures::add);
+        pictures.remove(null);
+        return pictures;
+    }
+}

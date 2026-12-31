@@ -144,6 +144,128 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String CONTINUOUS_MODE_IS_FINISHED_EVERY_SCRIPT_TRANSLATED = "Continuous mode is finished: every script has its translation";
     public static final String ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED = "All scripts, translations and tags copied";
     public static final String MANGA_GENERATOR_TRANSLATE_A_SCRIPT = "Manga Generator: translate a script";
+    public static final String DRAW_PAGES = "Draw pages";
+    public static final String DRAW_PAGES_HELP = "Turns the scripts into finished pages: panels drawn by image models, with speech bubbles";
+    public static final String MANGA_GENERATOR_DRAW_PAGES = "Manga Generator: draw pages";
+    public static final String PAGES_OF = "Pages of %s";
+    public static final String ADD_PAGES = "Add pages";
+    public static final String MOVE_THE_PAGE_UP = "Move the page up";
+    public static final String MOVE_THE_PAGE_DOWN = "Move the page down";
+    public static final String DELETE_THE_PAGE = "Delete the page";
+    public static final String DELETE_THE_PAGE_QUESTION = "Delete this page and its pictures?";
+    public static final String PLAN_THE_PAGE = "Plan the page";
+    public static final String PLAN_THE_PAGE_HELP = "The model turns the script into the orders for the panels. Look at them under Panels before you draw.";
+    public static final String PLAN_THE_PAGE_AGAIN = "Plan the page again? Its panels and their pictures are deleted.";
+    public static final String DRAW_THE_PAGE = "Draw the page";
+    public static final String DRAW_THE_PAGE_HELP = "Does what is left to do: plans, draws, checks and corrects the panels and places the bubbles";
+    public static final String DRAW_ALL_PAGES = "Draw all pages";
+    public static final String DOWNLOAD_THE_PAGE = "Download the page";
+    public static final String DOWNLOAD_ALL_PAGES = "Download all pages";
+    public static final String STOP = "Stop";
+    public static final String STARTING = "Starting...";
+    public static final String STOPPING = "Stopping...";
+    public static final String DRAWING_SETTINGS = "Drawing settings";
+    public static final String PAGE = "Page";
+    public static final String PANELS = "Panels";
+    public static final String CHARACTERS_AND_LOOK = "Characters and look";
+    public static final String PANELS_GOOD_AND_BAD = "Good panels: %d of %d, with problems: %d";
+    public static final String THE_IMAGE_GENERATOR_IS_NEEDED = "Drawing needs the Image Generator extension with at least one image backend in its settings";
+    public static final String CHOOSE_THE_IMAGE_BACKENDS = "Choose the image backends for the sheets and the panels in the drawing settings";
+    public static final String THE_MODEL_CANT_SEE_PICTURES = "%s does not read images, so the panels are not checked";
+    public static final String NO_SHEETS_FOR = "These characters have no sheet and would look different in every panel: %s. Draw anyway?";
+    public static final String DRAWING_THE_SHEET = "Drawing the sheet of %s (%d of %d)";
+    public static final String PLANNING_THE_PAGE = "Planning page %d of %d";
+    public static final String DRAWING_A_PANEL = "Drawing panel %d of %s (%d to go)";
+    public static final String CHECKING_THE_PANELS = "Checking the panels (%d of %d)";
+    public static final String PLACING_THE_TEXTS = "Placing the bubbles (%d of %d)";
+    public static final String WRITE_A_SCRIPT_FIRST = "Write a script first";
+    public static final String THE_ANSWER_HAS_ANOTHER_FORM = "The model did not answer in the form it was asked for";
+    public static final String NO_PAGES_YET = "No pages yet. Add pages of the scripts to draw them.";
+    public static final String THE_PAGE_IS_NOT_PLANNED = "The page is not planned yet. Plan it to see its panels, or draw it right away.";
+    public static final String MOVE_THE_BUBBLES = "Drag a bubble to move it, and its tip to point it somewhere else";
+    public static final String LAYOUT_OF_THE_PAGE = "Layout";
+    public static final String LAYOUT_OF_THE_PAGE_HELP = "The panels in each row, from the top. A panel that changes its size should be drawn again.";
+    public static final String PANEL_X = "Panel %d";
+    public static final String ACCEPT = "Accept";
+    public static final String DRAW_AGAIN = "Draw again";
+    public static final String DRAW_AGAIN_HELP = "Draws a new picture from the order: for a wrong pose or composition";
+    public static final String CORRECT = "Correct";
+    public static final String CORRECT_HELP = "Changes something in this picture and keeps the rest: for a detail, a colour, an accessory";
+    public static final String CHECK_AGAIN = "Check again";
+    public static final String PREVIOUS_PICTURE = "Previous picture";
+    public static final String WHAT_IS_SEEN = "What is seen";
+    public static final String WHAT_IS_SEEN_HELP = "The order for the image model, in English, with the characters in square brackets. After a change, draw the panel again.";
+    public static final String CHARACTERS = "Characters";
+    public static final String PLACE = "Place";
+    public static final String ADD_A_TEXT = "Add a text";
+    public static final String SPEECH_BUBBLE = "Speech";
+    public static final String THOUGHT_BUBBLE = "Thought";
+    public static final String CAPTION_BOX = "Caption";
+    public static final String SOUND_EFFECT = "Sound effect";
+    public static final String KIND_OF_THE_TEXT = "Kind of the text";
+    public static final String SPEAKER = "Speaker";
+    public static final String WORDS = "Words";
+    public static final String POINTS_TO_THE_SPEAKER = "Points to the speaker";
+    public static final String REMOVE_THE_TEXT = "Remove the text";
+    public static final String STATE_TO_DRAW = "To be drawn";
+    public static final String STATE_TO_DRAW_AGAIN = "To be drawn again";
+    public static final String STATE_TO_CORRECT = "To be corrected";
+    public static final String STATE_TO_CHECK = "To be checked";
+    public static final String STATE_GOOD = "Good";
+    public static final String STATE_BAD = "Has problems";
+    public static final String STATE_UNCHECKED = "Not checked";
+    public static final String WHAT_TO_CHANGE = "What to change";
+    public static final String WHAT_TO_CHANGE_HELP = "One instruction in English, for example: Give [Anna] her red scarf back. A pose is better drawn again.";
+    public static final String CHARACTERS_HELP = "The description and the sheet of a character go into every panel, so the character looks the same on all pages of the book.";
+    public static final String ADD_A_CHARACTER = "Add a character";
+    public static final String FIND_CHARACTERS = "Find characters";
+    public static final String FIND_CHARACTERS_HELP = "The model lists the characters of the scripts that are missing here and describes them from the lore";
+    public static final String DRAW_MISSING_SHEETS = "Draw missing sheets";
+    public static final String DRAW_THE_SHEET = "Draw the sheet";
+    public static final String UPLOAD_A_SHEET = "Upload a sheet";
+    public static final String CHARACTER_SHEET = "Character sheet";
+    public static final String NAME_IN_THE_SCRIPT = "Name in the script";
+    public static final String LOOK = "Look";
+    public static final String LOOK_HELP = "How the character always looks, in English: age, build, hair, eyes, accessories, clothes with their colours. After a change, draw the sheet again.";
+    public static final String DELETE_THE_CHARACTER_QUESTION = "Delete this character and the sheet?";
+    public static final String DESCRIBE_THE_CHARACTER_FIRST = "Describe the look of a character first";
+    public static final String PLACES = "Places";
+    public static final String PLACES_HELP = "The planning adds the places it finds. Their words go into every panel there, and a panel is drawn after the one before it at the same place.";
+    public static final String ADD_A_PLACE = "Add a place";
+    public static final String LOOK_AND_LIGHT = "Look and light, in English";
+    public static final String STYLE_OF_THE_BOOK = "Drawing style of this book";
+    public static final String STYLE_OF_THE_BOOK_HELP = "Put behind the order of every panel, in English. Empty: the style of the drawing settings.";
+    public static final String RIGHT_TO_LEFT = "Read from right to left";
+    public static final String NO_PAGES_IN_THE_SCRIPTS = "The scripts of this manga have no pages. A page is a heading \"# PAGE 1\", its panels are headings \"## PANEL 1\".";
+    public static final String PAGE_OF_SECTION = "%s (section %d, panels: %d)";
+    public static final String TAKE_THE_TRANSLATIONS = "Take the translated scripts";
+    public static final String PLANNING_MODEL = "Planning model";
+    public static final String PLANNING_MODEL_HELP = "Writes the orders for the panels, finds the characters and, when it reads images, places the bubbles";
+    public static final String CHECKING_MODEL = "Checking model";
+    public static final String CHECKING_MODEL_HELP = "Compares every picture with the character sheets and the order; it has to read images";
+    public static final String THE_ONE_OF_THE_SCRIPTS = "The one of the scripts";
+    public static final String THE_ONE_THAT_PLANS = "The one that plans";
+    public static final String CHECK_THE_PANELS = "Check the panels";
+    public static final String CORRECTION_ROUNDS = "Correction rounds";
+    public static final String CORRECTION_ROUNDS_HELP = "How often a panel with problems is corrected or drawn again before it is left to you";
+    public static final String CHECK_BEFORE_THE_NEXT = "Finish a panel before the next one of its place";
+    public static final String CHECK_BEFORE_THE_NEXT_HELP = "Mistakes are not passed on to the next panels, but the models change places more often";
+    public static final String DRAWING = "Drawing";
+    public static final String SHEET_BACKEND = "Image backend for the sheets";
+    public static final String SHEET_BACKEND_HELP = "Draws from text alone";
+    public static final String PANEL_BACKEND = "Image backend for the panels";
+    public static final String PANEL_BACKEND_HELP = "A workflow with reference pictures ({{image1}}...), or the characters change from panel to panel";
+    public static final String REFERENCE_PICTURES = "reference pictures: %d";
+    public static final String WIDE_WIDTH = "Wide panel, width";
+    public static final String WIDE_HEIGHT = "Wide panel, height";
+    public static final String HALF_WIDTH = "Half panel, width";
+    public static final String HALF_HEIGHT = "Half panel, height";
+    public static final String SHEET_WIDTH = "Sheet, width";
+    public static final String SHEET_HEIGHT = "Sheet, height";
+    public static final String PANEL_STYLE = "Drawing style";
+    public static final String SHEET_PROMPT = "Prompt of the sheets";
+    public static final String PLAN_PROMPT = "Prompt of the planning";
+    public static final String CHECK_PROMPT = "Prompt of the check";
 
     @Override
     protected void loadKeys() {
@@ -1091,5 +1213,981 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "Manga-Generator: ein Skript übersetzen");
         ko(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "만화 생성기: 스크립트 번역");
         it(MANGA_GENERATOR_TRANSLATE_A_SCRIPT, "Generatore di manga: traduci un copione");
+
+        ja(DRAW_PAGES, "ページを描く");
+        zh(DRAW_PAGES, "绘制页面");
+        fr(DRAW_PAGES, "Dessiner les pages");
+        es(DRAW_PAGES, "Dibujar páginas");
+        de(DRAW_PAGES, "Seiten zeichnen");
+        ko(DRAW_PAGES, "페이지 그리기");
+        it(DRAW_PAGES, "Disegna le pagine");
+
+        ja(DRAW_PAGES_HELP, "スクリプトを完成したページにします: 画像モデルが描いたコマに吹き出しを付けます");
+        zh(DRAW_PAGES_HELP, "把脚本变成成品页面：由图像模型绘制分格并加上对话气泡");
+        fr(DRAW_PAGES_HELP, "Transforme les scripts en pages finies : des cases dessinées par des modèles d’image, avec des bulles");
+        es(DRAW_PAGES_HELP, "Convierte los guiones en páginas terminadas: viñetas dibujadas por modelos de imagen, con bocadillos");
+        de(DRAW_PAGES_HELP, "Macht aus den Skripten fertige Seiten: Panels von Bildmodellen, mit Sprechblasen");
+        ko(DRAW_PAGES_HELP, "스크립트를 완성된 페이지로 만듭니다: 이미지 모델이 그린 컷에 말풍선을 넣습니다");
+        it(DRAW_PAGES_HELP, "Trasforma i copioni in pagine finite: vignette disegnate da modelli di immagini, con i fumetti");
+
+        ja(MANGA_GENERATOR_DRAW_PAGES, "マンガジェネレーター: ページを描く");
+        zh(MANGA_GENERATOR_DRAW_PAGES, "漫画生成器：绘制页面");
+        fr(MANGA_GENERATOR_DRAW_PAGES, "Générateur de manga : dessiner des pages");
+        es(MANGA_GENERATOR_DRAW_PAGES, "Generador de manga: dibujar páginas");
+        de(MANGA_GENERATOR_DRAW_PAGES, "Manga-Generator: Seiten zeichnen");
+        ko(MANGA_GENERATOR_DRAW_PAGES, "만화 생성기: 페이지 그리기");
+        it(MANGA_GENERATOR_DRAW_PAGES, "Generatore di manga: disegna le pagine");
+
+        ja(PAGES_OF, "%sのページ");
+        zh(PAGES_OF, "%s 的页面");
+        fr(PAGES_OF, "Pages de %s");
+        es(PAGES_OF, "Páginas de %s");
+        de(PAGES_OF, "Seiten von %s");
+        ko(PAGES_OF, "%s의 페이지");
+        it(PAGES_OF, "Pagine di %s");
+
+        ja(ADD_PAGES, "ページを追加");
+        zh(ADD_PAGES, "添加页面");
+        fr(ADD_PAGES, "Ajouter des pages");
+        es(ADD_PAGES, "Añadir páginas");
+        de(ADD_PAGES, "Seiten hinzufügen");
+        ko(ADD_PAGES, "페이지 추가");
+        it(ADD_PAGES, "Aggiungi pagine");
+
+        ja(MOVE_THE_PAGE_UP, "ページを上へ移動");
+        zh(MOVE_THE_PAGE_UP, "上移页面");
+        fr(MOVE_THE_PAGE_UP, "Déplacer la page vers le haut");
+        es(MOVE_THE_PAGE_UP, "Subir la página");
+        de(MOVE_THE_PAGE_UP, "Seite nach oben");
+        ko(MOVE_THE_PAGE_UP, "페이지를 위로");
+        it(MOVE_THE_PAGE_UP, "Sposta la pagina in su");
+
+        ja(MOVE_THE_PAGE_DOWN, "ページを下へ移動");
+        zh(MOVE_THE_PAGE_DOWN, "下移页面");
+        fr(MOVE_THE_PAGE_DOWN, "Déplacer la page vers le bas");
+        es(MOVE_THE_PAGE_DOWN, "Bajar la página");
+        de(MOVE_THE_PAGE_DOWN, "Seite nach unten");
+        ko(MOVE_THE_PAGE_DOWN, "페이지를 아래로");
+        it(MOVE_THE_PAGE_DOWN, "Sposta la pagina in giù");
+
+        ja(DELETE_THE_PAGE, "ページを削除");
+        zh(DELETE_THE_PAGE, "删除页面");
+        fr(DELETE_THE_PAGE, "Supprimer la page");
+        es(DELETE_THE_PAGE, "Eliminar la página");
+        de(DELETE_THE_PAGE, "Seite löschen");
+        ko(DELETE_THE_PAGE, "페이지 삭제");
+        it(DELETE_THE_PAGE, "Elimina la pagina");
+
+        ja(DELETE_THE_PAGE_QUESTION, "このページと画像を削除しますか?");
+        zh(DELETE_THE_PAGE_QUESTION, "删除此页面及其图片？");
+        fr(DELETE_THE_PAGE_QUESTION, "Supprimer cette page et ses images ?");
+        es(DELETE_THE_PAGE_QUESTION, "¿Eliminar esta página y sus imágenes?");
+        de(DELETE_THE_PAGE_QUESTION, "Diese Seite und ihre Bilder löschen?");
+        ko(DELETE_THE_PAGE_QUESTION, "이 페이지와 그림을 삭제할까요?");
+        it(DELETE_THE_PAGE_QUESTION, "Eliminare questa pagina e le sue immagini?");
+
+        ja(PLAN_THE_PAGE, "ページを計画");
+        zh(PLAN_THE_PAGE, "规划页面");
+        fr(PLAN_THE_PAGE, "Planifier la page");
+        es(PLAN_THE_PAGE, "Planificar la página");
+        de(PLAN_THE_PAGE, "Seite planen");
+        ko(PLAN_THE_PAGE, "페이지 계획");
+        it(PLAN_THE_PAGE, "Pianifica la pagina");
+
+        ja(PLAN_THE_PAGE_HELP, "モデルがスクリプトをコマの指示にします。描く前に「コマ」で確認できます。");
+        zh(PLAN_THE_PAGE_HELP, "模型把脚本变成各分格的绘制要求。绘制前可在“分格”中查看。");
+        fr(PLAN_THE_PAGE_HELP, "Le modèle transforme le script en consignes pour les cases. Regardez-les sous Cases avant de dessiner.");
+        es(PLAN_THE_PAGE_HELP, "El modelo convierte el guion en encargos para las viñetas. Míralos en Viñetas antes de dibujar.");
+        de(PLAN_THE_PAGE_HELP, "Das Modell macht aus dem Skript die Aufträge für die Panels. Sieh sie dir unter Panels an, bevor du zeichnest.");
+        ko(PLAN_THE_PAGE_HELP, "모델이 스크립트를 컷별 지시로 바꿉니다. 그리기 전에 컷 탭에서 확인하세요.");
+        it(PLAN_THE_PAGE_HELP, "Il modello trasforma il copione nelle richieste per le vignette. Guardale in Vignette prima di disegnare.");
+
+        ja(PLAN_THE_PAGE_AGAIN, "ページを計画し直しますか? コマと画像は削除されます。");
+        zh(PLAN_THE_PAGE_AGAIN, "重新规划页面？现有分格及其图片将被删除。");
+        fr(PLAN_THE_PAGE_AGAIN, "Planifier à nouveau la page ? Ses cases et leurs images sont supprimées.");
+        es(PLAN_THE_PAGE_AGAIN, "¿Planificar la página de nuevo? Se eliminan sus viñetas y sus imágenes.");
+        de(PLAN_THE_PAGE_AGAIN, "Die Seite neu planen? Ihre Panels und deren Bilder werden gelöscht.");
+        ko(PLAN_THE_PAGE_AGAIN, "페이지를 다시 계획할까요? 컷과 그림이 삭제됩니다.");
+        it(PLAN_THE_PAGE_AGAIN, "Pianificare di nuovo la pagina? Le sue vignette e le immagini vengono eliminate.");
+
+        ja(DRAW_THE_PAGE, "このページを描く");
+        zh(DRAW_THE_PAGE, "绘制此页");
+        fr(DRAW_THE_PAGE, "Dessiner la page");
+        es(DRAW_THE_PAGE, "Dibujar la página");
+        de(DRAW_THE_PAGE, "Seite zeichnen");
+        ko(DRAW_THE_PAGE, "이 페이지 그리기");
+        it(DRAW_THE_PAGE, "Disegna la pagina");
+
+        ja(DRAW_THE_PAGE_HELP, "残りの作業をします: 計画、作画、確認、修正、吹き出しの配置");
+        zh(DRAW_THE_PAGE_HELP, "完成剩余工作：规划、绘制、检查并修正分格，放置气泡");
+        fr(DRAW_THE_PAGE_HELP, "Fait ce qui reste : planifie, dessine, vérifie et corrige les cases, puis place les bulles");
+        es(DRAW_THE_PAGE_HELP, "Hace lo que falta: planifica, dibuja, revisa y corrige las viñetas y coloca los bocadillos");
+        de(DRAW_THE_PAGE_HELP, "Macht, was noch fehlt: planen, zeichnen, prüfen, korrigieren und die Sprechblasen setzen");
+        ko(DRAW_THE_PAGE_HELP, "남은 작업을 합니다: 계획, 그리기, 확인, 수정, 말풍선 배치");
+        it(DRAW_THE_PAGE_HELP, "Fa ciò che manca: pianifica, disegna, controlla e corregge le vignette e colloca i fumetti");
+
+        ja(DRAW_ALL_PAGES, "全ページを描く");
+        zh(DRAW_ALL_PAGES, "绘制所有页面");
+        fr(DRAW_ALL_PAGES, "Dessiner toutes les pages");
+        es(DRAW_ALL_PAGES, "Dibujar todas las páginas");
+        de(DRAW_ALL_PAGES, "Alle Seiten zeichnen");
+        ko(DRAW_ALL_PAGES, "모든 페이지 그리기");
+        it(DRAW_ALL_PAGES, "Disegna tutte le pagine");
+
+        ja(DOWNLOAD_THE_PAGE, "ページをダウンロード");
+        zh(DOWNLOAD_THE_PAGE, "下载页面");
+        fr(DOWNLOAD_THE_PAGE, "Télécharger la page");
+        es(DOWNLOAD_THE_PAGE, "Descargar la página");
+        de(DOWNLOAD_THE_PAGE, "Seite herunterladen");
+        ko(DOWNLOAD_THE_PAGE, "페이지 다운로드");
+        it(DOWNLOAD_THE_PAGE, "Scarica la pagina");
+
+        ja(DOWNLOAD_ALL_PAGES, "全ページをダウンロード");
+        zh(DOWNLOAD_ALL_PAGES, "下载所有页面");
+        fr(DOWNLOAD_ALL_PAGES, "Télécharger toutes les pages");
+        es(DOWNLOAD_ALL_PAGES, "Descargar todas las páginas");
+        de(DOWNLOAD_ALL_PAGES, "Alle Seiten herunterladen");
+        ko(DOWNLOAD_ALL_PAGES, "모든 페이지 다운로드");
+        it(DOWNLOAD_ALL_PAGES, "Scarica tutte le pagine");
+
+        ja(STOP, "停止");
+        zh(STOP, "停止");
+        fr(STOP, "Arrêter");
+        es(STOP, "Detener");
+        de(STOP, "Stopp");
+        ko(STOP, "중지");
+        it(STOP, "Ferma");
+
+        ja(STARTING, "開始しています...");
+        zh(STARTING, "正在开始...");
+        fr(STARTING, "Démarrage...");
+        es(STARTING, "Empezando...");
+        de(STARTING, "Wird gestartet...");
+        ko(STARTING, "시작하는 중...");
+        it(STARTING, "Avvio...");
+
+        ja(STOPPING, "停止しています...");
+        zh(STOPPING, "正在停止...");
+        fr(STOPPING, "Arrêt...");
+        es(STOPPING, "Deteniendo...");
+        de(STOPPING, "Wird gestoppt...");
+        ko(STOPPING, "중지하는 중...");
+        it(STOPPING, "Arresto...");
+
+        ja(DRAWING_SETTINGS, "作画の設定");
+        zh(DRAWING_SETTINGS, "绘制设置");
+        fr(DRAWING_SETTINGS, "Réglages du dessin");
+        es(DRAWING_SETTINGS, "Ajustes de dibujo");
+        de(DRAWING_SETTINGS, "Zeicheneinstellungen");
+        ko(DRAWING_SETTINGS, "그리기 설정");
+        it(DRAWING_SETTINGS, "Impostazioni del disegno");
+
+        ja(PAGE, "ページ");
+        zh(PAGE, "页面");
+        fr(PAGE, "Page");
+        es(PAGE, "Página");
+        de(PAGE, "Seite");
+        ko(PAGE, "페이지");
+        it(PAGE, "Pagina");
+
+        ja(PANELS, "コマ");
+        zh(PANELS, "分格");
+        fr(PANELS, "Cases");
+        es(PANELS, "Viñetas");
+        de(PANELS, "Panels");
+        ko(PANELS, "컷");
+        it(PANELS, "Vignette");
+
+        ja(CHARACTERS_AND_LOOK, "キャラクターと画風");
+        zh(CHARACTERS_AND_LOOK, "角色与画风");
+        fr(CHARACTERS_AND_LOOK, "Personnages et style");
+        es(CHARACTERS_AND_LOOK, "Personajes y estilo");
+        de(CHARACTERS_AND_LOOK, "Figuren und Stil");
+        ko(CHARACTERS_AND_LOOK, "캐릭터와 화풍");
+        it(CHARACTERS_AND_LOOK, "Personaggi e stile");
+
+        ja(PANELS_GOOD_AND_BAD, "%2$dコマ中%1$dコマが良好、%3$dコマに問題");
+        zh(PANELS_GOOD_AND_BAD, "%2$d 格中 %1$d 格合格，%3$d 格有问题");
+        fr(PANELS_GOOD_AND_BAD, "Cases bonnes : %d sur %d, avec défauts : %d");
+        es(PANELS_GOOD_AND_BAD, "Viñetas bien: %d de %d, con problemas: %d");
+        de(PANELS_GOOD_AND_BAD, "Gute Panels: %d von %d, mit Fehlern: %d");
+        ko(PANELS_GOOD_AND_BAD, "컷 %2$d개 중 %1$d개 양호, %3$d개에 문제");
+        it(PANELS_GOOD_AND_BAD, "Vignette riuscite: %d su %d, con problemi: %d");
+
+        ja(THE_IMAGE_GENERATOR_IS_NEEDED, "作画には、設定に画像バックエンドが1つ以上ある画像ジェネレーター拡張機能が必要です");
+        zh(THE_IMAGE_GENERATOR_IS_NEEDED, "绘制需要图像生成器扩展，并在其设置中至少有一个图像后端");
+        fr(THE_IMAGE_GENERATOR_IS_NEEDED, "Le dessin nécessite l’extension Générateur d’images avec au moins un service d’image dans ses réglages");
+        es(THE_IMAGE_GENERATOR_IS_NEEDED, "Para dibujar hace falta la extensión Generador de imágenes con al menos un servicio de imágenes en sus ajustes");
+        de(THE_IMAGE_GENERATOR_IS_NEEDED, "Zum Zeichnen wird die Erweiterung Bildgenerator mit mindestens einem Bilddienst in ihren Einstellungen gebraucht");
+        ko(THE_IMAGE_GENERATOR_IS_NEEDED, "그리려면 설정에 이미지 백엔드가 하나 이상 있는 이미지 생성기 확장이 필요합니다");
+        it(THE_IMAGE_GENERATOR_IS_NEEDED, "Per disegnare serve l’estensione Generatore di immagini con almeno un servizio di immagini nelle sue impostazioni");
+
+        ja(CHOOSE_THE_IMAGE_BACKENDS, "作画の設定で、設定画とコマの画像バックエンドを選んでください");
+        zh(CHOOSE_THE_IMAGE_BACKENDS, "请在绘制设置中选择用于设定图和分格的图像后端");
+        fr(CHOOSE_THE_IMAGE_BACKENDS, "Choisissez dans les réglages du dessin les services d’image des planches et des cases");
+        es(CHOOSE_THE_IMAGE_BACKENDS, "Elige en los ajustes de dibujo los servicios de imágenes de las hojas y de las viñetas");
+        de(CHOOSE_THE_IMAGE_BACKENDS, "Wähle in den Zeicheneinstellungen die Bilddienste für die Bögen und die Panels");
+        ko(CHOOSE_THE_IMAGE_BACKENDS, "그리기 설정에서 설정화와 컷에 쓸 이미지 백엔드를 고르세요");
+        it(CHOOSE_THE_IMAGE_BACKENDS, "Scegli nelle impostazioni del disegno i servizi di immagini per le schede e le vignette");
+
+        ja(THE_MODEL_CANT_SEE_PICTURES, "%sは画像を読めないため、コマは確認されません");
+        zh(THE_MODEL_CANT_SEE_PICTURES, "%s 无法读取图片，因此不会检查分格");
+        fr(THE_MODEL_CANT_SEE_PICTURES, "%s ne lit pas les images : les cases ne sont pas vérifiées");
+        es(THE_MODEL_CANT_SEE_PICTURES, "%s no lee imágenes, así que las viñetas no se revisan");
+        de(THE_MODEL_CANT_SEE_PICTURES, "%s liest keine Bilder, die Panels werden also nicht geprüft");
+        ko(THE_MODEL_CANT_SEE_PICTURES, "%s은(는) 이미지를 읽지 못해 컷을 확인하지 않습니다");
+        it(THE_MODEL_CANT_SEE_PICTURES, "%s non legge le immagini, quindi le vignette non vengono controllate");
+
+        ja(NO_SHEETS_FOR, "次のキャラクターには設定画がなく、コマごとに見た目が変わります: %s。それでも描きますか?");
+        zh(NO_SHEETS_FOR, "以下角色没有设定图，每格的样子会不同：%s。仍要绘制吗？");
+        fr(NO_SHEETS_FOR, "Ces personnages n’ont pas de planche et changeraient d’aspect à chaque case : %s. Dessiner quand même ?");
+        es(NO_SHEETS_FOR, "Estos personajes no tienen hoja y se verían distintos en cada viñeta: %s. ¿Dibujar de todos modos?");
+        de(NO_SHEETS_FOR, "Diese Figuren haben keinen Bogen und sähen in jedem Panel anders aus: %s. Trotzdem zeichnen?");
+        ko(NO_SHEETS_FOR, "다음 캐릭터는 설정화가 없어 컷마다 모습이 달라집니다: %s. 그래도 그릴까요?");
+        it(NO_SHEETS_FOR, "Questi personaggi non hanno una scheda e cambierebbero aspetto in ogni vignetta: %s. Disegnare lo stesso?");
+
+        ja(DRAWING_THE_SHEET, "%sの設定画を描いています (%d/%d)");
+        zh(DRAWING_THE_SHEET, "正在绘制 %s 的设定图（%d/%d）");
+        fr(DRAWING_THE_SHEET, "Dessin de la planche de %s (%d sur %d)");
+        es(DRAWING_THE_SHEET, "Dibujando la hoja de %s (%d de %d)");
+        de(DRAWING_THE_SHEET, "Der Bogen von %s wird gezeichnet (%d von %d)");
+        ko(DRAWING_THE_SHEET, "%s의 설정화를 그리는 중 (%d/%d)");
+        it(DRAWING_THE_SHEET, "Disegno della scheda di %s (%d di %d)");
+
+        ja(PLANNING_THE_PAGE, "ページを計画しています (%d/%d)");
+        zh(PLANNING_THE_PAGE, "正在规划页面（%d/%d）");
+        fr(PLANNING_THE_PAGE, "Planification de la page %d sur %d");
+        es(PLANNING_THE_PAGE, "Planificando la página %d de %d");
+        de(PLANNING_THE_PAGE, "Seite %d von %d wird geplant");
+        ko(PLANNING_THE_PAGE, "페이지 계획 중 (%d/%d)");
+        it(PLANNING_THE_PAGE, "Pianificazione della pagina %d di %d");
+
+        ja(DRAWING_A_PANEL, "コマ%dを描いています: %s (残り%d)");
+        zh(DRAWING_A_PANEL, "正在绘制第 %d 格：%s（剩余 %d）");
+        fr(DRAWING_A_PANEL, "Dessin de la case %d de %s (encore %d)");
+        es(DRAWING_A_PANEL, "Dibujando la viñeta %d de %s (quedan %d)");
+        de(DRAWING_A_PANEL, "Panel %d von %s wird gezeichnet (noch %d)");
+        ko(DRAWING_A_PANEL, "컷 %d 그리는 중: %s (남은 컷 %d)");
+        it(DRAWING_A_PANEL, "Disegno della vignetta %d di %s (ne restano %d)");
+
+        ja(CHECKING_THE_PANELS, "コマを確認しています (%d/%d)");
+        zh(CHECKING_THE_PANELS, "正在检查分格（%d/%d）");
+        fr(CHECKING_THE_PANELS, "Vérification des cases (%d sur %d)");
+        es(CHECKING_THE_PANELS, "Revisando las viñetas (%d de %d)");
+        de(CHECKING_THE_PANELS, "Die Panels werden geprüft (%d von %d)");
+        ko(CHECKING_THE_PANELS, "컷 확인 중 (%d/%d)");
+        it(CHECKING_THE_PANELS, "Controllo delle vignette (%d di %d)");
+
+        ja(PLACING_THE_TEXTS, "吹き出しを配置しています (%d/%d)");
+        zh(PLACING_THE_TEXTS, "正在放置气泡（%d/%d）");
+        fr(PLACING_THE_TEXTS, "Placement des bulles (%d sur %d)");
+        es(PLACING_THE_TEXTS, "Colocando los bocadillos (%d de %d)");
+        de(PLACING_THE_TEXTS, "Die Sprechblasen werden gesetzt (%d von %d)");
+        ko(PLACING_THE_TEXTS, "말풍선 배치 중 (%d/%d)");
+        it(PLACING_THE_TEXTS, "Collocazione dei fumetti (%d di %d)");
+
+        ja(WRITE_A_SCRIPT_FIRST, "先にスクリプトを書いてください");
+        zh(WRITE_A_SCRIPT_FIRST, "请先编写脚本");
+        fr(WRITE_A_SCRIPT_FIRST, "Écrivez d’abord un script");
+        es(WRITE_A_SCRIPT_FIRST, "Escribe primero un guion");
+        de(WRITE_A_SCRIPT_FIRST, "Schreibe zuerst ein Skript");
+        ko(WRITE_A_SCRIPT_FIRST, "먼저 스크립트를 쓰세요");
+        it(WRITE_A_SCRIPT_FIRST, "Scrivi prima un copione");
+
+        ja(THE_ANSWER_HAS_ANOTHER_FORM, "モデルが求められた形式で回答しませんでした");
+        zh(THE_ANSWER_HAS_ANOTHER_FORM, "模型没有按要求的格式回答");
+        fr(THE_ANSWER_HAS_ANOTHER_FORM, "Le modèle n’a pas répondu sous la forme demandée");
+        es(THE_ANSWER_HAS_ANOTHER_FORM, "El modelo no respondió en la forma pedida");
+        de(THE_ANSWER_HAS_ANOTHER_FORM, "Das Modell hat nicht in der verlangten Form geantwortet");
+        ko(THE_ANSWER_HAS_ANOTHER_FORM, "모델이 요청한 형식으로 답하지 않았습니다");
+        it(THE_ANSWER_HAS_ANOTHER_FORM, "Il modello non ha risposto nella forma richiesta");
+
+        ja(NO_PAGES_YET, "ページはまだありません。描くページをスクリプトから追加してください。");
+        zh(NO_PAGES_YET, "还没有页面。请从脚本添加要绘制的页面。");
+        fr(NO_PAGES_YET, "Pas encore de pages. Ajoutez des pages des scripts pour les dessiner.");
+        es(NO_PAGES_YET, "Aún no hay páginas. Añade páginas de los guiones para dibujarlas.");
+        de(NO_PAGES_YET, "Noch keine Seiten. Füge Seiten der Skripte hinzu, um sie zu zeichnen.");
+        ko(NO_PAGES_YET, "아직 페이지가 없습니다. 그릴 페이지를 스크립트에서 추가하세요.");
+        it(NO_PAGES_YET, "Ancora nessuna pagina. Aggiungi pagine dei copioni per disegnarle.");
+
+        ja(THE_PAGE_IS_NOT_PLANNED, "ページはまだ計画されていません。計画してコマを見るか、すぐに描いてください。");
+        zh(THE_PAGE_IS_NOT_PLANNED, "页面尚未规划。可先规划以查看分格，或直接绘制。");
+        fr(THE_PAGE_IS_NOT_PLANNED, "La page n’est pas encore planifiée. Planifiez-la pour voir ses cases, ou dessinez-la directement.");
+        es(THE_PAGE_IS_NOT_PLANNED, "La página aún no está planificada. Planifícala para ver sus viñetas o dibújala directamente.");
+        de(THE_PAGE_IS_NOT_PLANNED, "Die Seite ist noch nicht geplant. Plane sie, um ihre Panels zu sehen, oder zeichne sie gleich.");
+        ko(THE_PAGE_IS_NOT_PLANNED, "페이지가 아직 계획되지 않았습니다. 계획해서 컷을 보거나 바로 그리세요.");
+        it(THE_PAGE_IS_NOT_PLANNED, "La pagina non è ancora pianificata. Pianificala per vedere le vignette, oppure disegnala subito.");
+
+        ja(MOVE_THE_BUBBLES, "吹き出しをドラッグして移動し、先端をドラッグして向きを変えます");
+        zh(MOVE_THE_BUBBLES, "拖动气泡可移动，拖动尖端可改变指向");
+        fr(MOVE_THE_BUBBLES, "Faites glisser une bulle pour la déplacer, et sa pointe pour l’orienter");
+        es(MOVE_THE_BUBBLES, "Arrastra un bocadillo para moverlo y su punta para que señale a otro sitio");
+        de(MOVE_THE_BUBBLES, "Ziehe eine Sprechblase, um sie zu verschieben, und ihre Spitze, um sie anders auszurichten");
+        ko(MOVE_THE_BUBBLES, "말풍선을 끌어 옮기고, 끝을 끌어 방향을 바꾸세요");
+        it(MOVE_THE_BUBBLES, "Trascina un fumetto per spostarlo e la sua punta per orientarla altrove");
+
+        ja(LAYOUT_OF_THE_PAGE, "コマ割り");
+        zh(LAYOUT_OF_THE_PAGE, "版式");
+        fr(LAYOUT_OF_THE_PAGE, "Mise en page");
+        es(LAYOUT_OF_THE_PAGE, "Distribución");
+        de(LAYOUT_OF_THE_PAGE, "Aufteilung");
+        ko(LAYOUT_OF_THE_PAGE, "컷 배치");
+        it(LAYOUT_OF_THE_PAGE, "Disposizione");
+
+        ja(LAYOUT_OF_THE_PAGE_HELP, "上から順に、各段のコマ数。大きさが変わるコマは描き直してください。");
+        zh(LAYOUT_OF_THE_PAGE_HELP, "从上到下每行的分格数。大小改变的分格应重新绘制。");
+        fr(LAYOUT_OF_THE_PAGE_HELP, "Le nombre de cases par rangée, à partir du haut. Une case dont la taille change devrait être redessinée.");
+        es(LAYOUT_OF_THE_PAGE_HELP, "Las viñetas de cada fila, desde arriba. Una viñeta que cambia de tamaño debería dibujarse de nuevo.");
+        de(LAYOUT_OF_THE_PAGE_HELP, "Die Panels je Reihe, von oben. Ein Panel, dessen Größe sich ändert, sollte neu gezeichnet werden.");
+        ko(LAYOUT_OF_THE_PAGE_HELP, "위에서부터 각 줄의 컷 수. 크기가 바뀐 컷은 다시 그리는 것이 좋습니다.");
+        it(LAYOUT_OF_THE_PAGE_HELP, "Le vignette di ogni riga, dall’alto. Una vignetta che cambia dimensione andrebbe ridisegnata.");
+
+        ja(PANEL_X, "コマ%d");
+        zh(PANEL_X, "第 %d 格");
+        fr(PANEL_X, "Case %d");
+        es(PANEL_X, "Viñeta %d");
+        de(PANEL_X, "Panel %d");
+        ko(PANEL_X, "컷 %d");
+        it(PANEL_X, "Vignetta %d");
+
+        ja(ACCEPT, "採用");
+        zh(ACCEPT, "接受");
+        fr(ACCEPT, "Accepter");
+        es(ACCEPT, "Aceptar");
+        de(ACCEPT, "Annehmen");
+        ko(ACCEPT, "채택");
+        it(ACCEPT, "Accetta");
+
+        ja(DRAW_AGAIN, "描き直す");
+        zh(DRAW_AGAIN, "重新绘制");
+        fr(DRAW_AGAIN, "Redessiner");
+        es(DRAW_AGAIN, "Dibujar de nuevo");
+        de(DRAW_AGAIN, "Neu zeichnen");
+        ko(DRAW_AGAIN, "다시 그리기");
+        it(DRAW_AGAIN, "Ridisegna");
+
+        ja(DRAW_AGAIN_HELP, "指示から新しい絵を描きます: ポーズや構図が違うときに");
+        zh(DRAW_AGAIN_HELP, "按要求重新画一张：适用于姿势或构图不对时");
+        fr(DRAW_AGAIN_HELP, "Dessine une nouvelle image d’après la consigne : pour une mauvaise pose ou composition");
+        es(DRAW_AGAIN_HELP, "Dibuja una imagen nueva según el encargo: para una pose o composición equivocada");
+        de(DRAW_AGAIN_HELP, "Zeichnet nach dem Auftrag ein neues Bild: bei falscher Haltung oder Komposition");
+        ko(DRAW_AGAIN_HELP, "지시대로 새로 그립니다: 자세나 구도가 틀렸을 때");
+        it(DRAW_AGAIN_HELP, "Disegna una nuova immagine secondo la richiesta: per una posa o composizione sbagliata");
+
+        ja(CORRECT, "修正する");
+        zh(CORRECT, "修正");
+        fr(CORRECT, "Corriger");
+        es(CORRECT, "Corregir");
+        de(CORRECT, "Korrigieren");
+        ko(CORRECT, "수정하기");
+        it(CORRECT, "Correggi");
+
+        ja(CORRECT_HELP, "この絵の一部だけを変えます: 細部、色、小物などに");
+        zh(CORRECT_HELP, "只修改图中的某处：适用于细节、颜色、配饰");
+        fr(CORRECT_HELP, "Change quelque chose dans cette image et garde le reste : un détail, une couleur, un accessoire");
+        es(CORRECT_HELP, "Cambia algo en esta imagen y conserva el resto: un detalle, un color, un accesorio");
+        de(CORRECT_HELP, "Ändert etwas in diesem Bild und behält den Rest: ein Detail, eine Farbe, ein Accessoire");
+        ko(CORRECT_HELP, "이 그림의 일부만 바꿉니다: 세부, 색, 소품 등");
+        it(CORRECT_HELP, "Cambia qualcosa in questa immagine e mantiene il resto: un dettaglio, un colore, un accessorio");
+
+        ja(CHECK_AGAIN, "再確認");
+        zh(CHECK_AGAIN, "重新检查");
+        fr(CHECK_AGAIN, "Vérifier à nouveau");
+        es(CHECK_AGAIN, "Revisar de nuevo");
+        de(CHECK_AGAIN, "Erneut prüfen");
+        ko(CHECK_AGAIN, "다시 확인");
+        it(CHECK_AGAIN, "Controlla di nuovo");
+
+        ja(PREVIOUS_PICTURE, "前の絵");
+        zh(PREVIOUS_PICTURE, "上一张图");
+        fr(PREVIOUS_PICTURE, "Image précédente");
+        es(PREVIOUS_PICTURE, "Imagen anterior");
+        de(PREVIOUS_PICTURE, "Voriges Bild");
+        ko(PREVIOUS_PICTURE, "이전 그림");
+        it(PREVIOUS_PICTURE, "Immagine precedente");
+
+        ja(WHAT_IS_SEEN, "描く内容");
+        zh(WHAT_IS_SEEN, "画面内容");
+        fr(WHAT_IS_SEEN, "Ce que l’on voit");
+        es(WHAT_IS_SEEN, "Lo que se ve");
+        de(WHAT_IS_SEEN, "Was zu sehen ist");
+        ko(WHAT_IS_SEEN, "보이는 것");
+        it(WHAT_IS_SEEN, "Cosa si vede");
+
+        ja(WHAT_IS_SEEN_HELP, "画像モデルへの指示 (英語、キャラクター名は角括弧)。変更後はコマを描き直してください。");
+        zh(WHAT_IS_SEEN_HELP, "给图像模型的要求，用英文书写，角色名放在方括号中。修改后请重新绘制该格。");
+        fr(WHAT_IS_SEEN_HELP, "La consigne pour le modèle d’image, en anglais, avec les personnages entre crochets. Après une modification, redessinez la case.");
+        es(WHAT_IS_SEEN_HELP, "El encargo para el modelo de imagen, en inglés, con los personajes entre corchetes. Tras un cambio, dibuja la viñeta de nuevo.");
+        de(WHAT_IS_SEEN_HELP, "Der Auftrag für das Bildmodell, auf Englisch, die Figuren in eckigen Klammern. Nach einer Änderung das Panel neu zeichnen.");
+        ko(WHAT_IS_SEEN_HELP, "이미지 모델에 주는 지시. 영어로 쓰고 캐릭터 이름은 대괄호에 넣습니다. 바꾼 뒤에는 컷을 다시 그리세요.");
+        it(WHAT_IS_SEEN_HELP, "La richiesta per il modello di immagini, in inglese, con i personaggi tra parentesi quadre. Dopo una modifica, ridisegna la vignetta.");
+
+        ja(CHARACTERS, "キャラクター");
+        zh(CHARACTERS, "角色");
+        fr(CHARACTERS, "Personnages");
+        es(CHARACTERS, "Personajes");
+        de(CHARACTERS, "Figuren");
+        ko(CHARACTERS, "캐릭터");
+        it(CHARACTERS, "Personaggi");
+
+        ja(PLACE, "場所");
+        zh(PLACE, "地点");
+        fr(PLACE, "Lieu");
+        es(PLACE, "Lugar");
+        de(PLACE, "Ort");
+        ko(PLACE, "장소");
+        it(PLACE, "Luogo");
+
+        ja(ADD_A_TEXT, "テキストを追加");
+        zh(ADD_A_TEXT, "添加文字");
+        fr(ADD_A_TEXT, "Ajouter un texte");
+        es(ADD_A_TEXT, "Añadir un texto");
+        de(ADD_A_TEXT, "Text hinzufügen");
+        ko(ADD_A_TEXT, "텍스트 추가");
+        it(ADD_A_TEXT, "Aggiungi un testo");
+
+        ja(SPEECH_BUBBLE, "台詞");
+        zh(SPEECH_BUBBLE, "对话");
+        fr(SPEECH_BUBBLE, "Parole");
+        es(SPEECH_BUBBLE, "Diálogo");
+        de(SPEECH_BUBBLE, "Rede");
+        ko(SPEECH_BUBBLE, "대사");
+        it(SPEECH_BUBBLE, "Parlato");
+
+        ja(THOUGHT_BUBBLE, "心の声");
+        zh(THOUGHT_BUBBLE, "内心");
+        fr(THOUGHT_BUBBLE, "Pensée");
+        es(THOUGHT_BUBBLE, "Pensamiento");
+        de(THOUGHT_BUBBLE, "Gedanke");
+        ko(THOUGHT_BUBBLE, "생각");
+        it(THOUGHT_BUBBLE, "Pensiero");
+
+        ja(CAPTION_BOX, "ナレーション");
+        zh(CAPTION_BOX, "旁白");
+        fr(CAPTION_BOX, "Récitatif");
+        es(CAPTION_BOX, "Cartela");
+        de(CAPTION_BOX, "Erzähltext");
+        ko(CAPTION_BOX, "내레이션");
+        it(CAPTION_BOX, "Didascalia");
+
+        ja(SOUND_EFFECT, "効果音");
+        zh(SOUND_EFFECT, "音效");
+        fr(SOUND_EFFECT, "Onomatopée");
+        es(SOUND_EFFECT, "Efecto de sonido");
+        de(SOUND_EFFECT, "Geräusch");
+        ko(SOUND_EFFECT, "효과음");
+        it(SOUND_EFFECT, "Effetto sonoro");
+
+        ja(KIND_OF_THE_TEXT, "テキストの種類");
+        zh(KIND_OF_THE_TEXT, "文字类型");
+        fr(KIND_OF_THE_TEXT, "Type de texte");
+        es(KIND_OF_THE_TEXT, "Tipo de texto");
+        de(KIND_OF_THE_TEXT, "Art des Textes");
+        ko(KIND_OF_THE_TEXT, "텍스트 종류");
+        it(KIND_OF_THE_TEXT, "Tipo di testo");
+
+        ja(SPEAKER, "話者");
+        zh(SPEAKER, "说话者");
+        fr(SPEAKER, "Locuteur");
+        es(SPEAKER, "Hablante");
+        de(SPEAKER, "Sprecher");
+        ko(SPEAKER, "화자");
+        it(SPEAKER, "Chi parla");
+
+        ja(WORDS, "文言");
+        zh(WORDS, "文字内容");
+        fr(WORDS, "Paroles");
+        es(WORDS, "Palabras");
+        de(WORDS, "Worte");
+        ko(WORDS, "내용");
+        it(WORDS, "Parole");
+
+        ja(POINTS_TO_THE_SPEAKER, "話者を指す");
+        zh(POINTS_TO_THE_SPEAKER, "指向说话者");
+        fr(POINTS_TO_THE_SPEAKER, "Pointe vers le locuteur");
+        es(POINTS_TO_THE_SPEAKER, "Señala al hablante");
+        de(POINTS_TO_THE_SPEAKER, "Zeigt auf den Sprecher");
+        ko(POINTS_TO_THE_SPEAKER, "화자를 가리킴");
+        it(POINTS_TO_THE_SPEAKER, "Punta verso chi parla");
+
+        ja(REMOVE_THE_TEXT, "テキストを削除");
+        zh(REMOVE_THE_TEXT, "删除文字");
+        fr(REMOVE_THE_TEXT, "Supprimer le texte");
+        es(REMOVE_THE_TEXT, "Quitar el texto");
+        de(REMOVE_THE_TEXT, "Text entfernen");
+        ko(REMOVE_THE_TEXT, "텍스트 삭제");
+        it(REMOVE_THE_TEXT, "Rimuovi il testo");
+
+        ja(STATE_TO_DRAW, "未作画");
+        zh(STATE_TO_DRAW, "待绘制");
+        fr(STATE_TO_DRAW, "À dessiner");
+        es(STATE_TO_DRAW, "Por dibujar");
+        de(STATE_TO_DRAW, "Zu zeichnen");
+        ko(STATE_TO_DRAW, "그릴 예정");
+        it(STATE_TO_DRAW, "Da disegnare");
+
+        ja(STATE_TO_DRAW_AGAIN, "描き直し待ち");
+        zh(STATE_TO_DRAW_AGAIN, "待重画");
+        fr(STATE_TO_DRAW_AGAIN, "À redessiner");
+        es(STATE_TO_DRAW_AGAIN, "Por dibujar de nuevo");
+        de(STATE_TO_DRAW_AGAIN, "Neu zu zeichnen");
+        ko(STATE_TO_DRAW_AGAIN, "다시 그릴 예정");
+        it(STATE_TO_DRAW_AGAIN, "Da ridisegnare");
+
+        ja(STATE_TO_CORRECT, "修正待ち");
+        zh(STATE_TO_CORRECT, "待修正");
+        fr(STATE_TO_CORRECT, "À corriger");
+        es(STATE_TO_CORRECT, "Por corregir");
+        de(STATE_TO_CORRECT, "Zu korrigieren");
+        ko(STATE_TO_CORRECT, "수정 예정");
+        it(STATE_TO_CORRECT, "Da correggere");
+
+        ja(STATE_TO_CHECK, "確認待ち");
+        zh(STATE_TO_CHECK, "待检查");
+        fr(STATE_TO_CHECK, "À vérifier");
+        es(STATE_TO_CHECK, "Por revisar");
+        de(STATE_TO_CHECK, "Zu prüfen");
+        ko(STATE_TO_CHECK, "확인 예정");
+        it(STATE_TO_CHECK, "Da controllare");
+
+        ja(STATE_GOOD, "良好");
+        zh(STATE_GOOD, "合格");
+        fr(STATE_GOOD, "Bonne");
+        es(STATE_GOOD, "Bien");
+        de(STATE_GOOD, "Gut");
+        ko(STATE_GOOD, "양호");
+        it(STATE_GOOD, "Va bene");
+
+        ja(STATE_BAD, "問題あり");
+        zh(STATE_BAD, "有问题");
+        fr(STATE_BAD, "A des défauts");
+        es(STATE_BAD, "Tiene problemas");
+        de(STATE_BAD, "Hat Fehler");
+        ko(STATE_BAD, "문제 있음");
+        it(STATE_BAD, "Ha problemi");
+
+        ja(STATE_UNCHECKED, "未確認");
+        zh(STATE_UNCHECKED, "未检查");
+        fr(STATE_UNCHECKED, "Non vérifiée");
+        es(STATE_UNCHECKED, "Sin revisar");
+        de(STATE_UNCHECKED, "Nicht geprüft");
+        ko(STATE_UNCHECKED, "확인 안 함");
+        it(STATE_UNCHECKED, "Non controllata");
+
+        ja(WHAT_TO_CHANGE, "変更する点");
+        zh(WHAT_TO_CHANGE, "要修改什么");
+        fr(WHAT_TO_CHANGE, "Ce qu’il faut changer");
+        es(WHAT_TO_CHANGE, "Qué cambiar");
+        de(WHAT_TO_CHANGE, "Was geändert werden soll");
+        ko(WHAT_TO_CHANGE, "바꿀 점");
+        it(WHAT_TO_CHANGE, "Cosa cambiare");
+
+        ja(WHAT_TO_CHANGE_HELP, "英語で1つの指示を。例: Give [Anna] her red scarf back. ポーズは描き直すほうが確実です。");
+        zh(WHAT_TO_CHANGE_HELP, "用英文写一条指令，例如：Give [Anna] her red scarf back. 姿势问题最好重新绘制。");
+        fr(WHAT_TO_CHANGE_HELP, "Une seule consigne en anglais, par exemple : Give [Anna] her red scarf back. Pour une pose, mieux vaut redessiner.");
+        es(WHAT_TO_CHANGE_HELP, "Una sola instrucción en inglés, por ejemplo: Give [Anna] her red scarf back. Una pose es mejor dibujarla de nuevo.");
+        de(WHAT_TO_CHANGE_HELP, "Eine Anweisung auf Englisch, zum Beispiel: Give [Anna] her red scarf back. Eine Haltung wird besser neu gezeichnet.");
+        ko(WHAT_TO_CHANGE_HELP, "영어로 지시 하나만 쓰세요. 예: Give [Anna] her red scarf back. 자세는 다시 그리는 편이 낫습니다.");
+        it(WHAT_TO_CHANGE_HELP, "Una sola istruzione in inglese, per esempio: Give [Anna] her red scarf back. Una posa è meglio ridisegnarla.");
+
+        ja(CHARACTERS_HELP, "キャラクターの説明と設定画がすべてのコマに使われるため、本のどのページでも同じ見た目になります。");
+        zh(CHARACTERS_HELP, "角色的描述和设定图用于每一格，因此角色在本书所有页面上样子一致。");
+        fr(CHARACTERS_HELP, "La description et la planche d’un personnage servent à chaque case : il garde le même aspect sur toutes les pages du livre.");
+        es(CHARACTERS_HELP, "La descripción y la hoja de un personaje se usan en cada viñeta, así se ve igual en todas las páginas del libro.");
+        de(CHARACTERS_HELP, "Beschreibung und Bogen einer Figur gehen in jedes Panel ein, so sieht sie auf allen Seiten des Buches gleich aus.");
+        ko(CHARACTERS_HELP, "캐릭터의 설명과 설정화가 모든 컷에 쓰여 책의 모든 페이지에서 같은 모습을 유지합니다.");
+        it(CHARACTERS_HELP, "La descrizione e la scheda di un personaggio entrano in ogni vignetta, così ha lo stesso aspetto in tutte le pagine del libro.");
+
+        ja(ADD_A_CHARACTER, "キャラクターを追加");
+        zh(ADD_A_CHARACTER, "添加角色");
+        fr(ADD_A_CHARACTER, "Ajouter un personnage");
+        es(ADD_A_CHARACTER, "Añadir un personaje");
+        de(ADD_A_CHARACTER, "Figur hinzufügen");
+        ko(ADD_A_CHARACTER, "캐릭터 추가");
+        it(ADD_A_CHARACTER, "Aggiungi un personaggio");
+
+        ja(FIND_CHARACTERS, "キャラクターを探す");
+        zh(FIND_CHARACTERS, "查找角色");
+        fr(FIND_CHARACTERS, "Trouver les personnages");
+        es(FIND_CHARACTERS, "Buscar personajes");
+        de(FIND_CHARACTERS, "Figuren finden");
+        ko(FIND_CHARACTERS, "캐릭터 찾기");
+        it(FIND_CHARACTERS, "Trova i personaggi");
+
+        ja(FIND_CHARACTERS_HELP, "モデルが、ここにないスクリプトのキャラクターを挙げ、設定資料をもとに外見を書きます");
+        zh(FIND_CHARACTERS_HELP, "模型列出脚本中此处缺少的角色，并根据设定描述其外貌");
+        fr(FIND_CHARACTERS_HELP, "Le modèle liste les personnages des scripts qui manquent ici et les décrit d’après le lore");
+        es(FIND_CHARACTERS_HELP, "El modelo enumera los personajes de los guiones que faltan aquí y los describe según el lore");
+        de(FIND_CHARACTERS_HELP, "Das Modell nennt die Figuren der Skripte, die hier fehlen, und beschreibt sie anhand der Lore");
+        ko(FIND_CHARACTERS_HELP, "모델이 여기 없는 스크립트의 캐릭터를 찾아 설정을 바탕으로 외모를 적습니다");
+        it(FIND_CHARACTERS_HELP, "Il modello elenca i personaggi dei copioni che mancano qui e li descrive in base al lore");
+
+        ja(DRAW_MISSING_SHEETS, "足りない設定画を描く");
+        zh(DRAW_MISSING_SHEETS, "绘制缺少的设定图");
+        fr(DRAW_MISSING_SHEETS, "Dessiner les planches manquantes");
+        es(DRAW_MISSING_SHEETS, "Dibujar las hojas que faltan");
+        de(DRAW_MISSING_SHEETS, "Fehlende Bögen zeichnen");
+        ko(DRAW_MISSING_SHEETS, "없는 설정화 그리기");
+        it(DRAW_MISSING_SHEETS, "Disegna le schede mancanti");
+
+        ja(DRAW_THE_SHEET, "設定画を描く");
+        zh(DRAW_THE_SHEET, "绘制设定图");
+        fr(DRAW_THE_SHEET, "Dessiner la planche");
+        es(DRAW_THE_SHEET, "Dibujar la hoja");
+        de(DRAW_THE_SHEET, "Bogen zeichnen");
+        ko(DRAW_THE_SHEET, "설정화 그리기");
+        it(DRAW_THE_SHEET, "Disegna la scheda");
+
+        ja(UPLOAD_A_SHEET, "設定画をアップロード");
+        zh(UPLOAD_A_SHEET, "上传设定图");
+        fr(UPLOAD_A_SHEET, "Envoyer une planche");
+        es(UPLOAD_A_SHEET, "Subir una hoja");
+        de(UPLOAD_A_SHEET, "Bogen hochladen");
+        ko(UPLOAD_A_SHEET, "설정화 업로드");
+        it(UPLOAD_A_SHEET, "Carica una scheda");
+
+        ja(CHARACTER_SHEET, "キャラクター設定画");
+        zh(CHARACTER_SHEET, "角色设定图");
+        fr(CHARACTER_SHEET, "Planche du personnage");
+        es(CHARACTER_SHEET, "Hoja del personaje");
+        de(CHARACTER_SHEET, "Figurenbogen");
+        ko(CHARACTER_SHEET, "캐릭터 설정화");
+        it(CHARACTER_SHEET, "Scheda del personaggio");
+
+        ja(NAME_IN_THE_SCRIPT, "スクリプトでの名前");
+        zh(NAME_IN_THE_SCRIPT, "脚本中的名字");
+        fr(NAME_IN_THE_SCRIPT, "Nom dans le script");
+        es(NAME_IN_THE_SCRIPT, "Nombre en el guion");
+        de(NAME_IN_THE_SCRIPT, "Name im Skript");
+        ko(NAME_IN_THE_SCRIPT, "스크립트에 쓰인 이름");
+        it(NAME_IN_THE_SCRIPT, "Nome nel copione");
+
+        ja(LOOK, "外見");
+        zh(LOOK, "外貌");
+        fr(LOOK, "Apparence");
+        es(LOOK, "Aspecto");
+        de(LOOK, "Aussehen");
+        ko(LOOK, "외모");
+        it(LOOK, "Aspetto");
+
+        ja(LOOK_HELP, "いつもの外見を英語で: 年齢、体格、髪、目、小物、服と色。変更後は設定画を描き直してください。");
+        zh(LOOK_HELP, "角色固定的外貌，用英文书写：年龄、体型、头发、眼睛、配饰、衣服及颜色。修改后请重新绘制设定图。");
+        fr(LOOK_HELP, "L’aspect constant du personnage, en anglais : âge, carrure, cheveux, yeux, accessoires, vêtements et couleurs. Après une modification, redessinez la planche.");
+        es(LOOK_HELP, "Cómo se ve siempre el personaje, en inglés: edad, complexión, pelo, ojos, accesorios, ropa con sus colores. Tras un cambio, dibuja la hoja de nuevo.");
+        de(LOOK_HELP, "Wie die Figur immer aussieht, auf Englisch: Alter, Statur, Haare, Augen, Accessoires, Kleidung mit Farben. Nach einer Änderung den Bogen neu zeichnen.");
+        ko(LOOK_HELP, "캐릭터의 변하지 않는 모습을 영어로: 나이, 체격, 머리, 눈, 소품, 옷과 색. 바꾼 뒤에는 설정화를 다시 그리세요.");
+        it(LOOK_HELP, "Come appare sempre il personaggio, in inglese: età, corporatura, capelli, occhi, accessori, vestiti con i colori. Dopo una modifica, ridisegna la scheda.");
+
+        ja(DELETE_THE_CHARACTER_QUESTION, "このキャラクターと設定画を削除しますか?");
+        zh(DELETE_THE_CHARACTER_QUESTION, "删除此角色及其设定图？");
+        fr(DELETE_THE_CHARACTER_QUESTION, "Supprimer ce personnage et sa planche ?");
+        es(DELETE_THE_CHARACTER_QUESTION, "¿Eliminar este personaje y su hoja?");
+        de(DELETE_THE_CHARACTER_QUESTION, "Diese Figur und ihren Bogen löschen?");
+        ko(DELETE_THE_CHARACTER_QUESTION, "이 캐릭터와 설정화를 삭제할까요?");
+        it(DELETE_THE_CHARACTER_QUESTION, "Eliminare questo personaggio e la sua scheda?");
+
+        ja(DESCRIBE_THE_CHARACTER_FIRST, "先にキャラクターの外見を書いてください");
+        zh(DESCRIBE_THE_CHARACTER_FIRST, "请先描述角色的外貌");
+        fr(DESCRIBE_THE_CHARACTER_FIRST, "Décrivez d’abord l’apparence d’un personnage");
+        es(DESCRIBE_THE_CHARACTER_FIRST, "Describe primero el aspecto de un personaje");
+        de(DESCRIBE_THE_CHARACTER_FIRST, "Beschreibe zuerst das Aussehen einer Figur");
+        ko(DESCRIBE_THE_CHARACTER_FIRST, "먼저 캐릭터의 외모를 적으세요");
+        it(DESCRIBE_THE_CHARACTER_FIRST, "Descrivi prima l’aspetto di un personaggio");
+
+        ja(PLACES, "場所");
+        zh(PLACES, "地点");
+        fr(PLACES, "Lieux");
+        es(PLACES, "Lugares");
+        de(PLACES, "Orte");
+        ko(PLACES, "장소");
+        it(PLACES, "Luoghi");
+
+        ja(PLACES_HELP, "計画時に見つかった場所が追加されます。説明はその場所のすべてのコマに使われ、同じ場所の前のコマを手本に描かれます。");
+        zh(PLACES_HELP, "规划时会加入发现的地点。其描述用于该地点的每一格，并以同一地点的上一格为参考绘制。");
+        fr(PLACES_HELP, "La planification ajoute les lieux qu’elle trouve. Leur description sert à chaque case du lieu, dessinée d’après la case précédente au même endroit.");
+        es(PLACES_HELP, "La planificación añade los lugares que encuentra. Su descripción se usa en cada viñeta de ese lugar, que se dibuja a partir de la anterior en el mismo sitio.");
+        de(PLACES_HELP, "Die Planung ergänzt die Orte, die sie findet. Ihre Worte gehen in jedes Panel dort ein, und ein Panel wird nach dem vorigen am selben Ort gezeichnet.");
+        ko(PLACES_HELP, "계획할 때 찾은 장소가 추가됩니다. 설명은 그 장소의 모든 컷에 쓰이고, 같은 장소의 앞 컷을 참고해 그립니다.");
+        it(PLACES_HELP, "La pianificazione aggiunge i luoghi che trova. Le loro parole entrano in ogni vignetta di quel luogo, disegnata a partire dalla precedente nello stesso posto.");
+
+        ja(ADD_A_PLACE, "場所を追加");
+        zh(ADD_A_PLACE, "添加地点");
+        fr(ADD_A_PLACE, "Ajouter un lieu");
+        es(ADD_A_PLACE, "Añadir un lugar");
+        de(ADD_A_PLACE, "Ort hinzufügen");
+        ko(ADD_A_PLACE, "장소 추가");
+        it(ADD_A_PLACE, "Aggiungi un luogo");
+
+        ja(LOOK_AND_LIGHT, "様子と光 (英語)");
+        zh(LOOK_AND_LIGHT, "外观与光线（英文）");
+        fr(LOOK_AND_LIGHT, "Aspect et lumière, en anglais");
+        es(LOOK_AND_LIGHT, "Aspecto y luz, en inglés");
+        de(LOOK_AND_LIGHT, "Aussehen und Licht, auf Englisch");
+        ko(LOOK_AND_LIGHT, "모습과 빛 (영어)");
+        it(LOOK_AND_LIGHT, "Aspetto e luce, in inglese");
+
+        ja(STYLE_OF_THE_BOOK, "この本の画風");
+        zh(STYLE_OF_THE_BOOK, "本书的画风");
+        fr(STYLE_OF_THE_BOOK, "Style de dessin de ce livre");
+        es(STYLE_OF_THE_BOOK, "Estilo de dibujo de este libro");
+        de(STYLE_OF_THE_BOOK, "Zeichenstil dieses Buches");
+        ko(STYLE_OF_THE_BOOK, "이 책의 화풍");
+        it(STYLE_OF_THE_BOOK, "Stile di disegno di questo libro");
+
+        ja(STYLE_OF_THE_BOOK_HELP, "すべてのコマの指示の後に付きます (英語)。空欄: 作画の設定の画風。");
+        zh(STYLE_OF_THE_BOOK_HELP, "附加在每一格的要求之后，用英文书写。留空：使用绘制设置中的画风。");
+        fr(STYLE_OF_THE_BOOK_HELP, "Ajouté après la consigne de chaque case, en anglais. Vide : le style des réglages du dessin.");
+        es(STYLE_OF_THE_BOOK_HELP, "Se añade tras el encargo de cada viñeta, en inglés. Vacío: el estilo de los ajustes de dibujo.");
+        de(STYLE_OF_THE_BOOK_HELP, "Wird an den Auftrag jedes Panels angehängt, auf Englisch. Leer: der Stil der Zeicheneinstellungen.");
+        ko(STYLE_OF_THE_BOOK_HELP, "모든 컷의 지시 뒤에 붙습니다 (영어). 비우면 그리기 설정의 화풍을 씁니다.");
+        it(STYLE_OF_THE_BOOK_HELP, "Aggiunto dopo la richiesta di ogni vignetta, in inglese. Vuoto: lo stile delle impostazioni del disegno.");
+
+        ja(RIGHT_TO_LEFT, "右から左へ読む");
+        zh(RIGHT_TO_LEFT, "从右向左阅读");
+        fr(RIGHT_TO_LEFT, "Lecture de droite à gauche");
+        es(RIGHT_TO_LEFT, "Se lee de derecha a izquierda");
+        de(RIGHT_TO_LEFT, "Von rechts nach links gelesen");
+        ko(RIGHT_TO_LEFT, "오른쪽에서 왼쪽으로 읽기");
+        it(RIGHT_TO_LEFT, "Si legge da destra a sinistra");
+
+        ja(NO_PAGES_IN_THE_SCRIPTS, "このマンガのスクリプトにはページがありません。ページは見出し「# PAGE 1」、コマは見出し「## PANEL 1」です。");
+        zh(NO_PAGES_IN_THE_SCRIPTS, "此漫画的脚本中没有页面。页面是标题“# PAGE 1”，其分格是标题“## PANEL 1”。");
+        fr(NO_PAGES_IN_THE_SCRIPTS, "Les scripts de ce manga n’ont pas de pages. Une page est un titre « # PAGE 1 », ses cases des titres « ## PANEL 1 ».");
+        es(NO_PAGES_IN_THE_SCRIPTS, "Los guiones de este manga no tienen páginas. Una página es un título «# PAGE 1» y sus viñetas, títulos «## PANEL 1».");
+        de(NO_PAGES_IN_THE_SCRIPTS, "Die Skripte dieses Mangas haben keine Seiten. Eine Seite ist eine Überschrift „# PAGE 1“, ihre Panels sind Überschriften „## PANEL 1“.");
+        ko(NO_PAGES_IN_THE_SCRIPTS, "이 만화의 스크립트에는 페이지가 없습니다. 페이지는 제목 \"# PAGE 1\", 컷은 제목 \"## PANEL 1\"입니다.");
+        it(NO_PAGES_IN_THE_SCRIPTS, "I copioni di questo manga non hanno pagine. Una pagina è un titolo «# PAGE 1», le sue vignette sono titoli «## PANEL 1».");
+
+        ja(PAGE_OF_SECTION, "%s (セクション%d、コマ: %d)");
+        zh(PAGE_OF_SECTION, "%s（第 %d 节，分格：%d）");
+        fr(PAGE_OF_SECTION, "%s (section %d, cases : %d)");
+        es(PAGE_OF_SECTION, "%s (sección %d, viñetas: %d)");
+        de(PAGE_OF_SECTION, "%s (Abschnitt %d, Panels: %d)");
+        ko(PAGE_OF_SECTION, "%s (섹션 %d, 컷: %d)");
+        it(PAGE_OF_SECTION, "%s (sezione %d, vignette: %d)");
+
+        ja(TAKE_THE_TRANSLATIONS, "翻訳されたスクリプトを使う");
+        zh(TAKE_THE_TRANSLATIONS, "使用译后的脚本");
+        fr(TAKE_THE_TRANSLATIONS, "Prendre les scripts traduits");
+        es(TAKE_THE_TRANSLATIONS, "Tomar los guiones traducidos");
+        de(TAKE_THE_TRANSLATIONS, "Die übersetzten Skripte nehmen");
+        ko(TAKE_THE_TRANSLATIONS, "번역된 스크립트 사용");
+        it(TAKE_THE_TRANSLATIONS, "Prendi i copioni tradotti");
+
+        ja(PLANNING_MODEL, "計画するモデル");
+        zh(PLANNING_MODEL, "规划模型");
+        fr(PLANNING_MODEL, "Modèle qui planifie");
+        es(PLANNING_MODEL, "Modelo que planifica");
+        de(PLANNING_MODEL, "Modell für die Planung");
+        ko(PLANNING_MODEL, "계획 모델");
+        it(PLANNING_MODEL, "Modello che pianifica");
+
+        ja(PLANNING_MODEL_HELP, "コマの指示を書き、キャラクターを探し、画像を読める場合は吹き出しを配置します");
+        zh(PLANNING_MODEL_HELP, "编写各分格的要求、查找角色；能读取图片时还会放置气泡");
+        fr(PLANNING_MODEL_HELP, "Écrit les consignes des cases, trouve les personnages et, s’il lit les images, place les bulles");
+        es(PLANNING_MODEL_HELP, "Escribe los encargos de las viñetas, busca los personajes y, si lee imágenes, coloca los bocadillos");
+        de(PLANNING_MODEL_HELP, "Schreibt die Aufträge für die Panels, findet die Figuren und setzt die Sprechblasen, wenn es Bilder liest");
+        ko(PLANNING_MODEL_HELP, "컷의 지시를 쓰고 캐릭터를 찾으며, 이미지를 읽을 수 있으면 말풍선을 배치합니다");
+        it(PLANNING_MODEL_HELP, "Scrive le richieste per le vignette, trova i personaggi e, se legge le immagini, colloca i fumetti");
+
+        ja(CHECKING_MODEL, "確認するモデル");
+        zh(CHECKING_MODEL, "检查模型");
+        fr(CHECKING_MODEL, "Modèle qui vérifie");
+        es(CHECKING_MODEL, "Modelo que revisa");
+        de(CHECKING_MODEL, "Modell für die Prüfung");
+        ko(CHECKING_MODEL, "확인 모델");
+        it(CHECKING_MODEL, "Modello che controlla");
+
+        ja(CHECKING_MODEL_HELP, "すべての絵を設定画と指示に照らして確認します。画像を読めるモデルが必要です");
+        zh(CHECKING_MODEL_HELP, "把每张图与设定图和要求对比；必须能读取图片");
+        fr(CHECKING_MODEL_HELP, "Compare chaque image avec les planches et la consigne ; il doit lire les images");
+        es(CHECKING_MODEL_HELP, "Compara cada imagen con las hojas y el encargo; tiene que leer imágenes");
+        de(CHECKING_MODEL_HELP, "Vergleicht jedes Bild mit den Figurenbögen und dem Auftrag; es muss Bilder lesen");
+        ko(CHECKING_MODEL_HELP, "모든 그림을 설정화와 지시에 비추어 확인합니다. 이미지를 읽을 수 있어야 합니다");
+        it(CHECKING_MODEL_HELP, "Confronta ogni immagine con le schede e la richiesta; deve leggere le immagini");
+
+        ja(THE_ONE_OF_THE_SCRIPTS, "スクリプトと同じ");
+        zh(THE_ONE_OF_THE_SCRIPTS, "与脚本相同");
+        fr(THE_ONE_OF_THE_SCRIPTS, "Celui des scripts");
+        es(THE_ONE_OF_THE_SCRIPTS, "El de los guiones");
+        de(THE_ONE_OF_THE_SCRIPTS, "Das der Skripte");
+        ko(THE_ONE_OF_THE_SCRIPTS, "스크립트와 같은 것");
+        it(THE_ONE_OF_THE_SCRIPTS, "Quello dei copioni");
+
+        ja(THE_ONE_THAT_PLANS, "計画と同じ");
+        zh(THE_ONE_THAT_PLANS, "与规划相同");
+        fr(THE_ONE_THAT_PLANS, "Celui qui planifie");
+        es(THE_ONE_THAT_PLANS, "El que planifica");
+        de(THE_ONE_THAT_PLANS, "Das der Planung");
+        ko(THE_ONE_THAT_PLANS, "계획과 같은 것");
+        it(THE_ONE_THAT_PLANS, "Quello che pianifica");
+
+        ja(CHECK_THE_PANELS, "コマを確認する");
+        zh(CHECK_THE_PANELS, "检查分格");
+        fr(CHECK_THE_PANELS, "Vérifier les cases");
+        es(CHECK_THE_PANELS, "Revisar las viñetas");
+        de(CHECK_THE_PANELS, "Die Panels prüfen");
+        ko(CHECK_THE_PANELS, "컷 확인");
+        it(CHECK_THE_PANELS, "Controlla le vignette");
+
+        ja(CORRECTION_ROUNDS, "修正の回数");
+        zh(CORRECTION_ROUNDS, "修正次数");
+        fr(CORRECTION_ROUNDS, "Tours de correction");
+        es(CORRECTION_ROUNDS, "Rondas de corrección");
+        de(CORRECTION_ROUNDS, "Korrekturrunden");
+        ko(CORRECTION_ROUNDS, "수정 횟수");
+        it(CORRECTION_ROUNDS, "Giri di correzione");
+
+        ja(CORRECTION_ROUNDS_HELP, "問題のあるコマを、あなたに任せる前に修正・描き直しする回数");
+        zh(CORRECTION_ROUNDS_HELP, "有问题的分格在交给你之前修正或重画的次数");
+        fr(CORRECTION_ROUNDS_HELP, "Combien de fois une case fautive est corrigée ou redessinée avant de vous être laissée");
+        es(CORRECTION_ROUNDS_HELP, "Cuántas veces se corrige o se dibuja de nuevo una viñeta con problemas antes de dejártela");
+        de(CORRECTION_ROUNDS_HELP, "Wie oft ein fehlerhaftes Panel korrigiert oder neu gezeichnet wird, bevor es dir überlassen wird");
+        ko(CORRECTION_ROUNDS_HELP, "문제 있는 컷을 사용자에게 맡기기 전에 수정하거나 다시 그리는 횟수");
+        it(CORRECTION_ROUNDS_HELP, "Quante volte una vignetta con problemi viene corretta o ridisegnata prima di lasciarla a te");
+
+        ja(CHECK_BEFORE_THE_NEXT, "同じ場所の次のコマの前に仕上げる");
+        zh(CHECK_BEFORE_THE_NEXT, "先完成一格，再画同一地点的下一格");
+        fr(CHECK_BEFORE_THE_NEXT, "Finir une case avant la suivante du même lieu");
+        es(CHECK_BEFORE_THE_NEXT, "Terminar una viñeta antes de la siguiente del mismo lugar");
+        de(CHECK_BEFORE_THE_NEXT, "Ein Panel fertig machen, bevor das nächste am selben Ort beginnt");
+        ko(CHECK_BEFORE_THE_NEXT, "같은 장소의 다음 컷 전에 컷을 완성");
+        it(CHECK_BEFORE_THE_NEXT, "Finisci una vignetta prima della successiva nello stesso luogo");
+
+        ja(CHECK_BEFORE_THE_NEXT_HELP, "誤りが次のコマに引き継がれませんが、モデルの切り替えが増えます");
+        zh(CHECK_BEFORE_THE_NEXT_HELP, "错误不会传给后面的分格，但模型切换更频繁");
+        fr(CHECK_BEFORE_THE_NEXT_HELP, "Les erreurs ne passent pas aux cases suivantes, mais les modèles alternent plus souvent");
+        es(CHECK_BEFORE_THE_NEXT_HELP, "Los errores no pasan a las viñetas siguientes, pero los modelos se alternan más a menudo");
+        de(CHECK_BEFORE_THE_NEXT_HELP, "Fehler gehen nicht auf die nächsten Panels über, aber die Modelle wechseln sich öfter ab");
+        ko(CHECK_BEFORE_THE_NEXT_HELP, "실수가 다음 컷으로 이어지지 않지만 모델이 더 자주 바뀝니다");
+        it(CHECK_BEFORE_THE_NEXT_HELP, "Gli errori non passano alle vignette successive, ma i modelli si alternano più spesso");
+
+        ja(DRAWING, "作画");
+        zh(DRAWING, "绘制");
+        fr(DRAWING, "Dessin");
+        es(DRAWING, "Dibujo");
+        de(DRAWING, "Zeichnen");
+        ko(DRAWING, "그리기");
+        it(DRAWING, "Disegno");
+
+        ja(SHEET_BACKEND, "設定画の画像バックエンド");
+        zh(SHEET_BACKEND, "设定图的图像后端");
+        fr(SHEET_BACKEND, "Service d’image des planches");
+        es(SHEET_BACKEND, "Servicio de imágenes de las hojas");
+        de(SHEET_BACKEND, "Bilddienst für die Bögen");
+        ko(SHEET_BACKEND, "설정화용 이미지 백엔드");
+        it(SHEET_BACKEND, "Servizio di immagini per le schede");
+
+        ja(SHEET_BACKEND_HELP, "テキストだけから描きます");
+        zh(SHEET_BACKEND_HELP, "仅根据文字绘制");
+        fr(SHEET_BACKEND_HELP, "Dessine d’après le texte seul");
+        es(SHEET_BACKEND_HELP, "Dibuja solo a partir de texto");
+        de(SHEET_BACKEND_HELP, "Zeichnet allein nach Text");
+        ko(SHEET_BACKEND_HELP, "텍스트만으로 그립니다");
+        it(SHEET_BACKEND_HELP, "Disegna solo dal testo");
+
+        ja(PANEL_BACKEND, "コマの画像バックエンド");
+        zh(PANEL_BACKEND, "分格的图像后端");
+        fr(PANEL_BACKEND, "Service d’image des cases");
+        es(PANEL_BACKEND, "Servicio de imágenes de las viñetas");
+        de(PANEL_BACKEND, "Bilddienst für die Panels");
+        ko(PANEL_BACKEND, "컷용 이미지 백엔드");
+        it(PANEL_BACKEND, "Servizio di immagini per le vignette");
+
+        ja(PANEL_BACKEND_HELP, "参照画像 ({{image1}}など) を使うワークフロー。ないとコマごとにキャラクターが変わります");
+        zh(PANEL_BACKEND_HELP, "使用参考图（{{image1}}…）的工作流，否则角色在每格都会变");
+        fr(PANEL_BACKEND_HELP, "Un workflow avec images de référence ({{image1}}...), sinon les personnages changent d’une case à l’autre");
+        es(PANEL_BACKEND_HELP, "Un flujo con imágenes de referencia ({{image1}}...), o los personajes cambian de una viñeta a otra");
+        de(PANEL_BACKEND_HELP, "Ein Workflow mit Referenzbildern ({{image1}}...), sonst ändern sich die Figuren von Panel zu Panel");
+        ko(PANEL_BACKEND_HELP, "참조 이미지({{image1}}...)를 쓰는 워크플로. 없으면 컷마다 캐릭터가 달라집니다");
+        it(PANEL_BACKEND_HELP, "Un workflow con immagini di riferimento ({{image1}}...), altrimenti i personaggi cambiano da una vignetta all’altra");
+
+        ja(REFERENCE_PICTURES, "参照画像: %d");
+        zh(REFERENCE_PICTURES, "参考图：%d");
+        fr(REFERENCE_PICTURES, "images de référence : %d");
+        es(REFERENCE_PICTURES, "imágenes de referencia: %d");
+        de(REFERENCE_PICTURES, "Referenzbilder: %d");
+        ko(REFERENCE_PICTURES, "참조 이미지: %d");
+        it(REFERENCE_PICTURES, "immagini di riferimento: %d");
+
+        ja(WIDE_WIDTH, "横長コマの幅");
+        zh(WIDE_WIDTH, "宽分格宽度");
+        fr(WIDE_WIDTH, "Case large, largeur");
+        es(WIDE_WIDTH, "Viñeta ancha, ancho");
+        de(WIDE_WIDTH, "Breites Panel, Breite");
+        ko(WIDE_WIDTH, "넓은 컷 너비");
+        it(WIDE_WIDTH, "Vignetta larga, larghezza");
+
+        ja(WIDE_HEIGHT, "横長コマの高さ");
+        zh(WIDE_HEIGHT, "宽分格高度");
+        fr(WIDE_HEIGHT, "Case large, hauteur");
+        es(WIDE_HEIGHT, "Viñeta ancha, alto");
+        de(WIDE_HEIGHT, "Breites Panel, Höhe");
+        ko(WIDE_HEIGHT, "넓은 컷 높이");
+        it(WIDE_HEIGHT, "Vignetta larga, altezza");
+
+        ja(HALF_WIDTH, "半幅コマの幅");
+        zh(HALF_WIDTH, "半宽分格宽度");
+        fr(HALF_WIDTH, "Demi-case, largeur");
+        es(HALF_WIDTH, "Media viñeta, ancho");
+        de(HALF_WIDTH, "Halbes Panel, Breite");
+        ko(HALF_WIDTH, "반쪽 컷 너비");
+        it(HALF_WIDTH, "Mezza vignetta, larghezza");
+
+        ja(HALF_HEIGHT, "半幅コマの高さ");
+        zh(HALF_HEIGHT, "半宽分格高度");
+        fr(HALF_HEIGHT, "Demi-case, hauteur");
+        es(HALF_HEIGHT, "Media viñeta, alto");
+        de(HALF_HEIGHT, "Halbes Panel, Höhe");
+        ko(HALF_HEIGHT, "반쪽 컷 높이");
+        it(HALF_HEIGHT, "Mezza vignetta, altezza");
+
+        ja(SHEET_WIDTH, "設定画の幅");
+        zh(SHEET_WIDTH, "设定图宽度");
+        fr(SHEET_WIDTH, "Planche, largeur");
+        es(SHEET_WIDTH, "Hoja, ancho");
+        de(SHEET_WIDTH, "Bogen, Breite");
+        ko(SHEET_WIDTH, "설정화 너비");
+        it(SHEET_WIDTH, "Scheda, larghezza");
+
+        ja(SHEET_HEIGHT, "設定画の高さ");
+        zh(SHEET_HEIGHT, "设定图高度");
+        fr(SHEET_HEIGHT, "Planche, hauteur");
+        es(SHEET_HEIGHT, "Hoja, alto");
+        de(SHEET_HEIGHT, "Bogen, Höhe");
+        ko(SHEET_HEIGHT, "설정화 높이");
+        it(SHEET_HEIGHT, "Scheda, altezza");
+
+        ja(PANEL_STYLE, "画風");
+        zh(PANEL_STYLE, "画风");
+        fr(PANEL_STYLE, "Style de dessin");
+        es(PANEL_STYLE, "Estilo de dibujo");
+        de(PANEL_STYLE, "Zeichenstil");
+        ko(PANEL_STYLE, "화풍");
+        it(PANEL_STYLE, "Stile di disegno");
+
+        ja(SHEET_PROMPT, "設定画のプロンプト");
+        zh(SHEET_PROMPT, "设定图提示词");
+        fr(SHEET_PROMPT, "Prompt des planches");
+        es(SHEET_PROMPT, "Prompt de las hojas");
+        de(SHEET_PROMPT, "Prompt der Bögen");
+        ko(SHEET_PROMPT, "설정화 프롬프트");
+        it(SHEET_PROMPT, "Prompt delle schede");
+
+        ja(PLAN_PROMPT, "計画のプロンプト");
+        zh(PLAN_PROMPT, "规划提示词");
+        fr(PLAN_PROMPT, "Prompt de la planification");
+        es(PLAN_PROMPT, "Prompt de la planificación");
+        de(PLAN_PROMPT, "Prompt der Planung");
+        ko(PLAN_PROMPT, "계획 프롬프트");
+        it(PLAN_PROMPT, "Prompt della pianificazione");
+
+        ja(CHECK_PROMPT, "確認のプロンプト");
+        zh(CHECK_PROMPT, "检查提示词");
+        fr(CHECK_PROMPT, "Prompt de la vérification");
+        es(CHECK_PROMPT, "Prompt de la revisión");
+        de(CHECK_PROMPT, "Prompt der Prüfung");
+        ko(CHECK_PROMPT, "확인 프롬프트");
+        it(CHECK_PROMPT, "Prompt del controllo");
     }
 }

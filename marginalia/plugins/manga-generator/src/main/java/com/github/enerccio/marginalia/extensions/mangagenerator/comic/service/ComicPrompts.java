@@ -1,0 +1,128 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
+
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * The prompts of the drawn pages. They are English in every language of the user: the pictures are ordered in English, and the texts of the panels are copied from
+ * the script as they are.
+ */
+public final class ComicPrompts {
+
+    public static final String STYLE = "Modern seinen manga panel in colour, crisp ink outlines and flat cel shading, same drawing style as the reference images, "
+            + "cinematic framing, detailed background, no text, no speech bubbles, no watermark, one single picture.";
+
+    /** {@code {{look}}} is the description of the character. */
+    public static final String SHEET = "Clean modern seinen manga illustration in colour, crisp ink outlines, flat cel shading. Character reference sheet on a plain "
+            + "white background, the same person shown twice side by side: full body front view on the left, full body side view on the right, arms relaxed, feet "
+            + "visible. No text. {{look}}";
+
+    /** {@code {{count}}}, {@code {{sizes}}}, {@code {{characters}}}, {@code {{places}}} and {@code {{script}}} are filled in. */
+    public static final String PLAN = """
+            You are the director of a comic. Below is the script of ONE page. Turn it into the orders for its drawings: exactly {{count}} panels, one for each PANEL of the script, in the same order.
+
+            An image model draws every panel separately. It knows nothing about the story or the other panels. It sees only the character sheets of the characters you list and your prompt. So every prompt must be complete: who is in the picture, what they do, exact pose, facial expression, camera angle and framing. Say what is visible, not what is felt or smelled. The drawing style, the look of the characters and the look of the place are added automatically. Never ask for text or speech bubbles in the picture.
+
+            Characters: write their names in square brackets, exactly as in the list, for example [Anna] opens the door. Do not describe their hair, face or usual clothes, that is added; do say it when something differs in this panel, for example a wet coat. People who are not in the list have no name for the image model: describe them.
+
+            Places: give every place a short name and describe it once, with its light and the time of day. Use the names of the places that are known already when it is the same place. When the light changes, it is another place with another name.
+
+            Rules:
+            - Write the prompts and the places in English.
+            - Say for every person where they look, what each hand does, and what they do not touch.
+            - One simple moment per panel. If two things happen, choose the more important one.
+            - The size of the panels is fixed: {{sizes}}. Frame them for it.
+            - Vary the distance and the angle of the camera between the panels, and follow the camera of the script.
+
+            Texts: copy the words from the script exactly, in the language they are written in, without quotation marks. Do not invent any. SPEECH is said aloud, THOUGHT is thought, CAPTION is the narrator, SOUND is a sound effect.
+
+            CHARACTERS:
+            {{characters}}
+
+            KNOWN PLACES:
+            {{places}}
+
+            THE SCRIPT OF THE PAGE:
+            {{script}}""";
+
+    /** {@code {{pictures}}} and {@code {{order}}} are filled in. */
+    public static final String CHECK = """
+            You check the drawings of a comic before they are printed. {{pictures}}
+            The panel was ordered like this: "{{order}}"
+            Compare the panel with the order and with the character sheets: people, faces, hair, glasses, accessories, clothes and their colours, pose, hands, number of limbs. Coloured light may tint a picture; that, the drawing style, and things that are merely out of view are not mistakes. When the order says that something is hidden or covered, look closely whether it really is.
+            If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (hands, posture, who is where, limbs, the wrong people), and write one instruction to the image editor, what to change in this panel.""";
+
+    private static final String BUBBLES = """
+            Above is a finished comic panel. Place the texts on it. Coordinates run from 0 to 1000: x from left to right, y from top to bottom.
+            Texts, in reading order:
+            {{texts}}
+            For each text choose the centre of its bubble in an empty area that covers no face, no hands and nothing important, big enough for the text, with bubbles not overlapping. For speech and thoughts also give the mouth of the speaker, or 0 and 0 when it is not in the picture.{{speakers}} The first text must be higher or further {{side}} than the second.""";
+
+    private static final String CAST = """
+            Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
+            For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, clothes with their colours. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Only people who matter: no crowds.{{lore}}
+
+            THE SCRIPT:
+            {{script}}""";
+
+    private ComicPrompts() {
+    }
+
+    public static String plan(String prompt, ComicData data, String script, List<Boolean> wide) {
+        String characters = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> "- " + character.name.strip() + ": " + character.look.strip())
+                .collect(Collectors.joining("\n"));
+        String places = data.places.stream().map(place -> "- " + place.name + ": " + place.look).collect(Collectors.joining("\n"));
+        StringBuilder sizes = new StringBuilder();
+        for (int i = 0; i < wide.size(); i++) {
+            sizes.append(i == 0 ? "" : ", ").append("panel ").append(i + 1).append(wide.get(i) ? " is wide" : " is nearly square");
+        }
+        return fill(prompt, "count", String.valueOf(wide.size()), "sizes", sizes.toString(), "characters", characters.isEmpty() ? "-" : characters,
+                "places", places.isEmpty() ? "-" : places, "script", script.strip());
+    }
+
+    /** @param sheets the names of the characters whose sheets are sent before the drawing, in their order */
+    public static String check(String prompt, List<String> sheets, ComicData data, ComicPanel panel) {
+        StringBuilder pictures = new StringBuilder();
+        for (int i = 0; i < sheets.size(); i++) {
+            pictures.append("Picture ").append(i + 1).append(" is the character sheet of ").append(sheets.get(i)).append(". ");
+        }
+        pictures.append(sheets.isEmpty() ? "The picture is the drawn panel." : "The last picture is the drawn panel.");
+        ComicPlace place = data.place(panel.place);
+        String order = panel.prompt.strip() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip());
+        return fill(prompt, "pictures", pictures.toString(), "order", order);
+    }
+
+    public static String bubbles(ComicData data, ComicPanel panel) {
+        StringBuilder texts = new StringBuilder();
+        for (int i = 0; i < panel.texts.size(); i++) {
+            PanelText text = panel.texts.get(i);
+            texts.append(i + 1).append(". ").append(text.kind).append(text.speaker.isBlank() ? "" : " of " + text.speaker).append(": ").append(text.text).append("\n");
+        }
+        // the model sees only the panel: it must know who is who
+        String speakers = panel.texts.stream().map(text -> data.character(text.speaker)).filter(character -> character != null && !character.look.isBlank())
+                .distinct().map(character -> " " + character.name.strip() + " is: " + character.look.strip().replaceAll("[.\\s]+$", "") + ".").collect(Collectors.joining());
+        return fill(BUBBLES, "texts", texts.toString().stripTrailing(), "speakers", speakers, "side", data.rightToLeft ? "right" : "left");
+    }
+
+    public static String cast(ComicData data, String script, String lore) {
+        String known = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip()).collect(Collectors.joining(", "));
+        return fill(CAST, "known", known.isEmpty() ? "it is empty" : known, "lore", lore.isBlank() ? "" : "\n\nTHE BACKGROUND:\n" + lore.strip(), "script", script.strip());
+    }
+
+    public static String sheet(String prompt, ComicCharacter character) {
+        String look = character.look.strip();
+        return prompt.contains("{{look}}") ? fill(prompt, "look", look) : prompt.strip() + " " + look;
+    }
+
+    /** Replaces the placeholders once: what a value has in double braces stays as it is. */
+    private static String fill(String prompt, String... pairs) {
+        java.util.Map<String, String> values = new java.util.HashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) {
+            values.put(pairs[i], pairs[i + 1]);
+        }
+        return java.util.regex.Pattern.compile("\\{\\{\\s*([a-z]+)\\s*}}").matcher(prompt)
+                .replaceAll(match -> java.util.regex.Matcher.quoteReplacement(values.getOrDefault(match.group(1), match.group())));
+    }
+}

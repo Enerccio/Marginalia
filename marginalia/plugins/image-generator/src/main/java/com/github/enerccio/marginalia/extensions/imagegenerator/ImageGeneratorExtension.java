@@ -15,7 +15,10 @@ import com.github.enerccio.marginalia.extensions.InheritedSetting;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.ImageSettings;
-import com.github.enerccio.marginalia.extensions.imagegenerator.service.ImageGeneratorService;
+import com.github.enerccio.marginalia.extensions.imagegenerator.service.*;
+import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendConfig;
+import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendType;
+import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ui.ImageGeneratorDialog;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ui.ImageSettingsForm;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ui.ImageStyles;
@@ -28,7 +31,13 @@ import org.osgi.framework.Bundle;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLocalization.*;
 
@@ -98,6 +107,71 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
         userExtensions.register(bundle.getSymbolicName(),
                 new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(IMAGE_GENERATOR_SETTINGS), () -> new ImageSettingsForm(imageService)));
 
+    }
+
+    // --- for other extensions, by reflection: only types of the JDK ---
+
+    /**
+     * The backends of the current user another extension can draw with.
+     *
+     * @return for each its {@code id}, its {@code name} and {@code references}, how many reference pictures its workflow takes
+     */
+    public List<Map<String, String>> imageBackends() {
+        return BackendConfig.byName(imageService.getSettings().getBackends()).stream().map(backend -> Map.of("id", backend.getId(), "name", backend.getName(),
+                "references", String.valueOf(backend.getType() == BackendType.COMFYUI ? WorkflowTemplate.references(backend.getWorkflow()) : 0))).toList();
+    }
+
+    /**
+     * Draws images one after the other on a backend of the current user, with the GPU lock and the requests around them taken once for all. Blocks: call it
+     * from a worker thread.
+     *
+     * @param next    the next image, null when there is none: {@code prompt}, {@code negative}, {@code seed} (Long), {@code width}, {@code height}
+     *                (Integer) and {@code references} (List of byte[]); it is asked for when the image before it is there
+     * @param done    gets the image, or null and what went wrong
+     * @param waiting what the backend waits for, empty when it draws; may be null
+     * @param stop    asked while it works
+     * @throws IllegalStateException the backend is gone or can't be started
+     */
+    @SuppressWarnings("unchecked")
+    public void drawImages(String backendId, Supplier<Map<String, Object>> next, BiConsumer<byte[], String> done, Consumer<String> waiting, BooleanSupplier stop) {
+        BackendConfig backend = imageService.getSettings().find(backendId);
+        if (backend == null) {
+            throw new IllegalStateException(T.localized(THE_IMAGE_BACKEND_IS_GONE));
+        }
+        ImageBatch.Work work = new ImageBatch.Work() {
+            @Override
+            public ImageRequest next() {
+                Map<String, Object> image = next.get();
+                return image == null ? null : new ImageRequest((String) image.get("prompt"), (String) image.getOrDefault("negative", ""),
+                        (Long) image.get("seed"), (Integer) image.get("width"), (Integer) image.get("height"), backend.getLora(), backend.getLoraStrength(),
+                        (List<byte[]>) image.getOrDefault("references", List.of()));
+            }
+
+            @Override
+            public void done(byte[] image, BackendException error) {
+                boolean valid = ImageFormats.extension(image) != null;
+                done.accept(valid ? image : null, valid ? null : error == null ? T.localized(THE_IMAGE_IS_NOT_VALID) : error.getMessage());
+            }
+        };
+        try {
+            imageService.generateAll(backend, work, new ImageBackend.Cancel() {
+                @Override
+                public boolean isCancelled() {
+                    return stop.getAsBoolean();
+                }
+
+                @Override
+                public void waiting(ServerGate.Status status) {
+                    if (waiting != null) {
+                        waiting.accept(ImageGeneratorService.waitingText(status));
+                    }
+                }
+            });
+        } catch (BackendException e) {
+            if (!stop.getAsBoolean()) {
+                throw new IllegalStateException(e.getMessage(), e);
+            }
+        }
     }
 
     private void open(Manuscript manuscript, StoryCard card) {

@@ -469,6 +469,11 @@ public class MangaService {
 
     // --- lore ---
 
+    /** The lore the text activates, as many entries as fit into the budget of tokens. */
+    public String lore(Manuscript manuscript, AI ai, String matchedText, long budget) throws Exception {
+        return buildLore(manuscript, branch(manuscript), matchedText, budget, ai, inferenceServices.forAIOrThrow(ai)).text();
+    }
+
     private record Lore(String text, int used, int skipped) {
     }
 

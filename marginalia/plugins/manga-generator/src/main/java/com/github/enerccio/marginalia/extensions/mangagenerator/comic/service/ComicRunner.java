@@ -1,0 +1,478 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
+
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
+import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+
+import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
+
+/**
+ * Makes the pages on a worker thread: the plans of all pages, then all drawings, all checks, the corrections and at last the places of the texts. The work goes in
+ * batches of one kind, because the language model and the image model often don't fit on the GPU together; the request of the one is over before the other
+ * starts. After every step the book is saved, so a run that is stopped goes on where it was.
+ */
+public class ComicRunner {
+
+    /** The language models; an answer that can't be had throws. */
+    public interface Models {
+
+        enum Job {
+            PLAN, CHECK, BUBBLES
+        }
+
+        <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception;
+
+        /** Whether the model of the job reads pictures. */
+        boolean seesPictures(Job job);
+    }
+
+    /** A picture to draw; the references are their bytes. */
+    public record Picture(String prompt, List<byte[]> references, int width, int height, long seed) {
+    }
+
+    /** The image backends. */
+    public interface Drawing {
+
+        /** How many reference pictures the backend of the panels takes. */
+        int references();
+
+        /**
+         * Draws until {@code next} gives null.
+         *
+         * @param done gets the picture, or null and what went wrong; called before the next one is asked for
+         */
+        void draw(boolean sheets, Supplier<Picture> next, BiConsumer<byte[], String> done) throws Exception;
+    }
+
+    /** The pages as they are stored, and their pictures. */
+    public interface Store {
+
+        ComicData load() throws Exception;
+
+        void update(Consumer<ComicData> change) throws Exception;
+
+        byte[] read(String uuid) throws Exception;
+
+        String store(byte[] picture) throws Exception;
+    }
+
+    /** What it does now, for the author: called on the thread of the work. */
+    public interface Progress {
+
+        void doing(String what);
+
+        /** Something was stored. */
+        void changed();
+    }
+
+    /** So many pictures in a row that failed end the run: the server is not there. */
+    private static final int FAILURES = 3;
+
+    private final Store store;
+    private final Models models;
+    private final Drawing drawing;
+    private final ComicSettings settings;
+    private final Progress progress;
+    private final BooleanSupplier stop;
+    private final boolean checking;
+
+    /** The panels that failed in this run: not tried again in it. */
+    private final Set<String> failed = new HashSet<>();
+    private int failuresInARow;
+    /** An error of a callback, thrown when the drawing is over. */
+    private Exception broken;
+
+    public ComicRunner(Store store, Models models, Drawing drawing, ComicSettings settings, Progress progress, BooleanSupplier stop) {
+        this.store = store;
+        this.models = models;
+        this.drawing = drawing;
+        this.settings = settings;
+        this.progress = progress;
+        this.stop = stop;
+        // a model without eyes would only guess
+        this.checking = settings.check && models.seesPictures(Models.Job.CHECK);
+    }
+
+    public static long newSeed() {
+        return ThreadLocalRandom.current().nextLong(1, 1L << 48);
+    }
+
+    // --- the sheets ---
+
+    /** Draws the sheets of the characters, also of those that have one. */
+    public void drawSheets(Collection<String> characterIds) throws Exception {
+        List<ComicCharacter> todo = new ArrayList<>(store.load().characters.stream().filter(character -> characterIds.contains(character.id)
+                && !character.look.isBlank()).toList());
+        int all = todo.size();
+        ComicCharacter[] current = new ComicCharacter[1];
+        draw(true, () -> {
+            if (todo.isEmpty()) {
+                return null;
+            }
+            current[0] = todo.removeFirst();
+            progress.doing(T.localized(DRAWING_THE_SHEET).formatted(current[0].name, all - todo.size(), all));
+            return new Picture(ComicPrompts.sheet(orElse(settings.sheetPrompt, ComicPrompts.SHEET), current[0]), List.of(), settings.sheetWidth, settings.sheetHeight,
+                    newSeed());
+        }, (picture, error) -> {
+            if (picture == null) {
+                throw new IllegalStateException(error);
+            }
+            String uuid = store.store(picture);
+            String id = current[0].id;
+            store.update(data -> data.characters.stream().filter(character -> character.id.equals(id)).forEach(character -> character.sheet = uuid));
+            progress.changed();
+        });
+    }
+
+    // --- the pages ---
+
+    /** Plans the pages that have no plan. */
+    public void plan(Collection<String> pageIds) throws Exception {
+        List<ComicPage> todo = store.load().pages.stream().filter(page -> pageIds.contains(page.id) && page.panels.isEmpty()).toList();
+        for (int i = 0; i < todo.size() && !stop.getAsBoolean(); i++) {
+            ComicPage page = todo.get(i);
+            progress.doing(T.localized(PLANNING_THE_PAGE).formatted(i + 1, todo.size()));
+            // read again: the page before may have brought new places
+            ComicData data = store.load();
+            int count = Math.max(1, new ScriptPages.ScriptPage(page.title, page.script).panels());
+            String layout = PageLayout.fitting(page.layout, count);
+            List<ComicCharacter> seen = models.seesPictures(Models.Job.PLAN) ? data.characters.stream().filter(character -> character.isUsable() && character.sheet != null
+                    && page.script.toLowerCase().contains(character.name.strip().toLowerCase())).toList() : List.of();
+            String prompt = ComicPrompts.plan(orElse(settings.planPrompt, ComicPrompts.PLAN), data, page.script, PageLayout.wide(layout));
+            if (!seen.isEmpty()) {
+                prompt = "The pictures are the character sheets of: " + String.join(", ", seen.stream().map(character -> character.name.strip()).toList()) + ".\n\n" + prompt;
+            }
+            try {
+                ComicAnswers.Plan plan = models.ask(Models.Job.PLAN, prompt, pictures(seen), ComicAnswers.Plan.class);
+                store.update(current -> {
+                    ComicPage target = current.page(page.id);
+                    // the author may have removed or planned it meanwhile
+                    if (target != null && target.panels.isEmpty()) {
+                        apply(plan, current, target);
+                    }
+                });
+            } catch (Exception e) {
+                if (stop.getAsBoolean()) {
+                    return;
+                }
+                MangaGeneratorLog.get().warn("Planning a page failed: {}", e.getMessage(), e);
+                store.update(current -> {
+                    if (current.page(page.id) != null) {
+                        current.page(page.id).error = message(e);
+                    }
+                });
+            }
+            progress.changed();
+        }
+    }
+
+    static void apply(ComicAnswers.Plan plan, ComicData data, ComicPage page) {
+        if (plan.places() != null) {
+            for (ComicAnswers.Place place : plan.places()) {
+                // a known place keeps its words: they are what makes the panels look alike
+                if (place != null && place.name() != null && !place.name().isBlank() && data.place(place.name()) == null) {
+                    data.places.add(new ComicPlace(place.name().strip(), place.look() == null ? "" : place.look().strip()));
+                }
+            }
+        }
+        for (ComicAnswers.Panel planned : plan.panels()) {
+            ComicPanel panel = new ComicPanel();
+            panel.place = planned.place() == null ? "" : planned.place().strip();
+            if (planned.characters() != null) {
+                planned.characters().stream().filter(name -> name != null).map(name -> data.character(name.replaceAll("[\\[\\]]", "")))
+                        .filter(character -> character != null).map(character -> character.name.strip()).distinct().forEach(panel.characters::add);
+            }
+            panel.prompt = planned.prompt() == null ? "" : planned.prompt().strip();
+            if (planned.texts() != null) {
+                planned.texts().stream().filter(text -> text != null && text.text() != null && !text.text().isBlank())
+                        .forEach(text -> panel.texts.add(new PanelText(text.kind() == null ? TextKind.SPEECH : text.kind(),
+                                text.speaker() == null ? "" : text.speaker().replaceAll("[\\[\\]]", "").strip(), unquoted(text.text()))));
+            }
+            panel.seed = newSeed();
+            page.panels.add(panel);
+        }
+        page.error = null;
+    }
+
+    private static String unquoted(String text) {
+        return text.strip().replaceAll("(?s)^[\"\u201C\u201E\u201D]([^\"\u201C\u201D]*)[\"\u201C\u201D]$", "$1").strip();
+    }
+
+    /** Plans the pages that have no plan and does everything that is left to do with the panels of all of them. */
+    public void make(Collection<String> pageIds) throws Exception {
+        plan(pageIds);
+        boolean more = true;
+        while (more && !stop.getAsBoolean()) {
+            more = drawPanels(pageIds);
+            more |= checkPanels(pageIds);
+        }
+        placeTexts(pageIds);
+    }
+
+    /** @return whether something was drawn */
+    private boolean drawPanels(Collection<String> pageIds) throws Exception {
+        String[] current = new String[1];
+        long[] seed = new long[1];
+        boolean[] drawn = new boolean[1];
+        draw(false, () -> {
+            ComicData data = store.load();
+            int waiting = 0;
+            ComicPage page = null;
+            ComicPanel panel = null;
+            for (ComicPage each : data.pages) {
+                for (ComicPanel candidate : pageIds.contains(each.id) ? each.panels : List.<ComicPanel>of()) {
+                    if (isToDraw(candidate)) {
+                        waiting++;
+                        if (panel == null && isReady(data, each, candidate, pageIds)) {
+                            page = each;
+                            panel = candidate;
+                        }
+                    }
+                }
+            }
+            if (panel == null) {
+                return null;
+            }
+            current[0] = panel.id;
+            seed[0] = panel.seed;
+            progress.doing(T.localized(DRAWING_A_PANEL).formatted(page.panels.indexOf(panel) + 1, page.title, waiting));
+            PanelOrder.Order order = panel.work == PanelWork.CHANGE ? PanelOrder.change(data, panel, drawing.references()) : null;
+            if (order == null) {
+                order = PanelOrder.draw(data, page, panel, orElse(data.style, orElse(settings.style, ComicPrompts.STYLE)), drawing.references());
+            }
+            boolean wide = PageLayout.wide(PageLayout.fitting(page.layout, page.panels.size())).get(page.panels.indexOf(panel));
+            List<byte[]> references = new ArrayList<>();
+            for (String uuid : order.references()) {
+                references.add(store.read(uuid));
+            }
+            return new Picture(order.prompt(), references, wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight, panel.seed);
+        }, (picture, error) -> {
+            String id = current[0];
+            if (picture == null) {
+                failed.add(id);
+                store.update(data -> onPanel(data, id, panel -> panel.error = error == null ? "?" : error));
+                progress.changed();
+                if (++failuresInARow >= FAILURES) {
+                    throw new IllegalStateException(error);
+                }
+                return;
+            }
+            failuresInARow = 0;
+            drawn[0] = true;
+            String uuid = store.store(picture);
+            store.update(data -> onPanel(data, id, panel -> {
+                panel.newPicture(uuid);
+                // another seed: the author ordered it again while it was drawn
+                if (panel.seed == seed[0]) {
+                    panel.work = checking ? PanelWork.CHECK : PanelWork.NOTHING;
+                }
+            }));
+            progress.changed();
+        });
+        return drawn[0];
+    }
+
+    private boolean isToDraw(ComicPanel panel) {
+        return (panel.work == PanelWork.DRAW || panel.work == PanelWork.CHANGE) && !failed.contains(panel.id);
+    }
+
+    /** With the strict order a panel waits until the ones of its place before it are finished. */
+    private boolean isReady(ComicData data, ComicPage page, ComicPanel panel, Collection<String> pageIds) {
+        if (!settings.strict || !checking || panel.work == PanelWork.CHANGE) {
+            return true;
+        }
+        Set<String> inRun = new HashSet<>();
+        data.pages.stream().filter(each -> pageIds.contains(each.id)).forEach(each -> each.panels.forEach(one -> inRun.add(one.id)));
+        return PanelOrder.before(data, page, panel).stream().noneMatch(earlier -> inRun.contains(earlier.id) && PanelOrder.samePlace(earlier, panel)
+                && earlier.work != PanelWork.NOTHING && !failed.contains(earlier.id));
+    }
+
+    /** @return whether something was checked */
+    private boolean checkPanels(Collection<String> pageIds) throws Exception {
+        List<String> todo = panels(pageIds, panel -> panel.work == PanelWork.CHECK && panel.picture != null && !failed.contains(panel.id));
+        if (!checking) {
+            if (!todo.isEmpty()) {
+                store.update(data -> todo.forEach(id -> onPanel(data, id, panel -> panel.work = PanelWork.NOTHING)));
+            }
+            return false;
+        }
+        for (int i = 0; i < todo.size() && !stop.getAsBoolean(); i++) {
+            String id = todo.get(i);
+            ComicData data = store.load();
+            ComicPanel panel = data.panel(id);
+            if (panel == null || panel.work != PanelWork.CHECK) {
+                continue;
+            }
+            progress.doing(T.localized(CHECKING_THE_PANELS).formatted(i + 1, todo.size()));
+            List<ComicCharacter> seen = panel.characters.stream().map(data::character).filter(character -> character != null && character.sheet != null).toList();
+            List<byte[]> pictures = pictures(seen);
+            pictures.add(store.read(panel.picture));
+            String checked = panel.picture;
+            try {
+                ComicAnswers.Check check = models.ask(Models.Job.CHECK, ComicPrompts.check(orElse(settings.checkPrompt, ComicPrompts.CHECK),
+                        seen.stream().map(character -> character.name.strip()).toList(), data, panel), pictures, ComicAnswers.Check.class);
+                store.update(current -> onPanel(current, id, target -> {
+                    // not when the author did something with it meanwhile
+                    if (target.work == PanelWork.CHECK && checked.equals(target.picture)) {
+                        judge(target, check, settings.rounds);
+                    }
+                }));
+            } catch (Exception e) {
+                if (stop.getAsBoolean()) {
+                    return false;
+                }
+                MangaGeneratorLog.get().warn("Checking a panel failed: {}", e.getMessage(), e);
+                failed.add(id);
+                store.update(current -> onPanel(current, id, target -> target.error = message(e)));
+            }
+            progress.changed();
+        }
+        return !todo.isEmpty();
+    }
+
+    /** What follows from a check: a detail is corrected in the picture once, everything else is drawn again, until the rounds are used up. */
+    static void judge(ComicPanel panel, ComicAnswers.Check check, int rounds) {
+        boolean corrected = panel.change != null;
+        panel.change = null;
+        panel.work = PanelWork.NOTHING;
+        panel.problems = new ArrayList<>(check.problems() == null || check.ok() ? List.of() : check.problems().stream().filter(text -> text != null && !text.isBlank()).toList());
+        panel.good = check.ok();
+        if (check.ok()) {
+            return;
+        }
+        if (panel.problems.isEmpty()) {
+            panel.problems.add(check.fix() == null || check.fix().isBlank() ? "?" : check.fix().strip());
+        }
+        if (panel.rounds >= rounds) {
+            return;
+        }
+        panel.rounds++;
+        if (check.mistake() == ComicAnswers.Mistake.DETAIL && !corrected && check.fix() != null && !check.fix().isBlank()) {
+            panel.work = PanelWork.CHANGE;
+            panel.change = check.fix().strip();
+        } else {
+            panel.work = PanelWork.DRAW;
+        }
+        panel.seed = newSeed();
+    }
+
+    private void placeTexts(Collection<String> pageIds) throws Exception {
+        List<String> todo = models.seesPictures(Models.Job.BUBBLES) ? panels(pageIds, panel -> panel.picture != null && !panel.isLettered()) : List.of();
+        for (int i = 0; i < todo.size() && !stop.getAsBoolean(); i++) {
+            String id = todo.get(i);
+            ComicData data = store.load();
+            ComicPanel panel = data.panel(id);
+            if (panel == null || panel.picture == null || panel.isLettered()) {
+                continue;
+            }
+            progress.doing(T.localized(PLACING_THE_TEXTS).formatted(i + 1, todo.size()));
+            try {
+                ComicAnswers.Bubbles bubbles = models.ask(Models.Job.BUBBLES, ComicPrompts.bubbles(data, panel), List.of(store.read(panel.picture)), ComicAnswers.Bubbles.class);
+                store.update(current -> onPanel(current, id, target -> {
+                    if (panel.picture.equals(target.picture)) {
+                        place(target, bubbles);
+                    }
+                }));
+            } catch (Exception e) {
+                if (stop.getAsBoolean()) {
+                    return;
+                }
+                // the page shows them at the top of the panel, where the author can move them
+                MangaGeneratorLog.get().warn("Placing the texts failed: {}", e.getMessage(), e);
+            }
+            progress.changed();
+        }
+    }
+
+    static void place(ComicPanel panel, ComicAnswers.Bubbles bubbles) {
+        if (bubbles.bubbles() == null) {
+            return;
+        }
+        for (int i = 0; i < Math.min(panel.texts.size(), bubbles.bubbles().size()); i++) {
+            ComicAnswers.Bubble bubble = bubbles.bubbles().get(i);
+            PanelText text = panel.texts.get(i);
+            text.x = Math.clamp(bubble.x(), 0, 1000);
+            text.y = Math.clamp(bubble.y(), 0, 1000);
+            boolean mouth = (text.kind == TextKind.SPEECH || text.kind == TextKind.THOUGHT) && (bubble.mouthX() > 0 || bubble.mouthY() > 0);
+            text.mouthX = mouth ? Math.clamp(bubble.mouthX(), 0, 1000) : null;
+            text.mouthY = mouth ? Math.clamp(bubble.mouthY(), 0, 1000) : null;
+        }
+    }
+
+    // --- helpers ---
+
+    private interface Next {
+        Picture get() throws Exception;
+    }
+
+    private interface Done {
+        void accept(byte[] picture, String error) throws Exception;
+    }
+
+    /** An error in a callback ends the batch and is thrown here, not through the code of the backend. */
+    private void draw(boolean sheets, Next next, Done done) throws Exception {
+        broken = null;
+        // the first is asked for here: without work the server is not started
+        drawing.draw(sheets, () -> {
+            if (broken != null || stop.getAsBoolean()) {
+                return null;
+            }
+            try {
+                return next.get();
+            } catch (Exception e) {
+                broken = e;
+                return null;
+            }
+        }, (picture, error) -> {
+            try {
+                done.accept(picture, error);
+            } catch (Exception e) {
+                broken = e;
+            }
+        });
+        if (broken != null) {
+            throw broken;
+        }
+    }
+
+    private List<byte[]> pictures(List<ComicCharacter> characters) throws Exception {
+        List<byte[]> pictures = new ArrayList<>();
+        for (ComicCharacter character : characters) {
+            pictures.add(store.read(character.sheet));
+        }
+        return pictures;
+    }
+
+    private List<String> panels(Collection<String> pageIds, Predicate<ComicPanel> which) throws Exception {
+        return store.load().pages.stream().filter(page -> pageIds.contains(page.id)).flatMap(page -> page.panels.stream()).filter(which).map(panel -> panel.id).toList();
+    }
+
+    private static void onPanel(ComicData data, String id, Consumer<ComicPanel> change) {
+        ComicPanel panel = data.panel(id);
+        if (panel != null) {
+            change.accept(panel);
+        }
+    }
+
+    private static String orElse(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private static String message(Exception e) {
+        return e.getMessage() == null ? e.toString() : e.getMessage();
+    }
+}

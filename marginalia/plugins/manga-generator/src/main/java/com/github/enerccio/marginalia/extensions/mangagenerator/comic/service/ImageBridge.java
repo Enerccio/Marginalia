@@ -1,0 +1,77 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
+
+import com.github.enerccio.llm.commons.domain.service.OsgiService;
+
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
+
+/**
+ * The way to the Image Generator, whose backends draw the pages. It is another bundle that can be missing, stopped or loaded later, so it is found among the loaded
+ * extensions at every call by the name of its class and called by reflection, with types of the JDK only.
+ */
+public class ImageBridge {
+
+    static final String EXTENSION = "com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorExtension";
+
+    /** A backend of the user; {@code references} is how many reference pictures it takes. */
+    public record Backend(String id, String name, int references) {
+    }
+
+    private final OsgiService osgiService;
+
+    public ImageBridge(OsgiService osgiService) {
+        this.osgiService = osgiService;
+    }
+
+    /** The backends of the current user, none without the Image Generator. */
+    @SuppressWarnings("unchecked")
+    public List<Backend> backends() throws Exception {
+        Object generator = generator();
+        if (generator == null) {
+            return List.of();
+        }
+        return ((List<Map<String, String>>) call(generator, "imageBackends", new Class<?>[0])).stream()
+                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")))).toList();
+    }
+
+    public Backend backend(String id) throws Exception {
+        return id == null ? null : backends().stream().filter(backend -> backend.id().equals(id)).findFirst().orElse(null);
+    }
+
+    /** Draws one picture after the other on the backend, see {@code ImageGeneratorExtension.drawImages}. Blocks. */
+    public void draw(String backend, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done, Consumer<String> waiting, BooleanSupplier stop) throws Exception {
+        Object generator = generator();
+        if (generator == null) {
+            throw new IllegalStateException(T.localized(THE_IMAGE_GENERATOR_IS_NEEDED));
+        }
+        Supplier<Map<String, Object>> images = () -> {
+            ComicRunner.Picture picture = next.get();
+            return picture == null ? null : Map.of("prompt", picture.prompt(), "seed", picture.seed(), "width", picture.width(), "height", picture.height(),
+                    "references", picture.references());
+        };
+        call(generator, "drawImages", new Class<?>[]{String.class, Supplier.class, BiConsumer.class, Consumer.class, BooleanSupplier.class}, backend, images, done,
+                waiting, stop);
+    }
+
+    private static Object call(Object generator, String name, Class<?>[] types, Object... arguments) throws Exception {
+        try {
+            return generator.getClass().getMethod(name, types).invoke(generator, arguments);
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException(T.localized(THE_IMAGE_GENERATOR_IS_NEEDED), e);
+        } catch (InvocationTargetException e) {
+            throw e.getCause() instanceof Exception cause ? cause : e;
+        }
+    }
+
+    private Object generator() {
+        return osgiService == null ? null : osgiService.getLoadedExtensions().stream().map(OsgiService.LoadedExtension::extension)
+                .filter(extension -> EXTENSION.equals(extension.getClass().getName())).findFirst().orElse(null);
+    }
+}

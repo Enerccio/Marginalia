@@ -249,6 +249,11 @@ The Real Language Translator has `ReallangTranslatorExtension.lineLanguages()` (
 `translateLines(Manuscript, String, List<Map<String, String>>, List<Map<String, String>>, BooleanSupplier, BiConsumer<Boolean, String>)`, one request that
 translates numbered lines with the book's model and glossary: lines are maps of JDK strings, the caller stops it with the `BooleanSupplier` and hears the
 reasoning and the answer as they come. The Audiobook calls them through its `RealLanguageBridge` and stores the answers itself; without the translator it leaves the feature out.
+The Image Generator has `ImageGeneratorExtension.imageBackends()` (the backends of the user as maps: `id`, `name`, `references`, how many reference pictures
+the workflow takes) and `drawImages(String backendId, Supplier<Map<String, Object>> next, BiConsumer<byte[], String> done, Consumer<String> waiting,
+BooleanSupplier stop)`: it blocks, draws what `next` gives (`prompt`, `negative`, `seed` as `Long`, `width` and `height` as `Integer`, `references` as
+`List<byte[]>`) until that is `null`, and gives `done` the image, or `null` and the error; the GPU lock is taken once for all, a gated server is asked
+before every image. It throws an `IllegalStateException` when the backend is gone. The Manga Generator draws its pages with it (`ImageBridge`).
 (The Name generator and the Name provider had `categories()`,
 `newFunctions()` and `functions()` for the bridges; they are gone, their suites are offered through `ToolService`.)
 

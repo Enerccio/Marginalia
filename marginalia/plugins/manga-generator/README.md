@@ -75,7 +75,27 @@ Each pass is its own kind of work for a server's prompt cache: the requests send
 
 ![The Tags view of a section](../../../manual/images/plugin-manga-tags.png)
 
+## Drawing pages
+
+**Draw pages** opens `comic/ui/ComicDialog`: the pages taken over from the scripts, planned by the model, drawn by the backends of the
+[Image Generator](../image-generator/README.md), checked by a model that reads images, and lettered in the browser. How to use it is in the
+user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package `comic`:
+
+- `logic`: `ScriptPages` (a script into pages), `PageLayout` (rows of one or two panels), `PanelOrder` (what the image model gets: it
+  knows no names, so `[Anna]` becomes *the person from image 1* with the fixed description; the references are the sheets, then the latest
+  panel of the same place that was not found wrong).
+- `service/ComicRunner`: the work, on a thread of its own, in batches of one kind (plans, drawings, checks, bubbles), stored after each
+  step. It knows only its interfaces `Models`, `Drawing` and `Store`, so `ComicRunnerTest` runs it without a server. A wrong detail is an
+  edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up.
+- `service/ComicService`: the settings and what the runner needs of the application; `ComicStore`: the pages in the attributes of the book, each change
+  applied to what is stored; `ImageBridge`: the Image Generator, by reflection.
+- `ui/ComicCanvas`: the script that draws the page, its bubbles and letters on a canvas, for the window and the PNG.
+
+`workflows/` has a ComfyUI workflow for the sheets (Krea 2) and one for the panels (Qwen Image Edit 2511). They name the model files only; the models have
+licences of their own.
+
 ## Storage
 
 The mangas are stored with the book (its attributes), so they are included in book backups and copies. The defaults and the
-last chosen model are stored in your user settings.
+last chosen model are stored in your user settings. The drawn pages, characters and places have a key of their own in the book
+(`….mangagenerator.comic`), their pictures are resources of the book; how pages are drawn is in the user settings under the same key.

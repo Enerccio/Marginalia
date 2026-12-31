@@ -17,6 +17,10 @@ import java.util.regex.Pattern;
  * <p>
  * Without a LoRA, every node with an input that is just {@code {{lora}}} (a LoRA loader) is taken out of the graph: what used its outputs
  * gets what went into it (output 0 the {@code model} input, output 1 the {@code clip} input).
+ * <p>
+ * {@code {{image1}}}, {@code {{image2}}}... are the names of the reference pictures of the request. Without a picture for a number, every node with an
+ * input that is just that placeholder (a LoadImage) is taken out, with the nodes that only prepare it (their {@code image}, {@code images} or
+ * {@code pixels} input came from it), and the inputs that used them are left out.
  */
 public final class WorkflowTemplate {
 
@@ -27,7 +31,11 @@ public final class WorkflowTemplate {
     private static final Pattern WHOLE_NUMBER = Pattern.compile("^\\s*\\{\\{\\s*(seed|width|height|lora_strength)\\s*}}\\s*$");
     private static final Pattern WHOLE_LORA = Pattern.compile("^\\s*\\{\\{\\s*lora\\s*}}\\s*$");
     private static final Pattern ANY_LORA = Pattern.compile("\\{\\{\\s*lora\\s*}}");
-    private static final Pattern TEXT = Pattern.compile("\\{\\{\\s*(prompt|negative|seed|width|height|lora|lora_strength)\\s*}}");
+    private static final Pattern TEXT = Pattern.compile("\\{\\{\\s*(prompt|negative|seed|width|height|lora|lora_strength|image[1-9])\\s*}}");
+    private static final Pattern WHOLE_IMAGE = Pattern.compile("^\\s*\\{\\{\\s*image([1-9])\\s*}}\\s*$");
+    private static final Pattern ANY_IMAGE = Pattern.compile("\\{\\{\\s*image([1-9])\\s*}}");
+    /** The inputs that make a node a step between a picture and what uses it. */
+    private static final Set<String> PICTURE_INPUTS = Set.of("image", "images", "pixels");
     /** The input that takes the place of an output of a bypassed LoRA loader, by the index of the output. */
     private static final List<String> PASS_THROUGH = List.of("model", "clip");
 
@@ -46,6 +54,16 @@ public final class WorkflowTemplate {
      * @throws BackendException when the workflow is not a JSON object, or a LoRA loader without a LoRA can't be taken out
      */
     public static JsonObject fill(String workflow, ImageRequest request) throws BackendException {
+        return fill(workflow, request, List.of());
+    }
+
+    /** How many reference pictures the workflow takes: the highest number of its {@code {{imageN}}}, 0 for none. */
+    public static int references(String workflow) {
+        return workflow == null ? 0 : ANY_IMAGE.matcher(workflow).results().mapToInt(m -> Integer.parseInt(m.group(1))).max().orElse(0);
+    }
+
+    /** @param pictures the names of the uploaded reference pictures, in order */
+    public static JsonObject fill(String workflow, ImageRequest request, List<String> pictures) throws BackendException {
         if (workflow == null || workflow.isBlank()) {
             throw new BackendException("The backend has no workflow");
         }
@@ -66,13 +84,53 @@ public final class WorkflowTemplate {
         }
         // some tools export {"prompt": {...}}
         JsonObject root = parsed.getAsJsonObject();
-        if (root.has("prompt") && root.get("prompt").isJsonObject()) {
+        if (root.has("prompt") && root.get("prompt").isJsonObject() && !root.getAsJsonObject("prompt").has("class_type")) {
             root = root.getAsJsonObject("prompt");
         }
         if (!request.hasLora()) {
             root = bypassLoras(root);
         }
-        return (JsonObject) walk(root, request, numbers);
+        if (pictures.size() > references(workflow)) {
+            throw new BackendException("The workflow takes " + references(workflow) + " reference pictures ({{image1}}...), not " + pictures.size());
+        }
+        return (JsonObject) walk(withoutMissingPictures(root, pictures.size()), request, numbers, pictures);
+    }
+
+    // --- fewer pictures than places for them ---
+
+    private static JsonObject withoutMissingPictures(JsonObject root, int pictures) {
+        Set<String> gone = new HashSet<>();
+        boolean more = true;
+        while (more) {
+            more = false;
+            for (Map.Entry<String, JsonElement> node : root.entrySet()) {
+                JsonObject inputs = inputs(node.getValue());
+                if (inputs != null && inputs.entrySet().stream().anyMatch(input -> isMissingPicture(input.getValue(), pictures)
+                        || PICTURE_INPUTS.contains(input.getKey()) && isLink(input.getValue()) && gone.contains(linkNode(input.getValue())))) {
+                    more |= gone.add(node.getKey());
+                }
+            }
+        }
+        if (gone.isEmpty()) {
+            return root;
+        }
+        JsonObject result = root.deepCopy();
+        gone.forEach(result::remove);
+        for (Map.Entry<String, JsonElement> node : result.entrySet()) {
+            JsonObject inputs = inputs(node.getValue());
+            if (inputs != null) {
+                inputs.entrySet().removeIf(input -> isLink(input.getValue()) && gone.contains(linkNode(input.getValue())));
+            }
+        }
+        return result;
+    }
+
+    private static boolean isMissingPicture(JsonElement value, int pictures) {
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
+            return false;
+        }
+        Matcher matcher = WHOLE_IMAGE.matcher(value.getAsString());
+        return matcher.matches() && Integer.parseInt(matcher.group(1)) > pictures;
     }
 
     // --- no LoRA: the loaders leave the graph ---
@@ -154,18 +212,18 @@ public final class WorkflowTemplate {
 
     // --- the placeholders ---
 
-    private static JsonElement walk(JsonElement element, ImageRequest request, Map<String, Number> numbers) {
+    private static JsonElement walk(JsonElement element, ImageRequest request, Map<String, Number> numbers, List<String> pictures) {
         if (element.isJsonObject()) {
             JsonObject result = new JsonObject();
             for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
-                result.add(entry.getKey(), walk(entry.getValue(), request, numbers));
+                result.add(entry.getKey(), walk(entry.getValue(), request, numbers, pictures));
             }
             return result;
         }
         if (element.isJsonArray()) {
             JsonArray result = new JsonArray();
             for (JsonElement item : element.getAsJsonArray()) {
-                result.add(walk(item, request, numbers));
+                result.add(walk(item, request, numbers, pictures));
             }
             return result;
         }
@@ -180,7 +238,11 @@ public final class WorkflowTemplate {
                 case "prompt" -> request.prompt();
                 case "negative" -> request.negative() == null ? "" : request.negative();
                 case "lora" -> request.hasLora() ? request.lora().strip() : "";
-                default -> String.valueOf(numbers.get(m.group(1)));
+                case "seed", "width", "height", "lora_strength" -> String.valueOf(numbers.get(m.group(1)));
+                default -> {
+                    int number = Integer.parseInt(m.group(1).substring("image".length()));
+                    yield number <= pictures.size() ? pictures.get(number - 1) : "";
+                }
             })));
         }
         return element;

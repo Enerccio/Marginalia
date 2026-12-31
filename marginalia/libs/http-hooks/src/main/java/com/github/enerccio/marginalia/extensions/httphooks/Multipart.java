@@ -1,4 +1,4 @@
-package com.github.enerccio.marginalia.extensions.audiobook.service;
+package com.github.enerccio.marginalia.extensions.httphooks;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;

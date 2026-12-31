@@ -1,0 +1,69 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** A panel of a drawn page: what was ordered, the picture and what the check said. */
+public class ComicPanel {
+
+    public String id = UUID.randomUUID().toString();
+    /** The name of a place of the book, blank for none. */
+    public String place = "";
+    /** The names of the characters that are seen, the most important first. */
+    public List<String> characters = new ArrayList<>();
+    /** What is seen, with the names of the characters in square brackets. */
+    public String prompt = "";
+    public List<PanelText> texts = new ArrayList<>();
+
+    public PanelWork work = PanelWork.DRAW;
+    /** The change of {@link PanelWork#CHANGE}, one instruction for the image editor. */
+    public String change;
+    public long seed;
+    /** The image resource, null until it is drawn. */
+    public String picture;
+    /** The picture before the last one, to go back to. */
+    public String previous;
+    /** What is wrong with the picture; empty when it is good or was not checked. */
+    public List<String> problems = new ArrayList<>();
+    /** The check passed, or the author accepted it. */
+    public boolean good;
+    /** How often the picture was made again because of a check. */
+    public int rounds;
+    /** Why the last work failed, null when it did not. */
+    public String error;
+
+    /** Whether the check (or the author) found the picture wrong. */
+    public boolean isBad() {
+        return picture != null && !good && !problems.isEmpty();
+    }
+
+    /** Whether the texts have their places on the picture. */
+    public boolean isLettered() {
+        return texts.stream().allMatch(text -> text.x != null && text.y != null);
+    }
+
+    /** The picture is another one now: the bubbles have to be placed again. */
+    public void newPicture(String uuid) {
+        previous = picture;
+        picture = uuid;
+        problems = new ArrayList<>();
+        good = false;
+        error = null;
+        unplaceTexts();
+    }
+
+    public void unplaceTexts() {
+        texts.forEach(text -> text.x = text.y = text.mouthX = text.mouthY = null);
+    }
+
+    /** The author wants another picture of the same order. */
+    public void redraw(long newSeed) {
+        work = PanelWork.DRAW;
+        change = null;
+        seed = newSeed;
+        rounds = 0;
+        good = false;
+        error = null;
+    }
+}

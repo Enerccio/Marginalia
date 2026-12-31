@@ -12,6 +12,9 @@ import com.github.enerccio.llm.commons.domain.service.NotificationService;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicSettings;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ImageBridge;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaDialog;
@@ -32,7 +35,7 @@ import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGene
 
 /**
  * Adds <i>Manga Generator</i> to the settings menu of the story: a large window that turns the parts of the story into a manga
- * script and the image tags of it.
+ * script and the image tags of it, and draws the pages of the script.
  */
 @Configurable
 public class MangaGeneratorExtension implements ApplicationExtension, ExtensionHasCss {
@@ -63,18 +66,25 @@ public class MangaGeneratorExtension implements ApplicationExtension, ExtensionH
 
     private static final String SETTINGS_PANEL_KEY = MangaSettings.KEY + ".settingsPanel";
 
+    /** The source of the notification that the drawing of pages is over. */
+    public static final String NOTIFY_PAGES = MangaSettings.KEY + ".pages";
+
     private final MangaService mangaService = new MangaService();
+    private ComicService comicService;
 
     @Override
     public void onExtensionLoad(Bundle bundle, OsgiService parentService, ExtensionService extensionService) {
         MangaGeneratorLog.install(parentService.createLogger(bundle));
-        // the model chosen for the extension, when the user replaces it by another one
+        comicService = new ComicService(mangaService, new ImageBridge(parentService));
+        // the models chosen for the extension, when the user replaces one by another one
         modelReplacers.register(bundle.getSymbolicName(), new ModelReplacers.Replacer(bundle.getSymbolicName(), () -> T.localized(MANGA_GENERATOR),
                 replacement -> modelReferences.replace(replacement,
-                        new ModelReferenceService.Places(Set.of(MangaSettings.KEY), Set.of("selectedAiId")))));
+                        new ModelReferenceService.Places(Set.of(MangaSettings.KEY, ComicSettings.KEY),
+                                Set.of("selectedAiId", "planAiId", "checkAiId")))));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_SCRIPT, () -> T.localized(MANGA_GENERATOR_WRITE_A_SCRIPT), true));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_TAGS, () -> T.localized(MANGA_GENERATOR_WRITE_THE_IMAGE_TAGS), true));
         notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_TRANSLATION, () -> T.localized(MANGA_GENERATOR_TRANSLATE_A_SCRIPT), true));
+        notificationService.register(bundle.getSymbolicName(), new NotificationService.Source(NOTIFY_PAGES, () -> T.localized(MANGA_GENERATOR_DRAW_PAGES), true));
         // the story editor loads other books into the same instance, so the book is read when the item is chosen
         menuRegistry.register(bundle.getSymbolicName(),
                 StoryMenuItem.tools(MENU_ITEM_KEY, l -> T.localized(MANGA_GENERATOR), story -> open(story.getCurrentManuscript()))
@@ -91,7 +101,7 @@ public class MangaGeneratorExtension implements ApplicationExtension, ExtensionH
             Notification.warning(T.localized(OPEN_A_BOOK_FIRST));
             return;
         }
-        new MangaDialog(manuscript, mangaService).open();
+        new MangaDialog(manuscript, mangaService, comicService).open();
     }
 
     @Override

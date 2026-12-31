@@ -67,7 +67,7 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
     public static final String REMOVE_THE_KEY = "Remove the key";
     public static final String MODEL = "Model";
     public static final String WORKFLOW = "Workflow";
-    public static final String API_FORMAT_WORKFLOW = "Workflow of ComfyUI saved with Save (API Format), with {{prompt}}, {{negative}}, {{seed}}, {{width}} and {{height}} where they go; {{lora}} and {{lora_strength}} in a LoRA loader let you choose the LoRA in the window";
+    public static final String API_FORMAT_WORKFLOW = "Workflow of ComfyUI saved with Save (API Format), with {{prompt}}, {{negative}}, {{seed}}, {{width}} and {{height}} where they go; {{lora}} and {{lora_strength}} in a LoRA loader let you choose the LoRA in the window; {{image1}}, {{image2}}... in Load Image nodes take reference pictures";
     public static final String THE_SERVER_IS_LOCAL = "The server is on this machine or on my network";
     public static final String ALLOWS_ADDRESSES_OF_THE_LOCAL_NETWORK = "Allows the addresses of the local network; leave it off for a server in the cloud";
     public static final String TIMEOUT_SECONDS = "Timeout (s)";
@@ -108,6 +108,13 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
     public static final String REQUESTS_MADE_AROUND_EACH_IMAGE = "Requests made before and after each image, one after the other, for example to start or stop a container. Freeing the GPU for the language model is the job of the GPU lock. None does nothing.";
     public static final String GPU_LOCK_HELP = "The GPU lock the administrator set up for the GPU of this server: every image waits for its turn on the GPU, and the lock's steps load the server first (freeing the language model or another server when needed). Empty: no lock.";
     public static final String KEY_OF_THE_REQUESTS_HELP = "Sent as Authorization: Bearer with every request before and after the images that has no Authorization header of its own (a proxy such as LiteLLM wants it), stored encrypted and never shown again. Empty: the api key above is used.";
+    public static final String GATE_OF_THE_SERVER = "Gate of the server";
+    public static final String GATE_HELP = "The address of a program that takes the GPU and starts ComfyUI when asked (/_gpu/start, /_gpu/status). It is asked before every image, and the GPU lock above is not used then. Empty: the server runs by itself.";
+    public static final String ORIGIN_FOR_THE_GATE = "Origin header for the gate";
+    public static final String ORIGIN_HELP = "Sent as the header Origin, for a gate that wants one. Empty: not sent.";
+    public static final String WAITING_FOR_THE_GPU = "Waiting for the GPU, now used by: %s";
+    public static final String STARTING_THE_IMAGE_SERVER = "Starting the image server";
+    public static final String THE_IMAGE_BACKEND_IS_GONE = "The image backend is not in your settings any more";
 
     @Override
     protected void loadKeys() {
@@ -447,13 +454,13 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
         ko(WORKFLOW, "워크플로");
         it(WORKFLOW, "Workflow");
 
-        ja(API_FORMAT_WORKFLOW, "ComfyUI の Save (API Format) で保存したワークフロー。{{prompt}}、{{negative}}、{{seed}}、{{width}}、{{height}} を入れる場所に書きます。LoRA ローダーに {{lora}} と {{lora_strength}} を書くと、ウィンドウで LoRA を選べます");
-        zh(API_FORMAT_WORKFLOW, "用 ComfyUI 的 Save (API Format) 保存的工作流，在相应位置写入 {{prompt}}、{{negative}}、{{seed}}、{{width}} 和 {{height}}；在 LoRA 加载器中写入 {{lora}} 和 {{lora_strength}}，即可在窗口中选择 LoRA");
-        fr(API_FORMAT_WORKFLOW, "Workflow ComfyUI enregistré avec Save (API Format), avec {{prompt}}, {{negative}}, {{seed}}, {{width}} et {{height}} aux bons endroits ; {{lora}} et {{lora_strength}} dans un chargeur de LoRA permettent de choisir la LoRA dans la fenêtre");
-        es(API_FORMAT_WORKFLOW, "Flujo de trabajo de ComfyUI guardado con Save (API Format), con {{prompt}}, {{negative}}, {{seed}}, {{width}} y {{height}} donde corresponda; {{lora}} y {{lora_strength}} en un cargador de LoRA permiten elegir la LoRA en la ventana");
-        de(API_FORMAT_WORKFLOW, "Workflow von ComfyUI, gespeichert mit „Save (API Format)“, mit {{prompt}}, {{negative}}, {{seed}}, {{width}} und {{height}} an den passenden Stellen; {{lora}} und {{lora_strength}} in einem LoRA-Loader machen die LoRA im Fenster wählbar");
-        ko(API_FORMAT_WORKFLOW, "저장(API 형식)으로 저장한 ComfyUI 워크플로로, {{prompt}}, {{negative}}, {{seed}}, {{width}}, {{height}}가 들어갈 위치에 지정합니다. LoRA 로더에 {{lora}}와 {{lora_strength}}를 지정하면 창에서 LoRA를 선택할 수 있습니다");
-        it(API_FORMAT_WORKFLOW, "Workflow di ComfyUI salvato con Save (API Format), con {{prompt}}, {{negative}}, {{seed}}, {{width}} e {{height}} dove vanno; {{lora}} e {{lora_strength}} in un caricatore di LoRA permettono di scegliere la LoRA nella finestra");
+        ja(API_FORMAT_WORKFLOW, "ComfyUI の Save (API Format) で保存したワークフロー。{{prompt}}、{{negative}}、{{seed}}、{{width}}、{{height}} を入れる場所に書きます。LoRA ローダーに {{lora}} と {{lora_strength}} を書くと、ウィンドウで LoRA を選べます。画像読み込みノードの {{image1}}、{{image2}}... は参照画像を受け取ります");
+        zh(API_FORMAT_WORKFLOW, "用 ComfyUI 的 Save (API Format) 保存的工作流，在相应位置写入 {{prompt}}、{{negative}}、{{seed}}、{{width}} 和 {{height}}；在 LoRA 加载器中写入 {{lora}} 和 {{lora_strength}}，即可在窗口中选择 LoRA；加载图像节点中的 {{image1}}、{{image2}}... 接收参考图片");
+        fr(API_FORMAT_WORKFLOW, "Workflow ComfyUI enregistré avec Save (API Format), avec {{prompt}}, {{negative}}, {{seed}}, {{width}} et {{height}} aux bons endroits ; {{lora}} et {{lora_strength}} dans un chargeur de LoRA permettent de choisir la LoRA dans la fenêtre ; {{image1}}, {{image2}}... dans des nœuds Load Image reçoivent les images de référence");
+        es(API_FORMAT_WORKFLOW, "Flujo de trabajo de ComfyUI guardado con Save (API Format), con {{prompt}}, {{negative}}, {{seed}}, {{width}} y {{height}} donde corresponda; {{lora}} y {{lora_strength}} en un cargador de LoRA permiten elegir la LoRA en la ventana; {{image1}}, {{image2}}... en nodos Load Image reciben las imágenes de referencia");
+        de(API_FORMAT_WORKFLOW, "Workflow von ComfyUI, gespeichert mit „Save (API Format)“, mit {{prompt}}, {{negative}}, {{seed}}, {{width}} und {{height}} an den passenden Stellen; {{lora}} und {{lora_strength}} in einem LoRA-Loader machen die LoRA im Fenster wählbar; {{image1}}, {{image2}}... in Load-Image-Knoten nehmen Referenzbilder auf");
+        ko(API_FORMAT_WORKFLOW, "저장(API 형식)으로 저장한 ComfyUI 워크플로로, {{prompt}}, {{negative}}, {{seed}}, {{width}}, {{height}}가 들어갈 위치에 지정합니다. LoRA 로더에 {{lora}}와 {{lora_strength}}를 지정하면 창에서 LoRA를 선택할 수 있습니다. 이미지 불러오기 노드의 {{image1}}, {{image2}}...는 참조 이미지를 받습니다");
+        it(API_FORMAT_WORKFLOW, "Workflow di ComfyUI salvato con Save (API Format), con {{prompt}}, {{negative}}, {{seed}}, {{width}} e {{height}} dove vanno; {{lora}} e {{lora_strength}} in un caricatore di LoRA permettono di scegliere la LoRA nella finestra; {{image1}}, {{image2}}... in nodi Load Image ricevono le immagini di riferimento");
 
         ja(THE_SERVER_IS_LOCAL, "サーバーはこのマシンまたはローカルネットワークにあります");
         zh(THE_SERVER_IS_LOCAL, "服务器在本机或我的网络中");
@@ -761,5 +768,61 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
         de(GPU_LOCK_HELP, "Die GPU-Sperre, die der Administrator für die GPU dieses Servers eingerichtet hat: Jedes Bild wartet, bis es an der Reihe ist, und die Schritte der Sperre laden zuerst den Server (und geben bei Bedarf das Sprachmodell oder einen anderen Server frei). Leer: keine Sperre.");
         ko(GPU_LOCK_HELP, "관리자가 이 서버의 GPU에 설정한 GPU 잠금입니다. 각 이미지는 GPU 차례를 기다리고, 잠금의 단계가 먼저 서버를 로드합니다(필요하면 언어 모델이나 다른 서버를 해제합니다). 비워 두면 잠금 없음.");
         it(GPU_LOCK_HELP, "Il blocco GPU che l'amministratore ha configurato per la GPU di questo server: ogni immagine attende il suo turno sulla GPU e i passi del blocco caricano prima il server (liberando il modello linguistico o un altro server se serve). Vuoto: nessun blocco.");
+
+        ja(GATE_OF_THE_SERVER, "サーバーのゲート");
+        zh(GATE_OF_THE_SERVER, "服务器的闸门");
+        fr(GATE_OF_THE_SERVER, "Portail du serveur");
+        es(GATE_OF_THE_SERVER, "Puerta del servidor");
+        de(GATE_OF_THE_SERVER, "Gate des Servers");
+        ko(GATE_OF_THE_SERVER, "서버 게이트");
+        it(GATE_OF_THE_SERVER, "Gate del server");
+
+        ja(GATE_HELP, "GPU を確保し、求めに応じて ComfyUI を起動するプログラムのアドレス (/_gpu/start、/_gpu/status)。画像ごとに事前に確認し、その場合は上の GPU ロックを使いません。空: サーバーは自分で動いています。");
+        zh(GATE_HELP, "按请求占用 GPU 并启动 ComfyUI 的程序的地址（/_gpu/start、/_gpu/status）。每张图像之前都会询问它，此时不使用上面的 GPU 锁。留空：服务器自行运行。");
+        fr(GATE_HELP, "L'adresse d'un programme qui prend le GPU et démarre ComfyUI à la demande (/_gpu/start, /_gpu/status). Il est interrogé avant chaque image, et le verrou GPU ci-dessus n'est alors pas utilisé. Vide : le serveur tourne tout seul.");
+        es(GATE_HELP, "La dirección de un programa que toma la GPU y arranca ComfyUI cuando se le pide (/_gpu/start, /_gpu/status). Se le pregunta antes de cada imagen, y entonces no se usa el bloqueo de GPU de arriba. Vacío: el servidor funciona por sí mismo.");
+        de(GATE_HELP, "Die Adresse eines Programms, das die GPU nimmt und ComfyUI auf Anfrage startet (/_gpu/start, /_gpu/status). Es wird vor jedem Bild gefragt, und die GPU-Sperre oben wird dann nicht verwendet. Leer: Der Server läuft von selbst.");
+        ko(GATE_HELP, "GPU를 확보하고 요청하면 ComfyUI를 시작하는 프로그램의 주소(/_gpu/start, /_gpu/status). 이미지마다 먼저 확인하며, 이때 위의 GPU 잠금은 사용하지 않습니다. 비워 두면 서버가 스스로 실행됩니다.");
+        it(GATE_HELP, "L'indirizzo di un programma che prende la GPU e avvia ComfyUI su richiesta (/_gpu/start, /_gpu/status). Viene interrogato prima di ogni immagine, e il blocco GPU qui sopra allora non si usa. Vuoto: il server funziona da solo.");
+
+        ja(ORIGIN_FOR_THE_GATE, "ゲート用の Origin ヘッダー");
+        zh(ORIGIN_FOR_THE_GATE, "闸门的 Origin 标头");
+        fr(ORIGIN_FOR_THE_GATE, "En-tête Origin pour le portail");
+        es(ORIGIN_FOR_THE_GATE, "Cabecera Origin para la puerta");
+        de(ORIGIN_FOR_THE_GATE, "Origin-Header für das Gate");
+        ko(ORIGIN_FOR_THE_GATE, "게이트용 Origin 헤더");
+        it(ORIGIN_FOR_THE_GATE, "Intestazione Origin per il gate");
+
+        ja(ORIGIN_HELP, "ゲートが必要とする場合に Origin ヘッダーとして送ります。空: 送りません。");
+        zh(ORIGIN_HELP, "作为 Origin 标头发送，用于需要它的闸门。留空：不发送。");
+        fr(ORIGIN_HELP, "Envoyé comme en-tête Origin, pour un portail qui en veut un. Vide : pas envoyé.");
+        es(ORIGIN_HELP, "Se envía como cabecera Origin, para una puerta que la pida. Vacío: no se envía.");
+        de(ORIGIN_HELP, "Wird als Header Origin gesendet, für ein Gate, das einen verlangt. Leer: wird nicht gesendet.");
+        ko(ORIGIN_HELP, "Origin 헤더를 요구하는 게이트에 보냅니다. 비워 두면 보내지 않습니다.");
+        it(ORIGIN_HELP, "Inviata come intestazione Origin, per un gate che la richiede. Vuoto: non inviata.");
+
+        ja(WAITING_FOR_THE_GPU, "GPU を待っています。現在の使用者: %s");
+        zh(WAITING_FOR_THE_GPU, "正在等待 GPU，当前使用者：%s");
+        fr(WAITING_FOR_THE_GPU, "En attente du GPU, utilisé par : %s");
+        es(WAITING_FOR_THE_GPU, "Esperando la GPU, ahora la usa: %s");
+        de(WAITING_FOR_THE_GPU, "Warten auf die GPU, belegt von: %s");
+        ko(WAITING_FOR_THE_GPU, "GPU를 기다리는 중, 현재 사용: %s");
+        it(WAITING_FOR_THE_GPU, "In attesa della GPU, ora usata da: %s");
+
+        ja(STARTING_THE_IMAGE_SERVER, "画像サーバーを起動しています");
+        zh(STARTING_THE_IMAGE_SERVER, "正在启动图像服务器");
+        fr(STARTING_THE_IMAGE_SERVER, "Démarrage du serveur d'images");
+        es(STARTING_THE_IMAGE_SERVER, "Arrancando el servidor de imágenes");
+        de(STARTING_THE_IMAGE_SERVER, "Bildserver wird gestartet");
+        ko(STARTING_THE_IMAGE_SERVER, "이미지 서버를 시작하는 중");
+        it(STARTING_THE_IMAGE_SERVER, "Avvio del server di immagini");
+
+        ja(THE_IMAGE_BACKEND_IS_GONE, "画像バックエンドが設定にありません");
+        zh(THE_IMAGE_BACKEND_IS_GONE, "图像后端已不在你的设置中");
+        fr(THE_IMAGE_BACKEND_IS_GONE, "Le backend d'images n'est plus dans vos paramètres");
+        es(THE_IMAGE_BACKEND_IS_GONE, "El backend de imágenes ya no está en tu configuración");
+        de(THE_IMAGE_BACKEND_IS_GONE, "Das Bild-Backend ist nicht mehr in deinen Einstellungen");
+        ko(THE_IMAGE_BACKEND_IS_GONE, "이미지 백엔드가 설정에 더 이상 없습니다");
+        it(THE_IMAGE_BACKEND_IS_GONE, "Il backend di immagini non è più nelle tue impostazioni");
     }
 }

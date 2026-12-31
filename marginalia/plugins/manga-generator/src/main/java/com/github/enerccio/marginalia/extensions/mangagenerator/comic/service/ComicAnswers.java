@@ -1,0 +1,77 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.github.enerccio.llm.commons.domain.traits.LLMField;
+import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.TextKind;
+
+import java.util.List;
+
+/** The forms of the answers of the models. */
+public final class ComicAnswers {
+
+    private ComicAnswers() {
+    }
+
+    @JsonPropertyOrder({"places", "panels"})
+    @LLMSchema(description = "The plan of a comic page")
+    public record Plan(@LLMField(description = "Every place the panels show") List<Place> places,
+                       @LLMField(description = "The panels in the order they are read", minItems = 1) List<Panel> panels) {
+    }
+
+    @JsonPropertyOrder({"name", "look"})
+    @LLMSchema(description = "A place with its light")
+    public record Place(@LLMField(description = "A short name, the same for every panel there", minLength = 1) String name,
+                        @LLMField(description = "How it looks and how it is lit, one or two sentences") String look) {
+    }
+
+    @JsonPropertyOrder({"place", "characters", "prompt", "texts"})
+    @LLMSchema(description = "A panel")
+    public record Panel(@LLMField(description = "The name of the place") String place,
+                        @LLMField(description = "The names of the characters that are seen, the most important first") List<String> characters,
+                        @LLMField(description = "What is seen, in English, names in square brackets", minLength = 1) String prompt,
+                        @LLMField(description = "The texts on the panel, empty for none") List<Text> texts) {
+    }
+
+    @JsonPropertyOrder({"kind", "speaker", "text"})
+    @LLMSchema(description = "A text")
+    public record Text(@LLMField(description = "How it is lettered") TextKind kind,
+                       @LLMField(description = "Who says or thinks it, empty for a caption or a sound") String speaker,
+                       @LLMField(description = "The words") String text) {
+    }
+
+    /** What kind of mistake it is: a detail is corrected in the picture, anything else is drawn again. */
+    public enum Mistake {
+        NONE, DETAIL, POSE
+    }
+
+    @JsonPropertyOrder({"problems", "ok", "mistake", "fix"})
+    @LLMSchema(description = "What the check of a drawing found")
+    public record Check(@LLMField(description = "Only real mistakes, one short sentence each; empty when there is none") List<String> problems,
+                        @LLMField(description = "Whether the drawing can be printed") boolean ok,
+                        @LLMField(description = "NONE, DETAIL (a thing, a colour, an accessory) or POSE (hands, posture, who is where, limbs, the wrong people)") Mistake mistake,
+                        @LLMField(description = "One instruction to the image editor, what to change; empty when it is good") String fix) {
+    }
+
+    @LLMSchema(description = "Where the texts go")
+    public record Bubbles(@LLMField(description = "One for every text, in their order") List<Bubble> bubbles) {
+    }
+
+    @JsonPropertyOrder({"x", "y", "mouthX", "mouthY"})
+    @LLMSchema(description = "The place of a text, coordinates from 0 to 1000")
+    public record Bubble(@LLMField(description = "The centre of the bubble, from the left", minimum = 0, maximum = 1000) int x,
+                         @LLMField(description = "The centre of the bubble, from the top", minimum = 0, maximum = 1000) int y,
+                         @LLMField(description = "The mouth of the speaker, from the left; 0 when it is not seen", minimum = 0, maximum = 1000) int mouthX,
+                         @LLMField(description = "The mouth of the speaker, from the top; 0 when it is not seen", minimum = 0, maximum = 1000) int mouthY) {
+    }
+
+    @LLMSchema(description = "The characters of the script")
+    public record Cast(@LLMField(description = "The characters that are missing in the list, empty when none is") List<Person> characters) {
+    }
+
+    @JsonPropertyOrder({"name", "look"})
+    @LLMSchema(description = "A character")
+    public record Person(@LLMField(description = "The name as the script writes it", minLength = 1) String name,
+                         @LLMField(description = "How the character always looks, in English, without the name") String look) {
+    }
+}

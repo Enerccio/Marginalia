@@ -17,6 +17,14 @@ public final class MangaStyles {
     public static final String OUTPUT = "manga-output";
     public static final String EMPTY = "manga-empty";
 
+    public static final String PANE = "manga-pane";
+    public static final String MARK = "manga-mark";
+    public static final String GOOD = "manga-good";
+    public static final String PICTURE = "manga-picture";
+    public static final String LARGE = "manga-large";
+    public static final String PAGE = "manga-page";
+    public static final String HIDDEN = "manga-hidden";
+
     private static final String RESOURCE = "/manga.css";
 
     private static volatile String css;

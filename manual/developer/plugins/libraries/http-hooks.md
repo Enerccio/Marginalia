@@ -26,6 +26,11 @@ verified: ab4dcd26d
 
 The client speaks **HTTP/1.1 only**. The JDK client otherwise offers an upgrade to HTTP/2 on a plain connection (`Upgrade: h2c`), and an ASGI server (uvicorn with httptools: LiteLLM, FastAPI servers such as Chatterbox-TTS-Server) then takes the body of a POST for upgrade data and hands the application an empty request (a 422 "field required"); the JDK's own test server tolerates the header, so only a real server shows it.
 
+## An upload: `Multipart`
+
+`new Multipart().file(name, fileName, type, bytes).field(name, value)` builds a `multipart/form-data` body: `body()` and `contentType()` go into the
+request. The Audiobook uploads voices with it, the Image Generator reference pictures.
+
 ## The job log: `JobCalls`
 
 `JobCalls.track(type, autoKind, baseUrl, model, work)` runs the one operation that is the *work* (a speech made, an image generated: not the

@@ -38,6 +38,9 @@ public class OpenAiImagesBackend implements ImageBackend {
     }
 
     private byte[] draw(ImageRequest request, Cancel cancel) throws BackendException {
+        if (!request.references().isEmpty()) {
+            throw new BackendException("Reference pictures need a ComfyUI backend with {{image1}} in its workflow");
+        }
         JsonObject body = new JsonObject();
         if (StringUtils.isNotBlank(config.getModel())) {
             body.addProperty("model", config.getModel());

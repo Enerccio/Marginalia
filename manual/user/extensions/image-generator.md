@@ -23,11 +23,12 @@ spoken by stable-diffusion.cpp, LiteLLM and many hosted services).
 | Api key | Sent as a bearer token to the image server. It is stored encrypted and not shown again; type a new one to replace it, or **Remove the key**. |
 | Key of the requests around the images | Sent as `Authorization: Bearer` with every request [before and after the images](#one-gpu-for-the-model-and-the-images) that has no `Authorization` header of its own, for example the key of a LiteLLM proxy. Stored encrypted. Empty: the api key is used. |
 | Model | OpenAI images API only: the `model` of the request. |
-| Workflow | ComfyUI only: a workflow saved in ComfyUI with **Save (API Format)**. Write `{{prompt}}`, `{{negative}}`, `{{seed}}`, `{{width}}` and `{{height}}` where they go, and `{{lora}}` / `{{lora_strength}}` in a LoRA loader to [choose the LoRA in the window](#choosing-a-lora). |
+| Workflow | ComfyUI only: a workflow saved in ComfyUI with **Save (API Format)**. Write `{{prompt}}`, `{{negative}}`, `{{seed}}`, `{{width}}` and `{{height}}` where they go, and `{{lora}}` / `{{lora_strength}}` in a LoRA loader to [choose the LoRA in the window](#choosing-a-lora). `{{image1}}`, `{{image2}}`... take [reference pictures](#reference-pictures). |
 | The server is on this machine or on my network | Allows addresses of the local network. Leave it off for a server in the cloud: it then cannot be made to call your own machine. |
 | Width, Height | What the window starts with (you can change them there for one image). |
 | Prompt form | How the language model writes the prompt for this backend, to suit its image model: **Tags** (short comma separated phrases, for SDXL, Pony, Illustrious), **Descriptive sentences** (a paragraph, for Flux, Krea, Qwen-Image, Z-Image) or **Free text**, your own instruction for the prompt writer (it starts from the one that was chosen). A backend made before this setting existed writes tags, or uses the instruction you had set then as its free text. The built-in instructions are in your [prompt language](../account.md#prompt-language) and ask for the image prompt in English, which image models read best. |
 | Timeout | How long to wait for one image. |
+| Gate of the server, Origin header for the gate | ComfyUI only: a [gate](#a-gate-that-starts-comfyui) in front of a ComfyUI that shares its GPU. Empty for none. |
 | GPU lock | The [GPU lock](../administration/gpus.md) of the GPU the server runs on, when it shares it with the language model or other servers; see [One GPU](#one-gpu-for-the-model-and-the-images). Shown only when the administrator set up GPU locks. |
 
 ![A backend in the settings](../../images/plugin-imagegenerator-settings.png)
@@ -73,6 +74,26 @@ The open part shows the new image under its text at once.
 The window remembers what you used for each part: the details, style, negative prompt, prompt and size are kept with the part when the
 prompt has been written and when you generate, and the next time you open the window on that part it starts with them. A part you never
 made an image for starts with the book's style and negative prompt.
+
+## Reference pictures
+
+A workflow of an editing model (Qwen Image Edit, Flux Kontext) can take pictures to draw after. Write `{{image1}}` as the `image` of the first
+*Load Image* node, `{{image2}}` as that of the second one, up to `{{image9}}`. The pictures are uploaded to ComfyUI before the image is made. When
+there are fewer pictures than numbers, the *Load Image* nodes without one are taken out of the workflow.
+
+The window of a part sends no reference pictures. The [Manga Generator](manga-generator.md#drawing-pages) does when it draws pages: it sends
+the character sheets and the panel before. The OpenAI images API takes none.
+
+## A gate that starts ComfyUI
+
+A GPU server can have a gate: a small service that takes the graphics card, starts ComfyUI when it is asked to, and gives the card back when
+somebody else needs it. With its address in the backend, the gate is asked before every image. The window shows what it waits for (its place in
+the queue, who has the card, the start of the server), and **Abort** stops the waiting. When the server is taken away while an image is
+made, the image is made again. Marginalia never tells the gate to stop the server.
+
+The gate answers `POST /_gpu/start` and `GET /_gpu/status` (`state`: `off`, `queued`, `switching`, `on` or `restoring`; `ready`: `true` when
+ComfyUI can be used; optional `position`, `holder` and `error`). The **Origin header for the gate** is sent as the header of that name, for a gate that checks it.
+A backend with a gate takes no GPU lock.
 
 ## Choosing a LoRA
 

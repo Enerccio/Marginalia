@@ -5,6 +5,8 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorExtension;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.ui.ComicDialog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaData;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
@@ -38,6 +40,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -54,6 +57,7 @@ public class MangaDialog extends Dialog {
     private Localization loc;
 
     private final MangaService service;
+    private final ComicService comics;
     private final Manuscript manuscript;
     private MangaData data;
 
@@ -146,9 +150,10 @@ public class MangaDialog extends Dialog {
     /** The continuous mode is on: sections are added and generated one after the other until the story runs out or the user stops it. */
     private boolean continuous;
 
-    public MangaDialog(Manuscript manuscript, MangaService service) {
+    public MangaDialog(Manuscript manuscript, MangaService service, ComicService comics) {
         this.manuscript = manuscript;
         this.service = service;
+        this.comics = comics;
 
         setHeaderTitle(T.localized(MANGA_GENERATOR));
         setWidth("96vw");
@@ -225,6 +230,8 @@ public class MangaDialog extends Dialog {
         rules.setTooltipText(T.localized(PUT_IN_PLACE_OF_ADDITIONALRULES));
         Button translation = new Button(T.localized(TRANSLATION), Solid.LANGUAGE.create(), e -> editTranslation());
         translation.setTooltipText(T.localized(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO));
+        Button pages = new Button(T.localized(DRAW_PAGES), Solid.IMAGES.create(), e -> openPages());
+        pages.setTooltipText(T.localized(DRAW_PAGES_HELP));
         copyAllButton = new Button(T.localized(COPY_ALL), Solid.COPY.create(), e -> copyAll());
         addSectionButton = new Button(T.localized(ADD_SECTION), Solid.PLUS.create(), e -> addSection());
         addSectionButton.setThemeName("primary");
@@ -247,7 +254,7 @@ public class MangaDialog extends Dialog {
         initModelPicker();
 
         settingsBar = new HorizontalLayout(modelPicker, tokenBudget, splitCount, contextLeft, contextRight, scriptPrompt, tagsPrompt, rules,
-                translation, copyAllButton, addSectionButton, continuousWhat, continuousButton);
+                translation, pages, copyAllButton, addSectionButton, continuousWhat, continuousButton);
         settingsBar.setWidthFull();
         settingsBar.setWrap(true);
         settingsBar.setAlignItems(FlexComponent.Alignment.END);
@@ -510,6 +517,11 @@ public class MangaDialog extends Dialog {
         ConfirmDialog.show(T.localized(DELETE_THE_MANGA_THIS_CANNOT).formatted(manga.getTitle()), () -> {
             int index = data.getActiveManga();
             data.getMangas().remove(manga);
+            try {
+                comics.forget(manuscript, manga.getId());
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
             data.setActiveManga(Math.min(index, data.getMangas().size() - 1));
             save();
             refreshTabs();
@@ -714,6 +726,19 @@ public class MangaDialog extends Dialog {
         }
         UI.getCurrent().getPage().executeJs("navigator.clipboard.writeText($0)", all);
         Notification.show(T.localized(ALL_SCRIPTS_TRANSLATIONS_AND_TAGS_COPIED));
+    }
+
+    /** Opens the window that draws the pages of the manga. */
+    private void openPages() {
+        Manga manga = current();
+        if (manga == null) {
+            return;
+        }
+        if (manga.getId() == null) {
+            manga.setId(UUID.randomUUID().toString());
+            save();
+        }
+        new ComicDialog(manuscript, manga, comics).open();
     }
 
     // --- the translation ---

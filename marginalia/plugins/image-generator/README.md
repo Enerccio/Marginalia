@@ -46,6 +46,16 @@ its own gets `Authorization: Bearer` with the backend's **Key of the requests ar
 of `http-hooks`, shared with the Audiobook). The window keeps what it used for a part (details, style, negative prompt, prompt, size) in the
 part's attributes under the plugin's key (`PartImageValues`) and opens with it again.
 
+## Reference pictures and the gate
+
+`{{image1}}` to `{{image9}}` in a workflow are the names of reference pictures (`ImageRequest.references`), uploaded with `POST /upload/image` before
+the workflow is queued; nodes without a picture are removed (`WorkflowTemplate`). A backend with a gate (`ServerGate`: `POST /_gpu/start`,
+`GET /_gpu/status`) is wrapped into `GatedBackend`: it asks before every image, and makes an image again when the server was taken away. It takes no
+GPU lock and never stops the server.
+
+Other extensions draw with the backends of the user by reflection: `ImageGeneratorExtension.imageBackends()` and `drawImages(...)`, many images
+with the GPU taken once (`ImageBatch`). The Manga Generator does (`ImageBridge`).
+
 ## Not done
 
 Backends are per user, not per book.

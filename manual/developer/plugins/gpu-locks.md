@@ -32,6 +32,6 @@ What Marginalia adds:
   Docker daemon). The platform's client is `WebSocketCardLeaseClient`.
 - An `OpenAICompatible` AI takes the lock of its `gpuLock` for every request (`GatedInferenceService`) and passes its model id.
 - Two plugins take a lock per job, never per window: the **Image Generator** for one image (`ImageJob`, with the model of its
-  backend) and the **Audiobook** for one batch of speech (`SpeechBatch`, with the model of its backend and of its recognizer; its
+  backend) or for a batch another extension draws (`ImageBatch`; a backend with a gate of its own takes no lock) and the **Audiobook** for one batch of speech (`SpeechBatch`, with the model of its backend and of its recognizer; its
   restart of a dead server calls `reload()`). The library [http-hooks](libraries/http-hooks.md) gives them the lock select of
   their settings.

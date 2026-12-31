@@ -18,6 +18,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Translator** before it is spoken (while that extension is loaded; the translation is kept with the part; `/audiobook-set-language`), and with ffmpeg
   the export has a **video with subtitles**, shown by the player or drawn into the picture. Extensions can call the translator's `lineLanguages` and
   `translateLines`.
+- **Manga Generator**: **Draw pages** turns the scripts into finished pages. The model plans the panels, the backends of the **Image
+  Generator** draw character sheets and then the panels after them, a model that reads images checks each one, and a panel with a mistake is
+  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. Every panel can be accepted, corrected and
+  drawn again, bubbles are dragged, and the pages are downloaded as PNG. Characters, sheets and places are kept with the book.
+- **Image Generator**: a ComfyUI workflow can take **reference pictures** (`{{image1}}` to `{{image9}}`), and a **gate** in front of a ComfyUI
+  that shares its GPU is asked to start it before every image. Other extensions draw with its backends: `imageBackends` and `drawImages`.
 - **Replace a model** on the **Inference Providers** tab puts another model everywhere the first one is used: in the books and the default
   models, the agents and the extensions, as you check. The dates of the last change stay, and a model that is in use can't be replaced.
   Extensions that store a model take part with the platform's `ModelReplacers`; `ModelReferenceService` replaces what they keep in the
@@ -32,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- <kbd>Ctrl/Cmd+Enter</kbd> in a text area of a window over an open book does what the window's button does; it reached the book below and
+  could start a generation there.
 - **The model's text in the panel of the runs**, and in the progress windows of the trackers, can be scrolled up while the model writes: it
   stays there and follows the newest words again at the end, or when the panel is closed and opened. It also goes back further.
 - **Knowledge, State and Character Tracker**: the settings opened from the gear have one scroll bar, not two inside each other.

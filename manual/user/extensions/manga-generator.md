@@ -7,7 +7,7 @@ order: 8
 
 Turn your story into a manga: the model adapts parts of the book into a script of pages and panels, and then writes image
 generation tags for every panel - ready for Stable Diffusion, Forge, Midjourney and the like. It can also translate the script
-into another language. It is a port of the
+into another language, and [draw the pages](#drawing-pages): panels by image models, with frames and speech bubbles. It is a port of the
 [MangaGenerator](https://github.com/Enerccio/SillyTavern-MangaGenerator) extension of SillyTavern.
 
 ## Opening it
@@ -115,6 +115,81 @@ In each of them it ends when you press **Stop continuous mode** (the button turn
 of the model, a section with no text in its parts, or an empty answer stops it too, with a message. While it runs the sections cannot
 be generated or changed by hand, and the mangas cannot be changed. Closing the window while it runs folds it into the [panel of the runs](../books/story-editor.md#the-panel-of-the-runs) and it goes on; closing it there stops it. Each section it works on is scrolled
 into view. To get the scripts and the tags, run *Scripts only* first and *Tags only* after it.
+
+## Drawing pages
+
+**Draw pages** opens a second window that makes finished pages from the scripts of the manga. The work is shared:
+
+| Who | Does |
+|---|---|
+| The planning model | writes the order of every panel from the script, finds the characters, and places the bubbles when it reads images |
+| The image model of the sheets | draws a **character sheet** once for each character, from text |
+| The image model of the panels | draws every panel after the sheets of its characters and the panel before it at the same place |
+| The checking model | compares each picture with the sheets and the order; it has to read images |
+| Marginalia | numbers the reference pictures, repeats the fixed descriptions, lays out the page, draws the frames, bubbles and letters |
+
+### Setting it up
+
+1. Load the [Image Generator](image-generator.md) extension. Its settings hold the servers that draw. Add two backends of the type
+   **ComfyUI**: one that draws from text for the sheets, and one whose workflow takes [reference
+   pictures](image-generator.md#reference-pictures) for the panels.
+2. Two workflows to start with are in the folder
+   [`workflows`](https://github.com/Enerccio/Marginalia/tree/master/marginalia/plugins/manga-generator/workflows) of the plugin:
+   `character-sheets-krea2.json` (Krea 2) and `panels-qwen-image-edit-2511.json` (Qwen Image Edit 2511 with a 4 step LoRA). Change the file
+   names of the models to yours; the number of steps is in the workflow too. Read the licence of a model before you publish what it draws.
+3. Press **Drawing settings** and choose the two backends.
+
+| Setting | What it does |
+|---|---|
+| Planning model | The model of the scripts when nothing is chosen. A protocol can be chosen for it too. |
+| Checking model | The planning model when nothing is chosen. A model that does not read images checks nothing. |
+| Check the panels | Turns the check off. |
+| Correction rounds | How often a panel with a mistake is made again before it is left to you. |
+| Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
+| Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
+| Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
+| Prompts | The sheets, the planning and the check. A prompt left empty, or unchanged, is the built-in one. |
+
+### Characters and places
+
+The tab **Characters and look** belongs to the book: all its mangas and pages use the same characters, sheets and places.
+
+- **Find characters** has the planning model list the characters of the scripts that are missing, described from the scripts and the lore.
+  You can also add one by hand. The **look** is English and goes into every panel word for word, so write what is always true: age, build,
+  hair, eyes, accessories, clothes with their colours.
+- **Draw the sheet** draws the character from the look; do it again until you like it, or upload a picture of your own. A character without a
+  sheet looks different in every panel, so you are asked before such a page is drawn.
+- **Places** are added by the planning. Their words, with the light, go into every panel there.
+- **Read from right to left** puts the first panel of a pair on the right.
+
+### Making a page
+
+1. **Add pages** takes pages of the scripts over: a page starts with a heading like `# PAGE 1`, its panels with `## PANEL 1`. You can take the
+   translated scripts instead, then the bubbles are in that language. A page keeps the script it was added with.
+2. **Plan the page** writes the orders, one for each panel of the script. Look at them on the tab **Panels** and change what you like: what
+   is seen (English, characters in square brackets), the characters, the place, the texts.
+3. **Draw the page** does everything that is left to do: it plans when there is no plan, draws the panels, checks them, corrects a wrong
+   detail in the picture or draws a wrong pose again, and places the bubbles. **Draw all pages** does it for all pages, first all plans,
+   then all drawings, then all checks.
+
+**Stop** ends the work; *Draw the page* goes on where it was. Closing the window while it works folds it into the
+[panel of the runs](../books/story-editor.md#the-panel-of-the-runs).
+
+On the tab **Panels** each picture has what the check said, and you decide:
+
+| Button | What it does |
+|---|---|
+| Accept | The picture is good, whatever the check said. |
+| Draw again | A new picture from the order, for a wrong pose or composition. Change the order first when it was not clear. |
+| Correct | Changes one thing in this picture and keeps the rest: a colour, an accessory, a detail. |
+| Check again | Asks the checking model once more. |
+| Previous picture | Goes back to the picture before. |
+
+On the tab **Page** you see the page as it is printed. Choose its **layout** (how many panels are in each row), drag a bubble to move it and
+the tip of its tail to point it somewhere else. The letters use a comic font of your computer when it has one. **Download the page** and
+**Download all pages** save PNG files.
+
+The pictures are kept with the book, so they are in its backups.
 
 ## The lore and the size of the context
 

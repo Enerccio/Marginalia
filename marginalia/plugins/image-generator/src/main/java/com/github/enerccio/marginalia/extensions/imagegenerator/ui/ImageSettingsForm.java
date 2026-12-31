@@ -79,6 +79,8 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
     private final Select<PromptForm> promptForm = new Select<>();
     private final TextArea instruction = new TextArea(T.localized(INSTRUCTION_FOR_THE_PROMPT_WRITER));
     private final GpuLockSelect gpuLock = new GpuLockSelect();
+    private final TextField gate = new TextField(T.localized(GATE_OF_THE_SERVER));
+    private final TextField gateOrigin = new TextField(T.localized(ORIGIN_FOR_THE_GATE));
     private final Checkbox local = new Checkbox(T.localized(THE_SERVER_IS_LOCAL));
     private final IntegerField width = new IntegerField(T.localized(WIDTH));
     private final IntegerField height = new IntegerField(T.localized(HEIGHT));
@@ -191,7 +193,11 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
         editor.setPadding(false);
         editor.setSpacing(true);
         gpuLock.setHelperText(T.localized(GPU_LOCK_HELP));
-        editor.add(identity, baseUrl, gpuLock, credentials, workflow, promptForm, instruction, local, numbers, hookHint, hooksCredentials, beforeDetails,
+        gate.setWidthFull();
+        gate.setHelperText(T.localized(GATE_HELP));
+        gateOrigin.setWidthFull();
+        gateOrigin.setHelperText(T.localized(ORIGIN_HELP));
+        editor.add(identity, baseUrl, gpuLock, gate, gateOrigin, credentials, workflow, promptForm, instruction, local, numbers, hookHint, hooksCredentials, beforeDetails,
                 afterDetails, test);
         editor.addClassName(ImageStyles.SECTION);
 
@@ -332,6 +338,8 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
             }
             workflow.setValue(StringUtils.defaultString(config.getWorkflow()));
             gpuLock.setLockUuid(config.getGpuLock());
+            gate.setValue(config.getGate());
+            gateOrigin.setValue(config.getGateOrigin());
             local.setValue(config.isLocal());
             width.setValue(config.getWidth());
             height.setValue(config.getHeight());
@@ -369,6 +377,8 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
         if (gpuLock.isVisible()) {
             current.setGpuLock(gpuLock.getLockUuid());
         }
+        current.setGate(gate.getValue().strip());
+        current.setGateOrigin(gateOrigin.getValue().strip());
         current.setLocal(local.getValue());
         current.setWidth(valueOr(width, BackendConfig.DEFAULT_WIDTH));
         current.setHeight(valueOr(height, BackendConfig.DEFAULT_HEIGHT));
@@ -401,6 +411,8 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
     private void updateVisibility() {
         boolean comfy = type.getValue() != BackendType.OPENAI;
         workflow.setVisible(comfy);
+        gate.setVisible(comfy);
+        gateOrigin.setVisible(comfy);
         model.setVisible(!comfy);
     }
 

@@ -9,6 +9,8 @@ import java.util.List;
  */
 public class Manga {
 
+    /** Names the manga for its drawn pages; null until it has some. */
+    private String id;
     private String title = "Untitled";
     private List<MangaSection> sections = new ArrayList<>();
 
@@ -53,6 +55,14 @@ public class Manga {
         this.translationScope = defaults.getDefaultTranslationScope();
         this.autoTranslate = defaults.isDefaultAutoTranslate();
         this.translationPromptOverride = defaults.getDefaultTranslationPromptOverride();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 
     public String getTitle() {

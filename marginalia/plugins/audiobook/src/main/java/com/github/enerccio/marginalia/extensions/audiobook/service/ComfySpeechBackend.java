@@ -5,6 +5,7 @@ import com.github.enerccio.marginalia.extensions.audiobook.audio.AudioKind;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.Ffmpeg;
 import com.github.enerccio.marginalia.extensions.audiobook.audio.WavJoiner;
 import com.github.enerccio.marginalia.extensions.audiobook.model.BackendConfig;
+import com.github.enerccio.marginalia.extensions.httphooks.Multipart;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.Http;
 import com.github.enerccio.marginalia.extensions.httphooks.UrlGuard;

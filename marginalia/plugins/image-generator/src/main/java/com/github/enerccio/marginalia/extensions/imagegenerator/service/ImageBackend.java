@@ -24,5 +24,9 @@ public interface ImageBackend {
     /** Asked while waiting; the backend stops (and tells ComfyUI to interrupt) when it is set. */
     interface Cancel {
         boolean isCancelled();
+
+        /** The server is not ready yet and is waited for; null when the waiting is over. */
+        default void waiting(ServerGate.Status status) {
+        }
     }
 }

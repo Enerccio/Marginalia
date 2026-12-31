@@ -40,6 +40,10 @@ public class BackendConfig {
      * model or other servers. Null: no lock.
      */
     private String gpuLock;
+    /** ComfyUI: the address of the gate that starts the server and takes the GPU for it (see {@code ServerGate}); blank for none. */
+    private String gate;
+    /** The {@code Origin} header the gate wants, blank for none. */
+    private String gateOrigin;
     private int width = DEFAULT_WIDTH;
     private int height = DEFAULT_HEIGHT;
     /** Saved before the negative prompt was a setting of the user and the book: read once by the settings panel, not used otherwise. */
@@ -137,6 +141,22 @@ public class BackendConfig {
 
     public void setGpuLock(String gpuLock) {
         this.gpuLock = gpuLock;
+    }
+
+    public String getGate() {
+        return gate == null ? "" : gate;
+    }
+
+    public void setGate(String gate) {
+        this.gate = gate;
+    }
+
+    public String getGateOrigin() {
+        return gateOrigin == null ? "" : gateOrigin;
+    }
+
+    public void setGateOrigin(String gateOrigin) {
+        this.gateOrigin = gateOrigin;
     }
 
     public boolean isLocal() {

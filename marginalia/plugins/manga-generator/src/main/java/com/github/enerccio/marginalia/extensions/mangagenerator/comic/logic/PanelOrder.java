@@ -1,0 +1,147 @@
+package com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic;
+
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * What the image model gets for a panel. It knows no names: the names in the prompt become "the person from image 1", with the fixed description of the
+ * character at the first one. The numbers follow the reference pictures, which are chosen here: the sheets of the characters, then the latest good
+ * panel of the same place.
+ */
+public final class PanelOrder {
+
+    /**
+     * @param references the uuids of the pictures, in the order of their numbers
+     */
+    public record Order(String prompt, List<String> references) {
+    }
+
+    private PanelOrder() {
+    }
+
+    /**
+     * @param style         put behind the prompt
+     * @param maxReferences how many reference pictures the backend takes
+     */
+    public static Order draw(ComicData data, ComicPage page, ComicPanel panel, String style, int maxReferences) {
+        List<String> references = new ArrayList<>();
+        String text = withoutNames(data, panel, references, maxReferences);
+        ComicPlace place = data.place(panel.place);
+        if (place != null && !place.look.isBlank()) {
+            text += "\nThe place: " + sentence(place.look);
+        }
+        ComicPanel before = placeReference(data, page, panel);
+        if (before != null && references.size() < maxReferences) {
+            references.add(before.picture);
+            text += " Same place and light as image " + references.size() + ", but another moment: do not copy its people or its composition.";
+        }
+        return new Order(text + "\n" + style.strip(), references);
+    }
+
+    /** The correction of the picture of the panel; null when the backend takes no reference picture. */
+    public static Order change(ComicData data, ComicPanel panel, int maxReferences) {
+        if (maxReferences < 1 || panel.picture == null) {
+            return null;
+        }
+        List<String> references = new ArrayList<>(List.of(panel.picture));
+        StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, clothes, background and style. Change only this: ");
+        ComicPanel fix = new ComicPanel();
+        fix.prompt = panel.change == null ? "" : panel.change;
+        // only the characters the change is about: the sheets of the others would only distract
+        fix.characters = panel.characters.stream().filter(name -> data.character(name) != null && namePattern(data.character(name).name).matcher(fix.prompt).find())
+                .toList();
+        text.append(withoutNames(data, fix, references, maxReferences));
+        return new Order(text.toString(), references);
+    }
+
+    /**
+     * The latest panel before this one that shows the same place and has a picture that was not found wrong: a mistake must not be handed on. The pages of
+     * the same manga before this one count too. Null when there is none.
+     */
+    public static ComicPanel placeReference(ComicData data, ComicPage page, ComicPanel panel) {
+        ComicPanel found = null;
+        for (ComicPanel earlier : before(data, page, panel)) {
+            if (samePlace(earlier, panel) && earlier.picture != null && !earlier.isBad()) {
+                found = earlier;
+            }
+        }
+        return found;
+    }
+
+    /** The panels of the manga before this one, in the order they are read. */
+    public static List<ComicPanel> before(ComicData data, ComicPage page, ComicPanel panel) {
+        List<ComicPanel> before = new ArrayList<>();
+        for (ComicPage other : data.pagesOf(page.manga)) {
+            for (ComicPanel each : other.panels) {
+                if (each.id.equals(panel.id)) {
+                    return before;
+                }
+                before.add(each);
+            }
+        }
+        return before;
+    }
+
+    public static boolean samePlace(ComicPanel one, ComicPanel other) {
+        return !one.place.isBlank() && one.place.strip().equalsIgnoreCase(other.place.strip());
+    }
+
+    /** Replaces the names; the sheets of the characters that are seen are added to the references while there is room. */
+    private static String withoutNames(ComicData data, ComicPanel panel, List<String> references, int maxReferences) {
+        String text = panel.prompt.strip();
+        StringBuilder unnamed = new StringBuilder();
+        for (String name : panel.characters) {
+            ComicCharacter character = data.character(name);
+            if (character == null) {
+                continue;
+            }
+            String look = character.look.strip().replaceAll("[.\\s]+$", "");
+            String person = "the person";
+            if (character.sheet != null && references.size() < maxReferences) {
+                references.add(character.sheet);
+                person += " from image " + references.size();
+            }
+            String full = look.isEmpty() ? person : person + " (" + look + ")";
+            Matcher matcher = namePattern(character.name).matcher(text);
+            StringBuilder replaced = new StringBuilder();
+            boolean first = true;
+            while (matcher.find()) {
+                String value = (first ? full : person) + (matcher.group("own") == null ? "" : "'s");
+                matcher.appendReplacement(replaced, Matcher.quoteReplacement(isSentenceStart(text, matcher.start()) ? capital(value) : value));
+                first = false;
+            }
+            matcher.appendTail(replaced);
+            text = replaced.toString();
+            if (first) {
+                unnamed.append(" Also in the picture: ").append(full).append('.');
+            }
+        }
+        // a name in brackets the cast does not know
+        return (text + unnamed).replaceAll("\\[([^\\[\\]\\n]{1,80})]", "$1");
+    }
+
+    private static boolean isSentenceStart(String text, int at) {
+        String before = text.substring(0, at).stripTrailing();
+        return before.isEmpty() || ".!?:".indexOf(before.charAt(before.length() - 1)) >= 0;
+    }
+
+    private static String capital(String text) {
+        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
+    }
+
+    /** The name, with or without the brackets, as a word of its own. */
+    private static Pattern namePattern(String name) {
+        String quoted = Pattern.quote(name.strip());
+        return Pattern.compile("(?:\\[" + quoted + "]|(?<![\\p{L}\\p{N}\\[])" + quoted + "(?![\\p{L}\\p{N}]))(?<own>['\u2019]s\\b)?",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+    }
+
+    private static String sentence(String text) {
+        String stripped = text.strip();
+        return stripped.matches("(?s).*[.!?]$") ? stripped : stripped + ".";
+    }
+}

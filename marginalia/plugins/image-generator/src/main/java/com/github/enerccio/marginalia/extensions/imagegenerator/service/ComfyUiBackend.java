@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.extensions.imagegenerator.service;
 
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.Http;
+import com.github.enerccio.marginalia.extensions.httphooks.Multipart;
 import com.github.enerccio.marginalia.extensions.httphooks.UrlGuard;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendConfig;
 import com.google.gson.JsonArray;
@@ -49,7 +50,11 @@ public class ComfyUiBackend implements ImageBackend {
     }
 
     private byte[] draw(ImageRequest request, Cancel cancel) throws BackendException {
-        JsonObject workflow = WorkflowTemplate.fill(config.getWorkflow(), request);
+        List<String> pictures = new ArrayList<>();
+        for (byte[] reference : request.references()) {
+            pictures.add(upload(reference));
+        }
+        JsonObject workflow = WorkflowTemplate.fill(config.getWorkflow(), request, pictures);
         JsonObject body = new JsonObject();
         body.add("prompt", workflow);
         body.addProperty("client_id", UUID.randomUUID().toString());
@@ -177,6 +182,25 @@ public class ComfyUiBackend implements ImageBackend {
         HttpResponse<byte[]> response = Http.send(builder("/view?" + query).GET().build());
         Http.requireOk(response, "Fetching the image");
         return response.body();
+    }
+
+    /** Puts a reference picture into the input folder of ComfyUI; the name is made of its content, so the same one is there once. */
+    private String upload(byte[] picture) throws BackendException {
+        String name = "marginalia_" + sha256(picture).substring(0, 32) + "." + ImageFormats.extension(picture);
+        Multipart form = new Multipart().file("image", name, "application/octet-stream", picture).field("type", "input").field("overwrite", "true");
+        HttpResponse<byte[]> response = Http.send(builder("/upload/image").header("Content-Type", form.contentType())
+                .POST(HttpRequest.BodyPublishers.ofByteArray(form.body())).build());
+        Http.requireOk(response, "Uploading a reference picture");
+        JsonElement answer = parse(response);
+        return answer.isJsonObject() && answer.getAsJsonObject().has("name") ? answer.getAsJsonObject().get("name").getAsString() : name;
+    }
+
+    private static String sha256(byte[] content) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(content));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private void interrupt() {

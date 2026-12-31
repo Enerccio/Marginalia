@@ -28,3 +28,51 @@
     color: var(--lumo-secondary-text-color);
     font-style: italic;
 }
+
+/* A column or a tab of the drawn pages that scrolls by itself */
+.manga-pane {
+    min-height: 0;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* What is wrong with a panel or a page */
+.manga-mark {
+    color: var(--lumo-error-text-color);
+    font-size: var(--lumo-font-size-s);
+    white-space: pre-wrap;
+}
+
+.manga-good {
+    color: var(--lumo-success-text-color);
+}
+
+/* The picture of a panel or a character sheet on its card */
+.manga-picture {
+    width: 100%;
+    height: 14em;
+    object-fit: contain;
+    background-color: var(--lumo-contrast-5pct);
+    border-radius: var(--lumo-border-radius-s);
+    cursor: zoom-in;
+}
+
+.manga-large {
+    max-width: 90vw;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+.manga-page canvas {
+    display: block;
+    width: 100%;
+    max-width: 56em;
+    margin: 0 auto;
+    box-shadow: var(--lumo-box-shadow-s);
+    touch-action: pan-y;
+}
+
+/* The pictures the page is drawn from: loaded, not shown */
+.manga-hidden {
+    display: none;
+}

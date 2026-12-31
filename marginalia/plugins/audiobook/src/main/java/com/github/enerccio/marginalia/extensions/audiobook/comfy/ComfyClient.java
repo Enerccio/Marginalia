@@ -1,7 +1,7 @@
 package com.github.enerccio.marginalia.extensions.audiobook.comfy;
 
 import com.github.enerccio.marginalia.extensions.audiobook.AudiobookLog;
-import com.github.enerccio.marginalia.extensions.audiobook.service.Multipart;
+import com.github.enerccio.marginalia.extensions.httphooks.Multipart;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.Http;
 import com.github.enerccio.marginalia.extensions.httphooks.UrlGuard;

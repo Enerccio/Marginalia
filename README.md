@@ -247,7 +247,7 @@ Marginalia come from [llm-vaadin-commons-extensions](https://github.com/Enerccio
 - [Lore Generator](marginalia/plugins/lore-generator/README.md) - write a lorebook entry with the model from the existing lore,
 - [Lore Updater](marginalia/plugins/lore-updater/README.md) - versions of lore entries kept per book as its story changes them: the turns use the version of their place in the story, the book's Lore tab edits it, a model reads the story and proposes new versions for review, with differences, a change log and checkpoints; a version can be written into the entry.
 - [Lorebook VCS](marginalia/plugins/lorebookvcs/README.md) - revision history for lorebook entries,
-- [Manga Generator](marginalia/plugins/manga-generator/README.md) - turn parts of the story into a manga script and image generation tags,
+- [Manga Generator](marginalia/plugins/manga-generator/README.md) - turn parts of the story into a manga script and image generation tags, and draw its pages with speech bubbles,
 - [Name generator](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/name-generator) - functions for the model to get names (about 1200 categories) instead of inventing them,
 - [Name provider](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/name-provider) - functions for the model to pick real names (forenames and surnames of about 100 countries) from lists,
 - [Place provider](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/place-provider) - functions and commands to look up real places (about 18 000 notable ones), what is near a place and the distance of two,
