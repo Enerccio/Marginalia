@@ -4,7 +4,7 @@ order: 51
 covers:
   - marginalia/libs/http-hooks
   - marginalia/plugins/image-generator/src/main/java
-verified: 0498abf5c
+verified: b36a20ef9
 ---
 
 # http-hooks
