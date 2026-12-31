@@ -66,7 +66,7 @@ public final class PanelOrder {
             return null;
         }
         List<String> references = new ArrayList<>(List.of(panel.picture));
-        StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, clothes, background and style. Change only this: ");
+        StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, poses, directions of view, clothes, background and style. Change only this: ");
         List<ComicCharacter> seen = seen(data, panel);
         ComicPanel fix = new ComicPanel();
         fix.prompt = panel.change == null ? "" : panel.change;

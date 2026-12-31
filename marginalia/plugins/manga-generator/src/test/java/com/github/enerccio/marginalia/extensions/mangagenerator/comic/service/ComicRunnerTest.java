@@ -286,4 +286,15 @@ class ComicRunnerTest {
                 List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
         assertTrue(fine.good);
     }
+
+    @Test
+    void namedMistakesCountMoreThanTheVerdict() {
+        ComicPanel panel = new ComicPanel();
+        ComicRunner.judge(panel, new ComicAnswers.Check(null, List.of("She stands."), true, Mistake.POSE, "x"), List.of("Ann"), 2);
+        assertFalse(panel.good);
+        assertEquals(PanelWork.DRAW, panel.work);
+        panel = new ComicPanel();
+        ComicRunner.judge(panel, new ComicAnswers.Check(null, List.of(), true, Mistake.DETAIL, ""), List.of("Ann"), 2);
+        assertTrue(panel.good);
+    }
 }

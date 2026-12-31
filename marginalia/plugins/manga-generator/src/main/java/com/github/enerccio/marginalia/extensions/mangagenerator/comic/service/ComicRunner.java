@@ -349,7 +349,7 @@ public class ComicRunner {
 
     /** What follows from a check: a detail is corrected in the picture once, everything else is drawn again, until the rounds are used up. */
     static void judge(ComicPanel panel, ComicAnswers.Check answer, List<String> expected, int rounds) {
-        ComicAnswers.Check check = withPeople(answer, expected);
+        ComicAnswers.Check check = withPeople(withoutContradiction(answer), expected);
         boolean corrected = panel.change != null;
         panel.change = null;
         panel.work = PanelWork.NOTHING;
@@ -372,6 +372,13 @@ public class ComicRunner {
             panel.work = PanelWork.DRAW;
         }
         panel.seed = newSeed();
+    }
+
+    /** A model may name mistakes and call the drawing good all the same: the mistakes count. */
+    private static ComicAnswers.Check withoutContradiction(ComicAnswers.Check check) {
+        boolean problems = check.problems() != null && check.problems().stream().anyMatch(problem -> problem != null && !problem.isBlank());
+        return check.ok() && problems && check.mistake() != ComicAnswers.Mistake.NONE
+                ? new ComicAnswers.Check(check.people(), check.problems(), false, check.mistake(), check.fix()) : check;
     }
 
     /**
