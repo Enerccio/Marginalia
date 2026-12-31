@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 public final class ComicPrompts {
 
     public static final String STYLE = "Modern seinen manga panel in colour, crisp ink outlines and flat cel shading, same drawing style as the reference images, "
-            + "cinematic framing, detailed background, no text, no speech bubbles, no watermark, one single picture.";
+            + "cinematic framing, detailed background, no text, no speech bubbles, no watermark, one single picture that fills the whole image, without a frame or a border.";
 
     /** {@code {{look}}} is the description of the character. */
     public static final String SHEET = "Clean modern seinen manga illustration in colour, crisp ink outlines, flat cel shading. Character reference sheet on a plain "
@@ -57,7 +57,7 @@ public final class ComicPrompts {
     public static final String CHECK = """
             You check the drawings of a comic before they are printed. {{pictures}}
             The panel was ordered like this: "{{order}}"
-            First list everybody in the panel from left to right, each with the hair and the clothes you see, and only then say whose sheet that is and whether the clothes are the ones this character wears here: another outfit is a mistake. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
+            First list everybody in the panel from left to right, each with the hair and the clothes you see, and only then say whose sheet that is and whether the clothes are the ones this character wears here: another outfit is a mistake. List the hands of each character one by one: a drawing can have one too many. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
             Then compare the panel with the order and with the character sheets: people, faces, hair, glasses, accessories, clothes and their colours, pose, hands, number of limbs. Coloured light may tint a picture; that, the drawing style, and things that are merely out of view are not mistakes. When the order says that something is hidden or covered, look closely whether it really is.
             If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (hands, posture, who is where, limbs, the wrong people, another outfit; also when only one of several mistakes is of this kind), and write one instruction to the image editor, what to change in this panel.""";
 

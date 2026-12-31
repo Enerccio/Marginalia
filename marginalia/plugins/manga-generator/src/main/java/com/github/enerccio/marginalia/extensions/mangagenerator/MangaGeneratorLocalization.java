@@ -285,6 +285,7 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String DELETE_THE_OUTFIT = "Delete the outfit";
     public static final String DELETE_THE_OUTFIT_QUESTION = "Delete this outfit and its sheet? Panels with it take the usual one.";
     public static final String WEARS_ANOTHER_OUTFIT = "%s wears another outfit";
+    public static final String HAS_TOO_MANY_HANDS = "%s has %d hands";
 
     @Override
     protected void loadKeys() {
@@ -2360,5 +2361,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(WEARS_ANOTHER_OUTFIT, "%s trägt ein anderes Outfit");
         ko(WEARS_ANOTHER_OUTFIT, "%s의 의상이 다릅니다");
         it(WEARS_ANOTHER_OUTFIT, "%s indossa un altro abbigliamento");
+
+        ja(HAS_TOO_MANY_HANDS, "%s の手が %d 本あります");
+        zh(HAS_TOO_MANY_HANDS, "%s 有 %d 只手");
+        fr(HAS_TOO_MANY_HANDS, "%s a %d mains");
+        es(HAS_TOO_MANY_HANDS, "%s tiene %d manos");
+        de(HAS_TOO_MANY_HANDS, "%s hat %d Hände");
+        ko(HAS_TOO_MANY_HANDS, "%s의 손이 %d개입니다");
+        it(HAS_TOO_MANY_HANDS, "%s ha %d mani");
     }
 }

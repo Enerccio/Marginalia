@@ -448,6 +448,12 @@ public class ComicRunner {
             } else if (Boolean.FALSE.equals(seen.getFirst().rightClothes())) {
                 problems.add(T.localized(WEARS_ANOTHER_OUTFIT).formatted(name));
             }
+            for (ComicAnswers.Seen person : seen) {
+                long hands = person.hands() == null ? 0 : person.hands().stream().filter(hand -> hand != null && !hand.isBlank()).count();
+                if (hands > 2) {
+                    problems.add(T.localized(HAS_TOO_MANY_HANDS).formatted(name, hands));
+                }
+            }
         }
         if (problems.isEmpty()) {
             return check;
