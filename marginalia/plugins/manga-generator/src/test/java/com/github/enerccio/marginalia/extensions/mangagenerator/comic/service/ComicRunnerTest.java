@@ -47,7 +47,7 @@ class ComicRunnerTest {
         }
     }
 
-    private static final ComicAnswers.Check GOOD = new ComicAnswers.Check(List.of(), true, Mistake.NONE, "");
+    private static final ComicAnswers.Check GOOD = new ComicAnswers.Check(List.of(), List.of(), true, Mistake.NONE, "");
 
     private final Store store = new Store();
     /** What happened, in its order. */
@@ -144,7 +144,7 @@ class ComicRunnerTest {
     }
 
     private static ComicAnswers.Check wrong(Mistake mistake) {
-        return new ComicAnswers.Check(List.of("The scarf is missing."), false, mistake, "Give Ann her scarf.");
+        return new ComicAnswers.Check(List.of(), List.of("The scarf is missing."), false, mistake, "Give Ann her scarf.");
     }
 
     @Test
@@ -269,5 +269,21 @@ class ComicRunnerTest {
         drawError = "refused";
         assertThrows(IllegalStateException.class, () -> runner().drawSheets(List.of(id)));
         assertEquals("stored-pic1", store.load().characters.getFirst().sheet);
+    }
+
+    @Test
+    void theSameCharacterTwiceIsAWrongPictureWhateverTheModelSays() {
+        ComicPanel panel = new ComicPanel();
+        panel.change = "Narrow her eyes.";
+        ComicAnswers.Seen ann = new ComicAnswers.Seen("red scarf", "Ann");
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann, ann), List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
+        assertFalse(panel.good);
+        assertEquals(2, panel.problems.size(), panel.problems.toString());
+        assertEquals(PanelWork.DRAW, panel.work);
+
+        ComicPanel fine = new ComicPanel();
+        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(ann, new ComicAnswers.Seen("grey hat", "[bob]"), new ComicAnswers.Seen("a waiter", "OTHER")),
+                List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
+        assertTrue(fine.good);
     }
 }

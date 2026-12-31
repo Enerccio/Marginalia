@@ -266,6 +266,8 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String SHEET_PROMPT = "Prompt of the sheets";
     public static final String PLAN_PROMPT = "Prompt of the planning";
     public static final String CHECK_PROMPT = "Prompt of the check";
+    public static final String IS_NOT_IN_THE_PICTURE = "%s is not in the picture.";
+    public static final String IS_IN_THE_PICTURE_TWICE = "%s is in the picture more than once.";
 
     @Override
     protected void loadKeys() {
@@ -2189,5 +2191,21 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(CHECK_PROMPT, "Prompt der Prüfung");
         ko(CHECK_PROMPT, "확인 프롬프트");
         it(CHECK_PROMPT, "Prompt del controllo");
+
+        ja(IS_NOT_IN_THE_PICTURE, "%sが絵の中にいません。");
+        zh(IS_NOT_IN_THE_PICTURE, "%s不在画面中。");
+        fr(IS_NOT_IN_THE_PICTURE, "%s n’est pas dans l’image.");
+        es(IS_NOT_IN_THE_PICTURE, "%s no está en la imagen.");
+        de(IS_NOT_IN_THE_PICTURE, "%s ist nicht im Bild.");
+        ko(IS_NOT_IN_THE_PICTURE, "%s이(가) 그림에 없습니다.");
+        it(IS_NOT_IN_THE_PICTURE, "%s non è nell’immagine.");
+
+        ja(IS_IN_THE_PICTURE_TWICE, "%sが絵の中に複数います。");
+        zh(IS_IN_THE_PICTURE_TWICE, "%s在画面中出现了不止一次。");
+        fr(IS_IN_THE_PICTURE_TWICE, "%s est plusieurs fois dans l’image.");
+        es(IS_IN_THE_PICTURE_TWICE, "%s está más de una vez en la imagen.");
+        de(IS_IN_THE_PICTURE_TWICE, "%s ist mehr als einmal im Bild.");
+        ko(IS_IN_THE_PICTURE_TWICE, "%s이(가) 그림에 두 번 이상 있습니다.");
+        it(IS_IN_THE_PICTURE_TWICE, "%s è nell’immagine più di una volta.");
     }
 }

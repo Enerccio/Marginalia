@@ -331,7 +331,7 @@ public class ComicRunner {
                 store.update(current -> onPanel(current, id, target -> {
                     // not when the author did something with it meanwhile
                     if (target.work == PanelWork.CHECK && checked.equals(target.picture)) {
-                        judge(target, check, settings.rounds);
+                        judge(target, check, seen.stream().map(character -> character.name.strip()).toList(), settings.rounds);
                     }
                 }));
             } catch (Exception e) {
@@ -348,7 +348,8 @@ public class ComicRunner {
     }
 
     /** What follows from a check: a detail is corrected in the picture once, everything else is drawn again, until the rounds are used up. */
-    static void judge(ComicPanel panel, ComicAnswers.Check check, int rounds) {
+    static void judge(ComicPanel panel, ComicAnswers.Check answer, List<String> expected, int rounds) {
+        ComicAnswers.Check check = withPeople(answer, expected);
         boolean corrected = panel.change != null;
         panel.change = null;
         panel.work = PanelWork.NOTHING;
@@ -371,6 +372,31 @@ public class ComicRunner {
             panel.work = PanelWork.DRAW;
         }
         panel.seed = newSeed();
+    }
+
+    /**
+     * Compares who the model saw with who has to be there: a model that lists the same character twice may still call the drawing good. The wrong people
+     * can't be corrected in the picture.
+     */
+    private static ComicAnswers.Check withPeople(ComicAnswers.Check check, List<String> expected) {
+        if (check.people() == null || check.people().isEmpty()) {
+            return check;
+        }
+        List<String> problems = new ArrayList<>();
+        for (String name : expected) {
+            long times = check.people().stream().filter(person -> person != null && person.name() != null
+                    && person.name().replaceAll("[\\[\\]]", "").strip().equalsIgnoreCase(name)).count();
+            if (times != 1) {
+                problems.add(T.localized(times == 0 ? IS_NOT_IN_THE_PICTURE : IS_IN_THE_PICTURE_TWICE).formatted(name));
+            }
+        }
+        if (problems.isEmpty()) {
+            return check;
+        }
+        if (!check.ok() && check.problems() != null) {
+            problems.addAll(check.problems());
+        }
+        return new ComicAnswers.Check(check.people(), problems, false, ComicAnswers.Mistake.POSE, check.fix());
     }
 
     private void placeTexts(Collection<String> pageIds) throws Exception {

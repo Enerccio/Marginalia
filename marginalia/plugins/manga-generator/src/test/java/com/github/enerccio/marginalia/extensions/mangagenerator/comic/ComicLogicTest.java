@@ -152,7 +152,12 @@ class ComicLogicTest {
         ComicData data = cast();
         ComicPanel panel = panel("Pier", "drawn", "x", "Ann", "Bob");
         panel.change = "Give [Bob] his hat back.";
+        // the sheet would be drawn over Ann
         PanelOrder.Order order = PanelOrder.change(data, panel, 3);
+        assertEquals(List.of("drawn"), order.references());
+        assertTrue(order.prompt().endsWith("Change only this: Give the person (an old man) his hat back."), order.prompt());
+        panel.characters.remove("Ann");
+        order = PanelOrder.change(data, panel, 3);
         assertEquals(List.of("drawn", "sheet-bob"), order.references());
         assertTrue(order.prompt().endsWith("Change only this: Give the person from image 2 (an old man) his hat back."), order.prompt());
         assertNull(PanelOrder.change(data, panel, 0));

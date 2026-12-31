@@ -45,9 +45,16 @@ public final class ComicAnswers {
         NONE, DETAIL, POSE
     }
 
-    @JsonPropertyOrder({"problems", "ok", "mistake", "fix"})
+    @JsonPropertyOrder({"look", "name"})
+    @LLMSchema(description = "A person in the drawing")
+    public record Seen(@LLMField(description = "The hair and the clothes with their colours, as they are drawn") String look,
+                       @LLMField(description = "The name of the character sheet this look belongs to, or OTHER") String name) {
+    }
+
+    @JsonPropertyOrder({"people", "problems", "ok", "mistake", "fix"})
     @LLMSchema(description = "What the check of a drawing found")
-    public record Check(@LLMField(description = "Only real mistakes, one short sentence each; empty when there is none") List<String> problems,
+    public record Check(@LLMField(description = "Everybody in the drawn panel, from left to right, also the same character twice") List<Seen> people,
+                        @LLMField(description = "Only real mistakes, one short sentence each; empty when there is none") List<String> problems,
                         @LLMField(description = "Whether the drawing can be printed") boolean ok,
                         @LLMField(description = "NONE, DETAIL (a thing, a colour, an accessory) or POSE (hands, posture, who is where, limbs, the wrong people)") Mistake mistake,
                         @LLMField(description = "One instruction to the image editor, what to change; empty when it is good") String fix) {

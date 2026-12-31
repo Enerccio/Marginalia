@@ -67,12 +67,12 @@ public final class PanelOrder {
         }
         List<String> references = new ArrayList<>(List.of(panel.picture));
         StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, clothes, background and style. Change only this: ");
+        List<ComicCharacter> seen = seen(data, panel);
         ComicPanel fix = new ComicPanel();
         fix.prompt = panel.change == null ? "" : panel.change;
-        // only the characters the change is about: the sheets of the others would only distract
-        fix.characters = panel.characters.stream().filter(name -> data.character(name) != null && namePattern(data.character(name).name).matcher(fix.prompt).find())
-                .toList();
-        text.append(withoutNames(data, fix, references, maxReferences));
+        // only the character the change is about, and no sheet when there are others in the picture: the model draws the person of the sheet over them
+        fix.characters = seen.stream().map(character -> character.name).filter(name -> namePattern(name).matcher(fix.prompt).find()).toList();
+        text.append(withoutNames(data, fix, references, seen.size() > 1 ? 1 : maxReferences));
         return new Order(text.toString(), references);
     }
 
