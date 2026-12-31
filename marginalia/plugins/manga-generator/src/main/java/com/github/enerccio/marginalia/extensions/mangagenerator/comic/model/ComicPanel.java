@@ -19,8 +19,14 @@ public class ComicPanel {
     /** What is seen, with the names of the characters in square brackets. */
     public String prompt = "";
     public List<PanelText> texts = new ArrayList<>();
-    /** The poses the author gave the characters, as stick figures the panel is drawn after; empty for none. */
+    /** The poses of the characters, as stick figures the panel is drawn after; empty for none. */
     public List<ComicFigure> figures = new ArrayList<>();
+    /** The figures are the ones the model suggested in a run, for the order as it was then. */
+    public boolean figuresSuggested;
+    /** The model is asked for figures before the panel is drawn: the plan, or a picture with a wrong pose, says that words are not enough. */
+    public boolean wantsFigures;
+    /** The author wants none. */
+    public boolean withoutFigures;
 
     public PanelWork work = PanelWork.DRAW;
     /** The change of {@link PanelWork#CHANGE}, one instruction for the image editor. */
@@ -46,6 +52,24 @@ public class ComicPanel {
     public ComicOutfit outfitOf(ComicCharacter character) {
         String id = outfits.get(character.id);
         return character.outfits.stream().filter(outfit -> outfit.id.equals(id)).findFirst().orElseGet(character::usual);
+    }
+
+    /** The author wrote another order: the figures the model made for the old one no longer fit. */
+    public void changeOrder(String order) {
+        prompt = order;
+        if (figuresSuggested) {
+            figures = new ArrayList<>();
+            figuresSuggested = false;
+            wantsFigures = true;
+        }
+    }
+
+    /** The author placed the characters, or wants them without figures. */
+    public void place(List<ComicFigure> placed) {
+        figures = new ArrayList<>(placed);
+        figuresSuggested = false;
+        wantsFigures = false;
+        withoutFigures = placed.isEmpty();
     }
 
     /** Whether the check (or the author) found the picture wrong. */

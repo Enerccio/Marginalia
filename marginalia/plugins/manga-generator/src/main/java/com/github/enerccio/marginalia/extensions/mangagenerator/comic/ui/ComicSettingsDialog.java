@@ -64,6 +64,9 @@ class ComicSettingsDialog extends Dialog {
         Checkbox strict = new Checkbox(T.localized(CHECK_BEFORE_THE_NEXT), settings.strict);
         strict.setHelperText(T.localized(CHECK_BEFORE_THE_NEXT_HELP));
 
+        Checkbox poses = new Checkbox(T.localized(POSES_WHERE_NEEDED), settings.poses);
+        poses.setHelperText(T.localized(POSES_WHERE_NEEDED_HELP));
+
         IntegerField wideWidth = size(WIDE_WIDTH, settings.wideWidth);
         IntegerField wideHeight = size(WIDE_HEIGHT, settings.wideHeight);
         IntegerField halfWidth = size(HALF_WIDTH, settings.halfWidth);
@@ -79,7 +82,7 @@ class ComicSettingsDialog extends Dialog {
 
         Span planHelp = hint(PLANNING_MODEL_HELP);
         Span checkHelp = hint(CHECKING_MODEL_HELP);
-        VerticalLayout content = new VerticalLayout(new H4(T.localized(PLANNING_MODEL)), planHelp, planner, new H4(T.localized(CHECKING_MODEL)), checkHelp, checker, check,
+        VerticalLayout content = new VerticalLayout(new H4(T.localized(PLANNING_MODEL)), planHelp, planner, poses, new H4(T.localized(CHECKING_MODEL)), checkHelp, checker, check,
                 row(rounds, strict), new H4(T.localized(DRAWING)), row(sheets, sheetLora.file, sheetLora.strength),
                 row(panels, panelLora.file, panelLora.strength), row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), style, sheet, plan,
                 checkPrompt);
@@ -111,6 +114,7 @@ class ComicSettingsDialog extends Dialog {
                 changed.check = check.getValue();
                 changed.rounds = rounds.getValue();
                 changed.strict = strict.getValue();
+                changed.poses = poses.getValue();
                 changed.wideWidth = wideWidth.getValue();
                 changed.wideHeight = wideHeight.getValue();
                 changed.halfWidth = halfWidth.getValue();

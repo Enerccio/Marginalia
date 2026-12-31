@@ -27,12 +27,25 @@ public final class ComicAnswers {
                         @LLMField(description = "How it looks and how it is lit, one or two sentences") String look) {
     }
 
-    @JsonPropertyOrder({"place", "characters", "prompt", "texts"})
+    @JsonPropertyOrder({"place", "characters", "prompt", "bodies", "texts"})
     @LLMSchema(description = "A panel")
     public record Panel(@LLMField(description = "The name of the place") String place,
                         @LLMField(description = "The characters that are seen, the most important first") List<Worn> characters,
                         @LLMField(description = "What is seen, in English, names in square brackets", minLength = 1) String prompt,
+                        @LLMField(description = "What the bodies do, as the prompt of this panel says: PEOPLE_TOUCH when two characters touch, hug or hold the same thing; BOTH_HANDS when one character grips the same fixed thing with both hands, such as a railing or a wheel; UNUSUAL when somebody kneels, crouches, lies, climbs or falls; ORDINARY for everything else: standing, sitting, walking, a gesture, a thing held in a hand, a face in close-up, nobody there") Bodies bodies,
                         @LLMField(description = "The texts on the panel, empty for none") List<Text> texts) {
+    }
+
+    /** What the characters of a panel do with their bodies. */
+    public enum Bodies {
+        /** The image model draws the unusual (crouching, for example) from the words too, and needless figures can spoil a panel. */
+        ORDINARY(false), BOTH_HANDS(true), PEOPLE_TOUCH(true), UNUSUAL(false);
+
+        final boolean needsFigures;
+
+        Bodies(boolean needsFigures) {
+            this.needsFigures = needsFigures;
+        }
     }
 
     @JsonPropertyOrder({"name", "outfit"})

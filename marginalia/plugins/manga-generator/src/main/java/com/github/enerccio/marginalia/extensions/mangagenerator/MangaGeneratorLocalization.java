@@ -326,6 +326,8 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String FACING_BACK_RIGHT = "To the back right";
     public static final String FACING_RIGHT = "To the right";
     public static final String FACING_FRONT_RIGHT = "To the front right";
+    public static final String POSES_WHERE_NEEDED = "Stick figures where they are needed";
+    public static final String POSES_WHERE_NEEDED_HELP = "The planning model places the characters of a panel where words are not enough, such as both hands on a railing, and of a panel that was drawn with a wrong pose";
 
     @Override
     protected void loadKeys() {
@@ -2729,5 +2731,21 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(FACING_FRONT_RIGHT, "Nach vorne rechts");
         ko(FACING_FRONT_RIGHT, "오른쪽 앞");
         it(FACING_FRONT_RIGHT, "Avanti a destra");
+
+        ja(POSES_WHERE_NEEDED, "必要なコマで棒人間を使う");
+        zh(POSES_WHERE_NEEDED, "在需要的地方使用火柴人");
+        fr(POSES_WHERE_NEEDED, "Bonshommes bâtons là où il en faut");
+        es(POSES_WHERE_NEEDED, "Monigotes donde hagan falta");
+        de(POSES_WHERE_NEEDED, "Strichmännchen, wo sie nötig sind");
+        ko(POSES_WHERE_NEEDED, "필요한 곳에 막대 인간 사용");
+        it(POSES_WHERE_NEEDED, "Omini stilizzati dove servono");
+
+        ja(POSES_WHERE_NEEDED_HELP, "両手で手すりを握るなど、言葉では足りないコマと、ポーズを間違えて描かれたコマで、計画モデルがキャラクターを配置します");
+        zh(POSES_WHERE_NEEDED_HELP, "在文字不够用的画格（例如双手扶着栏杆）以及姿势画错的画格中，由规划模型摆放角色");
+        fr(POSES_WHERE_NEEDED_HELP, "Le modèle de planification place les personnages d’une case là où les mots ne suffisent pas, par exemple les deux mains sur une rambarde, et d’une case dessinée avec une mauvaise pose");
+        es(POSES_WHERE_NEEDED_HELP, "El modelo de planificación coloca a los personajes de una viñeta donde las palabras no bastan, por ejemplo con ambas manos en una barandilla, y los de una viñeta dibujada con una pose equivocada");
+        de(POSES_WHERE_NEEDED_HELP, "Das Planungsmodell platziert die Figuren eines Panels, wo Worte nicht reichen, etwa beide Hände auf einem Geländer, und die eines Panels, das mit einer falschen Pose gezeichnet wurde");
+        ko(POSES_WHERE_NEEDED_HELP, "양손으로 난간을 잡는 것처럼 말로는 부족한 컷과 포즈가 잘못 그려진 컷에서 계획 모델이 캐릭터를 배치합니다");
+        it(POSES_WHERE_NEEDED_HELP, "Il modello di pianificazione dispone i personaggi di una vignetta dove le parole non bastano, per esempio con entrambe le mani su una ringhiera, e quelli di una vignetta disegnata con una posa sbagliata");
     }
 }

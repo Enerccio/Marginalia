@@ -1074,5 +1074,5 @@ From a look over the feature list for what a writer would miss. Numbers continue
 
 ## Asked by the author 2026-12-31
 
-110. **Manga pages: stick figures for the poses: what is next.** Built 2026-12-31 (**Poses** of a panel). Next: let the planning model decide by itself which panels
-     need figures (hands on something, two people touching, a fixed left and right); poses for more characters than the workflow has places for.
+110. **Manga pages: stick figures for the poses: what is next.** Built 2026-12-31 (**Poses** of a panel; the plan and the check ask for figures by themselves). Next: poses
+     for more characters than the workflow has places for.

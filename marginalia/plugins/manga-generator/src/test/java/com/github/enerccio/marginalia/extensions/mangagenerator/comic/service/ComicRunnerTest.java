@@ -92,7 +92,7 @@ class ComicRunnerTest {
     };
 
     private static ComicAnswers.Panel planned(String place, String prompt, String text) {
-        return new ComicAnswers.Panel(place, List.of(new ComicAnswers.Worn("[ann]", outfit), new ComicAnswers.Worn("Nobody", "")), prompt, text == null ? null : List.of(new ComicAnswers.Text(TextKind.SPEECH, "Ann", text)));
+        return new ComicAnswers.Panel(place, List.of(new ComicAnswers.Worn("[ann]", outfit), new ComicAnswers.Worn("Nobody", "")), prompt, prompt.contains("both hands") ? ComicAnswers.Bodies.BOTH_HANDS : ComicAnswers.Bodies.ORDINARY, text == null ? null : List.of(new ComicAnswers.Text(TextKind.SPEECH, "Ann", text)));
     }
 
     private final ComicRunner.Drawing drawing = new ComicRunner.Drawing() {
@@ -132,6 +132,8 @@ class ComicRunnerTest {
     @BeforeEach
     void setUp() {
         outfit = null;
+        // the tests of the figures turn it on
+        settings.poses = false;
         store.pictures.put("sheet", "sheet".getBytes(StandardCharsets.UTF_8));
         store.update(data -> {
             ComicCharacter ann = new ComicCharacter();
@@ -529,5 +531,88 @@ class ComicRunnerTest {
         assertEquals(first.height(), pose.getHeight());
         assertTrue(first.prompt().contains("Image 2 is an OpenPose skeleton of this picture: draw the person from image 1 exactly in its pose"), first.prompt());
         assertFalse(drawn.get(1).prompt().contains("OpenPose"));
+    }
+
+    private String panelWith(Consumer<ComicPanel> change) throws Exception {
+        runner().plan(List.of(pageId));
+        String id = panels().getFirst().id;
+        store.update(data -> change.accept(data.panel(id)));
+        log.clear();
+        return id;
+    }
+
+    @Test
+    void theModelPlacesTheCharactersWhereThePlanAsksForIt() throws Exception {
+        settings.poses = true;
+        assertEquals(ComicAnswers.Bodies.BOTH_HANDS, planned("Pier", "[Ann] holds it with both hands.", null).bodies());
+        String id = panelWith(panel -> panel.wantsFigures = true);
+        runner().make(List.of(pageId));
+        assertEquals("POSES", log.getFirst());
+        assertEquals(1, log.stream().filter("POSES"::equals).count(), log.toString());
+        assertTrue(drawn.getFirst().prompt().contains("OpenPose"));
+        ComicPanel panel = store.load().panel(id);
+        assertEquals(1, panel.figures.size());
+        assertTrue(panel.figuresSuggested);
+        assertFalse(panel.wantsFigures);
+
+        // another order needs other figures; the ones of the author stay
+        panel.changeOrder("[Ann] sits.");
+        assertTrue(panel.figures.isEmpty());
+        assertTrue(panel.wantsFigures);
+        panel.place(List.of(new ComicFigure()));
+        panel.changeOrder("[Ann] lies.");
+        assertEquals(1, panel.figures.size());
+    }
+
+    @Test
+    void noFiguresWhereTheAuthorOrTheSettingsSaySo() throws Exception {
+        settings.poses = true;
+        panelWith(panel -> {
+            panel.place(List.of());
+            panel.wantsFigures = true;
+        });
+        runner().make(List.of(pageId));
+        assertFalse(log.contains("POSES"), log.toString());
+        assertFalse(panels().getFirst().wantsFigures);
+
+        settings.poses = false;
+        store.update(data -> {
+            ComicPanel panel = data.page(pageId).panels.getFirst();
+            panel.withoutFigures = false;
+            panel.wantsFigures = true;
+            panel.redraw(3);
+        });
+        runner().make(List.of(pageId));
+        assertFalse(log.contains("POSES"), log.toString());
+    }
+
+    @Test
+    void aWrongPoseIsDrawnAgainAfterFigures() throws Exception {
+        settings.poses = true;
+        String id = panelWith(panel -> { });
+        checks.add(new ComicAnswers.Check(List.of(), List.of("one hand only"), false, Mistake.POSE, "both hands"));
+        runner().make(List.of(pageId));
+        assertEquals(1, log.stream().filter("POSES"::equals).count(), log.toString());
+        assertFalse(drawn.getFirst().prompt().contains("OpenPose"));
+        assertTrue(drawn.getLast().prompt().contains("OpenPose"));
+        assertTrue(store.load().panel(id).good);
+    }
+
+    @Test
+    void aPromptOfTheAuthorThatDoesNotAskForBodiesMarksNothing() throws Exception {
+        assertTrue(ComicPrompts.asksForBodies(ComicPrompts.PLAN));
+        assertFalse(ComicPrompts.asksForBodies("Plan the page: {{script}}"));
+    }
+
+    @Test
+    void figuresOfTheModelThatDoNotHelpAreLeftOut() throws Exception {
+        settings.poses = true;
+        String id = panelWith(panel -> panel.wantsFigures = true);
+        checks.add(new ComicAnswers.Check(List.of(), List.of("one hand only"), false, Mistake.POSE, "both hands"));
+        runner().make(List.of(pageId));
+        assertEquals(1, log.stream().filter("POSES"::equals).count(), log.toString());
+        assertTrue(drawn.getFirst().prompt().contains("OpenPose"));
+        assertTrue(drawn.stream().skip(1).anyMatch(request -> !request.prompt().contains("OpenPose")));
+        assertTrue(store.load().panel(id).figures.isEmpty());
     }
 }

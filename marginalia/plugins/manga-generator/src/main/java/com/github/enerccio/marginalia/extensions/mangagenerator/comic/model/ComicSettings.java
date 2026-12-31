@@ -28,6 +28,9 @@ public class ComicSettings {
     /** A panel is checked before the next ones of its place are drawn after it. */
     public boolean strict;
 
+    /** The model places the characters as stick figures where words are not enough. */
+    public boolean poses = true;
+
     public int wideWidth = 1344;
     public int wideHeight = 768;
     public int halfWidth = 1152;

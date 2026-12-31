@@ -215,7 +215,7 @@ class PoseDialog extends Dialog {
     private void save(List<ComicFigure> figures, boolean draw) {
         close();
         window.changePanel(panelId, panel -> {
-            panel.figures = new ArrayList<>(figures);
+            panel.place(figures);
             if (draw) {
                 panel.redraw(ComicRunner.newSeed());
             }

@@ -42,6 +42,7 @@ class PanelCard extends HorizontalLayout {
     private final Button change;
     private final Button part;
     private final Button back;
+    private final Button poses;
     private final Button check;
     /** Whether the bubble of each text points to somebody: the model says so when it places them. */
     private final List<Checkbox> tails = new ArrayList<>();
@@ -99,7 +100,7 @@ class PanelCard extends HorizontalLayout {
             });
             window.refresh();
         });
-        Button poses = new Button(T.localized(POSES), Solid.PERSON.create(), e -> {
+        poses = new Button(T.localized(POSES), Solid.PERSON.create(), e -> {
             ComicPanel now = window.data().panel(id);
             if (now != null) {
                 new PoseDialog(window, now, T.localized(PANEL_X).formatted(number)).open();
@@ -119,7 +120,7 @@ class PanelCard extends HorizontalLayout {
         prompt.setWidthFull();
         prompt.setHelperText(T.localized(WHAT_IS_SEEN_HELP));
         prompt.setValue(panel.prompt);
-        prompt.addValueChangeListener(e -> edit(p -> p.prompt = e.getValue()));
+        prompt.addValueChangeListener(e -> edit(p -> p.changeOrder(e.getValue())));
         MultiSelectComboBox<String> characters = new MultiSelectComboBox<>(T.localized(CHARACTERS));
         LinkedHashSet<String> names = new LinkedHashSet<>(panel.characters);
         window.data().characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip()).forEach(names::add);
@@ -281,6 +282,7 @@ class PanelCard extends HorizontalLayout {
         change.setVisible(drawn);
         part.setVisible(drawn && window.drawsParts());
         check.setVisible(drawn);
+        poses.setText(T.localized(POSES) + (panel.figures.isEmpty() ? "" : " (" + panel.figures.size() + ")"));
         back.setVisible(panel.previous != null);
     }
 

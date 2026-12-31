@@ -147,6 +147,7 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | Check the panels | Turns the check off. |
 | Correction rounds | How often a panel with a mistake is made again before it is left to you. The best of the tries stays. A small mistake, such as the wrong shoes, is corrected once; what is left of it is a note, and the panel counts as good. |
 | Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
+| Stick figures where they are needed | The planning model places the characters where words are not enough; see [Poses](#poses). |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
 | Prompts | The sheets, the planning and the check. A prompt left empty, or unchanged, is the built-in one. |
@@ -220,6 +221,16 @@ panel as stick figures over its picture, if it has one.
 - **Suggest poses** asks the planning model for the figures. It is a start: look at the hands before you draw.
 
 **Save and draw** draws the panel again after the figures. They stay with the panel for its next pictures until you press **Without poses**.
+
+Marginalia also places figures by itself, in two cases:
+
+- The plan says that words are not enough: both hands on the same thing, such as a railing, or two people who touch or hold the same thing.
+- The check finds a wrong pose. The next try is drawn after figures.
+
+When the pose is still wrong with the figures Marginalia made, the next try goes without them.
+
+The button **Poses** shows how many figures a panel has, and you can change them like your own. When you change the order of the panel, the figures Marginalia made are made
+anew; yours stay. A panel you set to **Without poses** gets none. To draw all panels from their words alone, turn off **Stick figures where they are needed** in **Drawing settings**.
 
 The figures are one of the reference pictures of the panel, so they need a place among them. A workflow that takes three pictures has room for:
 

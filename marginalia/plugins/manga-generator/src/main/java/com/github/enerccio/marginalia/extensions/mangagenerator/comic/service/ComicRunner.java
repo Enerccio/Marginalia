@@ -198,7 +198,8 @@ public class ComicRunner {
             String layout = PageLayout.fitting(page.layout, count);
             List<ComicCharacter> seen = models.seesPictures(Models.Job.PLAN) ? data.characters.stream().filter(character -> character.isUsable() && character.anySheet() != null
                     && character.isIn(page.script)).toList() : List.of();
-            String prompt = ComicPrompts.plan(orElse(settings.planPrompt, ComicPrompts.PLAN), data, page, PageLayout.wide(layout));
+            String template = orElse(settings.planPrompt, ComicPrompts.PLAN);
+            String prompt = ComicPrompts.plan(template, data, page, PageLayout.wide(layout));
             if (!seen.isEmpty()) {
                 prompt = "The pictures are the character sheets of: " + String.join(", ", seen.stream().map(character -> character.name.strip()).toList()) + ".\n\n" + prompt;
             }
@@ -208,7 +209,7 @@ public class ComicRunner {
                     ComicPage target = current.page(page.id);
                     // the author may have removed or planned it meanwhile
                     if (target != null && target.panels.isEmpty()) {
-                        apply(plan, current, target);
+                        apply(plan, current, target, ComicPrompts.asksForBodies(template));
                     }
                 });
             } catch (Exception e) {
@@ -226,7 +227,7 @@ public class ComicRunner {
         }
     }
 
-    static void apply(ComicAnswers.Plan plan, ComicData data, ComicPage page) {
+    static void apply(ComicAnswers.Plan plan, ComicData data, ComicPage page, boolean asksForBodies) {
         if (plan.places() != null) {
             for (ComicAnswers.Place place : plan.places()) {
                 // a known place keeps its words: they are what makes the panels look alike
@@ -251,6 +252,7 @@ public class ComicRunner {
                 }
             }
             panel.prompt = planned.prompt() == null ? "" : planned.prompt().strip();
+            panel.wantsFigures = asksForBodies && planned.bodies() != null && planned.bodies().needsFigures;
             // the model lists only the main one at times and orders others in the prompt
             panel.characters = new ArrayList<>(PanelOrder.seen(data, panel).stream().map(character -> character.name.strip()).toList());
             for (ComicCharacter character : PanelOrder.seen(data, panel)) {
@@ -280,10 +282,53 @@ public class ComicRunner {
         plan(pageIds);
         boolean more = true;
         while (more && !stop.getAsBoolean()) {
+            placeCharacters(pageIds);
             more = drawPanels(pageIds);
             more |= checkPanels(pageIds);
         }
         placeTexts(pageIds);
+    }
+
+    /** Asks for the figures of the panels that want them, before they are drawn. A panel that gets none is drawn from its words. */
+    private void placeCharacters(Collection<String> pageIds) throws Exception {
+        if (!settings.poses) {
+            return;
+        }
+        for (String id : panels(pageIds, panel -> panel.wantsFigures && isToDraw(panel) && panel.work == PanelWork.DRAW)) {
+            if (stop.getAsBoolean()) {
+                return;
+            }
+            ComicData data = store.load();
+            ComicPanel panel = data.panel(id);
+            if (panel == null) {
+                continue;
+            }
+            String order = panel.prompt;
+            List<ComicFigure> figures = List.of();
+            if (panel.figures.isEmpty() && !panel.withoutFigures && PanelOrder.hasRoomForFigures(data, panel, drawing.references())) {
+                try {
+                    figures = suggestPoses(id);
+                } catch (Exception e) {
+                    if (stop.getAsBoolean()) {
+                        return;
+                    }
+                    MangaGeneratorLog.get().warn("Placing the characters of a panel failed: {}", e.getMessage(), e);
+                }
+            }
+            List<ComicFigure> found = figures;
+            store.update(current -> onPanel(current, id, target -> {
+                // the author may have written another order or placed them meanwhile
+                if (!order.equals(target.prompt)) {
+                    return;
+                }
+                target.wantsFigures = false;
+                if (target.figures.isEmpty() && !target.withoutFigures && !found.isEmpty()) {
+                    target.figures = new ArrayList<>(found);
+                    target.figuresSuggested = true;
+                }
+            }));
+            progress.changed();
+        }
     }
 
     /** @return whether something was drawn */
@@ -469,6 +514,14 @@ public class ComicRunner {
             panel.change = check.fix().strip();
         } else {
             panel.work = PanelWork.DRAW;
+            if (panel.figuresSuggested) {
+                // the figures of the model did not help, they may be the mistake: the next try goes without them
+                panel.figures = new ArrayList<>();
+                panel.figuresSuggested = false;
+            } else {
+                // the words of the order were not enough; a figure does not help against the wrong people
+                panel.wantsFigures = people.isEmpty() && panel.figures.isEmpty();
+            }
         }
         panel.seed = newSeed();
     }

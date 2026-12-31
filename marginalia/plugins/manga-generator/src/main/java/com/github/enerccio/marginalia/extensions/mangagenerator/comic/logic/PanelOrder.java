@@ -69,6 +69,12 @@ public final class PanelOrder {
                 .sorted(Comparator.comparingInt(figure -> figure.at(ComicFigure.Joint.NECK)[0])).toList();
     }
 
+    /** Whether there is a place left for the picture of the figures behind the sheets. */
+    public static boolean hasRoomForFigures(ComicData data, ComicPanel panel, int maxReferences) {
+        List<ComicCharacter> seen = seen(data, panel);
+        return !seen.isEmpty() && seen.stream().filter(character -> character.anySheet() != null).count() < maxReferences;
+    }
+
     /** Adds the picture of the figures to the references, after the sheets. @return which figure is who */
     private static String poses(ComicData data, ComicPanel panel, List<ComicFigure> figures, List<String> references) {
         List<ComicCharacter> seen = seen(data, panel);

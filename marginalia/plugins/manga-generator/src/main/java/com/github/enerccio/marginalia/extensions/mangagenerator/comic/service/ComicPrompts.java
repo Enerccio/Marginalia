@@ -43,6 +43,8 @@ public final class ComicPrompts {
             - The size of the panels is fixed: {{sizes}}. Frame them for it.
             - Vary the distance and the angle of the camera between the panels, and follow the camera of the script.
 
+            Bodies: say for every panel by itself what the bodies in it do, as "bodies". PEOPLE_TOUCH: two characters touch, hug or hold the same thing. BOTH_HANDS: one character grips the same fixed thing with both hands, such as a railing or a wheel. UNUSUAL: somebody kneels, crouches, lies, climbs or falls. ORDINARY: everything else, and most panels are that: standing, sitting, walking, a gesture, things held in the hands, a face in close-up, a panel without people.
+
             Texts: copy the words from the script exactly, in the language they are written in, without quotation marks. Do not invent any. SPEECH is said aloud, THOUGHT is thought, CAPTION is the narrator, SOUND is a sound effect.
 
             CHARACTERS:
@@ -58,9 +60,14 @@ public final class ComicPrompts {
     public static final String CHECK = """
             You check the drawings of a comic before they are printed. {{pictures}}
             The panel was ordered like this: "{{order}}"
-            First list from left to right every figure that is a character of a sheet, the main figures first of all, and leave out passers-by and the crowd, each with the hair and the clothes you see, and only then say whose sheet that is, with exactly the name given above, and whether it is another outfit than on that sheet. List the hands of each character one by one: a drawing can have one too many. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
+            First list from left to right every figure that is a character of a sheet, the main figures first of all, and leave out passers-by and the crowd, each with the hair and the clothes you see, and only then say whose sheet that is, with exactly the name given above, or OTHER for somebody who is on none of the sheets, and whether it is another outfit than on that sheet (or than the text gives for this panel): a completely different one, for example a kimono instead of an office suit, or something worn over the clothes that hides them, such as a raincoat. When only one piece differs, such as the shoes, the bag or the hat, or a shade, a pocket or a fold, it is no other outfit. List the hands of each character one by one: a drawing can have one too many. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
             Then compare the panel with the order and with the character sheets: people, faces, hair, glasses, accessories, clothes and their colours, pose, hands, number of limbs. Coloured light may tint a picture; that, the drawing style, and things that are merely out of view are not mistakes, and neither is a colour that is somewhat lighter or darker. It is no mistake either when the left hand does what was ordered of the right one, or the other way round. When the order says that something is hidden or covered, look closely whether it really is.
             If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (hands, posture, who is where, limbs, the wrong people, another outfit; also when only one of several mistakes is of this kind), and write one instruction to the image editor, what to change in this panel.""";
+
+    /** Whether the prompt explains {@link ComicAnswers.Bodies}: the model does not see the form of its answer, without an explanation its choice means nothing. */
+    public static boolean asksForBodies(String planPrompt) {
+        return planPrompt.contains(ComicAnswers.Bodies.BOTH_HANDS.name());
+    }
 
     private static final String BUBBLES = """
             Above is a finished comic panel. Place the texts on it. Coordinates run from 0 to 1000: x from left to right, y from top to bottom.
@@ -82,6 +89,7 @@ public final class ComicPrompts {
             - The posture is STANDING unless the order says that somebody sits, kneels, crouches, lies or walks, also in a close-up that shows only the head.
             - Then decide how large everybody is: height is how tall the person would be standing upright. When the whole person is seen it is about 700 to 850, in a medium shot, cut off at the legs, about 1400, in a close-up about 3000. People at the same distance keep the difference of their heights, also when one of them sits.
             - Parts of the height: the top of the head is 0.18 above the neck, the hips are 0.30 below it, the feet of a standing person 0.80, of a sitting one 0.58 and of a crouching one 0.45. Choose the neck so that the head is in the picture with some room above it, and so that people on the same ground have their feet at about the same y.
+            - Facing is where the face looks: LEFT and RIGHT are the sides of the picture, FRONT is towards the viewer, BACK is away from the viewer.
             - Two people who look at each other face each other. Leave room between them, people do not overlap: the knees of somebody who sits are 0.25 of the height in front of the neck.
             - Right and left hand are the person's own: the right hand of somebody who faces the viewer is on the left side of the picture.
             - Put the hands where they do what the order says: on the railing, on the knee, at the mouth, around a cup. An arm reaches 0.32 of the height from the shoulder, no further, and the shoulders are at the neck. Two hands that hold the same thing are close to each other. A hand that does nothing stays empty.""";

@@ -95,6 +95,9 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   least weight stays (`ComicPanel.best`: the wrong people weigh more than a wrong pose, that more than a detail); a detail that is left is a note.
   The poses of a panel (`ComicPanel.figures`, `ui/PoseDialog`) are a reference picture in the colours of OpenPose (`logic/PoseSketch`, `PanelOrder.POSE`). `logic/Poses`
   builds the figures: a language model gives bad joints, so for **Suggest poses** it chooses only the posture, the direction, the height, the neck and the hands (`service/PosePlanner`).
+  `ComicRunner.placeCharacters` does the same before a panel is drawn when `ComicPanel.wantsFigures` is set: by the plan (`ComicAnswers.Panel.bodies`, explained in the prompt: the descriptions in the form of the answer may not reach the model, so the answer counts only when the planning prompt asks for it) or after a check
+  that found a wrong pose. Not when the author placed figures or wants none, when the sheets take all reference pictures, or when `ComicSettings.poses` is off.
+  Suggested figures with which the pose is wrong again are dropped for the next try.
   A part the author marked (`ui/PartDialog`, `ComicPanel.mask`) is drawn with a noise mask, and `logic/MarkedPart` puts only that part into the old picture.
 - `service/ComicService`: the settings and what the runner needs of the application; `ComicStore`: the pages in the attributes of the book, each change
   applied to what is stored; `ImageBridge`: the Image Generator, by reflection.
