@@ -54,7 +54,7 @@ public class ComfyUiBackend implements ImageBackend {
         for (byte[] reference : request.references()) {
             pictures.add(upload(reference));
         }
-        JsonObject workflow = WorkflowTemplate.fill(config.getWorkflow(), request, pictures);
+        JsonObject workflow = WorkflowTemplate.fill(config.getWorkflow(), request, pictures, request.mask() == null ? null : upload(request.mask()));
         JsonObject body = new JsonObject();
         body.add("prompt", workflow);
         body.addProperty("client_id", UUID.randomUUID().toString());

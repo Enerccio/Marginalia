@@ -40,6 +40,7 @@ class PanelCard extends HorizontalLayout {
     private final Span problems = new Span();
     private final Button accept;
     private final Button change;
+    private final Button part;
     private final Button back;
     private final Button check;
     /** Whether the bubble of each text points to somebody: the model says so when it places them. */
@@ -75,6 +76,8 @@ class PanelCard extends HorizontalLayout {
         redraw.setTooltipText(T.localized(DRAW_AGAIN_HELP));
         change = new Button(T.localized(CORRECT), Solid.WAND_MAGIC_SPARKLES.create(), e -> askForChange());
         change.setTooltipText(T.localized(CORRECT_HELP));
+        part = new Button(T.localized(CORRECT_A_PART), Solid.PAINTBRUSH.create(), e -> askForPart(number));
+        part.setTooltipText(T.localized(CORRECT_A_PART_HELP));
         check = new Button(T.localized(CHECK_AGAIN), Solid.MAGNIFYING_GLASS.create(), e -> {
             window.changePanel(id, p -> {
                 p.work = PanelWork.CHECK;
@@ -96,8 +99,8 @@ class PanelCard extends HorizontalLayout {
             });
             window.refresh();
         });
-        Stream.of(accept, redraw, change, check, back).forEach(button -> button.addThemeName("small"));
-        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, check, back);
+        Stream.of(accept, redraw, change, part, check, back).forEach(button -> button.addThemeName("small"));
+        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, check, back);
         buttons.setWrap(true);
         VerticalLayout left = new VerticalLayout(new Span(T.localized(PANEL_X).formatted(number)), picture, state, problems, buttons);
         left.setPadding(false);
@@ -268,8 +271,32 @@ class PanelCard extends HorizontalLayout {
         boolean drawn = panel.picture != null;
         accept.setVisible(drawn && !panel.good);
         change.setVisible(drawn);
+        part.setVisible(drawn && window.drawsParts());
         check.setVisible(drawn);
         back.setVisible(panel.previous != null);
+    }
+
+    private void askForPart(int number) {
+        ComicPanel panel = window.data().panel(id);
+        if (panel == null || panel.picture == null) {
+            return;
+        }
+        String marked = panel.picture;
+        new PartDialog(marked, T.localized(PANEL_X).formatted(number), (mask, what) -> {
+            try {
+                String uuid = window.store().store(mask);
+                window.changePanel(id, p -> {
+                    // the marks are for the picture they were painted on
+                    if (marked.equals(p.picture)) {
+                        p.changePart(uuid, what, ComicRunner.newSeed());
+                    }
+                });
+            } catch (Exception e) {
+                window.failed(e);
+                return;
+            }
+            window.drawOpenPage();
+        }).open();
     }
 
     private void askForChange() {

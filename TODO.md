@@ -1071,3 +1071,11 @@ From a look over the feature list for what a writer would miss. Numbers continue
 109. **Content ratings: what is next.** The core and the plugins send lore through `ContentGate` (done 2026-12-21);
      entries have a rating and rated sections (done 2026-12-21). Next: a rating on story parts and chapters (the story text itself goes to
      the model too), and an auto-rating command for a local model.
+
+## Asked by the author 2026-12-31
+
+110. **Manga pages: stick figures for the poses.** Place the people of a panel as stick figures before it is drawn: the planning model proposes them (the
+     joints of each person as coordinates), the author drags them, and the panel is drawn after them. It should help with what words do badly: both hands on a railing, who
+     stands where, how large somebody is. To find out first: whether Qwen Image Edit 2511 follows a picture of a skeleton as a reference picture (its
+     predecessor 2509 was announced with it) and how well with two people; it would take one of the three reference pictures (two sheets and the
+     place). Else a ControlNet. Then whether the planning model can give believable joints, or better chooses from ready poses.

@@ -71,7 +71,7 @@ public final class ComicPrompts {
     private static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
             For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, without clothes. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.
-            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and shoes and their colours, and another one only when the script or the background really dresses them differently for a while, for example a uniform, a night dress or a costume. A coat that is taken off or a dirty shirt is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
+            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and shoes and their colours, and another one for everything else they wear in the script, also what they put on over their clothes, for example a raincoat, a uniform, a night dress or a costume: write all that can be seen of it then. Go through the script panel by panel for this. Something that is only taken off, or gets dirty, is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
 
             THE SCRIPT:
             {{script}}""";

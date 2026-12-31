@@ -6,6 +6,9 @@ import com.google.gson.Gson;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.BiConsumer;
@@ -59,6 +62,8 @@ class ComicRunnerTest {
     private boolean stop;
     private String drawError;
     private Runnable whileDrawing = () -> { };
+    /** What is drawn, null for a text that counts. */
+    private byte[] answer;
     private String pageId;
     private static String outfit;
 
@@ -101,7 +106,7 @@ class ComicRunnerTest {
                 log.add((sheets ? "sheet " : "draw ") + picture.references().stream().map(bytes -> new String(bytes, StandardCharsets.UTF_8)).toList());
                 whileDrawing.run();
                 if (drawError == null) {
-                    done.accept(("pic" + drawn.size()).getBytes(StandardCharsets.UTF_8), null);
+                    done.accept(answer != null ? answer : ("pic" + drawn.size()).getBytes(StandardCharsets.UTF_8), null);
                 } else {
                     done.accept(null, drawError);
                 }
@@ -202,6 +207,54 @@ class ComicRunnerTest {
         assertEquals("stored-pic4", first.picture);
         assertEquals("stored-pic5", first.previous);
         assertTrue(first.isLettered());
+    }
+
+    @Test
+    void aMarkedPartIsPutIntoThePictureAndNothingIsMadeAgain() throws Exception {
+        runner().make(List.of(pageId));
+        int before = drawn.size();
+        BufferedImage image = new BufferedImage(40, 40, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+        store.pictures.put("old", png.toByteArray());
+        store.pictures.put("mask", png.toByteArray());
+        Integer[] bubble = new Integer[1];
+        store.update(data -> {
+            ComicPanel panel = data.page(pageId).panels.getFirst();
+            panel.picture = "old";
+            panel.good = false;
+            panel.changePart("mask", "[Ann] wears a hat.", 5);
+            assertTrue(data.pictures().contains("mask"));
+            bubble[0] = panel.texts.getFirst().x;
+        });
+        answer = png.toByteArray();
+        checks.add(wrong(Mistake.POSE));
+        runner().make(List.of(pageId));
+        assertEquals(before + 1, drawn.size());
+        assertNotNull(drawn.getLast().mask());
+        assertTrue(drawn.getLast().prompt().startsWith("Edit image 1."));
+        ComicPanel panel = panels().getFirst();
+        assertEquals("old", panel.previous);
+        assertNotEquals("old", panel.picture);
+        assertNull(panel.mask);
+        assertNotNull(bubble[0]);
+        assertEquals(bubble[0], panel.texts.getFirst().x);
+        assertEquals(PanelWork.NOTHING, panel.work);
+        assertTrue(panel.isBad());
+
+        // a good picture stays good, without another check
+        store.update(data -> {
+            ComicPanel good = data.page(pageId).panels.getFirst();
+            good.good = true;
+            good.picture = "old";
+            store.pictures.put("mask", store.pictures.get("old"));
+            good.changePart("mask", "No hat.", 6);
+        });
+        int checked = log.size();
+        runner().make(List.of(pageId));
+        assertEquals(checked + 1, log.size(), log.toString());
+        assertTrue(panels().getFirst().good);
+        assertNull(panels().getFirst().change);
     }
 
     @Test

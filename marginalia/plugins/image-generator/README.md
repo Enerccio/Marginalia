@@ -49,7 +49,8 @@ part's attributes under the plugin's key (`PartImageValues`) and opens with it a
 ## Reference pictures and the gate
 
 `{{image1}}` to `{{image9}}` in a workflow are the names of reference pictures (`ImageRequest.references`), uploaded with `POST /upload/image` before
-the workflow is queued; nodes without a picture are removed (`WorkflowTemplate`). A backend with a gate (`ServerGate`: `POST /_gpu/start`,
+the workflow is queued; nodes without a picture are removed (`WorkflowTemplate`). With a mask (`ImageRequest.mask`) only its white part of the first
+reference picture is drawn again: the empty latent of the workflow becomes that picture, encoded with the VAE of the decoder, with a `SetLatentNoiseMask`. A backend with a gate (`ServerGate`: `POST /_gpu/start`,
 `GET /_gpu/status`) is wrapped into `GatedBackend`: it asks before every image, and makes an image again when the server was taken away. It takes no
 GPU lock and never stops the server.
 

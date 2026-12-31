@@ -287,6 +287,16 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String WEARS_ANOTHER_OUTFIT = "%s wears another outfit";
     public static final String HAS_TOO_MANY_HANDS = "%s has %d hands";
     public static final String STATE_GOOD_WITH_NOTES = "Good, with notes";
+    public static final String CORRECT_A_PART = "Correct a part";
+    public static final String CORRECT_A_PART_HELP = "Paint over all of what is wrong. Only the marked part is drawn again, the rest of the picture stays as it is.";
+    public static final String BRUSH = "Brush";
+    public static final String BRUSH_SMALL = "Small";
+    public static final String BRUSH_MEDIUM = "Medium";
+    public static final String BRUSH_LARGE = "Large";
+    public static final String UNDO_THE_LAST_MARK = "Undo the last mark";
+    public static final String WHAT_IS_TO_BE_THERE = "What is to be there";
+    public static final String WHAT_IS_TO_BE_THERE_HELP = "For example: his hand rests on the wooden railing. Mark both the place where it is now and the place where it is to be.";
+    public static final String MARK_A_PART_FIRST = "Mark a part of the picture first.";
 
     @Override
     protected void loadKeys() {
@@ -2378,5 +2388,85 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(STATE_GOOD_WITH_NOTES, "Gut, mit Anmerkungen");
         ko(STATE_GOOD_WITH_NOTES, "좋음(참고 사항 있음)");
         it(STATE_GOOD_WITH_NOTES, "Buono, con note");
+
+        ja(CORRECT_A_PART, "一部を修正");
+        zh(CORRECT_A_PART, "修改局部");
+        fr(CORRECT_A_PART, "Corriger une partie");
+        es(CORRECT_A_PART, "Corregir una parte");
+        de(CORRECT_A_PART, "Einen Teil korrigieren");
+        ko(CORRECT_A_PART, "일부 수정");
+        it(CORRECT_A_PART, "Correggi una parte");
+
+        ja(CORRECT_A_PART_HELP, "直したい所をすべて塗ってください。塗った部分だけが描き直され、ほかの部分はそのまま残ります。");
+        zh(CORRECT_A_PART_HELP, "涂抹所有有问题的地方。只会重画标记的部分，图片其余部分保持不变。");
+        fr(CORRECT_A_PART_HELP, "Peignez sur tout ce qui ne va pas. Seule la partie marquée est redessinée, le reste de l’image ne change pas.");
+        es(CORRECT_A_PART_HELP, "Pinta sobre todo lo que está mal. Solo se vuelve a dibujar la parte marcada; el resto de la imagen no cambia.");
+        de(CORRECT_A_PART_HELP, "Übermale alles, was falsch ist. Nur der markierte Teil wird neu gezeichnet, der Rest des Bildes bleibt, wie er ist.");
+        ko(CORRECT_A_PART_HELP, "잘못된 곳을 모두 칠하세요. 표시한 부분만 다시 그리고 그림의 나머지는 그대로 둡니다.");
+        it(CORRECT_A_PART_HELP, "Dipingi sopra tutto ciò che è sbagliato. Viene ridisegnata solo la parte segnata, il resto dell’immagine rimane com’è.");
+
+        ja(BRUSH, "ブラシ");
+        zh(BRUSH, "画笔");
+        fr(BRUSH, "Pinceau");
+        es(BRUSH, "Pincel");
+        de(BRUSH, "Pinsel");
+        ko(BRUSH, "브러시");
+        it(BRUSH, "Pennello");
+
+        ja(BRUSH_SMALL, "小");
+        zh(BRUSH_SMALL, "小");
+        fr(BRUSH_SMALL, "Petit");
+        es(BRUSH_SMALL, "Pequeño");
+        de(BRUSH_SMALL, "Klein");
+        ko(BRUSH_SMALL, "작게");
+        it(BRUSH_SMALL, "Piccolo");
+
+        ja(BRUSH_MEDIUM, "中");
+        zh(BRUSH_MEDIUM, "中");
+        fr(BRUSH_MEDIUM, "Moyen");
+        es(BRUSH_MEDIUM, "Mediano");
+        de(BRUSH_MEDIUM, "Mittel");
+        ko(BRUSH_MEDIUM, "보통");
+        it(BRUSH_MEDIUM, "Medio");
+
+        ja(BRUSH_LARGE, "大");
+        zh(BRUSH_LARGE, "大");
+        fr(BRUSH_LARGE, "Grand");
+        es(BRUSH_LARGE, "Grande");
+        de(BRUSH_LARGE, "Groß");
+        ko(BRUSH_LARGE, "크게");
+        it(BRUSH_LARGE, "Grande");
+
+        ja(UNDO_THE_LAST_MARK, "最後の塗りを取り消す");
+        zh(UNDO_THE_LAST_MARK, "撤销上一笔");
+        fr(UNDO_THE_LAST_MARK, "Annuler la dernière marque");
+        es(UNDO_THE_LAST_MARK, "Deshacer la última marca");
+        de(UNDO_THE_LAST_MARK, "Letzte Markierung rückgängig machen");
+        ko(UNDO_THE_LAST_MARK, "마지막 표시 취소");
+        it(UNDO_THE_LAST_MARK, "Annulla l’ultimo segno");
+
+        ja(WHAT_IS_TO_BE_THERE, "そこに描くもの");
+        zh(WHAT_IS_TO_BE_THERE, "那里应该是什么");
+        fr(WHAT_IS_TO_BE_THERE, "Ce qui doit s’y trouver");
+        es(WHAT_IS_TO_BE_THERE, "Lo que debe haber ahí");
+        de(WHAT_IS_TO_BE_THERE, "Was dort sein soll");
+        ko(WHAT_IS_TO_BE_THERE, "그곳에 있어야 할 것");
+        it(WHAT_IS_TO_BE_THERE, "Che cosa deve esserci");
+
+        ja(WHAT_IS_TO_BE_THERE_HELP, "例: 彼の手が木の手すりに置かれている。今ある場所と、描きたい場所の両方を塗ってください。");
+        zh(WHAT_IS_TO_BE_THERE_HELP, "例如：他的手放在木栏杆上。请同时标记它现在的位置和应在的位置。");
+        fr(WHAT_IS_TO_BE_THERE_HELP, "Par exemple : sa main est posée sur la rambarde en bois. Marquez l’endroit où elle est et celui où elle doit être.");
+        es(WHAT_IS_TO_BE_THERE_HELP, "Por ejemplo: su mano descansa en la barandilla de madera. Marca tanto el lugar donde está ahora como el lugar donde debe estar.");
+        de(WHAT_IS_TO_BE_THERE_HELP, "Zum Beispiel: Seine Hand liegt auf dem Holzgeländer. Markiere die Stelle, an der sie jetzt ist, und die, an der sie sein soll.");
+        ko(WHAT_IS_TO_BE_THERE_HELP, "예: 그의 손이 나무 난간 위에 놓여 있다. 지금 있는 곳과 있어야 할 곳을 모두 표시하세요.");
+        it(WHAT_IS_TO_BE_THERE_HELP, "Per esempio: la sua mano è appoggiata sulla ringhiera di legno. Segna sia il punto in cui si trova ora sia quello in cui deve stare.");
+
+        ja(MARK_A_PART_FIRST, "先に画像の一部を塗ってください。");
+        zh(MARK_A_PART_FIRST, "请先标记图片的一部分。");
+        fr(MARK_A_PART_FIRST, "Marquez d’abord une partie de l’image.");
+        es(MARK_A_PART_FIRST, "Marca primero una parte de la imagen.");
+        de(MARK_A_PART_FIRST, "Markiere zuerst einen Teil des Bildes.");
+        ko(MARK_A_PART_FIRST, "먼저 그림의 일부를 표시하세요.");
+        it(MARK_A_PART_FIRST, "Segna prima una parte dell’immagine.");
     }
 }

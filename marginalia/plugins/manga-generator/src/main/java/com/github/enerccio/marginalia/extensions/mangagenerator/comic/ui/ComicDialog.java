@@ -71,6 +71,7 @@ public class ComicDialog extends Dialog {
     private final Manga manga;
     private final ComicService service;
     private final ComicStore store;
+    private boolean drawsParts;
     /** The session of the user, for the work on another thread. */
     private final RequestAttributes requestAttributes = ThreadCopyRequestAttributes.create();
     private final FloatingWindow floating;
@@ -313,7 +314,18 @@ public class ComicDialog extends Dialog {
     }
 
     /** Shows the pages as they are stored; what the author types into a card of a panel that is still there stays. */
+    /** Whether the backend of the panels can draw a part of a picture again. */
+    boolean drawsParts() {
+        return drawsParts;
+    }
+
     void refresh() {
+        try {
+            ImageBridge.Backend panels = service.images().backend(service.settings().panelBackend);
+            drawsParts = panels != null && panels.mask();
+        } catch (Exception e) {
+            MangaGeneratorLog.get().warn("The image backends could not be read: {}", e.getMessage(), e);
+        }
         List<ComicPage> pages = allPages();
         binding = true;
         try {

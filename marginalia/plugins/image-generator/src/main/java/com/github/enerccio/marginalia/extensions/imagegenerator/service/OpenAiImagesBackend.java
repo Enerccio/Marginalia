@@ -38,7 +38,7 @@ public class OpenAiImagesBackend implements ImageBackend {
     }
 
     private byte[] draw(ImageRequest request, Cancel cancel) throws BackendException {
-        if (!request.references().isEmpty()) {
+        if (!request.references().isEmpty() || request.mask() != null) {
             throw new BackendException("Reference pictures need a ComfyUI backend with {{image1}} in its workflow");
         }
         JsonObject body = new JsonObject();

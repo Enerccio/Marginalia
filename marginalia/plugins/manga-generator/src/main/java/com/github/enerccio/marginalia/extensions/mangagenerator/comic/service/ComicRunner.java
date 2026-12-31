@@ -4,6 +4,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.FrontView;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.MarkedPart;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
@@ -44,8 +45,12 @@ public class ComicRunner {
         boolean seesPictures(Job job);
     }
 
-    /** A picture to draw; the references are their bytes. */
-    public record Picture(String prompt, List<byte[]> references, int width, int height, long seed) {
+    /** A picture to draw; the references are their bytes. With a mask only its white part of the first reference is drawn again. */
+    public record Picture(String prompt, List<byte[]> references, int width, int height, long seed, byte[] mask) {
+
+        Picture(String prompt, List<byte[]> references, int width, int height, long seed) {
+            this(prompt, references, width, height, seed, null);
+        }
     }
 
     /** The image backends. */
@@ -285,7 +290,10 @@ public class ComicRunner {
         String[] current = new String[1];
         long[] seed = new long[1];
         boolean[] drawn = new boolean[1];
+        // the picture and the mask of a marked part, null when a whole picture is drawn
+        byte[][] part = new byte[2][];
         draw(false, () -> {
+            part[0] = part[1] = null;
             ComicData data = store.load();
             int waiting = 0;
             ComicPage page = null;
@@ -319,7 +327,11 @@ public class ComicRunner {
                 byte[] reference = store.read(uuid);
                 references.add(sheets.contains(uuid) ? FrontView.of(reference) : reference);
             }
-            return new Picture(order.prompt(), references, wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight, panel.seed);
+            if (panel.work == PanelWork.CHANGE && panel.mask != null && !references.isEmpty()) {
+                part[0] = references.getFirst();
+                part[1] = store.read(panel.mask);
+            }
+            return new Picture(order.prompt(), references, wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight, panel.seed, part[1]);
         }, (picture, error) -> {
             String id = current[0];
             if (picture == null) {
@@ -333,12 +345,21 @@ public class ComicRunner {
             }
             failuresInARow = 0;
             drawn[0] = true;
-            String uuid = store.store(picture);
+            boolean isPart = part[1] != null;
+            String uuid = store.store(isPart ? MarkedPart.paste(part[0], picture, part[1]) : picture);
             store.update(data -> onPanel(data, id, panel -> {
-                panel.newPicture(uuid);
+                if (isPart) {
+                    panel.newPart(uuid);
+                } else {
+                    panel.newPicture(uuid);
+                }
                 // another seed: the author ordered it again while it was drawn
                 if (panel.seed == seed[0]) {
-                    panel.work = checking ? PanelWork.CHECK : PanelWork.NOTHING;
+                    // the author looks at the part they marked in a good picture
+                    panel.work = checking && !(isPart && panel.good) ? PanelWork.CHECK : PanelWork.NOTHING;
+                    if (panel.work == PanelWork.NOTHING) {
+                        panel.change = null;
+                    }
                 }
             }));
             progress.changed();

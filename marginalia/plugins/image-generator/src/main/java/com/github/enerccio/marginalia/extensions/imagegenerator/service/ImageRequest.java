@@ -11,9 +11,15 @@ import java.util.List;
  * @param lora         ComfyUI: the file of the LoRA for {@code {{lora}}}; null or blank for none (the LoRA nodes are bypassed)
  * @param loraStrength ComfyUI: the number for {@code {{lora_strength}}}
  * @param references   ComfyUI: the pictures for {@code {{image1}}}, {@code {{image2}}}...; never null
+ * @param mask         ComfyUI: draws only a part of the first reference picture again: a picture of its size, white there and black elsewhere; null for
+ *                     a new picture
  */
 public record ImageRequest(String prompt, String negative, long seed, int width, int height, String lora, double loraStrength,
-                           List<byte[]> references) {
+                           List<byte[]> references, byte[] mask) {
+
+    public ImageRequest(String prompt, String negative, long seed, int width, int height, String lora, double loraStrength, List<byte[]> references) {
+        this(prompt, negative, seed, width, height, lora, loraStrength, references, null);
+    }
 
     public ImageRequest(String prompt, String negative, long seed, int width, int height, String lora, double loraStrength) {
         this(prompt, negative, seed, width, height, lora, loraStrength, List.of());

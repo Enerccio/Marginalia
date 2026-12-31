@@ -84,6 +84,9 @@ there are fewer pictures than numbers, the *Load Image* nodes without one are ta
 The window of a part sends no reference pictures. The [Manga Generator](manga-generator.md#drawing-pages) does when it draws pages: it sends
 the character sheets and the panel before. The OpenAI images API takes none.
 
+The same workflow can draw only a marked part of a picture again, as **Correct a part** of the Manga Generator does. It needs nothing for it but
+`{{image1}}`, an empty latent (*EmptyLatentImage*, *EmptySD3LatentImage*) and a *VAEDecode*: Marginalia puts the picture and the marks in the place of the empty latent.
+
 ## A gate that starts ComfyUI
 
 A GPU server can have a gate: a small service that takes the graphics card, starts ComfyUI when it is asked to, and gives the card back when

@@ -21,6 +21,9 @@ import java.util.regex.Pattern;
  * {@code {{image1}}}, {@code {{image2}}}... are the names of the reference pictures of the request. Without a picture for a number, every node with an
  * input that is just that placeholder (a LoadImage) is taken out, with the nodes that only prepare it (their {@code image}, {@code images} or
  * {@code pixels} input came from it), and the inputs that used them are left out.
+ * <p>
+ * With a mask only a part of the first picture is drawn again. The workflow needs nothing for it: its empty latent (the canvas) becomes the first picture,
+ * encoded with the VAE of the decoder, with the mask on its noise.
  */
 public final class WorkflowTemplate {
 
@@ -38,6 +41,10 @@ public final class WorkflowTemplate {
     private static final Set<String> PICTURE_INPUTS = Set.of("image", "images", "pixels");
     /** The input that takes the place of an output of a bypassed LoRA loader, by the index of the output. */
     private static final List<String> PASS_THROUGH = List.of("model", "clip");
+
+    private static final Pattern EMPTY_LATENT = Pattern.compile("Empty\\w*Latent\\w*");
+    private static final String MASK_NODE = "marginalia_mask";
+    private static final String ENCODED_NODE = "marginalia_encoded";
 
     private static final Gson GSON = new Gson();
 
@@ -62,13 +69,45 @@ public final class WorkflowTemplate {
         return workflow == null ? 0 : ANY_IMAGE.matcher(workflow).results().mapToInt(m -> Integer.parseInt(m.group(1))).max().orElse(0);
     }
 
+    /** Whether a part of a picture can be drawn again with the workflow. */
+    public static boolean takesMask(String workflow) {
+        try {
+            JsonObject root = parse(workflow, Map.of("seed", 0, "width", 0, "height", 0, "lora_strength", 0));
+            return withMask(root, "mask") != null;
+        } catch (BackendException e) {
+            return false;
+        }
+    }
+
     /** @param pictures the names of the uploaded reference pictures, in order */
     public static JsonObject fill(String workflow, ImageRequest request, List<String> pictures) throws BackendException {
+        return fill(workflow, request, pictures, null);
+    }
+
+    /** @param mask the name of the uploaded mask, null to draw a new picture */
+    public static JsonObject fill(String workflow, ImageRequest request, List<String> pictures, String mask) throws BackendException {
+        Map<String, Number> numbers = Map.of("seed", request.seed(), "width", request.width(), "height", request.height(),
+                "lora_strength", request.loraStrength());
+        JsonObject root = parse(workflow, numbers);
+        if (!request.hasLora()) {
+            root = bypassLoras(root);
+        }
+        if (pictures.size() > references(workflow)) {
+            throw new BackendException("The workflow takes " + references(workflow) + " reference pictures ({{image1}}...), not " + pictures.size());
+        }
+        if (mask != null) {
+            root = pictures.isEmpty() ? null : withMask(root, mask);
+            if (root == null) {
+                throw new BackendException("To draw a part of a picture again, the workflow needs {{image1}}, an empty latent and a VAEDecode");
+            }
+        }
+        return (JsonObject) walk(withoutMissingPictures(root, pictures.size()), request, numbers, pictures);
+    }
+
+    private static JsonObject parse(String workflow, Map<String, Number> numbers) throws BackendException {
         if (workflow == null || workflow.isBlank()) {
             throw new BackendException("The backend has no workflow");
         }
-        Map<String, Number> numbers = Map.of("seed", request.seed(), "width", request.width(), "height", request.height(),
-                "lora_strength", request.loraStrength());
         String prepared = BARE_NUMBER.matcher(workflow).replaceAll(m -> Matcher.quoteReplacement(String.valueOf(numbers.get(m.group(1)))));
         JsonElement parsed;
         try {
@@ -87,13 +126,71 @@ public final class WorkflowTemplate {
         if (root.has("prompt") && root.get("prompt").isJsonObject() && !root.getAsJsonObject("prompt").has("class_type")) {
             root = root.getAsJsonObject("prompt");
         }
-        if (!request.hasLora()) {
-            root = bypassLoras(root);
+        return root;
+    }
+
+    // --- only a part of the first picture ---
+
+    /** @return the workflow that starts from the first picture instead of the empty latent; null when something it needs is missing */
+    private static JsonObject withMask(JsonObject root, String mask) {
+        String picture = null;
+        JsonElement vae = null;
+        Set<String> canvases = new HashSet<>();
+        for (Map.Entry<String, JsonElement> node : root.entrySet()) {
+            JsonObject inputs = inputs(node.getValue());
+            JsonElement type = inputs == null ? null : node.getValue().getAsJsonObject().get("class_type");
+            if (type == null || !type.isJsonPrimitive()) {
+                continue;
+            }
+            if (inputs.entrySet().stream().anyMatch(input -> isPicture(input.getValue(), 1))) {
+                picture = node.getKey();
+            } else if (EMPTY_LATENT.matcher(type.getAsString()).matches()) {
+                canvases.add(node.getKey());
+            } else if (type.getAsString().startsWith("VAEDecode") && isLink(inputs.get("vae"))) {
+                vae = inputs.get("vae");
+            }
         }
-        if (pictures.size() > references(workflow)) {
-            throw new BackendException("The workflow takes " + references(workflow) + " reference pictures ({{image1}}...), not " + pictures.size());
+        if (picture == null || vae == null || canvases.isEmpty()) {
+            return null;
         }
-        return (JsonObject) walk(withoutMissingPictures(root, pictures.size()), request, numbers, pictures);
+        JsonObject result = root.deepCopy();
+        JsonObject load = new JsonObject();
+        load.addProperty("image", mask);
+        load.addProperty("channel", "red");
+        result.add(MASK_NODE, node("LoadImageMask", load));
+        JsonObject encode = new JsonObject();
+        encode.add("pixels", link(picture));
+        encode.add("vae", vae.deepCopy());
+        result.add(ENCODED_NODE, node("VAEEncode", encode));
+        for (String canvas : canvases) {
+            JsonObject masked = new JsonObject();
+            masked.add("samples", link(ENCODED_NODE));
+            masked.add("mask", link(MASK_NODE));
+            result.add(canvas, node("SetLatentNoiseMask", masked));
+        }
+        return result;
+    }
+
+    private static JsonObject node(String type, JsonObject inputs) {
+        JsonObject node = new JsonObject();
+        node.addProperty("class_type", type);
+        node.add("inputs", inputs);
+        return node;
+    }
+
+    private static JsonArray link(String node) {
+        JsonArray link = new JsonArray();
+        link.add(node);
+        link.add(0);
+        return link;
+    }
+
+    private static boolean isPicture(JsonElement value, int number) {
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
+            return false;
+        }
+        Matcher matcher = WHOLE_IMAGE.matcher(value.getAsString());
+        return matcher.matches() && Integer.parseInt(matcher.group(1)) == number;
     }
 
     // --- fewer pictures than places for them ---

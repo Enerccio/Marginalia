@@ -115,12 +115,13 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
      * The backends of the current user another extension can draw with.
      *
      * @return for each its {@code id}, its {@code name} and {@code references}, how many reference pictures its workflow takes, and {@code lora},
-     * {@code "true"} when its workflow takes a LoRA
+     * {@code "true"} when its workflow takes a LoRA, and {@code mask}, {@code "true"} when it can draw a part of a picture again
      */
     public List<Map<String, String>> imageBackends() {
         return BackendConfig.byName(imageService.getSettings().getBackends()).stream().map(backend -> Map.of("id", backend.getId(), "name", backend.getName(),
                 "references", String.valueOf(backend.getType() == BackendType.COMFYUI ? WorkflowTemplate.references(backend.getWorkflow()) : 0),
-                "lora", String.valueOf(backend.usesLora()))).toList();
+                "lora", String.valueOf(backend.usesLora()),
+                "mask", String.valueOf(backend.getType() == BackendType.COMFYUI && WorkflowTemplate.takesMask(backend.getWorkflow())))).toList();
     }
 
     /**
@@ -152,7 +153,8 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
      *
      * @param next    the next image, null when there is none: {@code prompt}, {@code negative}, {@code seed} (Long), {@code width}, {@code height}
      *                (Integer), {@code references} (List of byte[]), {@code lora} (the file, empty for none; without the key the one last chosen in the
-     *                window of the Image Generator) and {@code loraStrength} (Double); it is asked for when the image before it is there
+     *                window of the Image Generator), {@code loraStrength} (Double) and {@code mask} (byte[]: only the white part of this picture is drawn
+     *                again in the first reference picture, which has the same size); it is asked for when the image before it is there
      * @param done    gets the image, or null and what went wrong
      * @param waiting what the backend waits for, empty when it draws; may be null
      * @param stop    asked while it works
@@ -172,7 +174,7 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
                 return image == null ? null : new ImageRequest((String) image.get("prompt"), (String) image.getOrDefault("negative", ""),
                         (Long) image.get("seed"), (Integer) image.get("width"), (Integer) image.get("height"), (String) image.getOrDefault("lora", backend.getLora()),
                         (Double) image.getOrDefault("loraStrength", backend.getLoraStrength()),
-                        (List<byte[]>) image.getOrDefault("references", List.of()));
+                        (List<byte[]>) image.getOrDefault("references", List.of()), (byte[]) image.get("mask"));
             }
 
             @Override

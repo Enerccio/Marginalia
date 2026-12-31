@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 import com.github.enerccio.llm.commons.domain.service.OsgiService;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -20,8 +21,9 @@ public class ImageBridge {
 
     static final String EXTENSION = "com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorExtension";
 
-    /** A backend of the user; {@code references} is how many reference pictures it takes, {@code lora} whether it takes a LoRA. */
-    public record Backend(String id, String name, int references, boolean lora) {
+    /** A backend of the user; {@code references} is how many reference pictures it takes, {@code lora} whether it takes a LoRA, {@code mask}
+     * whether it can draw a part of a picture again. */
+    public record Backend(String id, String name, int references, boolean lora, boolean mask) {
     }
 
     private final OsgiService osgiService;
@@ -38,7 +40,7 @@ public class ImageBridge {
             return List.of();
         }
         return ((List<Map<String, String>>) call(generator, "imageBackends", new Class<?>[0])).stream()
-                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")), Boolean.parseBoolean(backend.get("lora")))).toList();
+                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")), Boolean.parseBoolean(backend.get("lora")), Boolean.parseBoolean(backend.get("mask")))).toList();
     }
 
     public Backend backend(String id) throws Exception {
@@ -60,9 +62,16 @@ public class ImageBridge {
         }
         Supplier<Map<String, Object>> images = () -> {
             ComicRunner.Picture picture = next.get();
-            return picture == null ? null : Map.of("prompt", picture.prompt(), "seed", picture.seed(), "width", picture.width(), "height", picture.height(),
+            if (picture == null) {
+                return null;
+            }
+            Map<String, Object> image = new HashMap<>(Map.of("prompt", picture.prompt(), "seed", picture.seed(), "width", picture.width(), "height", picture.height(),
                     "references", picture.references(),
-                    "lora", lora == null ? "" : lora, "loraStrength", loraStrength);
+                    "lora", lora == null ? "" : lora, "loraStrength", loraStrength));
+            if (picture.mask() != null) {
+                image.put("mask", picture.mask());
+            }
+            return image;
         };
         call(generator, "drawImages", new Class<?>[]{String.class, Supplier.class, BiConsumer.class, Consumer.class, BooleanSupplier.class}, backend, images, done,
                 waiting, stop);

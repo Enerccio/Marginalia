@@ -56,6 +56,31 @@ class ReferencePicturesTest {
     }
 
     @Test
+    void aMaskMakesTheFirstPictureTheCanvas() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Path.of("..", "manga-generator", "workflows");
+        String sheets = java.nio.file.Files.readString(folder.resolve("character-sheets-krea2.json"));
+        String panels = java.nio.file.Files.readString(folder.resolve("panels-qwen-image-edit-2511.json"));
+        assertTrue(WorkflowTemplate.takesMask(panels));
+        // nothing to draw a part of, no canvas, no workflow
+        assertFalse(WorkflowTemplate.takesMask(sheets));
+        assertFalse(WorkflowTemplate.takesMask(WORKFLOW));
+        assertFalse(WorkflowTemplate.takesMask(null));
+
+        JsonObject filled = WorkflowTemplate.fill(panels, request(1), List.of("a.png"), "marks.png");
+        JsonObject canvas = filled.getAsJsonObject("canvas");
+        assertEquals("SetLatentNoiseMask", canvas.get("class_type").getAsString());
+        assertEquals("canvas", filled.getAsJsonObject("sampler").getAsJsonObject("inputs").getAsJsonArray("latent_image").get(0).getAsString());
+        JsonObject encoded = filled.getAsJsonObject(canvas.getAsJsonObject("inputs").getAsJsonArray("samples").get(0).getAsString()).getAsJsonObject("inputs");
+        assertEquals("image1", encoded.getAsJsonArray("pixels").get(0).getAsString());
+        assertEquals("vae", encoded.getAsJsonArray("vae").get(0).getAsString());
+        JsonObject mask = filled.getAsJsonObject(canvas.getAsJsonObject("inputs").getAsJsonArray("mask").get(0).getAsString());
+        assertEquals("marks.png", mask.getAsJsonObject("inputs").get("image").getAsString());
+        assertEquals("EmptySD3LatentImage", WorkflowTemplate.fill(panels, request(1), List.of("a.png")).getAsJsonObject("canvas").get("class_type").getAsString());
+        assertThrows(BackendException.class, () -> WorkflowTemplate.fill(WORKFLOW, request(1), List.of("a.png"), "marks.png"));
+        assertThrows(BackendException.class, () -> WorkflowTemplate.fill(panels, request(0), List.of(), "marks.png"));
+    }
+
+    @Test
     void thePlacesWithoutAPictureLeaveTheWorkflow() throws Exception {
         assertEquals(2, WorkflowTemplate.references(WORKFLOW));
         JsonObject two = WorkflowTemplate.fill(WORKFLOW, request(2), List.of("x.png", "y.png"));

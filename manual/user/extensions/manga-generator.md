@@ -202,8 +202,22 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Accept | The picture is good, whatever the check said. |
 | Draw again | A new picture from the order, for a wrong pose or composition. Change the order first when it was not clear. |
 | Correct | Changes one thing in this picture and keeps the rest: a colour, an accessory, a detail. |
+| Correct a part | You paint over a part of the picture and say what is to be there; only that part is drawn again. See [below](#correcting-a-part). |
 | Check again | Asks the checking model once more. |
 | Previous picture | Goes back to the picture before. |
+
+#### Correcting a part
+
+**Correct a part** opens the picture with a brush. Paint over what is wrong, write what is to be there instead ("his hand rests on the wooden
+railing"), and press **Correct**. Everything you did not mark stays exactly as it is, and so do the bubbles.
+
+- It is for hands, shoes, objects and things that do not belong there. For another composition use **Draw again**.
+- When something is to move, mark both the place where it is and the place where it is to be.
+- Mark all of what is to change: rain that goes on around the marks is drawn inside them too.
+- A panel that was good stays good. In another one the checking model looks at the result and says what it sees. Nothing is made again by itself. **Previous picture** brings the old one back.
+
+The button is there when the workflow of the panels can do it; the one that comes with the extension can
+([what it needs](image-generator.md#reference-pictures)).
 
 On the tab **Page** you see the page as it is printed. Choose its **layout** (how many panels are in each row), drag a bubble to move it and
 the tip of its tail to point it somewhere else. The letters use a comic font of your computer when it has one. **Download the page** and

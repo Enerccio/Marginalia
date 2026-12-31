@@ -23,6 +23,8 @@ public class ComicPanel {
     public PanelWork work = PanelWork.DRAW;
     /** The change of {@link PanelWork#CHANGE}, one instruction for the image editor. */
     public String change;
+    /** The part {@link #change} is about: a picture of the size of the panel's, white there and black elsewhere. Null for the whole picture. */
+    public String mask;
     public long seed;
     /** The image resource, null until it is drawn. */
     public String picture;
@@ -64,6 +66,27 @@ public class ComicPanel {
         unplaceTexts();
     }
 
+    /** The author marked a part that is to be drawn again. */
+    public void changePart(String maskUuid, String what, long newSeed) {
+        boolean wasGood = good;
+        redraw(newSeed);
+        good = wasGood;
+        work = PanelWork.CHANGE;
+        change = what;
+        mask = maskUuid;
+        // the check tells what it sees, but makes nothing again: the author chose this
+        rounds = Integer.MAX_VALUE;
+    }
+
+    /** Only a part is another one now: the bubbles stay, and the rest is as good as it was. */
+    public void newPart(String uuid) {
+        previous = picture;
+        picture = uuid;
+        problems = new ArrayList<>();
+        error = null;
+        mask = null;
+    }
+
     /** No more tries: the best picture stays, the last one can be brought back. */
     public void useBest() {
         ComicTry found = best;
@@ -86,6 +109,7 @@ public class ComicPanel {
     public void redraw(long newSeed) {
         work = PanelWork.DRAW;
         change = null;
+        mask = null;
         seed = newSeed;
         rounds = 0;
         best = null;
