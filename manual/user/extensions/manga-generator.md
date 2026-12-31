@@ -131,8 +131,8 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 ### Setting it up
 
 1. Load the [Image Generator](image-generator.md) extension. Its settings hold the servers that draw. Add two backends of the type
-   **ComfyUI**: one that draws from text for the sheets, and one whose workflow takes [reference
-   pictures](image-generator.md#reference-pictures) for the panels.
+   **ComfyUI**: one that draws from text for the sheets, and one whose workflow takes
+   [reference pictures](image-generator.md#reference-pictures) for the panels.
 2. Two workflows to start with are in the folder
    [`workflows`](https://github.com/Enerccio/Marginalia/tree/master/marginalia/plugins/manga-generator/workflows) of the plugin:
    `character-sheets-krea2.json` (Krea 2) and `panels-qwen-image-edit-2511.json` (Qwen Image Edit 2511 with a 4 step LoRA). Change the file
