@@ -1075,4 +1075,5 @@ From a look over the feature list for what a writer would miss. Numbers continue
 ## Asked by the author 2026-12-31
 
 110. **Manga pages: stick figures for the poses: what is next.** Built 2026-12-31 (**Poses** of a panel; the plan and the check ask for figures by themselves). Next: poses
-     for more characters than the workflow has places for.
+     for more characters than the workflow has places for. The plan can miss a panel although its order says "both hands" (1 of 52
+     panels in the test): a check of the text could mark it too, but only with a fixed thing (rail, wheel, table), as figures spoil a panel where somebody pours tea.
