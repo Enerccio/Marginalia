@@ -16,4 +16,11 @@ public class ComicCharacter {
     public boolean isUsable() {
         return !name.isBlank();
     }
+
+    /** The text has the name or a word of it: a script calls "Ann Smith" often "Ann". */
+    public boolean isIn(String text) {
+        String words = " " + text.toLowerCase().replaceAll("[^\\p{L}\\p{N}]+", " ") + " ";
+        return text.toLowerCase().contains(name.strip().toLowerCase()) || java.util.Arrays.stream(name.toLowerCase().split("[^\\p{L}\\p{N}]+"))
+                .anyMatch(word -> word.length() > 2 && words.contains(" " + word + " "));
+    }
 }

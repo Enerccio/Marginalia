@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 
 import java.util.List;
@@ -31,6 +32,7 @@ public final class ComicPrompts {
 
             Rules:
             - Write the prompts and the places in English.
+            - List every person who is in the picture, also at its edge or from behind. A person in square brackets is drawn: when somebody only looks at or talks to a person who is not in the picture, say "looks to the left out of the picture" instead of the name.
             - Say for every person where they look, what each hand does, and what they do not touch.
             - One simple moment per panel. If two things happen, choose the more important one.
             - The size of the panels is fixed: {{sizes}}. Frame them for it.
@@ -58,11 +60,11 @@ public final class ComicPrompts {
             Above is a finished comic panel. Place the texts on it. Coordinates run from 0 to 1000: x from left to right, y from top to bottom.
             Texts, in reading order:
             {{texts}}
-            For each text choose the centre of its bubble in an empty area that covers no face, no hands and nothing important, big enough for the text, with bubbles not overlapping. For speech and thoughts also give the mouth of the speaker, or 0 and 0 when it is not in the picture.{{speakers}} The first text must be higher or further {{side}} than the second.""";
+            For each text choose the centre of its bubble. The size of the bubble is given behind the text, in the same coordinates: the whole bubble must fit into an empty area, inside the panel, and cover no face, no hair, no hands and nothing important. Bubbles must not overlap. For speech and thoughts also give the mouth of the speaker, or 0 and 0 when it is not in the picture.{{speakers}} The first text must be higher or further {{side}} than the second.""";
 
     private static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
-            For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, clothes with their colours. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Only people who matter: no crowds.{{lore}}
+            For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, clothes with their colours. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.{{lore}}
 
             THE SCRIPT:
             {{script}}""";
@@ -94,11 +96,13 @@ public final class ComicPrompts {
         return fill(prompt, "pictures", pictures.toString(), "order", order);
     }
 
-    public static String bubbles(ComicData data, ComicPanel panel) {
+    /** @param sizes about how big the texts are, in their order */
+    public static String bubbles(ComicData data, ComicPanel panel, List<BubbleSize> sizes) {
         StringBuilder texts = new StringBuilder();
         for (int i = 0; i < panel.texts.size(); i++) {
             PanelText text = panel.texts.get(i);
-            texts.append(i + 1).append(". ").append(text.kind).append(text.speaker.isBlank() ? "" : " of " + text.speaker).append(": ").append(text.text).append("\n");
+            texts.append(i + 1).append(". ").append(text.kind).append(text.speaker.isBlank() ? "" : " of " + text.speaker).append(": ").append(text.text)
+                    .append(" (").append(2 * sizes.get(i).halfWidth()).append(" wide, ").append(2 * sizes.get(i).halfHeight()).append(" high)\n");
         }
         // the model sees only the panel: it must know who is who
         String speakers = panel.texts.stream().map(text -> data.character(text.speaker)).filter(character -> character != null && !character.look.isBlank())

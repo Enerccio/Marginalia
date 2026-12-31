@@ -68,7 +68,7 @@ final class ComicCanvas {
                   const dx = b.mouth.x - b.x, dy = b.mouth.y - b.y, far = Math.hypot(dx, dy) || 1;
                   const edge = 1 / Math.sqrt((dx / far / b.rx) ** 2 + (dy / far / b.ry) ** 2);
                   // it points to the mouth and stops before it
-                  const reach = Math.max(edge + 14, Math.min(edge + 150, edge + (far - edge) * 0.72));
+                  const reach = Math.max(edge + 14, Math.min(edge + 150, edge + (far - edge) * 0.55));
                   if (far > edge) {
                     tip = {x: b.x + dx / far * reach, y: b.y + dy / far * reach};
                     if (thought) {

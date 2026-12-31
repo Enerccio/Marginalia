@@ -167,7 +167,8 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
 1. **Add pages** takes pages of the scripts over: a page starts with a heading like `# PAGE 1`, its panels with `## PANEL 1`. You can take the
    translated scripts instead, then the bubbles are in that language. A page keeps the script it was added with.
 2. **Plan the page** writes the orders, one for each panel of the script. Look at them on the tab **Panels** and change what you like: what
-   is seen (English, characters in square brackets), the characters, the place, the texts.
+   is seen (English, characters in square brackets), the characters, the place, the texts. Everybody in square brackets is drawn after their sheet, so
+   describe a person who is not in the picture without brackets.
 3. **Draw the page** does everything that is left to do: it plans when there is no plan, draws the panels, checks them, corrects a wrong
    detail in the picture or draws a wrong pose again, and places the bubbles. **Draw all pages** does it for all pages, first all plans,
    then all drawings, then all checks.

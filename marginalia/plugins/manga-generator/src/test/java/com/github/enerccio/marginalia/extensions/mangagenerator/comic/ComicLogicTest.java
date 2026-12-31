@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
@@ -155,5 +156,42 @@ class ComicLogicTest {
         assertEquals(List.of("drawn", "sheet-bob"), order.references());
         assertTrue(order.prompt().endsWith("Change only this: Give the person from image 2 (an old man) his hat back."), order.prompt());
         assertNull(PanelOrder.change(data, panel, 0));
+    }
+
+    @Test
+    void everybodyThePromptNamesInBracketsGetsTheirSheet() {
+        ComicData data = cast();
+        data.character("Bob").name = "Bob Smith";
+        ComicPanel panel = panel("Pier", null, "[Ann] looks at [Bob] who kneels.", "Ann");
+        PanelOrder.Order order = PanelOrder.draw(data, page(data, "m", panel), panel, "Ink.", 3);
+        assertEquals(List.of("sheet-ann", "sheet-bob"), order.references());
+        assertTrue(order.prompt().startsWith("The person from image 1 (a tall girl with a red scarf) looks at the person from image 2 (an old man) who kneels."), order.prompt());
+        assertTrue(data.character("Bob Smith").isIn("Bob: hello"));
+        assertFalse(data.character("Bob Smith").isIn("Bobby: hello"));
+    }
+
+    @Test
+    void aPartOfANameTwoCharactersHaveIsNobody() {
+        ComicData data = cast();
+        data.characters.add(character("Ann Smith", "", null));
+        data.characters.add(character("Joe Smith", "", null));
+        assertEquals("Ann", data.character("ann").name);
+        assertNull(data.character("Smith"));
+        assertEquals("Joe Smith", data.character("Joe").name);
+    }
+
+    @Test
+    void aBubbleStaysBesideTheFaceOfItsSpeaker() {
+        BubbleSize size = BubbleSize.of(new PanelText(TextKind.SPEECH, "Ann", "Bad word?"), true, 768 / 1344.0);
+        assertTrue(size.halfWidth() > 35 && size.halfWidth() < 70 && size.halfHeight() > 45 && size.halfHeight() < 90, size.toString());
+        int moved = size.besideTheFace(250, 150, 321, 181, 768 / 1344.0);
+        assertTrue(moved + size.halfWidth() <= 321 - 70, moved + " " + size);
+        assertEquals(700, size.besideTheFace(700, 150, 321, 181, 768 / 1344.0));
+        // it hangs above the head
+        assertEquals(500, size.besideTheFace(500, 90, 500, 600, 768 / 1344.0));
+        // no room at the left edge
+        assertTrue(size.besideTheFace(60, 200, 90, 220, 768 / 1344.0) > 90 + 70);
+        BubbleSize japanese = BubbleSize.of(new PanelText(TextKind.SPEECH, "", "\u608A\u3044\u8A00\u8449\u3067\u3059\u304B\uFF1F\u608A\u3044\u8A00\u8449\u3067\u3059\u304B\uFF1F"), false, 0.78);
+        assertTrue(japanese.halfWidth() < 270 && japanese.halfHeight() > 60, japanese.toString());
     }
 }

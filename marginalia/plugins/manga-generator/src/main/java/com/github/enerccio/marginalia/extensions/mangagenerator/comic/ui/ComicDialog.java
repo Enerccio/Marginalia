@@ -19,6 +19,7 @@ import com.github.enerccio.llm.commons.ui.widgets.ResourceStreamHandler;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorExtension;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicRunner;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicService;
@@ -450,9 +451,10 @@ public class ComicDialog extends Dialog {
 
     /** The names of the characters on the pages that have no sheet: they would look different in every panel. */
     private String without(Collection<ComicPage> pages) {
-        return data.characters.stream().filter(character -> character.isUsable() && character.sheet == null).map(character -> character.name.strip())
-                .filter(name -> pages.stream().anyMatch(page -> page.panels.isEmpty() ? page.script.toLowerCase().contains(name.toLowerCase())
-                        : page.panels.stream().anyMatch(panel -> panel.characters.stream().anyMatch(name::equalsIgnoreCase)))).collect(Collectors.joining(", "));
+        return data.characters.stream().filter(character -> character.isUsable() && character.sheet == null)
+                .filter(character -> pages.stream().anyMatch(page -> page.panels.isEmpty() ? character.isIn(page.script)
+                        : page.panels.stream().anyMatch(panel -> PanelOrder.seen(data, panel).contains(character))))
+                .map(character -> character.name.strip()).collect(Collectors.joining(", "));
     }
 
     /** Does what is left to do on the open page; while something runs the panel waits in the store, the run finds it. */

@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
@@ -151,7 +152,7 @@ public class ComicRunner {
             int count = Math.max(1, new ScriptPages.ScriptPage(page.title, page.script).panels());
             String layout = PageLayout.fitting(page.layout, count);
             List<ComicCharacter> seen = models.seesPictures(Models.Job.PLAN) ? data.characters.stream().filter(character -> character.isUsable() && character.sheet != null
-                    && page.script.toLowerCase().contains(character.name.strip().toLowerCase())).toList() : List.of();
+                    && character.isIn(page.script)).toList() : List.of();
             String prompt = ComicPrompts.plan(orElse(settings.planPrompt, ComicPrompts.PLAN), data, page.script, PageLayout.wide(layout));
             if (!seen.isEmpty()) {
                 prompt = "The pictures are the character sheets of: " + String.join(", ", seen.stream().map(character -> character.name.strip()).toList()) + ".\n\n" + prompt;
@@ -197,6 +198,8 @@ public class ComicRunner {
                         .filter(character -> character != null).map(character -> character.name.strip()).distinct().forEach(panel.characters::add);
             }
             panel.prompt = planned.prompt() == null ? "" : planned.prompt().strip();
+            // the model lists only the main one at times and orders others in the prompt
+            panel.characters = new ArrayList<>(PanelOrder.seen(data, panel).stream().map(character -> character.name.strip()).toList());
             if (planned.texts() != null) {
                 planned.texts().stream().filter(text -> text != null && text.text() != null && !text.text().isBlank())
                         .forEach(text -> panel.texts.add(new PanelText(text.kind() == null ? TextKind.SPEECH : text.kind(),
@@ -318,7 +321,7 @@ public class ComicRunner {
                 continue;
             }
             progress.doing(T.localized(CHECKING_THE_PANELS).formatted(i + 1, todo.size()));
-            List<ComicCharacter> seen = panel.characters.stream().map(data::character).filter(character -> character != null && character.sheet != null).toList();
+            List<ComicCharacter> seen = PanelOrder.seen(data, panel).stream().filter(character -> character.sheet != null).toList();
             List<byte[]> pictures = pictures(seen);
             pictures.add(store.read(panel.picture));
             String checked = panel.picture;
@@ -379,12 +382,15 @@ public class ComicRunner {
             if (panel == null || panel.picture == null || panel.isLettered()) {
                 continue;
             }
+            boolean wide = isWide(data, panel);
+            double ratio = wide ? (double) settings.wideHeight / settings.wideWidth : (double) settings.halfHeight / settings.halfWidth;
+            List<BubbleSize> sizes = panel.texts.stream().map(text -> BubbleSize.of(text, wide, ratio)).toList();
             progress.doing(T.localized(PLACING_THE_TEXTS).formatted(i + 1, todo.size()));
             try {
-                ComicAnswers.Bubbles bubbles = models.ask(Models.Job.BUBBLES, ComicPrompts.bubbles(data, panel), List.of(store.read(panel.picture)), ComicAnswers.Bubbles.class);
+                ComicAnswers.Bubbles bubbles = models.ask(Models.Job.BUBBLES, ComicPrompts.bubbles(data, panel, sizes), List.of(store.read(panel.picture)), ComicAnswers.Bubbles.class);
                 store.update(current -> onPanel(current, id, target -> {
                     if (panel.picture.equals(target.picture)) {
-                        place(target, bubbles);
+                        place(target, bubbles, sizes, ratio);
                     }
                 }));
             } catch (Exception e) {
@@ -398,7 +404,17 @@ public class ComicRunner {
         }
     }
 
-    static void place(ComicPanel panel, ComicAnswers.Bubbles bubbles) {
+    private static boolean isWide(ComicData data, ComicPanel panel) {
+        for (ComicPage page : data.pages) {
+            int index = page.panels.indexOf(panel);
+            if (index >= 0) {
+                return PageLayout.wide(PageLayout.fitting(page.layout, page.panels.size())).get(index);
+            }
+        }
+        return true;
+    }
+
+    static void place(ComicPanel panel, ComicAnswers.Bubbles bubbles, List<BubbleSize> sizes, double ratio) {
         if (bubbles.bubbles() == null) {
             return;
         }
@@ -410,6 +426,9 @@ public class ComicRunner {
             boolean mouth = (text.kind == TextKind.SPEECH || text.kind == TextKind.THOUGHT) && (bubble.mouthX() > 0 || bubble.mouthY() > 0);
             text.mouthX = mouth ? Math.clamp(bubble.mouthX(), 0, 1000) : null;
             text.mouthY = mouth ? Math.clamp(bubble.mouthY(), 0, 1000) : null;
+            if (mouth && i < sizes.size()) {
+                text.x = sizes.get(i).besideTheFace(text.x, text.y, text.mouthX, text.mouthY, ratio);
+            }
         }
     }
 

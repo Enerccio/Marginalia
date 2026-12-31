@@ -3,7 +3,9 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,6 +21,8 @@ public final class PanelOrder {
      */
     public record Order(String prompt, List<String> references) {
     }
+
+    private static final Pattern BRACKETS = Pattern.compile("\\[([^\\[\\]\\n]{1,80})]");
 
     private PanelOrder() {
     }
@@ -40,6 +44,20 @@ public final class PanelOrder {
             text += " Same place and light as image " + references.size() + ", but another moment: do not copy its people or its composition.";
         }
         return new Order(text + "\n" + style.strip(), references);
+    }
+
+    /** Who is in the picture: the characters of the panel, and those its prompt names in square brackets, for whom the image model needs the sheet too. */
+    public static List<ComicCharacter> seen(ComicData data, ComicPanel panel) {
+        LinkedHashSet<ComicCharacter> seen = new LinkedHashSet<>();
+        panel.characters.stream().map(data::character).filter(Objects::nonNull).forEach(seen::add);
+        Matcher matcher = BRACKETS.matcher(panel.prompt);
+        while (matcher.find()) {
+            ComicCharacter character = data.character(matcher.group(1));
+            if (character != null) {
+                seen.add(character);
+            }
+        }
+        return new ArrayList<>(seen);
     }
 
     /** The correction of the picture of the panel; null when the backend takes no reference picture. */
@@ -92,13 +110,13 @@ public final class PanelOrder {
 
     /** Replaces the names; the sheets of the characters that are seen are added to the references while there is room. */
     private static String withoutNames(ComicData data, ComicPanel panel, List<String> references, int maxReferences) {
-        String text = panel.prompt.strip();
+        // a name in brackets may be a part of the name
+        String text = BRACKETS.matcher(panel.prompt.strip()).replaceAll(match -> {
+            ComicCharacter character = data.character(match.group(1));
+            return Matcher.quoteReplacement(character == null ? match.group() : "[" + character.name.strip() + "]");
+        });
         StringBuilder unnamed = new StringBuilder();
-        for (String name : panel.characters) {
-            ComicCharacter character = data.character(name);
-            if (character == null) {
-                continue;
-            }
+        for (ComicCharacter character : seen(data, panel)) {
             String look = character.look.strip().replaceAll("[.\\s]+$", "");
             String person = "the person";
             if (character.sheet != null && references.size() < maxReferences) {
@@ -121,7 +139,7 @@ public final class PanelOrder {
             }
         }
         // a name in brackets the cast does not know
-        return (text + unnamed).replaceAll("\\[([^\\[\\]\\n]{1,80})]", "$1");
+        return (text + unnamed).replaceAll(BRACKETS.pattern(), "$1");
     }
 
     private static boolean isSentenceStart(String text, int at) {

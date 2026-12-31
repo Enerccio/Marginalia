@@ -83,7 +83,8 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
 
 - `logic`: `ScriptPages` (a script into pages), `PageLayout` (rows of one or two panels), `PanelOrder` (what the image model gets: it
   knows no names, so `[Anna]` becomes *the person from image 1* with the fixed description; the references are the sheets, then the latest
-  panel of the same place that was not found wrong).
+  panel of the same place that was not found wrong; `seen` is everybody the panel lists or its prompt names in brackets), `BubbleSize` (about how big
+  a text is: told to the model that places the bubbles, and used to keep them beside the face of the speaker).
 - `service/ComicRunner`: the work, on a thread of its own, in batches of one kind (plans, drawings, checks, bubbles), stored after each
   step. It knows only its interfaces `Models`, `Drawing` and `Store`, so `ComicRunnerTest` runs it without a server. A wrong detail is an
   edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up.

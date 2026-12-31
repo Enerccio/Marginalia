@@ -34,9 +34,20 @@ public class ComicData {
         return pages.stream().flatMap(page -> page.panels.stream()).filter(panel -> panel.id.equals(id)).findFirst().orElse(null);
     }
 
+    /** The character of that name; a part of a name ("Ann" for "Ann Smith") is enough when only one character has it. */
     public ComicCharacter character(String name) {
-        return name == null ? null : characters.stream().filter(character -> character.isUsable() && character.name.strip().equalsIgnoreCase(name.strip()))
-                .findFirst().orElse(null);
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String wanted = name.strip();
+        for (ComicCharacter character : characters) {
+            if (character.isUsable() && character.name.strip().equalsIgnoreCase(wanted)) {
+                return character;
+            }
+        }
+        List<ComicCharacter> similar = characters.stream().filter(character -> character.isUsable()
+                && (" " + character.name.strip().toLowerCase() + " ").contains(" " + wanted.toLowerCase() + " ")).toList();
+        return similar.size() == 1 ? similar.getFirst() : null;
     }
 
     public ComicPlace place(String name) {
