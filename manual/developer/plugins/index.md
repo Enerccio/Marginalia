@@ -2,7 +2,7 @@
 label: Plugin development
 icon: plug
 order: 900
-verified: 52742c478
+verified: f2ab55615
 covers:
   - marginalia/plugins
 ---
