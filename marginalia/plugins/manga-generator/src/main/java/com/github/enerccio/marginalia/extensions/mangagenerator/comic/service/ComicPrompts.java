@@ -57,9 +57,9 @@ public final class ComicPrompts {
     public static final String CHECK = """
             You check the drawings of a comic before they are printed. {{pictures}}
             The panel was ordered like this: "{{order}}"
-            First list everybody in the panel from left to right, each with the hair and the clothes you see, and only then say whose sheet that is. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
+            First list everybody in the panel from left to right, each with the hair and the clothes you see, and only then say whose sheet that is and whether the clothes are the ones this character wears here: another outfit is a mistake. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
             Then compare the panel with the order and with the character sheets: people, faces, hair, glasses, accessories, clothes and their colours, pose, hands, number of limbs. Coloured light may tint a picture; that, the drawing style, and things that are merely out of view are not mistakes. When the order says that something is hidden or covered, look closely whether it really is.
-            If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (hands, posture, who is where, limbs, the wrong people), and write one instruction to the image editor, what to change in this panel.""";
+            If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (hands, posture, who is where, limbs, the wrong people, another outfit; also when only one of several mistakes is of this kind), and write one instruction to the image editor, what to change in this panel.""";
 
     private static final String BUBBLES = """
             Above is a finished comic panel. Place the texts on it. Coordinates run from 0 to 1000: x from left to right, y from top to bottom.
@@ -70,7 +70,7 @@ public final class ComicPrompts {
     private static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
             For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, without clothes. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.
-            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and their colours, and another one only when the script or the background really dresses them differently for a while, for example a uniform, a night dress or a costume. A coat that is taken off or a dirty shirt is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
+            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and shoes and their colours, and another one only when the script or the background really dresses them differently for a while, for example a uniform, a night dress or a costume. A coat that is taken off or a dirty shirt is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
 
             THE SCRIPT:
             {{script}}""";
@@ -104,8 +104,11 @@ public final class ComicPrompts {
     public static String check(String prompt, List<ComicCharacter> sheets, ComicData data, ComicPanel panel) {
         StringBuilder pictures = new StringBuilder();
         for (int i = 0; i < sheets.size(); i++) {
-            pictures.append("Picture ").append(i + 1).append(" is the character sheet of ").append(sheets.get(i).name.strip()).append(". ");
+            pictures.append("Picture ").append(i + 1).append(" is the character sheet of ").append(sheets.get(i).name.strip());
             ComicOutfit outfit = panel.outfitOf(sheets.get(i));
+            // a colour in words settles what the sheet leaves open: charcoal looks black on it
+            String look = sheets.get(i).lookIn(outfit);
+            pictures.append(look.isEmpty() || outfit.sheet == null ? ". " : " (" + look + "). ");
             if (outfit.sheet == null) {
                 pictures.append("In this panel ").append(sheets.get(i).name.strip()).append(" wears something else than on the sheet")
                         .append(outfit.clothes.isBlank() ? ". " : ": " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". ");
@@ -139,10 +142,10 @@ public final class ComicPrompts {
 
     /** The sheet of another outfit, drawn after a sheet the character has: from the text alone it would be another face. */
     public static String outfit(ComicCharacter character, ComicOutfit outfit) {
-        return "Character reference sheet on a plain white background, in the drawing style of image 1: the same person as in image 1"
+        return "Character reference sheet in the drawing style of image 1: the same person as in image 1"
                 + (character.look.isBlank() ? "" : " (" + character.look.strip().replaceAll("[.\\s]+$", "") + ")") + ", shown twice side by side: full body front view "
-                + "on the left, full body side view on the right, arms relaxed, feet visible. Keep the face, the hair, the age and the build of image 1. Replace all "
-                + "clothes of image 1; now: " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". No text.";
+                + "on the left, full body side view on the right, arms relaxed, feet visible. The background is one solid white area without any pattern. Keep the face, the "
+                + "hair, the age and the build of image 1. Replace all clothes and the shoes of image 1; the person now wears: " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". No text.";
     }
 
     public static String sheet(String prompt, ComicCharacter character, ComicOutfit outfit) {

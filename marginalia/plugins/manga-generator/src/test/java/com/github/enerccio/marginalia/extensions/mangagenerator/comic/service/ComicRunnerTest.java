@@ -340,16 +340,47 @@ class ComicRunnerTest {
     void theSameCharacterTwiceIsAWrongPictureWhateverTheModelSays() {
         ComicPanel panel = new ComicPanel();
         panel.change = "Narrow her eyes.";
-        ComicAnswers.Seen ann = new ComicAnswers.Seen("red scarf", "Ann");
+        ComicAnswers.Seen ann = new ComicAnswers.Seen("red scarf", "Ann", true);
         ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann, ann), List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
         assertFalse(panel.good);
         assertEquals(2, panel.problems.size(), panel.problems.toString());
         assertEquals(PanelWork.DRAW, panel.work);
 
         ComicPanel fine = new ComicPanel();
-        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(ann, new ComicAnswers.Seen("grey hat", "[bob]"), new ComicAnswers.Seen("a waiter", "OTHER")),
+        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(ann, new ComicAnswers.Seen("grey hat", "[bob]", true), new ComicAnswers.Seen("a waiter", "OTHER", false)),
                 List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
         assertTrue(fine.good);
+    }
+
+    @Test
+    void anotherOutfitIsAWrongPictureAndANameMayHaveMoreBehindIt() {
+        ComicPanel panel = new ComicPanel();
+        ComicAnswers.Seen ann = new ComicAnswers.Seen("yukata", "Ann, in the foreground", false);
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann), List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
+        assertEquals(1, panel.problems.size(), panel.problems.toString());
+        assertEquals(PanelWork.DRAW, panel.work);
+        ComicPanel fine = new ComicPanel();
+        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann (character sheet 1)", true), new ComicAnswers.Seen("coat", "Anna", true),
+                new ComicAnswers.Seen("coat", "Ann's friend", null)), List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
+        assertTrue(fine.good, fine.problems.toString());
+    }
+
+    @Test
+    void theCheckGetsTheDescriptionsOfTheSheets() {
+        ComicData data = store.load();
+        ComicCharacter ann = data.characters.getFirst();
+        ann.usual().clothes = "charcoal trousers";
+        ComicPanel panel = new ComicPanel();
+        panel.prompt = "[Ann] waits.";
+        String prompt = ComicPrompts.check(ComicPrompts.CHECK, List.of(ann), data, panel);
+        assertTrue(prompt.contains("Picture 1 is the character sheet of Ann (a tall girl; clothes: charcoal trousers). The last picture"), prompt);
+        ComicOutfit gown = new ComicOutfit();
+        gown.name = "gown";
+        gown.clothes = "a black gown.";
+        ann.outfits.add(gown);
+        panel.outfits.put(ann.id, gown.id);
+        prompt = ComicPrompts.check(ComicPrompts.CHECK, List.of(ann), data, panel);
+        assertTrue(prompt.contains("sheet of Ann. In this panel Ann wears something else than on the sheet: a black gown. The last picture"), prompt);
     }
 
     @Test

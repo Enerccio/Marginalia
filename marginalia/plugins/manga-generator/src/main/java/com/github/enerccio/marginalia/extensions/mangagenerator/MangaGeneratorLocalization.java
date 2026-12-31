@@ -284,6 +284,7 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String ADD_AN_OUTFIT_HELP = "Its sheet is drawn after a sheet the character has, so the face stays the same. The planning chooses the outfit of every panel by its name.";
     public static final String DELETE_THE_OUTFIT = "Delete the outfit";
     public static final String DELETE_THE_OUTFIT_QUESTION = "Delete this outfit and its sheet? Panels with it take the usual one.";
+    public static final String WEARS_ANOTHER_OUTFIT = "%s wears another outfit";
 
     @Override
     protected void loadKeys() {
@@ -2351,5 +2352,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(DELETE_THE_OUTFIT_QUESTION, "Dieses Outfit und seinen Bogen löschen? Panels damit nehmen das übliche.");
         ko(DELETE_THE_OUTFIT_QUESTION, "이 의상과 설정화를 삭제할까요? 사용하던 컷은 평소 의상이 됩니다.");
         it(DELETE_THE_OUTFIT_QUESTION, "Eliminare questo abbigliamento e la sua scheda? Le vignette che lo usano prendono quello abituale.");
+
+        ja(WEARS_ANOTHER_OUTFIT, "%s の衣装が違います");
+        zh(WEARS_ANOTHER_OUTFIT, "%s 穿着另一套服装");
+        fr(WEARS_ANOTHER_OUTFIT, "%s porte une autre tenue");
+        es(WEARS_ANOTHER_OUTFIT, "%s lleva otro atuendo");
+        de(WEARS_ANOTHER_OUTFIT, "%s trägt ein anderes Outfit");
+        ko(WEARS_ANOTHER_OUTFIT, "%s의 의상이 다릅니다");
+        it(WEARS_ANOTHER_OUTFIT, "%s indossa un altro abbigliamento");
     }
 }

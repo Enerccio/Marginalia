@@ -442,10 +442,11 @@ public class ComicRunner {
         }
         List<String> problems = new ArrayList<>();
         for (String name : expected) {
-            long times = check.people().stream().filter(person -> person != null && person.name() != null
-                    && person.name().replaceAll("[\\[\\]]", "").strip().equalsIgnoreCase(name)).count();
-            if (times != 1) {
-                problems.add(T.localized(times == 0 ? IS_NOT_IN_THE_PICTURE : IS_IN_THE_PICTURE_TWICE).formatted(name));
+            List<ComicAnswers.Seen> seen = check.people().stream().filter(person -> person != null && isNamed(person.name(), name)).toList();
+            if (seen.size() != 1) {
+                problems.add(T.localized(seen.isEmpty() ? IS_NOT_IN_THE_PICTURE : IS_IN_THE_PICTURE_TWICE).formatted(name));
+            } else if (Boolean.FALSE.equals(seen.getFirst().rightClothes())) {
+                problems.add(T.localized(WEARS_ANOTHER_OUTFIT).formatted(name));
             }
         }
         if (problems.isEmpty()) {
@@ -455,6 +456,13 @@ public class ComicRunner {
             problems.addAll(check.problems());
         }
         return new ComicAnswers.Check(check.people(), problems, false, ComicAnswers.Mistake.POSE, check.fix());
+    }
+
+    /** The model may write more behind the name: "Ann, in the foreground". */
+    private static boolean isNamed(String text, String name) {
+        String given = text == null ? "" : text.replaceAll("[\\[\\]]", "").strip().toLowerCase();
+        String wanted = name.toLowerCase();
+        return given.startsWith(wanted) && (given.length() == wanted.length() || !Character.isLetterOrDigit(given.charAt(wanted.length())) && !given.startsWith("'s", wanted.length()));
     }
 
     private void placeTexts(Collection<String> pageIds) throws Exception {

@@ -51,10 +51,11 @@ public final class ComicAnswers {
         NONE, DETAIL, POSE
     }
 
-    @JsonPropertyOrder({"look", "name"})
+    @JsonPropertyOrder({"look", "name", "rightClothes"})
     @LLMSchema(description = "A person in the drawing")
     public record Seen(@LLMField(description = "The hair and the clothes with their colours, as they are drawn") String look,
-                       @LLMField(description = "The name of the character sheet this look belongs to, or OTHER") String name) {
+                       @LLMField(description = "The name of the character sheet this look belongs to, or OTHER") String name,
+                       @LLMField(description = "Whether these are the clothes this character wears here: those of the sheet, or those the text gives for this panel; false when it is another outfit, true for OTHER") Boolean rightClothes) {
     }
 
     @JsonPropertyOrder({"people", "problems", "ok", "mistake", "fix"})
