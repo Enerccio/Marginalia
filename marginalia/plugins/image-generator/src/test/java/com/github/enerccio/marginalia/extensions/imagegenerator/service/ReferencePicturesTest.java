@@ -162,6 +162,61 @@ class ReferencePicturesTest {
         }
     }
 
+    private static byte[] behindAGateThatIsOn(FakeServer server) throws Exception {
+        // the gate has not noticed anything yet
+        server.json("/_gpu/status", 200, "{\"state\": \"on\", \"ready\": true}");
+        return new GatedBackend(new ComfyUiBackend(config(server), null, 5), new ServerGate(server.url(), "", true, 5)).generate(request(1), () -> false);
+    }
+
+    @Test
+    void anImageIsMadeAgainWhenTheConnectionBreaks() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            server.json("/upload/image", 200, "{\"name\": \"up.png\"}");
+            server.json("/prompt", 200, "{\"prompt_id\": \"abc\"}");
+            server.on("/history/abc", exchange -> {
+                if (server.count("/prompt") == 1) {
+                    // half an answer, then nothing; the client asks again by itself
+                    exchange.sendResponseHeaders(200, 100);
+                    exchange.getResponseBody().write('{');
+                    exchange.close();
+                    return;
+                }
+                FakeServer.reply(exchange, 200, "application/json", "{\"abc\": {\"outputs\": {\"9\": {\"images\": [{\"filename\": \"f.png\"}]}}}}".getBytes());
+            });
+            server.on("/view", exchange -> FakeServer.reply(exchange, 200, "image/png", FakeServer.PNG));
+            assertArrayEquals(FakeServer.PNG, behindAGateThatIsOn(server));
+            assertEquals(2, server.count("/prompt"));
+        }
+    }
+
+    @Test
+    void anImageIsMadeAgainWhenComfyUiWasStartedAgainMeanwhile() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            java.util.concurrent.atomic.AtomicInteger jobs = new java.util.concurrent.atomic.AtomicInteger();
+            server.json("/upload/image", 200, "{\"name\": \"up.png\"}");
+            server.on("/prompt", exchange -> FakeServer.reply(exchange, 200, "application/json", ("{\"prompt_id\": \"job" + jobs.incrementAndGet() + "\"}").getBytes()));
+            // the first job is forgotten; the second one waits for a while, then it is done
+            server.json("/history/job1", 200, "{}");
+            server.on("/history/job2", exchange -> FakeServer.reply(exchange, 200, "application/json", (server.count("/history/job2") < 13 ? "{}"
+                    : "{\"job2\": {\"outputs\": {\"9\": {\"images\": [{\"filename\": \"f.png\"}]}}}}").getBytes()));
+            server.json("/queue", 200, "{\"queue_running\": [[0, \"other\", {}]], \"queue_pending\": [[1, \"job2\", {}]]}");
+            server.on("/view", exchange -> FakeServer.reply(exchange, 200, "image/png", FakeServer.PNG));
+            assertArrayEquals(FakeServer.PNG, behindAGateThatIsOn(server));
+            assertEquals(2, jobs.get());
+        }
+    }
+
+    @Test
+    void anErrorOfTheWorkflowIsNotTriedAgain() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            server.json("/upload/image", 200, "{\"name\": \"up.png\"}");
+            server.json("/prompt", 400, "{\"error\": \"no such model\"}");
+            BackendException e = assertThrows(BackendException.class, () -> behindAGateThatIsOn(server));
+            assertTrue(e.getMessage().contains("no such model"));
+            assertEquals(1, server.count("/prompt"));
+        }
+    }
+
     @Test
     void theLorasOfAServerThatIsOffAreAnErrorAndNoEmptyList() throws Exception {
         try (FakeServer server = new FakeServer()) {

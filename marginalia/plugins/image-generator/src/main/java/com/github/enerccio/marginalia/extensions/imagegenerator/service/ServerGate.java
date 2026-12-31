@@ -71,15 +71,20 @@ public class ServerGate {
             if (System.nanoTime() > deadline) {
                 throw new BackendException("The image server was not ready in " + LIMIT_MINUTES + " minutes");
             }
-            try {
-                Thread.sleep(pollMillis);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new BackendException("Interrupted", e);
-            }
+            pause();
             if (cancel.isCancelled()) {
                 throw new BackendException("Cancelled");
             }
+        }
+    }
+
+    /** Gives the gate time to notice what happened. */
+    void pause() throws BackendException {
+        try {
+            Thread.sleep(pollMillis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BackendException("Interrupted", e);
         }
     }
 

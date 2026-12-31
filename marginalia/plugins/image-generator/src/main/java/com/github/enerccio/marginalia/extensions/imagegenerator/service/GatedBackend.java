@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.extensions.imagegenerator.service;
 
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
+import com.github.enerccio.marginalia.extensions.httphooks.ServerGoneException;
 import com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLog;
 
 import java.util.List;
@@ -10,7 +11,7 @@ import static com.github.enerccio.marginalia.extensions.imagegenerator.ImageGene
 /** A backend behind a {@link ServerGate}: the server is there before every image, and an image it was taken away from is made again. */
 public class GatedBackend implements ImageBackend {
 
-    private static final int TRIES = 3;
+    private static final int TRIES = 5;
 
     private final ImageBackend backend;
     private final ServerGate gate;
@@ -27,12 +28,24 @@ public class GatedBackend implements ImageBackend {
             try {
                 return backend.generate(request, cancel);
             } catch (BackendException e) {
-                if (attempt == TRIES || cancel.isCancelled() || gate.status().usable()) {
+                if (attempt == TRIES || cancel.isCancelled() || !isTakenAway(e)) {
                     throw e;
                 }
                 ImageGeneratorLog.get().info("The image server was taken away, the image is made again");
             }
         }
+    }
+
+    /**
+     * A connection that breaks in the middle of an image is the server that stops, also when the gate does not know it yet. Any other error is one of the
+     * image, unless the gate says that the server is not there.
+     */
+    private boolean isTakenAway(BackendException e) throws BackendException {
+        if (e instanceof ServerGoneException) {
+            gate.pause();
+            return true;
+        }
+        return !gate.status().usable();
     }
 
     /** Only the gate: the server itself runs only while it is needed. */

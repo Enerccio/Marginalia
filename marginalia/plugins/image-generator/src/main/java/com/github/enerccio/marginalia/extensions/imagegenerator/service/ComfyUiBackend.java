@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.extensions.imagegenerator.service;
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 import com.github.enerccio.marginalia.extensions.httphooks.Http;
 import com.github.enerccio.marginalia.extensions.httphooks.Multipart;
+import com.github.enerccio.marginalia.extensions.httphooks.ServerGoneException;
 import com.github.enerccio.marginalia.extensions.httphooks.UrlGuard;
 import com.github.enerccio.marginalia.extensions.imagegenerator.model.BackendConfig;
 import com.google.gson.JsonArray;
@@ -26,6 +27,8 @@ import java.util.UUID;
 public class ComfyUiBackend implements ImageBackend {
 
     private static final long POLL_MILLIS = 1000;
+    /** After so many polls without a result the queue is asked whether the job is still there. */
+    private static final int POLLS_TO_QUEUE = 5;
 
     private final BackendConfig config;
     private final String apiKey;
@@ -70,7 +73,8 @@ public class ComfyUiBackend implements ImageBackend {
         }
 
         long deadline = System.nanoTime() + config.getTimeoutSeconds() * 1_000_000_000L;
-        while (true) {
+        boolean lost = false;
+        for (int poll = 1; ; poll++) {
             if (cancel.isCancelled()) {
                 interrupt();
                 throw new BackendException("Cancelled");
@@ -91,6 +95,13 @@ public class ComfyUiBackend implements ImageBackend {
                 if (isFinished(entry)) {
                     throw new BackendException("The workflow finished without an image" + errorOf(entry));
                 }
+            } else if (lost) {
+                throw new ServerGoneException("ComfyUI does not know the job any more, it was started again meanwhile");
+            }
+            // the history is read once more after that: the job may have finished in between
+            lost = poll % POLLS_TO_QUEUE == 0 && !all.has(promptId) && !isQueued(promptId);
+            if (lost) {
+                continue;
             }
             try {
                 Thread.sleep(pollMillis);
@@ -98,6 +109,27 @@ public class ComfyUiBackend implements ImageBackend {
                 Thread.currentThread().interrupt();
                 throw new BackendException("Interrupted", e);
             }
+        }
+    }
+
+    /** Whether the job waits or runs; true as well when the queue can't be read. A ComfyUI that was started again has forgotten its jobs. */
+    private boolean isQueued(String promptId) throws BackendException {
+        HttpResponse<byte[]> response = Http.send(builder("/queue").GET().build());
+        if (response.statusCode() != 200) {
+            return true;
+        }
+        try {
+            JsonObject queue = parse(response).getAsJsonObject();
+            for (String part : List.of("queue_running", "queue_pending")) {
+                for (JsonElement job : queue.getAsJsonArray(part)) {
+                    if (promptId.equals(job.getAsJsonArray().get(1).getAsString())) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        } catch (RuntimeException e) {
+            return true;
         }
     }
 
