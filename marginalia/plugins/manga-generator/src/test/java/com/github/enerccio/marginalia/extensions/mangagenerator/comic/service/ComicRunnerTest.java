@@ -340,14 +340,14 @@ class ComicRunnerTest {
     void theSameCharacterTwiceIsAWrongPictureWhateverTheModelSays() {
         ComicPanel panel = new ComicPanel();
         panel.change = "Narrow her eyes.";
-        ComicAnswers.Seen ann = new ComicAnswers.Seen("red scarf", "Ann", true, null);
+        ComicAnswers.Seen ann = new ComicAnswers.Seen("red scarf", "Ann", false, null);
         ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann, ann), List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
         assertFalse(panel.good);
         assertEquals(2, panel.problems.size(), panel.problems.toString());
         assertEquals(PanelWork.DRAW, panel.work);
 
         ComicPanel fine = new ComicPanel();
-        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(ann, new ComicAnswers.Seen("grey hat", "[bob]", true, null), new ComicAnswers.Seen("a waiter", "OTHER", false, null)),
+        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(ann, new ComicAnswers.Seen("grey hat", "[bob]", false, null), new ComicAnswers.Seen("a waiter", "OTHER", false, null)),
                 List.of(), true, Mistake.NONE, ""), List.of("Ann", "Bob"), 2);
         assertTrue(fine.good);
     }
@@ -355,25 +355,36 @@ class ComicRunnerTest {
     @Test
     void anotherOutfitIsAWrongPictureAndANameMayHaveMoreBehindIt() {
         ComicPanel panel = new ComicPanel();
-        ComicAnswers.Seen ann = new ComicAnswers.Seen("yukata", "Ann, in the foreground", false, null);
+        ComicAnswers.Seen ann = new ComicAnswers.Seen("yukata", "Ann, in the foreground", true, null);
         ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann), List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
         assertEquals(1, panel.problems.size(), panel.problems.toString());
         assertEquals(PanelWork.DRAW, panel.work);
         ComicPanel fine = new ComicPanel();
-        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann (character sheet 1)", true, null), new ComicAnswers.Seen("coat", "Anna", true, null),
+        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann (character sheet 1)", false, null), new ComicAnswers.Seen("coat", "Anna", false, null),
                 new ComicAnswers.Seen("coat", "Ann's friend", null, null)), List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
         assertTrue(fine.good, fine.problems.toString());
     }
 
     @Test
+    void aListWithoutTheNamesAndAShadeOfAColourSayNothing() {
+        ComicPanel panel = new ComicPanel();
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("dark coat", "man", false, null)), List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
+        assertTrue(panel.good, panel.problems.toString());
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("grey trousers", "Ann", true, null)), List.of("The grey is too light."), false,
+                Mistake.DETAIL, "Make the trousers darker."), List.of("Ann"), 2);
+        assertEquals(List.of("The grey is too light."), panel.problems);
+        assertEquals(PanelWork.CHANGE, panel.work);
+    }
+
+    @Test
     void aThirdHandIsDrawnAgainWhateverTheModelSays() {
         ComicPanel panel = new ComicPanel();
-        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann", true, List.of("holds the fan", "hangs down", "on the hip"))),
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann", false, List.of("holds the fan", "hangs down", "on the hip"))),
                 List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
         assertEquals(1, panel.problems.size(), panel.problems.toString());
         assertEquals(PanelWork.DRAW, panel.work);
         ComicPanel fine = new ComicPanel();
-        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann", true, List.of("holds the fan", "on the hip"))),
+        ComicRunner.judge(fine, new ComicAnswers.Check(List.of(new ComicAnswers.Seen("scarf", "Ann", false, List.of("holds the fan", "on the hip"))),
                 List.of(), true, Mistake.NONE, ""), List.of("Ann"), 2);
         assertTrue(fine.good);
     }

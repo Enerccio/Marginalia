@@ -105,6 +105,11 @@ class ComicLogicTest {
         assertEquals(left.height(), last.y() + last.height() + PageLayout.GAP);
     }
 
+    /** What stands behind the prompt when sheets are sent. */
+    private static String once(String pictures) {
+        return " The character sheets show each person from two sides, but in this picture each of them appears only once: " + pictures + ".";
+    }
+
     @Test
     void namesBecomeNumberedPicturesWithTheFixedDescription() {
         ComicData data = cast();
@@ -113,9 +118,9 @@ class ComicLogicTest {
         assertEquals(List.of("sheet-ann", "sheet-bob"), order.references());
         assertEquals("""
                 The person from image 1 (a tall girl with a red scarf) waves. The person from image 2 (an old man) looks at the person from image 1's scarf, \
-                Annabel is far away.
+                Annabel is far away.%s
                 The place: A wooden pier in fog.
-                STYLE""", order.prompt());
+                STYLE""".formatted(once("one person from image 1 and one person from image 2")), order.prompt());
     }
 
     @Test
@@ -143,7 +148,7 @@ class ComicLogicTest {
         ComicData data = cast();
         data.characters.getFirst().usual().sheet = null;
         ComicPanel panel = panel("", null, "[Ann] runs with [Cleo].", "Ann", "Bob");
-        assertEquals("The person (a tall girl with a red scarf) runs with Cleo. Also in the picture: the person from image 1 (an old man).\nS",
+        assertEquals("The person (a tall girl with a red scarf) runs with Cleo. Also in the picture: the person from image 1 (an old man)." + once("one person from image 1") + "\nS",
                 PanelOrder.draw(data, page(data, "m", panel), panel, "S", 3).prompt());
     }
 
@@ -191,7 +196,7 @@ class ComicLogicTest {
         panel.outfits.put(ann.id, gown.id);
         ComicPage page = page(data, "m", before, panel);
         assertEquals(List.of("sheet-ann"), PanelOrder.draw(data, page, before, "S", 3).references());
-        assertEquals("The person from image 1 (a tall girl; clothes: a red scarf) walks.\nS", PanelOrder.draw(data, page, before, "S", 3).prompt());
+        assertEquals("The person from image 1 (a tall girl; clothes: a red scarf) walks." + once("one person from image 1") + "\nS", PanelOrder.draw(data, page, before, "S", 3).prompt());
         assertEquals(List.of("sheet-gown"), PanelOrder.draw(data, page, panel, "S", 3).references());
         assertSame(gown, PanelOrder.wornLast(data, page, ann));
         panel.change = "Lift the hand of [Ann].";
@@ -201,7 +206,7 @@ class ComicLogicTest {
         gown.sheet = null;
         PanelOrder.Order order = PanelOrder.draw(data, page, panel, "S", 3);
         assertEquals(List.of("sheet-ann"), order.references());
-        assertEquals("The person from image 1 (a tall girl; clothes: a black gown, not the clothes of image 1) sits.\nS", order.prompt());
+        assertEquals("The person from image 1 (a tall girl; clothes: a black gown, not the clothes of image 1) sits." + once("one person from image 1") + "\nS", order.prompt());
         assertSame(gown, ann.outfit("evening GOWN"));
         assertSame(gown, ann.outfit("gown"));
         assertSame(ann.usual(), ann.outfit("usual"));

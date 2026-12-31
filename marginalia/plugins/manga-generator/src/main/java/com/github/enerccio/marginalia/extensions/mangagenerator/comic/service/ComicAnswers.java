@@ -51,17 +51,17 @@ public final class ComicAnswers {
         NONE, DETAIL, POSE
     }
 
-    @JsonPropertyOrder({"look", "name", "rightClothes", "hands"})
+    @JsonPropertyOrder({"look", "name", "anotherOutfit", "hands"})
     @LLMSchema(description = "A person in the drawing")
     public record Seen(@LLMField(description = "The hair and the clothes with their colours, as they are drawn") String look,
-                       @LLMField(description = "The name of the character sheet this look belongs to, or OTHER") String name,
-                       @LLMField(description = "Whether these are the clothes this character wears here: those of the sheet, or those the text gives for this panel; false when it is another outfit, true for OTHER") Boolean rightClothes,
+                       @LLMField(description = "Exactly one of the names given for the character sheets, or OTHER for everybody else") String name,
+                       @LLMField(description = "true only when this character is dressed in a completely different outfit than on the character sheet (or than the text gives for this panel), for example a kimono instead of an office suit; false for a difference in shade, a pocket or a fold, and for OTHER") Boolean anotherOutfit,
                        @LLMField(description = "Every hand of this person that is visible, one entry each: where it is in the drawing and what it does. Follow each arm; list what is drawn, also a third hand; empty for OTHER") List<String> hands) {
     }
 
     @JsonPropertyOrder({"people", "problems", "ok", "mistake", "fix"})
     @LLMSchema(description = "What the check of a drawing found")
-    public record Check(@LLMField(description = "Everybody in the drawn panel, from left to right, also the same character twice") List<Seen> people,
+    public record Check(@LLMField(description = "From left to right every figure that is a character of a sheet, also the same character twice; passers-by and the crowd are left out") List<Seen> people,
                         @LLMField(description = "Only real mistakes, one short sentence each; empty when there is none") List<String> problems,
                         @LLMField(description = "Whether the drawing can be printed") boolean ok,
                         @LLMField(description = "NONE, DETAIL (a thing, a colour, an accessory) or POSE (hands, posture, who is where, limbs, the wrong people)") Mistake mistake,

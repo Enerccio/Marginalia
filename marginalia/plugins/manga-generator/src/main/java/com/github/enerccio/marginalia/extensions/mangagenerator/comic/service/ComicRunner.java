@@ -443,9 +443,14 @@ public class ComicRunner {
         List<String> problems = new ArrayList<>();
         for (String name : expected) {
             List<ComicAnswers.Seen> seen = check.people().stream().filter(person -> person != null && isNamed(person.name(), name)).toList();
+            if (seen.isEmpty() && check.people().stream().noneMatch(person -> person != null && expected.stream().anyMatch(each -> isNamed(person.name(), each)))) {
+                // a list without any of the names says nothing about who is there
+                break;
+            }
             if (seen.size() != 1) {
                 problems.add(T.localized(seen.isEmpty() ? IS_NOT_IN_THE_PICTURE : IS_IN_THE_PICTURE_TWICE).formatted(name));
-            } else if (Boolean.FALSE.equals(seen.getFirst().rightClothes())) {
+            } else if (Boolean.TRUE.equals(seen.getFirst().anotherOutfit()) && (check.ok() || check.mistake() != ComicAnswers.Mistake.DETAIL)) {
+                // with a mere detail beside it the model means a colour or a pocket
                 problems.add(T.localized(WEARS_ANOTHER_OUTFIT).formatted(name));
             }
             for (ComicAnswers.Seen person : seen) {

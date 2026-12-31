@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * What the image model gets for a panel. It knows no names: the names in the prompt become "the person from image 1", with the fixed description of the
@@ -35,6 +37,11 @@ public final class PanelOrder {
     public static Order draw(ComicData data, ComicPage page, ComicPanel panel, String style, int maxReferences) {
         List<String> references = new ArrayList<>();
         String text = withoutNames(data, panel, references, maxReferences);
+        if (!references.isEmpty()) {
+            // a sheet has two views, and the model likes to draw both
+            text += " The character sheets show each person from two sides, but in this picture each of them appears only once: "
+                    + IntStream.rangeClosed(1, references.size()).mapToObj(number -> "one person from image " + number).collect(Collectors.joining(" and ")) + ".";
+        }
         ComicPlace place = data.place(panel.place);
         if (place != null && !place.look.isBlank()) {
             text += "\nThe place: " + sentence(place.look);
