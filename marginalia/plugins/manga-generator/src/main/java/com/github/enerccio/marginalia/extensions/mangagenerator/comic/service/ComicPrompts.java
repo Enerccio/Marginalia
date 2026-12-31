@@ -31,7 +31,7 @@ public final class ComicPrompts {
 
             Outfits: some characters have several. Give for each character of each panel the name of the outfit the story calls for at that moment, exactly as in the list. A character keeps an outfit until the script changes it, also from page to page. When no outfit of the list fits, take the nearest one and describe the clothes in the prompt.
 
-            Places: give every place a short name and describe it once, with its light and the time of day. Use the names of the places that are known already when it is the same place. When the light changes, it is another place with another name.
+            Places: give every place a short name and describe it once, with its light and the time of day. Use the names of the places that are known already when it is the same place. When the light changes, it is another place with another name. Name only what is there to be seen, in the places and in the prompts: the image model draws everything that is named, also what is over or missing. Write "clear evening sky, wet ground" instead of "clear sky after rain".
 
             Rules:
             - Write the prompts and the places in English.

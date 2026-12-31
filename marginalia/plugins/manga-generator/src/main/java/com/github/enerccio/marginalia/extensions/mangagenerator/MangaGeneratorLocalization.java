@@ -286,6 +286,7 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String DELETE_THE_OUTFIT_QUESTION = "Delete this outfit and its sheet? Panels with it take the usual one.";
     public static final String WEARS_ANOTHER_OUTFIT = "%s wears another outfit";
     public static final String HAS_TOO_MANY_HANDS = "%s has %d hands";
+    public static final String STATE_GOOD_WITH_NOTES = "Good, with notes";
 
     @Override
     protected void loadKeys() {
@@ -2369,5 +2370,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(HAS_TOO_MANY_HANDS, "%s hat %d Hände");
         ko(HAS_TOO_MANY_HANDS, "%s의 손이 %d개입니다");
         it(HAS_TOO_MANY_HANDS, "%s ha %d mani");
+
+        ja(STATE_GOOD_WITH_NOTES, "良好(注記あり)");
+        zh(STATE_GOOD_WITH_NOTES, "良好,有备注");
+        fr(STATE_GOOD_WITH_NOTES, "Bon, avec des remarques");
+        es(STATE_GOOD_WITH_NOTES, "Bien, con notas");
+        de(STATE_GOOD_WITH_NOTES, "Gut, mit Anmerkungen");
+        ko(STATE_GOOD_WITH_NOTES, "좋음(참고 사항 있음)");
+        it(STATE_GOOD_WITH_NOTES, "Buono, con note");
     }
 }

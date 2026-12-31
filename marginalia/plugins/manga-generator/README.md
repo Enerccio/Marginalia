@@ -91,7 +91,8 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   (`FrontView`): it draws everybody it sees, so all the views would put the same person into the panel twice. The checking model gets the whole sheet.
 - `service/ComicRunner`: the work, on a thread of its own, in batches of one kind (plans, drawings, checks, bubbles), stored after each
   step. It knows only its interfaces `Models`, `Drawing` and `Store`, so `ComicRunnerTest` runs it without a server. A wrong detail is an
-  edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up.
+  edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up. The try with the
+  least weight stays (`ComicPanel.best`: the wrong people weigh more than a wrong pose, that more than a detail); a detail that is left is a note.
 - `service/ComicService`: the settings and what the runner needs of the application; `ComicStore`: the pages in the attributes of the book, each change
   applied to what is stored; `ImageBridge`: the Image Generator, by reflection.
 - `ui/ComicCanvas`: the script that draws the page, its bubbles and letters on a canvas, for the window and the PNG.

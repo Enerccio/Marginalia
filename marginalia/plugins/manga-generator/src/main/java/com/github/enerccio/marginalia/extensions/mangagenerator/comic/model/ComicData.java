@@ -58,7 +58,7 @@ public class ComicData {
     public Set<String> pictures() {
         Set<String> pictures = new HashSet<>();
         characters.forEach(character -> character.outfits.forEach(outfit -> pictures.add(outfit.sheet)));
-        pages.stream().flatMap(page -> page.panels.stream()).flatMap(panel -> Stream.of(panel.picture, panel.previous).filter(Objects::nonNull))
+        pages.stream().flatMap(page -> page.panels.stream()).flatMap(panel -> Stream.of(panel.picture, panel.previous, panel.best == null ? null : panel.best.picture).filter(Objects::nonNull))
                 .forEach(pictures::add);
         pictures.remove(null);
         return pictures;

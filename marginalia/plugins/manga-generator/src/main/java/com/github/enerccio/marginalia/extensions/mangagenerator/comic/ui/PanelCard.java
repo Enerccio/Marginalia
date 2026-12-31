@@ -61,6 +61,7 @@ class PanelCard extends HorizontalLayout {
             window.changePanel(id, p -> {
                 p.good = true;
                 p.problems = new ArrayList<>();
+                p.best = null;
                 p.work = PanelWork.NOTHING;
                 p.change = null;
                 p.error = null;
@@ -78,6 +79,7 @@ class PanelCard extends HorizontalLayout {
             window.changePanel(id, p -> {
                 p.work = PanelWork.CHECK;
                 p.rounds = 0;
+                p.best = null;
                 p.error = null;
             });
             window.drawOpenPage();
@@ -88,6 +90,7 @@ class PanelCard extends HorizontalLayout {
                 if (p.previous != null) {
                     p.newPicture(p.previous);
                     p.previous = current;
+                    p.best = null;
                     p.work = PanelWork.NOTHING;
                 }
             });
@@ -250,7 +253,7 @@ class PanelCard extends HorizontalLayout {
             case DRAW -> panel.picture == null ? STATE_TO_DRAW : STATE_TO_DRAW_AGAIN;
             case CHANGE -> STATE_TO_CORRECT;
             case CHECK -> STATE_TO_CHECK;
-            case NOTHING -> panel.good ? STATE_GOOD : panel.isBad() ? STATE_BAD : STATE_UNCHECKED;
+            case NOTHING -> panel.good ? panel.problems.isEmpty() ? STATE_GOOD : STATE_GOOD_WITH_NOTES : panel.isBad() ? STATE_BAD : STATE_UNCHECKED;
         }));
         state.setClassName(MangaStyles.GOOD, panel.good);
         List<String> lines = new ArrayList<>(panel.problems);

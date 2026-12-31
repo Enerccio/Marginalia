@@ -145,7 +145,7 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | Checking model | The planning model when nothing is chosen. A model that does not read images checks nothing. |
 | LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
 | Check the panels | Turns the check off. |
-| Correction rounds | How often a panel with a mistake is made again before it is left to you. |
+| Correction rounds | How often a panel with a mistake is made again before it is left to you. The best of the tries stays. A small mistake, such as the wrong shoes, is corrected once; what is left of it is a note, and the panel counts as good. |
 | Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |

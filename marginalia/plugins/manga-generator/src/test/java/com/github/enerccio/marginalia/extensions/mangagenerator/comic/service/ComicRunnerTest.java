@@ -171,20 +171,51 @@ class ComicRunnerTest {
     }
 
     @Test
-    void aDetailIsCorrectedOnceAndThenDrawnAgainUntilTheRoundsAreOver() throws Exception {
-        checks.addAll(List.of(wrong(Mistake.DETAIL), GOOD, GOOD, wrong(Mistake.DETAIL), wrong(Mistake.DETAIL)));
+    void aDetailIsCorrectedOnceAndIsANoteAfterThat() throws Exception {
+        checks.addAll(List.of(wrong(Mistake.DETAIL), GOOD, GOOD, wrong(Mistake.DETAIL)));
         runner().make(List.of(pageId));
         assertEquals("draw [pic1, sheet]", log.get(7));
         assertTrue(drawn.get(3).prompt().startsWith("Edit image 1."), drawn.get(3).prompt());
-        assertTrue(drawn.get(4).prompt().startsWith("The person from image 1"), drawn.get(4).prompt());
-        assertNotEquals(drawn.get(0).seed(), drawn.get(4).seed());
+        assertEquals(4, drawn.size());
+        ComicPanel first = panels().getFirst();
+        assertTrue(first.good);
+        assertEquals(List.of("The scarf is missing."), first.problems);
+        assertEquals(PanelWork.NOTHING, first.work);
+        assertEquals(1, first.rounds);
+        // the correction did not help: the picture before it stays
+        assertEquals("stored-pic1", first.picture);
+        assertEquals("stored-pic4", first.previous);
+        assertNull(first.best);
+    }
+
+    @Test
+    void theBestTryStaysWhenNoneIsGood() throws Exception {
+        ComicAnswers.Check two = new ComicAnswers.Check(List.of(), List.of("Her hand is wrong.", "She looks away."), false, Mistake.POSE, "Turn her.");
+        checks.addAll(List.of(two, GOOD, GOOD, wrong(Mistake.POSE), two));
+        runner().make(List.of(pageId));
         assertEquals(5, drawn.size());
+        assertNotEquals(drawn.get(0).seed(), drawn.get(4).seed());
         ComicPanel first = panels().getFirst();
         assertTrue(first.isBad());
-        assertEquals(PanelWork.NOTHING, first.work);
+        assertEquals(List.of("The scarf is missing."), first.problems);
         assertEquals(2, first.rounds);
-        assertEquals("stored-pic5", first.picture);
-        assertEquals("stored-pic4", first.previous);
+        assertEquals("stored-pic4", first.picture);
+        assertEquals("stored-pic5", first.previous);
+        assertTrue(first.isLettered());
+    }
+
+    @Test
+    void theWrongPeopleWeighMoreThanManyOtherProblems() {
+        ComicPanel panel = new ComicPanel();
+        panel.picture = "twice";
+        ComicAnswers.Seen ann = new ComicAnswers.Seen("red scarf", "Ann", false, null);
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann, ann), List.of(), true, Mistake.NONE, ""), List.of("Ann"), 1);
+        assertEquals(PanelWork.DRAW, panel.work);
+        panel.picture = "pose";
+        ComicRunner.judge(panel, new ComicAnswers.Check(List.of(ann), List.of("One.", "Two.", "Three."), false, Mistake.POSE, ""), List.of("Ann"), 1);
+        assertEquals("pose", panel.picture);
+        assertEquals(3, panel.problems.size());
+        assertEquals(PanelWork.NOTHING, panel.work);
     }
 
     @Test

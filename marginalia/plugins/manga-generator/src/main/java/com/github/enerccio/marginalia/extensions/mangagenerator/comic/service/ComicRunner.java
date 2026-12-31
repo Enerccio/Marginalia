@@ -404,25 +404,41 @@ public class ComicRunner {
         return !todo.isEmpty();
     }
 
-    /** What follows from a check: a detail is corrected in the picture once, everything else is drawn again, until the rounds are used up. */
+    /** How much worse the wrong people are than a wrong pose, and that than a detail; the problems are counted on top. */
+    private static final int WRONG_PEOPLE = 1000;
+    private static final int WRONG_POSE = 100;
+
+    /**
+     * What follows from a check: a detail is corrected in the picture once and is a note after that, everything else is drawn again, until the rounds are used
+     * up. Another try can be a worse one, so the best of them stays.
+     */
     static void judge(ComicPanel panel, ComicAnswers.Check answer, List<String> expected, int rounds) {
-        ComicAnswers.Check check = withPeople(withoutContradiction(answer), expected);
+        ComicAnswers.Check alone = withoutContradiction(answer);
+        List<String> people = wrongPeople(alone, expected);
+        ComicAnswers.Check check = withPeople(alone, people);
         boolean corrected = panel.change != null;
         panel.change = null;
         panel.work = PanelWork.NOTHING;
         panel.problems = new ArrayList<>(check.problems() == null || check.ok() ? List.of() : check.problems().stream().filter(text -> text != null && !text.isBlank()).toList());
         panel.good = check.ok();
         if (check.ok()) {
+            panel.best = null;
             return;
         }
         if (panel.problems.isEmpty()) {
             panel.problems.add(check.fix() == null || check.fix().isBlank() ? "?" : check.fix().strip());
         }
-        if (panel.rounds >= rounds) {
+        boolean detail = check.mistake() == ComicAnswers.Mistake.DETAIL;
+        int weight = WRONG_PEOPLE * people.size() + (detail ? 0 : WRONG_POSE) + panel.problems.size();
+        if (panel.best == null || weight < panel.best.weight) {
+            panel.best = new ComicTry(panel.picture, panel.problems, weight, detail);
+        }
+        if (panel.rounds >= rounds || detail && corrected) {
+            panel.useBest();
             return;
         }
         panel.rounds++;
-        if (check.mistake() == ComicAnswers.Mistake.DETAIL && !corrected && check.fix() != null && !check.fix().isBlank()) {
+        if (detail && check.fix() != null && !check.fix().isBlank()) {
             panel.work = PanelWork.CHANGE;
             panel.change = check.fix().strip();
         } else {
@@ -442,11 +458,11 @@ public class ComicRunner {
      * Compares who the model saw with who has to be there: a model that lists the same character twice may still call the drawing good. The wrong people
      * can't be corrected in the picture.
      */
-    private static ComicAnswers.Check withPeople(ComicAnswers.Check check, List<String> expected) {
-        if (check.people() == null || check.people().isEmpty()) {
-            return check;
-        }
+    private static List<String> wrongPeople(ComicAnswers.Check check, List<String> expected) {
         List<String> problems = new ArrayList<>();
+        if (check.people() == null) {
+            return problems;
+        }
         for (String name : expected) {
             List<ComicAnswers.Seen> seen = check.people().stream().filter(person -> person != null && isNamed(person.name(), name)).toList();
             if (seen.isEmpty() && check.people().stream().noneMatch(person -> person != null && expected.stream().anyMatch(each -> isNamed(person.name(), each)))) {
@@ -466,9 +482,14 @@ public class ComicRunner {
                 }
             }
         }
-        if (problems.isEmpty()) {
+        return problems;
+    }
+
+    private static ComicAnswers.Check withPeople(ComicAnswers.Check check, List<String> people) {
+        if (people.isEmpty()) {
             return check;
         }
+        List<String> problems = new ArrayList<>(people);
         if (!check.ok() && check.problems() != null) {
             problems.addAll(check.problems());
         }

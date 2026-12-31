@@ -55,7 +55,7 @@ public final class ComicAnswers {
     @LLMSchema(description = "A person in the drawing")
     public record Seen(@LLMField(description = "The hair and the clothes with their colours, as they are drawn") String look,
                        @LLMField(description = "Exactly one of the names given for the character sheets, or OTHER for everybody else") String name,
-                       @LLMField(description = "true only when this character is dressed in a completely different outfit than on the character sheet (or than the text gives for this panel), for example a kimono instead of an office suit; false for a difference in shade, a pocket or a fold, and for OTHER") Boolean anotherOutfit,
+                       @LLMField(description = "true only when this character is dressed in a completely different outfit than on the character sheet (or than the text gives for this panel), for example a kimono instead of an office suit; false when only one piece such as the shoes, the bag or the hat differs, for a difference in shade, a pocket or a fold, and for OTHER") Boolean anotherOutfit,
                        @LLMField(description = "Every hand of this person that is visible, one entry each: where it is in the drawing and what it does. Follow each arm; list what is drawn, also a third hand; empty for OTHER") List<String> hands) {
     }
 

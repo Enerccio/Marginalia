@@ -28,7 +28,9 @@ public class ComicPanel {
     public String picture;
     /** The picture before the last one, to go back to. */
     public String previous;
-    /** What is wrong with the picture; empty when it is good or was not checked. */
+    /** The best picture so far while the panel is made again because of a check, null otherwise. */
+    public ComicTry best;
+    /** What is wrong with the picture; empty when it was not checked. A good one can have notes: details that are not worth another try. */
     public List<String> problems = new ArrayList<>();
     /** The check passed, or the author accepted it. */
     public boolean good;
@@ -62,6 +64,20 @@ public class ComicPanel {
         unplaceTexts();
     }
 
+    /** No more tries: the best picture stays, the last one can be brought back. */
+    public void useBest() {
+        ComicTry found = best;
+        best = null;
+        if (found == null) {
+            return;
+        }
+        if (!found.picture.equals(picture)) {
+            newPicture(found.picture);
+        }
+        problems = new ArrayList<>(found.problems);
+        good = found.good;
+    }
+
     public void unplaceTexts() {
         texts.forEach(text -> text.x = text.y = text.mouthX = text.mouthY = null);
     }
@@ -72,6 +88,7 @@ public class ComicPanel {
         change = null;
         seed = newSeed;
         rounds = 0;
+        best = null;
         good = false;
         error = null;
     }
