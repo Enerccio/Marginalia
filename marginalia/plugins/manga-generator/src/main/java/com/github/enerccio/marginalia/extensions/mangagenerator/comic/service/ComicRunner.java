@@ -3,10 +3,13 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.FrontView;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
 
+import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -310,8 +313,11 @@ public class ComicRunner {
             }
             boolean wide = PageLayout.wide(PageLayout.fitting(page.layout, page.panels.size())).get(page.panels.indexOf(panel));
             List<byte[]> references = new ArrayList<>();
+            Set<String> sheets = data.characters.stream().flatMap(character -> character.outfits.stream()).map(outfit -> outfit.sheet).filter(Objects::nonNull)
+                    .collect(Collectors.toSet());
             for (String uuid : order.references()) {
-                references.add(store.read(uuid));
+                byte[] reference = store.read(uuid);
+                references.add(sheets.contains(uuid) ? FrontView.of(reference) : reference);
             }
             return new Picture(order.prompt(), references, wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight, panel.seed);
         }, (picture, error) -> {

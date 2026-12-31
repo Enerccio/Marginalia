@@ -107,7 +107,7 @@ class ComicLogicTest {
 
     /** What stands behind the prompt when sheets are sent. */
     private static String once(String pictures) {
-        return " The character sheets show each person from two sides, but in this picture each of them appears only once: " + pictures + ".";
+        return " Each of them appears only once in the picture: " + pictures + ".";
     }
 
     @Test

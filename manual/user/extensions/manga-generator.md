@@ -176,6 +176,8 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
 - **Draw the sheet** draws the first sheet of a character from the look and the clothes; do it again until you like it, or upload a picture of your
   own. The sheets of the other outfits are drawn after it by the image model of the panels, so the face stays the same. When you draw the usual
   one again, draw the others again too. An outfit without a sheet looks different in every panel, so you are asked before such a page is drawn.
+  The panels are drawn after the first whole figure on the sheet, the front view. Name what only the other views show, such as a bag on the back, in the clothes. In a picture of your
+  own, put the front view on the left, on a plain background.
 - **Places** are added by the planning. Their words, with the light, go into every panel there.
 - **Read from right to left** puts the first panel of a pair on the right.
 

@@ -38,8 +38,8 @@ public final class PanelOrder {
         List<String> references = new ArrayList<>();
         String text = withoutNames(data, panel, references, maxReferences);
         if (!references.isEmpty()) {
-            // a sheet has two views, and the model likes to draw both
-            text += " The character sheets show each person from two sides, but in this picture each of them appears only once: "
+            // the model likes to draw a person of a reference twice
+            text += " Each of them appears only once in the picture: "
                     + IntStream.rangeClosed(1, references.size()).mapToObj(number -> "one person from image " + number).collect(Collectors.joining(" and ")) + ".";
         }
         ComicPlace place = data.place(panel.place);
