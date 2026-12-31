@@ -68,6 +68,24 @@ public final class ComicPrompts {
             {{texts}}
             For each text choose the centre of its bubble. The size of the bubble is given behind the text, in the same coordinates: the whole bubble must fit into an empty area, inside the panel, and cover no face, no hair, no hands and nothing important. Bubbles must not overlap. For speech and thoughts also give the mouth of the speaker, or 0 and 0 when it is not in the picture.{{speakers}} The first text must be higher or further {{side}} than the second.""";
 
+    private static final String POSES = """
+            You place the people of a comic panel before it is drawn, as stick figures. The figures are made from your answer: they get the posture, and their arms are bent so that the hands are where you say.
+
+            The picture is {{width}} wide and 1000 high. x goes from left to right, y from top to bottom, with the same scale in both directions.
+
+            The order of the panel: {{order}}
+
+            The people, each of them once:
+            {{people}}
+
+            How to do it:
+            - The posture is STANDING unless the order says that somebody sits, kneels, crouches, lies or walks, also in a close-up that shows only the head.
+            - Then decide how large everybody is: height is how tall the person would be standing upright. When the whole person is seen it is about 700 to 850, in a medium shot, cut off at the legs, about 1400, in a close-up about 3000. People at the same distance keep the difference of their heights, also when one of them sits.
+            - Parts of the height: the top of the head is 0.18 above the neck, the hips are 0.30 below it, the feet of a standing person 0.80, of a sitting one 0.58 and of a crouching one 0.45. Choose the neck so that the head is in the picture with some room above it, and so that people on the same ground have their feet at about the same y.
+            - Two people who look at each other face each other. Leave room between them, people do not overlap: the knees of somebody who sits are 0.25 of the height in front of the neck.
+            - Right and left hand are the person's own: the right hand of somebody who faces the viewer is on the left side of the picture.
+            - Put the hands where they do what the order says: on the railing, on the knee, at the mouth, around a cup. An arm reaches 0.32 of the height from the shoulder, no further, and the shoulders are at the neck. Two hands that hold the same thing are close to each other. A hand that does nothing stays empty.""";
+
     private static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
             For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, without clothes. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.
@@ -133,6 +151,15 @@ public final class ComicPrompts {
         String speakers = panel.texts.stream().map(text -> data.character(text.speaker)).filter(character -> character != null && !character.lookIn(panel.outfitOf(character)).isEmpty())
                 .distinct().map(character -> " " + character.name.strip() + " is: " + character.lookIn(panel.outfitOf(character)) + ".").collect(Collectors.joining());
         return fill(BUBBLES, "texts", texts.toString().stripTrailing(), "speakers", speakers, "side", data.rightToLeft ? "right" : "left");
+    }
+
+    /** @param ratio the width of the picture as a part of its height */
+    public static String poses(ComicData data, ComicPanel panel, double ratio) {
+        ComicPlace place = data.place(panel.place);
+        String people = PanelOrder.seen(data, panel).stream().map(character -> "- " + character.name.strip() + ": " + character.lookIn(panel.outfitOf(character)))
+                .collect(Collectors.joining("\n"));
+        return fill(POSES, "width", String.valueOf(Math.round(1000 * ratio)), "people", people,
+                "order", panel.prompt.strip() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip()));
     }
 
     public static String cast(ComicData data, String script, String lore) {

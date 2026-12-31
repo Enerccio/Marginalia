@@ -24,6 +24,7 @@ public final class MangaStyles {
     public static final String LARGE = "manga-large";
     public static final String PAGE = "manga-page";
     public static final String PART = "manga-part";
+    public static final String POSE = "manga-pose";
     public static final String HIDDEN = "manga-hidden";
 
     private static final String RESOURCE = "/manga.css";

@@ -19,6 +19,8 @@ public class ComicPanel {
     /** What is seen, with the names of the characters in square brackets. */
     public String prompt = "";
     public List<PanelText> texts = new ArrayList<>();
+    /** The poses the author gave the characters, as stick figures the panel is drawn after; empty for none. */
+    public List<ComicFigure> figures = new ArrayList<>();
 
     public PanelWork work = PanelWork.DRAW;
     /** The change of {@link PanelWork#CHANGE}, one instruction for the image editor. */

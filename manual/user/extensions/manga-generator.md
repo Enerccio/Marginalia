@@ -203,8 +203,33 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Draw again | A new picture from the order, for a wrong pose or composition. Change the order first when it was not clear. |
 | Correct | Changes one thing in this picture and keeps the rest: a colour, an accessory, a detail. |
 | Correct a part | You paint over a part of the picture and say what is to be there; only that part is drawn again. See [below](#correcting-a-part). |
+| Poses | You place the characters as stick figures, and the panel is drawn after them. See [below](#poses). |
 | Check again | Asks the checking model once more. |
 | Previous picture | Goes back to the picture before. |
+
+#### Poses
+
+Some things are hard to say in words: both hands on a railing, who stands on which side, how large somebody is. **Poses** shows the characters of the
+panel as stick figures over its picture, if it has one.
+
+- Drag the joints. The neck moves the whole figure; an elbow or a knee takes along what hangs on it. The fainter arm and leg are the left ones.
+- What lies outside of the frame is cut off in the picture, so a close-up is a large figure whose legs are far below the frame.
+- **Start from a posture** (standing, walking, sitting, kneeling, crouching, lying) gives a figure with the proportions of a body, seen from the side it looks to.
+  Choose first where the character looks, then the posture.
+- Buttons make a figure larger or smaller, turn it to the other side or remove it. A character without a figure is drawn as the order says.
+- **Suggest poses** asks the planning model for the figures. It is a start: look at the hands before you draw.
+
+**Save and draw** draws the panel again after the figures. They stay with the panel for its next pictures until you press **Without poses**.
+
+The figures are one of the reference pictures of the panel, so they need a place among them. A workflow that takes three pictures has room for:
+
+| Characters in the panel | What the panel is drawn after |
+|---|---|
+| One | the sheet, the figure and the last panel of the same place |
+| Two | both sheets and the figures; the place comes only from its description, so it can look somewhat different |
+| Three | the three sheets; the figures are left out |
+
+The image model has to know OpenPose skeletons, as Qwen Image Edit does.
 
 #### Correcting a part
 

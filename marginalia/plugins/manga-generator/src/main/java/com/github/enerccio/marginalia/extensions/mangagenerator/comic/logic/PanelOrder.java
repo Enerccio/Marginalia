@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -20,10 +21,13 @@ import java.util.stream.IntStream;
 public final class PanelOrder {
 
     /**
-     * @param references the uuids of the pictures, in the order of their numbers
+     * @param references the uuids of the pictures, in the order of their numbers; {@link #POSE} is the picture of the stick figures
      */
     public record Order(String prompt, List<String> references) {
     }
+
+    /** Among the references: the stick figures of the panel, drawn when they are needed. */
+    public static final String POSE = "pose";
 
     private static final Pattern BRACKETS = Pattern.compile("\\[([^\\[\\]\\n]{1,80})]");
 
@@ -42,6 +46,10 @@ public final class PanelOrder {
             text += " Each of them appears only once in the picture: "
                     + IntStream.rangeClosed(1, references.size()).mapToObj(number -> "one person from image " + number).collect(Collectors.joining(" and ")) + ".";
         }
+        List<ComicFigure> figures = figures(data, panel);
+        if (!figures.isEmpty() && references.size() < maxReferences) {
+            text += poses(data, panel, figures, references);
+        }
         ComicPlace place = data.place(panel.place);
         if (place != null && !place.look.isBlank()) {
             text += "\nThe place: " + sentence(place.look);
@@ -52,6 +60,30 @@ public final class PanelOrder {
             text += " Same place and light as image " + references.size() + ", but another moment: do not copy its people or its composition.";
         }
         return new Order(text + "\n" + style.strip(), references);
+    }
+
+    /** The figures of the characters that are seen, from left to right. */
+    public static List<ComicFigure> figures(ComicData data, ComicPanel panel) {
+        List<String> seen = seen(data, panel).stream().map(character -> character.id).toList();
+        return panel.figures.stream().filter(figure -> figure.isComplete() && seen.contains(figure.character))
+                .sorted(Comparator.comparingInt(figure -> figure.at(ComicFigure.Joint.NECK)[0])).toList();
+    }
+
+    /** Adds the picture of the figures to the references, after the sheets. @return which figure is who */
+    private static String poses(ComicData data, ComicPanel panel, List<ComicFigure> figures, List<String> references) {
+        List<ComicCharacter> seen = seen(data, panel);
+        // the sheets are in the order of the characters; one without a sheet has no number
+        List<String> numbered = seen.stream().filter(character -> character.anySheet() != null).limit(references.size()).map(character -> character.id).toList();
+        List<String> who = figures.stream().map(figure -> numbered.contains(figure.character) ? "the person from image " + (numbered.indexOf(figure.character) + 1) : "the other person").toList();
+        references.add(POSE);
+        String text = " Image " + references.size() + " is an OpenPose skeleton of this picture: draw " + (figures.size() == 1 ? who.getFirst() : "every person")
+                + " exactly in its pose, at its place and in its size.";
+        if (figures.size() == 2) {
+            text += " The left skeleton is " + who.getFirst() + ", the right skeleton is " + who.getLast() + ".";
+        } else if (figures.size() > 2) {
+            text += " The skeletons from left to right are " + String.join(", ", who) + ".";
+        }
+        return text;
     }
 
     /** Who is in the picture: the characters of the panel, and those its prompt names in square brackets, for whom the image model needs the sheet too. */

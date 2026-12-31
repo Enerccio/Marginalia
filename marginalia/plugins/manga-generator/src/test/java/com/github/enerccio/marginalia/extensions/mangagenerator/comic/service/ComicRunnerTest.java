@@ -74,6 +74,8 @@ class ComicRunnerTest {
             Object result = switch (job) {
                 case PLAN -> new ComicAnswers.Plan(List.of(new ComicAnswers.Place("Pier", "fog"), new ComicAnswers.Place("pier", "other words")), List.of(
                         planned("Pier", "[Ann] waits.", "“Late again.”"), planned("Pier", "[Ann] turns.", null), planned("Pier", "[Ann] smiles.", null)));
+                case POSES -> new ComicAnswers.Poses(List.of(new ComicAnswers.Pose("[Ann]", Posture.SITTING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(400, 400), List.of()),
+                        new ComicAnswers.Pose("Nobody", Posture.STANDING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(), List.of())));
                 case CHECK -> checks.isEmpty() ? GOOD : checks.removeFirst();
                 case BUBBLES -> new ComicAnswers.Bubbles(List.of(new ComicAnswers.Bubble(300, 200, 500, 400)));
             };
@@ -500,5 +502,32 @@ class ComicRunnerTest {
         panel = new ComicPanel();
         ComicRunner.judge(panel, new ComicAnswers.Check(null, List.of(), true, Mistake.DETAIL, ""), List.of("Ann"), 2);
         assertTrue(panel.good);
+    }
+
+    @Test
+    void aPanelWithFiguresIsDrawnAfterThem() throws Exception {
+        runner().plan(List.of(pageId));
+        String panelId = panels().getFirst().id;
+        List<ComicFigure> suggested = runner().suggestPoses(panelId);
+        assertEquals(1, suggested.size());
+        ComicFigure ann = suggested.getFirst();
+        assertEquals(ComicFigure.Facing.LEFT, ann.facing);
+        double ratio = ComicRunner.ratio(store.load(), panels().getFirst(), settings);
+        assertEquals(600 / ratio, ann.at(ComicFigure.Joint.NECK)[0], 1);
+        // the hand is where the model wants it, the knee in front of the body
+        assertEquals(400 / ratio, ann.at(ComicFigure.Joint.RIGHT_WRIST)[0], 2);
+        assertEquals(400, ann.at(ComicFigure.Joint.RIGHT_WRIST)[1], 2);
+        assertTrue(ann.at(ComicFigure.Joint.RIGHT_KNEE)[0] < ann.at(ComicFigure.Joint.RIGHT_HIP)[0]);
+        assertTrue(panels().getFirst().figures.isEmpty());
+
+        store.update(data -> data.panel(panelId).figures = suggested);
+        runner().make(List.of(pageId));
+        ComicRunner.Picture first = drawn.getFirst();
+        assertEquals(2, first.references().size());
+        BufferedImage pose = ImageIO.read(new java.io.ByteArrayInputStream(first.references().get(1)));
+        assertEquals(first.width(), pose.getWidth());
+        assertEquals(first.height(), pose.getHeight());
+        assertTrue(first.prompt().contains("Image 2 is an OpenPose skeleton of this picture: draw the person from image 1 exactly in its pose"), first.prompt());
+        assertFalse(drawn.get(1).prompt().contains("OpenPose"));
     }
 }

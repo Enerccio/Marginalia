@@ -94,6 +94,30 @@
     touch-action: none;
 }
 
+/* The stick figures of a panel: the canvas is larger than the picture, for what the frame cuts off */
+.manga-pose {
+    position: relative;
+    align-self: center;
+    line-height: 0;
+    background-color: var(--lumo-contrast-10pct);
+}
+
+.manga-pose img {
+    position: absolute;
+    inset: 14.2857%;
+    width: 71.4286%;
+    height: 71.4286%;
+    opacity: 0.45;
+}
+
+.manga-pose canvas {
+    position: relative;
+    max-width: 100%;
+    max-height: 52vh;
+    cursor: grab;
+    touch-action: none;
+}
+
 /* The pictures the page is drawn from: loaded, not shown */
 .manga-hidden {
     display: none;

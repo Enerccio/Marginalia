@@ -297,6 +297,35 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String WHAT_IS_TO_BE_THERE = "What is to be there";
     public static final String WHAT_IS_TO_BE_THERE_HELP = "For example: his hand rests on the wooden railing. Mark both the place where it is now and the place where it is to be.";
     public static final String MARK_A_PART_FIRST = "Mark a part of the picture first.";
+    public static final String POSES = "Poses";
+    public static final String POSES_TOOLTIP = "Place the characters as stick figures; the panel is drawn after them";
+    public static final String POSES_HELP = "Drag the joints. The neck moves the whole figure, an elbow or a knee takes along what hangs on it. What is outside of the frame is cut off in the picture. The fainter arm and leg are the left ones.";
+    public static final String SUGGEST_POSES = "Suggest poses";
+    public static final String SUGGEST_POSES_HELP = "The planning model places the figures as the order of the panel says; the figures here are replaced";
+    public static final String LOOKING_FOR_POSES = "Looking for poses…";
+    public static final String WITHOUT_POSES = "Without poses";
+    public static final String SAVE_AND_DRAW = "Save and draw";
+    public static final String ADD_A_FIGURE = "Add a figure";
+    public static final String START_FROM_A_POSTURE = "Start from a posture";
+    public static final String LOOKS_TO = "Looks to";
+    public static final String LARGER = "Larger";
+    public static final String SMALLER = "Smaller";
+    public static final String TURN_TO_THE_OTHER_SIDE = "Turn to the other side";
+    public static final String REMOVE_THE_FIGURE = "Remove the figure";
+    public static final String POSTURE_STANDING = "Standing";
+    public static final String POSTURE_WALKING = "Walking";
+    public static final String POSTURE_SITTING = "Sitting";
+    public static final String POSTURE_KNEELING = "Kneeling";
+    public static final String POSTURE_CROUCHING = "Crouching";
+    public static final String POSTURE_LYING = "Lying";
+    public static final String FACING_FRONT = "To the viewer";
+    public static final String FACING_FRONT_LEFT = "To the front left";
+    public static final String FACING_LEFT = "To the left";
+    public static final String FACING_BACK_LEFT = "To the back left";
+    public static final String FACING_BACK = "Away from the viewer";
+    public static final String FACING_BACK_RIGHT = "To the back right";
+    public static final String FACING_RIGHT = "To the right";
+    public static final String FACING_FRONT_RIGHT = "To the front right";
 
     @Override
     protected void loadKeys() {
@@ -2468,5 +2497,237 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(MARK_A_PART_FIRST, "Markiere zuerst einen Teil des Bildes.");
         ko(MARK_A_PART_FIRST, "먼저 그림의 일부를 표시하세요.");
         it(MARK_A_PART_FIRST, "Segna prima una parte dell’immagine.");
+
+        ja(POSES, "ポーズ");
+        zh(POSES, "姿势");
+        fr(POSES, "Poses");
+        es(POSES, "Poses");
+        de(POSES, "Posen");
+        ko(POSES, "포즈");
+        it(POSES, "Pose");
+
+        ja(POSES_TOOLTIP, "キャラクターを棒人間で配置すると、それに合わせてコマが描かれます");
+        zh(POSES_TOOLTIP, "用火柴人摆放角色，画格会照此绘制");
+        fr(POSES_TOOLTIP, "Placez les personnages sous forme de bonshommes bâtons ; la case est dessinée d’après eux");
+        es(POSES_TOOLTIP, "Coloca a los personajes como monigotes; la viñeta se dibuja según ellos");
+        de(POSES_TOOLTIP, "Platziere die Figuren als Strichmännchen; das Panel wird danach gezeichnet");
+        ko(POSES_TOOLTIP, "캐릭터를 막대 인간으로 배치하면 컷이 그에 맞춰 그려집니다");
+        it(POSES_TOOLTIP, "Disponi i personaggi come omini stilizzati; la vignetta viene disegnata in base a loro");
+
+        ja(POSES_HELP, "関節をドラッグしてください。首を動かすと全体が、ひじやひざを動かすとその先も一緒に動きます。枠の外にある部分は絵では切れます。薄い色の腕と脚が左です。");
+        zh(POSES_HELP, "拖动关节。拖动脖子会移动整个人物，拖动手肘或膝盖会带动其后的部分。框外的部分在画面中会被裁掉。颜色较浅的手臂和腿是左侧的。");
+        fr(POSES_HELP, "Faites glisser les articulations. Le cou déplace toute la figure, un coude ou un genou entraîne ce qui y est attaché. Ce qui sort du cadre est coupé dans l’image. Le bras et la jambe plus pâles sont ceux de gauche.");
+        es(POSES_HELP, "Arrastra las articulaciones. El cuello mueve toda la figura; un codo o una rodilla arrastra lo que cuelga de él. Lo que queda fuera del marco se corta en la imagen. El brazo y la pierna más tenues son los izquierdos.");
+        de(POSES_HELP, "Ziehe die Gelenke. Der Hals bewegt die ganze Figur, ein Ellbogen oder ein Knie nimmt mit, was daran hängt. Was außerhalb des Rahmens liegt, ist im Bild abgeschnitten. Der blassere Arm und das blassere Bein sind die linken.");
+        ko(POSES_HELP, "관절을 끌어 옮기세요. 목은 인물 전체를 움직이고, 팔꿈치나 무릎은 그 아래 부분도 함께 움직입니다. 틀 밖에 있는 부분은 그림에서 잘립니다. 더 흐린 팔과 다리가 왼쪽입니다.");
+        it(POSES_HELP, "Trascina le articolazioni. Il collo sposta tutta la figura, un gomito o un ginocchio porta con sé ciò che vi è attaccato. Ciò che sta fuori dalla cornice viene tagliato nell’immagine. Il braccio e la gamba più chiari sono quelli sinistri.");
+
+        ja(SUGGEST_POSES, "ポーズを提案");
+        zh(SUGGEST_POSES, "建议姿势");
+        fr(SUGGEST_POSES, "Proposer des poses");
+        es(SUGGEST_POSES, "Sugerir poses");
+        de(SUGGEST_POSES, "Posen vorschlagen");
+        ko(SUGGEST_POSES, "포즈 제안");
+        it(SUGGEST_POSES, "Suggerisci pose");
+
+        ja(SUGGEST_POSES_HELP, "計画モデルがコマの指示に合わせて配置します。今の配置は置き換えられます");
+        zh(SUGGEST_POSES_HELP, "规划模型按画格的说明摆放人物；这里现有的人物会被替换");
+        fr(SUGGEST_POSES_HELP, "Le modèle de planification place les figures selon la consigne de la case ; celles d’ici sont remplacées");
+        es(SUGGEST_POSES_HELP, "El modelo de planificación coloca las figuras según el encargo de la viñeta; las actuales se sustituyen");
+        de(SUGGEST_POSES_HELP, "Das Planungsmodell platziert die Figuren nach dem Auftrag des Panels; die Figuren hier werden ersetzt");
+        ko(SUGGEST_POSES_HELP, "계획 모델이 컷의 지시에 맞춰 인물을 배치합니다. 지금의 인물은 교체됩니다");
+        it(SUGGEST_POSES_HELP, "Il modello di pianificazione dispone le figure secondo l’ordine della vignetta; quelle presenti vengono sostituite");
+
+        ja(LOOKING_FOR_POSES, "ポーズを考えています…");
+        zh(LOOKING_FOR_POSES, "正在构思姿势…");
+        fr(LOOKING_FOR_POSES, "Recherche de poses…");
+        es(LOOKING_FOR_POSES, "Buscando poses…");
+        de(LOOKING_FOR_POSES, "Posen werden gesucht …");
+        ko(LOOKING_FOR_POSES, "포즈를 찾는 중…");
+        it(LOOKING_FOR_POSES, "Ricerca delle pose…");
+
+        ja(WITHOUT_POSES, "ポーズなし");
+        zh(WITHOUT_POSES, "不使用姿势");
+        fr(WITHOUT_POSES, "Sans poses");
+        es(WITHOUT_POSES, "Sin poses");
+        de(WITHOUT_POSES, "Ohne Posen");
+        ko(WITHOUT_POSES, "포즈 없이");
+        it(WITHOUT_POSES, "Senza pose");
+
+        ja(SAVE_AND_DRAW, "保存して描く");
+        zh(SAVE_AND_DRAW, "保存并绘制");
+        fr(SAVE_AND_DRAW, "Enregistrer et dessiner");
+        es(SAVE_AND_DRAW, "Guardar y dibujar");
+        de(SAVE_AND_DRAW, "Speichern und zeichnen");
+        ko(SAVE_AND_DRAW, "저장하고 그리기");
+        it(SAVE_AND_DRAW, "Salva e disegna");
+
+        ja(ADD_A_FIGURE, "人物を追加");
+        zh(ADD_A_FIGURE, "添加人物");
+        fr(ADD_A_FIGURE, "Ajouter une figure");
+        es(ADD_A_FIGURE, "Añadir una figura");
+        de(ADD_A_FIGURE, "Figur hinzufügen");
+        ko(ADD_A_FIGURE, "인물 추가");
+        it(ADD_A_FIGURE, "Aggiungi una figura");
+
+        ja(START_FROM_A_POSTURE, "姿勢から始める");
+        zh(START_FROM_A_POSTURE, "从某个姿态开始");
+        fr(START_FROM_A_POSTURE, "Partir d’une posture");
+        es(START_FROM_A_POSTURE, "Partir de una postura");
+        de(START_FROM_A_POSTURE, "Von einer Haltung ausgehen");
+        ko(START_FROM_A_POSTURE, "자세에서 시작");
+        it(START_FROM_A_POSTURE, "Parti da una postura");
+
+        ja(LOOKS_TO, "顔の向き");
+        zh(LOOKS_TO, "朝向");
+        fr(LOOKS_TO, "Regarde vers");
+        es(LOOKS_TO, "Mira hacia");
+        de(LOOKS_TO, "Blickt nach");
+        ko(LOOKS_TO, "바라보는 방향");
+        it(LOOKS_TO, "Guarda verso");
+
+        ja(LARGER, "大きく");
+        zh(LARGER, "放大");
+        fr(LARGER, "Plus grand");
+        es(LARGER, "Más grande");
+        de(LARGER, "Größer");
+        ko(LARGER, "크게");
+        it(LARGER, "Più grande");
+
+        ja(SMALLER, "小さく");
+        zh(SMALLER, "缩小");
+        fr(SMALLER, "Plus petit");
+        es(SMALLER, "Más pequeño");
+        de(SMALLER, "Kleiner");
+        ko(SMALLER, "작게");
+        it(SMALLER, "Più piccolo");
+
+        ja(TURN_TO_THE_OTHER_SIDE, "反対向きにする");
+        zh(TURN_TO_THE_OTHER_SIDE, "转向另一侧");
+        fr(TURN_TO_THE_OTHER_SIDE, "Tourner de l’autre côté");
+        es(TURN_TO_THE_OTHER_SIDE, "Girar hacia el otro lado");
+        de(TURN_TO_THE_OTHER_SIDE, "Zur anderen Seite drehen");
+        ko(TURN_TO_THE_OTHER_SIDE, "반대쪽으로 돌리기");
+        it(TURN_TO_THE_OTHER_SIDE, "Gira dall’altro lato");
+
+        ja(REMOVE_THE_FIGURE, "人物を外す");
+        zh(REMOVE_THE_FIGURE, "移除人物");
+        fr(REMOVE_THE_FIGURE, "Retirer la figure");
+        es(REMOVE_THE_FIGURE, "Quitar la figura");
+        de(REMOVE_THE_FIGURE, "Figur entfernen");
+        ko(REMOVE_THE_FIGURE, "인물 제거");
+        it(REMOVE_THE_FIGURE, "Rimuovi la figura");
+
+        ja(POSTURE_STANDING, "立っている");
+        zh(POSTURE_STANDING, "站立");
+        fr(POSTURE_STANDING, "Debout");
+        es(POSTURE_STANDING, "De pie");
+        de(POSTURE_STANDING, "Stehend");
+        ko(POSTURE_STANDING, "서 있음");
+        it(POSTURE_STANDING, "In piedi");
+
+        ja(POSTURE_WALKING, "歩いている");
+        zh(POSTURE_WALKING, "行走");
+        fr(POSTURE_WALKING, "En marche");
+        es(POSTURE_WALKING, "Caminando");
+        de(POSTURE_WALKING, "Gehend");
+        ko(POSTURE_WALKING, "걷는 중");
+        it(POSTURE_WALKING, "Che cammina");
+
+        ja(POSTURE_SITTING, "座っている");
+        zh(POSTURE_SITTING, "坐着");
+        fr(POSTURE_SITTING, "Assis");
+        es(POSTURE_SITTING, "Sentado");
+        de(POSTURE_SITTING, "Sitzend");
+        ko(POSTURE_SITTING, "앉아 있음");
+        it(POSTURE_SITTING, "Seduto");
+
+        ja(POSTURE_KNEELING, "ひざまずいている");
+        zh(POSTURE_KNEELING, "跪着");
+        fr(POSTURE_KNEELING, "À genoux");
+        es(POSTURE_KNEELING, "De rodillas");
+        de(POSTURE_KNEELING, "Kniend");
+        ko(POSTURE_KNEELING, "무릎 꿇음");
+        it(POSTURE_KNEELING, "In ginocchio");
+
+        ja(POSTURE_CROUCHING, "しゃがんでいる");
+        zh(POSTURE_CROUCHING, "蹲着");
+        fr(POSTURE_CROUCHING, "Accroupi");
+        es(POSTURE_CROUCHING, "En cuclillas");
+        de(POSTURE_CROUCHING, "Hockend");
+        ko(POSTURE_CROUCHING, "쪼그려 앉음");
+        it(POSTURE_CROUCHING, "Accovacciato");
+
+        ja(POSTURE_LYING, "横になっている");
+        zh(POSTURE_LYING, "躺着");
+        fr(POSTURE_LYING, "Allongé");
+        es(POSTURE_LYING, "Tumbado");
+        de(POSTURE_LYING, "Liegend");
+        ko(POSTURE_LYING, "누워 있음");
+        it(POSTURE_LYING, "Sdraiato");
+
+        ja(FACING_FRONT, "正面");
+        zh(FACING_FRONT, "面向观者");
+        fr(FACING_FRONT, "Vers le spectateur");
+        es(FACING_FRONT, "Al espectador");
+        de(FACING_FRONT, "Zum Betrachter");
+        ko(FACING_FRONT, "정면");
+        it(FACING_FRONT, "Verso chi guarda");
+
+        ja(FACING_FRONT_LEFT, "左前");
+        zh(FACING_FRONT_LEFT, "左前方");
+        fr(FACING_FRONT_LEFT, "Vers l’avant gauche");
+        es(FACING_FRONT_LEFT, "Al frente a la izquierda");
+        de(FACING_FRONT_LEFT, "Nach vorne links");
+        ko(FACING_FRONT_LEFT, "왼쪽 앞");
+        it(FACING_FRONT_LEFT, "Avanti a sinistra");
+
+        ja(FACING_LEFT, "左");
+        zh(FACING_LEFT, "左侧");
+        fr(FACING_LEFT, "Vers la gauche");
+        es(FACING_LEFT, "A la izquierda");
+        de(FACING_LEFT, "Nach links");
+        ko(FACING_LEFT, "왼쪽");
+        it(FACING_LEFT, "A sinistra");
+
+        ja(FACING_BACK_LEFT, "左奥");
+        zh(FACING_BACK_LEFT, "左后方");
+        fr(FACING_BACK_LEFT, "Vers l’arrière gauche");
+        es(FACING_BACK_LEFT, "Al fondo a la izquierda");
+        de(FACING_BACK_LEFT, "Nach hinten links");
+        ko(FACING_BACK_LEFT, "왼쪽 뒤");
+        it(FACING_BACK_LEFT, "Indietro a sinistra");
+
+        ja(FACING_BACK, "後ろ向き");
+        zh(FACING_BACK, "背对观者");
+        fr(FACING_BACK, "Dos au spectateur");
+        es(FACING_BACK, "De espaldas");
+        de(FACING_BACK, "Vom Betrachter weg");
+        ko(FACING_BACK, "뒤쪽");
+        it(FACING_BACK, "Di spalle");
+
+        ja(FACING_BACK_RIGHT, "右奥");
+        zh(FACING_BACK_RIGHT, "右后方");
+        fr(FACING_BACK_RIGHT, "Vers l’arrière droit");
+        es(FACING_BACK_RIGHT, "Al fondo a la derecha");
+        de(FACING_BACK_RIGHT, "Nach hinten rechts");
+        ko(FACING_BACK_RIGHT, "오른쪽 뒤");
+        it(FACING_BACK_RIGHT, "Indietro a destra");
+
+        ja(FACING_RIGHT, "右");
+        zh(FACING_RIGHT, "右侧");
+        fr(FACING_RIGHT, "Vers la droite");
+        es(FACING_RIGHT, "A la derecha");
+        de(FACING_RIGHT, "Nach rechts");
+        ko(FACING_RIGHT, "오른쪽");
+        it(FACING_RIGHT, "A destra");
+
+        ja(FACING_FRONT_RIGHT, "右前");
+        zh(FACING_FRONT_RIGHT, "右前方");
+        fr(FACING_FRONT_RIGHT, "Vers l’avant droit");
+        es(FACING_FRONT_RIGHT, "Al frente a la derecha");
+        de(FACING_FRONT_RIGHT, "Nach vorne rechts");
+        ko(FACING_FRONT_RIGHT, "오른쪽 앞");
+        it(FACING_FRONT_RIGHT, "Avanti a destra");
     }
 }

@@ -99,8 +99,16 @@ class PanelCard extends HorizontalLayout {
             });
             window.refresh();
         });
-        Stream.of(accept, redraw, change, part, check, back).forEach(button -> button.addThemeName("small"));
-        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, check, back);
+        Button poses = new Button(T.localized(POSES), Solid.PERSON.create(), e -> {
+            ComicPanel now = window.data().panel(id);
+            if (now != null) {
+                new PoseDialog(window, now, T.localized(PANEL_X).formatted(number)).open();
+            }
+        });
+        poses.setTooltipText(T.localized(POSES_TOOLTIP));
+        poses.setEnabled(!PanelOrder.seen(window.data(), panel).isEmpty());
+        Stream.of(accept, redraw, change, part, poses, check, back).forEach(button -> button.addThemeName("small"));
+        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, check, back);
         buttons.setWrap(true);
         VerticalLayout left = new VerticalLayout(new Span(T.localized(PANEL_X).formatted(number)), picture, state, problems, buttons);
         left.setPadding(false);

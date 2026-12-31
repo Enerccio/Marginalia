@@ -7,6 +7,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.Fron
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.MarkedPart;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PoseSketch;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
 
 import java.util.Objects;
@@ -36,7 +37,7 @@ public class ComicRunner {
     public interface Models {
 
         enum Job {
-            PLAN, CHECK, BUBBLES
+            PLAN, CHECK, BUBBLES, POSES
         }
 
         <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception;
@@ -324,6 +325,10 @@ public class ComicRunner {
             Set<String> sheets = data.characters.stream().flatMap(character -> character.outfits.stream()).map(outfit -> outfit.sheet).filter(Objects::nonNull)
                     .collect(Collectors.toSet());
             for (String uuid : order.references()) {
+                if (uuid.equals(PanelOrder.POSE)) {
+                    references.add(PoseSketch.draw(PanelOrder.figures(data, panel), wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight));
+                    continue;
+                }
                 byte[] reference = store.read(uuid);
                 references.add(sheets.contains(uuid) ? FrontView.of(reference) : reference);
             }
@@ -553,6 +558,23 @@ public class ComicRunner {
             }
             progress.changed();
         }
+    }
+
+    /** Asks the model for the poses of a panel; nothing is stored. */
+    public List<ComicFigure> suggestPoses(String panelId) throws Exception {
+        ComicData data = store.load();
+        ComicPanel panel = data.panel(panelId);
+        if (panel == null) {
+            return List.of();
+        }
+        double ratio = ratio(data, panel, settings);
+        progress.doing(T.localized(LOOKING_FOR_POSES));
+        return PosePlanner.figures(models.ask(Models.Job.POSES, ComicPrompts.poses(data, panel, ratio), List.of(), ComicAnswers.Poses.class), data, panel, ratio);
+    }
+
+    /** The width of the picture of the panel as a part of its height. */
+    public static double ratio(ComicData data, ComicPanel panel, ComicSettings settings) {
+        return isWide(data, panel) ? (double) settings.wideWidth / settings.wideHeight : (double) settings.halfWidth / settings.halfHeight;
     }
 
     private static boolean isWide(ComicData data, ComicPanel panel) {

@@ -3,6 +3,8 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.github.enerccio.llm.commons.domain.traits.LLMField;
 import com.github.enerccio.llm.commons.domain.traits.LLMSchema;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicFigure;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.Posture;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.TextKind;
 
 import java.util.List;
@@ -78,6 +80,21 @@ public final class ComicAnswers {
                          @LLMField(description = "The centre of the bubble, from the top", minimum = 0, maximum = 1000) int y,
                          @LLMField(description = "The mouth of the speaker, from the left; 0 when it is not seen", minimum = 0, maximum = 1000) int mouthX,
                          @LLMField(description = "The mouth of the speaker, from the top; 0 when it is not seen", minimum = 0, maximum = 1000) int mouthY) {
+    }
+
+    @LLMSchema(description = "The poses of the people of a panel")
+    public record Poses(@LLMField(description = "One for every person of the list") List<Pose> people) {
+    }
+
+    @JsonPropertyOrder({"name", "posture", "facing", "height", "neck", "rightHand", "leftHand"})
+    @LLMSchema(description = "The pose of a person")
+    public record Pose(@LLMField(description = "The name as in the list", minLength = 1) String name,
+                       @LLMField(description = "What comes nearest") Posture posture,
+                       @LLMField(description = "Where the face looks: left and right are the sides of the picture, FRONT is towards the viewer, BACK is away from the viewer") ComicFigure.Facing facing,
+                       @LLMField(description = "How tall the person would be standing upright, in the units of the picture") int height,
+                       @LLMField(description = "The base of the neck: x and y", minItems = 2, maxItems = 2) List<Integer> neck,
+                       @LLMField(description = "Where the person's own right hand is: x and y; empty when it hangs down or rests where the posture puts it", maxItems = 2) List<Integer> rightHand,
+                       @LLMField(description = "Where the person's own left hand is: x and y; empty when it hangs down or rests where the posture puts it", maxItems = 2) List<Integer> leftHand) {
     }
 
     @LLMSchema(description = "The characters of the script")

@@ -1074,8 +1074,5 @@ From a look over the feature list for what a writer would miss. Numbers continue
 
 ## Asked by the author 2026-12-31
 
-110. **Manga pages: stick figures for the poses.** Place the people of a panel as stick figures before it is drawn: the planning model proposes them (the
-     joints of each person as coordinates), the author drags them, and the panel is drawn after them. It should help with what words do badly: both hands on a railing, who
-     stands where, how large somebody is. To find out first: whether Qwen Image Edit 2511 follows a picture of a skeleton as a reference picture (its
-     predecessor 2509 was announced with it) and how well with two people; it would take one of the three reference pictures (two sheets and the
-     place). Else a ControlNet. Then whether the planning model can give believable joints, or better chooses from ready poses.
+110. **Manga pages: stick figures for the poses: what is next.** Built 2026-12-31 (**Poses** of a panel). Next: let the planning model decide by itself which panels
+     need figures (hands on something, two people touching, a fixed left and right); poses for more characters than the workflow has places for.

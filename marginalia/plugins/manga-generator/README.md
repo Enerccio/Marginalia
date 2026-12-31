@@ -93,6 +93,8 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   step. It knows only its interfaces `Models`, `Drawing` and `Store`, so `ComicRunnerTest` runs it without a server. A wrong detail is an
   edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up. The try with the
   least weight stays (`ComicPanel.best`: the wrong people weigh more than a wrong pose, that more than a detail); a detail that is left is a note.
+  The poses of a panel (`ComicPanel.figures`, `ui/PoseDialog`) are a reference picture in the colours of OpenPose (`logic/PoseSketch`, `PanelOrder.POSE`). `logic/Poses`
+  builds the figures: a language model gives bad joints, so for **Suggest poses** it chooses only the posture, the direction, the height, the neck and the hands (`service/PosePlanner`).
   A part the author marked (`ui/PartDialog`, `ComicPanel.mask`) is drawn with a noise mask, and `logic/MarkedPart` puts only that part into the old picture.
 - `service/ComicService`: the settings and what the runner needs of the application; `ComicStore`: the pages in the attributes of the book, each change
   applied to what is stored; `ImageBridge`: the Image Generator, by reflection.
