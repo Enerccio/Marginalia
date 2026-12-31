@@ -34,7 +34,7 @@ class LoraFields {
         file.setPlaceholder(T.localized(NO_LORA));
         file.setClearButtonVisible(true);
         file.setAllowCustomValue(true);
-        file.setWidth("24em");
+        file.setWidth("18em");
         // a file the list misses, or no list yet
         file.addCustomValueSetListener(e -> {
             String typed = e.getDetail().strip();
@@ -46,6 +46,7 @@ class LoraFields {
         strength.setMin(-5);
         strength.setMax(5);
         strength.setStepButtonsVisible(true);
+        strength.setWidth("8em");
         strength.setValue(chosenStrength);
         backend.addValueChangeListener(e -> load(null));
         load(chosen);
