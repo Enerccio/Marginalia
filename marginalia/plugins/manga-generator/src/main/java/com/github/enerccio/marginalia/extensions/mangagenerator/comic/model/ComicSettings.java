@@ -16,6 +16,11 @@ public class ComicSettings {
     /** The backends of the Image Generator, null until they are chosen. */
     public String sheetBackend;
     public String panelBackend;
+    /** The file of the LoRA for {@code {{lora}}} in the workflow of the backend, null for none. */
+    public String sheetLora;
+    public double sheetLoraStrength = 1;
+    public String panelLora;
+    public double panelLoraStrength = 1;
 
     public boolean check = true;
     /** How often a picture is corrected or drawn again after a check. */

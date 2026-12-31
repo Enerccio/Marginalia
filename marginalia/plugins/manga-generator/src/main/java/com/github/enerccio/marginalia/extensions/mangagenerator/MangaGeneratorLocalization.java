@@ -268,6 +268,12 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String CHECK_PROMPT = "Prompt of the check";
     public static final String IS_NOT_IN_THE_PICTURE = "%s is not in the picture.";
     public static final String IS_IN_THE_PICTURE_TWICE = "%s is in the picture more than once.";
+    public static final String SHEET_LORA = "LoRA of the sheets";
+    public static final String PANEL_LORA = "LoRA of the panels";
+    public static final String LORA_STRENGTH = "Strength";
+    public static final String NO_LORA = "None";
+    public static final String LORA_HELP = "A file of the server for the image model of this backend; you can also type its name";
+    public static final String LORA_NEEDS_A_PLACEHOLDER = "The workflow of this backend has no {{lora}} in a LoRA loader";
 
     @Override
     protected void loadKeys() {
@@ -2207,5 +2213,53 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(IS_IN_THE_PICTURE_TWICE, "%s ist mehr als einmal im Bild.");
         ko(IS_IN_THE_PICTURE_TWICE, "%s이(가) 그림에 두 번 이상 있습니다.");
         it(IS_IN_THE_PICTURE_TWICE, "%s è nell’immagine più di una volta.");
+
+        ja(SHEET_LORA, "設定画の LoRA");
+        zh(SHEET_LORA, "设定图的 LoRA");
+        fr(SHEET_LORA, "LoRA des planches");
+        es(SHEET_LORA, "LoRA de las hojas");
+        de(SHEET_LORA, "LoRA der Figurenblätter");
+        ko(SHEET_LORA, "시트의 LoRA");
+        it(SHEET_LORA, "LoRA delle schede");
+
+        ja(PANEL_LORA, "コマの LoRA");
+        zh(PANEL_LORA, "画格的 LoRA");
+        fr(PANEL_LORA, "LoRA des cases");
+        es(PANEL_LORA, "LoRA de las viñetas");
+        de(PANEL_LORA, "LoRA der Panels");
+        ko(PANEL_LORA, "컷의 LoRA");
+        it(PANEL_LORA, "LoRA delle vignette");
+
+        ja(LORA_STRENGTH, "強さ");
+        zh(LORA_STRENGTH, "强度");
+        fr(LORA_STRENGTH, "Force");
+        es(LORA_STRENGTH, "Intensidad");
+        de(LORA_STRENGTH, "Stärke");
+        ko(LORA_STRENGTH, "강도");
+        it(LORA_STRENGTH, "Intensità");
+
+        ja(NO_LORA, "なし");
+        zh(NO_LORA, "无");
+        fr(NO_LORA, "Aucune");
+        es(NO_LORA, "Ninguna");
+        de(NO_LORA, "Keine");
+        ko(NO_LORA, "없음");
+        it(NO_LORA, "Nessuna");
+
+        ja(LORA_HELP, "このバックエンドの画像モデル用の、サーバー上のファイル。名前の入力もできます");
+        zh(LORA_HELP, "服务器上适用于此后端图像模型的文件；也可以直接输入文件名");
+        fr(LORA_HELP, "Un fichier du serveur pour le modèle d’images de ce backend ; vous pouvez aussi saisir son nom");
+        es(LORA_HELP, "Un archivo del servidor para el modelo de imágenes de este backend; también puede escribir su nombre");
+        de(LORA_HELP, "Eine Datei des Servers für das Bildmodell dieses Backends; der Name lässt sich auch eintippen");
+        ko(LORA_HELP, "이 백엔드의 이미지 모델용 서버 파일. 이름을 직접 입력할 수도 있습니다");
+        it(LORA_HELP, "Un file del server per il modello di immagini di questo backend; si può anche digitarne il nome");
+
+        ja(LORA_NEEDS_A_PLACEHOLDER, "このバックエンドのワークフローの LoRA ローダーに {{lora}} がありません");
+        zh(LORA_NEEDS_A_PLACEHOLDER, "此后端的工作流在 LoRA 加载器中没有 {{lora}}");
+        fr(LORA_NEEDS_A_PLACEHOLDER, "Le workflow de ce backend n’a pas de {{lora}} dans un chargeur de LoRA");
+        es(LORA_NEEDS_A_PLACEHOLDER, "El flujo de este backend no tiene {{lora}} en un cargador de LoRA");
+        de(LORA_NEEDS_A_PLACEHOLDER, "Der Workflow dieses Backends hat kein {{lora}} in einem LoRA-Loader");
+        ko(LORA_NEEDS_A_PLACEHOLDER, "이 백엔드의 워크플로에 있는 LoRA 로더에 {{lora}}가 없습니다");
+        it(LORA_NEEDS_A_PLACEHOLDER, "Il workflow di questo backend non ha {{lora}} in un caricatore di LoRA");
     }
 }

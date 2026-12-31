@@ -5,6 +5,8 @@ import com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLo
 
 import java.util.List;
 
+import static com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorLocalization.*;
+
 /** A backend behind a {@link ServerGate}: the server is there before every image, and an image it was taken away from is made again. */
 public class GatedBackend implements ImageBackend {
 
@@ -39,8 +41,12 @@ public class GatedBackend implements ImageBackend {
         gate.status();
     }
 
+    /** The server is not started for the list; an error, not an empty list, which would replace the one from before. */
     @Override
     public List<String> loras() throws BackendException {
-        return gate.status().usable() ? backend.loras() : List.of();
+        if (!gate.status().usable()) {
+            throw new BackendException(T.localized(THE_IMAGE_SERVER_IS_OFF));
+        }
+        return backend.loras();
     }
 }

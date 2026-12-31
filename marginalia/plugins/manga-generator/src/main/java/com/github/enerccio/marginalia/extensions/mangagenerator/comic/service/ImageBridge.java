@@ -20,8 +20,8 @@ public class ImageBridge {
 
     static final String EXTENSION = "com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorExtension";
 
-    /** A backend of the user; {@code references} is how many reference pictures it takes. */
-    public record Backend(String id, String name, int references) {
+    /** A backend of the user; {@code references} is how many reference pictures it takes, {@code lora} whether it takes a LoRA. */
+    public record Backend(String id, String name, int references, boolean lora) {
     }
 
     private final OsgiService osgiService;
@@ -38,15 +38,22 @@ public class ImageBridge {
             return List.of();
         }
         return ((List<Map<String, String>>) call(generator, "imageBackends", new Class<?>[0])).stream()
-                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")))).toList();
+                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")), Boolean.parseBoolean(backend.get("lora")))).toList();
     }
 
     public Backend backend(String id) throws Exception {
         return id == null ? null : backends().stream().filter(backend -> backend.id().equals(id)).findFirst().orElse(null);
     }
 
+    /** The LoRA files of the backend: those it listed the last time, or asked now, which blocks and fails while the server is not running. */
+    @SuppressWarnings("unchecked")
+    public List<String> loras(String backend, boolean ask) throws Exception {
+        Object generator = generator();
+        return generator == null ? List.of() : (List<String>) call(generator, "imageLoras", new Class<?>[]{String.class, boolean.class}, backend, ask);
+    }
+
     /** Draws one picture after the other on the backend, see {@code ImageGeneratorExtension.drawImages}. Blocks. */
-    public void draw(String backend, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done, Consumer<String> waiting, BooleanSupplier stop) throws Exception {
+    public void draw(String backend, String lora, double loraStrength, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done, Consumer<String> waiting, BooleanSupplier stop) throws Exception {
         Object generator = generator();
         if (generator == null) {
             throw new IllegalStateException(T.localized(THE_IMAGE_GENERATOR_IS_NEEDED));
@@ -54,7 +61,8 @@ public class ImageBridge {
         Supplier<Map<String, Object>> images = () -> {
             ComicRunner.Picture picture = next.get();
             return picture == null ? null : Map.of("prompt", picture.prompt(), "seed", picture.seed(), "width", picture.width(), "height", picture.height(),
-                    "references", picture.references());
+                    "references", picture.references(),
+                    "lora", lora == null ? "" : lora, "loraStrength", loraStrength);
         };
         call(generator, "drawImages", new Class<?>[]{String.class, Supplier.class, BiConsumer.class, Consumer.class, BooleanSupplier.class}, backend, images, done,
                 waiting, stop);

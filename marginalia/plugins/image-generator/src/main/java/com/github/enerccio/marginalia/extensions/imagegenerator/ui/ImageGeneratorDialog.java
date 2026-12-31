@@ -425,12 +425,7 @@ public class ImageGeneratorDialog extends Dialog {
         }
         backend.setKnownLoras(names);
         try {
-            ImageSettings changed = service.getSettings();
-            BackendConfig stored = changed.find(backend.getId());
-            if (stored != null) {
-                stored.setKnownLoras(names);
-                service.saveSettings(changed);
-            }
+            service.rememberKnownLoras(backend.getId(), names);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

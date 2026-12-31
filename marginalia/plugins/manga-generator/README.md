@@ -92,7 +92,8 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   applied to what is stored; `ImageBridge`: the Image Generator, by reflection.
 - `ui/ComicCanvas`: the script that draws the page, its bubbles and letters on a canvas, for the window and the PNG.
 
-`workflows/` has a ComfyUI workflow for the sheets (Krea 2) and one for the panels (Qwen Image Edit 2511). They name the model files only; the models have
+`workflows/` has a ComfyUI workflow for the sheets (Krea 2) and one for the panels (Qwen Image Edit 2511). Both take a LoRA (`{{lora}}`), chosen in the drawing settings
+(`LoraFields`). They name the model files only; the models have
 licences of their own.
 
 ## Storage

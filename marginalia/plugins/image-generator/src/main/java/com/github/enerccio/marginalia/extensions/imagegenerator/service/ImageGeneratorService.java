@@ -492,6 +492,16 @@ public class ImageGeneratorService {
         return StringUtils.isBlank(value) ? StringUtils.defaultString(userLevel) : value;
     }
 
+    /** Keeps the LoRAs the server listed with the backend, for the time when it is not running. */
+    public void rememberKnownLoras(String backendId, List<String> names) throws Exception {
+        ImageSettings changed = getSettings();
+        BackendConfig stored = changed.find(backendId);
+        if (stored != null && !stored.getKnownLoras().equals(names)) {
+            stored.setKnownLoras(names);
+            saveSettings(changed);
+        }
+    }
+
     // --- the backend ---
 
     public ImageBackend createBackend(BackendConfig config) {

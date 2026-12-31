@@ -167,7 +167,7 @@ public class ComicService {
                     }
                     throw new IllegalStateException(T.localized(CHOOSE_THE_IMAGE_BACKENDS));
                 }
-                images.draw(backend.id(), next, done, waiting -> {
+                images.draw(backend.id(), forSheets ? settings.sheetLora : settings.panelLora, forSheets ? settings.sheetLoraStrength : settings.panelLoraStrength, next, done, waiting -> {
                     if (!waiting.isEmpty()) {
                         progress.doing(waiting);
                     }

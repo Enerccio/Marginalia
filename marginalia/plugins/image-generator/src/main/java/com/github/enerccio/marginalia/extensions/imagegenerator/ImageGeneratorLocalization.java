@@ -115,6 +115,7 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
     public static final String WAITING_FOR_THE_GPU = "Waiting for the GPU, now used by: %s";
     public static final String STARTING_THE_IMAGE_SERVER = "Starting the image server";
     public static final String THE_IMAGE_BACKEND_IS_GONE = "The image backend is not in your settings any more";
+    public static final String THE_IMAGE_SERVER_IS_OFF = "the image server is not running, the list is read after the first image";
 
     @Override
     protected void loadKeys() {
@@ -824,5 +825,13 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
         de(THE_IMAGE_BACKEND_IS_GONE, "Das Bild-Backend ist nicht mehr in deinen Einstellungen");
         ko(THE_IMAGE_BACKEND_IS_GONE, "이미지 백엔드가 설정에 더 이상 없습니다");
         it(THE_IMAGE_BACKEND_IS_GONE, "Il backend di immagini non è più nelle tue impostazioni");
+
+        ja(THE_IMAGE_SERVER_IS_OFF, "画像サーバーが動いていません。最初の画像のあとで一覧を読み込みます");
+        zh(THE_IMAGE_SERVER_IS_OFF, "图像服务器未运行，列表将在第一张图像之后读取");
+        fr(THE_IMAGE_SERVER_IS_OFF, "le serveur d’images ne tourne pas, la liste est lue après la première image");
+        es(THE_IMAGE_SERVER_IS_OFF, "el servidor de imágenes no está en marcha, la lista se lee después de la primera imagen");
+        de(THE_IMAGE_SERVER_IS_OFF, "der Bildserver läuft nicht, die Liste wird nach dem ersten Bild gelesen");
+        ko(THE_IMAGE_SERVER_IS_OFF, "이미지 서버가 실행 중이 아닙니다. 첫 이미지 후에 목록을 읽습니다");
+        it(THE_IMAGE_SERVER_IS_OFF, "il server di immagini non è in funzione, l’elenco viene letto dopo la prima immagine");
     }
 }

@@ -143,12 +143,25 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 |---|---|
 | Planning model | The model of the scripts when nothing is chosen. A protocol can be chosen for it too. |
 | Checking model | The planning model when nothing is chosen. A model that does not read images checks nothing. |
+| LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
 | Check the panels | Turns the check off. |
 | Correction rounds | How often a panel with a mistake is made again before it is left to you. |
 | Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
 | Prompts | The sheets, the planning and the check. A prompt left empty, or unchanged, is the built-in one. |
+
+### LoRAs
+
+A LoRA is a small add-on to an image model. The two example workflows have a place for one, with `{{lora}}` as its file and `{{lora_strength}}` as its
+strength; [Choosing a LoRA](image-generator.md#choosing-a-lora) tells how to write them into a workflow of your own.
+
+- The list has the files of the `models/loras` folder of ComfyUI. It can be read only while ComfyUI runs, so the list of the last time is offered, and it
+  is read again after the first picture. You can also type the name of a file.
+- A LoRA works only with the model it was made for, and ComfyUI does not tell which one that is. Folders help, for example `krea` and `qwen`: they
+  are part of the names in the list.
+- The look of the pages comes mostly from the model of the panels.
+- The workflow of the panels also has a LoRA of its own, the one that draws in 4 steps. It stays whatever you choose here.
 
 ### Characters and places
 

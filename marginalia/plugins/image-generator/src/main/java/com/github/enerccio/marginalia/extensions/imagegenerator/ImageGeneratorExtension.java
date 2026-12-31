@@ -114,11 +114,36 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
     /**
      * The backends of the current user another extension can draw with.
      *
-     * @return for each its {@code id}, its {@code name} and {@code references}, how many reference pictures its workflow takes
+     * @return for each its {@code id}, its {@code name} and {@code references}, how many reference pictures its workflow takes, and {@code lora},
+     * {@code "true"} when its workflow takes a LoRA
      */
     public List<Map<String, String>> imageBackends() {
         return BackendConfig.byName(imageService.getSettings().getBackends()).stream().map(backend -> Map.of("id", backend.getId(), "name", backend.getName(),
-                "references", String.valueOf(backend.getType() == BackendType.COMFYUI ? WorkflowTemplate.references(backend.getWorkflow()) : 0))).toList();
+                "references", String.valueOf(backend.getType() == BackendType.COMFYUI ? WorkflowTemplate.references(backend.getWorkflow()) : 0),
+                "lora", String.valueOf(backend.usesLora()))).toList();
+    }
+
+    /**
+     * The LoRA files a backend of the current user can use.
+     *
+     * @param ask true: asks the server and keeps its answer, which blocks (call it from a worker thread); false: the list it gave the last time
+     * @throws IllegalStateException the server can't be asked, for example because it is not running
+     */
+    public List<String> imageLoras(String backendId, boolean ask) {
+        BackendConfig backend = imageService.getSettings().find(backendId);
+        if (backend == null || !backend.usesLora()) {
+            return List.of();
+        }
+        if (!ask) {
+            return backend.getKnownLoras();
+        }
+        try {
+            List<String> names = imageService.createBackend(backend).loras();
+            imageService.rememberKnownLoras(backendId, names);
+            return names;
+        } catch (Exception e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
     }
 
     /**
@@ -126,7 +151,8 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
      * from a worker thread.
      *
      * @param next    the next image, null when there is none: {@code prompt}, {@code negative}, {@code seed} (Long), {@code width}, {@code height}
-     *                (Integer) and {@code references} (List of byte[]); it is asked for when the image before it is there
+     *                (Integer), {@code references} (List of byte[]), {@code lora} (the file, empty for none; without the key the one last chosen in the
+     *                window of the Image Generator) and {@code loraStrength} (Double); it is asked for when the image before it is there
      * @param done    gets the image, or null and what went wrong
      * @param waiting what the backend waits for, empty when it draws; may be null
      * @param stop    asked while it works
@@ -138,18 +164,21 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
         if (backend == null) {
             throw new IllegalStateException(T.localized(THE_IMAGE_BACKEND_IS_GONE));
         }
+        boolean[] drawn = new boolean[1];
         ImageBatch.Work work = new ImageBatch.Work() {
             @Override
             public ImageRequest next() {
                 Map<String, Object> image = next.get();
                 return image == null ? null : new ImageRequest((String) image.get("prompt"), (String) image.getOrDefault("negative", ""),
-                        (Long) image.get("seed"), (Integer) image.get("width"), (Integer) image.get("height"), backend.getLora(), backend.getLoraStrength(),
+                        (Long) image.get("seed"), (Integer) image.get("width"), (Integer) image.get("height"), (String) image.getOrDefault("lora", backend.getLora()),
+                        (Double) image.getOrDefault("loraStrength", backend.getLoraStrength()),
                         (List<byte[]>) image.getOrDefault("references", List.of()));
             }
 
             @Override
             public void done(byte[] image, BackendException error) {
                 boolean valid = ImageFormats.extension(image) != null;
+                drawn[0] |= valid;
                 done.accept(valid ? image : null, valid ? null : error == null ? T.localized(THE_IMAGE_IS_NOT_VALID) : error.getMessage());
             }
         };
@@ -170,6 +199,14 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
         } catch (BackendException e) {
             if (!stop.getAsBoolean()) {
                 throw new IllegalStateException(e.getMessage(), e);
+            }
+        }
+        if (drawn[0] && backend.usesLora()) {
+            // a server behind a gate runs only now
+            try {
+                imageLoras(backendId, true);
+            } catch (IllegalStateException e) {
+                ImageGeneratorLog.get().info("The LoRAs could not be read after the images: {}", e.getMessage());
             }
         }
     }

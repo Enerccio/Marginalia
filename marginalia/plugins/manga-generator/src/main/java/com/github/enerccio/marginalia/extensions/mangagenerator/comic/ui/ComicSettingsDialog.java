@@ -51,7 +51,8 @@ class ComicSettingsDialog extends Dialog {
 
         Select<ImageBridge.Backend> sheets = backends(SHEET_BACKEND, SHEET_BACKEND_HELP, backends, settings.sheetBackend);
         Select<ImageBridge.Backend> panels = backends(PANEL_BACKEND, PANEL_BACKEND_HELP, backends, settings.panelBackend);
-        HorizontalLayout drawing = row(sheets, panels);
+        LoraFields sheetLora = new LoraFields(SHEET_LORA, service.images(), sheets, settings.sheetLora, settings.sheetLoraStrength);
+        LoraFields panelLora = new LoraFields(PANEL_LORA, service.images(), panels, settings.panelLora, settings.panelLoraStrength);
 
         Checkbox check = new Checkbox(T.localized(CHECK_THE_PANELS), settings.check);
         IntegerField rounds = new IntegerField(T.localized(CORRECTION_ROUNDS));
@@ -79,13 +80,15 @@ class ComicSettingsDialog extends Dialog {
         Span planHelp = hint(PLANNING_MODEL_HELP);
         Span checkHelp = hint(CHECKING_MODEL_HELP);
         VerticalLayout content = new VerticalLayout(new H4(T.localized(PLANNING_MODEL)), planHelp, planner, new H4(T.localized(CHECKING_MODEL)), checkHelp, checker, check,
-                row(rounds, strict), new H4(T.localized(DRAWING)), drawing, row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), style, sheet, plan,
+                row(rounds, strict), new H4(T.localized(DRAWING)), row(sheets, sheetLora.file, sheetLora.strength),
+                row(panels, panelLora.file, panelLora.strength), row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), style, sheet, plan,
                 checkPrompt);
         content.setPadding(false);
         add(content);
 
         Button save = new Button(T.localized(SAVE), e -> {
-            if (Stream.of(numbers).anyMatch(field -> field.isInvalid() || field.getValue() == null)) {
+            if (Stream.of(numbers).anyMatch(field -> field.isInvalid() || field.getValue() == null)
+                    || Stream.of(sheetLora.strength, panelLora.strength).anyMatch(field -> field.isInvalid() || field.getValue() == null)) {
                 return;
             }
             try {
@@ -97,6 +100,14 @@ class ComicSettingsDialog extends Dialog {
                 // the choice stays while the Image Generator is not there to offer it
                 changed.sheetBackend = sheets.getValue() == null ? changed.sheetBackend : sheets.getValue().id();
                 changed.panelBackend = panels.getValue() == null ? changed.panelBackend : panels.getValue().id();
+                if (sheetLora.usable()) {
+                    changed.sheetLora = sheetLora.value();
+                    changed.sheetLoraStrength = sheetLora.strength.getValue();
+                }
+                if (panelLora.usable()) {
+                    changed.panelLora = panelLora.value();
+                    changed.panelLoraStrength = panelLora.strength.getValue();
+                }
                 changed.check = check.getValue();
                 changed.rounds = rounds.getValue();
                 changed.strict = strict.getValue();
@@ -119,7 +130,7 @@ class ComicSettingsDialog extends Dialog {
         });
         save.setThemeName("primary");
         getFooter().add(new Button(T.localized(CANCEL), e -> close()), save);
-        DialogShortcuts.submitWith(save, wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds, style, sheet, plan, checkPrompt);
+        DialogShortcuts.submitWith(save, sheetLora.strength, panelLora.strength, wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds, style, sheet, plan, checkPrompt);
     }
 
     private static Select<ImageBridge.Backend> backends(String label, String help, List<ImageBridge.Backend> backends, String chosen) {

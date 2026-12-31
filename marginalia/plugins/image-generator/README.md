@@ -53,7 +53,7 @@ the workflow is queued; nodes without a picture are removed (`WorkflowTemplate`)
 `GET /_gpu/status`) is wrapped into `GatedBackend`: it asks before every image, and makes an image again when the server was taken away. It takes no
 GPU lock and never stops the server.
 
-Other extensions draw with the backends of the user by reflection: `ImageGeneratorExtension.imageBackends()` and `drawImages(...)`, many images
+Other extensions draw with the backends of the user by reflection: `ImageGeneratorExtension.imageBackends()`, `imageLoras(...)` and `drawImages(...)`, many images
 with the GPU taken once (`ImageBatch`). The Manga Generator does (`ImageBridge`).
 
 ## Not done

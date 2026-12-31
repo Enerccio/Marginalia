@@ -42,6 +42,16 @@ class ReferencePicturesTest {
         assertEquals("a.png", filled.getAsJsonObject("image1").getAsJsonObject("inputs").get("image").getAsString());
         assertEquals(1344, filled.getAsJsonObject("canvas").getAsJsonObject("inputs").get("width").getAsInt());
         assertFalse(filled.has("image2"));
+        // no LoRA: the loader leaves both graphs, the one for few steps stays
+        assertFalse(filled.has("style_lora"));
+        assertEquals("lightning", filled.getAsJsonObject("sampling").getAsJsonObject("inputs").getAsJsonArray("model").get(0).getAsString());
+        ImageRequest styled = new ImageRequest("a", "", 5, 1344, 768, "qwen/ink.safetensors", 0.7, List.of(new byte[]{1}));
+        com.google.gson.JsonObject lora = WorkflowTemplate.fill(panels, styled, List.of("a.png")).getAsJsonObject("style_lora").getAsJsonObject("inputs");
+        assertEquals("qwen/ink.safetensors", lora.get("lora_name").getAsString());
+        assertEquals(0.7, lora.get("strength_model").getAsDouble());
+        assertTrue(WorkflowTemplate.usesLora(sheets));
+        assertEquals("model", WorkflowTemplate.fill(sheets, request, List.of()).getAsJsonObject("sampler").getAsJsonObject("inputs").getAsJsonArray("model").get(0)
+                .getAsString());
         assertFalse(filled.getAsJsonObject("prompt").getAsJsonObject("inputs").has("image3"));
     }
 
@@ -124,6 +134,20 @@ class ReferencePicturesTest {
             assertEquals(3, server.count("/_gpu/start"));
             assertEquals(2, server.count("/prompt"));
             assertEquals(2, server.count("/upload/image"), "the pictures are sent again");
+        }
+    }
+
+    @Test
+    void theLorasOfAServerThatIsOffAreAnErrorAndNoEmptyList() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            AtomicBoolean on = new AtomicBoolean();
+            server.on("/_gpu/status", exchange -> FakeServer.reply(exchange, 200, "application/json",
+                    (on.get() ? "{\"state\": \"on\", \"ready\": true}" : "{\"state\": \"off\", \"ready\": false}").getBytes()));
+            server.json("/models/loras", 200, "[\"qwen/ink.safetensors\"]");
+            GatedBackend backend = new GatedBackend(new ComfyUiBackend(config(server), null, 5), new ServerGate(server.url(), "", true, 5));
+            assertThrows(BackendException.class, backend::loras);
+            on.set(true);
+            assertEquals(List.of("qwen/ink.safetensors"), backend.loras());
         }
     }
 
