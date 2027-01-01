@@ -84,7 +84,7 @@ public class DefaultsKO extends Defaults {
         return """
 다음 사양에 따라 **MANUSCRIPT CHRONICLE**의 다음 부분을 써라.
 
-{{#povCharacter}}시점 인물: {{.}}{{/povCharacter}}
+{{#povCharacter}}시점 인물: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. 시점 인물이 여러 명입니다. 각 인물의 시점에서 한 번에 한 명씩 이 부분을 서술하세요. 시점은 장면이 분명하게 나뉘는 곳에서만 바꾸고, 한 문단 안에서는 절대 바꾸지 마세요.{{/if}}
 {{#sceneSetting}}현재 장소와 시간: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}현재 등장인물 / 상태: {{.}}{{/presentCharacters}}
 

@@ -39,7 +39,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   variables `{{part}}`, `{{story}}`, `{{summaries}}` and `{{lore}}`, and says whether lore (off by default) and summaries are sent. The reviewed part
   is always sent whole. Prompts you wrote are kept as templates; the old way is **Use standard prompt info** in the advanced options.
 - **Character Tracker**: the characters can be picked in the **Turn Details** of the last part too, for **POV Character** and **Present
-  Characters**.
+  Characters**. <kbd>Ctrl/Cmd</kbd>+click on a name adds it to the ones in the field and leaves the list open, for the POV character too.
+- **Several POV characters**: with more than one name in **POV Character**, separated by commas, the default **User Prompt** asks for a part that
+  is told from the point of view of each of them, one at a time. `{{notChar}}` leaves all of them out.
 - **The reasoning** above the text of a part, and in the messages of **Side Query**, has a background of its own while it is open, so one sees
   where it ends.
 

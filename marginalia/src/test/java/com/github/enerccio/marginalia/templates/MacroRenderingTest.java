@@ -63,6 +63,13 @@ class MacroRenderingTest extends TemplateTestBase {
         }
 
         @Test
+        void notCharLeavesOutEveryPovCharacter() throws Exception {
+            context.setPovCharacter("Alice, carol");
+
+            assertThat(render("{{notChar}}")).isEqualTo("Bob");
+        }
+
+        @Test
         void emptyContext() throws Exception {
             LorebookTemplateData empty = new LorebookTemplateData();
 

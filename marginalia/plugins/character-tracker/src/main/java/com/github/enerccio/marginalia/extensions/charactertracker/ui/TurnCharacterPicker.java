@@ -22,7 +22,7 @@ import static com.github.enerccio.marginalia.extensions.charactertracker.Charact
 /**
  * A button at the end of the POV character and the present characters of the new turn, and of the turn details of a part, that lists the characters
  * of the book; a click on a name puts it into the field (the POV character is replaced, the name is added to the
- * present characters). The fields stay free text, so a name can still be typed.
+ * present characters). A click with Ctrl (Cmd on a Mac) adds the name in both fields and leaves the list open for the next one. The fields stay free text, so a name can still be typed.
  */
 public final class TurnCharacterPicker {
 
@@ -49,9 +49,10 @@ public final class TurnCharacterPicker {
 
     private static void attach(TextField pov, TextArea present, Manuscript manuscript, CharacterTrackerService service,
                                Consumer<String> setPov, Consumer<String> setPresent) {
-        pov.setSuffixComponent(createButton(manuscript, service, T.localized(PICK_THE_POV_CHARACTER), setPov));
+        pov.setSuffixComponent(createButton(manuscript, service, T.localized(PICK_THE_POV_CHARACTER),
+                (name, add) -> setPov.accept(add ? withName(pov.getValue(), name) : name)));
         present.setSuffixComponent(createButton(manuscript, service, T.localized(ADD_A_PRESENT_CHARACTER),
-                name -> setPresent.accept(withName(present.getValue(), name))));
+                (name, _) -> setPresent.accept(withName(present.getValue(), name))));
     }
 
     /**
@@ -73,8 +74,13 @@ public final class TurnCharacterPicker {
         present.setSuffixComponent(null);
     }
 
+    /** What a click on a name does; {@code add}: with Ctrl or Cmd, the name goes to the ones in the field. */
+    private interface Pick {
+        void accept(String name, boolean add);
+    }
+
     private static Button createButton(Manuscript manuscript, CharacterTrackerService service, String tooltip,
-                                       Consumer<String> onPick) {
+                                       Pick onPick) {
         Button button = new Button(Solid.USER_PLUS.create());
         button.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL);
         button.setTooltipText(tooltip);
@@ -89,7 +95,14 @@ public final class TurnCharacterPicker {
             for (StoryCharacter character : book(manuscript, service).sortedCharacters()) {
                 if (StringUtils.isNotBlank(character.getName())) {
                     String name = character.getName().strip();
-                    menu[0].addItem(name, _ -> onPick.accept(name));
+                    // the browser closes the list on a click before the server knows the keys, so the items keep it open and a plain click closes it
+                    menu[0].addItem(name, click -> {
+                        boolean add = click.isCtrlKey() || click.isMetaKey();
+                        if (!add) {
+                            menu[0].close();
+                        }
+                        onPick.accept(name, add);
+                    }).setKeepOpen(true);
                     any = true;
                 }
             }
@@ -111,7 +124,7 @@ public final class TurnCharacterPicker {
     }
 
     /**
-     * The present characters with the name added at the end, unchanged when it is there already.
+     * The names of a field with the name added at the end, unchanged when it is there already.
      */
     static String withName(String present, String name) {
         String current = StringUtils.defaultString(present);

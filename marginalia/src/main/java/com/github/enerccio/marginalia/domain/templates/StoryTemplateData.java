@@ -4,8 +4,11 @@ import com.github.enerccio.llm.commons.domain.templates.TemplateContext;
 import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * The template data of Marginalia: the base of every data class of its prompts (and of the plugins'). Its context is a
@@ -53,7 +56,7 @@ public abstract class StoryTemplateData extends TemplateData {
     }
 
     /**
-     * {{notChar}} - present characters except the POV character.
+     * {{notChar}} - present characters except the POV character (or characters, separated by commas or lines).
      */
     @Override
     public String notCharacter() {
@@ -61,11 +64,14 @@ public abstract class StoryTemplateData extends TemplateData {
         if (present == null || present.isBlank()) {
             return "";
         }
-        String pov = character().trim();
+        Set<String> pov = new HashSet<>();
+        for (String name : character().split("[,\\n]")) {
+            pov.add(name.trim().toLowerCase(Locale.ROOT));
+        }
         List<String> result = new ArrayList<>();
         for (String name : present.split("[,\\n]")) {
             String trimmed = name.trim();
-            if (!trimmed.isEmpty() && !trimmed.equalsIgnoreCase(pov)) {
+            if (!trimmed.isEmpty() && !pov.contains(trimmed.toLowerCase(Locale.ROOT))) {
                 result.add(trimmed);
             }
         }

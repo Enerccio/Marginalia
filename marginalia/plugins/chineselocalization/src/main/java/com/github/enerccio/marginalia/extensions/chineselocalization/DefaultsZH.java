@@ -84,7 +84,7 @@ public class DefaultsZH extends Defaults {
         return """
 按照以下要求，写出 **MANUSCRIPT CHRONICLE** 的下一部分。
 
-{{#povCharacter}}视角人物：{{.}}{{/povCharacter}}
+{{#povCharacter}}视角人物：{{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}。视角人物不止一位：请依次从每位人物的视角讲述这个部分，一次只用一位的视角。只在明确的分段处切换视角，绝不在段落内部切换。{{/if}}
 {{#sceneSetting}}当前地点与时间：{{.}}{{/sceneSetting}}
 {{#presentCharacters}}在场人物及其状态：{{.}}{{/presentCharacters}}
 

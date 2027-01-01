@@ -84,7 +84,7 @@ Der Autor hat diese Stellen der obigen Geschichte für dich markiert. Berücksic
         return """
 Schreibe den nächsten Abschnitt von **MANUSCRIPT CHRONICLE** nach diesen Vorgaben.
 
-{{#povCharacter}}Perspektivfigur: {{.}}{{/povCharacter}}
+{{#povCharacter}}Perspektivfigur: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. Es sind mehrere: Erzähle den Teil aus der Perspektive jeder dieser Figuren, immer nur einer auf einmal. Wechsle nur an einem klaren Einschnitt von einer zur nächsten, nie innerhalb eines Absatzes.{{/if}}
 {{#sceneSetting}}Aktueller Ort & Zeitpunkt: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Anwesende Figuren / Zustand: {{.}}{{/presentCharacters}}
 

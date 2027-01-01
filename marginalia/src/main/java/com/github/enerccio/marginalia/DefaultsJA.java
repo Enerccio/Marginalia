@@ -83,7 +83,7 @@ public class DefaultsJA extends Defaults {
         return """
 次の指定に従って、**MANUSCRIPT CHRONICLE** の次の部分を書いてください。
 
-{{#povCharacter}}視点人物: {{.}}{{/povCharacter}}
+{{#povCharacter}}視点人物: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}。視点人物は複数います。それぞれの視点から、一度に一人ずつこの部分を語ってください。視点の切り替えは明確な区切りでのみ行い、段落の途中では決して切り替えないでください。{{/if}}
 {{#sceneSetting}}現在の場所と時間: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}その場にいる人物と状態: {{.}}{{/presentCharacters}}
 

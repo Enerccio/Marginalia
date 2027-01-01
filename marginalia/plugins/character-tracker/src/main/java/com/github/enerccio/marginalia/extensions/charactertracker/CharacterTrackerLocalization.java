@@ -81,8 +81,8 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
     public static final String EMPTY = "(empty)";
     public static final String IMPORT_D = "Import (%d)";
     public static final String DELETE_THE_RELATIONSHIP = "Delete the relationship %s?";
-    public static final String PICK_THE_POV_CHARACTER = "Pick the POV character";
-    public static final String ADD_A_PRESENT_CHARACTER = "Add a present character";
+    public static final String PICK_THE_POV_CHARACTER = "Pick the POV character (Ctrl/Cmd+click adds another one)";
+    public static final String ADD_A_PRESENT_CHARACTER = "Add a present character (Ctrl/Cmd+click keeps the list open)";
     public static final String THERE_ARE_NO_CHARACTERS_YET = "There are no characters yet";
     public static final String IMPORT_CHARACTERS_FROM_LORE_WITH_AI = "Import characters from lore with AI";
     public static final String ALSO_IMPORT_THE_RELATIONSHIPS = "Also import the relationships between the characters";
@@ -604,21 +604,21 @@ public class CharacterTrackerLocalization extends PluginLocalizationBundle {
         ko(DELETE_THE_RELATIONSHIP, "관계 %s을(를) 삭제하시겠습니까?");
         it(DELETE_THE_RELATIONSHIP, "Eliminare la relazione %s?");
 
-        ja(PICK_THE_POV_CHARACTER, "視点キャラクターを選択");
-        zh(PICK_THE_POV_CHARACTER, "选择视角角色");
-        fr(PICK_THE_POV_CHARACTER, "Choisir le personnage du point de vue");
-        es(PICK_THE_POV_CHARACTER, "Elige el personaje del punto de vista");
-        de(PICK_THE_POV_CHARACTER, "Die POV-Figur wählen");
-        ko(PICK_THE_POV_CHARACTER, "시점 인물 선택");
-        it(PICK_THE_POV_CHARACTER, "Scegli il personaggio POV");
+        ja(PICK_THE_POV_CHARACTER, "視点キャラクターを選択（Ctrl/Cmd+クリックで追加）");
+        zh(PICK_THE_POV_CHARACTER, "选择视角角色（Ctrl/Cmd+点击可再添加一个）");
+        fr(PICK_THE_POV_CHARACTER, "Choisir le personnage du point de vue (Ctrl/Cmd+clic en ajoute un autre)");
+        es(PICK_THE_POV_CHARACTER, "Elige el personaje del punto de vista (Ctrl/Cmd+clic añade otro)");
+        de(PICK_THE_POV_CHARACTER, "Die POV-Figur wählen (Strg/Cmd+Klick fügt eine weitere hinzu)");
+        ko(PICK_THE_POV_CHARACTER, "시점 인물 선택 (Ctrl/Cmd+클릭으로 추가)");
+        it(PICK_THE_POV_CHARACTER, "Scegli il personaggio POV (Ctrl/Cmd+clic ne aggiunge un altro)");
 
-        ja(ADD_A_PRESENT_CHARACTER, "登場キャラクターを追加");
-        zh(ADD_A_PRESENT_CHARACTER, "添加在场角色");
-        fr(ADD_A_PRESENT_CHARACTER, "Ajouter un personnage présent");
-        es(ADD_A_PRESENT_CHARACTER, "Añadir un personaje presente");
-        de(ADD_A_PRESENT_CHARACTER, "Eine anwesende Figur hinzufügen");
-        ko(ADD_A_PRESENT_CHARACTER, "등장인물 추가");
-        it(ADD_A_PRESENT_CHARACTER, "Aggiungi un personaggio presente");
+        ja(ADD_A_PRESENT_CHARACTER, "登場キャラクターを追加（Ctrl/Cmd+クリックでリストを開いたまま）");
+        zh(ADD_A_PRESENT_CHARACTER, "添加在场角色（Ctrl/Cmd+点击保持列表打开）");
+        fr(ADD_A_PRESENT_CHARACTER, "Ajouter un personnage présent (Ctrl/Cmd+clic garde la liste ouverte)");
+        es(ADD_A_PRESENT_CHARACTER, "Añadir un personaje presente (Ctrl/Cmd+clic mantiene la lista abierta)");
+        de(ADD_A_PRESENT_CHARACTER, "Eine anwesende Figur hinzufügen (Strg/Cmd+Klick lässt die Liste offen)");
+        ko(ADD_A_PRESENT_CHARACTER, "등장인물 추가 (Ctrl/Cmd+클릭하면 목록이 열린 채로 유지)");
+        it(ADD_A_PRESENT_CHARACTER, "Aggiungi un personaggio presente (Ctrl/Cmd+clic lascia aperto l'elenco)");
 
         ja(THERE_ARE_NO_CHARACTERS_YET, "キャラクターはまだいません");
         zh(THERE_ARE_NO_CHARACTERS_YET, "还没有角色");

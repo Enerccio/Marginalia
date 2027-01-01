@@ -85,7 +85,7 @@ L'auteur a marqué pour toi ces passages de l'histoire ci-dessus. Tiens compte d
         return """
 Écris la section suivante de **MANUSCRIPT CHRONICLE** selon les indications suivantes.
 
-{{#povCharacter}}Personnage du point de vue : {{.}}{{/povCharacter}}
+{{#povCharacter}}Personnage du point de vue : {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. Il y en a plusieurs : raconte la partie du point de vue de chacun d'eux, un seul à la fois. Ne passe de l'un à l'autre qu'à une coupure nette, jamais à l'intérieur d'un paragraphe.{{/if}}
 {{#sceneSetting}}Lieu et moment actuels : {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Personnages présents / état : {{.}}{{/presentCharacters}}
 

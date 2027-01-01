@@ -1,8 +1,15 @@
 package com.github.enerccio.marginalia.templates;
 
 import com.github.enerccio.marginalia.Defaults;
+import com.github.enerccio.marginalia.DefaultsKO;
+import com.github.enerccio.marginalia.DefaultsJA;
+import com.github.enerccio.marginalia.DefaultsIT;
+import com.github.enerccio.marginalia.DefaultsES;
+import com.github.enerccio.marginalia.DefaultsFR;
+import com.github.enerccio.marginalia.DefaultsDE;
 import com.github.enerccio.marginalia.domain.templates.*;
 import com.github.enerccio.llm.commons.domain.templates.*;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -110,6 +117,24 @@ class DefaultTemplatesTest extends TemplateTestBase {
                 .contains("Current Location & Time: Harbour")
                 .contains("Characters Currently Present / State: Bob")
                 .contains("**Plot Specifications for the Next Part:**\nAlice & Bob talk about \"cargo\"");
+    }
+
+    @Test
+    void userPromptWithSeveralPovCharacters() throws Exception {
+        for (Defaults defaults : List.of(new Defaults(), new DefaultsDE(), new DefaultsFR(), new DefaultsES(), new DefaultsIT(), new DefaultsJA(),
+                new DefaultsKO())) {
+            UserPromptData prompt = withContext(new UserPromptData(), true);
+            prompt.setPovCharacter("Alice");
+            String one = render(defaults.userPrompt(), prompt);
+            prompt.setPovCharacter("Alice, Bob");
+            String several = render(defaults.userPrompt(), prompt);
+
+            assertClean(several);
+            String line = one.lines().filter(l -> l.endsWith("Alice")).findFirst().orElseThrow();
+            // only the line of the POV character says more, and only when there are several
+            assertThat(several.lines().filter(l -> l.startsWith(line + ", Bob")).findFirst().orElseThrow()).hasSizeGreaterThan(line.length() + 40);
+            assertThat(several.lines().count()).isEqualTo(one.lines().count());
+        }
     }
 
     @Test

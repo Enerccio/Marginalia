@@ -37,7 +37,7 @@ Marginalia has no personas or character cards; the names come from the turn inst
 | `{{user}}` | The POV character. |
 | `{{char}}` | The POV character. Alias `{{charIfNotGroup}}`. |
 | `{{group}}` | The present characters, or the POV character when none are given. Alias `{{groupNotMuted}}`. |
-| `{{notChar}}` | The present characters except the POV character (comma or line separated, joined with `, `). |
+| `{{notChar}}` | The present characters except the POV character or characters (comma or line separated, joined with `, `). |
 | `{{description}}` | The book's description. |
 | `{{scenario}}` | The scene setting. |
 | `{{input}}` | The instructions for the part. |

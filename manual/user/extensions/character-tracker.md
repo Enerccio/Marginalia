@@ -44,7 +44,8 @@ Characters are saved with the book as soon as you change them, so they are inclu
 The [new turn](../books/story-editor.md) form has the fields **POV character** and **Present characters**. They stay
 free text, but each has a button with a person icon at its end that lists the characters of the book, ordered by name.
 A name chosen in the list of the **POV character** replaces what is in the field; a name chosen in the list of
-**Present characters** is added at the end, after a comma, unless it is there already. The list is read when you open it,
+**Present characters** is added at the end, after a comma, unless it is there already. <kbd>Ctrl</kbd>+click (<kbd>Cmd</kbd>+click on a Mac) adds the name in both fields and leaves the list
+open, so you can pick several characters one after the other, also several POV characters. The list is read when you open it,
 so a character you added a moment ago is in it. You can still type any name, and a name in the field does not have to be
 a character of the book.
 

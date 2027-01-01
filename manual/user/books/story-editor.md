@@ -208,7 +208,7 @@ minimized): your texts, the tab each panel shows and the tabs of extensions stay
    | Field | |
    |---|---|
    | **Scene Setting** | Where and when the part takes place, e.g. *The lighthouse, a stormy night in late autumn*. |
-   | **POV Character** | Whose point of view the part is written from. |
+   | **POV Character** | Whose point of view the part is written from. Several names, separated by commas, ask for a part that is told from the point of view of each of them, one at a time (with the default *User Prompt*). |
    | **Present Characters** | Who is in the scene, and in what state. |
    | **Instructions** | What should happen in this part. |
 

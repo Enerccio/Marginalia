@@ -140,7 +140,7 @@ The author marked these passages of the story above for you. Take the notes into
         return """
 Write the next section of **MANUSCRIPT CHRONICLE** using the following specifications.
 
-{{#povCharacter}}Point of View Character: {{.}}{{/povCharacter}}
+{{#povCharacter}}Point of View Character: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. There is more than one: tell the part from the point of view of each of them, one at a time. Change from one to the next only at a clear break, never within a paragraph.{{/if}}
 {{#sceneSetting}}Current Location & Time: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Characters Currently Present / State: {{.}}{{/presentCharacters}}
 
