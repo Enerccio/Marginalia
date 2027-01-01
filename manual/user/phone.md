@@ -193,6 +193,7 @@ Marginalia:
 |---|---|
 | [Arc Outline](extensions/arc-outline.md) | Works. The Arcs tab is in the outline drawer. |
 | [Author's Note](extensions/authors-note.md) | Works. The note is in the outline drawer of the story. |
+| [Forms of Address](extensions/forms-of-address.md) | Works. The matrix is in the outline drawer of the story and scrolls sideways. |
 | [Beta Readers](extensions/beta-readers.md) | Works. The Beta Readers tab is in the outline drawer; the room for the conversation is small, landscape is easier. |
 | [Book Description Generator](extensions/book-description-generator.md) | Works. The button is at the end of the About tab; the dialog shows the options above the result. |
 | [Chapter Marker](extensions/chapter-marker.md) | Works. Chapter titles are in the outline drawer. |

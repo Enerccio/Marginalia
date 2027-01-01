@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- New plugin **Forms of Address**: a matrix of what the characters of a book call each other (first name, last name, nicknames, titles, *-san*),
+  in a tab of the story sidebar. The characters are imported from the Character Tracker and the lorebooks or added by name, and the filled
+  pairs go into the prompt at a depth and with a role you choose, or where the macro `{{command::forms-of-address}}` stands.
 - **Limit the reasoning** of a model: a **Reasoning Token Budget** in the general settings of the provider, lower than its Max Response
   Tokens. The model stops thinking there and writes the answer (llama.cpp, vLLM, OpenRouter, and the Claude and Gemini models that take a
   budget).

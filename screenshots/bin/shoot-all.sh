@@ -71,6 +71,8 @@ run shoot-short-version.mjs                       # a short version of an entry 
 on 13-db-backup
 run shoot-storage-locations.mjs                   # Admin → Storage locations, nothing saved
 run plugin-storyboard.mjs                         # installs Storyboard, a scene with script, cast and clips (queued answers): a copy, discarded
+on 14-characters
+run plugin-formsofaddress.mjs                     # installs Forms of Address, imports characters and fills in the matrix: a copy, discarded
 on 13-db-backup
 run shoot-lore-sections.mjs                       # a second section of an entry in the edit dialog and the full-screen editor, nothing saved: a copy, discarded
 run shoot-agent-commands.mjs                      # Admin → Agent commands, the name generator checked for the lorebook agents

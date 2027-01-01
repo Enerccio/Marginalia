@@ -9,7 +9,7 @@ verified: bc46af4bc
 # story-tracker-common
 
 `marginalia/libs/story-tracker-common` is what the plugins that **follow the story** share: the **Knowledge Tracker**, the **State Tracker**, the
-**Character Tracker** (for the relationships of the characters) and the **Lore Updater**, which uses the branch, the model selection and call, the review dialog, the change log and the checkpoints. Read [Libraries for plugins](index.md) first for how a library is embedded and what that implies (a copy per
+**Character Tracker** (for the relationships of the characters) and the **Lore Updater**, which uses the branch, the model selection and call, the review dialog, the change log and the checkpoints. **Forms of Address** follows nothing, it takes the names, the insertion into the prompt and the characters of the Character Tracker from it. Read [Libraries for plugins](index.md) first for how a library is embedded and what that implies (a copy per
 plugin, no shared state, parameters instead of constants).
 
 ## The idea

@@ -22,6 +22,7 @@ with the plugins.
 | [Character Tracker](character-tracker/README.md) | The characters of the book with their relationships, which a model can update from the story, and a map of the relationships, in the story sidebar. Shares the library `story-tracker-common` with the Knowledge Tracker and the State Tracker. |
 | [Chinese localization](chineselocalization/README.md) | Marginalia's texts and built-in prompts in Simplified Chinese, with [chinese-localization](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/chinese-localization) (the language, the platform's texts); the example for adding a language. |
 | [Conlang Translator](conlang-translator/README.md) | The speech of the characters in a constructed language (rules and a lexicon, edited with the model's help), the English kept as the source every model reads; a click shows it in the story and in the viewer, the exports can print it as footnotes. |
+| [Forms of Address](forms-of-address/README.md) | What the characters call each other, as a matrix of speakers and the ones they speak to, in the story sidebar; inserted into the prompt at a chosen depth or as `{{command::forms-of-address}}`. |
 | [Image Generator](image-generator/README.md) | "Generate image" in the menu of a part: the model writes the prompt, ComfyUI or an OpenAI-style images API makes the picture, you reroll and accept it as an image of the part. Hooks free the GPU memory around it (shared by the users of one GPU); the HTTP code is the library `http-hooks`. |
 | [Instruction Exporter](instructionexporter/README.md) | "Export instructions" in the story settings menu: copies the instructions, scene settings and characters of the active branch to the clipboard. |
 | [Knowledge Tracker](knowledge-tracker/README.md) | What the characters you choose know and do not know, tracked per part and put into the prompt (and given to the annotation as facts), so the model stops giving them knowledge they cannot have; the Knowledge tab of the story sidebar. |
@@ -62,7 +63,7 @@ mvn -N install                   # in the repository root: installs the parent P
 cd marginalia
 mvn install -DskipTests          # installs the application (and its classes JAR used by plugins)
 
-cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, image-generator, instructionexporter, knowledge-tracker, lore-generator, lore-updater, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, storyboard, temporary-npcs, tts-reader
+cd plugins/chaptermarker          # or arc-outline, audiobook, authorsnote, beta-readers, book-description-generator, character-tracker, chineselocalization, conlang-translator, forms-of-address, image-generator, instructionexporter, knowledge-tracker, lore-generator, lore-updater, lorebookvcs, manga-generator, prompt-inspector, reallang-translator, reviewer, sidequery, sillytavern-converter, state-tracker, story-notes, storyboard, temporary-npcs, tts-reader
 mvn package                       # target/chaptermarker-1.4.0.jar
 ```
 

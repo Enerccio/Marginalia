@@ -1,0 +1,88 @@
+/* Styles of the Forms of Address plugin only. Put into the page by the application while the extension is loaded
+   (FormsOfAddressExtension.getCss). */
+
+.forms-of-address-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s) var(--lumo-space-m);
+    width: 100%;
+}
+
+.forms-of-address-hint {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* The matrix scrolls by itself, the names of the speakers and of the addressed stay in sight */
+.forms-of-address-matrix {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 12rem;
+    overflow: auto;
+}
+
+.forms-of-address-matrix table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.forms-of-address-matrix th,
+.forms-of-address-matrix td {
+    border-right: 1px solid var(--lumo-contrast-10pct);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+    padding: 0;
+    text-align: start;
+    font-size: var(--lumo-font-size-s);
+}
+
+.forms-of-address-matrix th {
+    position: sticky;
+    z-index: 1;
+    background: linear-gradient(var(--lumo-contrast-5pct), var(--lumo-contrast-5pct)), var(--lumo-base-color);
+}
+
+.forms-of-address-matrix thead th {
+    top: 0;
+}
+
+.forms-of-address-matrix tbody th,
+.forms-of-address-matrix th.forms-of-address-corner {
+    left: 0;
+}
+
+.forms-of-address-matrix th.forms-of-address-corner {
+    z-index: 2;
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    color: var(--lumo-secondary-text-color);
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.forms-of-address-name {
+    max-width: 10rem;
+    margin: 0;
+    padding: 0 var(--lumo-space-s);
+    font-size: var(--lumo-font-size-s);
+}
+
+.forms-of-address-self {
+    background-color: var(--lumo-contrast-10pct);
+}
+
+.forms-of-address-input {
+    box-sizing: border-box;
+    width: 9rem;
+    height: var(--lumo-size-m);
+    padding: 0 var(--lumo-space-s);
+    border: 0;
+    background: transparent;
+    color: var(--lumo-body-text-color);
+    font: inherit;
+}
+
+.forms-of-address-input:focus {
+    outline: 2px solid var(--lumo-primary-color-50pct);
+    outline-offset: -2px;
+}

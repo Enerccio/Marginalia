@@ -253,6 +253,12 @@
       "source_sha": "128bc67d63e7ca818b8ba4b021517d19a29825e61c2efaca4aebeb23f2840815",
       "translated_at": "2026-12-22T05:57:08Z"
     },
+    "user/extensions/forms-of-address.md": {
+      "chunks": 1,
+      "model": "sonnet",
+      "source_sha": "7345ff18a74df8d40c372bc094cfb24bd5f3afe1ada372fe603fdba1458b64cf",
+      "translated_at": "2027-01-01T20:04:08Z"
+    },
     "user/extensions/gemma-4-tools-fix.md": {
       "chunks": 1,
       "model": "sonnet",

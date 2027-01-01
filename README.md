@@ -239,6 +239,7 @@ Marginalia come from [llm-vaadin-commons-extensions](https://github.com/Enerccio
 - [Character Tracker](marginalia/plugins/character-tracker/README.md) - the characters of the book with their relationships and a map of them,
 - [Chinese localization](marginalia/plugins/chineselocalization/README.md) - Simplified Chinese as a language of the interface (the example for adding a language), with [chinese-localization](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/chinese-localization) for the platform's texts,
 - [Conlang Translator](marginalia/plugins/conlang-translator/README.md) - the speech of your characters in a constructed language (rules and a lexicon, written with the model's help), the English kept behind it as the source every model reads,
+- [Forms of Address](marginalia/plugins/forms-of-address/README.md) - a matrix of what the characters call each other (first name, nickname, title, *-san*), put into the prompt so they keep to it,
 - [Gemma 4 tools fix](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/gemma4toolsfix) - function calling with Gemma 4 models whose API wants another role for tool results,
 - [Google Gemini](https://github.com/Enerccio/llm-vaadin-commons-extensions/tree/master/google-genai) - Google's Gemini models as an inference provider, over the Google Gen AI SDK,
 - [Image Generator](marginalia/plugins/image-generator/README.md) - make an image for a part of the story with ComfyUI or an OpenAI-style images API, the model writes the prompt,

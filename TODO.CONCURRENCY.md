@@ -100,7 +100,7 @@ not of the thread.
 | `arc-outline` | Generators, plot wizard, story import | inference callbacks | `GeneratorDialog` subclasses, `PlotWizardDialog`, `StoryImportDialog` | yes | book attributes | none |
 | `book-description-generator` | Description of the book | its own `Thread` | `BookDescriptionDialog` | yes | book | none |
 | `sillytavern-converter` | Conversion of a chat by the model | inference callback | `ConverterView` | yes | book attributes, lorebook | none |
-| `character-tracker`, `authorsnote`, `story-notes`, `prompt-inspector`, `prompt-history` | No run of their own: they listen to generation events (`BEFORE_PREPARE_CONTENT`, `AFTER_PREPARE_PAYLOAD`, `BEFORE_INFERENCE`) | generation worker | `PromptInspectorDialog` (modal, a question inside a generation) | - | book attributes (`story-notes` under its own lock per book) | - |
+| `character-tracker`, `authorsnote`, `forms-of-address`, `story-notes`, `prompt-inspector`, `prompt-history` | No run of their own: they listen to generation events (`BEFORE_PREPARE_CONTENT`, `AFTER_PREPARE_PAYLOAD`, `BEFORE_INFERENCE`) | generation worker | `PromptInspectorDialog` (modal, a question inside a generation) | - | book attributes (`story-notes` under its own lock per book) | - |
 | `anthropic`, `google-genai` | Providers: every request above goes through them | `CompletableFuture.runAsync` | - | token | usage | - |
 | `chaptermarker`, `lorebookvcs`, `instructionexporter`, `name-*`, `place-provider`, `gemma4toolsfix`, `tts-reader`, `chineselocalization` | Nothing long | - | - | - | - | - |
 
@@ -816,7 +816,7 @@ What follows from it at once, without the registry:
 | `image-generator`, `manga-generator` | Runs registered (read-only on the story, write on their own data); `UsageContext`; stores on `update`. Images wait at `GpuGate` already: show that wait as `WAITING_FOR_MODEL`. |
 | `reviewer`, `lore-generator`, `arc-outline`, `book-description-generator` | Kind B: the result waits. One dialog each; `arc-outline` has several generators on one base class (`GeneratorDialog`), so one change. |
 | `sidequery`, `beta-readers`, `sillytavern-converter` | Kind A: register, nothing else. Stores on `update`. |
-| `character-tracker`, `authorsnote`, `story-notes` | Stores on `update` only. |
+| `character-tracker`, `authorsnote`, `forms-of-address`, `story-notes` | Stores on `update` only. |
 | `prompt-inspector` | Its question holds a generation open: the run shows `WAITING_FOR_USER`. |
 | `anthropic`, `google-genai` | Nothing, or the gate call (see 7). |
 | the rest | Nothing. |
