@@ -405,6 +405,8 @@ one turn of two with `MergeTurnsDialog` (`ui.widgets`): `new MergeTurnsDialog(lo
 with two `MergeTurnsDialog.Turn` records (a `null` title leaves the title field out); the fields are filled by
 `utils.TurnDetailsMerge` and `onMerge` gets the edited turn and returns whether the dialog may close.
 
+The names in such turns are matched with the characters of the book by `CharacterNamesDialog` ([Characters of a book](story-characters.md)).
+
 The list of such turns looks and works like the Planner's if each turn is a `TurnRow` (`ui.widgets`; the Converter does it for its turn
 details): `TurnRow.builder(content)` with `done(done, tooltip, onDone)` (the box that says the turn is written), `onClick(tooltip, run)` (a click
 on the content), `current(boolean)` (marks the row the *next unchecked* button went to) and the buttons `moveUp`, `moveDown`, `insert`, `merge`, `edit`

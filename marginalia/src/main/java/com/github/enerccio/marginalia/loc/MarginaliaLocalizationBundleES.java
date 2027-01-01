@@ -927,6 +927,9 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_FULL_ENTRY, "Entrada completa");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Definir la versión corta de una entrada de lore");
         setValue(M_L.LABEL_NEW_BEGINNING, "Nuevo comienzo");
+        setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Ajustar los nombres de los personajes");
+        setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Dejar solo los nombres");
+        setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Instrucciones adicionales");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1610,6 +1613,13 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "versión corta en %d, abierta en %d");
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" se envía con su versión corta: %s.");
         setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "Usada: versión corta, filtro no encontrado");
+        setValue(M_L.MSG_MATCH_NAMES_INFO, "Escenas por revisar: %d de %d. Las demás tienen los nombres exactos de los personajes o no tienen personajes.");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHARACTERS, "El libro no tiene personajes con los que comparar los nombres. Añádelos primero en la pestaña de personajes.");
+        setValue(M_L.MSG_MATCH_NAMES_PROGRESS, "Escenas leídas: %d de %d");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHANGES, "El modelo no encontró nada que cambiar.");
+        setValue(M_L.MSG_MATCH_NAMES_FOUND, "Escenas que cambian: %d. Desmarca lo que esté mal.");
+        setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Escenas cambiadas: %d");
+        setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Escenas cambiadas: %d. Sin tocar porque cambiaron entretanto: %d");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");
@@ -1740,6 +1750,9 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_NEW_BEGINNING, "Abre la historia sin ninguna parte, para escribir otro comienzo. Las demás ramas se quedan como están.");
         setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "El modelo de cada libro y de sus anotaciones automáticas, y tus modelos predeterminados para libros nuevos y para anotar.");
         setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "Todos los modelos de cada agente. Para un administrador, también el modelo del asistente de ayuda.");
+        setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "Un modelo cambia el personaje de punto de vista y los personajes presentes de las escenas a los nombres exactos de los personajes del libro. Tú eliges los cambios.");
+        setValue(M_L.HELP_MATCH_NAMES_ONLY, "Quita todo lo que no es un personaje: «Anya (herida, en la cama)» se queda solo en su nombre");
+        setValue(M_L.HELP_MATCH_NAMES_EXTRA, "Por ejemplo, a quién se refiere un apodo o un título");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");

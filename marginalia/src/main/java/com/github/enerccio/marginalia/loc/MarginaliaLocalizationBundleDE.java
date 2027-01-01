@@ -927,6 +927,9 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_FULL_ENTRY, "Ganzer Eintrag");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Kurzfassung eines Lore-Eintrags festlegen");
         setValue(M_L.LABEL_NEW_BEGINNING, "Neuer Anfang");
+        setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Figurennamen angleichen");
+        setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Nur die Namen behalten");
+        setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Zusätzliche Anweisungen");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1610,6 +1613,13 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "Kurzfassung in %d, geöffnet in %d");
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "„%s“ geht mit der Kurzfassung hinein: %s.");
         setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "Verwendet: Kurzfassung, Filter nicht gefunden");
+        setValue(M_L.MSG_MATCH_NAMES_INFO, "Zu prüfende Szenen: %d von %d. Die übrigen haben die genauen Namen der Figuren oder keine Figuren.");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHARACTERS, "Das Buch hat keine Figuren, an die die Namen angeglichen werden können. Füge sie zuerst im Tab der Figuren hinzu.");
+        setValue(M_L.MSG_MATCH_NAMES_PROGRESS, "Gelesene Szenen: %d von %d");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHANGES, "Das Modell hat nichts zu ändern gefunden.");
+        setValue(M_L.MSG_MATCH_NAMES_FOUND, "Szenen, die sich ändern: %d. Entferne die Häkchen bei dem, was falsch ist.");
+        setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Geänderte Szenen: %d");
+        setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Geänderte Szenen: %d. Unverändert gelassen, weil sie inzwischen geändert wurden: %d");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -1740,6 +1750,9 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_NEW_BEGINNING, "Öffnet die Geschichte ohne Abschnitte, um einen anderen Anfang zu schreiben. Die anderen Zweige bleiben, wie sie sind.");
         setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "Das Modell jedes Buchs und seiner automatischen Anmerkungen sowie deine Standardmodelle für neue Bücher und zum Anmerken.");
         setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "Alle Modelle jedes Agenten. Für Administratoren auch das Modell des Hilfeassistenten.");
+        setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "Ein Modell ändert die Perspektivfigur und die anwesenden Figuren der Szenen auf die genauen Namen der Figuren des Buchs. Du wählst die Änderungen aus.");
+        setValue(M_L.HELP_MATCH_NAMES_ONLY, "Entfernt alles, was keine Figur ist: aus „Anya (verletzt, auf dem Bett)“ wird nur ihr Name");
+        setValue(M_L.HELP_MATCH_NAMES_EXTRA, "Zum Beispiel, für wen ein Spitzname oder ein Titel steht");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");

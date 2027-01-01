@@ -927,6 +927,9 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_FULL_ENTRY, "전체 항목");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "로어 항목의 짧은 버전 설정");
         setValue(M_L.LABEL_NEW_BEGINNING, "새로운 시작");
+        setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "캐릭터 이름 맞추기");
+        setValue(M_L.LABEL_MATCH_NAMES_ONLY, "이름만 남기기");
+        setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "추가 지시");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1610,6 +1613,13 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "짧은 버전 %d, 열림 %d");
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" 항목은 짧은 버전으로 들어갑니다: %s.");
         setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "사용됨: 짧은 버전, 필터를 찾지 못함");
+        setValue(M_L.MSG_MATCH_NAMES_INFO, "확인할 장면: %d / %d. 나머지는 캐릭터의 정확한 이름을 쓰고 있거나 캐릭터가 없습니다.");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHARACTERS, "이 책에는 이름을 맞출 캐릭터가 없습니다. 먼저 캐릭터 탭에서 추가하세요.");
+        setValue(M_L.MSG_MATCH_NAMES_PROGRESS, "읽은 장면: %d / %d");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHANGES, "모델이 변경할 것을 찾지 못했습니다.");
+        setValue(M_L.MSG_MATCH_NAMES_FOUND, "변경되는 장면: %d. 잘못된 것은 체크를 해제하세요.");
+        setValue(M_L.MSG_MATCH_NAMES_APPLIED, "변경한 장면: %d");
+        setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "변경한 장면: %d. 그사이 변경되어 그대로 둔 장면: %d");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1740,6 +1750,9 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_NEW_BEGINNING, "파트가 없는 상태로 이야기를 열어 다른 시작을 쓸 수 있게 합니다. 다른 분기는 그대로 유지됩니다.");
         setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "각 책의 모델과 자동 주석 모델, 그리고 새 책과 주석에 쓰는 기본 모델입니다.");
         setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "각 에이전트의 모든 모델입니다. 관리자의 경우 도움말 도우미의 모델도 포함됩니다.");
+        setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "모델이 장면의 시점 캐릭터와 등장 캐릭터를 책의 캐릭터의 정확한 이름으로 바꿉니다. 변경 사항은 직접 고릅니다.");
+        setValue(M_L.HELP_MATCH_NAMES_ONLY, "캐릭터가 아닌 것을 모두 제거합니다. \"아냐(다쳐서 침대에 있음)\"는 이름만 남습니다");
+        setValue(M_L.HELP_MATCH_NAMES_EXTRA, "예: 별명이나 칭호가 누구를 가리키는지");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");

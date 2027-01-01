@@ -536,6 +536,7 @@ sequenceDiagram
   or `AnnotationFactsRegistry` (facts for the model that annotates a part, [Facts for the annotation](plugins/annotation-facts.md)); the registries are beans of the core, the
   contributors are removed when the extension is unloaded. A passage of a part that an extension attaches data to is an `AnchoredPassage` of the annotations table, created through
   `PassageService`, with a kind registered in `PassageKinds` ([Anchored passages](plugins/anchored-passages.md)).
+- **The characters of a book.** An extension that keeps characters offers their names with `StoryCharactersRegistry`; `CharacterNamesService` and its dialog match the names in scenes with them ([Characters of a book](plugins/story-characters.md)).
 - **Template variables.** An extension adds a variable to every template of a book with `TemplatePropertyRegistry` (static, its value computed for the book of the `StoryTemplateContext`); the template editors know the name and list it in their hints ([Template values of extensions](templating.md#template-values-of-extensions)).
 - **Styles.** An extension that implements `ExtensionHasCss` gets its CSS put into every open page: `CssRegistry`
   (owned by `Main` and `Viewer`) reads the loaded extensions when its page is attached and listens to the

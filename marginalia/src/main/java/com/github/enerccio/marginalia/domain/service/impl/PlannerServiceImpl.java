@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.domain.service.impl;
 import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.domain.service.CharacterNamesService;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.PlannerService;
@@ -130,6 +131,33 @@ public class PlannerServiceImpl implements PlannerService {
         changed.setUuid(scene.getUuid());
         changed.setDone(scene.isDone());
         change(book, scenes -> scenes.set(indexOf(scenes, scene.getUuid()), changed));
+    }
+
+    @Override
+    @NoTx
+    public int changeCharacters(Manuscript book, List<CharacterNamesService.Change> changes) throws Exception {
+        int[] changed = new int[1];
+        change(book, scenes -> {
+            changed[0] = 0;
+            for (CharacterNamesService.Change change : changes) {
+                for (int i = 0; i < scenes.size(); i++) {
+                    PlannedScene scene = scenes.get(i);
+                    if (scene.getUuid().equals(change.scene().id())
+                            && StringUtils.defaultString(scene.getPovCharacter()).equals(StringUtils.defaultString(change.scene().pov()))
+                            && StringUtils.defaultString(scene.getPresentCharacters()).equals(StringUtils.defaultString(change.scene().present()))) {
+                        PlannedScene named = scene.copy();
+                        named.setPovCharacter(change.pov());
+                        named.setPresentCharacters(change.present());
+                        PlannedScene cleaned = clean(named);
+                        cleaned.setUuid(scene.getUuid());
+                        cleaned.setDone(scene.isDone());
+                        scenes.set(i, cleaned);
+                        changed[0]++;
+                    }
+                }
+            }
+        });
+        return changed[0];
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.stconverter;
 
+import com.github.enerccio.marginalia.domain.service.CharacterNamesService;
 import com.github.enerccio.marginalia.extensions.stconverter.model.*;
 import com.github.enerccio.marginalia.extensions.stconverter.service.ConverterService;
 import com.github.enerccio.marginalia.utils.SillyTavernChats;
@@ -176,6 +177,59 @@ class ConverterLogicTest {
         List<TurnItem> shorter = new ArrayList<>(List.of(item(1, 1, false), item(2, 2, false)));
         ConverterService.applyJoined(shorter, data.getJoinedTurns());
         assertEquals(List.of("1", "2"), shorter.stream().map(TurnItem::messages).toList());
+    }
+
+    private static CharacterNamesService.Change change(ConverterData data, int index, String pov, String present) {
+        return new CharacterNamesService.Change(ConverterService.toScenes(data.getTurns()).get(index), pov, present);
+    }
+
+    @Test
+    void theMacroWithTheNameOfTheVariableIsTheNumberOfTheLastMessage() {
+        ConverterTemplateData data = new ConverterTemplateData();
+        data.setLastMessage(8);
+        assertEquals("8", data.lastMessage());
+    }
+
+    @Test
+    void matchedCharactersGoIntoTheTurnTheyWereMadeFrom() {
+        ConverterData data = new ConverterData();
+        data.getTurns().add(item(1, 2, true));
+        data.getTurns().add(item(3, 4, false));
+        List<CharacterNamesService.Change> changes = List.of(change(data, 0, "Robin Hood", "Robin Hood, Julia"), change(data, 1, "x", "y"));
+        data.getTurns().get(1).setPovCharacter("edited");
+
+        assertEquals(1, ConverterService.changeCharacters(data, changes));
+
+        assertEquals("Robin Hood", data.getTurns().get(0).getPovCharacter());
+        assertEquals("Robin Hood, Julia", data.getTurns().get(0).getPresentCharacters());
+        assertTrue(data.getTurns().get(0).isReviewed());
+        assertEquals("edited", data.getTurns().get(1).getPovCharacter());
+        // the turns of a chat are stored whole
+        assertTrue(data.getCasts().isEmpty());
+    }
+
+    @Test
+    void matchedCharactersOfABookAreKeptBesideItsParts() {
+        ConverterData data = new ConverterData();
+        data.setSourceKind(ConverterData.SOURCE_BOOK);
+        data.getTurns().add(item(1, 2, false));
+        data.getTurns().add(item(3, 4, false));
+        ConverterService.changeCharacters(data, List.of(change(data, 0, "A", "A, B"), change(data, 1, "B", "B")));
+        ConverterService.changeCharacters(data, List.of(change(data, 0, "A1", "A1, B")));
+        assertEquals(2, data.getCasts().size());
+
+        // read from the resource again
+        List<TurnItem> read = new ArrayList<>(List.of(item(1, 2, false), item(3, 4, false), item(5, 6, false)));
+        ConverterService.applyCasts(read, data.getCasts());
+        assertEquals("A1", read.get(0).getPovCharacter());
+        assertEquals("A1, B", read.get(0).getPresentCharacters());
+        assertEquals("i", read.get(0).getInstructions());
+        assertEquals("B", read.get(1).getPovCharacter());
+        assertEquals("p", read.get(2).getPovCharacter());
+
+        // a merged turn has its own
+        ConverterService.joinTurns(data, 0, "s", "M", "M", "i");
+        assertTrue(data.getCasts().isEmpty());
     }
 
     @Test

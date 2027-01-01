@@ -12,6 +12,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.service.structured.SchemaCheck;
 import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutputs;
 import com.github.enerccio.marginalia.domain.templates.LorebookTemplateData;
+import com.github.enerccio.marginalia.extensions.StoryCharactersRegistry;
 import com.github.enerccio.marginalia.extensions.stconverter.STConverterLog;
 import com.github.enerccio.marginalia.extensions.stconverter.model.*;
 import com.github.enerccio.marginalia.utils.LmStudioChats;
@@ -78,6 +79,9 @@ public class ConverterService {
     @Autowired
     private InferenceServices inferenceServices;
 
+    @Autowired
+    private StoryCharactersRegistry storyCharacters;
+
     private final Gson gson = new Gson();
 
     // --- what the book keeps ---
@@ -113,6 +117,7 @@ public class ConverterService {
                     List<TurnItem> turns = BookSourceReader.toTurns(source);
                     turns.forEach(turn -> turn.rename(names));
                     applyJoined(turns, data.getJoinedTurns());
+                    applyCasts(turns, data.getCasts());
                     Set<Integer> reviewedTurns = new HashSet<>(data.getReviewedTurns());
                     for (int i = 0; i < turns.size(); i++) {
                         turns.get(i).setReviewed(reviewedTurns.contains(i + 1));
@@ -209,6 +214,7 @@ public class ConverterService {
         data.setReviewed(new ArrayList<>());
         data.setReviewedTurns(new ArrayList<>());
         data.setJoinedTurns(new ArrayList<>());
+        data.setCasts(new ArrayList<>());
         data.setTurns(new ArrayList<>());
         return lines.size();
     }
@@ -269,6 +275,7 @@ public class ConverterService {
         data.setReviewed(new ArrayList<>());
         data.setReviewedTurns(new ArrayList<>());
         data.setJoinedTurns(new ArrayList<>());
+        data.setCasts(new ArrayList<>());
         data.setTurns(BookSourceReader.toTurns(source));
         data.getTurns().forEach(turn -> turn.rename(names));
         return source.getParts().size();
@@ -288,6 +295,7 @@ public class ConverterService {
         data.setReviewed(new ArrayList<>());
         data.setReviewedTurns(new ArrayList<>());
         data.setJoinedTurns(new ArrayList<>());
+        data.setCasts(new ArrayList<>());
         data.setTurns(new ArrayList<>());
     }
 
@@ -367,6 +375,7 @@ public class ConverterService {
         turns.addAll(data.getTurns());
         turns.addAll(data.getJoinedTurns());
         turns.forEach(turn -> turn.rename(change));
+        data.getCasts().forEach(cast -> cast.rename(change));
         data.setRenames(new ArrayList<>(names.renames()));
         save(manuscript, data);
         return load(manuscript);
@@ -509,6 +518,7 @@ public class ConverterService {
     public String buildPrompt(Manuscript manuscript, AI ai, ConverterData data, String template, int from, int to) throws Exception {
         ConverterTemplateData templateData = new ConverterTemplateData();
         templateData.setBackgroundLore(buildBackgroundLore(manuscript, ai));
+        templateData.setCharacters(storyCharacters.describe(manuscript));
         templateData.setChat(chatText(data.getChat(), from, to));
         templateData.setFirstMessage(from);
         templateData.setLastMessage(to);
@@ -821,6 +831,8 @@ public class ConverterService {
         if (data.isBookSource()) {
             data.getJoinedTurns().removeIf(turn -> covers(merged, turn));
             data.getJoinedTurns().add(merged);
+            // the merged turn has its characters itself
+            data.getCasts().removeIf(cast -> cast.isOf(first) || cast.isOf(second));
         }
         return merged;
     }
@@ -840,6 +852,58 @@ public class ConverterService {
             turns.add(merged);
         }
         turns.sort(Comparator.comparingInt(TurnItem::getFirstMessage).thenComparingInt(TurnItem::getLastMessage));
+    }
+
+    /** Gives the turns read from the parts of a book the characters the author matched, see {@link #changeCharacters}. */
+    public static void applyCasts(List<TurnItem> turns, List<TurnCast> casts) {
+        for (TurnItem turn : turns) {
+            casts.stream().filter(cast -> cast.isOf(turn)).forEach(cast -> cast.applyTo(turn));
+        }
+    }
+
+    // --- the characters of the story ---
+
+    /** Whether an extension keeps the characters of the books, with which the names of the turn details can be matched. */
+    public boolean hasCharacters() {
+        return storyCharacters.isActive();
+    }
+
+    /** The turns as the scenes whose characters are matched; the id is the place in the list. */
+    public static List<CharacterNamesService.Scene> toScenes(List<TurnItem> turns) {
+        List<CharacterNamesService.Scene> scenes = new ArrayList<>();
+        for (int i = 0; i < turns.size(); i++) {
+            TurnItem turn = turns.get(i);
+            scenes.add(new CharacterNamesService.Scene(String.valueOf(i), turn.messages() + (StringUtils.isBlank(turn.getSceneSetting()) ? ""
+                    : ": " + StringUtils.abbreviate(StringUtils.normalizeSpace(turn.getSceneSetting()), 80)),
+                    turn.getPovCharacter(), turn.getPresentCharacters()));
+        }
+        return scenes;
+    }
+
+    /**
+     * Gives turns the characters that were matched with those of the story ({@link #toScenes}). A turn that has other characters than
+     * the change was made from is left alone. The turns of the parts of a book keep them in {@link ConverterData#getCasts()}.
+     *
+     * @return how many turns were changed
+     */
+    public static int changeCharacters(ConverterData data, List<CharacterNamesService.Change> changes) {
+        int changed = 0;
+        for (CharacterNamesService.Change change : changes) {
+            int index = Integer.parseInt(change.scene().id());
+            TurnItem turn = index < data.getTurns().size() ? data.getTurns().get(index) : null;
+            if (turn == null || !StringUtils.equals(turn.getPovCharacter(), change.scene().pov())
+                    || !StringUtils.equals(turn.getPresentCharacters(), change.scene().present())) {
+                continue;
+            }
+            turn.setPovCharacter(change.pov());
+            turn.setPresentCharacters(change.present());
+            if (data.isBookSource()) {
+                data.getCasts().removeIf(cast -> cast.isOf(turn));
+                data.getCasts().add(new TurnCast(turn));
+            }
+            changed++;
+        }
+        return changed;
     }
 
     private static boolean covers(TurnItem outer, TurnItem inner) {

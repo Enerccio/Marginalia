@@ -927,6 +927,9 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_FULL_ENTRY, "エントリ全体");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "ロアエントリの短縮版を設定");
         setValue(M_L.LABEL_NEW_BEGINNING, "新しい書き出し");
+        setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "キャラクター名を合わせる");
+        setValue(M_L.LABEL_MATCH_NAMES_ONLY, "名前だけを残す");
+        setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "追加の指示");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1610,6 +1613,13 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "短縮版 %d、開いた回数 %d");
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "「%s」は短縮版で送られます：%s。");
         setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "使用: 短縮版、フィルターが一致しない");
+        setValue(M_L.MSG_MATCH_NAMES_INFO, "確認するシーン：%d / %d。残りはキャラクターの正確な名前になっているか、キャラクターがいません。");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHARACTERS, "この本には名前を合わせるキャラクターがいません。先に「キャラクター」タブで追加してください。");
+        setValue(M_L.MSG_MATCH_NAMES_PROGRESS, "読み取ったシーン：%d / %d");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHANGES, "変更するものは見つかりませんでした。");
+        setValue(M_L.MSG_MATCH_NAMES_FOUND, "変更されるシーン：%d。間違っているもののチェックを外してください。");
+        setValue(M_L.MSG_MATCH_NAMES_APPLIED, "変更したシーン：%d");
+        setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "変更したシーン：%d。その間に変更されたためそのままにしたシーン：%d");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1740,6 +1750,9 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_NEW_BEGINNING, "パートのない状態でストーリーを開き、別の書き出しを書けるようにします。ほかのブランチはそのまま残ります。");
         setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "各本のモデルとその自動注釈のモデル、および新しい本と注釈に使う既定のモデル。");
         setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "各エージェントのすべてのモデル。管理者の場合はヘルプアシスタントのモデルも含みます。");
+        setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "モデルがシーンの視点キャラクターと登場キャラクターを、本のキャラクターの正確な名前に直します。変更はあなたが選びます。");
+        setValue(M_L.HELP_MATCH_NAMES_ONLY, "キャラクター以外のものをすべて取り除きます。「アーニャ（負傷してベッドにいる）」は名前だけになります");
+        setValue(M_L.HELP_MATCH_NAMES_EXTRA, "例：あだ名や肩書きが誰を指すか");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");

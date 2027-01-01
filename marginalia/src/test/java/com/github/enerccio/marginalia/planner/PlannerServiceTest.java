@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.planner;
 import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.domain.service.CharacterNamesService;
 import com.github.enerccio.marginalia.domain.service.ChatMessageService;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.domain.service.PlannerService;
@@ -94,6 +95,30 @@ class PlannerServiceTest extends MarginaliaTestBase {
         assertThatThrownBy(() -> plannerService.add(book, scene("x".repeat(PlannerService.MAX_TITLE_LENGTH + 1))))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(plannerService.list(book)).hasSize(1);
+    }
+
+    @Test
+    void matchedCharactersChangeOnlyTheScenesTheyWereMadeFrom() throws Exception {
+        PlannedScene first = plannerService.add(book, scene("The harbor"));
+        PlannedScene second = plannerService.add(book, scene("The letter"));
+        plannerService.setDone(book, first.getUuid(), true);
+        List<CharacterNamesService.Change> changes = plannerService.list(book).stream().map(planned -> new CharacterNamesService.Change(
+                new CharacterNamesService.Scene(planned.getUuid(), planned.getTitle(), planned.getPovCharacter(), planned.getPresentCharacters()),
+                "Anna of the Harbor", "Anna of the Harbor, John")).toList();
+        PlannedScene edited = plannerService.list(book).get(1);
+        edited.setPovCharacter("John");
+        plannerService.update(book, edited);
+
+        assertThat(plannerService.changeCharacters(book, changes)).isEqualTo(1);
+
+        PlannedScene changed = plannerService.list(book).get(0);
+        assertThat(changed.getUuid()).isEqualTo(first.getUuid());
+        assertThat(changed.getPovCharacter()).isEqualTo("Anna of the Harbor");
+        assertThat(changed.getPresentCharacters()).isEqualTo("Anna of the Harbor, John");
+        assertThat(changed.getInstructions()).isEqualTo("Anna learns the truth.");
+        assertThat(changed.isDone()).isTrue();
+        assertThat(plannerService.list(book).get(1).getUuid()).isEqualTo(second.getUuid());
+        assertThat(plannerService.list(book).get(1).getPovCharacter()).isEqualTo("John");
     }
 
     @Test

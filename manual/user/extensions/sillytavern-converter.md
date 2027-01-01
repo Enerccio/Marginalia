@@ -36,7 +36,7 @@ the lists get the room. It holds:
 | **From**, **To** | The range of messages the wand works on. Type the numbers, click in the chat, or use **All**. |
 | Token count | How many tokens the request takes: the messages of the range plus the prompt and the lore (counted once). Use it to keep the range within the context of the model. |
 | **Convert range** | The wand: asks the model for the turn details of the range. It becomes **Stop** while the model works. |
-| Pen button | Edits the prompt of the wand (variables `{{backgroundLore}}`, `{{chat}}`, `{{firstMessage}}`, `{{lastMessage}}`, `{{previousTurn}}`), with a **Default** button. |
+| Pen button | Edits the prompt of the wand (variables `{{backgroundLore}}`, `{{characters}}`, `{{chat}}`, `{{firstMessage}}`, `{{lastMessage}}`, `{{previousTurn}}`), with a **Default** button. |
 | **Align to turns** | Moves the range to the boundaries of the turns, see below. Kept with the book. |
 | **Auto mode** | Shows the controls that convert the whole range in batches, see below. |
 
@@ -125,10 +125,32 @@ The model is told to cover every message of the range exactly once; numbers outs
   keeps the messages it covers). Turns made from the parts of a book can't be moved, their order is that of the parts.
 - Running the wand again for a range **replaces** the earlier turns that touch the range, except the ticked ones; the new
   turns go to their place in the order of the chat and the order you made by moving turns is kept.
+- **Match character names** is there when the [Character Tracker](character-tracker.md) is installed: a model changes the POV character and the
+  present characters of the turns to the exact names of the characters of the book, if you like without notes such as *(injured on bed)*.
+  You pick the changes from a table. It works as in [the planner](../books/story-editor.md#the-planner-tab), also for the parts of a book.
 - **Start over** deletes all the turn details, the ticked ones too (after asking), and chooses the whole chat as the range, to convert it
   again, for example with another prompt or model. The chat with its ticks, the renames, the prompt and the model stay.
 
 ![The turn details the model prepared](../../images/plugin-stconverter-turns.png)
+
+### The characters of the book
+
+When the [Character Tracker](character-tracker.md) is installed and the book has characters, the wand gets the list of them (the name and the
+tagline, or the beginning of the note) and is told to write the POV character and the present characters with exactly these names. Add the
+characters before you convert, and the turns have the right names from the start.
+
+The list is the variable `{{characters}}` of the prompt, which is empty without characters. A prompt you wrote yourself gets the list only when
+it uses the variable:
+
+{%{
+```handlebars
+{{#if characters}}
+### Characters
+Use these exact names in "povCharacter" and "presentCharacters":
+{{characters}}
+{{/if}}
+```
+}%}
 
 ## Redrafting a book
 
@@ -153,7 +175,7 @@ to turn details** section is not there):
 - **Turn details** has one row per part with its scene setting, POV character, present characters and instructions.
   **Click a row** to put them into the new turn form of the story, as with a chat, and generate the new part. Tick the
   turns you have done. Two turns can be **merged** as with a chat (the merge button of the first one), to write two parts
-  of the old book as one; the merged turns are kept with the book.
+  of the old book as one; the merged turns are kept with the book, and so are the names you matched with the characters.
 
 Only one source is kept with a book. To load another, remove the current one with the cross (after asking); this
 also forgets the ticks made on it.
@@ -173,7 +195,7 @@ drawer with the button at the top left of the story). Everything above works the
 
 The uploaded file is stored as a [resource](../resources.md) of yours (a chat of SillyTavern can be megabytes, with all
 that SillyTavern adds to the messages), linked to the book. The parts of a book are stored the same way as a small JSON
-file (`<book name>.redraft.json`) with the instructions and the text; the book keeps only the ticks. The ticks, the turn details, the renames, the model and the prompt are stored in
+file (`<book name>.redraft.json`) with the instructions and the text; the book keeps only the ticks, the merged turns and the matched names. The ticks, the turn details, the renames, the model and the prompt are stored in
 the attributes of the book, so they are in [book backups](../books/backups.md) and copies.
 
 !!!warning

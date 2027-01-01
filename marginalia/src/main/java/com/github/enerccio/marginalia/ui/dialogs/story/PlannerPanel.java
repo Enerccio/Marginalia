@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.marginalia.MarginaliaCssStyles;
 import com.github.enerccio.marginalia.domain.model.PlannedScene;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
+import com.github.enerccio.marginalia.domain.service.CharacterNamesService;
 import com.github.enerccio.marginalia.domain.service.GenerationView;
 import com.github.enerccio.marginalia.domain.service.PlannerRunService;
 import com.github.enerccio.marginalia.domain.service.PlannerService;
@@ -16,6 +17,7 @@ import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.marginalia.ui.dialogs.CharacterNamesDialog;
 import com.github.enerccio.marginalia.ui.widgets.MergeTurnsDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.marginalia.ui.widgets.TurnRow;
@@ -42,7 +44,8 @@ import java.util.function.Supplier;
  * title and the turn details), the box in front of a scene says it is written, a click on a scene puts its details into the new turn
  * form, the arrows move it, the plus in its row adds a scene under it, the merge button makes one scene of it and the next one
  * ({@link MergeTurnsDialog}), the pen edits it and the trash can deletes it. <b>Import from the branch</b> adds a scene for every
- * part of the branch the book is on. The list is read again when the scenes change ({@link PlannerService#onChange}), also when
+ * part of the branch the book is on. <b>Match character names</b> gives the scenes the exact names of the characters of the book
+ * ({@link CharacterNamesDialog}). The list is read again when the scenes change ({@link PlannerService#onChange}), also when
  * a model added one.
  */
 @Configurable(preConstruction = true)
@@ -82,9 +85,13 @@ public class PlannerPanel extends VerticalLayout {
     @Autowired
     private PlannerRunService plannerRunService;
 
+    @Autowired
+    private CharacterNamesService characterNamesService;
+
     private final Supplier<Manuscript> book;
     private final Host host;
     private final Span summary = new Span();
+    private final Button matchNames = new Button();
     private final VerticalLayout list = new VerticalLayout();
 
     // the book the listener below is registered for
@@ -117,7 +124,13 @@ public class PlannerPanel extends VerticalLayout {
                 _ -> writeAutomatically());
         writeAutomatically.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         writeAutomatically.setTooltipText(loc.getValue(M_L.HELP_PLANNER_WRITE_AUTOMATICALLY));
-        HorizontalLayout bar = new HorizontalLayout(add, importBranch, writeAutomatically, summary);
+        matchNames.setText(loc.getValue(M_L.LABEL_MATCH_CHARACTER_NAMES));
+        matchNames.setIcon(Solid.USER_CHECK.create());
+        matchNames.addClickListener(_ -> matchCharacterNames());
+        matchNames.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        matchNames.setTooltipText(loc.getValue(M_L.HELP_MATCH_CHARACTER_NAMES));
+        matchNames.setVisible(false);
+        HorizontalLayout bar = new HorizontalLayout(add, importBranch, writeAutomatically, matchNames, summary);
         bar.setWrap(true);
         bar.setAlignItems(FlexComponent.Alignment.CENTER);
         bar.setPadding(true);
@@ -138,6 +151,7 @@ public class PlannerPanel extends VerticalLayout {
         Manuscript current = book.get();
         listen(current);
         list.removeAll();
+        matchNames.setVisible(false);
         if (current == null) {
             summary.setText("");
             return;
@@ -149,6 +163,8 @@ public class PlannerPanel extends VerticalLayout {
             UIUtils.internalServerError(loc, e);
             return;
         }
+        // only with an extension that keeps the characters of the book
+        matchNames.setVisible(!scenes.isEmpty() && characterNamesService.isAvailable());
         long done = scenes.stream().filter(PlannedScene::isDone).count();
         summary.setText(scenes.isEmpty() ? "" : loc.getValue(M_L.MSG_PLANNER_SUMMARY).formatted(done, scenes.size()));
         if (scenes.isEmpty()) {
@@ -256,6 +272,21 @@ public class PlannerPanel extends VerticalLayout {
             Notification.success(loc.getValue(M_L.MSG_PLANNER_RUN_STARTED).formatted(Math.min(options.scenes(), open)));
             return true;
         }).open();
+    }
+
+    /** A model changes the characters of the scenes to the exact names of the characters of the book, the author picks the changes. */
+    private void matchCharacterNames() {
+        Manuscript current = book.get();
+        if (current == null) {
+            return;
+        }
+        try {
+            List<CharacterNamesService.Scene> scenes = plannerService.list(current).stream().map(scene -> new CharacterNamesService.Scene(
+                    scene.getUuid(), scene.getTitle(), scene.getPovCharacter(), scene.getPresentCharacters())).toList();
+            CharacterNamesDialog.open(loc, current, scenes, null, changes -> plannerService.changeCharacters(current, changes));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /** Where the automatic run shows itself: the story of the host, the page of the click. */

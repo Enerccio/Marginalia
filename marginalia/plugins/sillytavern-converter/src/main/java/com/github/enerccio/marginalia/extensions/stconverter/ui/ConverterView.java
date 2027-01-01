@@ -1,6 +1,7 @@
 package com.github.enerccio.marginalia.extensions.stconverter.ui;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.github.enerccio.marginalia.ui.dialogs.CharacterNamesDialog;
 import com.github.enerccio.marginalia.utils.NameRenames;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
@@ -135,6 +136,7 @@ public class ConverterView extends VerticalLayout {
     private Span chatSummary;
     private Button renameButton;
     private Button startOverButton;
+    private Button matchNamesButton;
     private Grid<Row> chatGrid;
     private Span turnSummary;
     private VerticalLayout turnList;
@@ -367,7 +369,10 @@ public class ConverterView extends VerticalLayout {
                 e -> ConfirmDialog.show(T.localized(DELETE_ALL_TURN_DETAILS), this::startOver));
         startOverButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
         startOverButton.setTooltipText(T.localized(DELETE_THE_TURN_DETAILS_TO_CONVERT_AGAIN));
-        HorizontalLayout turnButtons = new HorizontalLayout(startOverButton, nextTurn);
+        matchNamesButton = new Button(loc.getValue(M_L.LABEL_MATCH_CHARACTER_NAMES), Solid.USER_CHECK.create(), e -> matchCharacterNames());
+        matchNamesButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        matchNamesButton.setTooltipText(loc.getValue(M_L.HELP_MATCH_CHARACTER_NAMES));
+        HorizontalLayout turnButtons = new HorizontalLayout(matchNamesButton, startOverButton, nextTurn);
         turnButtons.setSpacing(false);
         HorizontalLayout turnHeader = new HorizontalLayout(turnSummary, turnButtons);
         turnHeader.setWidthFull();
@@ -739,6 +744,18 @@ public class ConverterView extends VerticalLayout {
         dialog.open();
     }
 
+    /** A model changes the characters of the turn details to the exact names of the characters of the book, the author picks the changes. */
+    private void matchCharacterNames() {
+        AI ai = picker.getAi();
+        CharacterNamesDialog.open(loc, manuscript, ConverterService.toScenes(data.getTurns()),
+                ai == null ? null : new CharacterNamesDialog.Model(ai, picker.getProtocol()), changes -> {
+                    int changed = ConverterService.changeCharacters(data, changes);
+                    service.save(manuscript, data);
+                    refreshTurns();
+                    return changed;
+                });
+    }
+
     /** Deletes all the turn details, the ticked ones too, and opens the wand for the whole chat. */
     private void startOver() {
         if (generating) {
@@ -797,6 +814,8 @@ public class ConverterView extends VerticalLayout {
         turnCursor = Math.min(turnCursor, data.getTurns().size());
         turnList.removeAll();
         List<TurnItem> turns = data.getTurns();
+        // only with an extension that keeps the characters of the book
+        matchNamesButton.setVisible(!turns.isEmpty() && service.hasCharacters());
         for (int i = 0; i < turns.size(); i++) {
             turnList.add(turnRow(turns.get(i), i));
         }
@@ -1314,6 +1333,7 @@ public class ConverterView extends VerticalLayout {
     private void updateControls() {
         picker.setEnabled(!generating);
         startOverButton.setEnabled(!generating);
+        matchNamesButton.setEnabled(!generating);
         if (renameButton != null) {
             renameButton.setEnabled(!generating);
         }

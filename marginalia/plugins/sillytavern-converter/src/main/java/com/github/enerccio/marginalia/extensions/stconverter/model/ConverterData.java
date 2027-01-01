@@ -42,6 +42,8 @@ public class ConverterData {
      * read from the resource for the parts they cover. Empty for a chat, whose turn details are all stored in {@link #turns}.
      */
     private List<TurnItem> joinedTurns = new ArrayList<>();
+    /** For the parts of a book: the characters of turns the author matched with those of the story, see {@link TurnCast}. */
+    private List<TurnCast> casts = new ArrayList<>();
     /** The model the wand runs with, null for the model of the book. */
     private Long aiId;
     private Long protocolId;
@@ -143,6 +145,17 @@ public class ConverterData {
 
     public void setJoinedTurns(List<TurnItem> joinedTurns) {
         this.joinedTurns = joinedTurns;
+    }
+
+    public List<TurnCast> getCasts() {
+        if (casts == null) {
+            casts = new ArrayList<>();
+        }
+        return casts;
+    }
+
+    public void setCasts(List<TurnCast> casts) {
+        this.casts = casts;
     }
 
     public Long getAiId() {

@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - New plugin **Forms of Address**: a matrix of what the characters of a book call each other (first name, last name, nicknames, titles, *-san*),
   in a tab of the story sidebar. The characters are imported from the Character Tracker and the lorebooks or added by name, and the filled
   pairs go into the prompt at a depth and with a role you choose, or where the macro `{{command::forms-of-address}}` stands.
+- **Match character names** in the **Planner** and in the turn details of the **Converter**: a model changes the POV and present characters of the
+  scenes to the exact names of the characters in the Character Tracker (*Anya* to *Anya of the Silent Radiance*), if wanted without notes such
+  as *(injured on bed)*, and you pick the changes from a table. The **Converter**'s wand gets the characters too (`{{characters}}`) and uses their
+  names. Extensions offer characters with `StoryCharactersRegistry`.
 - **Limit the reasoning** of a model: a **Reasoning Token Budget** in the general settings of the provider, lower than its Max Response
   Tokens. The model stops thinking there and writes the answer (llama.cpp, vLLM, OpenRouter, and the Claude and Gemini models that take a
   budget).
@@ -51,6 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **Reviewer**: **Generate** in the advanced options writes a new review also when the part has one already.
+- **Converter**: the prompt of the wand names the last message of the range (`{{lastMessage}}` was empty).
 - **Automatic annotation**: a note you write with **Give to the model with the part** while the model still annotates is redrafted also when
   the model finds nothing itself.
 - <kbd>Ctrl/Cmd+Enter</kbd> in a text area of a window over an open book does what the window's button does; it reached the book below and

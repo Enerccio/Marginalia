@@ -15,6 +15,7 @@ import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationC
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.EventChain;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationControllerEvent.Registration;
 import com.github.enerccio.marginalia.extensions.InheritedSettingRegistry;
+import com.github.enerccio.marginalia.extensions.StoryCharactersRegistry;
 import com.github.enerccio.llm.commons.extensions.ExtensionHasCss;
 import com.github.enerccio.llm.commons.extensions.ApplicationExtension;
 import com.github.enerccio.llm.commons.extensions.UserExtensionContainer;
@@ -48,6 +49,7 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import org.apache.commons.lang3.StringUtils;
 import org.osgi.framework.Bundle;
 import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,6 +98,9 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
 
     @Autowired
     private StoryGenerationService storyGenerationService;
+
+    @Autowired
+    private StoryCharactersRegistry storyCharactersRegistry;
 
     @Autowired
     private InheritedSettingRegistry inheritedSettingRegistry;
@@ -231,6 +236,11 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
             // a regenerated part has a new text: what was read from the old one is taken back
             cleanupRegistration = storyGenerationService.addEventListener(Events.AFTER_CLEANUP, follower::dropRegenerated);
 
+            // the exact names for what matches or writes names of characters (the Planner, the Converter)
+            storyCharactersRegistry.register(bundle.getSymbolicName(), book -> service.load(book).sortedCharacters().stream()
+                    .map(c -> new StoryCharactersRegistry.StoryCharacter(c.getName(), StringUtils.defaultIfBlank(c.getTagline(),
+                            StringUtils.abbreviate(StringUtils.normalizeSpace(StringUtils.defaultString(c.getNote())), 200)))).toList());
+
             // the characters for the command bar and for agents
             commands = new CharacterTrackerCommands(service, processService, extraction, runs);
             commandService.registerCommands(commands);
@@ -332,6 +342,7 @@ public class CharacterTrackerExtension implements ApplicationExtension, Extensio
         userExtensions.unregister(SETTINGS_PANEL_KEY);
         runs.setOpener(null);
         inheritedSettingRegistry.unregisterAll(b.getSymbolicName());
+        storyCharactersRegistry.unregisterAll(b.getSymbolicName());
         if (afterPartRegistration != null) {
             afterPartRegistration.unregister();
             afterPartRegistration = null;

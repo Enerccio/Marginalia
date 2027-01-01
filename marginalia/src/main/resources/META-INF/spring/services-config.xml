@@ -266,6 +266,8 @@
     <!-- the automatic annotation and redraft of a generated part: steps of what follows a generation -->
     <bean class="com.github.enerccio.marginalia.ui.dialogs.story.AutoAnnotateSteps" />
     <bean class="com.github.enerccio.marginalia.domain.service.impl.PlannerServiceImpl" />
+    <!-- a model changes the characters of scenes to the exact names of the characters of the book -->
+    <bean class="com.github.enerccio.marginalia.domain.service.impl.CharacterNamesServiceImpl" />
     <bean class="com.github.enerccio.marginalia.domain.service.impl.PlannerRunServiceImpl" />
 
     <bean id="agentRepository" class="com.github.enerccio.marginalia.domain.repository.impl.JpaAgentRepository">
@@ -393,6 +395,8 @@
     <bean class="com.github.enerccio.marginalia.extensions.PartTextRegistry" />
     <!-- where an extension offers the facts it knows about the story to the annotation (what the characters know at the part...) -->
     <bean class="com.github.enerccio.marginalia.extensions.AnnotationFactsRegistry" />
+    <!-- where an extension that keeps the characters of a book offers them (their exact names) -->
+    <bean class="com.github.enerccio.marginalia.extensions.StoryCharactersRegistry" />
     <bean class="com.github.enerccio.marginalia.extensions.ExportTextRegistry" />
 
     <bean class="com.github.enerccio.llm.commons.domain.service.impl.OsgiServiceImpl" />

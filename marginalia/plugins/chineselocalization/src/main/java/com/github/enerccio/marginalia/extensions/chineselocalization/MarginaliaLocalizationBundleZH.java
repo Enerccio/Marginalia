@@ -928,6 +928,9 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_FULL_ENTRY, "完整条目");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "设置设定条目的简短版本");
         setValue(M_L.LABEL_NEW_BEGINNING, "新的开头");
+        setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "统一角色名称");
+        setValue(M_L.LABEL_MATCH_NAMES_ONLY, "只保留名称");
+        setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "额外指示");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1611,6 +1614,13 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "简短版本 %d 次，打开 %d 次");
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "“%s”以简短版本发送：%s。");
         setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "已使用：简短版本，未找到过滤词");
+        setValue(M_L.MSG_MATCH_NAMES_INFO, "需要检查的场景：%d / %d。其余场景已使用角色的准确名称，或没有角色。");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHARACTERS, "本书没有可用来对照名称的角色。请先在“角色”标签页中添加。");
+        setValue(M_L.MSG_MATCH_NAMES_PROGRESS, "已读取的场景：%d / %d");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHANGES, "模型没有发现需要更改的内容。");
+        setValue(M_L.MSG_MATCH_NAMES_FOUND, "将更改的场景：%d。请取消勾选有误的项。");
+        setValue(M_L.MSG_MATCH_NAMES_APPLIED, "已更改的场景：%d");
+        setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "已更改的场景：%d。因期间被修改而保持原样的场景：%d");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1741,6 +1751,9 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_NEW_BEGINNING, "以没有任何部分的状态打开故事，以便撰写另一个开头。其他分支保持不变。");
         setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "每本书及其自动批注使用的模型，以及你用于新书和批注的默认模型。");
         setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "每个智能体的所有模型。对管理员来说还包括帮助助手的模型。");
+        setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "由模型把场景的视点角色和在场角色改为本书角色的准确名称。由你选择要应用的更改。");
+        setValue(M_L.HELP_MATCH_NAMES_ONLY, "移除所有不是角色的内容：“安雅（受伤，躺在床上）”只保留她的名字");
+        setValue(M_L.HELP_MATCH_NAMES_EXTRA, "例如某个昵称或头衔指的是谁");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");

@@ -80,6 +80,15 @@ public interface PlannerService {
     void update(Manuscript book, PlannedScene scene) throws Exception;
 
     /**
+     * Gives scenes the characters a model matched with those of the book ({@link CharacterNamesService}), the id of a change is the uuid
+     * of the scene. A scene that is gone, or whose characters are not the ones the change was made from any more, is left alone.
+     *
+     * @return the number of scenes changed
+     * @throws IllegalArgumentException when a text is too long; nothing is changed then
+     */
+    int changeCharacters(Manuscript book, List<CharacterNamesService.Change> changes) throws Exception;
+
+    /**
      * @throws IllegalArgumentException when the book has no such scene
      */
     void setDone(Manuscript book, String uuid, boolean done) throws Exception;

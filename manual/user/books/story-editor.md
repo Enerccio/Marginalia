@@ -98,6 +98,16 @@ fields as the new turn form.
   scene setting, POV character, present characters and instructions, with the first line of the instructions as the title. Parts without turn details
   are left out, and the scenes come after the ones you have, not done. Use it to plan a rewrite of a story you have written: import, merge the turns
   that belong together, insert what is missing, then write the scenes on a new branch or in a copy of the book.
+- **Match character names** is there when the [Character Tracker](../extensions/character-tracker.md) is installed. A model changes the POV
+  character and the present characters of the scenes to the exact names of the characters of the book: *Anya* becomes *Anya of the Silent
+  Radiance*. Scenes that already have the exact names are not sent.
+  - Choose the model (the one of the book at first), and press **Match character names** (or <kbd>Ctrl/Cmd+Enter</kbd>). In **Extra
+    instructions** you can tell the model what it can't know, for example who a nickname stands for. **Stop** ends it and keeps what was found.
+  - **Keep only the names** also removes everything that is not a character: *Anya (injured on bed)* becomes *Anya of the Silent Radiance*.
+    Without it such notes stay.
+  - The scenes that change are then listed with the old and the new text, all ticked. Untick what is wrong and press **Apply**; nothing is
+    changed before. A character who is not in the list of the book keeps the name you gave them, and a scene you changed in the
+    meantime is left alone.
 - The box in front of a scene says it is **done** (written): the title is struck through and the scene is dimmed. Nothing checks it for you, tick it
   when you have written the scene. The line above the list counts how many are done.
 - **Click a scene** to put its details into the **new turn form** (the form opens, with the scene setting, POV, present characters and instructions of the

@@ -927,6 +927,9 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_FULL_ENTRY, "Full entry");
         setValue(M_L.LABEL_COMMAND_SET_LORE_SHORT_VERSION, "Set the short version of a lore entry");
         setValue(M_L.LABEL_NEW_BEGINNING, "New beginning");
+        setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Match character names");
+        setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Keep only the names");
+        setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Extra instructions");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1610,6 +1613,13 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_LORE_USAGE_SHORT_PARTS, "short version in %d, opened in %d");
         setValue(M_L.MSG_ACTIVATION_PREVIEW_ENTRY_SHORT, "\"%s\" goes in with its short version: %s.");
         setValue(M_L.MSG_ACTIVATION_SHORT_VERSION, "Used: short version, filter not found");
+        setValue(M_L.MSG_MATCH_NAMES_INFO, "Scenes to check: %d of %d. The others have the exact names of the characters, or no characters.");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHARACTERS, "The book has no characters to match the names with. Add them in the Characters tab first.");
+        setValue(M_L.MSG_MATCH_NAMES_PROGRESS, "Scenes read: %d of %d");
+        setValue(M_L.MSG_MATCH_NAMES_NO_CHANGES, "The model found nothing to change.");
+        setValue(M_L.MSG_MATCH_NAMES_FOUND, "Scenes that change: %d. Untick what is wrong.");
+        setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Scenes changed: %d");
+        setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Scenes changed: %d. Left alone because they were changed meanwhile: %d");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1740,6 +1750,9 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_NEW_BEGINNING, "Opens the story without any part, to write another beginning. The other branches stay as they are.");
         setValue(M_L.HELP_REPLACE_MODEL_BOOKS, "The model of each book and of its automatic annotations, and your default models for new books and for annotating.");
         setValue(M_L.HELP_REPLACE_MODEL_AGENTS, "Every model of each agent. For an administrator also the model of the help assistant.");
+        setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "A model changes the POV and present characters of the scenes to the exact names of the characters of the book. You pick the changes.");
+        setValue(M_L.HELP_MATCH_NAMES_ONLY, "Removes everything that is not a character: \"Anya (injured, on the bed)\" becomes only her name");
+        setValue(M_L.HELP_MATCH_NAMES_EXTRA, "For example who a nickname or a title stands for");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");

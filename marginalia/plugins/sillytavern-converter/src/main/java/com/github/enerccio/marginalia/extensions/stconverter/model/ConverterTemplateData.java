@@ -9,6 +9,8 @@ public class ConverterTemplateData extends StoryTemplateData {
 
     /** The entries of the book's lorebook (and its sub lorebooks). */
     private String backgroundLore;
+    /** The characters of the story with their exact names, one per line; empty when no extension keeps them or the book has none. */
+    private String characters = "";
     /** The messages of the chosen range of the chat, each under a heading with its number. */
     private String chat;
     /** The number of the first message of the range. */
@@ -24,6 +26,14 @@ public class ConverterTemplateData extends StoryTemplateData {
 
     public void setBackgroundLore(String backgroundLore) {
         this.backgroundLore = backgroundLore;
+    }
+
+    public String getCharacters() {
+        return characters;
+    }
+
+    public void setCharacters(String characters) {
+        this.characters = characters;
     }
 
     public String getChat() {
@@ -52,6 +62,12 @@ public class ConverterTemplateData extends StoryTemplateData {
 
     public int getLastMessage() {
         return lastMessage;
+    }
+
+    /** The macro {@code {{lastMessage}}} (the last part of a story) has the name of this variable: here it is the number. */
+    @Override
+    public String lastMessage() {
+        return String.valueOf(lastMessage);
     }
 
     public void setLastMessage(int lastMessage) {

@@ -92,7 +92,7 @@ public class STConverterLocalization extends PluginLocalizationBundle {
     public static final String STOPPED_AFTER_OF_REQUESTS_TURNS = "Stopped after %d of %d requests (%d turns made)";
     public static final String THE_RANGE_IS_WHAT = ". The range is what is left.";
     public static final String PROMPT_OF_THE_WAND = "Prompt of the wand";
-    public static final String VARIABLES_BACKGROUNDLORE_CHAT = "Variables: {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}";
+    public static final String VARIABLES_BACKGROUNDLORE_CHAT = "Variables: {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}";
     public static final String DEFAULT = "Default";
     public static final String CANCEL = "Cancel";
     public static final String SAVE = "Save";
@@ -658,13 +658,13 @@ public class STConverterLocalization extends PluginLocalizationBundle {
         ko(PROMPT_OF_THE_WAND, "마법봉의 프롬프트");
         it(PROMPT_OF_THE_WAND, "Prompt della bacchetta");
 
-        ja(VARIABLES_BACKGROUNDLORE_CHAT, "変数: {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
-        zh(VARIABLES_BACKGROUNDLORE_CHAT, "变量：{{backgroundLore}}、{{chat}}、{{firstMessage}}、{{lastMessage}}、{{previousTurn}}");
-        fr(VARIABLES_BACKGROUNDLORE_CHAT, "Variables : {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
-        es(VARIABLES_BACKGROUNDLORE_CHAT, "Variables: {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
-        de(VARIABLES_BACKGROUNDLORE_CHAT, "Variablen: {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
-        ko(VARIABLES_BACKGROUNDLORE_CHAT, "변수: {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
-        it(VARIABLES_BACKGROUNDLORE_CHAT, "Variabili: {{backgroundLore}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
+        ja(VARIABLES_BACKGROUNDLORE_CHAT, "変数: {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
+        zh(VARIABLES_BACKGROUNDLORE_CHAT, "变量：{{backgroundLore}}、{{characters}}、{{chat}}、{{firstMessage}}、{{lastMessage}}、{{previousTurn}}");
+        fr(VARIABLES_BACKGROUNDLORE_CHAT, "Variables : {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
+        es(VARIABLES_BACKGROUNDLORE_CHAT, "Variables: {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
+        de(VARIABLES_BACKGROUNDLORE_CHAT, "Variablen: {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
+        ko(VARIABLES_BACKGROUNDLORE_CHAT, "변수: {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
+        it(VARIABLES_BACKGROUNDLORE_CHAT, "Variabili: {{backgroundLore}}, {{characters}}, {{chat}}, {{firstMessage}}, {{lastMessage}}, {{previousTurn}}");
 
         ja(DEFAULT, "デフォルト");
         zh(DEFAULT, "默认");

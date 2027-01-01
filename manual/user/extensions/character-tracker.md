@@ -52,6 +52,10 @@ a character of the book.
 The same lists are in the [turn details](../books/story-editor.md#turn-details) of the last part of the branch; a chosen name is saved with the
 part right away.
 
+Scenes that already have names written in another way can be corrected by a model: **Match character names** in
+[the planner](../books/story-editor.md#the-planner-tab) and in the turn details of the [Converter](sillytavern-converter.md#turn-details), whose wand
+also uses the names of these characters.
+
 ## The character dialog
 
 **Add** (the button with the plus; its tooltip reads *Add new character*) and the pen open the same dialog:
