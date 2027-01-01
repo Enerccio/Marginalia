@@ -222,9 +222,10 @@ panel as stick figures over its picture, if it has one.
 
 **Save and draw** draws the panel again after the figures. They stay with the panel for its next pictures until you press **Without poses**.
 
-Marginalia also places figures by itself, in two cases:
+Marginalia also places figures by itself, in three cases:
 
 - The plan says that words are not enough: both hands on the same thing, such as a railing, or two people who touch or hold the same thing.
+- The panel has more people than the workflow can draw at once, so it is drawn [in steps](#three-and-more-characters).
 - The check finds a wrong pose. The next try is drawn after figures.
 
 When the pose is still wrong with the figures Marginalia made, the next try goes without them.
@@ -238,9 +239,27 @@ The figures are one of the reference pictures of the panel, so they need a place
 |---|---|
 | One | the sheet, the figure and the last panel of the same place |
 | Two | both sheets and the figures; the place comes only from its description, so it can look somewhat different |
-| Three | the three sheets; the figures are left out |
+| Three and more | the panel is drawn in steps, see below |
 
 The image model has to know OpenPose skeletons, as Qwen Image Edit does.
+
+##### Three and more characters
+
+When the sheets of the characters leave no place for the figures, the panel is drawn in steps:
+
+1. The planning model places everybody as figures and writes an order for each step.
+2. The first picture shows only two characters, after their sheets and figures: the two who touch or stand closest together.
+3. Every other character is drawn into this picture, after the own sheet and figure. Only the part around the new figure is drawn; the rest of the picture stays as it is.
+
+Then the whole picture is checked like any other. Each further character takes about as long as one more picture. In the part around the new figure
+the others are drawn again too, except for their faces, so an arm or a hand there can change.
+
+The panel is drawn at once, after as many sheets as there is place for, when:
+
+- the workflow can't draw a part of a picture, or takes fewer than three reference pictures,
+- several of the characters sit, kneel or lie, and all their sheets fit: people on one bench come out better in one picture,
+- a character has no figure, because you removed it or chose **Without poses**,
+- **Stick figures where they are needed** is off and you placed no figures.
 
 #### Correcting a part
 

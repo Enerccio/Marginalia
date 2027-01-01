@@ -42,6 +42,27 @@ public final class PosePlanner {
         return figures;
     }
 
+    /**
+     * The orders of the steps: of the first two people, then of each of the others.
+     *
+     * @return null when the answer can't be used
+     */
+    static List<String> steps(ComicAnswers.Steps answer, ComicData data, ComicPanel panel, List<ComicCharacter> people) {
+        if (answer.first() == null || answer.others() == null) {
+            return null;
+        }
+        // who is named is drawn: a sentence about somebody who comes later leaves
+        List<ComicCharacter> later = people.subList(2, people.size());
+        String first = java.util.Arrays.stream(answer.first().strip().split("(?<=[.!?])\\s+"))
+                .filter(sentence -> PanelOrder.seen(data, PanelOrder.only(panel, List.of(), sentence)).stream().noneMatch(later::contains)).collect(java.util.stream.Collectors.joining(" "));
+        List<String> orders = new ArrayList<>(List.of(first));
+        for (ComicCharacter person : later) {
+            answer.others().stream().filter(added -> added != null && added.name() != null && added.order() != null && !added.order().isBlank()
+                    && data.character(added.name().replaceAll("[\\[\\]]", "")) == person).findFirst().ifPresent(added -> orders.add(added.order().strip().replaceFirst("^(He|She|They|It)\\b", java.util.regex.Matcher.quoteReplacement("[" + person.name.strip() + "]"))));
+        }
+        return first.isBlank() || orders.size() != people.size() - 1 ? null : orders;
+    }
+
     /** Everybody of the panel, side by side. */
     public static List<ComicFigure> standing(ComicData data, ComicPanel panel, double ratio) {
         List<ComicCharacter> seen = PanelOrder.seen(data, panel);

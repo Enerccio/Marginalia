@@ -112,6 +112,30 @@ public final class Poses {
         return Math.max(50, Math.max(toHead / HEAD_TO_NECK, toHips / NECK_TO_HIPS));
     }
 
+    /** Whether the person sits, kneels, crouches or lies: the feet are nearer below the hips than legs that stand are long. */
+    static boolean isLow(ComicFigure figure) {
+        int hips = (figure.at(RIGHT_HIP)[1] + figure.at(LEFT_HIP)[1]) / 2;
+        int feet = Math.max(figure.at(RIGHT_ANKLE)[1], figure.at(LEFT_ANKLE)[1]);
+        return feet - hips < 1.2 * (hips - figure.at(NECK)[1]) || hips <= figure.at(NECK)[1];
+    }
+
+    /** How far the nearest hand of either is from the trunk or a hand of the other, in thousandths of the height of the picture. */
+    static double reachOf(ComicFigure one, ComicFigure other, double ratio) {
+        return Math.min(fromHands(one, other, ratio), fromHands(other, one, ratio));
+    }
+
+    private static double fromHands(ComicFigure one, ComicFigure other, double ratio) {
+        double nearest = Double.MAX_VALUE;
+        for (Joint hand : new Joint[]{RIGHT_WRIST, LEFT_WRIST}) {
+            for (Joint joint : new Joint[]{NECK, RIGHT_SHOULDER, LEFT_SHOULDER, RIGHT_WRIST, LEFT_WRIST, RIGHT_HIP, LEFT_HIP}) {
+                int[] from = one.at(hand);
+                int[] to = other.at(joint);
+                nearest = Math.min(nearest, Math.hypot((from[0] - to[0]) * ratio, from[1] - to[1]));
+            }
+        }
+        return nearest;
+    }
+
     /** Larger or smaller around the neck. */
     public static void scale(ComicFigure figure, double factor) {
         int[] neck = figure.at(NECK).clone();

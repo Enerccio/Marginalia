@@ -110,6 +110,18 @@ public final class ComicAnswers {
                        @LLMField(description = "Where the person's own left hand is: x and y; empty when it hangs down or rests where the posture puts it", maxItems = 2) List<Integer> leftHand) {
     }
 
+    @JsonPropertyOrder({"first", "others"})
+    @LLMSchema(description = "The orders of a panel that is drawn in steps")
+    public record Steps(@LLMField(description = "The order of the first picture", minLength = 1) String first,
+                        @LLMField(description = "One for every person who is added, in the order of the list") List<Added> others) {
+    }
+
+    @JsonPropertyOrder({"name", "order"})
+    @LLMSchema(description = "A person who is added")
+    public record Added(@LLMField(description = "The name as in the list", minLength = 1) String name,
+                        @LLMField(description = "What this person does and where", minLength = 1) String order) {
+    }
+
     @LLMSchema(description = "The characters of the script")
     public record Cast(@LLMField(description = "The characters and outfits that are missing in the list, empty when none is") List<Person> characters) {
     }

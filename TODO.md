@@ -1074,6 +1074,9 @@ From a look over the feature list for what a writer would miss. Numbers continue
 
 ## Asked by the author 2026-12-31
 
-110. **Manga pages: stick figures for the poses: what is next.** Built 2026-12-31 (**Poses** of a panel; the plan and the check ask for figures by themselves). Next: poses
-     for more characters than the workflow has places for. The plan can miss a panel although its order says "both hands" (1 of 52
+110. **Manga pages: stick figures for the poses: what is next.** Built 2026-12-31 (**Poses** of a panel; the plan and the check ask for figures by themselves). Panels with
+     three and more characters are drawn in steps. Open there: an added person seen
+     from the side with a raised hand can face the other way and is then cut off at the back (3 of 3 in the last test); who of the first two lays a hand on whom can be the wrong way
+     round; a hand of somebody who is there is drawn badly when the new person is behind it. Speech bubbles can cover the faces of a panel with three people (2 of 4 such panels):
+     the heads of the figures are known and could be kept free. The plan can miss a panel although its order says "both hands" (1 of 52
      panels in the test): a check of the text could mark it too, but only with a fixed thing (rail, wheel, table), as figures spoil a panel where somebody pours tea.

@@ -7,6 +7,8 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.Fron
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.MarkedPart;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PageLayout;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PersonMask;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PictureStrip;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PoseSketch;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
 
@@ -14,8 +16,10 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
@@ -37,7 +41,7 @@ public class ComicRunner {
     public interface Models {
 
         enum Job {
-            PLAN, CHECK, BUBBLES, POSES
+            PLAN, CHECK, BUBBLES, POSES, STEPS
         }
 
         <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception;
@@ -59,6 +63,9 @@ public class ComicRunner {
 
         /** How many reference pictures the backend of the panels takes. */
         int references();
+
+        /** Whether it can draw only a part of a picture. */
+        boolean masks();
 
         /**
          * Draws until {@code next} gives null.
@@ -102,6 +109,8 @@ public class ComicRunner {
 
     /** The panels that failed in this run: not tried again in it. */
     private final Set<String> failed = new HashSet<>();
+    /** The panels that are drawn in steps, by their ids. Not stored: a run that is stopped begins such a panel anew. */
+    private final Map<String, Steps> steps = new HashMap<>();
     private int failuresInARow;
     /** An error of a callback, thrown when the drawing is over. */
     private Exception broken;
@@ -283,6 +292,7 @@ public class ComicRunner {
         boolean more = true;
         while (more && !stop.getAsBoolean()) {
             placeCharacters(pageIds);
+            writeSteps(pageIds);
             more = drawPanels(pageIds);
             more |= checkPanels(pageIds);
         }
@@ -294,7 +304,7 @@ public class ComicRunner {
         if (!settings.poses) {
             return;
         }
-        for (String id : panels(pageIds, panel -> panel.wantsFigures && isToDraw(panel) && panel.work == PanelWork.DRAW)) {
+        for (String id : panels(pageIds, panel -> (panel.wantsFigures || panel.characters.size() > 2) && isToDraw(panel) && panel.work == PanelWork.DRAW)) {
             if (stop.getAsBoolean()) {
                 return;
             }
@@ -303,9 +313,15 @@ public class ComicRunner {
             if (panel == null) {
                 continue;
             }
+            // more than two people in one order: poses are missed, clothes mixed up, and who has no place for the sheet comes from the words alone
+            boolean crowded = panel.rounds == 0 && panel.figures.isEmpty() && !panel.withoutFigures && PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks());
+            if (!panel.wantsFigures && !crowded) {
+                continue;
+            }
             String order = panel.prompt;
             List<ComicFigure> figures = List.of();
-            if (panel.figures.isEmpty() && !panel.withoutFigures && PanelOrder.hasRoomForFigures(data, panel, drawing.references())) {
+            if (panel.figures.isEmpty() && !panel.withoutFigures && (PanelOrder.hasRoomForFigures(data, panel, drawing.references())
+                    || PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks()))) {
                 try {
                     figures = suggestPoses(id);
                 } catch (Exception e) {
@@ -331,6 +347,117 @@ public class ComicRunner {
         }
     }
 
+    /** How a panel is drawn in steps. */
+    private static final class Steps {
+        /** The order of the panel the steps were written for. */
+        private String order;
+        /** The ids of the characters in the order they are drawn in: two, then one by one. */
+        private List<String> people;
+        /** The orders: of the first picture, then of each person who is added. */
+        private List<String> orders;
+        /** How many are drawn, of which try, and the picture so far. */
+        private int done;
+        private long seed;
+        private byte[] picture;
+        /** The part around the person who is drawn now, and the mask of the whole picture. */
+        private PictureStrip strip;
+        private byte[] mask;
+
+        private boolean isFor(ComicPanel panel) {
+            return order.equals(panel.prompt);
+        }
+    }
+
+    /** Asks for the orders of the steps of the panels whose people don't fit into one order. A panel that gets none is drawn at once. */
+    private void writeSteps(Collection<String> pageIds) throws Exception {
+        for (String id : panels(pageIds, panel -> panel.figures.size() > 2 && isToDraw(panel) && panel.work == PanelWork.DRAW)) {
+            ComicData data = store.load();
+            ComicPanel panel = data.panel(id);
+            if (stop.getAsBoolean() || panel == null) {
+                return;
+            }
+            Steps known = steps.get(id);
+            List<ComicCharacter> seen = PanelOrder.seen(data, panel);
+            if (known != null && known.isFor(panel) || !PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks())
+                    || seen.stream().anyMatch(character -> PanelOrder.figure(panel, character) == null) || PanelOrder.sitTogether(data, panel, drawing.references())) {
+                continue;
+            }
+            List<ComicCharacter> people = PanelOrder.inSteps(data, panel, ratio(data, panel, settings));
+            progress.doing(T.localized(LOOKING_FOR_POSES));
+            try {
+                ComicAnswers.Steps answer = models.ask(Models.Job.STEPS, ComicPrompts.steps(panel, people.subList(0, 2), people.subList(2, people.size())), List.of(), ComicAnswers.Steps.class);
+                Steps written = new Steps();
+                written.order = panel.prompt;
+                written.people = people.stream().map(character -> character.id).toList();
+                written.orders = PosePlanner.steps(answer, data, panel, people);
+                if (written.orders != null) {
+                    steps.put(id, written);
+                }
+            } catch (Exception e) {
+                if (stop.getAsBoolean()) {
+                    return;
+                }
+                MangaGeneratorLog.get().warn("Writing the steps of a panel failed: {}", e.getMessage(), e);
+            }
+        }
+    }
+
+    /** The next picture of a panel that is drawn in steps, null when it is drawn at once. */
+    private Picture nextStep(ComicData data, ComicPage page, ComicPanel panel, String style, int width, int height) throws Exception {
+        Steps plan = steps.get(panel.id);
+        if (plan == null || !plan.isFor(panel) || panel.work != PanelWork.DRAW || !PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks())) {
+            return null;
+        }
+        List<ComicCharacter> people = plan.people.stream().map(id -> PanelOrder.seen(data, panel).stream().filter(character -> character.id.equals(id)).findFirst().orElse(null)).toList();
+        if (PanelOrder.sitTogether(data, panel, drawing.references()) || people.size() != PanelOrder.seen(data, panel).size() || people.stream().anyMatch(character -> character == null || PanelOrder.figure(panel, character) == null)) {
+            // the author changed who is in it, or how they sit
+            return null;
+        }
+        if (plan.seed != panel.seed) {
+            plan.seed = panel.seed;
+            plan.done = 0;
+            plan.picture = null;
+        }
+        if (plan.done == 0) {
+            ComicPanel first = PanelOrder.only(panel, people.subList(0, 2), plan.orders.getFirst());
+            PanelOrder.Order order = PanelOrder.draw(data, page, first, style, drawing.references());
+            return new Picture(order.prompt(), references(data, first, order.references(), null, width, height), width, height, panel.seed);
+        }
+        ComicCharacter person = people.get(plan.done + 1);
+        List<ComicCharacter> before = people.subList(0, plan.done + 1);
+        plan.mask = PersonMask.draw(PanelOrder.figure(panel, person), before.stream().map(character -> PanelOrder.figure(panel, character)).toList(), width, height);
+        PictureStrip strip = PictureStrip.around(plan.mask);
+        plan.strip = strip;
+        PanelOrder.Order order = PanelOrder.add(data, panel, SO_FAR, before, person, plan.orders.get(plan.done), figure -> strip.shows(figure.at(ComicFigure.Joint.NECK)[0]));
+        List<byte[]> references = references(data, PanelOrder.only(panel, List.of(person), ""), order.references(), plan.picture, width, height);
+        for (int i = 0; i < references.size(); i++) {
+            if (order.references().get(i).equals(SO_FAR) || order.references().get(i).equals(PanelOrder.POSE)) {
+                references.set(i, strip.cut(references.get(i)));
+            }
+        }
+        return new Picture(order.prompt(), references, strip.drawnWidth(), strip.drawnHeight(), panel.seed, strip.cut(plan.mask));
+    }
+
+    /** Among the references: the picture so far of a panel that is drawn in steps. */
+    private static final String SO_FAR = "so far";
+
+    private List<byte[]> references(ComicData data, ComicPanel panel, List<String> uuids, byte[] soFar, int width, int height) throws Exception {
+        List<byte[]> references = new ArrayList<>();
+        Set<String> sheets = data.characters.stream().flatMap(character -> character.outfits.stream()).map(outfit -> outfit.sheet).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        for (String uuid : uuids) {
+            if (uuid.equals(SO_FAR)) {
+                references.add(soFar);
+            } else if (uuid.equals(PanelOrder.POSE)) {
+                references.add(PoseSketch.draw(PanelOrder.figures(data, panel), width, height));
+            } else {
+                byte[] reference = store.read(uuid);
+                references.add(sheets.contains(uuid) ? FrontView.of(reference) : reference);
+            }
+        }
+        return references;
+    }
+
     /** @return whether something was drawn */
     private boolean drawPanels(Collection<String> pageIds) throws Exception {
         String[] current = new String[1];
@@ -338,8 +465,11 @@ public class ComicRunner {
         boolean[] drawn = new boolean[1];
         // the picture and the mask of a marked part, null when a whole picture is drawn
         byte[][] part = new byte[2][];
+        // the steps of the panel, null when it is drawn at once
+        Steps[] step = new Steps[1];
         draw(false, () -> {
             part[0] = part[1] = null;
+            step[0] = null;
             ComicData data = store.load();
             int waiting = 0;
             ComicPage page = null;
@@ -361,27 +491,27 @@ public class ComicRunner {
             current[0] = panel.id;
             seed[0] = panel.seed;
             progress.doing(T.localized(DRAWING_A_PANEL).formatted(page.panels.indexOf(panel) + 1, page.title, waiting));
+            boolean wide = PageLayout.wide(PageLayout.fitting(page.layout, page.panels.size())).get(page.panels.indexOf(panel));
+            int width = wide ? settings.wideWidth : settings.halfWidth;
+            int height = wide ? settings.wideHeight : settings.halfHeight;
+            String style = orElse(data.style, orElse(settings.style, ComicPrompts.STYLE));
+            Picture next = nextStep(data, page, panel, style, width, height);
+            if (next != null) {
+                step[0] = steps.get(panel.id);
+                part[0] = step[0].picture;
+                part[1] = step[0].picture == null ? null : step[0].mask;
+                return next;
+            }
             PanelOrder.Order order = panel.work == PanelWork.CHANGE ? PanelOrder.change(data, panel, drawing.references()) : null;
             if (order == null) {
-                order = PanelOrder.draw(data, page, panel, orElse(data.style, orElse(settings.style, ComicPrompts.STYLE)), drawing.references());
+                order = PanelOrder.draw(data, page, panel, style, drawing.references());
             }
-            boolean wide = PageLayout.wide(PageLayout.fitting(page.layout, page.panels.size())).get(page.panels.indexOf(panel));
-            List<byte[]> references = new ArrayList<>();
-            Set<String> sheets = data.characters.stream().flatMap(character -> character.outfits.stream()).map(outfit -> outfit.sheet).filter(Objects::nonNull)
-                    .collect(Collectors.toSet());
-            for (String uuid : order.references()) {
-                if (uuid.equals(PanelOrder.POSE)) {
-                    references.add(PoseSketch.draw(PanelOrder.figures(data, panel), wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight));
-                    continue;
-                }
-                byte[] reference = store.read(uuid);
-                references.add(sheets.contains(uuid) ? FrontView.of(reference) : reference);
-            }
+            List<byte[]> references = references(data, panel, order.references(), null, width, height);
             if (panel.work == PanelWork.CHANGE && panel.mask != null && !references.isEmpty()) {
                 part[0] = references.getFirst();
                 part[1] = store.read(panel.mask);
             }
-            return new Picture(order.prompt(), references, wide ? settings.wideWidth : settings.halfWidth, wide ? settings.wideHeight : settings.halfHeight, panel.seed, part[1]);
+            return new Picture(order.prompt(), references, width, height, panel.seed, part[1]);
         }, (picture, error) -> {
             String id = current[0];
             if (picture == null) {
@@ -395,8 +525,21 @@ public class ComicRunner {
             }
             failuresInARow = 0;
             drawn[0] = true;
-            boolean isPart = part[1] != null;
-            String uuid = store.store(isPart ? MarkedPart.paste(part[0], picture, part[1]) : picture);
+            byte[] whole = step[0] != null && part[1] != null ? step[0].strip.putBack(part[0], picture) : picture;
+            byte[] result = part[1] != null ? MarkedPart.paste(part[0], whole, part[1]) : picture;
+            if (step[0] != null) {
+                step[0].picture = result;
+                step[0].done++;
+                if (step[0].done < step[0].orders.size()) {
+                    // the next one is drawn into it
+                    return;
+                }
+                // drawn again only with another seed
+                step[0].picture = null;
+                step[0].done = 0;
+            }
+            boolean isPart = part[1] != null && step[0] == null;
+            String uuid = store.store(result);
             store.update(data -> onPanel(data, id, panel -> {
                 if (isPart) {
                     panel.newPart(uuid);

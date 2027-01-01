@@ -158,6 +158,11 @@ public class ComicService {
             }
 
             @Override
+            public boolean masks() {
+                return panels != null && panels.mask();
+            }
+
+            @Override
             public void draw(boolean forSheets, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done) throws Exception {
                 ImageBridge.Backend backend = forSheets ? sheets : panels;
                 if (backend == null) {

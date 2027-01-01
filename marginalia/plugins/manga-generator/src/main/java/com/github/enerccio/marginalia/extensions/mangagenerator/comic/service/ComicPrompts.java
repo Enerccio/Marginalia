@@ -94,6 +94,15 @@ public final class ComicPrompts {
             - Right and left hand are the person's own: the right hand of somebody who faces the viewer is on the left side of the picture.
             - Put the hands where they do what the order says: on the railing, on the knee, at the mouth, around a cup. An arm reaches 0.32 of the height from the shoulder, no further, and the shoulders are at the neck. Two hands that hold the same thing are close to each other. A hand that does nothing stays empty.""";
 
+    private static final String STEPS = """
+            The panel of a comic is drawn in steps, because the image model can draw only two people it knows at once. Below is the order of the whole panel. First a picture is drawn with only these people: {{first}}. Then the others are drawn into that picture one after the other: {{others}}.
+
+            The order of the panel: {{order}}
+
+            Write the orders of the steps, in English, with the names in square brackets as here.
+            - "first": the order of the first picture. Copy the order of the panel without the people who come later: the camera, the framing, the place, and what {{first}} do, where they look and what their hands do. Do not mention the others, not even that they are missing: the image model draws whoever is named. When somebody looks at one of them, say to which side of the picture they look instead. The later people are drawn into the places that are still empty, so say that the ground or the seat they need is there and reaches far enough: "a broad jetty that is empty on the left", "a long bench whose right third is empty".
+            - "others": for each of the others one entry with the name and an order of one to three sentences that begins with the name in square brackets: the posture, from which side the person is seen, the face, where they look, and what each hand does. Write about this person alone, as if nobody else were in the picture: a stick figure shows the place, so do not say beside whom they stand, and instead of the person they look at say the side: "looks to the right". Name another person only when the two touch or overlap: say then who is in front, and what changes for the other, for example an arm that is touched. Say nothing about the rest of the picture.""";
+
     private static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
             For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, without clothes. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.
@@ -168,6 +177,15 @@ public final class ComicPrompts {
                 .collect(Collectors.joining("\n"));
         return fill(POSES, "width", String.valueOf(Math.round(1000 * ratio)), "people", people,
                 "order", panel.prompt.strip() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip()));
+    }
+
+    /** @param added who is drawn into the first picture, one after the other */
+    public static String steps(ComicPanel panel, List<ComicCharacter> first, List<ComicCharacter> added) {
+        return fill(STEPS, "first", names(first, " and "), "others", names(added, ", "), "order", panel.prompt.strip());
+    }
+
+    private static String names(List<ComicCharacter> characters, String between) {
+        return characters.stream().map(character -> "[" + character.name.strip() + "]").collect(Collectors.joining(between));
     }
 
     public static String cast(ComicData data, String script, String lore) {

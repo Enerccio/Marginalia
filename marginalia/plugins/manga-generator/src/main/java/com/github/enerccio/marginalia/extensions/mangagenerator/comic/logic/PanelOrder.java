@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -73,6 +74,89 @@ public final class PanelOrder {
     public static boolean hasRoomForFigures(ComicData data, ComicPanel panel, int maxReferences) {
         List<ComicCharacter> seen = seen(data, panel);
         return !seen.isEmpty() && seen.stream().filter(character -> character.anySheet() != null).count() < maxReferences;
+    }
+
+    /**
+     * Whether a panel with figures for everybody is drawn in steps: the sheets of its characters leave no place for the figures. First two people, then the
+     * others one by one into the picture, each with the picture so far, the sheet and the figures as references.
+     */
+    public static boolean canBeSteps(ComicData data, ComicPanel panel, int maxReferences, boolean masks) {
+        List<ComicCharacter> seen = seen(data, panel);
+        return masks && maxReferences >= 3 && seen.size() > 2 && seen.stream().filter(character -> character.anySheet() != null).count() >= maxReferences;
+    }
+
+    /**
+     * Whether a panel with these figures is better drawn at once: several people sit, and all their sheets fit. The first picture of the steps has a seat for two,
+     * and the piece that is drawn for the next one does not match it.
+     */
+    public static boolean sitTogether(ComicData data, ComicPanel panel, int maxReferences) {
+        List<ComicCharacter> seen = seen(data, panel);
+        return seen.stream().filter(character -> character.anySheet() != null).count() <= maxReferences
+                && seen.stream().map(character -> figure(panel, character)).filter(figure -> figure != null && Poses.isLow(figure)).count() > 1;
+    }
+
+    /** The characters of the panel in the order they are drawn in: first the two who are nearest to each other with a hand, as two who touch are best drawn together. */
+    public static List<ComicCharacter> inSteps(ComicData data, ComicPanel panel, double ratio) {
+        List<ComicCharacter> people = seen(data, panel);
+        List<ComicCharacter> first = List.of();
+        double nearest = Double.MAX_VALUE;
+        for (ComicCharacter one : people) {
+            for (ComicCharacter other : people) {
+                double distance = one == other ? Double.MAX_VALUE : Poses.reachOf(figure(panel, one), figure(panel, other), ratio);
+                if (distance < nearest) {
+                    nearest = distance;
+                    first = people.indexOf(one) < people.indexOf(other) ? List.of(one, other) : List.of(other, one);
+                }
+            }
+        }
+        List<ComicCharacter> ordered = new ArrayList<>(first);
+        people.stream().filter(character -> !ordered.contains(character)).forEach(ordered::add);
+        return ordered;
+    }
+
+    public static ComicFigure figure(ComicPanel panel, ComicCharacter character) {
+        return panel.figures.stream().filter(figure -> figure.isComplete() && figure.character.equals(character.id)).findFirst().orElse(null);
+    }
+
+    /** The panel with only some of its people, and the order for them. */
+    public static ComicPanel only(ComicPanel panel, List<ComicCharacter> people, String order) {
+        ComicPanel only = new ComicPanel();
+        only.id = panel.id;
+        only.place = panel.place;
+        only.outfits = panel.outfits;
+        only.characters = people.stream().map(character -> character.name).toList();
+        only.prompt = order;
+        only.figures = panel.figures;
+        return only;
+    }
+
+    /**
+     * The order that draws one more person into a picture. Its references: the picture, the sheet of the person, the figure of this person alone. The others are
+     * named only by their place, or not at all when they are outside of the strip the person is drawn in: when their looks and clothes are in the order, or their figures in the reference, the new person gets some of them.
+     */
+    public static Order add(ComicData data, ComicPanel panel, String picture, List<ComicCharacter> before, ComicCharacter person, String order,
+                            Predicate<ComicFigure> isShown) {
+        List<String> references = new ArrayList<>(List.of(picture));
+        List<ComicCharacter> there = before.stream().filter(character -> isShown.test(figure(panel, character))).sorted(Comparator.comparingInt(character -> figure(panel, character).at(ComicFigure.Joint.NECK)[0])).toList();
+        String text = order;
+        int own = figure(panel, person).at(ComicFigure.Joint.NECK)[0];
+        for (ComicCharacter other : before) {
+            String side = figure(panel, other).at(ComicFigure.Joint.NECK)[0] < own ? "left" : "right";
+            int place = there.indexOf(other);
+            String where = there.size() == 1 ? "on the " + side : place == 0 ? "on the left" : place == there.size() - 1 ? "on the right" : there.size() == 3 ? "in the middle"
+                    : "number " + (place + 1) + " from the left";
+            // somebody who is not seen in the strip is not named: whoever is named is drawn
+            String name = place < 0 ? "the free space on the " + side : "the person " + where + " in image 1";
+            text = namePattern(other.name).matcher(text).replaceAll(match -> Matcher.quoteReplacement(name + (match.group("own") == null ? "" : "'s")));
+        }
+        String what = withoutNames(data, only(panel, List.of(person), text), references, 2);
+        boolean sheet = references.size() > 1;
+        String added = sheet ? "the person from image 2" : "the new person";
+        references.add(POSE);
+        return new Order("Edit image 1: add " + (sheet ? added : "one more person") + " to it. " + what
+                + (sheet ? " The new person has the face, the hair and exactly the clothes of image 2, not those of the people in image 1." : "")
+                + " Image " + references.size() + " is an OpenPose skeleton: draw " + added + " exactly in this pose, at this place and in this size."
+                + " Everybody who is in image 1 stays as they are and appears only once. Keep the place, the light and the drawing style of image 1.", references);
     }
 
     /** Adds the picture of the figures to the references, after the sheets. @return which figure is who */

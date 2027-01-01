@@ -97,4 +97,48 @@ class PosesTest {
     private static int at(BufferedImage image, ComicFigure figure, Joint joint) {
         return image.getRGB(figure.at(joint)[0] * 1400 / 1000, figure.at(joint)[1] * 800 / 1000);
     }
+
+    @Test
+    void theMaskHasRoomForThePersonAndLeavesOutOtherFaces() throws Exception {
+        ComicFigure person = Poses.figure("a", Posture.STANDING, Facing.FRONT, 500, 250, 700, RATIO);
+        ComicFigure near = Poses.figure("b", Posture.STANDING, Facing.FRONT, 560, 400, 700, RATIO);
+        BufferedImage mask = ImageIO.read(new ByteArrayInputStream(PersonMask.draw(person, List.of(near), 700, 400)));
+        for (Joint joint : Joint.values()) {
+            assertEquals(0xffffff, mask.getRGB(person.at(joint)[0] * 700 / 1000, person.at(joint)[1] * 400 / 1000) & 0xffffff, joint.name());
+        }
+        assertEquals(0, mask.getRGB(near.at(HEAD)[0] * 700 / 1000, near.at(HEAD)[1] * 400 / 1000) & 0xffffff);
+        // the body in front is drawn again, far away nothing is
+        assertEquals(0xffffff, mask.getRGB(near.at(RIGHT_HIP)[0] * 700 / 1000, near.at(RIGHT_HIP)[1] * 400 / 1000) & 0xffffff);
+        assertEquals(0, mask.getRGB(100, 200) & 0xffffff);
+        assertEquals(0, mask.getRGB(650, 200) & 0xffffff);
+    }
+
+    @Test
+    void theMaskHasRoomForTheSeat() throws Exception {
+        ComicFigure person = Poses.figure("a", Posture.SITTING, Facing.LEFT, 500, 300, 700, RATIO);
+        BufferedImage mask = ImageIO.read(new ByteArrayInputStream(PersonMask.draw(person, List.of(), 700, 400)));
+        assertEquals(0xffffff, mask.getRGB(person.at(LEFT_HIP)[0] * 700 / 1000, person.at(LEFT_ANKLE)[1] * 400 / 1000) & 0xffffff);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Posture.class)
+    void onlyWhoStandsIsNotLow(Posture posture) {
+        for (Facing facing : Facing.values()) {
+            assertEquals(posture != Posture.STANDING && posture != Posture.WALKING, Poses.isLow(Poses.figure("a", posture, facing, 500, 300, 700, RATIO)), posture + " " + facing);
+        }
+    }
+
+    @Test
+    void theStripComesBackToItsPlace() throws Exception {
+        ComicFigure person = Poses.figure("a", Posture.STANDING, Facing.FRONT, 250, 250, 700, RATIO);
+        byte[] mask = PersonMask.draw(person, List.of(), 1344, 768);
+        PictureStrip strip = PictureStrip.around(mask);
+        assertTrue(strip.shows(250));
+        assertFalse(strip.shows(800));
+        BufferedImage back = ImageIO.read(new ByteArrayInputStream(strip.putBack(mask, strip.cut(mask))));
+        BufferedImage before = ImageIO.read(new ByteArrayInputStream(mask));
+        for (int[] at : new int[][]{{336, 300}, {336, 600}, {60, 300}, {900, 300}}) {
+            assertEquals(before.getRGB(at[0], at[1]), back.getRGB(at[0], at[1]));
+        }
+    }
 }

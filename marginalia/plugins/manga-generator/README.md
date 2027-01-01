@@ -96,8 +96,15 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   The poses of a panel (`ComicPanel.figures`, `ui/PoseDialog`) are a reference picture in the colours of OpenPose (`logic/PoseSketch`, `PanelOrder.POSE`). `logic/Poses`
   builds the figures: a language model gives bad joints, so for **Suggest poses** it chooses only the posture, the direction, the height, the neck and the hands (`service/PosePlanner`).
   `ComicRunner.placeCharacters` does the same before a panel is drawn when `ComicPanel.wantsFigures` is set: by the plan (`ComicAnswers.Panel.bodies`, explained in the prompt: the descriptions in the form of the answer may not reach the model, so the answer counts only when the planning prompt asks for it) or after a check
-  that found a wrong pose. Not when the author placed figures or wants none, when the sheets take all reference pictures, or when `ComicSettings.poses` is off.
+  that found a wrong pose. Not when the author placed figures or wants none, or when `ComicSettings.poses` is off.
   Suggested figures with which the pose is wrong again are dropped for the next try.
+  When the sheets leave no place for the figures (`PanelOrder.canBeSteps`: more than two characters, a backend with a mask and three references) the panel always gets figures and is drawn in
+  steps: `ComicRunner.writeSteps` asks for the orders (`ComicPrompts.steps`), `nextStep` draws the two who are nearest to each other and then adds each other person (`PanelOrder.add`) with the
+  picture so far, the sheet and **only this person's** figure as references and `logic/PersonMask` as the mask. The order of such a step is about the new person alone, and names somebody who is there only for a touch or an overlap, by the place: with
+  their clothes in it, or with all the figures in the reference, the new person gets their clothes or is one of them again. The model gets only the strip around the new person (`logic/PictureStrip`): it copies whoever else it sees. The strip is drawn in about a million pixels, the size the model scales its references to, as everything gets too large in a smaller one. The picture so far has to stay a reference, or somebody who is
+  in front of the new person is not kept. The mask leaves out only the middle of the other faces, as a larger part leaves a rim of the old background. People who sit
+  together are drawn at once while their sheets fit (`PanelOrder.sitTogether`): a seat for two does not grow well. The steps and the
+  pictures between are only in memory; a run that is stopped begins the panel anew.
   A part the author marked (`ui/PartDialog`, `ComicPanel.mask`) is drawn with a noise mask, and `logic/MarkedPart` puts only that part into the old picture.
 - `service/ComicService`: the settings and what the runner needs of the application; `ComicStore`: the pages in the attributes of the book, each change
   applied to what is stored; `ImageBridge`: the Image Generator, by reflection.

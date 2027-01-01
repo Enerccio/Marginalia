@@ -3,6 +3,7 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicAnswers.Mistake;
 import com.google.gson.Gson;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.Poses;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -60,6 +61,7 @@ class ComicRunnerTest {
     private final Deque<Object> checks = new ArrayDeque<>();
     private boolean eyes = true;
     private boolean stop;
+    private boolean masks = true;
     private String drawError;
     private Runnable whileDrawing = () -> { };
     /** What is drawn, null for a text that counts. */
@@ -76,6 +78,7 @@ class ComicRunnerTest {
                         planned("Pier", "[Ann] waits.", "“Late again.”"), planned("Pier", "[Ann] turns.", null), planned("Pier", "[Ann] smiles.", null)));
                 case POSES -> new ComicAnswers.Poses(List.of(new ComicAnswers.Pose("[Ann]", Posture.SITTING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(400, 400), List.of()),
                         new ComicAnswers.Pose("Nobody", Posture.STANDING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(), List.of())));
+                case STEPS -> new ComicAnswers.Steps("Wide shot. [Ann] and [Ben] stand. [Cat] is behind them.", List.of(new ComicAnswers.Added("[Cat]", "She stands to the right of [Ben].")));
                 case CHECK -> checks.isEmpty() ? GOOD : checks.removeFirst();
                 case BUBBLES -> new ComicAnswers.Bubbles(List.of(new ComicAnswers.Bubble(300, 200, 500, 400)));
             };
@@ -99,6 +102,11 @@ class ComicRunnerTest {
         @Override
         public int references() {
             return 3;
+        }
+
+        @Override
+        public boolean masks() {
+            return masks;
         }
 
         @Override
@@ -614,5 +622,122 @@ class ComicRunnerTest {
         assertTrue(drawn.getFirst().prompt().contains("OpenPose"));
         assertTrue(drawn.stream().skip(1).anyMatch(request -> !request.prompt().contains("OpenPose")));
         assertTrue(store.load().panel(id).figures.isEmpty());
+    }
+
+    /** Ann, Ben and Cat on one panel, each with a sheet and a figure. */
+    private String crowdedPanel() throws Exception {
+        answer = png();
+        String id = panelWith(panel -> { });
+        store.update(data -> {
+            ComicPanel panel = data.panel(id);
+            panel.prompt = "Wide shot. [Ann], [Ben] and [Cat] stand on the pier.";
+            data.page(pageId).panels.removeIf(each -> !each.id.equals(id));
+            for (String name : List.of("Ben", "Cat")) {
+                ComicCharacter character = new ComicCharacter();
+                character.name = name;
+                character.look = "the look of " + name;
+                character.usual().sheet = "sheet" + name;
+                data.characters.add(character);
+                store.pictures.put("sheet" + name, ("sheet" + name).getBytes(StandardCharsets.UTF_8));
+            }
+            panel.characters = new ArrayList<>(List.of("Ann", "Ben", "Cat"));
+            panel.place(PosePlanner.standing(data, panel, 1.75));
+        });
+        return id;
+    }
+
+    private static byte[] png() throws Exception {
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(1344, 768, BufferedImage.TYPE_INT_RGB), "png", png);
+        return png.toByteArray();
+    }
+
+    @Test
+    void whoDoesNotFitIsDrawnIntoThePicture() throws Exception {
+        String id = crowdedPanel();
+        runner().make(List.of(pageId));
+        assertEquals(1, log.stream().filter("STEPS"::equals).count(), log.toString());
+        assertEquals(2, drawn.size());
+        ComicRunner.Picture first = drawn.getFirst();
+        ComicRunner.Picture second = drawn.getLast();
+        assertNull(first.mask());
+        assertEquals(3, first.references().size());
+        // who is named is drawn
+        assertFalse(first.prompt().contains("behind them"), first.prompt());
+        assertFalse(first.prompt().contains("the look of Cat"), first.prompt());
+        assertNotNull(second.mask());
+        assertEquals(first.seed(), second.seed());
+        // only the strip around Cat, in the size the model scales its references to; Ann and Ben are too far away to be in it
+        BufferedImage strip = ImageIO.read(new java.io.ByteArrayInputStream(second.references().getFirst()));
+        assertEquals(second.width(), strip.getWidth());
+        assertEquals(second.height(), strip.getHeight());
+        assertTrue(second.width() < second.height());
+        assertEquals(1024 * 1024, second.width() * second.height(), 40000);
+        // the result is a whole picture again
+        BufferedImage result = ImageIO.read(new java.io.ByteArrayInputStream(store.pictures.get(store.load().panel(id).picture)));
+        assertEquals(first.width(), result.getWidth());
+        assertEquals(first.height(), result.getHeight());
+        assertEquals("sheetCat", new String(second.references().get(1), StandardCharsets.UTF_8));
+        assertTrue(second.prompt().contains("The person from image 2 (the look of Cat) stands to the right of the free space on the left."), second.prompt());
+        // their clothes would get onto the new person
+        assertFalse(second.prompt().contains("the look of Ben"), second.prompt());
+        // the picture between is not kept, and all three are checked
+        ComicPanel panel = store.load().panel(id);
+        assertTrue(panel.good);
+        assertNull(panel.previous);
+        assertEquals(1, log.stream().filter(line -> line.startsWith("CHECK")).count());
+    }
+
+    @Test
+    void anotherTryBeginsWithTheFirstTwoAgain() throws Exception {
+        String id = crowdedPanel();
+        checks.add(wrong(Mistake.POSE));
+        runner().make(List.of(pageId));
+        assertEquals(4, drawn.size());
+        assertNull(drawn.get(2).mask());
+        assertNotEquals(drawn.getFirst().seed(), drawn.get(2).seed());
+        // the orders are the same ones
+        assertEquals(1, log.stream().filter("STEPS"::equals).count(), log.toString());
+        assertTrue(store.load().panel(id).good);
+    }
+
+    @Test
+    void withoutMasksOrFiguresACrowdIsDrawnAtOnce() throws Exception {
+        masks = false;
+        String id = crowdedPanel();
+        runner().make(List.of(pageId));
+        assertEquals(1, drawn.size());
+        assertFalse(log.contains("STEPS"));
+        masks = true;
+        store.update(data -> {
+            data.panel(id).place(List.of());
+            data.panel(id).redraw(4);
+        });
+        runner().make(List.of(pageId));
+        assertEquals(2, drawn.size());
+        assertFalse(log.contains("STEPS"));
+    }
+
+    @Test
+    void aCrowdGetsFiguresWithoutBeingAskedFor() throws Exception {
+        String id = crowdedPanel();
+        store.update(data -> data.panel(id).figures = new ArrayList<>());
+        settings.poses = true;
+        runner().make(List.of(pageId));
+        assertEquals(List.of("POSES", "STEPS"), log.stream().filter(line -> line.equals("POSES") || line.equals("STEPS")).toList(), log.toString());
+        assertEquals(2, drawn.size());
+        assertTrue(store.load().panel(id).figuresSuggested);
+    }
+
+    @Test
+    void peopleWhoSitTogetherAreDrawnAtOnce() throws Exception {
+        String id = crowdedPanel();
+        store.update(data -> data.panel(id).place(data.characters.stream().map(character -> Poses.figure(character.id, Posture.SITTING, ComicFigure.Facing.FRONT,
+                300 + 200 * data.characters.indexOf(character), 300, 700, 1.75)).toList()));
+        runner().make(List.of(pageId));
+        assertEquals(1, drawn.size());
+        assertFalse(log.contains("STEPS"));
+        assertEquals(3, drawn.getFirst().references().size());
+        assertFalse(drawn.getFirst().prompt().contains("OpenPose"));
     }
 }
