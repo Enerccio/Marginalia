@@ -27,6 +27,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
 
@@ -197,6 +198,37 @@ public class ComicRunner {
         });
     }
 
+    /** Draws the backs of the outfits after their sheets, on the backend of the panels; an outfit without a sheet is left out. */
+    public void drawBacks(Collection<String> outfitIds) throws Exception {
+        if (drawing.references(null) < 1) {
+            throw new IllegalStateException(T.localized(BACK_NEEDS_REFERENCES));
+        }
+        List<Sheet> todo = new ArrayList<>();
+        store.load().characters.forEach(character -> character.outfits.stream().filter(outfit -> outfitIds.contains(outfit.id) && outfit.sheet != null)
+                .forEach(outfit -> todo.add(new Sheet(character, outfit))));
+        int all = todo.size();
+        String[] current = new String[1];
+        // one figure: as high as on a sheet, and as wide as it needs
+        int width = Math.max(64, settings.sheetWidth * 4 / 7 / 16 * 16);
+        draw(false, drawing.backend(null), () -> {
+            if (todo.isEmpty()) {
+                return null;
+            }
+            Sheet sheet = todo.removeFirst();
+            current[0] = sheet.outfit.id;
+            progress.doing(T.localized(DRAWING_THE_BACK).formatted(sheet.character.name, all - todo.size(), all));
+            return new Picture(ComicPrompts.back(sheet.character, sheet.outfit), List.of(FrontView.of(store.read(sheet.outfit.sheet))), width, settings.sheetHeight, newSeed());
+        }, (picture, error) -> {
+            if (picture == null) {
+                throw new IllegalStateException(error);
+            }
+            String uuid = store.store(picture);
+            store.update(data -> data.characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(current[0]))
+                    .forEach(outfit -> outfit.back = uuid));
+            progress.changed();
+        });
+    }
+
     // --- the pages ---
 
     /** Plans the pages that have no plan. */
@@ -222,7 +254,7 @@ public class ComicRunner {
                     ComicPage target = current.page(page.id);
                     // the author may have removed or planned it meanwhile
                     if (target != null && target.panels.isEmpty()) {
-                        apply(plan, current, target, ComicPrompts.asksForBodies(template));
+                        apply(plan, current, target, template);
                     }
                 });
             } catch (Exception e) {
@@ -240,7 +272,7 @@ public class ComicRunner {
         }
     }
 
-    static void apply(ComicAnswers.Plan plan, ComicData data, ComicPage page, boolean asksForBodies) {
+    static void apply(ComicAnswers.Plan plan, ComicData data, ComicPage page, String template) {
         if (plan.places() != null) {
             for (ComicAnswers.Place place : plan.places()) {
                 // a known place keeps its words: they are what makes the panels look alike
@@ -261,11 +293,14 @@ public class ComicRunner {
                         if (outfit != null) {
                             panel.outfits.put(character.id, outfit.id);
                         }
+                        if (Boolean.TRUE.equals(worn.fromBehind()) && ComicPrompts.asksForBacks(template)) {
+                            panel.fromBehind.add(character.id);
+                        }
                     }
                 }
             }
             panel.prompt = planned.prompt() == null ? "" : planned.prompt().strip();
-            panel.wantsFigures = asksForBodies && planned.bodies() != null && planned.bodies().needsFigures;
+            panel.wantsFigures = ComicPrompts.asksForBodies(template) && planned.bodies() != null && planned.bodies().needsFigures;
             // the model lists only the main one at times and orders others in the prompt
             panel.characters = new ArrayList<>(PanelOrder.seen(data, panel).stream().map(character -> character.name.strip()).toList());
             for (ComicCharacter character : PanelOrder.seen(data, panel)) {
@@ -447,7 +482,7 @@ public class ComicRunner {
 
     private List<byte[]> references(ComicData data, ComicPanel panel, List<String> uuids, byte[] soFar, int width, int height) throws Exception {
         List<byte[]> references = new ArrayList<>();
-        Set<String> sheets = data.characters.stream().flatMap(character -> character.outfits.stream()).map(outfit -> outfit.sheet).filter(Objects::nonNull)
+        Set<String> sheets = data.characters.stream().flatMap(character -> character.outfits.stream()).flatMap(outfit -> Stream.of(outfit.sheet, outfit.back).filter(Objects::nonNull))
                 .collect(Collectors.toSet());
         for (String uuid : uuids) {
             if (uuid.equals(SO_FAR)) {

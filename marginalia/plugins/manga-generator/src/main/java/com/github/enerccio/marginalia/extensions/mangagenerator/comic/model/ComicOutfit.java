@@ -15,6 +15,15 @@ public class ComicOutfit {
     public String clothes = "";
     /** The image resource of the character sheet in this outfit, null when there is none. */
     public String sheet;
+    /** The image resource of the character in this outfit from behind, null when there is none. */
+    public String back;
+    /** What only the back shows, in English for the image model: an emblem, a backpack. */
+    public String backLook = "";
+
+    /** Whether there is something to say or to show about the back. */
+    public boolean hasBack() {
+        return back != null || !backLook.isBlank();
+    }
 
     public String modelName() {
         return name.isBlank() ? USUAL : name.strip();

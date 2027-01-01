@@ -51,6 +51,7 @@ class PanelCard extends HorizontalLayout {
     private List<ImageBridge.Backend> shownBackends;
     private String shownDefault;
     private final HorizontalLayout outfits = new HorizontalLayout();
+    private final MultiSelectComboBox<ComicCharacter> fromBehind = new MultiSelectComboBox<>(T.localized(SEEN_FROM_BEHIND));
 
     PanelCard(ComicDialog window, ComicPanel panel, int number) {
         this.window = window;
@@ -139,6 +140,18 @@ class PanelCard extends HorizontalLayout {
         }));
         outfits.setWrap(true);
         showOutfits(panel);
+        fromBehind.setHelperText(T.localized(SEEN_FROM_BEHIND_HELP));
+        fromBehind.setItemLabelGenerator(character -> character.name.strip());
+        fromBehind.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                List<String> offered = fromBehind.getListDataView().getItems().map(character -> character.id).toList();
+                edit(p -> {
+                    // who is not offered now stays: a back view can come later
+                    p.fromBehind.removeAll(offered);
+                    e.getValue().forEach(character -> p.fromBehind.add(character.id));
+                });
+            }
+        });
         ComboBox<String> place = new ComboBox<>(T.localized(PLACE));
         place.setItems(Stream.concat(window.data().places.stream().map(each -> each.name), Stream.of(panel.place)).filter(name -> !name.isBlank()).distinct().toList());
         place.setClearButtonVisible(true);
@@ -171,7 +184,7 @@ class PanelCard extends HorizontalLayout {
             window.refresh();
         });
         addText.setThemeName("tertiary small");
-        VerticalLayout right = new VerticalLayout(prompt, who, outfits, texts, addText);
+        VerticalLayout right = new VerticalLayout(prompt, who, outfits, fromBehind, texts, addText);
         right.setPadding(false);
         right.setMinWidth("20em");
         add(left, right);
@@ -290,8 +303,17 @@ class PanelCard extends HorizontalLayout {
         backend.setVisible(shownBackends.size() > 1);
     }
 
+    /** Only for characters with something on the back: for the others the order says enough. */
+    private void showFromBehind(ComicPanel panel) {
+        List<ComicCharacter> backs = PanelOrder.seen(window.data(), panel).stream().filter(character -> panel.outfitOf(character).hasBack()).toList();
+        fromBehind.setItems(backs);
+        fromBehind.setValue(backs.stream().filter(panel::isFromBehind).toList());
+        fromBehind.setVisible(!backs.isEmpty());
+    }
+
     /** What changes while the work goes on. */
     void show(ComicPanel panel) {
+        showFromBehind(panel);
         showBackend(panel);
         ComicDialog.show(picture, panel.picture);
         state.setText(T.localized(switch (panel.work) {

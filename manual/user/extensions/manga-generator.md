@@ -224,6 +224,8 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
   one again, draw the others again too. An outfit without a sheet looks different in every panel, so you are asked before such a page is drawn.
   The panels are drawn after the first whole figure on the sheet, the front view. Name what only the other views show, such as a bag on the back, in the clothes. In a picture of your
   own, put the front view on the left, on a plain background.
+- **Draw the back** adds a view from behind to an outfit, for what the sheet does not show: an emblem on a jacket, a backpack, a braid. Write it into **On the back** first, in
+  English. The image model of the panels draws the back after the sheet; you can also upload one. See [Characters from behind](#characters-from-behind).
 - **Places** are added by the planning. Their words, with the light, go into every panel there.
 - **Read from right to left** puts the first panel of a pair on the right.
 
@@ -252,6 +254,22 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Poses | You place the characters as stick figures, and the panel is drawn after them. See [below](#poses). |
 | Check again | Asks the checking model once more. |
 | Previous picture | Goes back to the picture before. |
+
+#### Characters from behind
+
+An outfit can have a back view and a few words for what is **On the back**, on the tab **Characters and look**. They are used only in the panels that show the character from
+behind, and the sheet is used there too. The planning says for every panel who that is. To change it, choose the characters in **Seen from behind** on the panel; the
+choice is there when a character of the panel has something on the back. Then press **Draw again**.
+
+The words alone put the emblem on the back, but a different one in every panel. With the back view it stays the same one.
+
+Most outfits need none: a plain back comes out right from the sheet alone. When you draw the sheet again, draw the back again too.
+
+The back view is one more reference picture of the panel. The sheets and the stick figures come first, then the back views, then the last panel of the same place. When there
+is no room for it, as in a panel with three characters and a workflow that takes three pictures, only the words are used.
+
+Qwen Image Edit 2511 can mix up the clothes when a panel has two characters and a back view: the other one gets the shoes, for example. Choose
+[another model](#another-model-for-one-panel) for such a panel; MiniMax H3 and FLUX.3 klein keep them apart.
 
 #### Another model for one panel
 

@@ -279,6 +279,17 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String LORA_NEEDS_A_PLACEHOLDER = "The workflow of this backend has no {{lora}} in a LoRA loader";
     public static final String OUTFIT = "Outfit";
     public static final String OUTFIT_OF = "Outfit of %s";
+    public static final String BACK_VIEW = "Back view";
+    public static final String DRAW_THE_BACK = "Draw the back";
+    public static final String UPLOAD_A_BACK = "Upload a back view";
+    public static final String REMOVE_THE_BACK = "Remove the back view";
+    public static final String ON_THE_BACK = "On the back";
+    public static final String ON_THE_BACK_HELP = "What only the back shows, in English, such as an emblem or a backpack. Used in the panels that show the character from behind.";
+    public static final String DRAWING_THE_BACK = "Drawing the back of %s (%d of %d)";
+    public static final String SHEET_FIRST = "Draw or upload the sheet first: the back is drawn after it";
+    public static final String BACK_NEEDS_REFERENCES = "The image model of the panels takes no reference pictures. Upload a back view instead.";
+    public static final String SEEN_FROM_BEHIND = "Seen from behind";
+    public static final String SEEN_FROM_BEHIND_HELP = "They are drawn after their back views";
     public static final String USUAL_OUTFIT = "Usual";
     public static final String OUTFIT_EXAMPLE = "For example: evening dress";
     public static final String CLOTHES = "Clothes";
@@ -2355,6 +2366,94 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(OUTFIT_OF, "Outfit von %s");
         ko(OUTFIT_OF, "%s의 의상");
         it(OUTFIT_OF, "Abbigliamento di %s");
+
+        ja(BACK_VIEW, "後ろ姿");
+        zh(BACK_VIEW, "背面图");
+        fr(BACK_VIEW, "Vue de dos");
+        es(BACK_VIEW, "Vista de espaldas");
+        de(BACK_VIEW, "Rückansicht");
+        ko(BACK_VIEW, "뒷모습");
+        it(BACK_VIEW, "Vista da dietro");
+
+        ja(DRAW_THE_BACK, "後ろ姿を描く");
+        zh(DRAW_THE_BACK, "绘制背面");
+        fr(DRAW_THE_BACK, "Dessiner le dos");
+        es(DRAW_THE_BACK, "Dibujar la espalda");
+        de(DRAW_THE_BACK, "Rücken zeichnen");
+        ko(DRAW_THE_BACK, "뒷모습 그리기");
+        it(DRAW_THE_BACK, "Disegna la schiena");
+
+        ja(UPLOAD_A_BACK, "後ろ姿をアップロード");
+        zh(UPLOAD_A_BACK, "上传背面图");
+        fr(UPLOAD_A_BACK, "Envoyer une vue de dos");
+        es(UPLOAD_A_BACK, "Subir una vista de espaldas");
+        de(UPLOAD_A_BACK, "Rückansicht hochladen");
+        ko(UPLOAD_A_BACK, "뒷모습 업로드");
+        it(UPLOAD_A_BACK, "Carica una vista da dietro");
+
+        ja(REMOVE_THE_BACK, "後ろ姿を削除");
+        zh(REMOVE_THE_BACK, "移除背面图");
+        fr(REMOVE_THE_BACK, "Retirer la vue de dos");
+        es(REMOVE_THE_BACK, "Quitar la vista de espaldas");
+        de(REMOVE_THE_BACK, "Rückansicht entfernen");
+        ko(REMOVE_THE_BACK, "뒷모습 제거");
+        it(REMOVE_THE_BACK, "Rimuovi la vista da dietro");
+
+        ja(ON_THE_BACK, "背中にあるもの");
+        zh(ON_THE_BACK, "背后的东西");
+        fr(ON_THE_BACK, "Dans le dos");
+        es(ON_THE_BACK, "En la espalda");
+        de(ON_THE_BACK, "Auf dem Rücken");
+        ko(ON_THE_BACK, "등에 있는 것");
+        it(ON_THE_BACK, "Sulla schiena");
+
+        ja(ON_THE_BACK_HELP, "背中だけに見えるものを英語で書きます。例: 紋章、リュック。キャラクターを後ろから見せるコマで使います。");
+        zh(ON_THE_BACK_HELP, "只有背面才能看到的东西，用英文书写，例如徽章或背包。用于从背后展示角色的分格。");
+        fr(ON_THE_BACK_HELP, "Ce que seul le dos montre, en anglais, par exemple un emblème ou un sac à dos. Utilisé dans les cases qui montrent le personnage de dos.");
+        es(ON_THE_BACK_HELP, "Lo que solo se ve por detrás, en inglés, por ejemplo un emblema o una mochila. Se usa en las viñetas que muestran al personaje de espaldas.");
+        de(ON_THE_BACK_HELP, "Was nur der Rücken zeigt, auf Englisch, zum Beispiel ein Emblem oder ein Rucksack. Wird in den Panels verwendet, die die Figur von hinten zeigen.");
+        ko(ON_THE_BACK_HELP, "뒤에서만 보이는 것을 영어로 적습니다. 예: 문장, 배낭. 캐릭터를 뒤에서 보여 주는 칸에 쓰입니다.");
+        it(ON_THE_BACK_HELP, "Ciò che si vede solo da dietro, in inglese, per esempio un emblema o uno zaino. Usato nelle vignette che mostrano il personaggio di spalle.");
+
+        ja(DRAWING_THE_BACK, "%sの後ろ姿を描いています (%d/%d)");
+        zh(DRAWING_THE_BACK, "正在绘制 %s 的背面（%d/%d）");
+        fr(DRAWING_THE_BACK, "Dessin du dos de %s (%d sur %d)");
+        es(DRAWING_THE_BACK, "Dibujando la espalda de %s (%d de %d)");
+        de(DRAWING_THE_BACK, "Der Rücken von %s wird gezeichnet (%d von %d)");
+        ko(DRAWING_THE_BACK, "%s의 뒷모습을 그리는 중 (%d/%d)");
+        it(DRAWING_THE_BACK, "Disegno della schiena di %s (%d di %d)");
+
+        ja(SHEET_FIRST, "先に設定画を描くかアップロードしてください。後ろ姿はそれをもとに描かれます");
+        zh(SHEET_FIRST, "请先绘制或上传设定图：背面会依照它绘制");
+        fr(SHEET_FIRST, "Dessinez ou envoyez d’abord la planche : le dos est dessiné d’après elle");
+        es(SHEET_FIRST, "Dibuja o sube primero la hoja: la espalda se dibuja a partir de ella");
+        de(SHEET_FIRST, "Zuerst den Bogen zeichnen oder hochladen: Der Rücken wird nach ihm gezeichnet");
+        ko(SHEET_FIRST, "먼저 설정화를 그리거나 업로드하세요. 뒷모습은 그것을 바탕으로 그립니다");
+        it(SHEET_FIRST, "Disegna o carica prima la scheda: la schiena viene disegnata in base a essa");
+
+        ja(BACK_NEEDS_REFERENCES, "コマの画像モデルは参照画像を受け取りません。代わりに後ろ姿をアップロードしてください。");
+        zh(BACK_NEEDS_REFERENCES, "分格的图像模型不接受参考图。请改为上传背面图。");
+        fr(BACK_NEEDS_REFERENCES, "Le modèle d’image des cases n’accepte pas d’images de référence. Envoyez plutôt une vue de dos.");
+        es(BACK_NEEDS_REFERENCES, "El modelo de imagen de las viñetas no admite imágenes de referencia. Sube una vista de espaldas.");
+        de(BACK_NEEDS_REFERENCES, "Das Bildmodell der Panels nimmt keine Referenzbilder. Lade stattdessen eine Rückansicht hoch.");
+        ko(BACK_NEEDS_REFERENCES, "칸의 이미지 모델은 참조 그림을 받지 않습니다. 대신 뒷모습을 업로드하세요.");
+        it(BACK_NEEDS_REFERENCES, "Il modello di immagini delle vignette non accetta immagini di riferimento. Carica invece una vista da dietro.");
+
+        ja(SEEN_FROM_BEHIND, "後ろから見えるキャラクター");
+        zh(SEEN_FROM_BEHIND, "从背后看到的角色");
+        fr(SEEN_FROM_BEHIND, "Vus de dos");
+        es(SEEN_FROM_BEHIND, "Vistos de espaldas");
+        de(SEEN_FROM_BEHIND, "Von hinten zu sehen");
+        ko(SEEN_FROM_BEHIND, "뒤에서 보이는 캐릭터");
+        it(SEEN_FROM_BEHIND, "Visti da dietro");
+
+        ja(SEEN_FROM_BEHIND_HELP, "後ろ姿をもとに描かれます");
+        zh(SEEN_FROM_BEHIND_HELP, "依照背面图绘制");
+        fr(SEEN_FROM_BEHIND_HELP, "Ils sont dessinés d’après leur vue de dos");
+        es(SEEN_FROM_BEHIND_HELP, "Se dibujan según su vista de espaldas");
+        de(SEEN_FROM_BEHIND_HELP, "Sie werden nach ihrer Rückansicht gezeichnet");
+        ko(SEEN_FROM_BEHIND_HELP, "뒷모습을 바탕으로 그립니다");
+        it(SEEN_FROM_BEHIND_HELP, "Sono disegnati in base alla vista da dietro");
 
         ja(USUAL_OUTFIT, "いつもの");
         zh(USUAL_OUTFIT, "日常");

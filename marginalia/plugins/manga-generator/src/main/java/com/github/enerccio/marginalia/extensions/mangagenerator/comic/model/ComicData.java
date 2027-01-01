@@ -57,7 +57,10 @@ public class ComicData {
     /** The uuids of the pictures the pages and the sheets name. */
     public Set<String> pictures() {
         Set<String> pictures = new HashSet<>();
-        characters.forEach(character -> character.outfits.forEach(outfit -> pictures.add(outfit.sheet)));
+        characters.forEach(character -> character.outfits.forEach(outfit -> {
+            pictures.add(outfit.sheet);
+            pictures.add(outfit.back);
+        }));
         pages.stream().flatMap(page -> page.panels.stream()).flatMap(panel -> Stream.of(panel.picture, panel.previous, panel.best == null ? null : panel.best.picture, panel.mask).filter(Objects::nonNull))
                 .forEach(pictures::add);
         pictures.remove(null);

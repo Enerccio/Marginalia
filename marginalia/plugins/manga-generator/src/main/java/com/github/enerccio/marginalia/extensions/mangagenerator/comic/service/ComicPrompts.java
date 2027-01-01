@@ -31,6 +31,8 @@ public final class ComicPrompts {
 
             Outfits: some characters have several. Give for each character of each panel the name of the outfit the story calls for at that moment, exactly as in the list. A character keeps an outfit until the script changes it, also from page to page. When no outfit of the list fits, take the nearest one and describe the clothes in the prompt.
 
+            From behind: say for each character of each panel whether the panel shows them from behind, as "fromBehind": true when the back and the back of the head are seen and not the face, false for everybody else, also in profile. Say it in the prompt too.
+
             Places: give every place a short name and describe it once, with its light and the time of day. Use the names of the places that are known already when it is the same place. When the light changes, it is another place with another name. Name only what is there to be seen, in the places and in the prompts: the image model draws everything that is named, also what is over or missing. Write "clear evening sky, wet ground" instead of "clear sky after rain".
 
             Rules:
@@ -67,6 +69,11 @@ public final class ComicPrompts {
     /** Whether the prompt explains {@link ComicAnswers.Bodies}: the model does not see the form of its answer, without an explanation its choice means nothing. */
     public static boolean asksForBodies(String planPrompt) {
         return planPrompt.contains(ComicAnswers.Bodies.BOTH_HANDS.name());
+    }
+
+    /** Whether the prompt explains {@link ComicAnswers.Worn#fromBehind()}. */
+    public static boolean asksForBacks(String planPrompt) {
+        return planPrompt.contains("fromBehind");
     }
 
     private static final String BUBBLES = """
@@ -150,6 +157,13 @@ public final class ComicPrompts {
                         .append(outfit.clothes.isBlank() ? ". " : ": " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". ");
             }
         }
+        for (ComicCharacter character : sheets) {
+            ComicOutfit outfit = panel.outfitOf(character);
+            if (panel.isFromBehind(character) && !outfit.backLook.isBlank()) {
+                pictures.append("In this panel ").append(character.name.strip()).append(" is seen from behind; on the back: ")
+                        .append(outfit.backLook.strip().replaceAll("[.\\s]+$", "")).append(". ");
+            }
+        }
         pictures.append(sheets.isEmpty() ? "The picture is the drawn panel." : "The last picture is the drawn panel.");
         ComicPlace place = data.place(panel.place);
         String order = panel.prompt.strip() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip());
@@ -200,6 +214,15 @@ public final class ComicPrompts {
                 + (character.look.isBlank() ? "" : " (" + character.look.strip().replaceAll("[.\\s]+$", "") + ")") + ", shown twice side by side: full body front view "
                 + "on the left, full body side view on the right, arms relaxed, feet visible. The background is one solid white area without any pattern. Keep the face, the "
                 + "hair, the age and the build of image 1. Replace all clothes and the shoes of image 1; the person now wears: " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". No text.";
+    }
+
+    /** The back of a character, drawn after the front view of the sheet. */
+    public static String back(ComicCharacter character, ComicOutfit outfit) {
+        String look = character.lookIn(outfit);
+        return "Show the same person as in image 1 from behind: full body back view, standing upright, arms relaxed, the head faces straight away from the viewer so that only the "
+                + "back of the head is seen, feet visible, on a plain white background. The same hair, the same build and exactly the same clothes in the same drawing style"
+                + (look.isEmpty() ? "" : ": " + look) + "."
+                + (outfit.backLook.isBlank() ? "" : " On the back: " + outfit.backLook.strip().replaceAll("[.\\s]+$", "") + ".") + " Only one person, no text.";
     }
 
     public static String sheet(String prompt, ComicCharacter character, ComicOutfit outfit) {

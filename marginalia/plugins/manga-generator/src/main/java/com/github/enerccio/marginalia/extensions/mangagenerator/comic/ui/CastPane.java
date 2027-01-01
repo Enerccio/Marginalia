@@ -41,6 +41,8 @@ class CastPane extends VerticalLayout {
     private final Button sheets;
     private final List<Button> drawButtons = new ArrayList<>();
     private final Map<String, Image> pictures = new HashMap<>();
+    private final Map<String, Image> backs = new HashMap<>();
+    private final Map<String, Button> removeBacks = new HashMap<>();
     private String shown;
 
     CastPane(ComicDialog window) {
@@ -96,6 +98,8 @@ class CastPane extends VerticalLayout {
             shown = now;
             drawButtons.clear();
             pictures.clear();
+            backs.clear();
+            removeBacks.clear();
             characters.removeAll();
             data.characters.forEach(character -> characters.add(card(character)));
             places.removeAll();
@@ -103,7 +107,11 @@ class CastPane extends VerticalLayout {
                 places.add(row(data.places.get(i), i));
             }
         }
-        data.characters.forEach(character -> character.outfits.forEach(outfit -> ComicDialog.show(pictures.get(outfit.id), outfit.sheet)));
+        data.characters.forEach(character -> character.outfits.forEach(outfit -> {
+            ComicDialog.show(pictures.get(outfit.id), outfit.sheet);
+            ComicDialog.show(backs.get(outfit.id), outfit.back);
+            removeBacks.get(outfit.id).setVisible(outfit.back != null);
+        }));
         String own = data.style == null ? "" : data.style;
         if (!own.equals(style.getValue())) {
             style.setValue(own);
@@ -159,23 +167,19 @@ class CastPane extends VerticalLayout {
         Button draw = new Button(T.localized(DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> drawSheets(List.of(id)));
         draw.setThemeName("small");
         drawButtons.add(draw);
-        Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
-            try {
-                String uuid = window.store().store(bytes);
-                editOutfit(id, each -> each.sheet = uuid);
-                window.refresh();
-            } catch (Exception e) {
-                window.failed(e);
-            }
-        }));
-        upload.setAcceptedMimeTypes("image/png", "image/jpeg", "image/webp");
-        upload.setMaxFileSize(ResourceService.MAX_IMAGE_BYTES);
-        upload.setDropAllowed(false);
-        Button choose = new Button(T.localized(UPLOAD_A_SHEET), Solid.UPLOAD.create());
-        choose.setThemeName("tertiary small");
-        upload.setUploadButton(choose);
-        upload.addAllFinishedListener(e -> upload.clearFileList());
-        VerticalLayout left = new VerticalLayout(picture, new HorizontalLayout(draw, upload));
+        Image back = ComicDialog.picture(outfit.back, T.localized(BACK_VIEW));
+        backs.put(id, back);
+        Button drawBack = new Button(T.localized(DRAW_THE_BACK), Solid.PAINTBRUSH.create(), e -> drawBack(id));
+        drawBack.setThemeName("small");
+        drawButtons.add(drawBack);
+        Button removeBack = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
+            editOutfit(id, each -> each.back = null);
+            window.refresh();
+        });
+        removeBacks.put(id, removeBack);
+        HorizontalLayout backButtons = new HorizontalLayout(drawBack, upload(UPLOAD_A_BACK, uuid -> editOutfit(id, each -> each.back = uuid)), removeBack);
+        backButtons.setWrap(true);
+        VerticalLayout left = new VerticalLayout(picture, new HorizontalLayout(draw, upload(UPLOAD_A_SHEET, uuid -> editOutfit(id, each -> each.sheet = uuid))), back, backButtons);
         left.setPadding(false);
         left.setWidth("20em");
 
@@ -188,7 +192,16 @@ class CastPane extends VerticalLayout {
         clothes.setHelperText(T.localized(CLOTHES_HELP));
         clothes.setValue(outfit.clothes);
         clothes.addValueChangeListener(e -> editOutfit(id, each -> each.clothes = e.getValue().strip()));
-        VerticalLayout right = new VerticalLayout(name, clothes);
+        TextField onTheBack = new TextField(T.localized(ON_THE_BACK));
+        onTheBack.setWidthFull();
+        onTheBack.setHelperText(T.localized(ON_THE_BACK_HELP));
+        onTheBack.setValue(outfit.backLook);
+        onTheBack.addValueChangeListener(e -> {
+            editOutfit(id, each -> each.backLook = e.getValue().strip());
+            // the panels offer the characters with something on the back
+            window.refresh();
+        });
+        VerticalLayout right = new VerticalLayout(name, clothes, onTheBack);
         if (!usual) {
             Button remove = new Button(T.localized(DELETE_THE_OUTFIT), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_OUTFIT_QUESTION), () -> {
                 window.change(data -> data.characters.forEach(each -> each.outfits.removeIf(one -> one.id.equals(id))));
@@ -205,6 +218,33 @@ class CastPane extends VerticalLayout {
         row.setWrap(true);
         row.setFlexGrow(1, right);
         return row;
+    }
+
+    private Upload upload(String label, Consumer<String> uploaded) {
+        Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
+            try {
+                uploaded.accept(window.store().store(bytes));
+                window.refresh();
+            } catch (Exception e) {
+                window.failed(e);
+            }
+        }));
+        upload.setAcceptedMimeTypes("image/png", "image/jpeg", "image/webp");
+        upload.setMaxFileSize(ResourceService.MAX_IMAGE_BYTES);
+        upload.setDropAllowed(false);
+        Button choose = new Button(T.localized(label), Solid.UPLOAD.create());
+        choose.setThemeName("tertiary small");
+        upload.setUploadButton(choose);
+        upload.addAllFinishedListener(e -> upload.clearFileList());
+        return upload;
+    }
+
+    private void drawBack(String id) {
+        if (window.data().characters.stream().flatMap(character -> character.outfits.stream()).noneMatch(outfit -> outfit.id.equals(id) && outfit.sheet != null)) {
+            Notification.warning(T.localized(SHEET_FIRST));
+            return;
+        }
+        window.start((runner, _) -> runner.drawBacks(List.of(id)), false);
     }
 
     private void editOutfit(String id, Consumer<ComicOutfit> edit) {

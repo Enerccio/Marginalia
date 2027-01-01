@@ -42,6 +42,7 @@ public final class PanelOrder {
     public static Order draw(ComicData data, ComicPage page, ComicPanel panel, String style, int maxReferences) {
         List<String> references = new ArrayList<>();
         String text = withoutNames(data, panel, references, maxReferences);
+        int sheets = references.size();
         if (!references.isEmpty()) {
             // the model likes to draw a person of a reference twice
             text += " Each of them appears only once in the picture: "
@@ -51,6 +52,7 @@ public final class PanelOrder {
         if (!figures.isEmpty() && references.size() < maxReferences) {
             text += poses(data, panel, figures, references);
         }
+        text += backs(data, panel, references, sheets, maxReferences);
         ComicPlace place = data.place(panel.place);
         if (place != null && !place.look.isBlank()) {
             text += "\nThe place: " + sentence(place.look);
@@ -125,6 +127,7 @@ public final class PanelOrder {
         only.place = panel.place;
         only.backend = panel.backend;
         only.outfits = panel.outfits;
+        only.fromBehind = panel.fromBehind;
         only.characters = people.stream().map(character -> character.name).toList();
         only.prompt = order;
         only.figures = panel.figures;
@@ -164,7 +167,7 @@ public final class PanelOrder {
     private static String poses(ComicData data, ComicPanel panel, List<ComicFigure> figures, List<String> references) {
         List<ComicCharacter> seen = seen(data, panel);
         // the sheets are in the order of the characters; one without a sheet has no number
-        List<String> numbered = seen.stream().filter(character -> character.anySheet() != null).limit(references.size()).map(character -> character.id).toList();
+        List<String> numbered = numbered(seen, references.size());
         List<String> who = figures.stream().map(figure -> numbered.contains(figure.character) ? "the person from image " + (numbered.indexOf(figure.character) + 1) : "the other person").toList();
         references.add(POSE);
         String text = " Image " + references.size() + " is an OpenPose skeleton of this picture: draw " + (figures.size() == 1 ? who.getFirst() : "every person")
@@ -175,6 +178,29 @@ public final class PanelOrder {
             text += " The skeletons from left to right are " + String.join(", ", who) + ".";
         }
         return text;
+    }
+
+    /** The ids of the characters with a sheet, in the order of the numbers of the sheets. */
+    private static List<String> numbered(List<ComicCharacter> seen, int sheets) {
+        return seen.stream().filter(character -> character.anySheet() != null).limit(sheets).map(character -> character.id).toList();
+    }
+
+    /** Adds the back views of those who are seen from behind, while there is room. The sheet stays a reference: with the back alone the model misses more of the order. */
+    private static String backs(ComicData data, ComicPanel panel, List<String> references, int sheets, int maxReferences) {
+        List<ComicCharacter> seen = seen(data, panel);
+        List<String> numbered = numbered(seen, sheets);
+        StringBuilder text = new StringBuilder();
+        for (ComicCharacter character : seen) {
+            String back = panel.outfitOf(character).back;
+            if (back == null || !panel.isFromBehind(character) || references.size() >= maxReferences) {
+                continue;
+            }
+            references.add(back);
+            int number = numbered.indexOf(character.id) + 1;
+            text.append(" Image ").append(references.size()).append(" shows ").append(number > 0 ? "the person from image " + number : "the person who is seen from the back")
+                    .append(" from behind: draw the back of the head, the hair and the back of the clothes like there, but in the pose of this picture.");
+        }
+        return text.toString();
     }
 
     /** Who is in the picture: the characters of the panel, and those its prompt names in square brackets, for whom the image model needs the sheet too. */
@@ -206,6 +232,7 @@ public final class PanelOrder {
         List<ComicCharacter> seen = seen(data, panel);
         ComicPanel fix = new ComicPanel();
         fix.outfits = panel.outfits;
+        fix.fromBehind = panel.fromBehind;
         fix.prompt = panel.change == null ? "" : panel.change;
         // only the character the change is about, and no sheet when there are others in the picture: the model draws the person of the sheet over them
         fix.characters = seen.stream().map(character -> character.name).filter(name -> namePattern(name).matcher(fix.prompt).find()).toList();
@@ -272,6 +299,9 @@ public final class PanelOrder {
         for (ComicCharacter character : seen(data, panel)) {
             ComicOutfit outfit = panel.outfitOf(character);
             String look = character.lookIn(outfit);
+            if (panel.isFromBehind(character) && !outfit.backLook.isBlank()) {
+                look += (look.isEmpty() ? "" : "; ") + "on the back: " + outfit.backLook.strip().replaceAll("[.\\s]+$", "");
+            }
             String person = "the person";
             // without a sheet of the outfit another one still gives the face
             String sheet = outfit.sheet == null ? character.anySheet() : outfit.sheet;

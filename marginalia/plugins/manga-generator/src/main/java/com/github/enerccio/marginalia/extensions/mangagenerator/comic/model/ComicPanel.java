@@ -16,6 +16,8 @@ public class ComicPanel {
     public List<String> characters = new ArrayList<>();
     /** What they wear: the id of the character with the id of the outfit; the usual one without an entry. */
     public Map<String, String> outfits = new HashMap<>();
+    /** The ids of the characters who are seen from behind: their back views are references too. */
+    public List<String> fromBehind = new ArrayList<>();
     /** What is seen, with the names of the characters in square brackets. */
     public String prompt = "";
     public List<PanelText> texts = new ArrayList<>();
@@ -55,6 +57,10 @@ public class ComicPanel {
     public ComicOutfit outfitOf(ComicCharacter character) {
         String id = outfits.get(character.id);
         return character.outfits.stream().filter(outfit -> outfit.id.equals(id)).findFirst().orElseGet(character::usual);
+    }
+
+    public boolean isFromBehind(ComicCharacter character) {
+        return fromBehind.contains(character.id);
     }
 
     /** The author wrote another order: the figures the model made for the old one no longer fit. */

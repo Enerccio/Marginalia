@@ -48,10 +48,11 @@ public final class ComicAnswers {
         }
     }
 
-    @JsonPropertyOrder({"name", "outfit"})
+    @JsonPropertyOrder({"name", "outfit", "fromBehind"})
     @LLMSchema(description = "A character in a panel")
     public record Worn(@LLMField(description = "The name as in the list", minLength = 1) String name,
-                       @LLMField(description = "The name of the outfit as in the list; empty when the list has none for this character") String outfit) {
+                       @LLMField(description = "The name of the outfit as in the list; empty when the list has none for this character") String outfit,
+                       @LLMField(description = "true when this panel shows the character from behind: the back and the back of the head, not the face") Boolean fromBehind) {
     }
 
     @JsonPropertyOrder({"kind", "speaker", "text"})

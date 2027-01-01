@@ -216,6 +216,35 @@ class ComicLogicTest {
     }
 
     @Test
+    void whoIsSeenFromBehindIsDrawnAfterTheBackViewWhenThereIsRoom() {
+        ComicData data = cast();
+        ComicCharacter ann = data.characters.getFirst();
+        ann.look = "a tall girl";
+        ann.usual().back = "back-ann";
+        ann.usual().backLook = "a green backpack.";
+        ComicPanel panel = panel("", null, "[Ann] walks away.", "Ann");
+        ComicPage page = page(data, "m", panel);
+        assertEquals(List.of("sheet-ann"), PanelOrder.draw(data, page, panel, "S", 3).references());
+        assertFalse(PanelOrder.draw(data, page, panel, "S", 3).prompt().contains("backpack"));
+        panel.fromBehind.add(ann.id);
+        PanelOrder.Order order = PanelOrder.draw(data, page, panel, "S", 3);
+        assertEquals(List.of("sheet-ann", "back-ann"), order.references());
+        assertEquals("The person from image 1 (a tall girl; on the back: a green backpack) walks away." + once("one person from image 1")
+                + " Image 2 shows the person from image 1 from behind: draw the back of the head, the hair and the back of the clothes like there, but in the pose of this picture.\nS", order.prompt());
+        // no room for it: the words are left
+        order = PanelOrder.draw(data, page, panel, "S", 1);
+        assertEquals(List.of("sheet-ann"), order.references());
+        assertTrue(order.prompt().contains("a green backpack"));
+        // the steps of a panel keep it
+        assertTrue(PanelOrder.only(panel, List.of(ann), "[Ann] walks.").isFromBehind(ann));
+        // without a sheet the back still is one
+        ann.usual().sheet = null;
+        order = PanelOrder.draw(data, page, panel, "S", 3);
+        assertEquals(List.of("back-ann"), order.references());
+        assertTrue(order.prompt().contains("Image 1 shows the person who is seen from the back from behind"), order.prompt());
+    }
+
+    @Test
     void aPartOfANameTwoCharactersHaveIsNobody() {
         ComicData data = cast();
         data.characters.add(character("Ann Smith", "", null));

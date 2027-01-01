@@ -96,7 +96,7 @@ class ComicRunnerTest {
     };
 
     private static ComicAnswers.Panel planned(String place, String prompt, String text) {
-        return new ComicAnswers.Panel(place, List.of(new ComicAnswers.Worn("[ann]", outfit), new ComicAnswers.Worn("Nobody", "")), prompt, prompt.contains("both hands") ? ComicAnswers.Bodies.BOTH_HANDS : ComicAnswers.Bodies.ORDINARY, text == null ? null : List.of(new ComicAnswers.Text(TextKind.SPEECH, "Ann", text)));
+        return new ComicAnswers.Panel(place, List.of(new ComicAnswers.Worn("[ann]", outfit, prompt.contains("turns")), new ComicAnswers.Worn("Nobody", "", true)), prompt, prompt.contains("both hands") ? ComicAnswers.Bodies.BOTH_HANDS : ComicAnswers.Bodies.ORDINARY, text == null ? null : List.of(new ComicAnswers.Text(TextKind.SPEECH, "Ann", text)));
     }
 
     private final ComicRunner.Drawing drawing = new ComicRunner.Drawing() {
@@ -152,6 +152,39 @@ class ComicRunnerTest {
         runner().make(List.of(pageId));
         assertEquals(List.of("usual", "usual", "many"), drawnOn);
         assertTrue(panels().stream().allMatch(panel -> panel.picture != null));
+    }
+
+    @Test
+    void theBackIsDrawnAfterTheSheetAndUsedWhereItIsSeen() throws Exception {
+        eyes = false;
+        String id = store.load().characters.getFirst().usual().id;
+        store.update(data -> data.characters.getFirst().usual().backLook = "a white crane.");
+        runner().drawBacks(List.of(id, "unknown"));
+        assertEquals(List.of("draw [sheet]"), log);
+        assertEquals(List.of(768, 1152), List.of(drawn.getFirst().width(), drawn.getFirst().height()));
+        assertTrue(drawn.getFirst().prompt().contains("from behind") && drawn.getFirst().prompt().contains("On the back: a white crane."), drawn.getFirst().prompt());
+        String back = store.load().characters.getFirst().usual().back;
+        assertEquals("sheet", store.load().characters.getFirst().usual().sheet);
+        assertTrue(store.load().pictures().contains(back));
+        log.clear();
+        drawn.clear();
+        runner().make(List.of(pageId));
+        // the plan says that the second panel shows her from behind
+        assertEquals(List.of("PLAN", "draw [sheet]", "draw [sheet, pic1, pic1]", "draw [sheet, pic2]"), log);
+        assertFalse(drawn.getFirst().prompt().contains("crane"));
+        assertTrue(drawn.get(1).prompt().contains("on the back: a white crane"), drawn.get(1).prompt());
+        assertTrue(ComicPrompts.check(ComicPrompts.CHECK, store.load().characters, store.load(), panels().get(1)).contains("Ann is seen from behind; on the back: a white crane. "));
+        assertFalse(ComicPrompts.check(ComicPrompts.CHECK, store.load().characters, store.load(), panels().getFirst()).contains("crane"));
+        // a plan that was not asked for it means nothing by it
+        settings.planPrompt = "Plan the page: {{script}}";
+        store.update(data -> data.page(pageId).panels.clear());
+        runner().plan(List.of(pageId));
+        assertTrue(panels().stream().allMatch(panel -> panel.fromBehind.isEmpty()));
+        // without a sheet there is nothing to draw it after
+        store.update(data -> data.characters.getFirst().usual().sheet = null);
+        drawn.clear();
+        runner().drawBacks(List.of(id));
+        assertEquals(List.of(), drawn);
     }
 
     @BeforeEach

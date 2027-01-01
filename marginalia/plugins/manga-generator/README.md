@@ -89,6 +89,10 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   keeps the outfit of each character by its id. The model of the planning chooses it by name; when it names none, the character keeps what they wore last
   (`PanelOrder.wornLast`). A further outfit's sheet is an edit of a sheet the character has. The panel's model gets only the first whole figure of a sheet
   (`FrontView`): it draws everybody it sees, so all the views would put the same person into the panel twice. The checking model gets the whole sheet.
+- An outfit can have a back view (`ComicOutfit.back`, drawn by `ComicRunner.drawBacks` after the front view of the sheet) and words for it (`backLook`). They go only into the
+  panels whose `ComicPanel.fromBehind` names the character; the planning fills it (`Worn.fromBehind`, when its prompt explains it). In `PanelOrder.draw` the back views come
+  after the sheets and the figures and before the panel of the same place, and the sheet stays a reference: with the back view alone the model misses more of the order. Without
+  room, and in the steps of a panel, only the words are used.
 - `service/ComicRunner`: the work, on a thread of its own, in batches of one kind (plans, drawings, checks, bubbles), stored after each
   step. It knows only its interfaces `Models`, `Drawing` and `Store`, so `ComicRunnerTest` runs it without a server. A wrong detail is an
   edit of the picture, once; anything else is drawn again with a new seed, until the rounds are used up. The try with the
