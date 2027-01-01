@@ -95,7 +95,8 @@ the queue, who has the card, the start of the server), and **Abort** stops the w
 made, the image is made again. Marginalia never tells the gate to stop the server.
 
 The gate answers `POST /_gpu/start` and `GET /_gpu/status` (`state`: `off`, `queued`, `switching`, `on` or `restoring`; `ready`: `true` when
-ComfyUI can be used; optional `position`, `holder` and `error`). The **Origin header for the gate** is sent as the header of that name, for a gate that checks it.
+ComfyUI can be used; optional `position`, `holder` and `error`). When the state is `off` with an `error` about a lost
+connection, the start is asked for again for about a minute; any other error is shown. The **Origin header for the gate** is sent as the header of that name, for a gate that checks it.
 A backend with a gate takes no GPU lock.
 
 ## Choosing a LoRA

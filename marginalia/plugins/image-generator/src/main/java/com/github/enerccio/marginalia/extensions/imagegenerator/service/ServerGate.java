@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * A gate in front of a ComfyUI that shares its GPU: it takes the card and starts the server when it is asked to ({@code POST /_gpu/start}, answered at
@@ -22,6 +23,9 @@ public class ServerGate {
     private static final int LIMIT_MINUTES = 120;
 
     private final String address;
+    /** How often a start is asked for again after the connection behind the gate was lost: with two polls in between about a minute. */
+    private static final int LOST_TRIES = 15;
+
     private final String origin;
     private final boolean local;
     private final long pollMillis;
@@ -54,6 +58,7 @@ public class ServerGate {
     public void ensure(ImageBackend.Cancel cancel) throws BackendException {
         long deadline = System.nanoTime() + LIMIT_MINUTES * 60_000_000_000L;
         boolean asked = false;
+        int lost = 0;
         while (true) {
             Status status = status();
             if (status.usable()) {
@@ -61,7 +66,17 @@ public class ServerGate {
                 return;
             }
             if ("off".equals(status.state())) {
-                if (asked && status.error() != null) {
+                // whoever shares out the card was started again and has forgotten the request: it is made again for a while
+                boolean again = asked && status.error() != null && status.error().toLowerCase(Locale.ROOT).contains("connection") && lost++ < LOST_TRIES;
+                if (again) {
+                    ImageGeneratorLogs.info("The start of the image server is asked for again: {}", status.error());
+                    cancel.waiting(status);
+                    pause();
+                    if (cancel.isCancelled()) {
+                        throw new BackendException("Cancelled");
+                    }
+                }
+                if (!again && asked && status.error() != null) {
                     throw new BackendException("The image server could not be started: " + status.error());
                 }
                 // 409: it still gives the card back

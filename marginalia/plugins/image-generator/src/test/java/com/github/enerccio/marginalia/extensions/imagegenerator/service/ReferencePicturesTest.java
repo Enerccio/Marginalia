@@ -242,6 +242,25 @@ class ReferencePicturesTest {
     }
 
     @Test
+    void aStartIsAskedForAgainWhenTheGateLostItsConnection() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            String lost = "\"error\": \"the connection to the arbiter was lost\"";
+            server.on("/_gpu/status", exchange -> FakeServer.reply(exchange, 200, "application/json", (server.count("/_gpu/start") > 2
+                    ? "{\"state\": \"on\", \"ready\": true}" : "{\"state\": \"off\", \"ready\": false, " + lost + "}").getBytes()));
+            server.json("/_gpu/start", 200, "{}");
+            new ServerGate(server.url(), "", true, 5).ensure(() -> false);
+            assertEquals(3, server.count("/_gpu/start"));
+        }
+        // not for ever
+        try (FakeServer server = new FakeServer()) {
+            String lost = "\"error\": \"the connection to the arbiter was lost\"";
+            server.json("/_gpu/start", 200, "{}");
+            server.json("/_gpu/status", 200, "{\"state\": \"off\", \"ready\": false, " + lost + "}");
+            assertThrows(BackendException.class, () -> new ServerGate(server.url(), "", true, 5).ensure(() -> false));
+        }
+    }
+
+    @Test
     void aBatchTakesTheGpuOnceAndGoesOnAfterAFailedImage() throws Exception {
         List<String> events = new ArrayList<>();
         Iterator<ImageRequest> images = List.of(request(0), request(1), request(0)).iterator();
