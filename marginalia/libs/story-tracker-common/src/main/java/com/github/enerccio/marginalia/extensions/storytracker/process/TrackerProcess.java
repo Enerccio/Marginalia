@@ -18,6 +18,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -48,6 +49,7 @@ public abstract class TrackerProcess<S extends TrackerProgress> {
     private final TrackerStore<S> store;
     private final TrackerCheckpoints checkpoints;
     private final Map<String, Object> locks = new ConcurrentHashMap<>();
+    private final RecentStates recent = new RecentStates();
 
     /** @param source the name of the tracker, the start of the names of its checkpoint files */
     protected TrackerProcess(TrackerStore<S> store, String source) {
@@ -109,6 +111,7 @@ public abstract class TrackerProcess<S extends TrackerProgress> {
             if (report.processed() > 0 || report.rewound() > 0) {
                 store.save(manuscript, state);
                 if (report.processed() > 0) {
+                    remember(manuscript, before);
                     partsRead(manuscript, state, before);
                 }
                 store.changed(manuscript);
@@ -133,6 +136,124 @@ public abstract class TrackerProcess<S extends TrackerProgress> {
             }
             return dropped;
         }
+    }
+
+    // --- a part that is generated again ---
+
+    /**
+     * A generation starts that replaces the part: everything the tracker did since it read the part is undone before the prompt is
+     * built, so the model does not see what was read from the text it replaces. While nothing else changed the state since, it is the
+     * state from before the part was read (the values, the tidy, the log); else what was read from the part and the later ones is taken
+     * back and the author's changes stay. {@link #putBack} brings it back when the generation leaves the old text.
+     *
+     * @return whether something was undone
+     */
+    public boolean undoReplaced(Manuscript manuscript, String partUuid) throws Exception {
+        synchronized (lockOf(manuscript)) {
+            String book = manuscript.getUuid();
+            recent.takeUndone(book);
+            S state = store.load(manuscript);
+            List<Part> branch = branch(manuscript);
+            int from = BranchProcessor.indexOf(branch, partUuid);
+            if (from < 0) {
+                return false;
+            }
+            JsonElement current = store.toJson(state);
+            List<RecentStates.Step> steps = recent.steps(book);
+            S undone = null;
+            if (!steps.isEmpty() && readsFrom(state, branch, from) && same(manuscript, steps.getLast().after(), current)) {
+                int step = steps.size() - 1;
+                while (step > 0 && readsFrom(restored(manuscript, steps.get(step).before()), branch, from)) {
+                    step--;
+                }
+                S before = restored(manuscript, steps.get(step).before());
+                // a run that read earlier parts too: those stay, only what came from the replaced one goes
+                undone = readsFrom(before, branch, from) || readUpTo(before, branch, from) ? before
+                        : restored(manuscript, steps.get(step).after());
+                steps = steps.subList(0, step);
+            }
+            int dropped = BranchProcessor.reprocessFrom(undone != null ? undone : state, branch, partUuid);
+            if (undone == null) {
+                undone = state;
+            }
+            if (dropped <= 0 && same(manuscript, current, store.toJson(undone))) {
+                return false;
+            }
+            List<RecentStates.Step> all = recent.steps(book);
+            store.save(manuscript, undone);
+            recent.setSteps(book, steps);
+            recent.setUndone(book, new RecentStates.Undone(branch.get(from), current, store.toJson(store.load(manuscript)), all));
+            store.changed(manuscript);
+            return true;
+        }
+    }
+
+    /**
+     * The generation ended: when it left the old text of the part (it was stopped or failed), what {@link #undoReplaced} undid is put
+     * back, unless the state was changed since. Otherwise the undone stays undone.
+     *
+     * @return whether it was put back
+     */
+    public boolean putBack(Manuscript manuscript, String partUuid) throws Exception {
+        synchronized (lockOf(manuscript)) {
+            String book = manuscript.getUuid();
+            RecentStates.Undone undone = recent.takeUndone(book);
+            if (undone == null || !undone.part().uuid().equals(partUuid)) {
+                return false;
+            }
+            List<Part> branch = branch(manuscript);
+            int index = BranchProcessor.indexOf(branch, partUuid);
+            if (index < 0 || !Objects.equals(branch.get(index).text(), undone.part().text())
+                    || !same(manuscript, undone.undone(), store.toJson(store.load(manuscript)))) {
+                return false;
+            }
+            store.save(manuscript, restored(manuscript, undone.state()));
+            recent.setSteps(book, undone.steps());
+            store.changed(manuscript);
+            return true;
+        }
+    }
+
+    /** Keeps the state before and after a step that was just stored; the lock of the book is held. */
+    private void remember(Manuscript manuscript, Before before) {
+        try {
+            JsonElement after = store.toJson(store.load(manuscript));
+            List<RecentStates.Step> steps = recent.steps(manuscript.getUuid());
+            if (!steps.isEmpty() && steps.getLast().after().equals(after)) {
+                return;
+            }
+            recent.add(manuscript.getUuid(), new RecentStates.Step(before.state(), after), (a, b) -> {
+                try {
+                    return same(manuscript, a, b);
+                } catch (Exception e) {
+                    return false;
+                }
+            });
+        } catch (Exception e) {
+            // without the buffer a part that is generated again is taken back by what it is noted to have brought
+            recent.setSteps(manuscript.getUuid(), List.of());
+        }
+    }
+
+    /** A stored state with what the author set up for the book as it is now; loads the book again, as the restored state may take parts of it. */
+    private S restored(Manuscript manuscript, JsonElement state) throws Exception {
+        return store.restored(store.load(manuscript), state.deepCopy());
+    }
+
+    /** Whether the tracker followed the story to the same state in both; what the author set up for the book does not count. */
+    private boolean same(Manuscript manuscript, JsonElement a, JsonElement b) throws Exception {
+        return store.toJson(restored(manuscript, a)).equals(store.toJson(restored(manuscript, b)));
+    }
+
+    /** Whether the part at the index or a later one of the branch was read. */
+    private static boolean readsFrom(TrackerProgress state, List<Part> branch, int from) {
+        return state.getProcessed().stream().anyMatch(p -> BranchProcessor.indexOf(branch, p.getUuid()) >= from);
+    }
+
+    /** Whether nothing before the part at the index waits to be read. */
+    private static boolean readUpTo(TrackerProgress state, List<Part> branch, int from) {
+        int start = state.getStartMessage() == null ? 0 : Math.max(0, BranchProcessor.indexOf(branch, state.getStartMessage()));
+        return from <= start || state.getProcessed().stream().anyMatch(p -> p.getUuid().equals(branch.get(from - 1).uuid()));
     }
 
     /**
@@ -213,7 +334,8 @@ public abstract class TrackerProcess<S extends TrackerProgress> {
 
     /**
      * Takes a checkpoint of the state as the run found it (see {@link TrackerCheckpoints}), so that the run can be undone and its parts
-     * read again; called by the commits of the runs with the lock of the book held, after the run was stored. A failure is logged, the
+     * read again; called by the commits of the runs with the lock of the book held, after the run was stored. The state is also kept for
+     * a part that is generated again, see {@link #undoReplaced}. A failure is logged, the
      * run stays committed.
      *
      * @param added     what the run added (or all its changes)
@@ -221,6 +343,7 @@ public abstract class TrackerProcess<S extends TrackerProgress> {
      * @param runStart  whether the state is the one before a whole run (its first request), kept whatever the limit
      */
     public void checkpoint(Manuscript manuscript, Before before, Checkpoint.Kind kind, int added, int retracted, boolean runStart) {
+        remember(manuscript, before);
         try {
             checkpoints.take(files(manuscript), before.state(), before.cursor(), kind, added, retracted, runStart);
         } catch (Exception e) {

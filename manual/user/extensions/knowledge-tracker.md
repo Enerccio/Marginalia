@@ -145,8 +145,12 @@ What the plugin does by itself, when **Process new parts automatically** is on (
   that is being replaced by a *Regenerate* or a swipe is left alone. With the model, this reads with the model only when
   **Ask before applying** is off (see below); otherwise it only notes who has met whom, and what the model finds is started
   from the tab, because a review is never forced on you in the middle of a generation.
-- When a part is **regenerated** and the new text arrives, what was learned from the old text is taken back.
-- When you **swipe** or switch to another branch, the cursor goes back to the last part both branches share.
+- When a part is **regenerated** or **swiped**, what the tracker learned from its old text is undone before the new text is
+  written, so the model does not see it. The tracker returns to what it had before it read the part: the knowledge, who has met
+  whom, a tidy done since and the log. When you changed the knowledge by hand since, your changes stay and only what came from the
+  part itself is taken back (a tidy done since stays too). When the generation is stopped or fails and the old text stays, what was
+  undone comes back. This happens also in books that are not processed automatically.
+- When you switch to another swipe or switch to another branch, the cursor goes back to the last part both branches share.
 
 ## Reading what the characters learn
 

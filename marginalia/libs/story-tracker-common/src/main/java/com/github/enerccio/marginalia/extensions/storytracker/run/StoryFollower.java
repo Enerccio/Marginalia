@@ -105,19 +105,21 @@ public final class StoryFollower<P extends TrackerRun.Proposal> {
 
     /**
      * Just in time: a generation that starts proves the parts before it are final, so the ones not read yet are read now (when the book
-     * applies without asking), before the prompt is built; the generation waits for it. A part that this generation replaces and the
-     * ones after it are left alone. A review is never forced on the user in the middle of a generation: it is started from the tab. A
+     * applies without asking), before the prompt is built; the generation waits for it. What came from a part that this generation
+     * replaces and the ones after it is undone first, in every book, and they are left alone. A review is never forced on the user in the middle of a generation: it is started from the tab. A
      * failure only means the prompt is built from the state as it is.
      */
     public void beforePrompt(Manuscript manuscript, GenerationRequest request) {
+        String replaced = replacedPart(request);
+        if (replaced != null) {
+            undoReplaced(manuscript, replaced);
+        }
         try {
             if (!book.isTracked(manuscript)) {
                 return;
             }
             // a swipe or another branch takes back what came from the parts that are not on it any more
             process.align(manuscript);
-            String replaced = request != null && request.getRequestType() != GenerationRequestType.NEW_MESSAGE && request.getNode() != null
-                    ? request.getNode().getUuid() : null;
             if (book.readsByItself(manuscript)) {
                 runs.start(manuscript, false, replaced).whenFinished().get();
             } else {
@@ -131,10 +133,36 @@ public final class StoryFollower<P extends TrackerRun.Proposal> {
         }
     }
 
-    /** A regenerated part has a new text: what was read from the old one is taken back. A listener of the end of a generation. */
+    /** The part a regenerate or a swipe replaces, {@code null} for a new part. */
+    private static String replacedPart(GenerationRequest request) {
+        return request != null && request.getRequestType() != GenerationRequestType.NEW_MESSAGE && request.getNode() != null
+                ? request.getNode().getUuid() : null;
+    }
+
+    private void undoReplaced(Manuscript manuscript, String replaced) {
+        try {
+            TrackerRun<P> running = runs.running(manuscript);
+            if (running != null) {
+                running.leave(replaced);
+            }
+            process.undoReplaced(manuscript, replaced);
+        } catch (Exception e) {
+            log.warn("Failed to undo what was read from a part that is generated again: {}", e.getMessage(), e);
+        }
+    }
+
+    /**
+     * The end of a generation that replaced a part. When the old text stayed (it was stopped or failed), what was undone for it is put
+     * back; when a regenerated part has a new text, what was still read from the old one meanwhile is taken back. A listener of the end
+     * of a generation.
+     */
     public void dropRegenerated(GenerationControllerEvent event, EventChain chain) {
         try {
             GenerationRequest request = event.getRequest();
+            String replaced = replacedPart(request);
+            if (replaced != null && event.getManuscript() != null && process.putBack(event.getManuscript(), replaced)) {
+                return;
+            }
             if (request != null && request.getRequestType() == GenerationRequestType.REGENERATE && request.getNode() != null
                     && event.getManuscript() != null && producedNewText(event)) {
                 process.dropFrom(event.getManuscript(), request.getNode().getUuid());

@@ -115,8 +115,12 @@ remembers how far it got.
 - A relationship that changes is not overwritten: the old one, also one you wrote, goes to the **History** in the dialog of its characters,
   where you can restore it.
 - **Processed parts** lists the parts that were read; **Reprocess from here** takes back everything read from that part and the later ones
-  (relationships you wrote or corrected stay) and reads them again. Do it after you rewrote an earlier part. A regenerated part, a swipe or
-  another branch take back what came from the parts that are no longer there by themselves, and bring back what those parts had ended.
+  (relationships you wrote or corrected stay) and reads them again. Do it after you rewrote an earlier part. Switching to another swipe or
+  branch takes back what came from the parts that are no longer there by itself, and brings back what those parts had ended.
+- When you **regenerate** or **swipe** a part, what was read from its old text is undone before the new text is written, so the model does not
+  see it: the relationships, a tidy done since and the log are as they were before the part was read. When you changed a relationship by hand
+  since, your changes stay and only what came from the part itself is taken back. When the generation is stopped or fails and the old text
+  stays, what was undone comes back.
 
 ### The log of automatic changes
 

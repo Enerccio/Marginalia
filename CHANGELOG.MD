@@ -42,6 +42,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Characters**. <kbd>Ctrl/Cmd</kbd>+click on a name adds it to the ones in the field and leaves the list open, for the POV character too.
 - **Several POV characters**: with more than one name in **POV Character**, separated by commas, the default **User Prompt** asks for a part that
   is told from the point of view of each of them, one at a time. `{{notChar}}` leaves all of them out.
+- **Knowledge, State and Character Tracker**: a regenerate or a swipe undoes everything the tracker did since it read the part, a tidy and the
+  log too, before the new text is written, so the model no longer sees what came from the old one. A generation that is stopped or fails and
+  leaves the old text brings it back. Changes you made by hand since stay.
 - **The reasoning** above the text of a part, and in the messages of **Side Query**, has a background of its own while it is open, so one sees
   where it ends.
 

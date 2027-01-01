@@ -109,8 +109,13 @@ from the **Start point** (the start of the book by default; parts before it are 
   leaves everything as it was, and the same parts are proposed again next time.
 - A value the model read shows the part it came from. **Processed parts** lists the parts that were read; **Reprocess from
   here** takes back everything read from that part and the later ones (values you wrote or corrected stay) and reads them again.
-  Do it after you rewrote an earlier part. A regenerated part, a swipe or another branch take back what came from the parts that
-  are no longer there by themselves.
+  Do it after you rewrote an earlier part. Switching to another swipe or branch takes back what came from the parts that are no
+  longer there by itself.
+- When you **regenerate** or **swipe** a part, what the tracker read from its old text is undone before the new text is written, so
+  the model does not see it. The tracker returns to what it had before it read the part: the values, the story time, a tidy done
+  since and the log. When you changed a value or the story time by hand since, your changes stay and only what came from the part
+  itself is taken back (a tidy done since stays too). When the generation is stopped or fails and the old text stays, what was
+  undone comes back.
 
 ### The story clock
 

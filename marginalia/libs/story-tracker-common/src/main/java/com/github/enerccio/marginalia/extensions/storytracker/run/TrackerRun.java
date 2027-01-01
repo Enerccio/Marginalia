@@ -168,7 +168,7 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
      */
     private volatile RequestAttributes attributes;
     private final boolean guided;
-    private final String excludeFrom;
+    private volatile String excludeFrom;
     /** The series ends after this many parts, 0 = no limit (all the parts that are waiting). */
     private final int maxParts;
     /** The run is the tidy pass: one request about the values, no cursor. */
@@ -326,6 +326,22 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
         }
     }
 
+    /**
+     * A generation replaces the part: the run leaves it and the later ones alone from now on. What the model is answering about it is
+     * dropped; a proposal with it that waits for review ends the run, its text is going away.
+     */
+    public void leave(String partUuid) {
+        excludeFrom = partUuid;
+        P waiting = status.proposal();
+        if (waiting != null && covers(waiting, partUuid)) {
+            cancel();
+        }
+    }
+
+    private static boolean covers(Proposal proposal, String partUuid) {
+        return partUuid != null && proposal.parts().stream().anyMatch(p -> p.uuid().equals(partUuid));
+    }
+
     /** Stops the series, in whatever phase it is. */
     public void cancel() {
         cancelled = true;
@@ -396,6 +412,10 @@ public final class TrackerRun<P extends TrackerRun.Proposal> {
             remember(run, false, proposal);
             if (proposal.isEmpty()) {
                 break;
+            }
+            if (covers(proposal, excludeFrom)) {
+                // the part is being replaced since it was asked about (see leave): what comes before it is asked again without it
+                continue;
             }
             if (guided && proposal.asked() && proposal.changeCount() > 0) {
                 waitForReview(run, proposal, partsRead, added, removed);
