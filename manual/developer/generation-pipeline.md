@@ -453,8 +453,8 @@ A regeneration of a part ends the phase of its earlier generation (`endAfterPart
 The core binds three steps, `AutoAnnotateSteps` (`ui.dialogs.story`, a bean of `services-config.xml`): the automatic annotation
 (`REVIEW`), the [phrase watch list](../user/books/annotations.md#watching-for-phrases) (`phraseWatch`, `REVIEW`, when
 `Manuscript.phraseWatch`: `PhraseWatchService.scan` turns the hits of `PhraseMatcher` (`domain.components`, no model) into
-annotations of source `PHRASE`, counted in `NOTES_ADDED`) and the redraft that addresses the notes of both (`REWRITE`), with the
-settings of the book (`Manuscript.autoAnnotate*`); a redraft applied without asking is scanned again and redrafted again while it
+annotations of source `PHRASE`, counted in `NOTES_ADDED`) and the redraft that addresses the notes of both (`REWRITE`; also when they added none but the part has an open
+annotation with `sendToPrompt`, one the author wrote meanwhile), with the settings of the book (`Manuscript.autoAnnotate*`); a redraft applied without asking is scanned again and redrafted again while it
 brings new hits, `REDRAFT_ROUNDS` = 3 rounds at most; a result
 the book does not take without asking opens `AnnotateDialog.openResult` / `RedraftDialog.openResult` in the page that generated and
 from the panel's Review, a window that is a part of the phase's entry (`FloatingWindow.partOf`).

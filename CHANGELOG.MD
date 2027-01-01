@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Automatic annotation**: a note you write with **Give to the model with the part** while the model still annotates is redrafted also when
+  the model finds nothing itself.
 - <kbd>Ctrl/Cmd+Enter</kbd> in a text area of a window over an open book does what the window's button does; it reached the book below and
   could start a generation there.
 - **The model's text in the panel of the runs**, and in the progress windows of the trackers, can be scrolled up while the model writes: it

@@ -257,12 +257,19 @@ public class AutoAnnotateSteps implements InitializingBean, DisposableBean {
      */
     void redraft(AfterPart.Context context) throws Exception {
         Object notes = context.getProperties().get(NOTES_ADDED);
-        if (!(notes instanceof Integer count) || count == 0) {
-            // nothing to address: no notes were added
+        boolean added = notes instanceof Integer count && count > 0;
+        // the author may have written a note for the model while the annotation ran
+        if (!added && !hasNoteForModel(context.getManuscript(), context.getPart())) {
             context.skip();
             return;
         }
         redraft(context, context.getPart(), 1);
+    }
+
+    /** Whether the part has an open note that is given to the model, whoever wrote it. */
+    private boolean hasNoteForModel(Manuscript book, ChatMessage part) throws Exception {
+        return annotationService.listForPart(book, part).stream()
+                .anyMatch(annotation -> annotation.getStatus() == AnnotationStatus.OPEN && annotation.isSendToPrompt());
     }
 
     /**

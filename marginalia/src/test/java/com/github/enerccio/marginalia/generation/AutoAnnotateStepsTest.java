@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.generation;
 
+import com.github.enerccio.marginalia.domain.collections.AnnotationSource;
 import com.github.enerccio.marginalia.domain.collections.AnnotationStatus;
 import com.github.enerccio.marginalia.domain.model.impl.Annotation;
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
@@ -18,6 +19,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -69,6 +71,42 @@ class AutoAnnotateStepsTest extends GenerationTestBase {
         List<Annotation> notes = annotationService.listForPart(book, part);
         assertThat(notes).hasSize(1);
         assertThat(notes.getFirst().getStatus()).as("the redraft dealt with it").isEqualTo(AnnotationStatus.RESOLVED);
+    }
+
+    /** A part whose automatic annotation finds nothing; the author writes a note on it while the model reads. */
+    private ChatMessage annotatedByTheAuthorMeanwhile(Manuscript book, boolean sendToPrompt) throws Exception {
+        CountDownLatch written = new CountDownLatch(1);
+        llm.enqueue(MockLLMResponse.text("Anna met John. It rained all day."));
+        llm.enqueue(MockLLMResponse.text("{\"findings\": []}").waitFor(written));
+        llm.enqueue(MockLLMResponse.text("Anna met John. The sun shone all day."));
+        CompletableFuture<Runs.Run> ended = phaseEnd(book);
+
+        GenerationRun generation = generate(book, "go");
+        ChatMessage part = chatMessageService.find(generation.getMessage());
+        Annotation note = annotationService.create(book, part, 15, 32, "Make it sunny", AnnotationSource.AUTHOR, null, null);
+        annotationService.update(book, note, null, null, sendToPrompt);
+        written.countDown();
+
+        assertThat(ended.get(30, TimeUnit.SECONDS).getOutcome()).isEqualTo(Runs.Outcome.FINISHED);
+        return chatMessageService.find(part);
+    }
+
+    @Test
+    void aNoteTheAuthorGivesToTheModelIsRedraftedWhenTheAnnotationFindsNothing() throws Exception {
+        Manuscript book = book(true, true);
+        ChatMessage part = annotatedByTheAuthorMeanwhile(book, true);
+
+        assertThat(part.getResponse()).isEqualTo("Anna met John. The sun shone all day.");
+        assertThat(annotationService.listForPart(book, part)).extracting(Annotation::getStatus).containsExactly(AnnotationStatus.RESOLVED);
+    }
+
+    @Test
+    void aNoteTheAuthorKeepsForThemselvesStartsNoRedraft() throws Exception {
+        Manuscript book = book(true, true);
+        ChatMessage part = annotatedByTheAuthorMeanwhile(book, false);
+
+        assertThat(part.getResponse()).isEqualTo("Anna met John. It rained all day.");
+        assertThat(annotationService.listForPart(book, part)).extracting(Annotation::getStatus).containsExactly(AnnotationStatus.OPEN);
     }
 
     @Test
