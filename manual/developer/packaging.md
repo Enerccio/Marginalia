@@ -1,7 +1,7 @@
 ---
 label: Packaging & releases
 order: 880
-verified: 59d246414
+verified: 919070bd1
 covers:
   - pom.xml
   - Dockerfile
