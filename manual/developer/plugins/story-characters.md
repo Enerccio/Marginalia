@@ -6,6 +6,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/CharacterNamesService.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/CharacterNamesServiceImpl.java
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui/dialogs/CharacterNamesDialog.java
+verified: 3980289ff
 ---
 
 # Characters of a book

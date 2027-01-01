@@ -1,7 +1,7 @@
 ---
 label: Plugin basics
 order: 100
-verified: a3783c6ae
+verified: 3980289ff
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
