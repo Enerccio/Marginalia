@@ -130,14 +130,14 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 
 ### Setting it up
 
-1. Load the [Image Generator](image-generator.md) extension. Its settings hold the servers that draw. Add two backends of the type
-   **ComfyUI**: one that draws from text for the sheets, and one whose workflow takes
-   [reference pictures](image-generator.md#reference-pictures) for the panels.
-2. Two workflows to start with are in the folder
-   [`workflows`](https://github.com/Enerccio/Marginalia/tree/master/marginalia/plugins/manga-generator/workflows) of the plugin:
-   `character-sheets-krea2.json` (Krea 2) and `panels-qwen-image-edit-2511.json` (Qwen Image Edit 2511 with a 4 step LoRA). Change the file
+1. Load the [Image Generator](image-generator.md) extension. Its settings hold the servers that draw. Add a backend of the type **ComfyUI** for each
+   image model you want to use: at least one that draws from text for the sheets, and one whose workflow takes
+   [reference pictures](image-generator.md#reference-pictures) for the panels. One workflow can do both.
+2. Workflows to start with are in the folder
+   [`workflows`](https://github.com/Enerccio/Marginalia/tree/master/marginalia/plugins/manga-generator/workflows) of the plugin;
+   [Image models](#image-models) compares them. Change the file
    names of the models to yours; the number of steps is in the workflow too. Read the licence of a model before you publish what it draws.
-3. Press **Drawing settings** and choose the two backends.
+3. Press **Drawing settings** and choose the backend of the sheets and the one of the panels. Single panels can use [another one](#another-model-for-one-panel).
 
 | Setting | What it does |
 |---|---|
@@ -152,9 +152,53 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
 | Prompts | The sheets, the planning and the check. A prompt left empty, or unchanged, is the built-in one. |
 
+### Image models
+
+No image model is the best for every panel, so the extension comes with a workflow for each of these. Add the ones you want as backends of the Image Generator,
+choose one for the sheets and one for the panels, and give single panels [another one](#another-model-for-one-panel).
+
+| Workflow | For | Good at | Weak at |
+|---|---|---|---|
+| `character-sheets-krea2.json` (Krea 2) | Sheets | A flat anime look | Often draws more or fewer than the two figures it is asked for |
+| `sheets-and-panels-minimax-h3.json` (MiniMax H3) | Sheets and panels | Keeps who stands where, faces and clothes, also with four people; an even anime look; two clean figures on a sheet | The slowest; can't correct a part of a picture |
+| `panels-flux3-klein.json` (FLUX.3 klein) | Panels | Close to the order; the best at adding one person after the other | Backgrounds look like photos; changes small things in the clothes |
+| `panels-qwen-image-2.1.json` (Qwen Image 2.1) | Panels | Faces and clothes stay right | Backgrounds look like photos; poses are stiff and sometimes not the ones of the order |
+| `panels-qwen-image-2.1-turbo.json` (the same with 8 steps) | Panels | Nearly as good in a third of the time | As above |
+| `panels-moss-image.json` (MOSS Image) | Panels | An expressive drawing style | Often mixes up people and clothes; can't draw a panel without a reference picture |
+| `panels-qwen-image-edit-2511.json` (Qwen Image Edit 2511) | Panels | Fast, a flat anime look, follows stick figures | Takes three reference pictures, so more people are drawn [in steps](#three-and-more-characters); often misses who stands where |
+
+How long they take and how much memory of the graphics card they use, measured on one card with 32 GB with the model already loaded:
+
+| Model | A panel | Memory at the peak |
+|---|---|---|
+| Qwen Image 2.1, 8 steps | 16 s | 31 GB |
+| Qwen Image Edit 2511 | 18 s | 31 GB |
+| FLUX.3 klein | 36 s | 26 GB |
+| Qwen Image 2.1, 40 steps | 46 s | 30 GB |
+| MOSS Image | 55 s | 30 GB |
+| MiniMax H3 | 1 to 2 minutes, longer with more people | 31 GB |
+
+With a smaller card ComfyUI moves parts of a model to the main memory, which takes longer. The first picture after a change of the model takes longer too.
+
+The same three panels, each drawn by every model from the same sheets, the same order and the same seed. One picture each, so another try can turn out better or worse.
+
+Four people in a row: the captain salutes, the girl holds her satchel with both hands, the man scratches his head, the woman stands with her arms by her sides.
+
+![Four people in a row, drawn by six image models](../../images/plugin-manga-models-four.jpg)
+
+Somebody behind another: the man stands behind the girl, half hidden by her, and looks over her shoulder; the captain stands on the left and looks at her.
+
+![A man half hidden behind a girl, drawn by six image models](../../images/plugin-manga-models-behind.jpg)
+
+Three people on a bench: the captain and the woman look at the girl in the middle, who laughs.
+
+![Three people on a bench, drawn by six image models](../../images/plugin-manga-models-bench.jpg)
+
+A model with photo-like backgrounds keeps them even when the drawing style asks for a flat one. If the look of the pages is to be even, draw the panels of a place with the same model.
+
 ### LoRAs
 
-A LoRA is a small add-on to an image model. The two example workflows have a place for one, with `{{lora}}` as its file and `{{lora_strength}}` as its
+A LoRA is a small add-on to an image model. The example workflows have a place for one, with `{{lora}}` as its file and `{{lora_strength}}` as its
 strength; [Choosing a LoRA](image-generator.md#choosing-a-lora) tells how to write them into a workflow of your own.
 
 - The list has the files of the `models/loras` folder of ComfyUI. It can be read only while ComfyUI runs, so the list of the last time is offered, and it
@@ -162,7 +206,8 @@ strength; [Choosing a LoRA](image-generator.md#choosing-a-lora) tells how to wri
 - A LoRA works only with the model it was made for, and ComfyUI does not tell which one that is. Folders help, for example `krea` and `qwen`: they
   are part of the names in the list.
 - The look of the pages comes mostly from the model of the panels.
-- The workflow of the panels also has a LoRA of its own, the one that draws in 4 steps. It stays whatever you choose here.
+- Some of the workflows also have a LoRA of their own, for example the one that draws in 4 steps. It stays whatever you choose here.
+- A panel with [another model](#another-model-for-one-panel) than the one of the settings is drawn with the LoRA you last chose for that backend in the window of the Image Generator.
 
 ### Characters and places
 
@@ -208,6 +253,12 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Check again | Asks the checking model once more. |
 | Previous picture | Goes back to the picture before. |
 
+#### Another model for one panel
+
+One model is better at a crowd, another one at a pose, a third one is faster. **Image model** on a panel chooses the backend that draws and corrects this panel; the
+others keep the one of the **Drawing settings**. It counts from the next picture on, so press **Draw again** to see the difference, and **Previous picture** to
+go back. The choice is there when the Image Generator has more than one backend. The panels are drawn one backend after the other, so that no model has to be loaded for each panel anew.
+
 #### Poses
 
 Some things are hard to say in words: both hands on a railing, who stands on which side, how large somebody is. **Poses** shows the characters of the
@@ -233,13 +284,15 @@ When the pose is still wrong with the figures Marginalia made, the next try goes
 The button **Poses** shows how many figures a panel has, and you can change them like your own. When you change the order of the panel, the figures Marginalia made are made
 anew; yours stay. A panel you set to **Without poses** gets none. To draw all panels from their words alone, turn off **Stick figures where they are needed** in **Drawing settings**.
 
-The figures are one of the reference pictures of the panel, so they need a place among them. A workflow that takes three pictures has room for:
+The figures are one of the reference pictures of the panel, so they need a place among them. A workflow that takes three pictures, as the one for Qwen Image Edit does, has room for:
 
 | Characters in the panel | What the panel is drawn after |
 |---|---|
 | One | the sheet, the figure and the last panel of the same place |
 | Two | both sheets and the figures; the place comes only from its description, so it can look somewhat different |
 | Three and more | the panel is drawn in steps, see below |
+
+The workflows that take more pictures draw three or four characters at once.
 
 The image model has to know OpenPose skeletons, as Qwen Image Edit does.
 
@@ -256,7 +309,7 @@ the others are drawn again too, except for their faces, so an arm or a hand ther
 
 The panel is drawn at once, after as many sheets as there is place for, when:
 
-- the workflow can't draw a part of a picture, or takes fewer than three reference pictures,
+- the workflow can't draw a part of a picture, takes fewer than three reference pictures, or says that its model is [bad at steps](image-generator.md#what-a-workflow-says-about-its-model),
 - several of the characters sit, kneel or lie, and all their sheets fit: people on one bench come out better in one picture,
 - a character has no figure, because you removed it or chose **Without poses**,
 - **Stick figures where they are needed** is off and you placed no figures.
@@ -268,11 +321,12 @@ railing"), and press **Correct**. Everything you did not mark stays exactly as i
 
 - It is for hands, shoes, objects and things that do not belong there. For another composition use **Draw again**.
 - When something is to move, mark both the place where it is and the place where it is to be.
+- You need not say where it is: the image model is told in which part of the picture the marks are.
 - Mark all of what is to change: rain that goes on around the marks is drawn inside them too.
 - A panel that was good stays good. In another one the checking model looks at the result and says what it sees. Nothing is made again by itself. **Previous picture** brings the old one back.
 
-The button is there when the workflow of the panels can do it; the one that comes with the extension can
-([what it needs](image-generator.md#reference-pictures)).
+The button is there when the workflow that draws the panel can do it ([what it needs](image-generator.md#reference-pictures)). All the
+workflows for panels that come with the extension can, except the one for MiniMax H3; choose [another model](#another-model-for-one-panel) for the panel to correct a part of its picture.
 
 On the tab **Page** you see the page as it is printed. Choose its **layout** (how many panels are in each row), drag a bubble to move it and
 the tip of its tail to point it somewhere else. The letters use a comic font of your computer when it has one. **Download the page** and

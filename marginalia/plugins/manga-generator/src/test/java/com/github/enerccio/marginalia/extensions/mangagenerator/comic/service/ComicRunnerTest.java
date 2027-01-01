@@ -63,6 +63,7 @@ class ComicRunnerTest {
     private boolean stop;
     private boolean masks = true;
     private String drawError;
+    private final List<String> drawnOn = new ArrayList<>();
     private Runnable whileDrawing = () -> { };
     /** What is drawn, null for a text that counts. */
     private byte[] answer;
@@ -100,19 +101,25 @@ class ComicRunnerTest {
 
     private final ComicRunner.Drawing drawing = new ComicRunner.Drawing() {
         @Override
-        public int references() {
-            return 3;
+        public String backend(ComicPanel panel) {
+            return panel == null || panel.backend == null ? "usual" : panel.backend;
         }
 
         @Override
-        public boolean masks() {
+        public int references(ComicPanel panel) {
+            return "many".equals(backend(panel)) ? 5 : 3;
+        }
+
+        @Override
+        public boolean steps(ComicPanel panel) {
             return masks;
         }
 
         @Override
-        public void draw(boolean sheets, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done) {
+        public void draw(boolean sheets, String backend, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done) {
             for (ComicRunner.Picture picture = next.get(); picture != null; picture = next.get()) {
                 drawn.add(picture);
+                drawnOn.add(sheets ? "sheets" : backend);
                 log.add((sheets ? "sheet " : "draw ") + picture.references().stream().map(bytes -> new String(bytes, StandardCharsets.UTF_8)).toList());
                 whileDrawing.run();
                 if (drawError == null) {
@@ -135,6 +142,16 @@ class ComicRunnerTest {
             public void changed() {
             }
         }, () -> stop);
+    }
+
+    @Test
+    void aPanelIsDrawnOnItsOwnBackendAndEachBackendOnce() throws Exception {
+        eyes = false;
+        runner().plan(List.of(pageId));
+        store.update(data -> data.page(pageId).panels.get(1).backend = "many");
+        runner().make(List.of(pageId));
+        assertEquals(List.of("usual", "usual", "many"), drawnOn);
+        assertTrue(panels().stream().allMatch(panel -> panel.picture != null));
     }
 
     @BeforeEach

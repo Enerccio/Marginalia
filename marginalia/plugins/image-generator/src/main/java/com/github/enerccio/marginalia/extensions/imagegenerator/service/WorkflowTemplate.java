@@ -24,17 +24,20 @@ import java.util.regex.Pattern;
  * <p>
  * With a mask only a part of the first picture is drawn again. The workflow needs nothing for it: its empty latent (the canvas) becomes the first picture,
  * encoded with the VAE of the decoder, with the mask on its noise.
+ * <p>
+ * The workflow can say what its model needs, see {@link WorkflowSettings}. When it is drawn larger than asked for, {@code {{picture_width}}} and
+ * {@code {{picture_height}}} are the size that was asked for.
  */
 public final class WorkflowTemplate {
 
     /** The placeholder that names the LoRA; workflows with it get the LoRA choice in the window. */
     public static final String LORA = "{{lora}}";
 
-    private static final Pattern BARE_NUMBER = Pattern.compile("(?<!\")\\{\\{\\s*(seed|width|height|lora_strength)\\s*}}(?!\")");
-    private static final Pattern WHOLE_NUMBER = Pattern.compile("^\\s*\\{\\{\\s*(seed|width|height|lora_strength)\\s*}}\\s*$");
+    private static final Pattern BARE_NUMBER = Pattern.compile("(?<!\")\\{\\{\\s*(seed|width|height|picture_width|picture_height|lora_strength)\\s*}}(?!\")");
+    private static final Pattern WHOLE_NUMBER = Pattern.compile("^\\s*\\{\\{\\s*(seed|width|height|picture_width|picture_height|lora_strength)\\s*}}\\s*$");
     private static final Pattern WHOLE_LORA = Pattern.compile("^\\s*\\{\\{\\s*lora\\s*}}\\s*$");
     private static final Pattern ANY_LORA = Pattern.compile("\\{\\{\\s*lora\\s*}}");
-    private static final Pattern TEXT = Pattern.compile("\\{\\{\\s*(prompt|negative|seed|width|height|lora|lora_strength|image[1-9])\\s*}}");
+    private static final Pattern TEXT = Pattern.compile("\\{\\{\\s*(prompt|negative|seed|width|height|picture_width|picture_height|lora|lora_strength|image[1-9])\\s*}}");
     private static final Pattern WHOLE_IMAGE = Pattern.compile("^\\s*\\{\\{\\s*image([1-9])\\s*}}\\s*$");
     private static final Pattern ANY_IMAGE = Pattern.compile("\\{\\{\\s*image([1-9])\\s*}}");
     /** The inputs that make a node a step between a picture and what uses it. */
@@ -45,6 +48,9 @@ public final class WorkflowTemplate {
     private static final Pattern EMPTY_LATENT = Pattern.compile("Empty\\w*Latent\\w*");
     private static final String MASK_NODE = "marginalia_mask";
     private static final String ENCODED_NODE = "marginalia_encoded";
+
+    /** Numbers to look at a workflow without a request. */
+    private static final Map<String, Number> PROBE = Map.of("seed", 0, "width", 0, "height", 0, "picture_width", 0, "picture_height", 0, "lora_strength", 0);
 
     private static final Gson GSON = new Gson();
 
@@ -69,10 +75,19 @@ public final class WorkflowTemplate {
         return workflow == null ? 0 : ANY_IMAGE.matcher(workflow).results().mapToInt(m -> Integer.parseInt(m.group(1))).max().orElse(0);
     }
 
+    /** What the workflow says about its model; {@link WorkflowSettings#NONE} when it says nothing or can't be read. */
+    public static WorkflowSettings settings(String workflow) {
+        try {
+            return WorkflowSettings.of(read(workflow, PROBE).get(WorkflowSettings.KEY));
+        } catch (BackendException e) {
+            return WorkflowSettings.NONE;
+        }
+    }
+
     /** Whether a part of a picture can be drawn again with the workflow. */
     public static boolean takesMask(String workflow) {
         try {
-            JsonObject root = parse(workflow, Map.of("seed", 0, "width", 0, "height", 0, "lora_strength", 0));
+            JsonObject root = parse(workflow, PROBE);
             return withMask(root, "mask") != null;
         } catch (BackendException e) {
             return false;
@@ -86,8 +101,10 @@ public final class WorkflowTemplate {
 
     /** @param mask the name of the uploaded mask, null to draw a new picture */
     public static JsonObject fill(String workflow, ImageRequest request, List<String> pictures, String mask) throws BackendException {
-        Map<String, Number> numbers = Map.of("seed", request.seed(), "width", request.width(), "height", request.height(),
-                "lora_strength", request.loraStrength());
+        WorkflowSettings settings = settings(workflow);
+        int[] size = settings.size(request.width(), request.height());
+        Map<String, Number> numbers = Map.of("seed", request.seed(), "width", size[0], "height", size[1], "picture_width", request.width(),
+                "picture_height", request.height(), "lora_strength", request.loraStrength());
         JsonObject root = parse(workflow, numbers);
         if (!request.hasLora()) {
             root = bypassLoras(root);
@@ -95,16 +112,30 @@ public final class WorkflowTemplate {
         if (pictures.size() > references(workflow)) {
             throw new BackendException("The workflow takes " + references(workflow) + " reference pictures ({{image1}}...), not " + pictures.size());
         }
+        if (pictures.size() < settings.minPictures()) {
+            throw new BackendException("The model of this workflow can't draw without a reference picture (at least " + settings.minPictures() + "): choose another one for this picture");
+        }
         if (mask != null) {
             root = pictures.isEmpty() ? null : withMask(root, mask);
             if (root == null) {
                 throw new BackendException("To draw a part of a picture again, the workflow needs {{image1}}, an empty latent and a VAEDecode");
             }
         }
-        return (JsonObject) walk(withoutMissingPictures(root, pictures.size()), request, numbers, pictures);
+        return (JsonObject) walk(withoutMissingPictures(root, pictures.size()), settings.prompt(request.prompt(), pictures.size()), request, numbers, pictures);
     }
 
+    /** The nodes of the workflow. */
     private static JsonObject parse(String workflow, Map<String, Number> numbers) throws BackendException {
+        JsonObject root = read(workflow, numbers);
+        // some tools export {"prompt": {...}}
+        if (root.has("prompt") && root.get("prompt").isJsonObject() && !root.getAsJsonObject("prompt").has("class_type")) {
+            root = root.getAsJsonObject("prompt");
+        }
+        root.remove(WorkflowSettings.KEY);
+        return root;
+    }
+
+    private static JsonObject read(String workflow, Map<String, Number> numbers) throws BackendException {
         if (workflow == null || workflow.isBlank()) {
             throw new BackendException("The backend has no workflow");
         }
@@ -121,12 +152,7 @@ public final class WorkflowTemplate {
         if (parsed.getAsJsonObject().has("nodes") && !parsed.getAsJsonObject().has("prompt")) {
             throw new BackendException("This is the editor format of the workflow; export it with Save (API Format)");
         }
-        // some tools export {"prompt": {...}}
-        JsonObject root = parsed.getAsJsonObject();
-        if (root.has("prompt") && root.get("prompt").isJsonObject() && !root.getAsJsonObject("prompt").has("class_type")) {
-            root = root.getAsJsonObject("prompt");
-        }
-        return root;
+        return parsed.getAsJsonObject();
     }
 
     // --- only a part of the first picture ---
@@ -309,18 +335,18 @@ public final class WorkflowTemplate {
 
     // --- the placeholders ---
 
-    private static JsonElement walk(JsonElement element, ImageRequest request, Map<String, Number> numbers, List<String> pictures) {
+    private static JsonElement walk(JsonElement element, String prompt, ImageRequest request, Map<String, Number> numbers, List<String> pictures) {
         if (element.isJsonObject()) {
             JsonObject result = new JsonObject();
             for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
-                result.add(entry.getKey(), walk(entry.getValue(), request, numbers, pictures));
+                result.add(entry.getKey(), walk(entry.getValue(), prompt, request, numbers, pictures));
             }
             return result;
         }
         if (element.isJsonArray()) {
             JsonArray result = new JsonArray();
             for (JsonElement item : element.getAsJsonArray()) {
-                result.add(walk(item, request, numbers, pictures));
+                result.add(walk(item, prompt, request, numbers, pictures));
             }
             return result;
         }
@@ -332,10 +358,10 @@ public final class WorkflowTemplate {
             }
             Matcher matcher = TEXT.matcher(text);
             return new JsonPrimitive(matcher.replaceAll(m -> Matcher.quoteReplacement(switch (m.group(1)) {
-                case "prompt" -> request.prompt();
+                case "prompt" -> prompt;
                 case "negative" -> request.negative() == null ? "" : request.negative();
                 case "lora" -> request.hasLora() ? request.lora().strip() : "";
-                case "seed", "width", "height", "lora_strength" -> String.valueOf(numbers.get(m.group(1)));
+                case "seed", "width", "height", "picture_width", "picture_height", "lora_strength" -> String.valueOf(numbers.get(m.group(1)));
                 default -> {
                     int number = Integer.parseInt(m.group(1).substring("image".length()));
                     yield number <= pictures.size() ? pictures.get(number - 1) : "";

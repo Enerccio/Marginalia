@@ -26,6 +26,8 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -149,22 +151,29 @@ public class ComicService {
                 return ai != null && ai.isMultimodal();
             }
         };
-        ImageBridge.Backend panels = images.backend(settings.panelBackend);
-        ImageBridge.Backend sheets = images.backend(settings.sheetBackend);
+        Map<String, ImageBridge.Backend> backends = images.backends().stream().collect(Collectors.toMap(ImageBridge.Backend::id, backend -> backend, (one, _) -> one));
         ComicRunner.Drawing drawing = new ComicRunner.Drawing() {
             @Override
-            public int references() {
-                return panels == null ? 0 : panels.references();
+            public String backend(ComicPanel panel) {
+                // a backend that was deleted
+                return panel != null && panel.backend != null && backends.containsKey(panel.backend) ? panel.backend : settings.panelBackend;
             }
 
             @Override
-            public boolean masks() {
-                return panels != null && panels.mask();
+            public int references(ComicPanel panel) {
+                ImageBridge.Backend backend = backends.get(backend(panel));
+                return backend == null ? 0 : backend.references();
             }
 
             @Override
-            public void draw(boolean forSheets, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done) throws Exception {
-                ImageBridge.Backend backend = forSheets ? sheets : panels;
+            public boolean steps(ComicPanel panel) {
+                ImageBridge.Backend backend = backends.get(backend(panel));
+                return backend != null && backend.steps();
+            }
+
+            @Override
+            public void draw(boolean forSheets, String id, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done) throws Exception {
+                ImageBridge.Backend backend = backends.get(forSheets ? settings.sheetBackend : id);
                 if (backend == null) {
                     // nothing to draw is no reason to complain
                     if (next.get() == null) {
@@ -172,7 +181,10 @@ public class ComicService {
                     }
                     throw new IllegalStateException(T.localized(CHOOSE_THE_IMAGE_BACKENDS));
                 }
-                images.draw(backend.id(), forSheets ? settings.sheetLora : settings.panelLora, forSheets ? settings.sheetLoraStrength : settings.panelLoraStrength, next, done, waiting -> {
+                // the LoRA of the settings is one for the model of the settings
+                boolean isOther = !forSheets && !backend.id().equals(settings.panelBackend);
+                String lora = isOther ? null : Objects.requireNonNullElse(forSheets ? settings.sheetLora : settings.panelLora, "");
+                images.draw(backend.id(), lora, forSheets ? settings.sheetLoraStrength : settings.panelLoraStrength, next, done, waiting -> {
                     if (!waiting.isEmpty()) {
                         progress.doing(waiting);
                     }

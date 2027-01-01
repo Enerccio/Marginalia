@@ -1,0 +1,183 @@
+{
+  "marginalia": {
+    "reference_name": "<ref_image_0>"
+  },
+  "image1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image1}}"
+    }
+  },
+  "image2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image2}}"
+    }
+  },
+  "image3": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image3}}"
+    }
+  },
+  "image4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image4}}"
+    }
+  },
+  "image5": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image5}}"
+    }
+  },
+  "model": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "flux3-image-klein-bf16.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "text_encoder": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "text_encoders/qwen3vl_4b_bf16.safetensors",
+      "type": "flux3",
+      "device": "default"
+    }
+  },
+  "vae": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "prompt": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "text_encoder",
+        0
+      ],
+      "text": "{{prompt}}"
+    }
+  },
+  "nothing": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "prompt",
+        0
+      ]
+    }
+  },
+  "canvas": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": {
+      "width": "{{width}}",
+      "height": "{{height}}",
+      "batch_size": 1
+    }
+  },
+  "references": {
+    "class_type": "ReferenceMultiLatent",
+    "inputs": {
+      "positive": [
+        "prompt",
+        0
+      ],
+      "negative": [
+        "nothing",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ],
+      "resolution": "resize",
+      "resolution.megapixels": 1.0,
+      "images.image0": [
+        "image1",
+        0
+      ],
+      "images.image1": [
+        "image2",
+        0
+      ],
+      "images.image2": [
+        "image3",
+        0
+      ],
+      "images.image3": [
+        "image4",
+        0
+      ],
+      "images.image4": [
+        "image5",
+        0
+      ]
+    }
+  },
+  "sampler": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "style_lora",
+        0
+      ],
+      "positive": [
+        "references",
+        0
+      ],
+      "negative": [
+        "references",
+        1
+      ],
+      "latent_image": [
+        "canvas",
+        0
+      ],
+      "seed": "{{seed}}",
+      "steps": 16,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1
+    }
+  },
+  "decode": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "sampler",
+        0
+      ],
+      "vae": [
+        "vae",
+        0
+      ]
+    }
+  },
+  "save": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "decode",
+        0
+      ],
+      "filename_prefix": "marginalia"
+    }
+  },
+  "style_lora": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "model",
+        0
+      ],
+      "lora_name": "{{lora}}",
+      "strength_model": "{{lora_strength}}"
+    }
+  }
+}

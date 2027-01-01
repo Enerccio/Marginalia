@@ -87,6 +87,28 @@ the character sheets and the panel before. The OpenAI images API takes none.
 The same workflow can draw only a marked part of a picture again, as **Correct a part** of the Manga Generator does. It needs nothing for it but
 `{{image1}}`, an empty latent (*EmptyLatentImage*, *EmptySD3LatentImage*) and a *VAEDecode*: Marginalia puts the picture and the marks in the place of the empty latent.
 
+### What a workflow says about its model
+
+Models differ in what they call their reference pictures and in the size they draw well. A workflow can carry this with it, in a `marginalia` object beside
+its nodes. Marginalia takes it out before the workflow goes to ComfyUI. Everything in it is optional:
+
+```json
+{
+  "marginalia": {"reference_name": "<Picture 1>", "min_megapixels": 4, "size_multiple": 32, "steps": false, "min_pictures": 1},
+  "model": {"class_type": "UNETLoader", "inputs": {}}
+}
+```
+
+| Setting | What it does |
+|---|---|
+| `reference_name` | What the model calls its first picture. "image 1", "image 2" in the prompt become this name with their number. A model that counts from 0 has a 0 in it, such as `<ref_image_0>`. |
+| `min_megapixels` | `{{width}}` and `{{height}}` are made larger, in the same shape, until the picture has this many megapixels (of 1024 x 1024). `{{picture_width}}` and `{{picture_height}}` stay the size that was asked for, for a node that scales the picture back. |
+| `size_multiple` | `{{width}}` and `{{height}}` are rounded to a multiple of this number. |
+| `steps` | `false` when the model is bad at adding one person after the other to a picture. The Manga Generator then draws [everybody at once](manga-generator.md#three-and-more-characters). |
+| `min_pictures` | How many reference pictures the model needs at least. With fewer, the picture is not drawn and the message says why. |
+
+When you save the workflow in ComfyUI again, copy the object into the new file: ComfyUI does not keep it.
+
 ## A gate that starts ComfyUI
 
 A GPU server can have a gate: a small service that takes the graphics card, starts ComfyUI when it is asked to, and gives the card back when

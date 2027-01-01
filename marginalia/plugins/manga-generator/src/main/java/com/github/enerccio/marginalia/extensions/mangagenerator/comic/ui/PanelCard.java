@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicRunner;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ImageBridge;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaStyles;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -46,6 +47,9 @@ class PanelCard extends HorizontalLayout {
     private final Button check;
     /** Whether the bubble of each text points to somebody: the model says so when it places them. */
     private final List<Checkbox> tails = new ArrayList<>();
+    private final Select<ImageBridge.Backend> backend = new Select<>();
+    private List<ImageBridge.Backend> shownBackends;
+    private String shownDefault;
     private final HorizontalLayout outfits = new HorizontalLayout();
 
     PanelCard(ComicDialog window, ComicPanel panel, int number) {
@@ -140,7 +144,18 @@ class PanelCard extends HorizontalLayout {
         place.setClearButtonVisible(true);
         place.setValue(panel.place.isBlank() ? null : panel.place);
         place.addValueChangeListener(e -> edit(p -> p.place = e.getValue() == null ? "" : e.getValue()));
-        HorizontalLayout who = new HorizontalLayout(characters, place);
+        backend.setLabel(T.localized(IMAGE_MODEL));
+        backend.setHelperText(T.localized(IMAGE_MODEL_HELP));
+        backend.setWidth("16em");
+        backend.setEmptySelectionAllowed(true);
+        backend.setItemLabelGenerator(each -> each == null ? ofTheSettings() : each.name());
+        backend.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                edit(p -> p.backend = e.getValue() == null ? null : e.getValue().id());
+                window.refresh();
+            }
+        });
+        HorizontalLayout who = new HorizontalLayout(characters, place, backend);
         who.setWidthFull();
         who.setWrap(true);
         who.expand(characters);
@@ -258,8 +273,26 @@ class PanelCard extends HorizontalLayout {
         window.refresh();
     }
 
+    private String ofTheSettings() {
+        ImageBridge.Backend own = window.panelBackend();
+        return T.localized(DEFAULT_MODEL).formatted(own == null ? "–" : own.name());
+    }
+
+    /** The backends can change while the window is open. */
+    private void showBackend(ComicPanel panel) {
+        if (!window.backends().equals(shownBackends) || !ofTheSettings().equals(shownDefault)) {
+            shownBackends = window.backends();
+            shownDefault = ofTheSettings();
+            backend.setItems(shownBackends);
+            backend.setEmptySelectionCaption(shownDefault);
+        }
+        backend.setValue(shownBackends.stream().filter(each -> each.id().equals(panel.backend)).findFirst().orElse(null));
+        backend.setVisible(shownBackends.size() > 1);
+    }
+
     /** What changes while the work goes on. */
     void show(ComicPanel panel) {
+        showBackend(panel);
         ComicDialog.show(picture, panel.picture);
         state.setText(T.localized(switch (panel.work) {
             case DRAW -> panel.picture == null ? STATE_TO_DRAW : STATE_TO_DRAW_AGAIN;
@@ -280,7 +313,7 @@ class PanelCard extends HorizontalLayout {
         boolean drawn = panel.picture != null;
         accept.setVisible(drawn && !panel.good);
         change.setVisible(drawn);
-        part.setVisible(drawn && window.drawsParts());
+        part.setVisible(drawn && window.drawsParts(panel));
         check.setVisible(drawn);
         poses.setText(T.localized(POSES) + (panel.figures.isEmpty() ? "" : " (" + panel.figures.size() + ")"));
         back.setVisible(panel.previous != null);

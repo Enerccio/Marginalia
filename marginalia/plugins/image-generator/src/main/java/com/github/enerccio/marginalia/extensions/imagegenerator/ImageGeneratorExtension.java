@@ -115,13 +115,16 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
      * The backends of the current user another extension can draw with.
      *
      * @return for each its {@code id}, its {@code name} and {@code references}, how many reference pictures its workflow takes, and {@code lora},
-     * {@code "true"} when its workflow takes a LoRA, and {@code mask}, {@code "true"} when it can draw a part of a picture again
+     * {@code "true"} when its workflow takes a LoRA, {@code mask}, {@code "true"} when it can draw a part of a picture again, and {@code steps}, {@code "true"} when its model can
+     * also add one person after the other to a picture that way
      */
     public List<Map<String, String>> imageBackends() {
         return BackendConfig.byName(imageService.getSettings().getBackends()).stream().map(backend -> Map.of("id", backend.getId(), "name", backend.getName(),
                 "references", String.valueOf(backend.getType() == BackendType.COMFYUI ? WorkflowTemplate.references(backend.getWorkflow()) : 0),
                 "lora", String.valueOf(backend.usesLora()),
-                "mask", String.valueOf(backend.getType() == BackendType.COMFYUI && WorkflowTemplate.takesMask(backend.getWorkflow())))).toList();
+                "mask", String.valueOf(backend.getType() == BackendType.COMFYUI && WorkflowTemplate.takesMask(backend.getWorkflow())),
+                "steps", String.valueOf(backend.getType() == BackendType.COMFYUI && WorkflowTemplate.takesMask(backend.getWorkflow())
+                        && WorkflowTemplate.settings(backend.getWorkflow()).steps()))).toList();
     }
 
     /**

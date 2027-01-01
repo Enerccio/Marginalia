@@ -61,18 +61,22 @@ public class ComicRunner {
     /** The image backends. */
     public interface Drawing {
 
-        /** How many reference pictures the backend of the panels takes. */
-        int references();
+        /** The backend that draws the panel; for null the one of the panels that have none of their own. */
+        String backend(ComicPanel panel);
 
-        /** Whether it can draw only a part of a picture. */
-        boolean masks();
+        /** How many reference pictures the backend of the panel takes. */
+        int references(ComicPanel panel);
+
+        /** Whether it can add one person after the other to a picture. */
+        boolean steps(ComicPanel panel);
 
         /**
          * Draws until {@code next} gives null.
          *
+         * @param sheets on the backend of the sheets, whatever {@code backend} is
          * @param done gets the picture, or null and what went wrong; called before the next one is asked for
          */
-        void draw(boolean sheets, Supplier<Picture> next, BiConsumer<byte[], String> done) throws Exception;
+        void draw(boolean sheets, String backend, Supplier<Picture> next, BiConsumer<byte[], String> done) throws Exception;
     }
 
     /** The pages as they are stored, and their pictures. */
@@ -151,7 +155,7 @@ public class ComicRunner {
                 // the usual outfit again is another try at the character
                 boolean again = outfit == character.usual() && outfit.sheet != null;
                 boolean onlyOne = character.outfits.stream().noneMatch(other -> other != outfit && other.sheet != null);
-                if (drawing.references() < 1 || again || !face || onlyOne && outfit.sheet != null || outfit.clothes.isBlank()) {
+                if (drawing.references(null) < 1 || again || !face || onlyOne && outfit.sheet != null || outfit.clothes.isBlank()) {
                     fromText.add(new Sheet(character, outfit));
                     face = true;
                 } else {
@@ -169,7 +173,7 @@ public class ComicRunner {
     private void drawSheets(List<Sheet> sheets, boolean fromSheet, int before, int all) throws Exception {
         List<Sheet> todo = new ArrayList<>(sheets);
         String[] current = new String[1];
-        draw(!fromSheet, () -> {
+        draw(!fromSheet, drawing.backend(null), () -> {
             if (todo.isEmpty()) {
                 return null;
             }
@@ -314,14 +318,14 @@ public class ComicRunner {
                 continue;
             }
             // more than two people in one order: poses are missed, clothes mixed up, and who has no place for the sheet comes from the words alone
-            boolean crowded = panel.rounds == 0 && panel.figures.isEmpty() && !panel.withoutFigures && PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks());
+            boolean crowded = panel.rounds == 0 && panel.figures.isEmpty() && !panel.withoutFigures && PanelOrder.canBeSteps(data, panel, drawing.references(panel), drawing.steps(panel));
             if (!panel.wantsFigures && !crowded) {
                 continue;
             }
             String order = panel.prompt;
             List<ComicFigure> figures = List.of();
-            if (panel.figures.isEmpty() && !panel.withoutFigures && (PanelOrder.hasRoomForFigures(data, panel, drawing.references())
-                    || PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks()))) {
+            if (panel.figures.isEmpty() && !panel.withoutFigures && (PanelOrder.hasRoomForFigures(data, panel, drawing.references(panel))
+                    || PanelOrder.canBeSteps(data, panel, drawing.references(panel), drawing.steps(panel)))) {
                 try {
                     figures = suggestPoses(id);
                 } catch (Exception e) {
@@ -378,8 +382,8 @@ public class ComicRunner {
             }
             Steps known = steps.get(id);
             List<ComicCharacter> seen = PanelOrder.seen(data, panel);
-            if (known != null && known.isFor(panel) || !PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks())
-                    || seen.stream().anyMatch(character -> PanelOrder.figure(panel, character) == null) || PanelOrder.sitTogether(data, panel, drawing.references())) {
+            if (known != null && known.isFor(panel) || !PanelOrder.canBeSteps(data, panel, drawing.references(panel), drawing.steps(panel))
+                    || seen.stream().anyMatch(character -> PanelOrder.figure(panel, character) == null) || PanelOrder.sitTogether(data, panel, drawing.references(panel))) {
                 continue;
             }
             List<ComicCharacter> people = PanelOrder.inSteps(data, panel, ratio(data, panel, settings));
@@ -405,11 +409,11 @@ public class ComicRunner {
     /** The next picture of a panel that is drawn in steps, null when it is drawn at once. */
     private Picture nextStep(ComicData data, ComicPage page, ComicPanel panel, String style, int width, int height) throws Exception {
         Steps plan = steps.get(panel.id);
-        if (plan == null || !plan.isFor(panel) || panel.work != PanelWork.DRAW || !PanelOrder.canBeSteps(data, panel, drawing.references(), drawing.masks())) {
+        if (plan == null || !plan.isFor(panel) || panel.work != PanelWork.DRAW || !PanelOrder.canBeSteps(data, panel, drawing.references(panel), drawing.steps(panel))) {
             return null;
         }
         List<ComicCharacter> people = plan.people.stream().map(id -> PanelOrder.seen(data, panel).stream().filter(character -> character.id.equals(id)).findFirst().orElse(null)).toList();
-        if (PanelOrder.sitTogether(data, panel, drawing.references()) || people.size() != PanelOrder.seen(data, panel).size() || people.stream().anyMatch(character -> character == null || PanelOrder.figure(panel, character) == null)) {
+        if (PanelOrder.sitTogether(data, panel, drawing.references(panel)) || people.size() != PanelOrder.seen(data, panel).size() || people.stream().anyMatch(character -> character == null || PanelOrder.figure(panel, character) == null)) {
             // the author changed who is in it, or how they sit
             return null;
         }
@@ -420,7 +424,7 @@ public class ComicRunner {
         }
         if (plan.done == 0) {
             ComicPanel first = PanelOrder.only(panel, people.subList(0, 2), plan.orders.getFirst());
-            PanelOrder.Order order = PanelOrder.draw(data, page, first, style, drawing.references());
+            PanelOrder.Order order = PanelOrder.draw(data, page, first, style, drawing.references(panel));
             return new Picture(order.prompt(), references(data, first, order.references(), null, width, height), width, height, panel.seed);
         }
         ComicCharacter person = people.get(plan.done + 1);
@@ -458,8 +462,18 @@ public class ComicRunner {
         return references;
     }
 
-    /** @return whether something was drawn */
+    /** One backend after the other, so that no server loads its model for each panel anew. @return whether something was drawn */
     private boolean drawPanels(Collection<String> pageIds) throws Exception {
+        List<String> backends = store.load().pages.stream().filter(page -> pageIds.contains(page.id)).flatMap(page -> page.panels.stream()).filter(this::isToDraw)
+                .map(drawing::backend).distinct().toList();
+        boolean drawn = false;
+        for (String backend : backends) {
+            drawn |= !stop.getAsBoolean() && drawPanels(pageIds, backend);
+        }
+        return drawn;
+    }
+
+    private boolean drawPanels(Collection<String> pageIds, String backend) throws Exception {
         String[] current = new String[1];
         long[] seed = new long[1];
         boolean[] drawn = new boolean[1];
@@ -467,7 +481,7 @@ public class ComicRunner {
         byte[][] part = new byte[2][];
         // the steps of the panel, null when it is drawn at once
         Steps[] step = new Steps[1];
-        draw(false, () -> {
+        draw(false, backend, () -> {
             part[0] = part[1] = null;
             step[0] = null;
             ComicData data = store.load();
@@ -478,7 +492,7 @@ public class ComicRunner {
                 for (ComicPanel candidate : pageIds.contains(each.id) ? each.panels : List.<ComicPanel>of()) {
                     if (isToDraw(candidate)) {
                         waiting++;
-                        if (panel == null && isReady(data, each, candidate, pageIds)) {
+                        if (panel == null && Objects.equals(backend, drawing.backend(candidate)) && isReady(data, each, candidate, pageIds)) {
                             page = each;
                             panel = candidate;
                         }
@@ -502,9 +516,10 @@ public class ComicRunner {
                 part[1] = step[0].picture == null ? null : step[0].mask;
                 return next;
             }
-            PanelOrder.Order order = panel.work == PanelWork.CHANGE ? PanelOrder.change(data, panel, drawing.references()) : null;
+            PanelOrder.Order order = panel.work == PanelWork.CHANGE ? PanelOrder.change(data, panel, drawing.references(panel),
+                    panel.mask == null ? "" : MarkedPart.where(store.read(panel.mask))) : null;
             if (order == null) {
-                order = PanelOrder.draw(data, page, panel, style, drawing.references());
+                order = PanelOrder.draw(data, page, panel, style, drawing.references(panel));
             }
             List<byte[]> references = references(data, panel, order.references(), null, width, height);
             if (panel.work == PanelWork.CHANGE && panel.mask != null && !references.isEmpty()) {
@@ -812,10 +827,10 @@ public class ComicRunner {
     }
 
     /** An error in a callback ends the batch and is thrown here, not through the code of the backend. */
-    private void draw(boolean sheets, Next next, Done done) throws Exception {
+    private void draw(boolean sheets, String backend, Next next, Done done) throws Exception {
         broken = null;
         // the first is asked for here: without work the server is not started
-        drawing.draw(sheets, () -> {
+        drawing.draw(sheets, backend, () -> {
             if (broken != null || stop.getAsBoolean()) {
                 return null;
             }

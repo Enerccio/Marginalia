@@ -254,6 +254,9 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String SHEET_BACKEND = "Image backend for the sheets";
     public static final String SHEET_BACKEND_HELP = "Draws from text alone";
     public static final String PANEL_BACKEND = "Image backend for the panels";
+    public static final String IMAGE_MODEL = "Image model";
+    public static final String IMAGE_MODEL_HELP = "Used the next time the panel is drawn or corrected";
+    public static final String DEFAULT_MODEL = "Default: %s";
     public static final String PANEL_BACKEND_HELP = "A workflow with reference pictures ({{image1}}...), or the characters change from panel to panel";
     public static final String REFERENCE_PICTURES = "reference pictures: %d";
     public static final String WIDE_WIDTH = "Wide panel, width";
@@ -2156,6 +2159,27 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(PANEL_BACKEND, "컷용 이미지 백엔드");
         it(PANEL_BACKEND, "Servizio di immagini per le vignette");
 
+        ja(IMAGE_MODEL, "画像モデル");
+        zh(IMAGE_MODEL, "图像模型");
+        fr(IMAGE_MODEL, "Modèle d’image");
+        es(IMAGE_MODEL, "Modelo de imagen");
+        de(IMAGE_MODEL, "Bildmodell");
+        ko(IMAGE_MODEL, "이미지 모델");
+        it(IMAGE_MODEL, "Modello di immagini");
+        ja(IMAGE_MODEL_HELP, "次にこのコマを描くとき、または修正するときに使われます");
+        zh(IMAGE_MODEL_HELP, "下次绘制或修正该分格时使用");
+        fr(IMAGE_MODEL_HELP, "Utilisé la prochaine fois que la case est dessinée ou corrigée");
+        es(IMAGE_MODEL_HELP, "Se usa la próxima vez que se dibuja o corrige la viñeta");
+        de(IMAGE_MODEL_HELP, "Gilt, wenn das Panel das nächste Mal gezeichnet oder korrigiert wird");
+        ko(IMAGE_MODEL_HELP, "다음에 컷을 그리거나 수정할 때 사용됩니다");
+        it(IMAGE_MODEL_HELP, "Usato la prossima volta che la vignetta viene disegnata o corretta");
+        ja(DEFAULT_MODEL, "既定: %s");
+        zh(DEFAULT_MODEL, "默认：%s");
+        fr(DEFAULT_MODEL, "Par défaut : %s");
+        es(DEFAULT_MODEL, "Predeterminado: %s");
+        de(DEFAULT_MODEL, "Standard: %s");
+        ko(DEFAULT_MODEL, "기본값: %s");
+        it(DEFAULT_MODEL, "Predefinito: %s");
         ja(PANEL_BACKEND_HELP, "参照画像 ({{image1}}など) を使うワークフロー。ないとコマごとにキャラクターが変わります");
         zh(PANEL_BACKEND_HELP, "使用参考图（{{image1}}…）的工作流，否则角色在每格都会变");
         fr(PANEL_BACKEND_HELP, "Un workflow avec images de référence ({{image1}}...), sinon les personnages changent d’une case à l’autre");

@@ -98,7 +98,7 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   `ComicRunner.placeCharacters` does the same before a panel is drawn when `ComicPanel.wantsFigures` is set: by the plan (`ComicAnswers.Panel.bodies`, explained in the prompt: the descriptions in the form of the answer may not reach the model, so the answer counts only when the planning prompt asks for it) or after a check
   that found a wrong pose. Not when the author placed figures or wants none, or when `ComicSettings.poses` is off.
   Suggested figures with which the pose is wrong again are dropped for the next try.
-  When the sheets leave no place for the figures (`PanelOrder.canBeSteps`: more than two characters, a backend with a mask and three references) the panel always gets figures and is drawn in
+  When the sheets leave no place for the figures (`PanelOrder.canBeSteps`: more than two characters, a backend with a mask and three references whose workflow does not say `"steps": false`) the panel always gets figures and is drawn in
   steps: `ComicRunner.writeSteps` asks for the orders (`ComicPrompts.steps`), `nextStep` draws the two who are nearest to each other and then adds each other person (`PanelOrder.add`) with the
   picture so far, the sheet and **only this person's** figure as references and `logic/PersonMask` as the mask. The order of such a step is about the new person alone, and names somebody who is there only for a touch or an overlap, by the place: with
   their clothes in it, or with all the figures in the reference, the new person gets their clothes or is one of them again. The model gets only the strip around the new person (`logic/PictureStrip`): it copies whoever else it sees. The strip is drawn in about a million pixels, the size the model scales its references to, as everything gets too large in a smaller one. The picture so far has to stay a reference, or somebody who is
@@ -110,8 +110,9 @@ user manual (*Extensions / Manga Generator / Drawing pages*). The parts, package
   applied to what is stored; `ImageBridge`: the Image Generator, by reflection.
 - `ui/ComicCanvas`: the script that draws the page, its bubbles and letters on a canvas, for the window and the PNG.
 
-`workflows/` has a ComfyUI workflow for the sheets (Krea 2) and one for the panels (Qwen Image Edit 2511). Both take a LoRA (`{{lora}}`), chosen in the drawing settings
-(`LoraFields`). They name the model files only; the models have
+`workflows/` has ComfyUI workflows: for the sheets (Krea 2), for the panels (Qwen Image Edit 2511, Qwen Image 2.1 with 40 steps and turbo, FLUX.3 klein, MOSS Image) and for both
+(MiniMax H3 Image). All take a LoRA (`{{lora}}`), chosen in the drawing settings (`LoraFields`). What is different about a model is in its file, in the `marginalia` object the Image Generator reads
+(its README). `ComicPanel.backend` is the backend of one panel, null for the one of the settings: `ComicRunner` asks its `Drawing` for the references and the steps of each panel, and draws one backend after the other. They name the model files only; the models have
 licences of their own.
 
 ## Storage

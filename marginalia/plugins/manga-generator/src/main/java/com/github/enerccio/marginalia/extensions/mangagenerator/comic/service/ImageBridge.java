@@ -22,8 +22,8 @@ public class ImageBridge {
     static final String EXTENSION = "com.github.enerccio.marginalia.extensions.imagegenerator.ImageGeneratorExtension";
 
     /** A backend of the user; {@code references} is how many reference pictures it takes, {@code lora} whether it takes a LoRA, {@code mask}
-     * whether it can draw a part of a picture again. */
-    public record Backend(String id, String name, int references, boolean lora, boolean mask) {
+     * whether it can draw a part of a picture again, {@code steps} whether its model can add one person after the other to a picture. */
+    public record Backend(String id, String name, int references, boolean lora, boolean mask, boolean steps) {
     }
 
     private final OsgiService osgiService;
@@ -40,7 +40,8 @@ public class ImageBridge {
             return List.of();
         }
         return ((List<Map<String, String>>) call(generator, "imageBackends", new Class<?>[0])).stream()
-                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")), Boolean.parseBoolean(backend.get("lora")), Boolean.parseBoolean(backend.get("mask")))).toList();
+                .map(backend -> new Backend(backend.get("id"), backend.get("name"), Integer.parseInt(backend.get("references")), Boolean.parseBoolean(backend.get("lora")), Boolean.parseBoolean(backend.get("mask")),
+                        Boolean.parseBoolean(backend.get("steps")))).toList();
     }
 
     public Backend backend(String id) throws Exception {
@@ -54,7 +55,11 @@ public class ImageBridge {
         return generator == null ? List.of() : (List<String>) call(generator, "imageLoras", new Class<?>[]{String.class, boolean.class}, backend, ask);
     }
 
-    /** Draws one picture after the other on the backend, see {@code ImageGeneratorExtension.drawImages}. Blocks. */
+    /**
+     * Draws one picture after the other on the backend, see {@code ImageGeneratorExtension.drawImages}. Blocks.
+     *
+     * @param lora the file, empty for none, null for the one last chosen for the backend in the window of the Image Generator, with its own strength
+     */
     public void draw(String backend, String lora, double loraStrength, Supplier<ComicRunner.Picture> next, BiConsumer<byte[], String> done, Consumer<String> waiting, BooleanSupplier stop) throws Exception {
         Object generator = generator();
         if (generator == null) {
@@ -66,8 +71,11 @@ public class ImageBridge {
                 return null;
             }
             Map<String, Object> image = new HashMap<>(Map.of("prompt", picture.prompt(), "seed", picture.seed(), "width", picture.width(), "height", picture.height(),
-                    "references", picture.references(),
-                    "lora", lora == null ? "" : lora, "loraStrength", loraStrength));
+                    "references", picture.references()));
+            if (lora != null) {
+                image.put("lora", lora);
+                image.put("loraStrength", loraStrength);
+            }
             if (picture.mask() != null) {
                 image.put("mask", picture.mask());
             }

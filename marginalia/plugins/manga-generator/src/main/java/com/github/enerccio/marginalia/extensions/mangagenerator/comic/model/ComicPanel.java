@@ -28,6 +28,9 @@ public class ComicPanel {
     /** The author wants none. */
     public boolean withoutFigures;
 
+    /** The image backend that draws this panel, null for the one of the settings. */
+    public String backend;
+
     public PanelWork work = PanelWork.DRAW;
     /** The change of {@link PanelWork#CHANGE}, one instruction for the image editor. */
     public String change;

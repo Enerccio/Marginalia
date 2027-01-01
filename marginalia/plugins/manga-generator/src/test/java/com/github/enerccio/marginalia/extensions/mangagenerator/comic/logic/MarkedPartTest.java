@@ -28,6 +28,35 @@ class MarkedPartTest {
     }
 
     @Test
+    void theModelIsToldWhereTheMarksAre() throws IOException {
+        assertEquals("In the upper left part of the picture: ", where(5, 5, 60, 60));
+        assertEquals("In the lower right part of the picture: ", where(230, 150, 60, 40));
+        assertEquals("In the right part of the picture: ", where(230, 80, 60, 40));
+        assertEquals("In the upper middle of the picture: ", where(120, 5, 60, 40));
+        assertEquals("In the middle of the picture: ", where(120, 80, 60, 40));
+        // a railing over the whole width, a mast, and nearly everything
+        assertEquals("In the lower part of the picture: ", where(5, 150, 290, 40));
+        assertEquals("Halfway up the picture: ", where(5, 80, 290, 40));
+        assertEquals("In the left part of the picture: ", where(5, 5, 40, 190));
+        assertEquals("In the middle of the picture, from top to bottom: ", where(130, 5, 40, 190));
+        assertEquals("", where(5, 5, 290, 190));
+        assertEquals("", where(0, 0, 0, 0));
+        assertEquals("", MarkedPart.where(null));
+        assertEquals("", MarkedPart.where(new byte[]{1}));
+    }
+
+    private static String where(int x, int y, int width, int height) throws IOException {
+        BufferedImage marks = new BufferedImage(300, 200, BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D graphics = marks.createGraphics();
+        graphics.setColor(Color.WHITE);
+        graphics.fillRect(x, y, width, height);
+        graphics.dispose();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        ImageIO.write(marks, "png", out);
+        return MarkedPart.where(out.toByteArray());
+    }
+
+    @Test
     void onlyTheMarkedPartIsTaken() throws IOException {
         byte[] mask = picture(500, 300, Color.BLACK, new Rectangle(100, 100, 100, 100));
         // the drawn one may have another size

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -53,6 +54,55 @@ class ReferencePicturesTest {
         assertEquals("model", WorkflowTemplate.fill(sheets, request, List.of()).getAsJsonObject("sampler").getAsJsonObject("inputs").getAsJsonArray("model").get(0)
                 .getAsString());
         assertFalse(filled.getAsJsonObject("prompt").getAsJsonObject("inputs").has("image3"));
+    }
+
+    /** What is different about a model is in its workflow: no class knows one. */
+    @Test
+    void aWorkflowSaysWhatItsModelNeeds() throws Exception {
+        java.nio.file.Path folder = java.nio.file.Path.of("..", "manga-generator", "workflows");
+        Map<String, String> names = Map.of("sheets-and-panels-minimax-h3.json", "<Picture 2>", "panels-flux3-klein.json", "<ref_image_1>", "panels-qwen-image-2.1.json", "<image2>",
+                "panels-qwen-image-2.1-turbo.json", "<image2>", "panels-moss-image.json", "image 2");
+        for (Map.Entry<String, String> file : names.entrySet()) {
+            String workflow = java.nio.file.Files.readString(folder.resolve(file.getKey()));
+            assertTrue(WorkflowTemplate.references(workflow) >= 4, file.getKey());
+            assertTrue(WorkflowTemplate.usesLora(workflow), file.getKey());
+            ImageRequest request = new ImageRequest("Image 2 and image 12", "", 5, 1344, 768, null, 1, List.of(FakeServer.PNG, FakeServer.PNG));
+            JsonObject filled = WorkflowTemplate.fill(workflow, request, List.of("a.png", "b.png"));
+            assertFalse(filled.has(WorkflowSettings.KEY));
+            assertFalse(filled.has("image3"));
+            assertFalse(filled.has("style_lora"));
+            assertFalse(filled.toString().contains("{{"), file.getKey());
+            String expected = "image 2".equals(file.getValue()) ? "Image 2 and image 12" : file.getValue() + " and image 12";
+            assertTrue(filled.toString().contains(com.google.gson.JsonParser.parseString("\"" + expected + "\"").toString()), file.getKey());
+            // every link leads to a node
+            filled.entrySet().forEach(node -> node.getValue().getAsJsonObject().getAsJsonObject("inputs").entrySet().stream().filter(input -> input.getValue().isJsonArray())
+                    .forEach(input -> assertTrue(filled.has(input.getValue().getAsJsonArray().get(0).getAsString()), file.getKey() + " " + node.getKey())));
+        }
+        assertFalse(WorkflowTemplate.settings(java.nio.file.Files.readString(folder.resolve("panels-moss-image.json"))).steps());
+        assertTrue(WorkflowTemplate.settings(java.nio.file.Files.readString(folder.resolve("panels-flux3-klein.json"))).steps());
+
+        // a model that only edits pictures says so instead of failing on the server
+        String moss = java.nio.file.Files.readString(folder.resolve("panels-moss-image.json"));
+        BackendException none = assertThrows(BackendException.class, () -> WorkflowTemplate.fill(moss, new ImageRequest("a", "", 5, 1344, 768, null, 1, List.of()), List.of()));
+        assertTrue(none.getMessage().contains("without a reference picture"), none.getMessage());
+
+        // drawn large, kept in the size that was asked for
+        String h3 = java.nio.file.Files.readString(folder.resolve("sheets-and-panels-minimax-h3.json"));
+        JsonObject large = WorkflowTemplate.fill(h3, new ImageRequest("a", "", 5, 1344, 768, null, 1, List.of()), List.of());
+        JsonObject canvas = large.getAsJsonObject("prompt").getAsJsonObject("inputs");
+        assertEquals(List.of(2720, 1536), List.of(canvas.get("width").getAsInt(), canvas.get("height").getAsInt()));
+        assertEquals(1344, large.getAsJsonObject("sized").getAsJsonObject("inputs").get("width").getAsInt());
+        assertFalse(WorkflowTemplate.takesMask(h3));
+    }
+
+    @Test
+    void aWorkflowWithoutUsableSettingsIsFilledAsItIs() throws Exception {
+        for (String settings : List.of("1", "{}", "{\"reference_name\": \"picture\", \"min_megapixels\": \"x\", \"size_multiple\": 0}")) {
+            JsonObject filled = WorkflowTemplate.fill("{\"marginalia\": " + settings + ", \"p\": {\"inputs\": {\"t\": \"{{prompt}}\", \"w\": {{width}}, \"i\": \"{{image1}}\"}}}",
+                    new ImageRequest("image 1", "", 5, 510, 512, null, 1, List.of(FakeServer.PNG)), List.of("a.png"));
+            assertEquals("{\"p\":{\"inputs\":{\"t\":\"image 1\",\"w\":510,\"i\":\"a.png\"}}}", filled.toString());
+        }
+        assertEquals(WorkflowSettings.NONE, WorkflowTemplate.settings(null));
     }
 
     @Test

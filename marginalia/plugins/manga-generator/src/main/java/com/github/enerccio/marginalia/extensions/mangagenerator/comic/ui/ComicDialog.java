@@ -71,7 +71,9 @@ public class ComicDialog extends Dialog {
     private final Manga manga;
     private final ComicService service;
     private final ComicStore store;
-    private boolean drawsParts;
+    /** As they were at the last refresh. */
+    private List<ImageBridge.Backend> backends = List.of();
+    private String panelBackend;
     /** The session of the user, for the work on another thread. */
     private final RequestAttributes requestAttributes = ThreadCopyRequestAttributes.create();
     private final FloatingWindow floating;
@@ -313,16 +315,27 @@ public class ComicDialog extends Dialog {
         }
     }
 
-    /** Shows the pages as they are stored; what the author types into a card of a panel that is still there stays. */
-    /** Whether the backend of the panels can draw a part of a picture again. */
-    boolean drawsParts() {
-        return drawsParts;
+    /** Whether the backend of the panel can draw a part of a picture again. */
+    boolean drawsParts(ComicPanel panel) {
+        ImageBridge.Backend own = backends.stream().filter(backend -> backend.id().equals(panel.backend)).findFirst().orElse(panelBackend());
+        return own != null && own.mask();
     }
 
+    /** The backends that can draw a panel. */
+    List<ImageBridge.Backend> backends() {
+        return backends;
+    }
+
+    /** The one of the settings, null when it is not there. */
+    ImageBridge.Backend panelBackend() {
+        return backends.stream().filter(backend -> backend.id().equals(panelBackend)).findFirst().orElse(null);
+    }
+
+    /** Shows the pages as they are stored; what the author types into a card of a panel that is still there stays. */
     void refresh() {
         try {
-            ImageBridge.Backend panels = service.images().backend(service.settings().panelBackend);
-            drawsParts = panels != null && panels.mask();
+            panelBackend = service.settings().panelBackend;
+            backends = service.images().backends();
         } catch (Exception e) {
             MangaGeneratorLog.get().warn("The image backends could not be read: {}", e.getMessage(), e);
         }

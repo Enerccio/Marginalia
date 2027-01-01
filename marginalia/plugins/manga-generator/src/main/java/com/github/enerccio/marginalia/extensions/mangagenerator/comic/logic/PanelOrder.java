@@ -123,6 +123,7 @@ public final class PanelOrder {
         ComicPanel only = new ComicPanel();
         only.id = panel.id;
         only.place = panel.place;
+        only.backend = panel.backend;
         only.outfits = panel.outfits;
         only.characters = people.stream().map(character -> character.name).toList();
         only.prompt = order;
@@ -192,11 +193,16 @@ public final class PanelOrder {
 
     /** The correction of the picture of the panel; null when the backend takes no reference picture. */
     public static Order change(ComicData data, ComicPanel panel, int maxReferences) {
+        return change(data, panel, maxReferences, "");
+    }
+
+    /** @param where the words for the marked part of the picture, see {@link MarkedPart#where}; empty for the whole picture */
+    public static Order change(ComicData data, ComicPanel panel, int maxReferences, String where) {
         if (maxReferences < 1 || panel.picture == null) {
             return null;
         }
         List<String> references = new ArrayList<>(List.of(panel.picture));
-        StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, poses, directions of view, clothes, background and style. Change only this: ");
+        StringBuilder text = new StringBuilder("Edit image 1. Keep the same picture, people, poses, directions of view, clothes, background and style. Change only this: ").append(where);
         List<ComicCharacter> seen = seen(data, panel);
         ComicPanel fix = new ComicPanel();
         fix.outfits = panel.outfits;

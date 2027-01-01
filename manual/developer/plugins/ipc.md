@@ -250,7 +250,7 @@ The Real Language Translator has `ReallangTranslatorExtension.lineLanguages()` (
 translates numbered lines with the book's model and glossary: lines are maps of JDK strings, the caller stops it with the `BooleanSupplier` and hears the
 reasoning and the answer as they come. The Audiobook calls them through its `RealLanguageBridge` and stores the answers itself; without the translator it leaves the feature out.
 The Image Generator has `ImageGeneratorExtension.imageBackends()` (the backends of the user as maps: `id`, `name`, `references`, how many reference pictures
-the workflow takes, `lora`, whether it takes a LoRA, `mask`, whether it can draw a part of a picture again), `imageLoras(String backendId, boolean ask)` (the LoRA files: the list of the last time, or asked from the
+the workflow takes, `lora`, whether it takes a LoRA, `mask`, whether it can draw a part of a picture again, `steps`, whether its model can add one person after the other that way), `imageLoras(String backendId, boolean ask)` (the LoRA files: the list of the last time, or asked from the
 server now) and `drawImages(String backendId, Supplier<Map<String, Object>> next, BiConsumer<byte[], String> done, Consumer<String> waiting,
 BooleanSupplier stop)`: it blocks, draws what `next` gives (`prompt`, `negative`, `seed` as `Long`, `width` and `height` as `Integer`, `references` as
 `List<byte[]>`, `lora` with `loraStrength` as `Double`, `mask` as `byte[]`: a picture as large as the first reference, only its white part is drawn again) until that is `null`, and gives `done` the image, or `null` and the error; the GPU lock is taken once for all, a gated server is asked
