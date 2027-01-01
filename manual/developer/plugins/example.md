@@ -1,7 +1,7 @@
 ---
 label: Example plugin
 order: 60
-verified: ab4dcd26d
+verified: 76e577a65
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/extensions
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/extensions/ExtensionService.java
