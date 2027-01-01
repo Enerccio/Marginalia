@@ -74,7 +74,7 @@ const loreCastRule = {
 
 const reviewRule = {
   name: 'review',
-  when: ctx => /reddit simulator/i.test(ctx.last),
+  when: ctx => /simulate a reddit thread/i.test(ctx.last),
   reply: () => ({ reply: review, reasoning: 'A forum thread: mixed reactions, a troll, a pun, quoting lines from the part.' }),
 };
 

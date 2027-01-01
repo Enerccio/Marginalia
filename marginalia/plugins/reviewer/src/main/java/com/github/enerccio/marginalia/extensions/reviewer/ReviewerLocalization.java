@@ -29,8 +29,6 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
     public static final String DELETE = "Delete";
     public static final String REVIEWER_MODEL_DEFAULT_MANUSCRIPT = "Reviewer Model (Default: Manuscript AI)";
     public static final String REVIEWER_PROTOCOL_DEFAULT_MANUSCRIPT = "Reviewer Protocol (Default: Manuscript Protocol)";
-    public static final String REVIEW_PRE_PROMPT_SYSTEM = "Review Pre-Prompt (System)";
-    public static final String REVIEW_POST_PROMPT_USER = "Review Post-Prompt (User)";
     public static final String NEW_PROFILE = "New Profile";
     public static final String PROFILE_NAME = "Profile Name";
     public static final String CREATE = "Create";
@@ -60,7 +58,6 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
     public static final String DELETE_THREADS = "Delete Threads";
     public static final String REVIEW_THREAD = "Review Thread";
     public static final String ADVANCED_THREAD_OPTIONS = "Advanced Thread Options";
-    public static final String THREAD_PROMPT_USER = "Thread Prompt (User)";
     public static final String THE_FORMAT_IS_ADDED = "The format of the answer (JSON of the post and the comments) is added after the prompt";
     public static final String COMMENTS_IN_A_THREAD = "Comments in a new thread";
     public static final String COMMENTS_PER_REQUEST = "Comments per request";
@@ -78,6 +75,19 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
     public static final String HOURS_AGO = "%dh ago";
     public static final String DAYS_AGO = "%dd ago";
     public static final String STORED_PROMPT_HAS_RATED_LORE = "The prompt the part was written from may hold lore this model may not get (its content rating limit is lower than some lorebooks of the book). Turn off \"Use standard prompt info\" in the advanced options: the review then sends only the lore the model may get.";
+    public static final String SYSTEM_PROMPT_TEMPLATE = "System prompt";
+    public static final String SUMMARIES_TEMPLATE = "Summaries (user message)";
+    public static final String STORY_TEMPLATE = "Story (user message)";
+    public static final String REVIEW_REQUEST_TEMPLATE = "Review request (last user message)";
+    public static final String THREAD_REQUEST_TEMPLATE = "Thread request (last user message)";
+    public static final String NOT_SENT_WHEN_EMPTY = "A message whose template gives no text is not sent";
+    public static final String LORE_MAY_SPOIL = "Send the lore of the part ({{lore}}). Lore can hold secrets a reader of the story does not know yet";
+    public static final String SEND_THE_PROMPT_OF_THE_PART = "Send the prompt the part was written from and the request after it, instead of the summaries and story messages of the profile. A server can reuse what it has cached, but the model also reads the instructions for writing the story";
+    public static final String VARIABLES_OF_THE_REVIEW = "Variables of the review";
+    public static final String THE_PART_UNDER_REVIEW = "The part under review";
+    public static final String THE_EARLIER_PARTS = "The parts before it, as many of the latest as fit";
+    public static final String THE_SUMMARIES_BEFORE_THE_PART = "The summaries of the earlier story, empty when they are not sent";
+    public static final String THE_LORE_OF_THE_PART = "The lore of the part, empty when it is not sent";
 
     @Override
     protected void loadKeys() {
@@ -240,22 +250,6 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
         de(REVIEWER_PROTOCOL_DEFAULT_MANUSCRIPT, "Rezensentenprotokoll (Standard: Protokoll des Manuskripts)");
         ko(REVIEWER_PROTOCOL_DEFAULT_MANUSCRIPT, "리뷰어 프로토콜 (기본값: 원고 프로토콜)");
         it(REVIEWER_PROTOCOL_DEFAULT_MANUSCRIPT, "Protocollo del recensore (predefinito: protocollo del manoscritto)");
-
-        ja(REVIEW_PRE_PROMPT_SYSTEM, "レビューの前置プロンプト（システム）");
-        zh(REVIEW_PRE_PROMPT_SYSTEM, "评论前置提示词（系统）");
-        fr(REVIEW_PRE_PROMPT_SYSTEM, "Pré-prompt de critique (système)");
-        es(REVIEW_PRE_PROMPT_SYSTEM, "Preprompt de la revisión (sistema)");
-        de(REVIEW_PRE_PROMPT_SYSTEM, "Rezensions-Vorprompt (System)");
-        ko(REVIEW_PRE_PROMPT_SYSTEM, "리뷰 사전 프롬프트 (시스템)");
-        it(REVIEW_PRE_PROMPT_SYSTEM, "Pre-prompt della recensione (sistema)");
-
-        ja(REVIEW_POST_PROMPT_USER, "レビューの後置プロンプト（ユーザー）");
-        zh(REVIEW_POST_PROMPT_USER, "评论后置提示词（用户）");
-        fr(REVIEW_POST_PROMPT_USER, "Post-prompt de critique (utilisateur)");
-        es(REVIEW_POST_PROMPT_USER, "Postprompt de la revisión (usuario)");
-        de(REVIEW_POST_PROMPT_USER, "Rezensions-Nachprompt (Benutzer)");
-        ko(REVIEW_POST_PROMPT_USER, "리뷰 사후 프롬프트 (사용자)");
-        it(REVIEW_POST_PROMPT_USER, "Post-prompt della recensione (utente)");
 
         ja(NEW_PROFILE, "新しいプロファイル");
         zh(NEW_PROFILE, "新建配置文件");
@@ -490,14 +484,6 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
         ko(ADVANCED_THREAD_OPTIONS, "스레드 고급 옵션");
         it(ADVANCED_THREAD_OPTIONS, "Opzioni avanzate del thread");
 
-        ja(THREAD_PROMPT_USER, "スレッドのプロンプト（ユーザー）");
-        zh(THREAD_PROMPT_USER, "讨论帖提示词（用户）");
-        fr(THREAD_PROMPT_USER, "Prompt du fil (utilisateur)");
-        es(THREAD_PROMPT_USER, "Prompt del hilo (usuario)");
-        de(THREAD_PROMPT_USER, "Thread-Prompt (Benutzer)");
-        ko(THREAD_PROMPT_USER, "스레드 프롬프트 (사용자)");
-        it(THREAD_PROMPT_USER, "Prompt del thread (utente)");
-
         ja(THE_FORMAT_IS_ADDED, "回答の形式（投稿とコメントのJSON）はプロンプトの後に追加されます");
         zh(THE_FORMAT_IS_ADDED, "回答格式（帖子和评论的 JSON）会附加在提示词之后");
         fr(THE_FORMAT_IS_ADDED, "Le format de la réponse (JSON du message et des commentaires) est ajouté après le prompt");
@@ -632,5 +618,109 @@ public class ReviewerLocalization extends PluginLocalizationBundle {
         de(STORED_PROMPT_HAS_RATED_LORE, "Der Prompt, aus dem der Teil geschrieben wurde, kann Lore enthalten, die dieses Modell nicht bekommen darf (seine Grenze der Inhaltseinstufung liegt unter einigen Lorebooks des Buchs). Schalte in den erweiterten Optionen „Standard-Promptinfo verwenden“ aus: die Rezension sendet dann nur die Lore, die das Modell bekommen darf.");
         ko(STORED_PROMPT_HAS_RATED_LORE, "이 파트를 쓴 프롬프트에는 이 모델이 받으면 안 되는 로어가 들어 있을 수 있습니다(모델의 콘텐츠 등급 한도가 이 책의 일부 로어북보다 낮습니다). 고급 옵션에서 \"표준 프롬프트 정보 사용\"을 끄세요. 그러면 리뷰는 모델이 받을 수 있는 로어만 보냅니다.");
         it(STORED_PROMPT_HAS_RATED_LORE, "Il prompt da cui è stata scritta la parte può contenere lore che questo modello non deve ricevere (il suo limite di classificazione dei contenuti è più basso di alcuni lorebook del libro). Disattiva «Usa le informazioni standard del prompt» nelle opzioni avanzate: la recensione invia allora solo il lore che il modello può ricevere.");
+
+        ja(SYSTEM_PROMPT_TEMPLATE, "システムプロンプト");
+        zh(SYSTEM_PROMPT_TEMPLATE, "系统提示词");
+        fr(SYSTEM_PROMPT_TEMPLATE, "Prompt système");
+        es(SYSTEM_PROMPT_TEMPLATE, "Prompt del sistema");
+        de(SYSTEM_PROMPT_TEMPLATE, "Systemprompt");
+        ko(SYSTEM_PROMPT_TEMPLATE, "시스템 프롬프트");
+        it(SYSTEM_PROMPT_TEMPLATE, "Prompt di sistema");
+
+        ja(SUMMARIES_TEMPLATE, "要約（ユーザーメッセージ）");
+        zh(SUMMARIES_TEMPLATE, "摘要（用户消息）");
+        fr(SUMMARIES_TEMPLATE, "Résumés (message utilisateur)");
+        es(SUMMARIES_TEMPLATE, "Resúmenes (mensaje del usuario)");
+        de(SUMMARIES_TEMPLATE, "Zusammenfassungen (Benutzernachricht)");
+        ko(SUMMARIES_TEMPLATE, "요약 (사용자 메시지)");
+        it(SUMMARIES_TEMPLATE, "Riassunti (messaggio dell'utente)");
+
+        ja(STORY_TEMPLATE, "ストーリー（ユーザーメッセージ）");
+        zh(STORY_TEMPLATE, "故事（用户消息）");
+        fr(STORY_TEMPLATE, "Histoire (message utilisateur)");
+        es(STORY_TEMPLATE, "Historia (mensaje del usuario)");
+        de(STORY_TEMPLATE, "Geschichte (Benutzernachricht)");
+        ko(STORY_TEMPLATE, "이야기 (사용자 메시지)");
+        it(STORY_TEMPLATE, "Storia (messaggio dell'utente)");
+
+        ja(REVIEW_REQUEST_TEMPLATE, "レビューの依頼（最後のユーザーメッセージ）");
+        zh(REVIEW_REQUEST_TEMPLATE, "评论请求（最后一条用户消息）");
+        fr(REVIEW_REQUEST_TEMPLATE, "Demande de critique (dernier message utilisateur)");
+        es(REVIEW_REQUEST_TEMPLATE, "Petición de la revisión (último mensaje del usuario)");
+        de(REVIEW_REQUEST_TEMPLATE, "Rezensionsauftrag (letzte Benutzernachricht)");
+        ko(REVIEW_REQUEST_TEMPLATE, "리뷰 요청 (마지막 사용자 메시지)");
+        it(REVIEW_REQUEST_TEMPLATE, "Richiesta della recensione (ultimo messaggio dell'utente)");
+
+        ja(THREAD_REQUEST_TEMPLATE, "スレッドの依頼（最後のユーザーメッセージ）");
+        zh(THREAD_REQUEST_TEMPLATE, "帖子请求（最后一条用户消息）");
+        fr(THREAD_REQUEST_TEMPLATE, "Demande de fil (dernier message utilisateur)");
+        es(THREAD_REQUEST_TEMPLATE, "Petición del hilo (último mensaje del usuario)");
+        de(THREAD_REQUEST_TEMPLATE, "Thread-Auftrag (letzte Benutzernachricht)");
+        ko(THREAD_REQUEST_TEMPLATE, "스레드 요청 (마지막 사용자 메시지)");
+        it(THREAD_REQUEST_TEMPLATE, "Richiesta della discussione (ultimo messaggio dell'utente)");
+
+        ja(NOT_SENT_WHEN_EMPTY, "テンプレートの結果が空のメッセージは送信されません");
+        zh(NOT_SENT_WHEN_EMPTY, "模板结果为空的消息不会发送");
+        fr(NOT_SENT_WHEN_EMPTY, "Un message dont le modèle ne donne aucun texte n'est pas envoyé");
+        es(NOT_SENT_WHEN_EMPTY, "Un mensaje cuya plantilla no da ningún texto no se envía");
+        de(NOT_SENT_WHEN_EMPTY, "Eine Nachricht, deren Vorlage keinen Text ergibt, wird nicht gesendet");
+        ko(NOT_SENT_WHEN_EMPTY, "템플릿 결과가 비어 있는 메시지는 전송되지 않습니다");
+        it(NOT_SENT_WHEN_EMPTY, "Un messaggio il cui modello non produce testo non viene inviato");
+
+        ja(LORE_MAY_SPOIL, "このパートのロアを送信します（{{lore}}）。ロアには、読者がまだ知らない秘密が含まれることがあります");
+        zh(LORE_MAY_SPOIL, "发送该部分的设定（{{lore}}）。设定中可能有读者尚不知道的秘密");
+        fr(LORE_MAY_SPOIL, "Envoyer le lore de la partie ({{lore}}). Le lore peut contenir des secrets que le lecteur ne connaît pas encore");
+        es(LORE_MAY_SPOIL, "Enviar el lore de la parte ({{lore}}). El lore puede contener secretos que el lector aún no conoce");
+        de(LORE_MAY_SPOIL, "Die Lore des Teils senden ({{lore}}). Sie kann Geheimnisse enthalten, die Leser der Geschichte noch nicht kennen");
+        ko(LORE_MAY_SPOIL, "이 파트의 로어를 보냅니다({{lore}}). 로어에는 독자가 아직 모르는 비밀이 있을 수 있습니다");
+        it(LORE_MAY_SPOIL, "Invia il lore della parte ({{lore}}). Il lore può contenere segreti che il lettore non conosce ancora");
+
+        ja(SEND_THE_PROMPT_OF_THE_PART, "プロファイルの要約とストーリーのメッセージの代わりに、パートの執筆に使ったプロンプトとその後に依頼を送信します。サーバーはキャッシュを再利用できますが、モデルは執筆の指示も読みます");
+        zh(SEND_THE_PROMPT_OF_THE_PART, "发送撰写该部分时所用的提示词，再附上请求，代替配置中的摘要和故事消息。服务器可以重用缓存，但模型也会读到写作指令");
+        fr(SEND_THE_PROMPT_OF_THE_PART, "Envoyer le prompt qui a servi à écrire la partie, puis la demande, à la place des messages de résumés et d'histoire du profil. Le serveur peut réutiliser son cache, mais le modèle lit aussi les instructions d'écriture");
+        es(SEND_THE_PROMPT_OF_THE_PART, "Enviar el prompt con el que se escribió la parte y después la petición, en lugar de los mensajes de resúmenes e historia del perfil. El servidor puede reutilizar su caché, pero el modelo también lee las instrucciones de escritura");
+        de(SEND_THE_PROMPT_OF_THE_PART, "Den Prompt senden, mit dem der Teil geschrieben wurde, und danach den Auftrag, statt der Zusammenfassungs- und Geschichtsnachricht des Profils. Ein Server kann seinen Cache wiederverwenden, aber das Modell liest auch die Schreibanweisungen");
+        ko(SEND_THE_PROMPT_OF_THE_PART, "프로필의 요약 및 이야기 메시지 대신 파트를 쓸 때 사용한 프롬프트와 그 뒤에 요청을 보냅니다. 서버는 캐시를 재사용할 수 있지만 모델은 집필 지시도 읽습니다");
+        it(SEND_THE_PROMPT_OF_THE_PART, "Invia il prompt con cui è stata scritta la parte e poi la richiesta, al posto dei messaggi dei riassunti e della storia del profilo. Il server può riutilizzare la cache, ma il modello legge anche le istruzioni di scrittura");
+
+        ja(VARIABLES_OF_THE_REVIEW, "レビューの変数");
+        zh(VARIABLES_OF_THE_REVIEW, "评论的变量");
+        fr(VARIABLES_OF_THE_REVIEW, "Variables de la critique");
+        es(VARIABLES_OF_THE_REVIEW, "Variables de la revisión");
+        de(VARIABLES_OF_THE_REVIEW, "Variablen der Rezension");
+        ko(VARIABLES_OF_THE_REVIEW, "리뷰의 변수");
+        it(VARIABLES_OF_THE_REVIEW, "Variabili della recensione");
+
+        ja(THE_PART_UNDER_REVIEW, "レビュー対象のパート");
+        zh(THE_PART_UNDER_REVIEW, "被评论的部分");
+        fr(THE_PART_UNDER_REVIEW, "La partie critiquée");
+        es(THE_PART_UNDER_REVIEW, "La parte que se revisa");
+        de(THE_PART_UNDER_REVIEW, "Der rezensierte Teil");
+        ko(THE_PART_UNDER_REVIEW, "리뷰 대상 파트");
+        it(THE_PART_UNDER_REVIEW, "La parte recensita");
+
+        ja(THE_EARLIER_PARTS, "その前のパート（新しいものから収まるだけ）");
+        zh(THE_EARLIER_PARTS, "之前的部分，从最近的开始，能放下多少就发送多少");
+        fr(THE_EARLIER_PARTS, "Les parties précédentes, autant des plus récentes que possible");
+        es(THE_EARLIER_PARTS, "Las partes anteriores, tantas de las más recientes como quepan");
+        de(THE_EARLIER_PARTS, "Die Teile davor, so viele der neuesten, wie Platz haben");
+        ko(THE_EARLIER_PARTS, "그 이전 파트 (최신 것부터 들어가는 만큼)");
+        it(THE_EARLIER_PARTS, "Le parti precedenti, quante delle più recenti ci stanno");
+
+        ja(THE_SUMMARIES_BEFORE_THE_PART, "それ以前のストーリーの要約。送信しない場合は空");
+        zh(THE_SUMMARIES_BEFORE_THE_PART, "之前故事的摘要，不发送时为空");
+        fr(THE_SUMMARIES_BEFORE_THE_PART, "Les résumés de l'histoire précédente, vide s'ils ne sont pas envoyés");
+        es(THE_SUMMARIES_BEFORE_THE_PART, "Los resúmenes de la historia anterior, vacío si no se envían");
+        de(THE_SUMMARIES_BEFORE_THE_PART, "Die Zusammenfassungen der früheren Geschichte, leer, wenn sie nicht gesendet werden");
+        ko(THE_SUMMARIES_BEFORE_THE_PART, "이전 이야기의 요약. 보내지 않으면 비어 있음");
+        it(THE_SUMMARIES_BEFORE_THE_PART, "I riassunti della storia precedente, vuoto se non vengono inviati");
+
+        ja(THE_LORE_OF_THE_PART, "パートのロア。送信しない場合は空");
+        zh(THE_LORE_OF_THE_PART, "该部分的设定，不发送时为空");
+        fr(THE_LORE_OF_THE_PART, "Le lore de la partie, vide s'il n'est pas envoyé");
+        es(THE_LORE_OF_THE_PART, "El lore de la parte, vacío si no se envía");
+        de(THE_LORE_OF_THE_PART, "Die Lore des Teils, leer, wenn sie nicht gesendet wird");
+        ko(THE_LORE_OF_THE_PART, "파트의 로어. 보내지 않으면 비어 있음");
+        it(THE_LORE_OF_THE_PART, "Il lore della parte, vuoto se non viene inviato");
     }
 }

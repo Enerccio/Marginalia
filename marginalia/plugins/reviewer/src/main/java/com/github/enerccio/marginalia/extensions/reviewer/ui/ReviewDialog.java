@@ -89,6 +89,9 @@ public class ReviewDialog extends Dialog {
 
         if (reviewData.getReviews().get(reviewData.getCurrent()).getText().isEmpty()) {
             startGeneration();
+        } else if (advancedOptions != null) {
+            // the options were chosen for a new review
+            newReview();
         } else {
             displayReview();
         }
@@ -193,12 +196,15 @@ public class ReviewDialog extends Dialog {
             persistData();
             displayReview();
         } else {
-            ReviewItem newItem = new ReviewItem();
-            reviewData.getReviews().add(newItem);
-            reviewData.setCurrent(reviewData.getReviews().size() - 1);
-            persistData();
-            startGeneration();
+            newReview();
         }
+    }
+
+    private void newReview() {
+        reviewData.getReviews().add(new ReviewItem());
+        reviewData.setCurrent(reviewData.getReviews().size() - 1);
+        persistData();
+        startGeneration();
     }
 
     private void toggleEdit() {

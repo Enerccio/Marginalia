@@ -11,7 +11,6 @@ import com.github.enerccio.marginalia.extensions.reviewer.service.ThreadService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
-import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -21,7 +20,8 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import org.apache.commons.lang3.StringUtils;
 import com.vaadin.flow.component.textfield.TextField;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -48,9 +48,13 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
 
     private ComboBox<AI> overrideModelCombo;
     private ComboBox<Protocol> overrideProtocolCombo;
-    private TextArea reviewPromptPreArea;
-    private TextArea reviewPromptArea;
-    private TextArea threadPromptArea;
+    private ReviewTemplateField systemArea;
+    private ReviewTemplateField summariesArea;
+    private ReviewTemplateField storyArea;
+    private ReviewTemplateField requestArea;
+    private ReviewTemplateField threadArea;
+    private Checkbox lorebookBox;
+    private Checkbox summariesBox;
     private IntegerField threadCommentsField;
     private IntegerField threadBatchField;
 
@@ -108,18 +112,19 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
 
         formLayout.add(overrideModelCombo, overrideProtocolCombo);
 
-        reviewPromptPreArea = new TextArea(T.localized(REVIEW_PRE_PROMPT_SYSTEM));
-        reviewPromptPreArea.setWidthFull();
-        ResizableTextArea.install(loc, reviewPromptPreArea, "120px");
+        lorebookBox = new Checkbox(T.localized(INCLUDE_LOREBOOK));
+        lorebookBox.setTooltipText(T.localized(LORE_MAY_SPOIL));
+        summariesBox = new Checkbox(T.localized(WITH_SUMMARIES));
+        summariesBox.setTooltipText(T.localized(SEND_THE_SUMMARIES));
+        HorizontalLayout contents = new HorizontalLayout(lorebookBox, summariesBox);
 
-        reviewPromptArea = new TextArea(T.localized(REVIEW_POST_PROMPT_USER));
-        reviewPromptArea.setWidthFull();
-        ResizableTextArea.install(loc, reviewPromptArea, "160px");
-
-        threadPromptArea = new TextArea(T.localized(THREAD_PROMPT_USER));
-        threadPromptArea.setWidthFull();
-        threadPromptArea.setHelperText(T.localized(THE_FORMAT_IS_ADDED));
-        ResizableTextArea.install(loc, threadPromptArea, "120px");
+        systemArea = new ReviewTemplateField(T.localized(SYSTEM_PROMPT_TEMPLATE), null, ReviewerSetting.DEFAULT_SYSTEM, "200px");
+        summariesArea = new ReviewTemplateField(T.localized(SUMMARIES_TEMPLATE), T.localized(NOT_SENT_WHEN_EMPTY),
+                ReviewerSetting.DEFAULT_SUMMARIES, "140px");
+        storyArea = new ReviewTemplateField(T.localized(STORY_TEMPLATE), null, ReviewerSetting.DEFAULT_STORY, "180px");
+        requestArea = new ReviewTemplateField(T.localized(REVIEW_REQUEST_TEMPLATE), null, ReviewerSetting.DEFAULT_REQUEST, "160px");
+        threadArea = new ReviewTemplateField(T.localized(THREAD_REQUEST_TEMPLATE), T.localized(THE_FORMAT_IS_ADDED),
+                ReviewerSetting.DEFAULT_THREAD, "160px");
 
         threadCommentsField = new IntegerField(T.localized(COMMENTS_IN_A_THREAD));
         threadCommentsField.setMin(1);
@@ -133,7 +138,7 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
         HorizontalLayout threadCounts = new HorizontalLayout(threadCommentsField, threadBatchField);
         threadCounts.setWidthFull();
 
-        add(profileLayout, formLayout, reviewPromptPreArea, reviewPromptArea, threadPromptArea, threadCounts);
+        add(profileLayout, formLayout, contents, systemArea, summariesArea, storyArea, requestArea, threadArea, threadCounts);
     }
 
     @Override
@@ -197,9 +202,13 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
             UIUtils.internalServerError(loc, e);
         }
 
-        reviewPromptPreArea.setValue(profileSetting.getReviewPromptPre() != null ? profileSetting.getReviewPromptPre() : "");
-        reviewPromptArea.setValue(profileSetting.getReviewPrompt() != null ? profileSetting.getReviewPrompt() : "");
-        threadPromptArea.setValue(ThreadService.prompt(profileSetting, null));
+        systemArea.setValue(StringUtils.defaultString(profileSetting.getSystemTemplate()));
+        summariesArea.setValue(StringUtils.defaultString(profileSetting.getSummariesTemplate()));
+        storyArea.setValue(StringUtils.defaultString(profileSetting.getStoryTemplate()));
+        requestArea.setValue(StringUtils.defaultString(profileSetting.getRequestTemplate()));
+        threadArea.setValue(StringUtils.defaultString(profileSetting.getThreadTemplate()));
+        lorebookBox.setValue(profileSetting.isLorebook());
+        summariesBox.setValue(profileSetting.isSummaries());
         threadCommentsField.setValue(ThreadService.comments(profileSetting, null));
         threadBatchField.setValue(ThreadService.batch(profileSetting, null));
     }
@@ -218,9 +227,13 @@ public class ReviewerSettingsForm extends VerticalLayout implements UserSettings
         Protocol selectedProtocol = overrideProtocolCombo.getValue();
         profileSetting.setSelectedProtocolId(selectedProtocol != null ? selectedProtocol.getId() : null);
 
-        profileSetting.setReviewPromptPre(reviewPromptPreArea.getValue());
-        profileSetting.setReviewPrompt(reviewPromptArea.getValue());
-        profileSetting.setThreadPrompt(threadPromptArea.getValue());
+        profileSetting.setSystemTemplate(systemArea.getValue());
+        profileSetting.setSummariesTemplate(summariesArea.getValue());
+        profileSetting.setStoryTemplate(storyArea.getValue());
+        profileSetting.setRequestTemplate(requestArea.getValue());
+        profileSetting.setThreadTemplate(threadArea.getValue());
+        profileSetting.setLorebook(lorebookBox.getValue());
+        profileSetting.setSummaries(summariesBox.getValue());
         if (threadCommentsField.getValue() != null) {
             profileSetting.setThreadComments(Math.clamp(threadCommentsField.getValue(), 1, ThreadService.MAX_COMMENTS));
         }

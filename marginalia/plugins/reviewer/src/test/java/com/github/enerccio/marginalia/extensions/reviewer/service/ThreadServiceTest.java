@@ -122,11 +122,11 @@ class ThreadServiceTest {
         assertEquals(ThreadService.MAX_COMMENTS, ThreadService.comments(setting, options));
         assertEquals(1, ThreadService.batch(setting, options));
 
-        setting.setThreadPrompt(" ");
-        assertEquals(ReviewerSetting.DEFAULT_THREAD_PROMPT, ThreadService.prompt(setting, null));
+        setting.setThreadTemplate(" ");
+        assertEquals(ReviewerSetting.DEFAULT_THREAD, ThreadService.prompt(setting, null));
         options.setPrompt("Only trolls.");
-        assertTrue(ThreadService.firstPrompt(setting, options, 7).startsWith("Only trolls.\n\n"));
-        assertTrue(ThreadService.firstPrompt(setting, options, 7).endsWith("first 7 comments, with the ids 1 to 7."));
+        assertEquals("Only trolls.", ThreadService.prompt(setting, options));
+        assertTrue(ThreadService.format(7).endsWith("first 7 comments, with the ids 1 to 7."));
     }
 
     @Test

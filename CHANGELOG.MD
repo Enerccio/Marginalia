@@ -34,6 +34,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Reviewer**: a review and a thread have a prompt of their own instead of following the prompt the part was written from, whose instructions to
+  write the story contradicted them. A profile has five templates (system prompt, summaries, story, review request, thread request) with the
+  variables `{{part}}`, `{{story}}`, `{{summaries}}` and `{{lore}}`, and says whether lore (off by default) and summaries are sent. The reviewed part
+  is always sent whole. Prompts you wrote are kept as templates; the old way is **Use standard prompt info** in the advanced options.
 - **Character Tracker**: the characters can be picked in the **Turn Details** of the last part too, for **POV Character** and **Present
   Characters**.
 - **The reasoning** above the text of a part, and in the messages of **Side Query**, has a background of its own while it is open, so one sees
@@ -41,6 +45,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Reviewer**: **Generate** in the advanced options writes a new review also when the part has one already.
 - **Automatic annotation**: a note you write with **Give to the model with the part** while the model still annotates is redrafted also when
   the model finds nothing itself.
 - <kbd>Ctrl/Cmd+Enter</kbd> in a text area of a window over an open book does what the window's button does; it reached the book below and

@@ -15,14 +15,12 @@ Every story part gets a **Review** item in its menu:
   - *Prompt from Profile* - fills the prompt override with the review prompt of one of your profiles (only its
     prompt - the model and protocol are not changed),
   - *Prompt Override* - a different review prompt for this part,
-  - *Use standard prompt info* - review with the prompt the part was written from (system prompt, lore, earlier
-    parts); when off, only the story parts and the options below are sent,
-  - *Include Lorebook* - include the lore that was active for the part (with standard prompt info off),
-  - *With summaries* - (with standard prompt info off) send the summaries of the story first, then the parts after the newest
-    summary, as a generation does; the summaries are counted into the token limit before the parts,
+  - *Use standard prompt info* - send the prompt the part was written from and the request after it, instead of the
+    templates of the profile (off by default),
+  - *Include Lorebook* and *With summaries* - as in the profile, for this review,
   - *Send original text* - (only when a translator plugin is loaded) send the story as it is stored, with the speech in the
     translated or constructed language, instead of the English a model reads,
-  - *Token Limit* - how many tokens of the story (parts up to the reviewed one) are sent along.
+  - *Token Limit* - how many tokens the request may have; the parts before the reviewed one are cut for it.
 - **Delete Review** removes the reviews of the part.
 - **View / Generate Thread** shows the review as a forum thread: the post and nested comments (username, score, flair,
   text from the model; avatars, times and buttons drawn by the plugin). A new thread is written in requests of a few
@@ -40,9 +38,10 @@ Every story part gets a **Review** item in its menu:
 
 Reviewer profiles are configured on the *Settings* page. A profile has:
 
-- *Review Pre-Prompt (System)* - the system prompt,
-- *Review Post-Prompt (User)* - what to ask for; the default simulates readers' comments on a story forum,
-- *Thread Prompt (User)* - what to ask for in a thread; the plugin adds the JSON format of the answer after it,
+- five templates the prompt is put together from: *System prompt* (with the lore), *Summaries*, *Story* (the earlier parts and the
+  part under review), *Review request* and *Thread request* (the plugin adds the JSON format of the answer after it). Variables:
+  `{{part}}`, `{{story}}`, `{{summaries}}`, `{{lore}}`; an empty field uses the built-in text,
+- *Include Lorebook* (off by default) and *With summaries* (on by default),
 - *Comments in a new thread* and *Comments per request*,
 - the model and protocol to use - by default the book's own.
 

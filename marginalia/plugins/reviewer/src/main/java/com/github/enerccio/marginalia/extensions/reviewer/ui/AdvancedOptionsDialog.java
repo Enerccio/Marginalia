@@ -13,7 +13,6 @@ import com.github.enerccio.marginalia.extensions.reviewer.service.ThreadService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
-import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -26,8 +25,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextArea;
-import org.apache.commons.lang3.StringUtils;
+import com.github.enerccio.marginalia.extensions.reviewer.thread.RedditThread;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -50,7 +48,7 @@ public class AdvancedOptionsDialog extends Dialog {
     private final InferenceService inferenceService;
     private final ChatMessage targetMessage;
 
-    private TextArea promptArea;
+    private ReviewTemplateField promptArea;
     private Checkbox usePromptInfo;
     private Checkbox lorebookBox;
     private Checkbox summariesBox;
@@ -74,7 +72,7 @@ public class AdvancedOptionsDialog extends Dialog {
         this.options = existingOptions != null ? existingOptions : new AdvancedOptions();
 
         if (existingOptions == null) {
-            options.setPrompt(thread ? ThreadService.prompt(setting, null) : setting.getReviewPrompt());
+            options.setPrompt(thread ? setting.effectiveThread() : setting.effectiveRequest());
         }
 
         setHeaderTitle(T.localized(thread ? ADVANCED_THREAD_OPTIONS : ADVANCED_REVIEW_OPTIONS));
@@ -90,13 +88,9 @@ public class AdvancedOptionsDialog extends Dialog {
         promptProfileCombo.setItemLabelGenerator(ReviewerProfile::name);
         promptProfileCombo.setItems(reviewerService.getProfiles(settings));
 
-        promptArea = new TextArea(T.localized(PROMPT_OVERRIDE));
-        promptArea.setWidthFull();
-        if (thread) {
-            promptArea.setHelperText(T.localized(THE_FORMAT_IS_ADDED));
-        }
+        promptArea = new ReviewTemplateField(T.localized(PROMPT_OVERRIDE), thread ? T.localized(THE_FORMAT_IS_ADDED) : null,
+                thread ? setting.effectiveThread() : setting.effectiveRequest(), "160px");
         DialogFocus.onOpen(this, promptArea);
-        ResizableTextArea.install(loc, promptArea, "160px");
         promptArea.setValue(options.getPrompt() != null ? options.getPrompt() : "");
         promptArea.addValueChangeListener(event -> {
             if (event.isFromClient()) {
@@ -109,13 +103,14 @@ public class AdvancedOptionsDialog extends Dialog {
             if (e.isFromClient() && e.getValue() != null) {
                 ReviewerSetting profile = settings.getSettings().get(e.getValue().name());
                 if (profile != null) {
-                    promptArea.setValue(thread ? ThreadService.prompt(profile, null) : StringUtils.defaultString(profile.getReviewPrompt()));
+                    promptArea.setValue(thread ? profile.effectiveThread() : profile.effectiveRequest());
                     refreshCount();
                 }
             }
         });
 
         usePromptInfo = new Checkbox(T.localized(USE_STANDARD_PROMPT_INFO), options.isUsePromptInfo());
+        usePromptInfo.setTooltipText(T.localized(SEND_THE_PROMPT_OF_THE_PART));
         usePromptInfo.addValueChangeListener(e -> toggleFields(!e.getValue()));
         usePromptInfo.addValueChangeListener(event -> {
             if (event.isFromClient()) {
@@ -130,14 +125,15 @@ public class AdvancedOptionsDialog extends Dialog {
         optionsRow.setWidthFull();
         optionsRow.setAlignItems(Alignment.BASELINE);
 
-        lorebookBox = new Checkbox(T.localized(INCLUDE_LOREBOOK), options.isLorebook());
+        lorebookBox = new Checkbox(T.localized(INCLUDE_LOREBOOK), options.lorebook(setting));
+        lorebookBox.setTooltipText(T.localized(LORE_MAY_SPOIL));
         lorebookBox.addValueChangeListener(event -> {
             if (event.isFromClient()) {
                 refreshCount();
             }
         });
 
-        summariesBox = new Checkbox(T.localized(WITH_SUMMARIES), options.isSummaries());
+        summariesBox = new Checkbox(T.localized(WITH_SUMMARIES), options.summaries(setting));
         summariesBox.setTooltipText(T.localized(SEND_THE_SUMMARIES));
         summariesBox.addValueChangeListener(event -> {
             if (event.isFromClient()) {
@@ -185,6 +181,7 @@ public class AdvancedOptionsDialog extends Dialog {
         add(layout);
 
         toggleFields(!usePromptInfo.getValue());
+        refreshCount();
 
         Button generateBtn = new Button(T.localized(GENERATE), e -> {
             saveState();
@@ -201,12 +198,12 @@ public class AdvancedOptionsDialog extends Dialog {
 
     private void refreshCount() {
         counter.setText("");
-        if (!usePromptInfo.getValue()) {
+        if (!usePromptInfo.getValue() && !promptArea.isInvalid()) {
             try {
                 saveState();
                 List<LLMChatMessage> prompt = thread
-                        ? reviewerService.buildChatCompletePrompts(inferenceService, targetMessage, setting, options,
-                                ThreadService.firstPrompt(setting, options, ThreadService.batch(setting, options)))
+                        ? new ThreadService(reviewerService).buildPayload(inferenceService, targetMessage, setting, options,
+                                new RedditThread(), ThreadService.batch(setting, options))
                         : reviewerService.buildChatCompletePrompts(inferenceService, targetMessage, setting, options);
                 String text = gson.toJson(prompt);
                 counter.setText(T.localized(TOTAL_TOKENS).formatted(inferenceService.countTokensApprox(text)));

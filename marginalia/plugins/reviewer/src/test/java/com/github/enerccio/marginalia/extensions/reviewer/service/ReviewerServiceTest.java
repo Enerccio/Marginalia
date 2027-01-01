@@ -29,10 +29,10 @@ class ReviewerServiceTest {
         ReviewerSettings settings = new ReviewerSettings();
         ReviewerSetting harsh = new ReviewerSetting();
         harsh.setUuid("harsh-uuid");
-        harsh.setReviewPrompt("Be harsh.");
+        harsh.setRequestTemplate("Be harsh.");
         ReviewerSetting kind = new ReviewerSetting();
         kind.setUuid("kind-uuid");
-        kind.setReviewPrompt("Be kind.");
+        kind.setRequestTemplate("Be kind.");
         settings.getSettings().put("Kind", kind);
         settings.getSettings().put("Harsh", harsh);
         settings.setDefaultSetting("Kind");
@@ -52,13 +52,13 @@ class ReviewerServiceTest {
     @Test
     void aBookUsesItsOwnProfileWhileItExistsElseTheSelectedOne() {
         ReviewerSettings settings = settings();
-        assertEquals("Be harsh.", service.resolveSetting(settings, book("harsh-uuid")).getReviewPrompt());
-        assertEquals("Be kind.", service.resolveSetting(settings, book(null)).getReviewPrompt());
-        assertEquals("Be kind.", service.resolveSetting(settings, book("deleted-uuid")).getReviewPrompt());
+        assertEquals("Be harsh.", service.resolveSetting(settings, book("harsh-uuid")).getRequestTemplate());
+        assertEquals("Be kind.", service.resolveSetting(settings, book(null)).getRequestTemplate());
+        assertEquals("Be kind.", service.resolveSetting(settings, book("deleted-uuid")).getRequestTemplate());
         // the profile is found by uuid, so renaming it keeps the choice of the book
         ReviewerSetting harsh = settings.getSettings().remove("Harsh");
         settings.getSettings().put("Very harsh", harsh);
-        assertEquals("Be harsh.", service.resolveSetting(settings, book("harsh-uuid")).getReviewPrompt());
+        assertEquals("Be harsh.", service.resolveSetting(settings, book("harsh-uuid")).getRequestTemplate());
     }
 
     @Test
@@ -83,7 +83,7 @@ class ReviewerServiceTest {
         assertEquals("_Default", settings.getDefaultSetting());
         ReviewerSetting profile = settings.getSettings().get("_Default");
         assertNotNull(profile.getUuid());
-        assertFalse(profile.getReviewPrompt().isBlank());
+        assertFalse(profile.effectiveRequest().isBlank());
     }
 
     @Test
@@ -99,7 +99,7 @@ class ReviewerServiceTest {
     @Test
     void profilesStoredBeforeTheyHadAUuidGetDistinctOnes() {
         ReviewerSettings read = new Gson().fromJson("""
-                {"settings": {"A": {"reviewPrompt": "a"}, "B": {"reviewPrompt": "b"}}, "defaultSetting": "A"}
+                {"settings": {"A": {"requestTemplate": "a"}, "B": {"requestTemplate": "b"}}, "defaultSetting": "A"}
                 """, ReviewerSettings.class);
         String a = read.getSettings().get("A").getUuid();
         String b = read.getSettings().get("B").getUuid();

@@ -120,7 +120,7 @@ public class ThreadService {
         if (options != null && StringUtils.isNotBlank(options.getPrompt())) {
             return options.getPrompt();
         }
-        return StringUtils.defaultIfBlank(setting.getThreadPrompt(), ReviewerSetting.DEFAULT_THREAD_PROMPT);
+        return setting.effectiveThread();
     }
 
     /**
@@ -133,19 +133,23 @@ public class ThreadService {
         boolean first = !thread.hasPost();
         // the first request of a thread that is continued asked for as many as one request does
         int firstCount = first ? count : batch(setting, options);
-        String prompt = firstPrompt(setting, options, firstCount);
-        List<LLMChatMessage> payload = new ArrayList<>(reviewerService.buildChatCompletePrompts(inferenceService, message, setting, options, prompt));
+        List<LLMChatMessage> added = new ArrayList<>();
         if (!first) {
-            payload.add(LLMChatMessage.of(LLMRole.ASSISTANT, threadJson(thread)));
+            added.add(LLMChatMessage.of(LLMRole.ASSISTANT, threadJson(thread)));
             int next = nextId(thread);
-            payload.add(LLMChatMessage.of(LLMRole.USER, MORE.formatted(count, next, next + count - 1)));
+            added.add(LLMChatMessage.of(LLMRole.USER, MORE.formatted(count, next, next + count - 1)));
         }
+        // the thread so far takes its room from the earlier story
+        long reserve = added.stream().mapToLong(m -> reviewerService.tokens(inferenceService, m.getContent())).sum();
+        List<LLMChatMessage> payload = new ArrayList<>(reviewerService.buildChatCompletePrompts(inferenceService, message, setting, options,
+                new ReviewPrompt.Request(prompt(setting, options), format(firstCount), reserve)));
+        payload.addAll(added);
         return payload;
     }
 
-    /** The last user message of the first request: the prompt, the format of the answer and how many comments to write. */
-    public static String firstPrompt(ReviewerSetting setting, AdvancedOptions options, int count) {
-        return prompt(setting, options).strip() + "\n\n" + FORMAT + "\n\n" + FIRST.formatted(count, count);
+    /** What follows the prompt in the first request: the format of the answer and how many comments to write. */
+    static String format(int count) {
+        return "\n\n" + FORMAT + "\n\n" + FIRST.formatted(count, count);
     }
 
     /** The JSON schema of the answer to the next request. */

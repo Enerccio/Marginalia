@@ -2,10 +2,12 @@ package com.github.enerccio.marginalia.extensions.reviewer.model;
 
 public class AdvancedOptions {
     private String prompt;
-    private boolean usePromptInfo = true;
-    private boolean lorebook = false;
-    /** Send the summaries of the story before the reviewed part, then the parts after the newest summary. */
-    private boolean summaries = false;
+    /** Send the prompt the part was written from and the request after it, instead of the templates of the profile. */
+    private boolean usePromptInfo = false;
+    /** Send the lore, null for what the profile says. */
+    private Boolean lorebook = null;
+    /** Send the summaries of the story before the reviewed part, then the parts after the newest summary; null for what the profile says. */
+    private Boolean summaries = null;
     /** Send the text of the parts as it is stored (with the translated speech) instead of the source a model reads. */
     private boolean originalText = false;
     private Integer tokenLimit = null;
@@ -19,11 +21,11 @@ public class AdvancedOptions {
     public boolean isUsePromptInfo() { return usePromptInfo; }
     public void setUsePromptInfo(boolean usePromptInfo) { this.usePromptInfo = usePromptInfo; }
 
-    public boolean isLorebook() { return lorebook; }
-    public void setLorebook(boolean lorebook) { this.lorebook = lorebook; }
+    public boolean lorebook(ReviewerSetting setting) { return lorebook != null ? lorebook : setting.isLorebook(); }
+    public void setLorebook(Boolean lorebook) { this.lorebook = lorebook; }
 
-    public boolean isSummaries() { return summaries; }
-    public void setSummaries(boolean summaries) { this.summaries = summaries; }
+    public boolean summaries(ReviewerSetting setting) { return summaries != null ? summaries : setting.isSummaries(); }
+    public void setSummaries(Boolean summaries) { this.summaries = summaries; }
 
     public boolean isOriginalText() { return originalText; }
     public void setOriginalText(boolean originalText) { this.originalText = originalText; }

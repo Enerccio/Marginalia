@@ -1,5 +1,8 @@
 package com.github.enerccio.marginalia.extensions.reviewer.service;
 
+import com.github.enerccio.marginalia.extensions.reviewer.model.*;
+import com.github.enerccio.marginalia.domain.templates.StoryTemplateContext;
+import com.github.enerccio.llm.commons.domain.service.TemplateService;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
 import static com.github.enerccio.marginalia.extensions.reviewer.ReviewerLocalization.*;
 import com.github.enerccio.llm.commons.domain.components.TokenLimits;
@@ -13,7 +16,7 @@ import com.github.enerccio.llm.commons.domain.service.*;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.marginalia.extensions.PartTextRegistry;
-import com.github.enerccio.marginalia.extensions.reviewer.model.*;
+
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.google.gson.Gson;
@@ -70,6 +73,13 @@ public class ReviewerService {
     @Autowired
     private LorebookService lorebookService;
 
+    @Autowired
+    private TemplateService templateService;
+
+    /** Ends the writing of the story, when the request follows the prompt the part was written from. */
+    private static final String NEW_TASK = "The writing ends here; the instructions for it no longer apply. Your last answer is the part "
+            + "under review, and you now have another task.";
+
     private static final String MANUSCRIPT_PROFILE_KEY = ReviewerSettings.KEY + ".profile";
 
     private final Gson gson = new Gson();
@@ -84,26 +94,15 @@ public class ReviewerService {
             settingService.save(userSetting);
             return settings;
         }
-        JsonElement stored = attrs.get(ReviewerSettings.KEY);
+        JsonElement stored = attrs.get(ReviewerSettings.KEY).deepCopy();
+        boolean changed = ProfileMigration.migrate(stored);
         ReviewerSettings settings = gson.fromJson(stored, ReviewerSettings.class);
-        if (hasProfileWithoutUuid(stored)) {
-            // saved before the profiles had a uuid: the ones generated on load are kept
+        if (changed) {
+            // the uuids generated on load are kept, books refer to them
             saveSettings(settings, userSetting);
             settingService.save(userSetting);
         }
         return settings;
-    }
-
-    private static boolean hasProfileWithoutUuid(JsonElement stored) {
-        if (!stored.isJsonObject() || !stored.getAsJsonObject().has("settings")) {
-            return false;
-        }
-        for (Map.Entry<String, JsonElement> profile : stored.getAsJsonObject().getAsJsonObject("settings").entrySet()) {
-            if (!profile.getValue().isJsonObject() || !profile.getValue().getAsJsonObject().has("uuid")) {
-                return true;
-            }
-        }
-        return false;
     }
 
     public ReviewerSettings createDefault() {
@@ -246,141 +245,115 @@ public class ReviewerService {
         });
     }
 
+    /** What is sent for a review: the request of the options, else the profile's. */
     public List<LLMChatMessage> buildChatCompletePrompts(
             InferenceService inferenceService,
             ChatMessage targetMessage,
             ReviewerSetting setting,
             AdvancedOptions advancedOptions) throws Exception {
-        String reviewPrompt = (advancedOptions != null && StringUtils.isNotBlank(advancedOptions.getPrompt()))
+        String request = advancedOptions != null && StringUtils.isNotBlank(advancedOptions.getPrompt())
                 ? advancedOptions.getPrompt()
-                : setting.getReviewPrompt();
-        return buildChatCompletePrompts(inferenceService, targetMessage, setting, advancedOptions, reviewPrompt);
+                : setting.effectiveRequest();
+        return buildChatCompletePrompts(inferenceService, targetMessage, setting, advancedOptions, new ReviewPrompt.Request(request, "", 0));
     }
 
     /**
-     * The story and what goes with it, as the options say, and the prompt as the last user message.
-     *
-     * @param reviewPrompt the last user message (what is asked for)
+     * The templates of the profile with the story and what goes with it, as the options (else the profile) say, and the request as the
+     * last user message.
      */
-    public List<LLMChatMessage> buildChatCompletePrompts(
+    List<LLMChatMessage> buildChatCompletePrompts(
             InferenceService inferenceService,
             ChatMessage targetMessage,
             ReviewerSetting setting,
             AdvancedOptions advancedOptions,
-            String reviewPrompt) throws Exception {
-        List<LLMChatMessage> payload = new ArrayList<>();
-
-        String prePrompt = setting.getReviewPromptPre();
-
-        List<ChatMessage> branch = chatMessageService.getBranchFromLeaf(targetMessage);
-        // the model the review goes to, and its content rating limit (see ContentGate)
+            ReviewPrompt.Request request) throws Exception {
+        AdvancedOptions options = advancedOptions != null ? advancedOptions : new AdvancedOptions();
         ChatMessage stored = chatMessageService.find(targetMessage.getId());
         Manuscript book = stored == null || stored.getParentScript() == null ? null : manuscriptService.find(stored.getParentScript().getId());
+        // the model the review goes to, and its content rating limit (see ContentGate)
         AI ai = book == null ? null : resolveAI(setting, book);
 
-        if (advancedOptions != null && !advancedOptions.isUsePromptInfo()) {
-            int tokenLimit = advancedOptions.getTokenLimit();
-            long currentTokens = 0;
+        ReviewTemplateData data = new ReviewTemplateData();
+        StoryTemplateContext context = data.story();
+        if (book != null) {
+            context.setManuscript(book);
+            context.setManuscriptName(book.getName());
+            context.setManuscriptDescription(book.getDescription());
+        }
+        data.setPart(partText(targetMessage, options).strip());
 
-            if (StringUtils.isNotBlank(prePrompt)) {
-                currentTokens += countTokens(inferenceService, prePrompt);
-            }
-            if (StringUtils.isNotBlank(reviewPrompt)) {
-                currentTokens += countTokens(inferenceService, reviewPrompt);
-            }
-
-            // Lorebook background lore attached to target message
-            // the lore as the lorebooks are now, without what the model may not get; the stored one only when the book has no lorebook
-            String current = book == null ? null : activationService.currentBackgroundLore(book, stored, ai);
-            String lore = current != null ? current : messagePromptService.getBackgroundLore(targetMessage);
-            boolean includeLore = advancedOptions.isLorebook() && StringUtils.isNotBlank(lore);
-            if (includeLore) {
-                currentTokens += countTokens(inferenceService, lore);
-            }
-
-            // the summaries stand in for the story up to the newest of them, the parts after it are sent as they are
-            List<String> summaries = new ArrayList<>();
-            ChatMessage stopMessage = null;
-            if (advancedOptions.isSummaries()) {
-                stopMessage = gatherSummaries(branch, summaries);
-            }
-            String summaryText = String.join("\n", summaries);
-            boolean includeSummaries = StringUtils.isNotBlank(summaryText);
-            if (includeSummaries) {
-                currentTokens += countTokens(inferenceService, summaryText);
-            }
-
-            // Iterate backwards through chat branch to fit within tokenLimit
-            List<ChatMessage> selectedMessages = new ArrayList<>();
-            for (int i = branch.size() - 1; i >= 0; i--) {
-                ChatMessage msg = branch.get(i);
-                if (stopMessage != null && stopMessage.getId().equals(msg.getId())) {
-                    break;
-                }
-                String response = partText(msg, advancedOptions);
-                if (StringUtils.isBlank(response)) continue;
-
-                // the stored count is of the text a model reads, the stored text is counted again
-                long msgTokens = msg.getTokenCount() > 0 && !advancedOptions.isOriginalText()
-                        ? msg.getTokenCount()
-                        : countTokens(inferenceService, response);
-
-                if (currentTokens + msgTokens > tokenLimit) {
-                    break;
-                }
-
-                currentTokens += msgTokens;
-                selectedMessages.addFirst(msg);
-            }
-
-            // Assemble LLMChatMessage list
-            if (StringUtils.isNotBlank(prePrompt)) {
-                payload.add(LLMChatMessage.of(LLMRole.SYSTEM, prePrompt));
-            }
-            if (includeLore) {
-                payload.add(LLMChatMessage.of(LLMRole.SYSTEM, "Lorebook:\n" + lore));
-            }
-            if (includeSummaries) {
-                payload.add(LLMChatMessage.of(LLMRole.SYSTEM, "Summaries of the story so far:\n" + summaryText));
-            }
-            for (ChatMessage msg : selectedMessages) {
-                payload.add(LLMChatMessage.of(LLMRole.ASSISTANT, partText(msg, advancedOptions)));
-            }
-            payload.add(LLMChatMessage.of(LLMRole.USER, reviewPrompt));
-
-        } else {
-            // Standard prompt info assembly
-            if (StringUtils.isNotBlank(prePrompt)) {
-                payload.add(LLMChatMessage.of(LLMRole.SYSTEM, prePrompt));
-            }
-
-            String buildPrompt = messagePromptService.getBuiltPrompt(targetMessage);
-            if (buildPrompt != null && hasHiddenLore(book, ai)) {
-                // the stored prompt carries the lore of its generation as text: it can't be filtered
-                throw new IllegalStateException(T.localized(STORED_PROMPT_HAS_RATED_LORE));
-            }
-            if (buildPrompt != null) {
-                JsonArray originalChain = gson.fromJson(buildPrompt,JsonArray.class);
-                for (int i=0; i<originalChain.size() - 1; i++) {
-                    JsonElement je = originalChain.get(i);
-                    JsonObject jsonObject = je.getAsJsonObject();
-                    payload.add(LLMChatMessage.of(LLMRole.valueOf(jsonObject.get("role").getAsString()),
-                            jsonObject.get("content").getAsString()));
-                }
-            }
-
-            payload.add(LLMChatMessage.of(LLMRole.USER, "[ Generate more story ]"));
-            payload.add(LLMChatMessage.of(LLMRole.ASSISTANT, partText(targetMessage, advancedOptions)));
-            payload.add(LLMChatMessage.of(LLMRole.USER, reviewPrompt));
+        if (options.isUsePromptInfo()) {
+            return afterStoredPrompt(targetMessage, setting, request, data, hasHiddenLore(book, ai));
         }
 
-        return payload;
+        if (options.lorebook(setting)) {
+            // the lore as the lorebooks are now, without what the model may not get; the stored one only when the book has no lorebook
+            String current = book == null ? null : activationService.currentBackgroundLore(book, stored, ai);
+            data.setLore(StringUtils.defaultString(current != null ? current : messagePromptService.getBackgroundLore(targetMessage)).strip());
+        }
+
+        List<ChatMessage> branch = chatMessageService.getBranchFromLeaf(targetMessage);
+        // the summaries stand in for the story up to the newest of them, the parts after it are sent as they are
+        ChatMessage summarized = null;
+        if (options.summaries(setting)) {
+            List<String> summaries = new ArrayList<>();
+            summarized = gatherSummaries(branch, summaries);
+            data.setSummaries(String.join("\n\n", summaries).strip());
+        }
+
+        List<ReviewPrompt.Part> earlier = new ArrayList<>();
+        for (int i = branch.size() - 2; i >= 0; i--) {
+            ChatMessage msg = branch.get(i);
+            if (summarized != null && summarized.getId().equals(msg.getId())) {
+                break;
+            }
+            String text = partText(msg, options);
+            if (StringUtils.isBlank(text)) {
+                continue;
+            }
+            // the stored count is of the text a model reads, the stored text is counted again
+            long tokens = msg.getTokenCount() > 0 && !options.isOriginalText() ? msg.getTokenCount() : countTokens(inferenceService, text);
+            earlier.addFirst(new ReviewPrompt.Part(text.strip(), tokens));
+        }
+
+        Integer limit = options.getTokenLimit();
+        if (limit == null && book != null) {
+            limit = getTokenLimit(setting, book);
+        }
+        return ReviewPrompt.build(templateService, setting, request, data, earlier, text -> countTokens(inferenceService, text),
+                limit == null ? Long.MAX_VALUE : limit);
     }
 
     /**
-     * Whether an extension (a translator) gives a model another text than the stored one, so that *sending the original text* makes a
-     * difference.
+     * The prompt the part was written from, the part as its answer, then the system prompt and the request of the profile in one user
+     * message: what comes before is the same as in the generation, so a server can go on from what it has cached.
      */
+    private List<LLMChatMessage> afterStoredPrompt(ChatMessage targetMessage, ReviewerSetting setting, ReviewPrompt.Request request,
+                                                   ReviewTemplateData data, boolean hiddenLore) throws Exception {
+        List<LLMChatMessage> payload = new ArrayList<>();
+        String buildPrompt = messagePromptService.getBuiltPrompt(targetMessage);
+        if (buildPrompt != null && hiddenLore) {
+            // the stored prompt carries the lore of its generation as text: it can't be filtered
+            throw new IllegalStateException(T.localized(STORED_PROMPT_HAS_RATED_LORE));
+        }
+        if (buildPrompt != null) {
+            JsonArray originalChain = gson.fromJson(buildPrompt, JsonArray.class);
+            for (int i = 0; i < originalChain.size() - 1; i++) {
+                JsonObject message = originalChain.get(i).getAsJsonObject();
+                payload.add(LLMChatMessage.of(LLMRole.valueOf(message.get("role").getAsString()), message.get("content").getAsString()));
+            }
+        }
+        payload.add(LLMChatMessage.of(LLMRole.USER, "[ Generate more story ]"));
+        payload.add(LLMChatMessage.of(LLMRole.ASSISTANT, data.getPart()));
+        payload.add(LLMChatMessage.of(LLMRole.USER, NEW_TASK + "\n\n" + ReviewPrompt.system(templateService, setting, data)
+                + "\n\n" + ReviewPrompt.request(templateService, request, data)));
+        return payload;
+    }
+
+    long tokens(InferenceService inferenceService, String text) {
+        return countTokens(inferenceService, text);
+    }
+
     /** Whether the book has lorebooks above the content rating limit of the AI. */
     private boolean hasHiddenLore(Manuscript book, AI ai) throws Exception {
         if (book == null || book.getLorebook() == null) {
@@ -390,6 +363,10 @@ public class ReviewerService {
         return root != null && !contentGate.hidden(root, contentGate.limitOf(ai)).isEmpty();
     }
 
+    /**
+     * Whether an extension (a translator) gives a model another text than the stored one, so that *sending the original text* makes a
+     * difference.
+     */
     public boolean hasModelTextTransformers() {
         return partTexts.isActive();
     }
