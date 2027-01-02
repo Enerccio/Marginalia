@@ -46,6 +46,8 @@ class PanelCard extends HorizontalLayout {
     private final Button poses;
     private final Button monochrome;
     private final Button log;
+    private final Button refine;
+    private final Span note = new Span();
     private final Button check;
     private final int number;
     private final TextArea prompt = new TextArea(T.localized(WHAT_IS_SEEN));
@@ -109,6 +111,17 @@ class PanelCard extends HorizontalLayout {
             });
             window.drawOpenPage();
         });
+        refine = new Button(T.localized(REFINE), Solid.COMMENT.create(), e -> {
+            ComicPanel now = window.data().panel(id);
+            if (now != null) {
+                window.askForNote(now.note, text -> {
+                    window.changePanel(id, p -> p.refine(text));
+                    window.drawOpenPage();
+                });
+            }
+        });
+        refine.setTooltipText(T.localized(REFINE_HELP));
+        note.addClassName(CssStyles.HINT_TEXT);
         back = new Button(T.localized(PREVIOUS_PICTURE), Solid.ROTATE_LEFT.create(), e -> {
             window.changePanel(id, ComicPanel::goBack);
             window.refresh();
@@ -163,10 +176,10 @@ class PanelCard extends HorizontalLayout {
             }
         }));
         log.setTooltipText(T.localized(LOG_HELP));
-        Stream.of(accept, redraw, change, part, poses, monochrome, check, back, log).forEach(button -> button.addThemeName("small"));
-        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, monochrome, check, back, log);
+        Stream.of(accept, redraw, refine, change, part, poses, monochrome, check, back, log).forEach(button -> button.addThemeName("small"));
+        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, refine, change, part, poses, monochrome, check, back, log);
         buttons.setWrap(true);
-        VerticalLayout left = new VerticalLayout(new Span(T.localized(PANEL_X).formatted(number)), picture, state, problems, buttons);
+        VerticalLayout left = new VerticalLayout(new Span(T.localized(PANEL_X).formatted(number)), picture, state, problems, note, buttons);
         left.setPadding(false);
         left.setWidth("26em");
         left.setMaxWidth("100%");
@@ -467,6 +480,9 @@ class PanelCard extends HorizontalLayout {
         problems.setVisible(!lines.isEmpty());
         boolean drawn = panel.picture != null;
         accept.setVisible(drawn && !panel.good);
+        refine.setVisible(drawn);
+        note.setText(T.localized(YOUR_NOTE).formatted(panel.note));
+        note.setVisible(!panel.note.isBlank());
         change.setVisible(drawn);
         part.setVisible(drawn && window.drawsParts(panel));
         check.setVisible(drawn);

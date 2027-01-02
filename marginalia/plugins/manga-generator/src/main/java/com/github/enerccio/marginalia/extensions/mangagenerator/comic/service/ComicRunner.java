@@ -260,6 +260,17 @@ public class ComicRunner {
         finish(List.of(job));
     }
 
+    /** Goes on with a sheet, or a back view, with a note of the author for the checks and the tries: as after drawing it. A blank one removes the note. */
+    public void refineSheet(String outfitId, boolean back, String note) throws Exception {
+        store.update(data -> onOutfit(data, outfitId, outfit -> outfit.state(back).note = note));
+        if (!note.isBlank() && !models.seesPictures(Models.Job.CHECK_SHEET)) {
+            // nobody looks at it: the note is the correction
+            correctSheet(outfitId, back, note, null);
+        } else {
+            checkSheet(outfitId, back);
+        }
+    }
+
     /**
      * Changes something in a sheet or a back view. What the check finds then is only told: the author chose this.
      *
@@ -325,7 +336,8 @@ public class ComicRunner {
                     old[0] = store.read(job.tries.picture);
                     return changed(job, old[0]);
                 }
-                return drawn(job, sheet);
+                Picture picture = drawn(job, sheet);
+                return new Picture(picture.prompt() + ComicPanel.asOrder(sheet.outfit.state(job.back).note), picture.references(), picture.width(), picture.height(), picture.seed());
             }
             return null;
         }, (picture, error) -> {
@@ -413,8 +425,8 @@ public class ComicRunner {
                     : "Picture 1 is the sheet of the same person in another outfit: the face, the hair, the age and the build have to be the same, the clothes are others on purpose. "
                     + "Picture 2 is the character sheet to check.";
             try {
-                ComicAnswers.SheetCheck check = ask(ofSheet(job), LogEntry.Kind.CHECK, checked, Models.Job.CHECK_SHEET, ComicPrompts.checkSheet(templates, orElse(settings.sheetCheckPrompt, ComicPrompts.SHEET_CHECK),
-                        pictures, job.back ? ComicPrompts.back(sheet.character, sheet.outfit) : sheetOrder(sheet)),
+                ComicAnswers.SheetCheck check = ask(ofSheet(job), LogEntry.Kind.CHECK, checked, Models.Job.CHECK_SHEET, ComicPrompts.withNote(ComicPrompts.checkSheet(templates, orElse(settings.sheetCheckPrompt, ComicPrompts.SHEET_CHECK),
+                        pictures, job.back ? ComicPrompts.back(sheet.character, sheet.outfit) : sheetOrder(sheet)), sheet.outfit.state(job.back).note),
                         pictures(Stream.of(model, after ? sheet.outfit.reference : null, checked).filter(Objects::nonNull).toList()), ComicAnswers.SheetCheck.class);
                 ComicAnswers.Check judged = asCheck(check, sheet.character.name.strip());
                 judge(job.tries, judged, List.of(), settings.rounds);
@@ -643,7 +655,7 @@ public class ComicRunner {
         private byte[] mask;
 
         private boolean isFor(ComicPanel panel) {
-            return order.equals(panel.prompt);
+            return order.equals(panel.order());
         }
     }
 
@@ -666,7 +678,7 @@ public class ComicRunner {
             try {
                 ComicAnswers.Steps answer = ask(ofPanel(id), LogEntry.Kind.STEPS, null, Models.Job.STEPS, ComicPrompts.steps(panel, people.subList(0, 2), people.subList(2, people.size())), List.of(), ComicAnswers.Steps.class);
                 Steps written = new Steps();
-                written.order = panel.prompt;
+                written.order = panel.order();
                 written.people = people.stream().map(character -> character.id).toList();
                 written.orders = PosePlanner.steps(answer, data, panel, people);
                 if (written.orders != null) {
@@ -878,10 +890,18 @@ public class ComicRunner {
     private boolean checkPanels(Collection<String> pageIds) throws Exception {
         List<String> todo = panels(pageIds, panel -> panel.work == PanelWork.CHECK && panel.picture != null && !failed.contains(panel.id));
         if (!checking) {
-            if (!todo.isEmpty()) {
-                store.update(data -> todo.forEach(id -> onPanel(data, id, panel -> panel.work = PanelWork.NOTHING)));
-            }
-            return false;
+            boolean[] changed = new boolean[1];
+            store.update(data -> {
+                changed[0] = false;
+                todo.forEach(id -> onPanel(data, id, panel -> {
+                    // nobody looks at it: the note is the correction
+                    boolean correct = !panel.note.isBlank() && drawing.references(panel) > 0;
+                    panel.work = correct ? PanelWork.CHANGE : PanelWork.NOTHING;
+                    panel.change = correct ? panel.note : null;
+                    changed[0] |= correct;
+                }));
+            });
+            return changed[0];
         }
         for (int i = 0; i < todo.size() && !stop.getAsBoolean(); i++) {
             String id = todo.get(i);
@@ -896,8 +916,8 @@ public class ComicRunner {
             pictures.add(store.read(panel.picture));
             String checked = panel.picture;
             try {
-                ComicAnswers.Check check = ask(ofPanel(id), LogEntry.Kind.CHECK, checked, Models.Job.CHECK, ComicPrompts.check(templates, orElse(settings.checkPrompt, ComicPrompts.CHECK),
-                        seen, data, panel), pictures, ComicAnswers.Check.class);
+                ComicAnswers.Check check = ask(ofPanel(id), LogEntry.Kind.CHECK, checked, Models.Job.CHECK, ComicPrompts.withNote(ComicPrompts.check(templates, orElse(settings.checkPrompt, ComicPrompts.CHECK),
+                        seen, data, panel), panel.note), pictures, ComicAnswers.Check.class);
                 String entry = lastEntry;
                 store.update(current -> onPanel(current, id, target -> {
                     // not when the author did something with it meanwhile

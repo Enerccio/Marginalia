@@ -224,12 +224,12 @@ public final class ComicPrompts {
         String people = PanelOrder.seen(data, panel).stream().map(character -> "- " + character.name.strip() + ": " + character.lookIn(panel.outfitOf(character)))
                 .collect(Collectors.joining("\n"));
         return fill(POSES, "width", String.valueOf(Math.round(1000 * ratio)), "people", people,
-                "order", panel.prompt.strip() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip()));
+                "order", panel.order() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip()));
     }
 
     /** @param added who is drawn into the first picture, one after the other */
     public static String steps(ComicPanel panel, List<ComicCharacter> first, List<ComicCharacter> added) {
-        return fill(STEPS, "first", names(first, " and "), "others", names(added, ", "), "order", panel.prompt.strip());
+        return fill(STEPS, "first", names(first, " and "), "others", names(added, ", "), "order", panel.order());
     }
 
     private static String names(List<ComicCharacter> characters, String between) {
@@ -267,6 +267,13 @@ public final class ComicPrompts {
                 + "hair, the age and the build of image 1. Replace all clothes and the shoes of image 1: the person now wears what is worn in image 2"
                 + (outfit.clothes.isBlank() ? "" : ": " + outfit.clothes.strip().replaceAll("[.\\s]+$", "")) + ". Take nothing else from image 2, not its pose, its framing, its background or "
                 + "its drawing style. No text.";
+    }
+
+    /** The prompt of a check with the note of the author behind it. */
+    public static String withNote(String check, String note) {
+        return note.isBlank() ? check : check.strip() + "\n\nThe author of the comic wants this of the checked picture: \"" + note.strip() + "\"\nIt counts more than everything above, also "
+                + "where the order or a sheet says something else. Look first whether it is done in the picture; it may be. When it is not, the picture is not good: name that as the first problem, and "
+                + "let the instruction say, in English, what to change for it.";
     }
 
     public static String describe(ComicCharacter character, ComicOutfit outfit) {

@@ -412,6 +412,12 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String NOT_IN_THE_PICTURE = "Not in the picture, chosen by the model: %s";
     public static final String LOOKING_AT_THE_PICTURE = "Describing the picture";
     public static final String LOG_DESCRIBE = "Description of the reference picture";
+    public static final String REFINE = "Refine with a note";
+    public static final String REFINE_HELP = "Checks and corrects the picture again, with what you tell the models. Stops the work that is going on.";
+    public static final String NOTE_FOR_THE_MODELS = "Note for the models";
+    public static final String NOTE_FOR_THE_MODELS_HELP = "What is still wrong, or what may stay as it is, best in English. It counts more than the description, for the checks and for every new try, until you change it. Without a note the work just goes on.";
+    public static final String CONTINUE = "Continue";
+    public static final String YOUR_NOTE = "Your note: %s";
     public static final String TO_MONOCHROME = "To monochrome";
     public static final String TO_MONOCHROME_HELP = "Takes the colours out of this picture. Nothing is drawn again, and the picture of now can be brought back. The settings are kept for the next picture of the book.";
     public static final String MONOCHROME_PREVIEW = "Preview in monochrome";
@@ -3550,6 +3556,54 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(LOG_DESCRIBE, "Beschreibung der Vorlage");
         ko(LOG_DESCRIBE, "참고 그림 설명");
         it(LOG_DESCRIBE, "Descrizione dell'immagine di riferimento");
+
+        ja(REFINE, "メモを付けて続ける");
+        zh(REFINE, "附注继续改进");
+        fr(REFINE, "Affiner avec une note");
+        es(REFINE, "Refinar con una nota");
+        de(REFINE, "Mit Notiz verfeinern");
+        ko(REFINE, "메모로 다듬기");
+        it(REFINE, "Affina con una nota");
+
+        ja(REFINE_HELP, "モデルへの指示を加えて、画像をもう一度確認し修正します。進行中の作業は停止します。");
+        zh(REFINE_HELP, "按你告诉模型的内容再次检查并修正图片。会停止正在进行的工作。");
+        fr(REFINE_HELP, "Vérifie et corrige à nouveau l'image, avec ce que tu dis aux modèles. Arrête le travail en cours.");
+        es(REFINE_HELP, "Revisa y corrige de nuevo la imagen con lo que digas a los modelos. Detiene el trabajo en curso.");
+        de(REFINE_HELP, "Prüft und korrigiert das Bild noch einmal, mit dem, was du den Modellen sagst. Hält die laufende Arbeit an.");
+        ko(REFINE_HELP, "모델에 전하는 말과 함께 그림을 다시 확인하고 고칩니다. 진행 중인 작업은 멈춥니다.");
+        it(REFINE_HELP, "Controlla e corregge di nuovo l'immagine, con quello che dici ai modelli. Ferma il lavoro in corso.");
+
+        ja(NOTE_FOR_THE_MODELS, "モデルへのメモ");
+        zh(NOTE_FOR_THE_MODELS, "给模型的附注");
+        fr(NOTE_FOR_THE_MODELS, "Note pour les modèles");
+        es(NOTE_FOR_THE_MODELS, "Nota para los modelos");
+        de(NOTE_FOR_THE_MODELS, "Notiz für die Modelle");
+        ko(NOTE_FOR_THE_MODELS, "모델에게 남길 메모");
+        it(NOTE_FOR_THE_MODELS, "Nota per i modelli");
+
+        ja(NOTE_FOR_THE_MODELS_HELP, "まだ違う点や、そのままでよい点を、できれば英語で書いてください。変更するまで、確認と新しい試みのすべてで説明より優先されます。空欄なら作業をそのまま続けます。");
+        zh(NOTE_FOR_THE_MODELS_HELP, "写下仍然不对的地方，或可以保持不变的地方，最好用英语。在你更改之前，它在检查和每次新尝试中都优先于描述。不写附注则直接继续。");
+        fr(NOTE_FOR_THE_MODELS_HELP, "Ce qui ne va pas encore, ou ce qui peut rester ainsi, de préférence en anglais. Elle compte plus que la description, pour les vérifications et pour chaque nouvel essai, jusqu'à ce que tu la changes. Sans note, le travail continue simplement.");
+        es(NOTE_FOR_THE_MODELS_HELP, "Lo que aún está mal, o lo que puede quedarse como está, mejor en inglés. Cuenta más que la descripción, para las revisiones y para cada nuevo intento, hasta que la cambies. Sin nota, el trabajo simplemente continúa.");
+        de(NOTE_FOR_THE_MODELS_HELP, "Was noch nicht stimmt, oder was so bleiben darf, am besten auf Englisch. Sie zählt mehr als die Beschreibung, für die Prüfungen und für jeden neuen Versuch, bis du sie änderst. Ohne Notiz geht die Arbeit einfach weiter.");
+        ko(NOTE_FOR_THE_MODELS_HELP, "아직 틀린 점이나 그대로 두어도 되는 점을 되도록 영어로 쓰세요. 바꿀 때까지 확인과 모든 새 시도에서 설명보다 우선합니다. 메모가 없으면 작업을 그냥 이어 갑니다.");
+        it(NOTE_FOR_THE_MODELS_HELP, "Che cosa non va ancora, o che cosa può restare così, meglio in inglese. Conta più della descrizione, per i controlli e per ogni nuovo tentativo, finché non la cambi. Senza nota il lavoro semplicemente continua.");
+
+        ja(CONTINUE, "続ける");
+        zh(CONTINUE, "继续");
+        fr(CONTINUE, "Continuer");
+        es(CONTINUE, "Continuar");
+        de(CONTINUE, "Weiter");
+        ko(CONTINUE, "계속");
+        it(CONTINUE, "Continua");
+
+        ja(YOUR_NOTE, "あなたのメモ：%s");
+        zh(YOUR_NOTE, "你的附注：%s");
+        fr(YOUR_NOTE, "Ta note : %s");
+        es(YOUR_NOTE, "Tu nota: %s");
+        de(YOUR_NOTE, "Deine Notiz: %s");
+        ko(YOUR_NOTE, "내 메모: %s");
+        it(YOUR_NOTE, "La tua nota: %s");
 
         ja(TO_MONOCHROME, "モノクロにする");
         zh(TO_MONOCHROME, "转为黑白");

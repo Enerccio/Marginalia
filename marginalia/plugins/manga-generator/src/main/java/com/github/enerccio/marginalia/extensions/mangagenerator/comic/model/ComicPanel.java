@@ -20,6 +20,8 @@ public class ComicPanel {
     public List<String> fromBehind = new ArrayList<>();
     /** What is seen, with the names of the characters in square brackets. */
     public String prompt = "";
+    /** What the author wants of the picture besides; the checks and every new try get it until the author removes it. */
+    public String note = "";
     public List<PanelText> texts = new ArrayList<>();
     /** The poses of the characters, as stick figures the panel is drawn after; empty for none. */
     public List<ComicFigure> figures = new ArrayList<>();
@@ -65,6 +67,27 @@ public class ComicPanel {
 
     public boolean isFromBehind(ComicCharacter character) {
         return fromBehind.contains(character.id);
+    }
+
+    /** What is seen, with the note of the author. A name in the note adds nobody to the panel. */
+    public String order() {
+        return prompt.strip() + asOrder(note.replaceAll("[\\[\\]]", ""));
+    }
+
+    /** The note behind an order for the image model, nothing for a blank one. */
+    public static String asOrder(String note) {
+        return note.isBlank() ? "" : " Most important: " + note.strip().replaceAll("[.\\s]+$", "") + ".";
+    }
+
+    /** The work on the picture that is there goes on with this note, with all tries again. */
+    public void refine(String text) {
+        note = text;
+        work = PanelWork.CHECK;
+        change = null;
+        mask = null;
+        rounds = 0;
+        best = null;
+        error = null;
     }
 
     /** The author wrote another order: the figures the model made for the old one no longer fit. */

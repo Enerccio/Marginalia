@@ -75,6 +75,7 @@ class ComicRunnerTest {
     private final Deque<Object> checks = new ArrayDeque<>();
     private final Deque<Object> sheetChecks = new ArrayDeque<>();
     private final List<String> sheetPrompts = new ArrayList<>();
+    private final List<String> panelPrompts = new ArrayList<>();
     private boolean eyes = true;
     private boolean stop;
     private boolean masks = true;
@@ -107,7 +108,10 @@ class ComicRunnerTest {
                         new ComicAnswers.Pose("Nobody", Posture.STANDING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(), List.of())));
                 case STEPS -> new ComicAnswers.Steps("Wide shot. [Ann] and [Ben] stand. [Cat] is behind them.", List.of(new ComicAnswers.Added("[Cat]", "She stands to the right of [Ben].")));
                 case DESCRIBE -> new ComicAnswers.Described("a girl with a braid", "a red coat", "the shoes");
-                case CHECK -> checks.isEmpty() ? GOOD : checks.removeFirst();
+                case CHECK -> {
+                    panelPrompts.add(prompt);
+                    yield checks.isEmpty() ? GOOD : checks.removeFirst();
+                }
                 case CHECK_SHEET -> {
                     sheetPrompts.add(prompt);
                     yield sheetChecks.isEmpty() ? sheetCheck(true, Mistake.NONE) : sheetChecks.removeFirst();
@@ -728,6 +732,59 @@ class ComicRunnerTest {
         assertEquals(List.of("photo"), entry.references);
         eyes = false;
         assertThrows(IllegalStateException.class, () -> runner().describe(usual().id));
+    }
+
+    @Test
+    void aSheetIsRefinedWithANote() throws Exception {
+        runner().drawSheets(List.of(usual().id));
+        log.clear();
+        drawn.clear();
+        sheetPrompts.clear();
+        sheetChecks.add(sheetCheck(false, Mistake.DETAIL));
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        runner().refineSheet(usual().id, false, "shorter hair");
+        assertEquals(List.of("CHECK_SHEET", "draw", "CHECK_SHEET", "draw", "CHECK_SHEET"), log.stream().map(line -> line.split(" ")[0].replace("sheet", "draw")).toList());
+        assertTrue(sheetPrompts.stream().allMatch(prompt -> prompt.contains("\"shorter hair\"")));
+        // the correction is the one of the check; a new try has the note
+        assertFalse(drawn.getFirst().prompt().contains("shorter hair"));
+        assertTrue(drawn.getLast().prompt().endsWith("Most important: shorter hair."), drawn.getLast().prompt());
+        assertEquals("shorter hair", usual().sheetState.note);
+        store.update(data -> data.characters.getFirst().usual().goBack(false));
+        assertEquals("shorter hair", usual().sheetState.note);
+        // without one it only goes on
+        sheetPrompts.clear();
+        runner().refineSheet(usual().id, false, "");
+        assertFalse(sheetPrompts.getFirst().contains("The author of the comic wants"));
+        // nobody looks at the picture: the note is the correction
+        eyes = false;
+        drawn.clear();
+        runner().refineSheet(usual().id, false, "longer hair");
+        assertEquals(1, drawn.size());
+        assertTrue(drawn.getFirst().prompt().endsWith("longer hair"), drawn.getFirst().prompt());
+    }
+
+    @Test
+    void aPanelIsRefinedWithANote() throws Exception {
+        runner().make(List.of(pageId));
+        drawn.clear();
+        panelPrompts.clear();
+        checks.add(wrong(Mistake.POSE));
+        store.update(data -> data.page(pageId).panels.getFirst().refine("[Ann] looks up, [Ben] is not there"));
+        runner().make(List.of(pageId));
+        assertEquals(1, drawn.size());
+        assertEquals(2, panelPrompts.size());
+        assertTrue(panelPrompts.stream().allMatch(prompt -> prompt.contains("[Ann] looks up")));
+        assertTrue(drawn.getFirst().prompt().contains("Most important: The person from image 1 looks up, Ben is not there."), drawn.getFirst().prompt());
+        assertTrue(panels().getFirst().good);
+        // without the checks the note is the correction
+        settings.check = false;
+        drawn.clear();
+        store.update(data -> data.page(pageId).panels.getFirst().refine("She smiles"));
+        runner().make(List.of(pageId));
+        assertEquals(1, drawn.size());
+        assertTrue(drawn.getFirst().prompt().startsWith("Edit image 1."));
+        assertTrue(drawn.getFirst().prompt().contains("She smiles"));
+        assertEquals(PanelWork.NOTHING, panels().getFirst().work);
     }
 
     @Test

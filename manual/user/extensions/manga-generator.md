@@ -320,6 +320,7 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Check again | Asks the checking model once more. |
 | To monochrome | Takes the colours out of the picture. See [below](#to-monochrome). |
 | Previous picture | Goes back to the picture before. |
+| Refine with a note | Stops the work that is going on, and goes on with this picture and what you tell the models. See [below](#stepping-in). |
 | Log | Shows every step with its pictures, and lets you use the picture of an earlier one. See [below](#the-log). |
 
 #### Correcting a sheet
@@ -335,10 +336,26 @@ and the buttons of the panels:
 | Check again | Asks the checking model. What it finds is corrected or drawn again, also in a sheet you uploaded. |
 | To monochrome | Takes the colours out of the sheet. See [below](#to-monochrome). |
 | Previous picture | Goes back to the picture that was there before the last work, also to an uploaded one. |
+| Refine with a note | Stops the work that is going on, and goes on with this picture and what you tell the models. See [below](#stepping-in). |
 | Log | Shows every step with its pictures, and lets you use the picture of an earlier one. See [below](#the-log). |
 
 After *Correct* and *Correct a part* the check only says what it sees; nothing is made again by itself. Both are done by the image model of the panels,
 which has to take reference pictures. The panels that are there stay as they are; draw them again when they show the old sheet.
+
+#### Stepping in
+
+While the models check and correct a picture, you can step in with **Refine with a note** on a panel, a sheet or a back view:
+
+1. The work stops. The last finished picture stays.
+2. Write what is still wrong, or what may stay as it is although the check does not like it, for example *The hair is fine. Make the coat green.* English works best, as the
+   image model may read the note too.
+3. **Continue** checks the picture with your note, and corrects it or draws it again, with as many tries as at the start.
+
+The note counts more than the description, for every check and every new try, until you change it: it stands on the panel or the sheet, and an empty one removes it. Without a note
+the work just goes on. You can also refine a picture when nothing is running. To tell the image model one change and no more, use **Correct**.
+
+The whole run stops, not only this picture. The other panels of the open page go on with it; for sheets that are not drawn yet press **Draw missing sheets**. When no checking model looks
+at the pictures, or the check of the panels is off, the note goes to the image model as one correction.
 
 #### To monochrome
 

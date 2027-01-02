@@ -366,6 +366,8 @@ class CastPane extends VerticalLayout {
         private final Button check;
         private final Button monochrome;
         private final Button log;
+        private final Button refine;
+        private final Span note = new Span();
         private final Button previous;
         private final Button remove;
 
@@ -407,6 +409,11 @@ class CastPane extends VerticalLayout {
             part.setTooltipText(T.localized(CORRECT_A_PART_HELP));
             check = new Button(T.localized(CHECK_AGAIN), Solid.MAGNIFYING_GLASS.create(), e -> window.start((runner, _) -> runner.checkSheet(id, ofTheBack), false));
             check.setTooltipText(T.localized(CHECK_A_SHEET_HELP));
+            refine = new Button(T.localized(REFINE), Solid.COMMENT.create(), e -> window.askForNote(known().note, text ->
+                    window.start((runner, _) -> runner.refineSheet(id, ofTheBack, text), false)));
+            refine.setTooltipText(T.localized(REFINE_HELP));
+            refine.setThemeName("small");
+            note.addClassName(CssStyles.HINT_TEXT);
             monochrome = new Button(T.localized(TO_MONOCHROME), Solid.CIRCLE_HALF_STROKE.create(), e -> {
                 String coloured = stored();
                 if (coloured != null) {
@@ -456,10 +463,10 @@ class CastPane extends VerticalLayout {
             for (Button button : new Button[]{accept, draw, correct, part, monochrome, check, previous}) {
                 button.setThemeName("small");
             }
-            HorizontalLayout buttons = new HorizontalLayout(accept, draw, correct, part, monochrome, check, previous, log,
+            HorizontalLayout buttons = new HorizontalLayout(accept, draw, refine, correct, part, monochrome, check, previous, log,
                     upload(ofTheBack ? UPLOAD_A_BACK : UPLOAD_A_SHEET, uuid -> editOutfit(id, outfit -> outfit.replace(ofTheBack, uuid))), remove);
             buttons.setWrap(true);
-            add(picture, state, problems, buttons);
+            add(picture, state, problems, note, buttons);
             setPadding(false);
         }
 
@@ -467,6 +474,11 @@ class CastPane extends VerticalLayout {
         private String stored() {
             return window.data().characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(id))
                     .map(outfit -> outfit.picture(ofTheBack)).filter(Objects::nonNull).findFirst().orElse(null);
+        }
+
+        private SheetState known() {
+            return window.data().characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(id)).findFirst()
+                    .map(outfit -> outfit.state(ofTheBack)).orElseGet(SheetState::new);
         }
 
         private String titleOfTheLog(String label) {
@@ -502,6 +514,9 @@ class CastPane extends VerticalLayout {
             correct.setVisible(drawn && window.correctsSheets(false));
             part.setVisible(drawn && window.correctsSheets(true));
             check.setVisible(drawn);
+            refine.setVisible(drawn);
+            note.setText(T.localized(YOUR_NOTE).formatted(known.note));
+            note.setVisible(!known.note.isBlank());
             monochrome.setVisible(drawn);
             log.setVisible(!outfit.log(ofTheBack).isEmpty());
             previous.setVisible(known.previous != null);

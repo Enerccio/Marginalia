@@ -84,6 +84,8 @@ public class ComicDialog extends Dialog {
     private String pageId;
     /** Stops the run; null when none is going on. */
     private AtomicBoolean stopped;
+    /** What starts when the run has ended, null for nothing. */
+    private Runnable next;
     private boolean binding;
 
     private final ListBox<String> pageList = new ListBox<>();
@@ -581,6 +583,11 @@ public class ComicDialog extends Dialog {
                         Notification.error(failure instanceof IllegalStateException && failure.getMessage() != null ? failure.getMessage()
                                 : InferenceErrors.messageOf(loc, failure));
                     }
+                    Runnable waiting = next;
+                    next = null;
+                    if (waiting != null) {
+                        waiting.run();
+                    }
                     if (tell && failure != null) {
                         new DesktopNotifier(ui).failed(MangaGeneratorExtension.NOTIFY_PAGES, false, manuscript.getName());
                     } else if (tell && !stopping.get()) {
@@ -596,7 +603,21 @@ public class ComicDialog extends Dialog {
         thread.start();
     }
 
+    /** Stops a run and asks for the note the work on a picture goes on with, which begins when the run has ended. */
+    void askForNote(String note, Consumer<String> go) {
+        stop();
+        new NoteDialog(note, text -> {
+            if (busy()) {
+                next = () -> go.accept(text);
+            } else {
+                go.accept(text);
+            }
+        }).open();
+    }
+
     private void stop() {
+        // also what waits for the end of the run
+        next = null;
         if (stopped != null) {
             stopped.set(true);
             status.setText(T.localized(STOPPING));

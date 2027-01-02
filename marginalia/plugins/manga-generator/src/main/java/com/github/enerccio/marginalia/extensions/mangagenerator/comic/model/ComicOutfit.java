@@ -79,6 +79,7 @@ public class ComicOutfit {
             recolour(ofTheBack, state.previous);
         } else if (state.previous != null) {
             replace(ofTheBack, state.previous);
+            state(ofTheBack).note = state.note;
         }
     }
 
@@ -89,7 +90,9 @@ public class ComicOutfit {
         }
         LogEntry check = LogEntry.lastCheck(log(ofTheBack), step.picture);
         LogEntry.keep(log(ofTheBack), picture(ofTheBack));
+        String note = state(ofTheBack).note;
         replace(ofTheBack, step.picture);
+        state(ofTheBack).note = note;
         if (check != null) {
             state(ofTheBack).good = check.verdict == LogEntry.Verdict.GOOD;
             state(ofTheBack).problems = new ArrayList<>(check.problems);

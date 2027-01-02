@@ -291,7 +291,7 @@ public final class PanelOrder {
     /** Replaces the names; the sheets of the characters that are seen are added to the references while there is room. */
     private static String withoutNames(ComicData data, ComicPanel panel, List<String> references, int maxReferences) {
         // a name in brackets may be a part of the name
-        String text = BRACKETS.matcher(panel.prompt.strip()).replaceAll(match -> {
+        String text = BRACKETS.matcher(panel.order()).replaceAll(match -> {
             ComicCharacter character = data.character(match.group(1));
             return Matcher.quoteReplacement(character == null ? match.group() : "[" + character.name.strip() + "]");
         });
