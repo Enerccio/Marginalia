@@ -1,7 +1,7 @@
 ---
 label: Extending the UI
 order: 70
-verified: 72b0a539e
+verified: 92e134619
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/ui
   - marginalia/platform/src/main/java/com/github/enerccio/llm/commons/instruct
