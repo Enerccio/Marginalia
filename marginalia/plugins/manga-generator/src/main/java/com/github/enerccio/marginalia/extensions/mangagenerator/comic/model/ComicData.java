@@ -81,7 +81,7 @@ public class ComicData {
         return name == null || name.isBlank() ? null : places.stream().filter(place -> place.name.equalsIgnoreCase(name.strip())).findFirst().orElse(null);
     }
 
-    /** The uuids of the pictures the pages and the sheets name. */
+    /** The uuids of the pictures the pages and the sheets name, and of the files of the logs. */
     public Set<String> pictures() {
         Set<String> pictures = new HashSet<>();
         characters.forEach(character -> character.outfits.forEach(outfit -> {
@@ -89,8 +89,11 @@ public class ComicData {
             pictures.add(outfit.back);
             pictures.add(outfit.sheetState.previous);
             pictures.add(outfit.backState.previous);
+            Stream.of(outfit.sheetLog, outfit.backLog).flatMap(List::stream).flatMap(LogEntry::resources).forEach(pictures::add);
         }));
         pages.stream().flatMap(page -> page.panels.stream()).flatMap(panel -> Stream.of(panel.picture, panel.previous, panel.best == null ? null : panel.best.picture, panel.mask).filter(Objects::nonNull))
+                .forEach(pictures::add);
+        pages.stream().flatMap(page -> Stream.concat(Stream.of(page.log), page.panels.stream().map(panel -> panel.log))).flatMap(List::stream).flatMap(LogEntry::resources)
                 .forEach(pictures::add);
         pictures.remove(null);
         return pictures;

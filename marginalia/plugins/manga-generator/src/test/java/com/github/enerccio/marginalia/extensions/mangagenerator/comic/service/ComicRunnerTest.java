@@ -27,6 +27,7 @@ class ComicRunnerTest {
         private final Gson gson = new Gson();
         private String json = "{}";
         private final Map<String, byte[]> pictures = new HashMap<>();
+        private final Map<String, String> texts = new HashMap<>();
 
         @Override
         public ComicData load() {
@@ -50,6 +51,17 @@ class ComicRunnerTest {
             String uuid = "stored-" + new String(picture, StandardCharsets.UTF_8);
             pictures.put(uuid, picture);
             return uuid;
+        }
+
+        @Override
+        public String storeText(String json) {
+            String uuid = "text-" + texts.size();
+            texts.put(uuid, json);
+            return uuid;
+        }
+
+        private LogDetails details(LogEntry entry) {
+            return gson.fromJson(texts.get(entry.details), LogDetails.class);
         }
     }
 
@@ -76,7 +88,16 @@ class ComicRunnerTest {
 
     private final ComicRunner.Models models = new ComicRunner.Models() {
         @Override
-        public <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception {
+        public String name(Job job) {
+            return "model of " + job;
+        }
+
+        @Override
+        public <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer, Consumer<LogDetails.Answer> said) throws Exception {
+            LogDetails.Answer spoken = new LogDetails.Answer();
+            spoken.reasoning = "thinking about " + job;
+            spoken.text = "{}";
+            said.accept(spoken);
             log.add(job + (pictures.isEmpty() ? "" : " " + pictures.stream().map(picture -> new String(picture, StandardCharsets.UTF_8)).toList()));
             Object result = switch (job) {
                 case PLAN -> new ComicAnswers.Plan(List.of(new ComicAnswers.Place("Pier", "fog"), new ComicAnswers.Place("pier", "other words")), List.of(
@@ -111,6 +132,11 @@ class ComicRunnerTest {
         @Override
         public String backend(ComicPanel panel) {
             return panel == null || panel.backend == null ? "usual" : panel.backend;
+        }
+
+        @Override
+        public String name(boolean sheets, String backend) {
+            return sheets ? "sheets" : backend;
         }
 
         @Override
@@ -546,6 +572,105 @@ class ComicRunnerTest {
         runner().correctSheet(usual().id, false, "brown shoes", png.toByteArray());
         assertEquals(before + 1, log.size());
         assertTrue(usual().sheetState.good);
+    }
+
+    @Test
+    void theLogOfASheetHasEveryPictureAndWhatTheModelThought() throws Exception {
+        sheetChecks.add(sheetCheck(false, Mistake.DETAIL));
+        runner().drawSheets(List.of(usual().id));
+        List<LogEntry> entries = usual().sheetLog;
+        assertEquals(List.of(LogEntry.Kind.DRAW, LogEntry.Kind.CHECK, LogEntry.Kind.CORRECT, LogEntry.Kind.CHECK), entries.stream().map(entry -> entry.kind).toList());
+        assertEquals(List.of("stored-pic1", "stored-pic1", "stored-pic2", "stored-pic2"), entries.stream().map(entry -> entry.picture).toList());
+        assertEquals(LogEntry.Verdict.CORRECT, entries.get(1).verdict);
+        assertEquals(List.of("The shoes are red."), entries.get(1).problems);
+        assertEquals(LogEntry.Verdict.GOOD, entries.getLast().verdict);
+        assertEquals(List.of("stored-pic1"), entries.get(2).references);
+        assertEquals("sheets", store.details(entries.getFirst()).model);
+        assertEquals(drawn.getFirst().prompt(), store.details(entries.getFirst()).prompt);
+        LogDetails check = store.details(entries.get(1));
+        assertEquals("thinking about CHECK_SHEET", check.answers.getFirst().reasoning);
+        assertEquals("model of CHECK_SHEET", check.model);
+        // the picture in between is kept for it, and the texts too
+        assertTrue(store.load().pictures().containsAll(List.of("stored-pic1", entries.get(1).details)));
+    }
+
+    @Test
+    void theLogOfAPanel() throws Exception {
+        checks.add(wrong(Mistake.POSE));
+        runner().make(List.of(pageId));
+        assertEquals(List.of(LogEntry.Kind.PLAN), store.load().page(pageId).log.stream().map(entry -> entry.kind).toList());
+        ComicPanel panel = panels().getFirst();
+        assertEquals(LogEntry.Kind.DRAW, panel.log.getFirst().kind);
+        LogEntry check = panel.log.stream().filter(entry -> entry.kind == LogEntry.Kind.CHECK).findFirst().orElseThrow();
+        assertEquals(LogEntry.Verdict.DRAW_AGAIN, check.verdict);
+        assertEquals(List.of("The scarf is missing."), check.problems);
+        assertEquals(LogEntry.Kind.TEXTS, panel.log.getLast().kind);
+        assertTrue(panel.log.stream().filter(entry -> entry.kind == LogEntry.Kind.DRAW).count() >= 2);
+    }
+
+    @Test
+    void failuresAreInTheLogAndItCanBeOff() throws Exception {
+        sheetChecks.add(new IllegalStateException("no answer"));
+        runner().drawSheets(List.of(usual().id));
+        assertTrue(usual().sheetLog.getLast().failed);
+        assertEquals("no answer", store.details(usual().sheetLog.getLast()).error);
+        drawError = "refused";
+        assertThrows(IllegalStateException.class, () -> runner().drawSheets(List.of(usual().id)));
+        assertEquals("refused", store.details(usual().sheetLog.getLast()).error);
+        assertNull(usual().sheetLog.getLast().picture);
+        int before = usual().sheetLog.size();
+        drawError = null;
+        settings.log = false;
+        runner().drawSheets(List.of(usual().id));
+        assertEquals(before, usual().sheetLog.size());
+    }
+
+    @Test
+    void aPictureOfAnEarlierStepCanBeUsedAgain() throws Exception {
+        sheetChecks.add(sheetCheck(false, Mistake.DETAIL));
+        runner().drawSheets(List.of(usual().id));
+        // the one of now came from elsewhere: it is in no step
+        store.update(data -> data.characters.getFirst().usual().recolour(false, "grey"));
+        store.update(data -> {
+            ComicOutfit outfit = data.characters.getFirst().usual();
+            outfit.pick(false, outfit.sheetLog.getFirst());
+        });
+        assertEquals("stored-pic1", usual().sheet);
+        assertEquals(List.of("The shoes are red."), usual().sheetState.problems);
+        assertFalse(usual().sheetState.good);
+        assertEquals(LogEntry.Kind.OTHER, usual().sheetLog.getLast().kind);
+        assertEquals("grey", usual().sheetLog.getLast().picture);
+        int size = usual().sheetLog.size();
+        store.update(data -> {
+            ComicOutfit outfit = data.characters.getFirst().usual();
+            outfit.pick(false, outfit.sheetLog.get(2));
+        });
+        assertEquals("stored-pic2", usual().sheet);
+        assertTrue(usual().sheetState.good);
+        assertEquals(size, usual().sheetLog.size());
+
+        checks.add(wrong(Mistake.POSE));
+        runner().make(List.of(pageId));
+        store.update(data -> {
+            ComicPanel panel = data.page(pageId).panels.getFirst();
+            assertTrue(panel.good);
+            panel.pick(panel.log.getFirst());
+            assertEquals(panel.log.getFirst().picture, panel.picture);
+            assertTrue(panel.isBad());
+            assertEquals(PanelWork.NOTHING, panel.work);
+        });
+    }
+
+    @Test
+    void anOldLogGetsShorter() {
+        List<LogEntry> entries = new ArrayList<>();
+        for (int i = 0; i < LogEntry.MAX + 5; i++) {
+            LogEntry entry = new LogEntry();
+            entry.at = i;
+            LogEntry.add(entries, entry);
+        }
+        assertEquals(LogEntry.MAX, entries.size());
+        assertEquals(5, entries.getFirst().at);
     }
 
     @Test

@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -145,10 +146,16 @@ public class ComicService {
         Protocol checkProtocol = own != null ? own : planProtocol;
         ComicRunner.Models models = new ComicRunner.Models() {
             @Override
-            public <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception {
+            public <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer, Consumer<LogDetails.Answer> said) throws Exception {
                 boolean check = job == Job.CHECK || job == Job.CHECK_SHEET;
                 return ComicService.this.ask(check ? checkAi : planAi, check ? checkProtocol : planProtocol, "comic-" + job.name().toLowerCase(Locale.ROOT), prompt,
-                        pictures, answer, stop);
+                        pictures, answer, stop, said);
+            }
+
+            @Override
+            public String name(Job job) {
+                AI ai = job == Job.CHECK || job == Job.CHECK_SHEET ? checkAi : planAi;
+                return ai == null ? "" : ai.getName();
             }
 
             @Override
@@ -163,6 +170,12 @@ public class ComicService {
             public String backend(ComicPanel panel) {
                 // a backend that was deleted
                 return panel != null && panel.backend != null && backends.containsKey(panel.backend) ? panel.backend : settings.panelBackend;
+            }
+
+            @Override
+            public String name(boolean forSheets, String id) {
+                ImageBridge.Backend backend = backends.get(forSheets ? settings.sheetBackend : id);
+                return backend == null ? "" : backend.name();
             }
 
             @Override
@@ -217,7 +230,8 @@ public class ComicService {
         String bare = ComicPrompts.cast(templates, template, store.load(), script, "");
         long room = limit <= 0 ? Long.MAX_VALUE : Math.max(0, limit - service.countTokensApprox(bare));
         String prompt = ComicPrompts.cast(templates, template, store.load(), script, mangas.lore(book, ai, script, room));
-        ComicAnswers.Cast cast = ask(ai, protocol, "comic-cast", prompt, List.of(), ComicAnswers.Cast.class, stop);
+        ComicAnswers.Cast cast = ask(ai, protocol, "comic-cast", prompt, List.of(), ComicAnswers.Cast.class, stop, _ -> {
+        });
         int[] added = new int[1];
         store.update(data -> {
             added[0] = 0;
@@ -278,16 +292,16 @@ public class ComicService {
         }
     }
 
-    private <T> T ask(AI ai, Protocol protocol, String scope, String prompt, List<byte[]> pictures, Class<T> answer, BooleanSupplier stop) throws Exception {
+    private <T> T ask(AI ai, Protocol protocol, String scope, String prompt, List<byte[]> pictures, Class<T> answer, BooleanSupplier stop, Consumer<LogDetails.Answer> said) throws Exception {
         try {
-            return askOnce(ai, protocol, scope, prompt, pictures, answer, stop);
+            return askOnce(ai, protocol, scope, prompt, pictures, answer, stop, said);
         } catch (FormException e) {
-            return askOnce(ai, protocol, scope, prompt, pictures, answer, stop);
+            return askOnce(ai, protocol, scope, prompt, pictures, answer, stop, said);
         }
     }
 
     /** One request, on the thread of the caller: nothing of it holds the model or its GPU when this returns. */
-    private <T> T askOnce(AI ai, Protocol protocol, String scope, String prompt, List<byte[]> pictures, Class<T> answer, BooleanSupplier stop) throws Exception {
+    private <T> T askOnce(AI ai, Protocol protocol, String scope, String prompt, List<byte[]> pictures, Class<T> answer, BooleanSupplier stop, Consumer<LogDetails.Answer> said) throws Exception {
         InferenceService service = inferenceServices.forAIOrThrow(ai);
         LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, prompt);
         message.setImagesFirst(true);
@@ -295,21 +309,23 @@ public class ComicService {
             message.addAttachment(LLMAttachment.of("image/" + ComicStore.extension(picture).replace("jpg", "jpeg"), picture));
         }
         JsonNode schema = StructuredOutputs.schemaOf(answer);
-        CompletableFuture<String> result = new CompletableFuture<>();
+        CompletableFuture<LogDetails.Answer> result = new CompletableFuture<>();
         InferenceService.InferenceAsyncCallback callback = new InferenceService.InferenceAsyncCallback() {
             private final StringBuilder text = new StringBuilder();
+            private final StringBuilder reasoning = new StringBuilder();
 
             @Override
             public void onChunk(InferenceService.InferenceAsyncController controller, InferenceService.ChunkType chunkType, String chunk) {
-                if (chunkType != InferenceService.ChunkType.REASONING) {
-                    text.append(chunk);
-                }
+                (chunkType == InferenceService.ChunkType.REASONING ? reasoning : text).append(chunk);
                 controller.continueInference();
             }
 
             @Override
             public void onCompletion() {
-                result.complete(text.toString());
+                LogDetails.Answer whole = new LogDetails.Answer();
+                whole.reasoning = reasoning.toString().strip();
+                whole.text = text.toString();
+                result.complete(whole);
             }
 
             @Override
@@ -333,8 +349,13 @@ public class ComicService {
         }
         while (true) {
             try {
-                String text = result.get(300, TimeUnit.MILLISECONDS);
+                LogDetails.Answer whole = result.get(300, TimeUnit.MILLISECONDS);
+                String text = whole.text;
                 SchemaCheck check = StructuredOutputs.validate(schema, text);
+                if (!check.valid()) {
+                    whole.error = T.localized(THE_ANSWER_HAS_ANOTHER_FORM);
+                }
+                said.accept(whole);
                 if (!check.valid()) {
                     // the errors quote the answer: story text is not for the log of a release
                     MangaGeneratorLog.get().debug("The answer does not have the form it was asked for: {}", check.errors());

@@ -45,6 +45,7 @@ class PanelCard extends HorizontalLayout {
     private final Button back;
     private final Button poses;
     private final Button monochrome;
+    private final Button log;
     private final Button check;
     private final int number;
     private final TextArea prompt = new TextArea(T.localized(WHAT_IS_SEEN));
@@ -135,8 +136,35 @@ class PanelCard extends HorizontalLayout {
             }
         });
         monochrome.setTooltipText(T.localized(TO_MONOCHROME_HELP));
-        Stream.of(accept, redraw, change, part, poses, monochrome, check, back).forEach(button -> button.addThemeName("small"));
-        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, monochrome, check, back);
+        log = new Button(T.localized(LOG), Solid.LIST.create(), e -> window.showLog(T.localized(PANEL_X).formatted(number), new LogDialog.Subject() {
+            @Override
+            public List<LogEntry> own(ComicData data) {
+                ComicPanel now = data.panel(id);
+                return now == null ? null : now.log;
+            }
+
+            @Override
+            public List<LogEntry> shared(ComicData data) {
+                return data.pages.stream().filter(page -> page.panels.stream().anyMatch(each -> each.id.equals(id))).findFirst().map(page -> page.log).orElse(List.of());
+            }
+
+            @Override
+            public String picture(ComicData data) {
+                ComicPanel now = data.panel(id);
+                return now == null ? null : now.picture;
+            }
+
+            @Override
+            public void pick(ComicData data, LogEntry entry) {
+                ComicPanel now = data.panel(id);
+                if (now != null) {
+                    now.pick(entry);
+                }
+            }
+        }));
+        log.setTooltipText(T.localized(LOG_HELP));
+        Stream.of(accept, redraw, change, part, poses, monochrome, check, back, log).forEach(button -> button.addThemeName("small"));
+        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, monochrome, check, back, log);
         buttons.setWrap(true);
         VerticalLayout left = new VerticalLayout(new Span(T.localized(PANEL_X).formatted(number)), picture, state, problems, buttons);
         left.setPadding(false);

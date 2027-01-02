@@ -65,6 +65,54 @@
     cursor: auto;
 }
 
+/* The log of a panel or a sheet: the texts of a model, each kind with its own colour */
+.manga-log-block {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-inline-start: 4px solid var(--lumo-contrast-30pct);
+    border-radius: var(--lumo-border-radius-s);
+    background-color: var(--lumo-contrast-5pct);
+}
+
+.manga-log-label {
+    display: block;
+    font-size: var(--lumo-font-size-s);
+    font-weight: 600;
+}
+
+.manga-log-text {
+    max-height: 22em;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: var(--lumo-font-size-s);
+}
+
+.manga-log-reasoning {
+    border-color: var(--lumo-primary-color);
+    background-color: var(--lumo-primary-color-10pct);
+}
+
+.manga-log-reasoning .manga-log-text {
+    font-style: italic;
+}
+
+.manga-log-answer {
+    border-color: var(--lumo-success-color);
+    background-color: var(--lumo-success-color-10pct);
+}
+
+.manga-log-answer .manga-log-text {
+    font-family: monospace;
+}
+
+.manga-log-picture {
+    display: block;
+    width: 10em;
+    height: 8em;
+}
+
 .manga-large {
     max-width: 90vw;
     max-height: 80vh;

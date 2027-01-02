@@ -28,6 +28,8 @@ public class ComicSettings {
     public double panelLoraStrength = 1;
 
     public boolean check = true;
+    /** Whether the steps of the work are kept with their pictures. */
+    public boolean log = true;
     /** How often a picture is corrected or drawn again after a check. */
     public int rounds = 2;
     /** A panel is checked before the next ones of its place are drawn after it. */

@@ -352,6 +352,7 @@ class CastPane extends VerticalLayout {
         private final Button part;
         private final Button check;
         private final Button monochrome;
+        private final Button log;
         private final Button previous;
         private final Button remove;
 
@@ -411,6 +412,30 @@ class CastPane extends VerticalLayout {
                 editOutfit(id, outfit -> outfit.goBack(ofTheBack));
                 window.refresh();
             });
+            log = new Button(T.localized(LOG), Solid.LIST.create(), e -> window.showLog(titleOfTheLog(label), new LogDialog.Subject() {
+                private ComicOutfit in(ComicData data) {
+                    return data.characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(id)).findFirst().orElse(null);
+                }
+
+                @Override
+                public List<LogEntry> own(ComicData data) {
+                    return in(data) == null ? null : in(data).log(ofTheBack);
+                }
+
+                @Override
+                public String picture(ComicData data) {
+                    return in(data) == null ? null : in(data).picture(ofTheBack);
+                }
+
+                @Override
+                public void pick(ComicData data, LogEntry entry) {
+                    if (in(data) != null) {
+                        in(data).pick(ofTheBack, entry);
+                    }
+                }
+            }));
+            log.setTooltipText(T.localized(LOG_HELP));
+            log.setThemeName("small");
             remove = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
                 editOutfit(id, outfit -> outfit.replace(true, null));
                 window.refresh();
@@ -418,7 +443,7 @@ class CastPane extends VerticalLayout {
             for (Button button : new Button[]{accept, draw, correct, part, monochrome, check, previous}) {
                 button.setThemeName("small");
             }
-            HorizontalLayout buttons = new HorizontalLayout(accept, draw, correct, part, monochrome, check, previous,
+            HorizontalLayout buttons = new HorizontalLayout(accept, draw, correct, part, monochrome, check, previous, log,
                     upload(ofTheBack ? UPLOAD_A_BACK : UPLOAD_A_SHEET, uuid -> editOutfit(id, outfit -> outfit.replace(ofTheBack, uuid))), remove);
             buttons.setWrap(true);
             add(picture, state, problems, buttons);
@@ -429,6 +454,12 @@ class CastPane extends VerticalLayout {
         private String stored() {
             return window.data().characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(id))
                     .map(outfit -> outfit.picture(ofTheBack)).filter(Objects::nonNull).findFirst().orElse(null);
+        }
+
+        private String titleOfTheLog(String label) {
+            return window.data().characters.stream().filter(character -> character.outfits.stream().anyMatch(outfit -> outfit.id.equals(id))).findFirst()
+                    .map(character -> character.name.strip() + ", " + character.outfits.stream().filter(outfit -> outfit.id.equals(id)).map(CastPane::outfitName).findFirst().orElse("")
+                            + ", " + label).orElse(label);
         }
 
         private void correct(String what, byte[] mask) {
@@ -459,6 +490,7 @@ class CastPane extends VerticalLayout {
             part.setVisible(drawn && window.correctsSheets(true));
             check.setVisible(drawn);
             monochrome.setVisible(drawn);
+            log.setVisible(!outfit.log(ofTheBack).isEmpty());
             previous.setVisible(known.previous != null);
             remove.setVisible(ofTheBack && drawn);
         }

@@ -55,6 +55,8 @@ class ComicSettingsDialog extends Dialog {
         profiles.show(settings, window.data().profile);
 
         Checkbox check = new Checkbox(T.localized(CHECK_THE_PANELS), settings.check);
+        Checkbox keep = new Checkbox(T.localized(KEEP_A_LOG), settings.log);
+        keep.setHelperText(T.localized(KEEP_A_LOG_HELP));
         IntegerField rounds = new IntegerField(T.localized(CORRECTION_ROUNDS));
         rounds.setHelperText(T.localized(CORRECTION_ROUNDS_HELP));
         rounds.setMin(0);
@@ -78,7 +80,7 @@ class ComicSettingsDialog extends Dialog {
         Span planHelp = hint(PLANNING_MODEL_HELP);
         Span checkHelp = hint(CHECKING_MODEL_HELP);
         VerticalLayout content = new VerticalLayout(new H4(T.localized(PLANNING_MODEL)), planHelp, planner, poses, new H4(T.localized(CHECKING_MODEL)), checkHelp, checker, check,
-                row(rounds, strict), new H4(T.localized(DRAWING)), row(sheets, panels),
+                row(rounds, strict), keep, new H4(T.localized(DRAWING)), row(sheets, panels),
                 row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), new H4(T.localized(DRAWING_PROFILES)), profiles);
         content.setPadding(false);
         add(content);
@@ -98,6 +100,7 @@ class ComicSettingsDialog extends Dialog {
                 changed.panelBackend = panels.getValue() == null ? changed.panelBackend : panels.getValue().id();
                 changed.check = check.getValue();
                 changed.rounds = rounds.getValue();
+                changed.log = keep.getValue();
                 changed.strict = strict.getValue();
                 changed.poses = poses.getValue();
                 changed.wideWidth = wideWidth.getValue();

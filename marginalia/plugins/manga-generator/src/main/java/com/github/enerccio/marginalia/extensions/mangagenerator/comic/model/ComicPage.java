@@ -19,4 +19,6 @@ public class ComicPage {
     public List<ComicPanel> panels = new ArrayList<>();
     /** Why the plan failed, null when it did not. */
     public String error;
+    /** The plans. */
+    public List<LogEntry> log = new ArrayList<>();
 }

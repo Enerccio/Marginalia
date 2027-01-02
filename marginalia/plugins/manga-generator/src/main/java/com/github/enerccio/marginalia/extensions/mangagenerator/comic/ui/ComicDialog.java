@@ -103,6 +103,8 @@ public class ComicDialog extends Dialog {
     private final Span hint = new Span();
     private final PagePane pagePane;
     private final PanelsPane panelsPane;
+    /** The open log, null when there is none. */
+    private LogDialog log;
     private final CastPane castPane;
 
     public ComicDialog(Manuscript manuscript, Manga manga, ComicService service) {
@@ -343,6 +345,17 @@ public class ComicDialog extends Dialog {
         return backends.stream().filter(backend -> backend.id().equals(panelBackend)).findFirst().orElse(null);
     }
 
+    void showLog(String label, LogDialog.Subject subject) {
+        LogDialog opened = new LogDialog(this, label, subject);
+        log = opened;
+        opened.addOpenedChangeListener(e -> {
+            if (!e.isOpened() && log == opened) {
+                log = null;
+            }
+        });
+        opened.open();
+    }
+
     /** Shows the pages as they are stored. Nothing is built again that is there already: only what is another now changes. */
     void refresh() {
         try {
@@ -390,6 +403,9 @@ public class ComicDialog extends Dialog {
         down.setEnabled(!busy && index >= 0 && index < pages.size() - 1);
         delete.setEnabled(!busy && index >= 0);
         castPane.setBusy(busy);
+        if (log != null) {
+            log.refresh();
+        }
         if (!busy) {
             status.setText(summary(page));
         }

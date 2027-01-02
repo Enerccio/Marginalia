@@ -55,6 +55,8 @@ public class ComicPanel {
     public int rounds;
     /** Why the last work failed, null when it did not. */
     public String error;
+    /** What was done for it so far. */
+    public List<LogEntry> log = new ArrayList<>();
 
     public ComicOutfit outfitOf(ComicCharacter character) {
         String id = outfits.get(character.id);
@@ -146,6 +148,24 @@ public class ComicPanel {
             best = null;
         }
         work = PanelWork.NOTHING;
+    }
+
+    /** The author wants the picture of an earlier step; what its check said is known. */
+    public void pick(LogEntry step) {
+        if (step.picture == null || step.picture.equals(picture)) {
+            return;
+        }
+        LogEntry check = LogEntry.lastCheck(log, step.picture);
+        LogEntry.keep(log, picture);
+        newPicture(step.picture);
+        work = PanelWork.NOTHING;
+        change = null;
+        mask = null;
+        best = null;
+        if (check != null) {
+            good = check.verdict == LogEntry.Verdict.GOOD;
+            problems = new ArrayList<>(check.problems);
+        }
     }
 
     /** No more tries: the best picture stays, the last one can be brought back. */

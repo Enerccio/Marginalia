@@ -47,7 +47,11 @@ public class ComicRunner {
             PLAN, CHECK, CHECK_SHEET, BUBBLES, POSES, STEPS
         }
 
-        <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception;
+        /** @param said gets every answer with the reasoning, also one that can't be used */
+        <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer, Consumer<LogDetails.Answer> said) throws Exception;
+
+        /** The name of the model of the job, for the log. */
+        String name(Job job);
 
         /** Whether the model of the job reads pictures. */
         boolean seesPictures(Job job);
@@ -66,6 +70,9 @@ public class ComicRunner {
 
         /** The backend that draws the panel; for null the one of the panels that have none of their own. */
         String backend(ComicPanel panel);
+
+        /** The name of the backend, for the log. */
+        String name(boolean sheets, String backend);
 
         /** How many reference pictures the backend of the panel takes. */
         int references(ComicPanel panel);
@@ -92,6 +99,9 @@ public class ComicRunner {
         byte[] read(String uuid) throws Exception;
 
         String store(byte[] picture) throws Exception;
+
+        /** Stores the texts of a step of the log. */
+        String storeText(String json) throws Exception;
     }
 
     /** What it does now, for the author: called on the thread of the work. */
@@ -114,6 +124,13 @@ public class ComicRunner {
     private final Progress progress;
     private final BooleanSupplier stop;
     private final boolean checking;
+    private final WorkLog log;
+    /** The picture that is drawn now and since when, and on which backend. */
+    private Picture asked;
+    private long askedAt;
+    private String askedOn;
+    /** The entry of the last question to a language model, null when there is none. */
+    private String lastEntry;
 
     /** The panels that failed in this run: not tried again in it. */
     private final Set<String> failed = new HashSet<>();
@@ -131,6 +148,7 @@ public class ComicRunner {
         this.templates = templates;
         this.progress = progress;
         this.stop = stop;
+        this.log = new WorkLog(store, settings.log);
         // a model without eyes would only guess
         this.checking = settings.check && models.seesPictures(Models.Job.CHECK);
     }
@@ -275,18 +293,27 @@ public class ComicRunner {
             }
             return null;
         }, (picture, error) -> {
+            SheetJob job = current[0];
             if (picture == null) {
+                logDrawn(ofSheet(job), kindOf(job), null, null, error);
                 throw new IllegalStateException(error);
             }
-            SheetJob job = current[0];
             boolean good = job.staysGood();
-            job.tries.newPicture(store.store(job.mask == null ? picture : MarkedPart.paste(old[0], picture, job.mask)));
+            LogEntry.Kind kind = kindOf(job);
+            byte[] result = job.mask == null ? picture : MarkedPart.paste(old[0], picture, job.mask);
+            job.tries.newPicture(store.store(result));
             job.tries.good = good;
             job.tries.work = (checking || job.asked) && !good ? PanelWork.CHECK : PanelWork.NOTHING;
             job.mask = null;
             store.update(data -> onOutfit(data, job.outfit, job::show));
+            logDrawn(ofSheet(job), kind, result, job.tries.picture, null);
             progress.changed();
         });
+    }
+
+    /** A correction is an order with words of the check or the author. */
+    private static LogEntry.Kind kindOf(SheetJob job) {
+        return job.tries.change == null ? LogEntry.Kind.DRAW : LogEntry.Kind.CORRECT;
     }
 
     private static String nameOf(Sheet sheet) {
@@ -342,10 +369,12 @@ public class ComicRunner {
                     : "Picture 1 is the sheet of the same person in another outfit: the face, the hair, the age and the build have to be the same, the clothes are others on purpose. "
                     + "Picture 2 is the character sheet to check.";
             try {
-                ComicAnswers.SheetCheck check = models.ask(Models.Job.CHECK_SHEET, ComicPrompts.checkSheet(templates, orElse(settings.sheetCheckPrompt, ComicPrompts.SHEET_CHECK),
+                ComicAnswers.SheetCheck check = ask(ofSheet(job), LogEntry.Kind.CHECK, checked, Models.Job.CHECK_SHEET, ComicPrompts.checkSheet(templates, orElse(settings.sheetCheckPrompt, ComicPrompts.SHEET_CHECK),
                         pictures, job.back ? ComicPrompts.back(sheet.character, sheet.outfit) : sheetOrder(sheet)),
                         pictures(model == null ? List.of(checked) : List.of(model, checked)), ComicAnswers.SheetCheck.class);
-                judge(job.tries, asCheck(check, sheet.character.name.strip()), List.of(), settings.rounds);
+                ComicAnswers.Check judged = asCheck(check, sheet.character.name.strip());
+                judge(job.tries, judged, List.of(), settings.rounds);
+                String entry = lastEntry;
                 if (job.tries.work == PanelWork.CHANGE && drawing.references(null) < 1) {
                     job.tries.work = PanelWork.DRAW;
                     job.tries.change = null;
@@ -354,6 +383,7 @@ public class ComicRunner {
                     if (checked.equals(outfit.picture(job.back))) {
                         job.show(outfit);
                     }
+                    WorkLog.conclude(outfit.log(job.back), entry, verdict(job.tries, checked), problems(judged));
                 }));
             } catch (Exception e) {
                 if (stop.getAsBoolean()) {
@@ -406,7 +436,7 @@ public class ComicRunner {
                 prompt = "The pictures are the character sheets of: " + String.join(", ", seen.stream().map(character -> character.name.strip()).toList()) + ".\n\n" + prompt;
             }
             try {
-                ComicAnswers.Plan plan = models.ask(Models.Job.PLAN, prompt, pictures(seen.stream().map(ComicCharacter::anySheet).toList()), ComicAnswers.Plan.class);
+                ComicAnswers.Plan plan = ask(ofPage(page.id), LogEntry.Kind.PLAN, null, Models.Job.PLAN, prompt, pictures(seen.stream().map(ComicCharacter::anySheet).toList()), ComicAnswers.Plan.class);
                 store.update(current -> {
                     ComicPage target = current.page(page.id);
                     // the author may have removed or planned it meanwhile
@@ -581,7 +611,7 @@ public class ComicRunner {
             List<ComicCharacter> people = PanelOrder.inSteps(data, panel, ratio(data, panel, settings));
             progress.doing(T.localized(LOOKING_FOR_POSES));
             try {
-                ComicAnswers.Steps answer = models.ask(Models.Job.STEPS, ComicPrompts.steps(panel, people.subList(0, 2), people.subList(2, people.size())), List.of(), ComicAnswers.Steps.class);
+                ComicAnswers.Steps answer = ask(ofPanel(id), LogEntry.Kind.STEPS, null, Models.Job.STEPS, ComicPrompts.steps(panel, people.subList(0, 2), people.subList(2, people.size())), List.of(), ComicAnswers.Steps.class);
                 Steps written = new Steps();
                 written.order = panel.prompt;
                 written.people = people.stream().map(character -> character.id).toList();
@@ -673,6 +703,7 @@ public class ComicRunner {
         byte[][] part = new byte[2][];
         // the steps of the panel, null when it is drawn at once
         Steps[] step = new Steps[1];
+        LogEntry.Kind[] kind = new LogEntry.Kind[1];
         draw(false, backend, () -> {
             part[0] = part[1] = null;
             step[0] = null;
@@ -704,12 +735,14 @@ public class ComicRunner {
             Picture next = nextStep(data, page, panel, style, width, height);
             if (next != null) {
                 step[0] = steps.get(panel.id);
+                kind[0] = step[0].picture == null ? LogEntry.Kind.DRAW : LogEntry.Kind.ADD_A_CHARACTER;
                 part[0] = step[0].picture;
                 part[1] = step[0].picture == null ? null : step[0].mask;
                 return next;
             }
             PanelOrder.Order order = panel.work == PanelWork.CHANGE ? PanelOrder.change(data, panel, drawing.references(panel),
                     panel.mask == null ? "" : MarkedPart.where(store.read(panel.mask))) : null;
+            kind[0] = order == null ? LogEntry.Kind.DRAW : LogEntry.Kind.CORRECT;
             if (order == null) {
                 order = PanelOrder.draw(data, page, panel, style, drawing.references(panel));
             }
@@ -723,6 +756,7 @@ public class ComicRunner {
             String id = current[0];
             if (picture == null) {
                 failed.add(id);
+                logDrawn(ofPanel(id), kind[0], null, null, error == null ? "?" : error);
                 store.update(data -> onPanel(data, id, panel -> panel.error = error == null ? "?" : error));
                 progress.changed();
                 if (++failuresInARow >= FAILURES) {
@@ -739,6 +773,10 @@ public class ComicRunner {
                 step[0].done++;
                 if (step[0].done < step[0].orders.size()) {
                     // the next one is drawn into it
+                    if (settings.log) {
+                        logDrawn(ofPanel(id), kind[0], result, store.store(result), null);
+                        progress.changed();
+                    }
                     return;
                 }
                 // drawn again only with another seed
@@ -762,6 +800,7 @@ public class ComicRunner {
                     }
                 }
             }));
+            logDrawn(ofPanel(id), kind[0], result, uuid, null);
             progress.changed();
         });
         return drawn[0];
@@ -804,12 +843,16 @@ public class ComicRunner {
             pictures.add(store.read(panel.picture));
             String checked = panel.picture;
             try {
-                ComicAnswers.Check check = models.ask(Models.Job.CHECK, ComicPrompts.check(templates, orElse(settings.checkPrompt, ComicPrompts.CHECK),
+                ComicAnswers.Check check = ask(ofPanel(id), LogEntry.Kind.CHECK, checked, Models.Job.CHECK, ComicPrompts.check(templates, orElse(settings.checkPrompt, ComicPrompts.CHECK),
                         seen, data, panel), pictures, ComicAnswers.Check.class);
+                String entry = lastEntry;
                 store.update(current -> onPanel(current, id, target -> {
                     // not when the author did something with it meanwhile
                     if (target.work == PanelWork.CHECK && checked.equals(target.picture)) {
-                        judge(target, check, seen.stream().map(character -> character.name.strip()).toList(), settings.rounds);
+                        List<String> expected = seen.stream().map(character -> character.name.strip()).toList();
+                        judge(target, check, expected, settings.rounds);
+                        ComicAnswers.Check judged = withoutContradiction(check);
+                        WorkLog.conclude(target.log, entry, verdict(target, checked), problems(withPeople(judged, wrongPeople(judged, expected))));
                     }
                 }));
             } catch (Exception e) {
@@ -874,6 +917,10 @@ public class ComicRunner {
             }
         }
         panel.seed = newSeed();
+    }
+
+    private static List<String> problems(ComicAnswers.Check check) {
+        return check.problems() == null ? List.of() : check.problems().stream().filter(text -> text != null && !text.isBlank()).toList();
     }
 
     /** A model may name mistakes and call the drawing good all the same: the mistakes count. */
@@ -946,7 +993,7 @@ public class ComicRunner {
             List<BubbleSize> sizes = panel.texts.stream().map(text -> BubbleSize.of(text, wide, ratio)).toList();
             progress.doing(T.localized(PLACING_THE_TEXTS).formatted(i + 1, todo.size()));
             try {
-                ComicAnswers.Bubbles bubbles = models.ask(Models.Job.BUBBLES, ComicPrompts.bubbles(data, panel, sizes), List.of(store.read(panel.picture)), ComicAnswers.Bubbles.class);
+                ComicAnswers.Bubbles bubbles = ask(ofPanel(id), LogEntry.Kind.TEXTS, panel.picture, Models.Job.BUBBLES, ComicPrompts.bubbles(data, panel, sizes), List.of(store.read(panel.picture)), ComicAnswers.Bubbles.class);
                 store.update(current -> onPanel(current, id, target -> {
                     if (panel.picture.equals(target.picture)) {
                         place(target, bubbles, sizes, ratio);
@@ -972,7 +1019,7 @@ public class ComicRunner {
         }
         double ratio = ratio(data, panel, settings);
         progress.doing(T.localized(LOOKING_FOR_POSES));
-        return PosePlanner.figures(models.ask(Models.Job.POSES, ComicPrompts.poses(data, panel, ratio), List.of(), ComicAnswers.Poses.class), data, panel, ratio);
+        return PosePlanner.figures(ask(ofPanel(panelId), LogEntry.Kind.POSES, null, Models.Job.POSES, ComicPrompts.poses(data, panel, ratio), List.of(), ComicAnswers.Poses.class), data, panel, ratio);
     }
 
     /** The width of the picture of the panel as a part of its height. */
@@ -1021,13 +1068,16 @@ public class ComicRunner {
     /** An error in a callback ends the batch and is thrown here, not through the code of the backend. */
     private void draw(boolean sheets, String backend, Next next, Done done) throws Exception {
         broken = null;
+        askedOn = drawing.name(sheets, backend);
         // the first is asked for here: without work the server is not started
         drawing.draw(sheets, backend, () -> {
             if (broken != null || stop.getAsBoolean()) {
                 return null;
             }
             try {
-                return next.get();
+                asked = next.get();
+                askedAt = System.currentTimeMillis();
+                return asked;
             } catch (Exception e) {
                 broken = e;
                 return null;
@@ -1042,6 +1092,83 @@ public class ComicRunner {
         if (broken != null) {
             throw broken;
         }
+    }
+
+    /** Writes down the picture that was asked for last. */
+    private void logDrawn(WorkLog.Where where, LogEntry.Kind kind, byte[] picture, String uuid, String error) {
+        LogEntry entry = new LogEntry();
+        entry.kind = kind;
+        entry.picture = uuid;
+        entry.failed = uuid == null;
+        LogDetails details = new LogDetails();
+        details.model = askedOn;
+        details.prompt = asked.prompt();
+        details.width = asked.width();
+        details.height = asked.height();
+        details.seed = asked.seed();
+        details.millis = System.currentTimeMillis() - askedAt;
+        details.error = error;
+        if (uuid != null) {
+            log.knows(picture, uuid);
+        }
+        log.add(where, entry, details, asked.references(), asked.mask());
+    }
+
+    /**
+     * Asks a language model and writes down what it was sent, thought and answered.
+     *
+     * @param looksAt the uuid of the last of the pictures when the question is about it, else null
+     */
+    private <T> T ask(WorkLog.Where where, LogEntry.Kind kind, String looksAt, Models.Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception {
+        LogDetails details = new LogDetails();
+        long begin = System.currentTimeMillis();
+        lastEntry = null;
+        try {
+            T result = models.ask(job, prompt, pictures, answer, details.answers::add);
+            logAsked(where, kind, looksAt, job, prompt, pictures, details, begin);
+            return result;
+        } catch (Exception e) {
+            if (!stop.getAsBoolean()) {
+                details.error = message(e);
+                logAsked(where, kind, looksAt, job, prompt, pictures, details, begin);
+            }
+            throw e;
+        }
+    }
+
+    private void logAsked(WorkLog.Where where, LogEntry.Kind kind, String looksAt, Models.Job job, String prompt, List<byte[]> pictures, LogDetails details, long begin) {
+        LogEntry entry = new LogEntry();
+        entry.kind = kind;
+        entry.picture = looksAt;
+        entry.failed = details.error != null;
+        details.model = models.name(job);
+        details.prompt = prompt;
+        details.millis = System.currentTimeMillis() - begin;
+        lastEntry = log.add(where, entry, details, looksAt == null ? pictures : pictures.subList(0, pictures.size() - 1), null);
+    }
+
+    private static WorkLog.Where ofPanel(String id) {
+        return data -> data.panel(id) == null ? null : data.panel(id).log;
+    }
+
+    private static WorkLog.Where ofPage(String id) {
+        return data -> data.page(id) == null ? null : data.page(id).log;
+    }
+
+    private static WorkLog.Where ofSheet(SheetJob job) {
+        return data -> {
+            Sheet sheet = sheet(data, job.outfit);
+            return sheet == null ? null : sheet.outfit.log(job.back);
+        };
+    }
+
+    /** What the judgement made of the panel, for the log. */
+    private static LogEntry.Verdict verdict(ComicPanel panel, String checked) {
+        return switch (panel.work) {
+            case CHANGE -> LogEntry.Verdict.CORRECT;
+            case DRAW -> LogEntry.Verdict.DRAW_AGAIN;
+            default -> !checked.equals(panel.picture) ? LogEntry.Verdict.EARLIER_STAYS : panel.good ? LogEntry.Verdict.GOOD : LogEntry.Verdict.STAYS;
+        };
     }
 
     private List<byte[]> pictures(List<String> sheets) throws Exception {

@@ -154,6 +154,7 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | Checking model | The planning model when nothing is chosen. A model that does not read images checks nothing. |
 | Check the panels and the sheets | Turns the check off. |
 | Correction rounds | How often a panel, or a sheet, with a mistake is made again before it is left to you. The best of the tries stays. A small mistake, such as the wrong shoes, is corrected once; what is left of it is a note, and the picture counts as good. |
+| Keep a log | Keeps every try of a panel and a sheet with its picture; see [The log](#the-log). |
 | Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
 | Stick figures where they are needed | The planning model places the characters where words are not enough; see [Poses](#poses). |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
@@ -299,6 +300,7 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Check again | Asks the checking model once more. |
 | To monochrome | Takes the colours out of the picture. See [below](#to-monochrome). |
 | Previous picture | Goes back to the picture before. |
+| Log | Shows every step with its pictures, and lets you use the picture of an earlier one. See [below](#the-log). |
 
 #### Correcting a sheet
 
@@ -313,6 +315,7 @@ and the buttons of the panels:
 | Check again | Asks the checking model. What it finds is corrected or drawn again, also in a sheet you uploaded. |
 | To monochrome | Takes the colours out of the sheet. See [below](#to-monochrome). |
 | Previous picture | Goes back to the picture that was there before the last work, also to an uploaded one. |
+| Log | Shows every step with its pictures, and lets you use the picture of an earlier one. See [below](#the-log). |
 
 After *Correct* and *Correct a part* the check only says what it sees; nothing is made again by itself. Both are done by the image model of the panels,
 which has to take reference pictures. The panels that are there stay as they are; draw them again when they show the old sheet.
@@ -334,6 +337,23 @@ The settings are kept with the book, so the next picture is converted the same w
 
 The image model copies the style of its reference pictures, so panels drawn after grey sheets tend to be grey too. To draw a whole book without colours, choose the
 [profile](#drawing-profiles) for black and white manga.
+
+#### The log
+
+**Log** on a panel, a sheet or a back view shows step by step how the picture came about, also while it is being drawn:
+
+- **Drawings and corrections**: the picture, the pictures that were sent along, the marked part, the order, the image model, the size and the seed.
+- **Checks**: the picture that was looked at, what was wrong with it, and what followed: corrected, drawn again, left to you, or an earlier picture stays.
+- **The other questions to a language model**: the plan of the page, the poses, the orders of the steps, the places of the texts.
+
+For every question to a language model you see its **Reasoning** and its **Answer** in boxes of their own, also of an answer that could not be used, and what
+it was sent. A model that does not show its reasoning, or is set to answer without it, leaves that box empty.
+
+**Use this picture** makes the picture of any step the one of the panel or the sheet again, with what its check said. The picture it replaces stays in the log,
+also an uploaded or converted one, so you can change your mind. The bubbles of a panel have to be placed again: drag them, or press **Draw the page**.
+
+The last 60 steps of each panel and sheet are kept. The pictures take space, one or two megabytes each: **Clear the log** deletes the steps of this panel or sheet
+and the pictures nothing else uses, and **Keep a log** in the **Drawing settings** turns the log off. The log is not in an exported character.
 
 #### Characters from behind
 

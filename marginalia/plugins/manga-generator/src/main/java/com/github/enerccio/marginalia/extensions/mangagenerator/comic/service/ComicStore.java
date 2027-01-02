@@ -5,9 +5,12 @@ import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicData;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.LogDetails;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.LogEntry;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -74,6 +77,18 @@ public class ComicStore implements ComicRunner.Store, CharacterFile.Pictures {
     @Override
     public String store(byte[] picture) throws Exception {
         return resources.uploadImage("comic." + extension(picture), picture, Manuscript.class, book.getId()).getUuid();
+    }
+
+    @Override
+    public String storeText(String json) throws Exception {
+        Resource file = resources.upload("comic-log.json", json.getBytes(StandardCharsets.UTF_8), "application/json");
+        return resources.link(file, Manuscript.class, book.getId()).getUuid();
+    }
+
+    /** The texts of a step, null when the file is not there any more. */
+    public LogDetails details(LogEntry entry) throws Exception {
+        Resource file = entry.details == null ? null : resources.findForReader(entry.details, null);
+        return file == null ? null : gson.fromJson(new String(resources.getResourceData(file), StandardCharsets.UTF_8), LogDetails.class);
     }
 
     /** By the first bytes: a server may answer in another format than PNG, and the author uploads what they have. */

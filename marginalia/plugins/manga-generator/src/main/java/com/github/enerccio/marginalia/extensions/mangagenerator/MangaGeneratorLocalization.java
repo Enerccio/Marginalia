@@ -366,6 +366,39 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String CHARACTER_FILE_IS_NEWER = "The file comes from a newer version of the extension";
     public static final String CHARACTER_FILE_HAS_NO_PICTURE = "The picture %s is missing in the file";
     public static final String CHARACTER_FILE_IS_TOO_LARGE = "The file is too large";
+    public static final String LOG = "Log";
+    public static final String LOG_HELP = "Every step with its pictures, and what the models thought and answered. The picture of an earlier step can be used again.";
+    public static final String LOG_OF = "Log: %s";
+    public static final String LOG_IS_EMPTY = "Nothing was written down yet";
+    public static final String LOG_IS_GONE = "The texts of this step are not there any more";
+    public static final String CLEAR_THE_LOG = "Clear the log";
+    public static final String CLEAR_THE_LOG_QUESTION = "Clear the log? The pictures of its steps are deleted, except the ones that are in use.";
+    public static final String LOG_PLAN = "Plan of the page";
+    public static final String LOG_POSES = "Poses";
+    public static final String LOG_STEPS = "Orders of the steps";
+    public static final String LOG_DRAW = "Drawing";
+    public static final String LOG_ADD_A_CHARACTER = "A character is added";
+    public static final String LOG_CORRECT = "Correction";
+    public static final String LOG_CHECK = "Check";
+    public static final String LOG_TEXTS = "Places of the texts";
+    public static final String LOG_OTHER = "Uploaded or converted picture";
+    public static final String LOG_FAILED = "Failed";
+    public static final String VERDICT_CORRECT = "Has problems: corrected next";
+    public static final String VERDICT_DRAW_AGAIN = "Has problems: drawn again next";
+    public static final String VERDICT_STAYS = "Has problems: left to you";
+    public static final String VERDICT_EARLIER_STAYS = "Has problems: an earlier picture was better and stays";
+    public static final String USE_THIS_PICTURE = "Use this picture";
+    public static final String THE_PICTURE_NOW = "This is the picture now";
+    public static final String REASONING = "Reasoning";
+    public static final String NO_REASONING = "The model showed none";
+    public static final String ANSWER = "Answer";
+    public static final String ORDER = "Order";
+    public static final String WHAT_WAS_SENT = "What the model was sent";
+    public static final String PICTURE_X = "Picture %d";
+    public static final String MARKED_PART = "Marked part";
+    public static final String SECONDS = "%d s";
+    public static final String KEEP_A_LOG = "Keep a log";
+    public static final String KEEP_A_LOG_HELP = "Every try of a panel and a sheet stays with its picture, and can be used again. Takes space: a picture is one or two megabytes.";
     public static final String TO_MONOCHROME = "To monochrome";
     public static final String TO_MONOCHROME_HELP = "Takes the colours out of this picture. Nothing is drawn again, and the picture of now can be brought back. The settings are kept for the next picture of the book.";
     public static final String MONOCHROME_PREVIEW = "Preview in monochrome";
@@ -3136,6 +3169,270 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(CHARACTER_FILE_IS_TOO_LARGE, "Die Datei ist zu groß");
         ko(CHARACTER_FILE_IS_TOO_LARGE, "파일이 너무 큽니다");
         it(CHARACTER_FILE_IS_TOO_LARGE, "Il file è troppo grande");
+
+        ja(LOG, "記録");
+        zh(LOG, "日志");
+        fr(LOG, "Journal");
+        es(LOG, "Registro");
+        de(LOG, "Protokoll");
+        ko(LOG, "기록");
+        it(LOG, "Registro");
+
+        ja(LOG_HELP, "すべての手順とその画像、モデルの思考と回答です。前の手順の画像をまた使えます。");
+        zh(LOG_HELP, "每一步及其图片，以及模型的思考和回答。可以重新使用之前步骤的图片。");
+        fr(LOG_HELP, "Chaque étape avec ses images, et ce que les modèles ont pensé et répondu. L'image d'une étape précédente peut être reprise.");
+        es(LOG_HELP, "Cada paso con sus imágenes, y lo que los modelos pensaron y respondieron. Se puede volver a usar la imagen de un paso anterior.");
+        de(LOG_HELP, "Jeder Schritt mit seinen Bildern, und was die Modelle gedacht und geantwortet haben. Das Bild eines früheren Schritts lässt sich wieder verwenden.");
+        ko(LOG_HELP, "모든 단계와 그림, 모델의 생각과 답변입니다. 이전 단계의 그림을 다시 쓸 수 있습니다.");
+        it(LOG_HELP, "Ogni passo con le sue immagini, e ciò che i modelli hanno pensato e risposto. L'immagine di un passo precedente si può riusare.");
+
+        ja(LOG_OF, "記録：%s");
+        zh(LOG_OF, "日志：%s");
+        fr(LOG_OF, "Journal : %s");
+        es(LOG_OF, "Registro: %s");
+        de(LOG_OF, "Protokoll: %s");
+        ko(LOG_OF, "기록: %s");
+        it(LOG_OF, "Registro: %s");
+
+        ja(LOG_IS_EMPTY, "まだ記録はありません");
+        zh(LOG_IS_EMPTY, "还没有记录");
+        fr(LOG_IS_EMPTY, "Rien n'a encore été noté");
+        es(LOG_IS_EMPTY, "Todavía no hay nada anotado");
+        de(LOG_IS_EMPTY, "Noch nichts aufgezeichnet");
+        ko(LOG_IS_EMPTY, "아직 기록이 없습니다");
+        it(LOG_IS_EMPTY, "Non è stato ancora annotato nulla");
+
+        ja(LOG_IS_GONE, "この手順のテキストはもうありません");
+        zh(LOG_IS_GONE, "此步骤的文本已不存在");
+        fr(LOG_IS_GONE, "Les textes de cette étape ne sont plus là");
+        es(LOG_IS_GONE, "Los textos de este paso ya no están");
+        de(LOG_IS_GONE, "Die Texte dieses Schritts sind nicht mehr da");
+        ko(LOG_IS_GONE, "이 단계의 글이 더 이상 없습니다");
+        it(LOG_IS_GONE, "I testi di questo passo non ci sono più");
+
+        ja(CLEAR_THE_LOG, "記録を消去");
+        zh(CLEAR_THE_LOG, "清空日志");
+        fr(CLEAR_THE_LOG, "Vider le journal");
+        es(CLEAR_THE_LOG, "Vaciar el registro");
+        de(CLEAR_THE_LOG, "Protokoll leeren");
+        ko(CLEAR_THE_LOG, "기록 지우기");
+        it(CLEAR_THE_LOG, "Svuota il registro");
+
+        ja(CLEAR_THE_LOG_QUESTION, "記録を消去しますか？使用中のものを除き、手順の画像は削除されます。");
+        zh(CLEAR_THE_LOG_QUESTION, "要清空日志吗？各步骤的图片将被删除，正在使用的除外。");
+        fr(CLEAR_THE_LOG_QUESTION, "Vider le journal ? Les images de ses étapes sont supprimées, sauf celles qui sont utilisées.");
+        es(CLEAR_THE_LOG_QUESTION, "¿Vaciar el registro? Se eliminan las imágenes de sus pasos, salvo las que están en uso.");
+        de(CLEAR_THE_LOG_QUESTION, "Das Protokoll leeren? Die Bilder seiner Schritte werden gelöscht, außer denen, die verwendet werden.");
+        ko(CLEAR_THE_LOG_QUESTION, "기록을 지울까요? 사용 중인 것을 제외하고 단계의 그림이 삭제됩니다.");
+        it(CLEAR_THE_LOG_QUESTION, "Svuotare il registro? Le immagini dei suoi passi vengono eliminate, tranne quelle in uso.");
+
+        ja(LOG_PLAN, "ページの計画");
+        zh(LOG_PLAN, "页面规划");
+        fr(LOG_PLAN, "Plan de la page");
+        es(LOG_PLAN, "Plan de la página");
+        de(LOG_PLAN, "Plan der Seite");
+        ko(LOG_PLAN, "페이지 계획");
+        it(LOG_PLAN, "Piano della pagina");
+
+        ja(LOG_POSES, "ポーズ");
+        zh(LOG_POSES, "姿势");
+        fr(LOG_POSES, "Poses");
+        es(LOG_POSES, "Poses");
+        de(LOG_POSES, "Posen");
+        ko(LOG_POSES, "포즈");
+        it(LOG_POSES, "Pose");
+
+        ja(LOG_STEPS, "各段階の指示");
+        zh(LOG_STEPS, "各步骤的指令");
+        fr(LOG_STEPS, "Consignes des étapes");
+        es(LOG_STEPS, "Órdenes de los pasos");
+        de(LOG_STEPS, "Aufträge der Schritte");
+        ko(LOG_STEPS, "단계별 지시");
+        it(LOG_STEPS, "Ordini dei passi");
+
+        ja(LOG_DRAW, "描画");
+        zh(LOG_DRAW, "绘制");
+        fr(LOG_DRAW, "Dessin");
+        es(LOG_DRAW, "Dibujo");
+        de(LOG_DRAW, "Zeichnung");
+        ko(LOG_DRAW, "그리기");
+        it(LOG_DRAW, "Disegno");
+
+        ja(LOG_ADD_A_CHARACTER, "キャラクターを追加");
+        zh(LOG_ADD_A_CHARACTER, "添加一个角色");
+        fr(LOG_ADD_A_CHARACTER, "Ajout d'un personnage");
+        es(LOG_ADD_A_CHARACTER, "Se añade un personaje");
+        de(LOG_ADD_A_CHARACTER, "Eine Figur kommt dazu");
+        ko(LOG_ADD_A_CHARACTER, "인물 추가");
+        it(LOG_ADD_A_CHARACTER, "Si aggiunge un personaggio");
+
+        ja(LOG_CORRECT, "修正");
+        zh(LOG_CORRECT, "修正");
+        fr(LOG_CORRECT, "Correction");
+        es(LOG_CORRECT, "Corrección");
+        de(LOG_CORRECT, "Korrektur");
+        ko(LOG_CORRECT, "수정");
+        it(LOG_CORRECT, "Correzione");
+
+        ja(LOG_CHECK, "確認");
+        zh(LOG_CHECK, "检查");
+        fr(LOG_CHECK, "Vérification");
+        es(LOG_CHECK, "Revisión");
+        de(LOG_CHECK, "Prüfung");
+        ko(LOG_CHECK, "확인");
+        it(LOG_CHECK, "Controllo");
+
+        ja(LOG_TEXTS, "テキストの位置");
+        zh(LOG_TEXTS, "文字位置");
+        fr(LOG_TEXTS, "Emplacement des textes");
+        es(LOG_TEXTS, "Lugares de los textos");
+        de(LOG_TEXTS, "Plätze der Texte");
+        ko(LOG_TEXTS, "글의 위치");
+        it(LOG_TEXTS, "Posizioni dei testi");
+
+        ja(LOG_OTHER, "アップロードまたは変換した画像");
+        zh(LOG_OTHER, "上传或转换的图片");
+        fr(LOG_OTHER, "Image envoyée ou convertie");
+        es(LOG_OTHER, "Imagen subida o convertida");
+        de(LOG_OTHER, "Hochgeladenes oder umgewandeltes Bild");
+        ko(LOG_OTHER, "올리거나 변환한 그림");
+        it(LOG_OTHER, "Immagine caricata o convertita");
+
+        ja(LOG_FAILED, "失敗");
+        zh(LOG_FAILED, "失败");
+        fr(LOG_FAILED, "Échec");
+        es(LOG_FAILED, "Falló");
+        de(LOG_FAILED, "Fehlgeschlagen");
+        ko(LOG_FAILED, "실패");
+        it(LOG_FAILED, "Non riuscito");
+
+        ja(VERDICT_CORRECT, "問題あり：次に修正");
+        zh(VERDICT_CORRECT, "有问题：接着修正");
+        fr(VERDICT_CORRECT, "Des problèmes : corrigé ensuite");
+        es(VERDICT_CORRECT, "Con problemas: se corrige después");
+        de(VERDICT_CORRECT, "Hat Mängel: wird danach korrigiert");
+        ko(VERDICT_CORRECT, "문제 있음: 다음에 수정");
+        it(VERDICT_CORRECT, "Con problemi: poi corretto");
+
+        ja(VERDICT_DRAW_AGAIN, "問題あり：次に描き直し");
+        zh(VERDICT_DRAW_AGAIN, "有问题：接着重画");
+        fr(VERDICT_DRAW_AGAIN, "Des problèmes : redessiné ensuite");
+        es(VERDICT_DRAW_AGAIN, "Con problemas: se dibuja de nuevo después");
+        de(VERDICT_DRAW_AGAIN, "Hat Mängel: wird danach neu gezeichnet");
+        ko(VERDICT_DRAW_AGAIN, "문제 있음: 다음에 다시 그림");
+        it(VERDICT_DRAW_AGAIN, "Con problemi: poi ridisegnato");
+
+        ja(VERDICT_STAYS, "問題あり：あなたに任されます");
+        zh(VERDICT_STAYS, "有问题：由你决定");
+        fr(VERDICT_STAYS, "Des problèmes : à toi de voir");
+        es(VERDICT_STAYS, "Con problemas: queda en tus manos");
+        de(VERDICT_STAYS, "Hat Mängel: dir überlassen");
+        ko(VERDICT_STAYS, "문제 있음: 직접 결정하세요");
+        it(VERDICT_STAYS, "Con problemi: lasciato a te");
+
+        ja(VERDICT_EARLIER_STAYS, "問題あり：前の画像の方が良いため残します");
+        zh(VERDICT_EARLIER_STAYS, "有问题：之前的图片更好，予以保留");
+        fr(VERDICT_EARLIER_STAYS, "Des problèmes : une image précédente était meilleure et reste");
+        es(VERDICT_EARLIER_STAYS, "Con problemas: una imagen anterior era mejor y se queda");
+        de(VERDICT_EARLIER_STAYS, "Hat Mängel: ein früheres Bild war besser und bleibt");
+        ko(VERDICT_EARLIER_STAYS, "문제 있음: 이전 그림이 더 좋아 그대로 둡니다");
+        it(VERDICT_EARLIER_STAYS, "Con problemi: un'immagine precedente era migliore e resta");
+
+        ja(USE_THIS_PICTURE, "この画像を使う");
+        zh(USE_THIS_PICTURE, "使用这张图片");
+        fr(USE_THIS_PICTURE, "Utiliser cette image");
+        es(USE_THIS_PICTURE, "Usar esta imagen");
+        de(USE_THIS_PICTURE, "Dieses Bild verwenden");
+        ko(USE_THIS_PICTURE, "이 그림 사용");
+        it(USE_THIS_PICTURE, "Usa questa immagine");
+
+        ja(THE_PICTURE_NOW, "現在の画像です");
+        zh(THE_PICTURE_NOW, "这是当前图片");
+        fr(THE_PICTURE_NOW, "C'est l'image actuelle");
+        es(THE_PICTURE_NOW, "Es la imagen actual");
+        de(THE_PICTURE_NOW, "Das ist das jetzige Bild");
+        ko(THE_PICTURE_NOW, "지금 쓰는 그림입니다");
+        it(THE_PICTURE_NOW, "È l'immagine attuale");
+
+        ja(REASONING, "思考");
+        zh(REASONING, "思考过程");
+        fr(REASONING, "Raisonnement");
+        es(REASONING, "Razonamiento");
+        de(REASONING, "Gedankengang");
+        ko(REASONING, "추론");
+        it(REASONING, "Ragionamento");
+
+        ja(NO_REASONING, "モデルは示しませんでした");
+        zh(NO_REASONING, "模型没有给出");
+        fr(NO_REASONING, "Le modèle n'en a pas montré");
+        es(NO_REASONING, "El modelo no mostró ninguno");
+        de(NO_REASONING, "Das Modell hat keinen gezeigt");
+        ko(NO_REASONING, "모델이 보여 주지 않았습니다");
+        it(NO_REASONING, "Il modello non ne ha mostrato");
+
+        ja(ANSWER, "回答");
+        zh(ANSWER, "回答");
+        fr(ANSWER, "Réponse");
+        es(ANSWER, "Respuesta");
+        de(ANSWER, "Antwort");
+        ko(ANSWER, "답변");
+        it(ANSWER, "Risposta");
+
+        ja(ORDER, "指示");
+        zh(ORDER, "指令");
+        fr(ORDER, "Consigne");
+        es(ORDER, "Orden");
+        de(ORDER, "Auftrag");
+        ko(ORDER, "지시");
+        it(ORDER, "Ordine");
+
+        ja(WHAT_WAS_SENT, "モデルに送った内容");
+        zh(WHAT_WAS_SENT, "发送给模型的内容");
+        fr(WHAT_WAS_SENT, "Ce que le modèle a reçu");
+        es(WHAT_WAS_SENT, "Lo que recibió el modelo");
+        de(WHAT_WAS_SENT, "Was das Modell bekam");
+        ko(WHAT_WAS_SENT, "모델에 보낸 내용");
+        it(WHAT_WAS_SENT, "Che cosa ha ricevuto il modello");
+
+        ja(PICTURE_X, "画像 %d");
+        zh(PICTURE_X, "图片 %d");
+        fr(PICTURE_X, "Image %d");
+        es(PICTURE_X, "Imagen %d");
+        de(PICTURE_X, "Bild %d");
+        ko(PICTURE_X, "그림 %d");
+        it(PICTURE_X, "Immagine %d");
+
+        ja(MARKED_PART, "塗った部分");
+        zh(MARKED_PART, "标记的部分");
+        fr(MARKED_PART, "Partie marquée");
+        es(MARKED_PART, "Parte marcada");
+        de(MARKED_PART, "Markierter Teil");
+        ko(MARKED_PART, "표시한 부분");
+        it(MARKED_PART, "Parte segnata");
+
+        ja(SECONDS, "%d 秒");
+        zh(SECONDS, "%d 秒");
+        fr(SECONDS, "%d s");
+        es(SECONDS, "%d s");
+        de(SECONDS, "%d s");
+        ko(SECONDS, "%d초");
+        it(SECONDS, "%d s");
+
+        ja(KEEP_A_LOG, "記録を残す");
+        zh(KEEP_A_LOG, "保留日志");
+        fr(KEEP_A_LOG, "Tenir un journal");
+        es(KEEP_A_LOG, "Llevar un registro");
+        de(KEEP_A_LOG, "Protokoll führen");
+        ko(KEEP_A_LOG, "기록 남기기");
+        it(KEEP_A_LOG, "Tieni un registro");
+
+        ja(KEEP_A_LOG_HELP, "コマと設定画のすべての試みを画像とともに残し、また使えるようにします。1枚あたり1〜2MBの容量を使います。");
+        zh(KEEP_A_LOG_HELP, "保留分格和设定图的每次尝试及其图片，可重新使用。会占用空间：每张图片一到两兆字节。");
+        fr(KEEP_A_LOG_HELP, "Chaque essai d'une case ou d'une planche reste avec son image et peut être repris. Prend de la place : une image fait un ou deux mégaoctets.");
+        es(KEEP_A_LOG_HELP, "Cada intento de una viñeta y de una hoja se queda con su imagen y se puede volver a usar. Ocupa espacio: una imagen son uno o dos megabytes.");
+        de(KEEP_A_LOG_HELP, "Jeder Versuch eines Panels und eines Bogens bleibt mit seinem Bild und lässt sich wieder verwenden. Braucht Platz: ein Bild hat ein bis zwei Megabyte.");
+        ko(KEEP_A_LOG_HELP, "컷과 설정화의 모든 시도를 그림과 함께 남겨 다시 쓸 수 있습니다. 그림 하나에 1~2MB를 차지합니다.");
+        it(KEEP_A_LOG_HELP, "Ogni tentativo di una vignetta e di una scheda resta con la sua immagine e si può riusare. Occupa spazio: un'immagine è di uno o due megabyte.");
 
         ja(TO_MONOCHROME, "モノクロにする");
         zh(TO_MONOCHROME, "转为黑白");

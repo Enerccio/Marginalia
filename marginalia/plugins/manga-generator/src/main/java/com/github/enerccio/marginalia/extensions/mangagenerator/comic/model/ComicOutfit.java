@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.model;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** What a character wears in a part of the story, with a sheet of its own. Also a haircut or an injury that lasts. */
@@ -23,6 +25,13 @@ public class ComicOutfit {
     /** What is known about the two pictures. */
     public SheetState sheetState = new SheetState();
     public SheetState backState = new SheetState();
+    /** What was done for them so far. */
+    public List<LogEntry> sheetLog = new ArrayList<>();
+    public List<LogEntry> backLog = new ArrayList<>();
+
+    public List<LogEntry> log(boolean ofTheBack) {
+        return ofTheBack ? backLog : sheetLog;
+    }
 
     /** The sheet, or the back view. */
     public String picture(boolean ofTheBack) {
@@ -67,6 +76,20 @@ public class ComicOutfit {
             recolour(ofTheBack, state.previous);
         } else if (state.previous != null) {
             replace(ofTheBack, state.previous);
+        }
+    }
+
+    /** The author wants the picture of an earlier step; what its check said is known. */
+    public void pick(boolean ofTheBack, LogEntry step) {
+        if (step.picture == null || step.picture.equals(picture(ofTheBack))) {
+            return;
+        }
+        LogEntry check = LogEntry.lastCheck(log(ofTheBack), step.picture);
+        LogEntry.keep(log(ofTheBack), picture(ofTheBack));
+        replace(ofTheBack, step.picture);
+        if (check != null) {
+            state(ofTheBack).good = check.verdict == LogEntry.Verdict.GOOD;
+            state(ofTheBack).problems = new ArrayList<>(check.problems);
         }
     }
 

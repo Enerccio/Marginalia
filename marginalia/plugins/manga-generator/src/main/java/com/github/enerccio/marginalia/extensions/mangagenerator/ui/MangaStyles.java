@@ -22,6 +22,13 @@ public final class MangaStyles {
     public static final String GOOD = "manga-good";
     public static final String PICTURE = "manga-picture";
     public static final String COMPARED = "manga-compared";
+    public static final String LOG_BLOCK = "manga-log-block";
+    public static final String LOG_LABEL = "manga-log-label";
+    public static final String LOG_TEXT = "manga-log-text";
+    public static final String LOG_REASONING = "manga-log-reasoning";
+    public static final String LOG_ANSWER = "manga-log-answer";
+    public static final String LOG_ORDER = "manga-log-order";
+    public static final String LOG_PICTURE = "manga-log-picture";
     public static final String LARGE = "manga-large";
     public static final String PAGE = "manga-page";
     public static final String PART = "manga-part";
