@@ -898,11 +898,11 @@ menu of a part (`CARD`, the hamburger button of a card) and the right click menu
   children; `getItems()` lists the items depth first) of the kind, and
   the keys (the ones the user changed, else the defaults; `null` bindings = the phone, which shows no keys). `MenuDefinition.build(menu, loc,
   editor, card)` adds the items to a `ContextMenu` or the sub menu of a menu bar item and wires them; the `BuiltMenu` it returns finds an item by
-  key (`get(key)`), a group by path (`getGroup(path)`) and `refresh(definition)` works out text, visibility, enabled and ticked state and the key hint of every item again;
+  key (`get(key)`), a group by path (`getGroup(path)`) and `refresh(definition)` works out text, visibility, enabled and ticked state and the key hint of every item again, and makes the items again when the definition has other entries;
   a group is visible while one of its entries is, and a line (`separatorAfter`, an `Hr` added with `addComponent`, which is what `addSeparator()` does) while its entry
   is and another entry follows it. In the key bindings an item in a group is named with its groups (*Analysis › Statistics*). The story
-  tab refreshes a menu when it opens (the part menus are `LazyContextMenu`s, filled the first time) and the tools menu after an item ran
-  and when the story tab is entered (the user may have changed the keys).
+  tab refreshes a menu when it opens (the part menus are `LazyContextMenu`s, filled the first time) and the tools menu after an item ran,
+  when the story tab is entered (the user may have changed the keys) and when an extension registers or unregisters an item (`MenuRegistry.onChange`).
 - A key of a `CARD` or `TEXT` item acts on the part that is edited, else the part that holds the text selection, else the most visible part (both `JavascriptLibrary.selectionOwner`),
   else the last part, and on the last part when the item does not apply to the chosen one (`ManuscriptStoryPart.runMenuItem`).
 - The hooks stay for extensions that decorate them (how to register an item and the details: [UI extensions](plugins/ui-extensions.md#menu-items-of-the-story-editor)): `createCogsMenuItem` (local `cogs`) and the card's `createMenuItems` (field `hamburgerMenu`)

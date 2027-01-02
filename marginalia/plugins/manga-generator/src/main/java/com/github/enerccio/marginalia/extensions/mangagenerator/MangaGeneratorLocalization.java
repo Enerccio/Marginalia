@@ -234,7 +234,7 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String ADD_A_PLACE = "Add a place";
     public static final String LOOK_AND_LIGHT = "Look and light, in English";
     public static final String STYLE_OF_THE_BOOK = "Drawing style of this book";
-    public static final String STYLE_OF_THE_BOOK_HELP = "Put behind the order of every panel, in English. Empty: the style of the drawing settings.";
+    public static final String STYLE_OF_THE_BOOK_HELP = "Put behind the order of every panel, in English. Empty: the style of the drawing profile.";
     public static final String RIGHT_TO_LEFT = "Read from right to left";
     public static final String NO_PAGES_IN_THE_SCRIPTS = "The scripts of this manga have no pages. A page is a heading \"# PAGE 1\", its panels are headings \"## PANEL 1\".";
     public static final String PAGE_OF_SECTION = "%s (section %d, panels: %d)";
@@ -270,7 +270,21 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String PLAN_PROMPT = "Prompt of the planning";
     public static final String CHECK_PROMPT = "Prompt of the check";
     public static final String CAST_PROMPT = "Prompt of Find characters";
-    public static final String CAST_PROMPT_HELP = "{{known}}: the characters and outfits that are there, {{lore}}: the background, {{script}}: the scripts. Empty or unchanged: the built-in prompt.";
+    public static final String CAST_PROMPT_PLACEHOLDERS = "{{known}}: the characters and outfits that are there, {{lore}}: the background, {{script}}: the scripts.";
+    public static final String DRAWING_PROFILE = "Drawing profile";
+    public static final String DRAWING_PROFILES = "Drawing profiles";
+    public static final String DRAWING_PROFILE_HELP = "The style, the prompts and the LoRAs of this book's pages. After a change draw the sheets again: the panels take the look of the sheets.";
+    public static final String DRAWING_PROFILES_HELP = "The Default is used by every book that has no other profile. A book chooses its profile on the tab Characters and look.";
+    public static final String DEFAULT_PROFILE = "Default";
+    public static final String BLACK_AND_WHITE_MANGA = "Black and white manga";
+    public static final String WESTERN_COMIC = "Western comic";
+    public static final String NEW_PROFILE = "New profile";
+    public static final String NAME_OF_THE_PROFILE = "Name of the profile";
+    public static final String ADD_A_PROFILE = "Add a profile";
+    public static final String DUPLICATE_THE_PROFILE = "Duplicate the profile";
+    public static final String DELETE_THE_PROFILE = "Delete the profile";
+    public static final String COPY_OF = "%s (copy)";
+    public static final String EMPTY_OR_UNCHANGED_THE_DEFAULT = "Empty or unchanged: the text of the Default is used";
     public static final String IS_NOT_IN_THE_PICTURE = "%s is not in the picture.";
     public static final String IS_IN_THE_PICTURE_TWICE = "%s is in the picture more than once.";
     public static final String SHEET_LORA = "LoRA of the sheets";
@@ -279,6 +293,9 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String NO_LORA = "None";
     public static final String LORA_HELP = "A file of the server for the image model of this backend; you can also type its name";
     public static final String LORA_NEEDS_A_PLACEHOLDER = "The workflow of this backend has no {{lora}} in a LoRA loader";
+    public static final String START_THE_SERVER_FOR_THE_LORAS = "Start the image server if it is not running and read its LoRAs";
+    public static final String READING_THE_LORAS = "Reading the LoRAs";
+    public static final String THE_LORAS_COULD_NOT_BE_READ = "The LoRAs of the server could not be read: %s";
     public static final String OUTFIT = "Outfit";
     public static final String OUTFIT_OF = "Outfit of %s";
     public static final String BACK_VIEW = "Back view";
@@ -2014,13 +2031,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(STYLE_OF_THE_BOOK, "이 책의 화풍");
         it(STYLE_OF_THE_BOOK, "Stile di disegno di questo libro");
 
-        ja(STYLE_OF_THE_BOOK_HELP, "すべてのコマの指示の後に付きます (英語)。空欄: 作画の設定の画風。");
-        zh(STYLE_OF_THE_BOOK_HELP, "附加在每一格的要求之后，用英文书写。留空：使用绘制设置中的画风。");
-        fr(STYLE_OF_THE_BOOK_HELP, "Ajouté après la consigne de chaque case, en anglais. Vide : le style des réglages du dessin.");
-        es(STYLE_OF_THE_BOOK_HELP, "Se añade tras el encargo de cada viñeta, en inglés. Vacío: el estilo de los ajustes de dibujo.");
-        de(STYLE_OF_THE_BOOK_HELP, "Wird an den Auftrag jedes Panels angehängt, auf Englisch. Leer: der Stil der Zeicheneinstellungen.");
-        ko(STYLE_OF_THE_BOOK_HELP, "모든 컷의 지시 뒤에 붙습니다 (영어). 비우면 그리기 설정의 화풍을 씁니다.");
-        it(STYLE_OF_THE_BOOK_HELP, "Aggiunto dopo la richiesta di ogni vignetta, in inglese. Vuoto: lo stile delle impostazioni del disegno.");
+        ja(STYLE_OF_THE_BOOK_HELP, "すべてのコマの指示の後に付きます (英語)。空欄: 作画プロファイルの画風。");
+        zh(STYLE_OF_THE_BOOK_HELP, "附加在每一格的要求之后，用英文书写。留空：使用绘制配置中的画风。");
+        fr(STYLE_OF_THE_BOOK_HELP, "Ajouté après la consigne de chaque case, en anglais. Vide : le style du profil de dessin.");
+        es(STYLE_OF_THE_BOOK_HELP, "Se añade tras el encargo de cada viñeta, en inglés. Vacío: el estilo del perfil de dibujo.");
+        de(STYLE_OF_THE_BOOK_HELP, "Wird an den Auftrag jedes Panels angehängt, auf Englisch. Leer: der Stil des Zeichenprofils.");
+        ko(STYLE_OF_THE_BOOK_HELP, "모든 컷의 지시 뒤에 붙습니다 (영어). 비우면 그리기 프로필의 화풍을 씁니다.");
+        it(STYLE_OF_THE_BOOK_HELP, "Aggiunto dopo la richiesta di ogni vignetta, in inglese. Vuoto: lo stile del profilo di disegno.");
 
         ja(RIGHT_TO_LEFT, "右から左へ読む");
         zh(RIGHT_TO_LEFT, "从右向左阅读");
@@ -2299,13 +2316,125 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(CAST_PROMPT, "캐릭터 찾기 프롬프트");
         it(CAST_PROMPT, "Prompt della ricerca dei personaggi");
 
-        ja(CAST_PROMPT_HELP, "{{known}}: 既にあるキャラクターと服装、{{lore}}: 設定資料、{{script}}: スクリプト。空欄または変更なし: 組み込みのプロンプト。");
-        zh(CAST_PROMPT_HELP, "{{known}}：已有的角色和服装，{{lore}}：背景设定，{{script}}：脚本。留空或未更改：使用内置提示词。");
-        fr(CAST_PROMPT_HELP, "{{known}} : les personnages et tenues déjà présents, {{lore}} : le contexte, {{script}} : les scripts. Vide ou inchangé : le prompt intégré.");
-        es(CAST_PROMPT_HELP, "{{known}}: los personajes y atuendos que ya están, {{lore}}: el trasfondo, {{script}}: los guiones. Vacío o sin cambios: el prompt integrado.");
-        de(CAST_PROMPT_HELP, "{{known}}: die vorhandenen Figuren und Outfits, {{lore}}: der Hintergrund, {{script}}: die Skripte. Leer oder unverändert: der eingebaute Prompt.");
-        ko(CAST_PROMPT_HELP, "{{known}}: 이미 있는 캐릭터와 의상, {{lore}}: 배경 설정, {{script}}: 스크립트. 비워 두거나 바꾸지 않으면 기본 프롬프트를 씁니다.");
-        it(CAST_PROMPT_HELP, "{{known}}: i personaggi e gli abiti già presenti, {{lore}}: lo sfondo, {{script}}: i copioni. Vuoto o invariato: il prompt integrato.");
+        ja(CAST_PROMPT_PLACEHOLDERS, "{{known}}: 既にあるキャラクターと服装、{{lore}}: 設定資料、{{script}}: スクリプト。");
+        zh(CAST_PROMPT_PLACEHOLDERS, "{{known}}：已有的角色和服装，{{lore}}：背景设定，{{script}}：脚本。");
+        fr(CAST_PROMPT_PLACEHOLDERS, "{{known}} : les personnages et tenues déjà présents, {{lore}} : le contexte, {{script}} : les scripts.");
+        es(CAST_PROMPT_PLACEHOLDERS, "{{known}}: los personajes y atuendos que ya están, {{lore}}: el trasfondo, {{script}}: los guiones.");
+        de(CAST_PROMPT_PLACEHOLDERS, "{{known}}: die vorhandenen Figuren und Outfits, {{lore}}: der Hintergrund, {{script}}: die Skripte.");
+        ko(CAST_PROMPT_PLACEHOLDERS, "{{known}}: 이미 있는 캐릭터와 의상, {{lore}}: 배경 설정, {{script}}: 스크립트.");
+        it(CAST_PROMPT_PLACEHOLDERS, "{{known}}: i personaggi e gli abiti già presenti, {{lore}}: lo sfondo, {{script}}: i copioni.");
+
+        ja(DRAWING_PROFILE, "作画プロファイル");
+        zh(DRAWING_PROFILE, "绘制配置");
+        fr(DRAWING_PROFILE, "Profil de dessin");
+        es(DRAWING_PROFILE, "Perfil de dibujo");
+        de(DRAWING_PROFILE, "Zeichenprofil");
+        ko(DRAWING_PROFILE, "그리기 프로필");
+        it(DRAWING_PROFILE, "Profilo di disegno");
+
+        ja(DRAWING_PROFILES, "作画プロファイル一覧");
+        zh(DRAWING_PROFILES, "绘制配置列表");
+        fr(DRAWING_PROFILES, "Profils de dessin");
+        es(DRAWING_PROFILES, "Perfiles de dibujo");
+        de(DRAWING_PROFILES, "Zeichenprofile");
+        ko(DRAWING_PROFILES, "그리기 프로필 목록");
+        it(DRAWING_PROFILES, "Profili di disegno");
+
+        ja(DRAWING_PROFILE_HELP, "この本のページの画風、プロンプト、LoRA。変更したら設定画を描き直してください。コマは設定画の見た目に従います。");
+        zh(DRAWING_PROFILE_HELP, "本书页面的画风、提示词和 LoRA。更改后请重新绘制设定图：分格会沿用设定图的画风。");
+        fr(DRAWING_PROFILE_HELP, "Le style, les prompts et les LoRA des pages de ce livre. Après un changement, redessinez les planches : les cases reprennent leur aspect.");
+        es(DRAWING_PROFILE_HELP, "El estilo, los prompts y las LoRA de las páginas de este libro. Tras un cambio, dibuja de nuevo las hojas: las viñetas toman su aspecto.");
+        de(DRAWING_PROFILE_HELP, "Der Stil, die Prompts und die LoRAs der Seiten dieses Buchs. Nach einer Änderung die Bögen neu zeichnen: Die Panels übernehmen ihr Aussehen.");
+        ko(DRAWING_PROFILE_HELP, "이 책 페이지의 화풍, 프롬프트, LoRA입니다. 바꾼 뒤에는 설정화를 다시 그리세요. 컷은 설정화의 모습을 따릅니다.");
+        it(DRAWING_PROFILE_HELP, "Lo stile, i prompt e le LoRA delle pagine di questo libro. Dopo una modifica ridisegna le schede: le vignette ne riprendono l’aspetto.");
+
+        ja(DRAWING_PROFILES_HELP, "ほかのプロファイルを選んでいない本は「デフォルト」を使います。本のプロファイルは「キャラクターと画風」タブで選びます。");
+        zh(DRAWING_PROFILES_HELP, "未选择其他配置的书都使用“默认”。书的配置在“角色与画风”选项卡中选择。");
+        fr(DRAWING_PROFILES_HELP, "Le profil par défaut sert à tous les livres qui n’en ont pas d’autre. Un livre choisit son profil dans l’onglet Personnages et style.");
+        es(DRAWING_PROFILES_HELP, "El predeterminado se usa en todos los libros que no tienen otro perfil. Un libro elige su perfil en la pestaña Personajes y estilo.");
+        de(DRAWING_PROFILES_HELP, "Der Standard gilt für jedes Buch ohne anderes Profil. Ein Buch wählt sein Profil auf dem Tab Figuren und Stil.");
+        ko(DRAWING_PROFILES_HELP, "다른 프로필이 없는 모든 책은 기본값을 사용합니다. 책의 프로필은 캐릭터와 화풍 탭에서 고릅니다.");
+        it(DRAWING_PROFILES_HELP, "Il predefinito vale per ogni libro che non ha un altro profilo. Un libro sceglie il suo profilo nella scheda Personaggi e stile.");
+
+        ja(DEFAULT_PROFILE, "デフォルト");
+        zh(DEFAULT_PROFILE, "默认");
+        fr(DEFAULT_PROFILE, "Par défaut");
+        es(DEFAULT_PROFILE, "Predeterminado");
+        de(DEFAULT_PROFILE, "Standard");
+        ko(DEFAULT_PROFILE, "기본값");
+        it(DEFAULT_PROFILE, "Predefinito");
+
+        ja(BLACK_AND_WHITE_MANGA, "白黒漫画");
+        zh(BLACK_AND_WHITE_MANGA, "黑白漫画");
+        fr(BLACK_AND_WHITE_MANGA, "Manga en noir et blanc");
+        es(BLACK_AND_WHITE_MANGA, "Manga en blanco y negro");
+        de(BLACK_AND_WHITE_MANGA, "Schwarz-Weiß-Manga");
+        ko(BLACK_AND_WHITE_MANGA, "흑백 만화");
+        it(BLACK_AND_WHITE_MANGA, "Manga in bianco e nero");
+
+        ja(WESTERN_COMIC, "アメコミ風");
+        zh(WESTERN_COMIC, "美式漫画");
+        fr(WESTERN_COMIC, "Comics américain");
+        es(WESTERN_COMIC, "Cómic estadounidense");
+        de(WESTERN_COMIC, "Westlicher Comic");
+        ko(WESTERN_COMIC, "미국 만화풍");
+        it(WESTERN_COMIC, "Fumetto americano");
+
+        ja(NEW_PROFILE, "新しいプロファイル");
+        zh(NEW_PROFILE, "新配置");
+        fr(NEW_PROFILE, "Nouveau profil");
+        es(NEW_PROFILE, "Perfil nuevo");
+        de(NEW_PROFILE, "Neues Profil");
+        ko(NEW_PROFILE, "새 프로필");
+        it(NEW_PROFILE, "Nuovo profilo");
+
+        ja(NAME_OF_THE_PROFILE, "プロファイル名");
+        zh(NAME_OF_THE_PROFILE, "配置名称");
+        fr(NAME_OF_THE_PROFILE, "Nom du profil");
+        es(NAME_OF_THE_PROFILE, "Nombre del perfil");
+        de(NAME_OF_THE_PROFILE, "Name des Profils");
+        ko(NAME_OF_THE_PROFILE, "프로필 이름");
+        it(NAME_OF_THE_PROFILE, "Nome del profilo");
+
+        ja(ADD_A_PROFILE, "プロファイルを追加");
+        zh(ADD_A_PROFILE, "添加配置");
+        fr(ADD_A_PROFILE, "Ajouter un profil");
+        es(ADD_A_PROFILE, "Añadir un perfil");
+        de(ADD_A_PROFILE, "Profil hinzufügen");
+        ko(ADD_A_PROFILE, "프로필 추가");
+        it(ADD_A_PROFILE, "Aggiungi un profilo");
+
+        ja(DUPLICATE_THE_PROFILE, "プロファイルを複製");
+        zh(DUPLICATE_THE_PROFILE, "复制配置");
+        fr(DUPLICATE_THE_PROFILE, "Dupliquer le profil");
+        es(DUPLICATE_THE_PROFILE, "Duplicar el perfil");
+        de(DUPLICATE_THE_PROFILE, "Profil duplizieren");
+        ko(DUPLICATE_THE_PROFILE, "프로필 복제");
+        it(DUPLICATE_THE_PROFILE, "Duplica il profilo");
+
+        ja(DELETE_THE_PROFILE, "プロファイルを削除");
+        zh(DELETE_THE_PROFILE, "删除配置");
+        fr(DELETE_THE_PROFILE, "Supprimer le profil");
+        es(DELETE_THE_PROFILE, "Eliminar el perfil");
+        de(DELETE_THE_PROFILE, "Profil löschen");
+        ko(DELETE_THE_PROFILE, "프로필 삭제");
+        it(DELETE_THE_PROFILE, "Elimina il profilo");
+
+        ja(COPY_OF, "%s (コピー)");
+        zh(COPY_OF, "%s（副本）");
+        fr(COPY_OF, "%s (copie)");
+        es(COPY_OF, "%s (copia)");
+        de(COPY_OF, "%s (Kopie)");
+        ko(COPY_OF, "%s (사본)");
+        it(COPY_OF, "%s (copia)");
+
+        ja(EMPTY_OR_UNCHANGED_THE_DEFAULT, "空または未変更の場合: 「デフォルト」のテキストを使います");
+        zh(EMPTY_OR_UNCHANGED_THE_DEFAULT, "留空或未修改：使用“默认”的文本");
+        fr(EMPTY_OR_UNCHANGED_THE_DEFAULT, "Vide ou inchangé : le texte du profil par défaut est utilisé");
+        es(EMPTY_OR_UNCHANGED_THE_DEFAULT, "Vacío o sin cambios: se usa el texto del predeterminado");
+        de(EMPTY_OR_UNCHANGED_THE_DEFAULT, "Leer oder unverändert: Der Text des Standards wird verwendet");
+        ko(EMPTY_OR_UNCHANGED_THE_DEFAULT, "비어 있거나 변경하지 않으면: 기본값의 텍스트를 사용합니다");
+        it(EMPTY_OR_UNCHANGED_THE_DEFAULT, "Vuoto o invariato: viene usato il testo del predefinito");
 
         ja(IS_NOT_IN_THE_PICTURE, "%sが絵の中にいません。");
         zh(IS_NOT_IN_THE_PICTURE, "%s不在画面中。");
@@ -2370,6 +2499,30 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(LORA_NEEDS_A_PLACEHOLDER, "Der Workflow dieses Backends hat kein {{lora}} in einem LoRA-Loader");
         ko(LORA_NEEDS_A_PLACEHOLDER, "이 백엔드의 워크플로에 있는 LoRA 로더에 {{lora}}가 없습니다");
         it(LORA_NEEDS_A_PLACEHOLDER, "Il workflow di questo backend non ha {{lora}} in un caricatore di LoRA");
+
+        ja(START_THE_SERVER_FOR_THE_LORAS, "画像サーバーが動いていなければ起動し、LoRA を読み込みます");
+        zh(START_THE_SERVER_FOR_THE_LORAS, "如果图像服务器未运行，则启动它并读取其 LoRA");
+        fr(START_THE_SERVER_FOR_THE_LORAS, "Démarrer le serveur d’images s’il n’est pas lancé et lire ses LoRA");
+        es(START_THE_SERVER_FOR_THE_LORAS, "Iniciar el servidor de imágenes si no está en marcha y leer sus LoRA");
+        de(START_THE_SERVER_FOR_THE_LORAS, "Den Bildserver starten, falls er nicht läuft, und seine LoRAs lesen");
+        ko(START_THE_SERVER_FOR_THE_LORAS, "이미지 서버가 실행 중이 아니면 시작하고 LoRA를 읽습니다");
+        it(START_THE_SERVER_FOR_THE_LORAS, "Avviare il server delle immagini se non è in esecuzione e leggere le sue LoRA");
+
+        ja(READING_THE_LORAS, "LoRA を読み込んでいます");
+        zh(READING_THE_LORAS, "正在读取 LoRA");
+        fr(READING_THE_LORAS, "Lecture des LoRA");
+        es(READING_THE_LORAS, "Leyendo las LoRA");
+        de(READING_THE_LORAS, "Die LoRAs werden gelesen");
+        ko(READING_THE_LORAS, "LoRA를 읽는 중");
+        it(READING_THE_LORAS, "Lettura delle LoRA");
+
+        ja(THE_LORAS_COULD_NOT_BE_READ, "サーバーの LoRA を読み込めませんでした: %s");
+        zh(THE_LORAS_COULD_NOT_BE_READ, "无法读取服务器的 LoRA：%s");
+        fr(THE_LORAS_COULD_NOT_BE_READ, "Impossible de lire les LoRA du serveur : %s");
+        es(THE_LORAS_COULD_NOT_BE_READ, "No se pudieron leer las LoRA del servidor: %s");
+        de(THE_LORAS_COULD_NOT_BE_READ, "Die LoRAs des Servers konnten nicht gelesen werden: %s");
+        ko(THE_LORAS_COULD_NOT_BE_READ, "서버의 LoRA를 읽을 수 없습니다: %s");
+        it(THE_LORAS_COULD_NOT_BE_READ, "Impossibile leggere le LoRA del server: %s");
 
         ja(OUTFIT, "衣装");
         zh(OUTFIT, "服装");

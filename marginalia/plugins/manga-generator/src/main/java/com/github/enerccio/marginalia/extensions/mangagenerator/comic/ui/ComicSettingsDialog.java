@@ -4,9 +4,9 @@ import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.ui.widgets.ModelProtocolPicker;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicSettings;
-import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicPrompts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicService;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ImageBridge;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -16,8 +16,8 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.TextArea;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -51,8 +51,8 @@ class ComicSettingsDialog extends Dialog {
 
         Select<ImageBridge.Backend> sheets = backends(SHEET_BACKEND, SHEET_BACKEND_HELP, backends, settings.sheetBackend);
         Select<ImageBridge.Backend> panels = backends(PANEL_BACKEND, PANEL_BACKEND_HELP, backends, settings.panelBackend);
-        LoraFields sheetLora = new LoraFields(SHEET_LORA, service.images(), sheets, settings.sheetLora, settings.sheetLoraStrength);
-        LoraFields panelLora = new LoraFields(PANEL_LORA, service.images(), panels, settings.panelLora, settings.panelLoraStrength);
+        ProfilesEditor profiles = new ProfilesEditor(service.images(), sheets, panels);
+        profiles.show(settings, window.data().profile);
 
         Checkbox check = new Checkbox(T.localized(CHECK_THE_PANELS), settings.check);
         IntegerField rounds = new IntegerField(T.localized(CORRECTION_ROUNDS));
@@ -75,24 +75,16 @@ class ComicSettingsDialog extends Dialog {
         IntegerField sheetHeight = size(SHEET_HEIGHT, settings.sheetHeight);
         IntegerField[] numbers = {wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds};
 
-        TextArea style = area(PANEL_STYLE, EMPTY_OR_UNCHANGED_THE_BUILT, settings.style, ComicPrompts.STYLE);
-        TextArea cast = area(CAST_PROMPT, CAST_PROMPT_HELP, settings.castPrompt, ComicPrompts.CAST);
-        TextArea sheet = area(SHEET_PROMPT, EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT, settings.sheetPrompt, ComicPrompts.SHEET);
-        TextArea plan = area(PLAN_PROMPT, EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT, settings.planPrompt, ComicPrompts.PLAN);
-        TextArea checkPrompt = area(CHECK_PROMPT, EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT, settings.checkPrompt, ComicPrompts.CHECK);
-
         Span planHelp = hint(PLANNING_MODEL_HELP);
         Span checkHelp = hint(CHECKING_MODEL_HELP);
         VerticalLayout content = new VerticalLayout(new H4(T.localized(PLANNING_MODEL)), planHelp, planner, poses, new H4(T.localized(CHECKING_MODEL)), checkHelp, checker, check,
-                row(rounds, strict), new H4(T.localized(DRAWING)), row(sheets, sheetLora.file, sheetLora.strength),
-                row(panels, panelLora.file, panelLora.strength), row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), style, cast, sheet, plan,
-                checkPrompt);
+                row(rounds, strict), new H4(T.localized(DRAWING)), row(sheets, panels),
+                row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), new H4(T.localized(DRAWING_PROFILES)), profiles);
         content.setPadding(false);
         add(content);
 
         Button save = new Button(T.localized(SAVE), e -> {
-            if (Stream.of(numbers).anyMatch(field -> field.isInvalid() || field.getValue() == null)
-                    || Stream.of(sheetLora.strength, panelLora.strength).anyMatch(field -> field.isInvalid() || field.getValue() == null)) {
+            if (Stream.of(numbers).anyMatch(field -> field.isInvalid() || field.getValue() == null) || !profiles.isValid()) {
                 return;
             }
             try {
@@ -104,14 +96,6 @@ class ComicSettingsDialog extends Dialog {
                 // the choice stays while the Image Generator is not there to offer it
                 changed.sheetBackend = sheets.getValue() == null ? changed.sheetBackend : sheets.getValue().id();
                 changed.panelBackend = panels.getValue() == null ? changed.panelBackend : panels.getValue().id();
-                if (sheetLora.usable()) {
-                    changed.sheetLora = sheetLora.value();
-                    changed.sheetLoraStrength = sheetLora.strength.getValue();
-                }
-                if (panelLora.usable()) {
-                    changed.panelLora = panelLora.value();
-                    changed.panelLoraStrength = panelLora.strength.getValue();
-                }
                 changed.check = check.getValue();
                 changed.rounds = rounds.getValue();
                 changed.strict = strict.getValue();
@@ -122,11 +106,7 @@ class ComicSettingsDialog extends Dialog {
                 changed.halfHeight = halfHeight.getValue();
                 changed.sheetWidth = sheetWidth.getValue();
                 changed.sheetHeight = sheetHeight.getValue();
-                changed.style = own(style, ComicPrompts.STYLE);
-                changed.castPrompt = own(cast, ComicPrompts.CAST);
-                changed.sheetPrompt = own(sheet, ComicPrompts.SHEET);
-                changed.planPrompt = own(plan, ComicPrompts.PLAN);
-                changed.checkPrompt = own(checkPrompt, ComicPrompts.CHECK);
+                profiles.store(changed);
                 service.saveSettings(changed);
                 close();
                 window.refresh();
@@ -136,7 +116,9 @@ class ComicSettingsDialog extends Dialog {
         });
         save.setThemeName("primary");
         getFooter().add(new Button(T.localized(CANCEL), e -> close()), save);
-        DialogShortcuts.submitWith(save, sheetLora.strength, panelLora.strength, wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds, style, cast, sheet, plan, checkPrompt);
+        List<Component> fields = new ArrayList<>(List.of(numbers));
+        fields.addAll(List.of(profiles.fields()));
+        DialogShortcuts.submitWith(save, fields.toArray(Component[]::new));
     }
 
     private static Select<ImageBridge.Backend> backends(String label, String help, List<ImageBridge.Backend> backends, String chosen) {
@@ -151,7 +133,7 @@ class ComicSettingsDialog extends Dialog {
         return select;
     }
 
-    private static HorizontalLayout row(com.vaadin.flow.component.Component... fields) {
+    private static HorizontalLayout row(Component... fields) {
         HorizontalLayout row = new HorizontalLayout(fields);
         row.setWrap(true);
         return row;
@@ -169,19 +151,5 @@ class ComicSettingsDialog extends Dialog {
         field.setMax(MAX_SIZE);
         field.setValue(value);
         return field;
-    }
-
-    private static TextArea area(String label, String help, String value, String builtIn) {
-        TextArea area = new TextArea(T.localized(label));
-        area.setWidthFull();
-        area.setMaxHeight("18em");
-        area.setHelperText(T.localized(help));
-        area.setValue(value == null ? builtIn : value);
-        return area;
-    }
-
-    private static String own(TextArea area, String builtIn) {
-        String value = area.getValue().strip();
-        return value.isEmpty() || value.equals(builtIn.strip()) ? null : value;
     }
 }

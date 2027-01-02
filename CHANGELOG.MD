@@ -30,10 +30,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `translateLines`.
 - **Manga Generator**: **Draw pages** turns the scripts into finished pages. The model plans the panels, the backends of the **Image
   Generator** draw character sheets and then the panels after them, a model that reads images checks each one, and a panel with a mistake is
-  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. A character can have several **outfits** in an order you can change, chosen for every panel by the model or by you. **Find characters** lists who and which outfits are missing, also clothes a scene needs but nobody mentions, and its prompt can be changed. Every panel can be accepted, corrected (all of it, or only a part you mark with a brush) and
+  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. A character can have several **outfits** in an order you can change, chosen for every panel by the model or by you. **Find characters** lists who and which outfits are missing, also clothes a scene needs but nobody mentions, and its prompt can be changed. **Drawing profiles** (colour manga, black and white manga, western comic, your own) hold the style, the prompts and the LoRAs, in the Extension Settings too, and a book chooses one. Every panel can be accepted, corrected (all of it, or only a part you mark with a brush) and
   drawn again, its characters can be placed as **stick figures** (by you, or by the model where words are not enough), three and more characters are drawn at once or one after the other into the picture, a LoRA can be chosen for the sheets and for the panels, each panel can use another image model, an outfit can have a back view for panels that show the character from behind, bubbles are dragged, and the pages are downloaded as PNG. Characters, outfits, sheets and places are kept with the book. ComfyUI workflows for seven models come with it.
 - **Image Generator**: a ComfyUI workflow can take **reference pictures** (`{{image1}}` to `{{image9}}`) and say what its model needs (the name of its pictures, its size), and a **gate** in front of a ComfyUI
-  that shares its GPU is asked to start it before every image, and again when it lost its own connection. Other extensions draw with its backends: `imageBackends`, `imageLoras` and `drawImages`, also only a part of a picture (`mask`).
+  that shares its GPU is asked to start it before every image, and again when it lost its own connection. Other extensions draw with its backends: `imageBackends`, `imageLoras`, `startForImageLoras` and `drawImages`, also only a part of a picture (`mask`). A backend can be **duplicated**, to use another workflow on the same server, and a button starts a server that is not running to read its **LoRAs**.
 - **Replace a model** on the **Inference Providers** tab puts another model everywhere the first one is used: in the books and the default
   models, the agents and the extensions, as you check. The dates of the last change stay, and a model that is in use can't be replaced.
   Extensions that store a model take part with the platform's `ModelReplacers`; `ModelReferenceService` replaces what they keep in the
@@ -58,6 +58,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **The large windows of the Manga Generator and the Storyboard** open in the middle of the page instead of at its lower right.
+- **An extension that is updated or loaded while a book is open** has its items in the menus of the story at once; they were missing until the book was
+  opened again.
 - **A page that was open for a long time froze until a refresh.** The browser is not told when its connection for updates dies (the computer slept,
   the network changed, an idle connection was dropped); a generation started then left the book window disabled. The page now notices it and connects
   again by itself.

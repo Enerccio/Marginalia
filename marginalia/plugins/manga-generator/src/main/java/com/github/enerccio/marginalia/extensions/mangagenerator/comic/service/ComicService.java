@@ -87,6 +87,11 @@ public class ComicService {
         }
     }
 
+    /** The settings with the texts and the LoRAs of the profile the book is drawn with: not to be saved. */
+    public ComicSettings settings(ComicData data) {
+        return settings().drawnWith(data.profile);
+    }
+
     /** Puts the settings into the user settings that are being edited; the caller saves them. */
     public void saveSettings(ComicSettings settings, UserSetting userSetting) {
         if (userSetting.getAttributes() == null) {
@@ -131,7 +136,7 @@ public class ComicService {
 
     /** Everything a run needs, for the current user. */
     public ComicRunner runner(Manuscript book, ComicRunner.Progress progress, BooleanSupplier stop) throws Exception {
-        ComicSettings settings = settings();
+        ComicSettings settings = settings(store(book).load());
         AI planAi = planAi(settings, book);
         Protocol planProtocol = planProtocol(settings, book);
         AI checkAi = checkAi(settings, book);
@@ -200,10 +205,10 @@ public class ComicService {
         if (script.isEmpty()) {
             throw new IllegalStateException(T.localized(WRITE_A_SCRIPT_FIRST));
         }
-        ComicSettings settings = settings();
+        ComicStore store = store(book);
+        ComicSettings settings = settings(store.load());
         AI ai = planAi(settings, book);
         Protocol protocol = planProtocol(settings, book);
-        ComicStore store = store(book);
         InferenceService service = inferenceServices.forAIOrThrow(ai);
         int limit = TokenLimits.promptTokens(ai, protocol);
         String template = StringUtils.defaultIfBlank(settings.castPrompt, ComicPrompts.CAST);

@@ -41,7 +41,7 @@ Below the tabs are the settings of the open manga:
 section, the context before and after, the script prompt, the tags prompt and the additional rules, the translation settings
 (target language, what to translate, translation requirements, *Auto-translate* and the translation prompt) - and a text put before every
 request, for instructions that hold for all of your mangas. A prompt left empty, or unchanged, is the built-in one. A manga you made
-already keeps its own settings. The panel is saved with the **Save** button of the *Settings* page.
+already keeps its own settings. It also holds the [drawing profiles](#drawing-profiles). The panel is saved with the **Save** button of the *Settings* page.
 
 ## Sections
 
@@ -143,14 +143,31 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 |---|---|
 | Planning model | The model of the scripts when nothing is chosen. A protocol can be chosen for it too. |
 | Checking model | The planning model when nothing is chosen. A model that does not read images checks nothing. |
-| LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
 | Check the panels | Turns the check off. |
 | Correction rounds | How often a panel with a mistake is made again before it is left to you. The best of the tries stays. A small mistake, such as the wrong shoes, is corrected once; what is left of it is a note, and the panel counts as good. |
 | Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
 | Stick figures where they are needed | The planning model places the characters where words are not enough; see [Poses](#poses). |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
+
+### Drawing profiles
+
+A drawing profile is a way to draw: the drawing style, the prompts and the LoRAs. The **Default** is a colour manga, and there are a **Black and white manga** and
+a **Western comic**. You find them in the **Drawing settings** and in *Settings → Extension Settings → Manga Generator Settings*; both change the same profiles.
+
+- The **Default** is for every book that has no other profile. What you change there holds for all your mangas.
+- Another profile uses the Default for every text that you leave empty or unchanged, and for a LoRA that is the same.
+- Add a profile, or duplicate one and change what differs.
+- A book chooses its profile on the tab [Characters and look](#characters-and-places); all its mangas use it, because they share the sheets.
+
+The texts of a profile:
+
+| Text | What it does |
+|---|---|
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
-| Prompts | Find characters, the sheets, the planning and the check. The prompt of Find characters has `{%{{{known}}}%}` for the characters and outfits that are there, `{%{{{lore}}}%}` for the background and `{%{{{script}}}%}` for the scripts. A prompt left empty, or unchanged, is the built-in one. |
+| LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
+| Prompts | Find characters, the sheets, the planning and the check. The prompt of Find characters has `{%{{{known}}}%}` for the characters and outfits that are there, `{%{{{lore}}}%}` for the background and `{%{{{script}}}%}` for the scripts. A text of the Default left empty, or unchanged, is the built-in one. |
+
+Draw the sheets again after you change the profile: the panels take the drawing style of the sheets, so colour sheets lead to colour panels.
 
 ### Image models
 
@@ -201,8 +218,8 @@ A model with photo-like backgrounds keeps them even when the drawing style asks 
 A LoRA is a small add-on to an image model. The example workflows have a place for one, with `{{lora}}` as its file and `{{lora_strength}}` as its
 strength; [Choosing a LoRA](image-generator.md#choosing-a-lora) tells how to write them into a workflow of your own.
 
-- The list has the files of the `models/loras` folder of ComfyUI. It can be read only while ComfyUI runs, so the list of the last time is offered, and it
-  is read again after the first picture. You can also type the name of a file.
+- The list has the files of the `models/loras` folder of ComfyUI. While ComfyUI does not run, the list of the last time is offered. The button next to it starts
+  ComfyUI, as for an image, and reads the list; you can also type the name of a file.
 - A LoRA works only with the model it was made for, and ComfyUI does not tell which one that is. Folders help, for example `krea` and `qwen`: they
   are part of the names in the list.
 - The look of the pages comes mostly from the model of the panels.
@@ -230,6 +247,7 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
   own, put the front view on the left, on a plain background.
 - **Draw the back** adds a view from behind to an outfit, for what the sheet does not show: an emblem on a jacket, a backpack, a braid. Write it into **On the back** first, in
   English. The image model of the panels draws the back after the sheet; you can also upload one. See [Characters from behind](#characters-from-behind).
+- The **Drawing profile** is the way the book is drawn, see [Drawing profiles](#drawing-profiles).
 - **Places** are added by the planning. Their words, with the light, go into every panel there.
 - **Read from right to left** puts the first panel of a pair on the right.
 

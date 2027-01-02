@@ -16,6 +16,18 @@ public final class ComicPrompts {
     public static final String STYLE = "Modern seinen manga panel in colour, crisp ink outlines and flat cel shading, same drawing style as the reference images, "
             + "cinematic framing, detailed background, no text, no speech bubbles, no watermark, one single picture that fills the whole image, without a frame or a border.";
 
+    private static final String PANEL_END = "cinematic framing, detailed background, no text, no speech bubbles, no watermark, one single picture that fills the whole image, "
+            + "without a frame or a border.";
+    public static final String STYLE_BLACK_AND_WHITE = "Black and white manga panel, crisp black ink outlines, grey screentones for the shadows and for everything that has a "
+            + "colour, high contrast, no colour at all, same drawing style as the reference images, " + PANEL_END;
+    public static final String STYLE_WESTERN_COMIC = "Western comic book panel in colour, bold black ink outlines of varied width, hatching, dramatic shadows, vivid flat "
+            + "colours, same drawing style as the reference images, " + PANEL_END;
+
+    private static final String SHEET_END = " Character reference sheet on a plain white background, the same person shown twice side by side: full body front view on the left, "
+            + "full body side view on the right, arms relaxed, feet visible. No text. {{look}}";
+    public static final String SHEET_BLACK_AND_WHITE = "Black and white manga illustration, crisp black ink outlines, grey screentones, no colour at all." + SHEET_END;
+    public static final String SHEET_WESTERN_COMIC = "Western comic book illustration in colour, bold black ink outlines of varied width, hatching, vivid flat colours." + SHEET_END;
+
     /** {@code {{look}}} is the description of the character. */
     public static final String SHEET = "Clean modern seinen manga illustration in colour, crisp ink outlines, flat cel shading. Character reference sheet on a plain "
             + "white background, the same person shown twice side by side: full body front view on the left, full body side view on the right, arms relaxed, feet "
@@ -65,6 +77,10 @@ public final class ComicPrompts {
             First list from left to right every figure that is a character of a sheet, the main figures first of all, and leave out passers-by and the crowd, each with the hair and the clothes you see, and only then say whose sheet that is, with exactly the name given above, or OTHER for somebody who is on none of the sheets, and whether it is another outfit than on that sheet (or than the text gives for this panel): a completely different one, for example a kimono instead of an office suit, or something worn over the clothes that hides them, such as a raincoat. When only one piece differs, such as the shoes, the bag or the hat, or a shade, a pocket or a fold, it is no other outfit. List the hands of each character one by one: a drawing can have one too many. Judge by what is drawn, not by what was ordered: the same character can be in the panel twice by mistake.
             Then compare the panel with the order and with the character sheets: people, faces, hair, glasses, accessories, clothes and their colours, pose, hands, number of limbs. Coloured light may tint a picture; that, the drawing style, and things that are merely out of view are not mistakes, and neither is a colour that is somewhat lighter or darker. It is no mistake either when the left hand does what was ordered of the right one, or the other way round. When the order says that something is hidden or covered, look closely whether it really is.
             If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (hands, posture, who is where, limbs, the wrong people, another outfit; also when only one of several mistakes is of this kind), and write one instruction to the image editor, what to change in this panel.""";
+
+    public static final String CHECK_BLACK_AND_WHITE = CHECK + """
+
+            The comic is drawn in black and white on purpose: a colour that is named in the order or with a sheet is a shade of grey in the picture. Missing or other colours are no mistakes; colour in the picture is one, a DETAIL.""";
 
     /** Whether the prompt explains {@link ComicAnswers.Bodies}: the model does not see the form of its answer, without an explanation its choice means nothing. */
     public static boolean asksForBodies(String planPrompt) {

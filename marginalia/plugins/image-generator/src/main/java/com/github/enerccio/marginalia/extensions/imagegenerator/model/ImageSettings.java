@@ -91,6 +91,19 @@ public class ImageSettings {
         this.negativePrompt = negativePrompt;
     }
 
+    /** The LoRAs the server of the backend listed the last time, also when it was asked for another backend with the same address. */
+    public List<String> knownLoras(BackendConfig backend) {
+        if (!backend.getKnownLoras().isEmpty()) {
+            return backend.getKnownLoras();
+        }
+        return getBackends().stream().filter(other -> other.getType() == backend.getType() && address(other).equals(address(backend)))
+                .map(BackendConfig::getKnownLoras).filter(known -> !known.isEmpty()).findFirst().orElse(List.of());
+    }
+
+    private static String address(BackendConfig backend) {
+        return backend.getBaseUrl() == null ? "" : backend.getBaseUrl().strip().replaceAll("/+$", "");
+    }
+
     public BackendConfig find(String id) {
         if (id == null) {
             return null;

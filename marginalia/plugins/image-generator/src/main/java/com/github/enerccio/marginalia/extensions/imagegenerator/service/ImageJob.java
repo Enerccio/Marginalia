@@ -2,6 +2,8 @@ package com.github.enerccio.marginalia.extensions.imagegenerator.service;
 
 import com.github.enerccio.marginalia.extensions.httphooks.BackendException;
 
+import java.util.List;
+
 /**
  * One image: the GPU lock of the backend is taken for it (the language model or another backend on the same GPU is unloaded by the
  * lock's steps when it has to be), the requests before it run, the backend makes it, the requests after it run, and the lock is given
@@ -40,10 +42,26 @@ public final class ImageJob {
      */
     public static byte[] run(Gpu gpu, ImageBackend backend, Hooks before, Hooks after, ImageRequest request, ImageBackend.Cancel cancel)
             throws BackendException {
+        return run(gpu, before, after, () -> backend.generate(request, cancel), cancel);
+    }
+
+    /**
+     * Reads the LoRAs of a server that runs only while it is needed: it is started as for an image, with the lock and the requests around it.
+     * Called from a worker thread.
+     */
+    public static List<String> loras(Gpu gpu, ImageBackend backend, Hooks before, Hooks after, ImageBackend.Cancel cancel) throws BackendException {
+        return run(gpu, before, after, () -> backend.loras(cancel), cancel);
+    }
+
+    private interface Work<T> {
+        T run() throws BackendException;
+    }
+
+    private static <T> T run(Gpu gpu, Hooks before, Hooks after, Work<T> work, ImageBackend.Cancel cancel) throws BackendException {
         try (Lease _ = gpu.take(cancel)) {
             before.run();
             try {
-                return backend.generate(request, cancel);
+                return work.run();
             } finally {
                 try {
                     after.run();

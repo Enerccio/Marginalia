@@ -62,4 +62,10 @@ public class GatedBackend implements ImageBackend {
         }
         return backend.loras();
     }
+
+    @Override
+    public List<String> loras(Cancel cancel) throws BackendException {
+        gate.ensure(cancel);
+        return backend.loras();
+    }
 }

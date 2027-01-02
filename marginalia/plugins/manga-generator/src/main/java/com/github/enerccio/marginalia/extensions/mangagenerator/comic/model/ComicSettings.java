@@ -2,7 +2,12 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.model;
 
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 
-/** How the pages are drawn, kept with the user: the models, the image backends, the sizes and the checks. */
+import java.util.List;
+
+/**
+ * How the pages are drawn, kept with the user: the models, the image backends, the sizes and the checks. Its texts and LoRAs
+ * are the default, {@link ComicProfile}s change them for the books that name one.
+ */
 public class ComicSettings {
 
     public static final String KEY = MangaSettings.KEY + ".comic";
@@ -44,4 +49,41 @@ public class ComicSettings {
     public String sheetPrompt;
     public String planPrompt;
     public String checkPrompt;
+
+    /** Null while the user has only the built-in ones. */
+    public List<ComicProfile> profiles;
+
+    public List<ComicProfile> profiles() {
+        return profiles == null ? ComicProfile.builtIn() : profiles;
+    }
+
+    /** The profile, null for the default and for one that is gone. */
+    public ComicProfile profile(String id) {
+        return id == null ? null : profiles().stream().filter(profile -> id.equals(profile.id)).findFirst().orElse(null);
+    }
+
+    /** Puts the texts and the LoRAs of the profile over the default ones: for drawing, not to be saved. */
+    public ComicSettings drawnWith(String profileId) {
+        ComicProfile profile = profile(profileId);
+        if (profile != null) {
+            style = orElse(profile.style, style);
+            castPrompt = orElse(profile.castPrompt, castPrompt);
+            sheetPrompt = orElse(profile.sheetPrompt, sheetPrompt);
+            planPrompt = orElse(profile.planPrompt, planPrompt);
+            checkPrompt = orElse(profile.checkPrompt, checkPrompt);
+            if (profile.sheetLora != null) {
+                sheetLora = profile.sheetLora.isBlank() ? null : profile.sheetLora;
+                sheetLoraStrength = profile.sheetLoraStrength;
+            }
+            if (profile.panelLora != null) {
+                panelLora = profile.panelLora.isBlank() ? null : profile.panelLora;
+                panelLoraStrength = profile.panelLoraStrength;
+            }
+        }
+        return this;
+    }
+
+    private static String orElse(String own, String other) {
+        return own == null || own.isBlank() ? other : own;
+    }
 }

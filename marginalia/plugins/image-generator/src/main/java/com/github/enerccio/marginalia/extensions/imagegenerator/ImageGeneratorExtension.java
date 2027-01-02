@@ -139,7 +139,7 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
             return List.of();
         }
         if (!ask) {
-            return backend.getKnownLoras();
+            return imageService.getSettings().knownLoras(backend);
         }
         try {
             List<String> names = imageService.createBackend(backend).loras();
@@ -148,6 +148,44 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
         } catch (Exception e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
+    }
+
+    /**
+     * The LoRA files a backend of the current user can use, from a server that is started for the question when it is not running, as for an image.
+     * Blocks, also while the GPU is waited for: call it from a worker thread.
+     *
+     * @param waiting what the backend waits for, empty when it does not; may be null
+     * @param stop    asked while it waits
+     * @throws IllegalStateException the server can't be started or asked, or it was stopped
+     */
+    public List<String> startForImageLoras(String backendId, Consumer<String> waiting, BooleanSupplier stop) {
+        BackendConfig backend = imageService.getSettings().find(backendId);
+        if (backend == null || !backend.usesLora()) {
+            return List.of();
+        }
+        try {
+            List<String> names = imageService.startForLoras(backend, cancel(waiting, stop));
+            imageService.rememberKnownLoras(backendId, names);
+            return names;
+        } catch (Exception e) {
+            throw new IllegalStateException(e.getMessage(), e);
+        }
+    }
+
+    private static ImageBackend.Cancel cancel(Consumer<String> waiting, BooleanSupplier stop) {
+        return new ImageBackend.Cancel() {
+            @Override
+            public boolean isCancelled() {
+                return stop.getAsBoolean();
+            }
+
+            @Override
+            public void waiting(ServerGate.Status status) {
+                if (waiting != null) {
+                    waiting.accept(ImageGeneratorService.waitingText(status));
+                }
+            }
+        };
     }
 
     /**
@@ -188,19 +226,7 @@ public class ImageGeneratorExtension implements ApplicationExtension, ExtensionH
             }
         };
         try {
-            imageService.generateAll(backend, work, new ImageBackend.Cancel() {
-                @Override
-                public boolean isCancelled() {
-                    return stop.getAsBoolean();
-                }
-
-                @Override
-                public void waiting(ServerGate.Status status) {
-                    if (waiting != null) {
-                        waiting.accept(ImageGeneratorService.waitingText(status));
-                    }
-                }
-            });
+            imageService.generateAll(backend, work, cancel(waiting, stop));
         } catch (BackendException e) {
             if (!stop.getAsBoolean()) {
                 throw new IllegalStateException(e.getMessage(), e);

@@ -521,6 +521,11 @@ public class ImageGeneratorService {
         return ImageJob.run(c -> takeGpu(config, c), createBackend(config), before(config), after(config), request, cancel);
     }
 
+    /** Starts the server as for an image and reads its LoRAs, see {@link ImageJob#loras}. Called from a worker thread. */
+    public List<String> startForLoras(BackendConfig config, ImageBackend.Cancel cancel) throws BackendException {
+        return ImageJob.loras(c -> takeGpu(config, c), createBackend(config), before(config), after(config), cancel);
+    }
+
     /** Makes many images in a row on the backend, see {@link ImageBatch}. Called from a worker thread. */
     public void generateAll(BackendConfig config, ImageBatch.Work work, ImageBackend.Cancel cancel) throws BackendException {
         ImageBatch.run(c -> takeGpu(config, c), createBackend(config), before(config), after(config), work, cancel);

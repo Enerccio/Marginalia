@@ -16,6 +16,8 @@ spoken by stable-diffusion.cpp, LiteLLM and many hosted services).
 
 *Settings → Extension Settings → Image Generator Settings* lists the backends. Add one (+), fill it in and save the *Settings* page.
 
+A second workflow on the same server: duplicate the backend, which copies the address, the keys, the GPU lock and the requests, and change the workflow.
+
 | Setting | What it does |
 |---|---|
 | Name, Type | The name shown in the window. **ComfyUI** or **OpenAI images API**. |
@@ -134,8 +136,9 @@ workflow again for each one:
 
 The LoRA and the strength you generate with are remembered for the backend and are there the next time. So is the list: a server
 that shares the GPU is often not running when the window opens (the requests before the first image start it), so the window offers
-the LoRAs the server listed last and asks again after the first image. Only when it has never been able to ask does a notice say that
-the LoRAs could not be read; you can still type the name of a file.
+the LoRAs the server listed last and asks again after the first image. Backends with the same address share the list.
+The button next to **LoRA** starts a server that is not running, as for an image, and reads its list; when something else uses the GPU, it
+waits for it. You can also type the name of a file.
 
 ## One GPU for the model and the images
 

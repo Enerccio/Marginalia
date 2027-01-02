@@ -3,10 +3,14 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.ui;
 import com.github.enerccio.marginalia.extensions.UserSettingsForm;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicSettings;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.ui.ProfilesEditor;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -19,12 +23,14 @@ import org.apache.commons.lang3.StringUtils;
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
 
 /**
- * The defaults a new manga starts with (also its translation settings), and the text put before every request: a panel of <i>Settings → Extension Settings</i>.
+ * The defaults a new manga starts with (also its translation settings), the text put before every request and the drawing profiles: a panel of <i>Settings → Extension Settings</i>.
  * Saved with the settings of the user. A prompt that is empty or the built-in one is not stored: the built-in one is used.
  */
 public class MangaSettingsForm extends VerticalLayout implements UserSettingsForm {
 
     private final MangaService service;
+    private final ComicService comics;
+    private final ProfilesEditor drawing;
 
     private TextArea initialQuery;
     private IntegerField tokenBudget;
@@ -40,8 +46,10 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
     private Checkbox autoTranslate;
     private TextArea translationPrompt;
 
-    public MangaSettingsForm(MangaService service) {
+    public MangaSettingsForm(MangaService service, ComicService comics) {
         this.service = service;
+        this.comics = comics;
+        this.drawing = ProfilesEditor.of(comics);
 
         setWidthFull();
         setPadding(true);
@@ -74,7 +82,7 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         translationPrompt = area(T.localized(DEFAULT_TRANSLATION_PROMPT), T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), "12em");
 
         add(hint, initialQuery, numbers, prompt, tagsPrompt, rules, translationLanguage, translationScope, translationRules, autoTranslate,
-                translationPrompt);
+                translationPrompt, new H4(T.localized(DRAWING_PROFILES)), drawing);
         refresh();
     }
 
@@ -112,12 +120,17 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         translationRules.setValue(settings.getDefaultTranslationRules());
         autoTranslate.setValue(settings.isDefaultAutoTranslate());
         translationPrompt.setValue(StringUtils.defaultIfBlank(settings.getDefaultTranslationPromptOverride(), T.defaults().translationPrompt()));
+        drawing.show(comics.settings(), null);
     }
 
     /** Stores the values of the form into the user's settings, as the settings page saves. */
     @Override
     public void save(UserSetting userSetting) {
         service.saveSettings(save(), userSetting);
+        // read again as well: the drawing settings keep the models and the sizes in them
+        ComicSettings settings = comics.settings();
+        drawing.store(settings);
+        comics.saveSettings(settings, userSetting);
     }
 
     /**

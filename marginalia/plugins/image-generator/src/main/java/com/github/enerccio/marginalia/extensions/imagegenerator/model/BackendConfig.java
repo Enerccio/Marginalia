@@ -70,6 +70,15 @@ public class BackendConfig {
     /** ComfyUI: the strength last chosen for {@code {{lora_strength}}}; null for the default. */
     private Double loraStrength;
 
+    /** Another backend with the same settings, the protected keys too. */
+    public BackendConfig duplicate(String name) {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        BackendConfig copy = gson.fromJson(gson.toJson(this), BackendConfig.class);
+        copy.id = UUID.randomUUID().toString();
+        copy.name = name;
+        return copy;
+    }
+
     public String getId() {
         return id;
     }

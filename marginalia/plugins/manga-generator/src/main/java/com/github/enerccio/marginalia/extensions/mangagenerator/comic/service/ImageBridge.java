@@ -56,6 +56,18 @@ public class ImageBridge {
     }
 
     /**
+     * The LoRA files of the backend, whose server is started for the question when it is not running. Blocks.
+     *
+     * @param waiting what the backend waits for, empty when it does not
+     */
+    @SuppressWarnings("unchecked")
+    public List<String> startForLoras(String backend, Consumer<String> waiting, BooleanSupplier stop) throws Exception {
+        Object generator = generator();
+        return generator == null ? List.of() : (List<String>) call(generator, "startForImageLoras", new Class<?>[]{String.class, Consumer.class, BooleanSupplier.class},
+                backend, waiting, stop);
+    }
+
+    /**
      * Draws one picture after the other on the backend, see {@code ImageGeneratorExtension.drawImages}. Blocks.
      *
      * @param lora the file, empty for none, null for the one last chosen for the backend in the window of the Image Generator, with its own strength

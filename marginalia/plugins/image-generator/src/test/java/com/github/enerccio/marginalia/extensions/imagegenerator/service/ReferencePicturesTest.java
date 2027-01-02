@@ -282,6 +282,24 @@ class ReferencePicturesTest {
     }
 
     @Test
+    void aServerThatIsOffIsStartedForItsLoras() throws Exception {
+        try (FakeServer server = new FakeServer()) {
+            server.on("/_gpu/status", exchange -> FakeServer.reply(exchange, 200, "application/json",
+                    (server.count("/_gpu/start") > 0 ? "{\"state\": \"on\", \"ready\": true}" : "{\"state\": \"off\", \"ready\": false}").getBytes()));
+            server.json("/_gpu/start", 200, "{}");
+            server.json("/models/loras", 200, "[\"qwen/ink.safetensors\"]");
+            GatedBackend backend = new GatedBackend(new ComfyUiBackend(config(server), null, 5), new ServerGate(server.url(), "", true, 5));
+            java.util.List<String> events = new java.util.ArrayList<>();
+            assertEquals(List.of("qwen/ink.safetensors"), ImageJob.loras(_ -> {
+                events.add("take");
+                return () -> events.add("give back");
+            }, backend, () -> events.add("before"), () -> events.add("after"), () -> false));
+            assertEquals(List.of("take", "before", "after", "give back"), events);
+            assertEquals(1, server.count("/_gpu/start"));
+        }
+    }
+
+    @Test
     void aGateThatCannotStartTheServerIsAnError() throws Exception {
         try (FakeServer server = new FakeServer()) {
             server.json("/_gpu/status", 200, "{\"state\": \"off\", \"ready\": false, \"error\": \"no container\"}");

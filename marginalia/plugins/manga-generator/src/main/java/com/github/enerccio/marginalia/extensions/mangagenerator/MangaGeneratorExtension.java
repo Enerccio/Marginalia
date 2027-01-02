@@ -92,7 +92,7 @@ public class MangaGeneratorExtension implements ApplicationExtension, ExtensionH
 
         // the settings are a panel of Settings → Extension Settings; the page refreshes and saves the form (UserSettingsForm)
         userExtensions.register(bundle.getSymbolicName(),
-                new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(MANGA_GENERATOR_SETTINGS), () -> new MangaSettingsForm(mangaService)));
+                new UserExtensionContainer.Panel(SETTINGS_PANEL_KEY, loc -> T.localized(MANGA_GENERATOR_SETTINGS), () -> new MangaSettingsForm(mangaService, comicService)));
 
     }
 

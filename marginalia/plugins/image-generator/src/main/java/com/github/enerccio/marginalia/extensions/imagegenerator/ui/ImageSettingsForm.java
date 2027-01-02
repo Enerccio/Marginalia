@@ -64,6 +64,7 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
 
     private final Select<BackendConfig> picker = new Select<>();
     private final Button addButton = new Button(Solid.PLUS.create(), e -> addBackend());
+    private final Button duplicateButton = new Button(Solid.COPY.create(), e -> duplicateBackend());
     private final Button deleteButton = new Button(Solid.TRASH.create(), e -> deleteBackend());
 
     private final VerticalLayout editor = new VerticalLayout();
@@ -139,10 +140,13 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
         addButton.setThemeName("tertiary icon");
         addButton.setTooltipText(T.localized(ADD_A_BACKEND));
         addButton.setAriaLabel(T.localized(ADD_A_BACKEND));
+        duplicateButton.setThemeName("tertiary icon");
+        duplicateButton.setTooltipText(T.localized(DUPLICATE_THE_BACKEND));
+        duplicateButton.setAriaLabel(T.localized(DUPLICATE_THE_BACKEND));
         deleteButton.setThemeName("tertiary icon");
         deleteButton.setTooltipText(T.localized(DELETE_THE_BACKEND));
         deleteButton.setAriaLabel(T.localized(DELETE_THE_BACKEND));
-        HorizontalLayout bar = new HorizontalLayout(picker, addButton, deleteButton);
+        HorizontalLayout bar = new HorizontalLayout(picker, addButton, duplicateButton, deleteButton);
         bar.setAlignItems(FlexComponent.Alignment.END);
 
         type.setLabel(T.localized(TYPE));
@@ -263,6 +267,20 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
         commit();
         BackendConfig created = new BackendConfig();
         created.setName(T.localized(NEW_BACKEND));
+        add(created);
+    }
+
+    private void duplicateBackend() {
+        if (current == null) {
+            return;
+        }
+        commit();
+        add(current.duplicate(T.localized(COPY_OF).formatted(StringUtils.defaultIfBlank(current.getName(), T.localized(NEW_BACKEND)))));
+        // the picker alone may not tell the settings page
+        SettingsChanges.changed(this);
+    }
+
+    private void add(BackendConfig created) {
         backends.add(created);
         binding = true;
         try {
@@ -315,6 +333,7 @@ public class ImageSettingsForm extends VerticalLayout implements UserSettingsFor
     private void show(BackendConfig config) {
         current = config;
         editor.setVisible(config != null);
+        duplicateButton.setEnabled(config != null);
         deleteButton.setEnabled(config != null);
         if (config == null) {
             return;

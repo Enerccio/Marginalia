@@ -93,6 +93,7 @@ public class ImageGeneratorDialog extends Dialog {
     private final IntegerField height = new IntegerField(T.localized(HEIGHT));
     private final ComboBox<String> loraBox = new ComboBox<>(T.localized(LORA));
     private final NumberField loraStrength = new NumberField(T.localized(LORA_STRENGTH));
+    private final Button readLoras = new Button(Solid.ROTATE.create(), e -> startForLoras());
     private List<String> loraItems = new ArrayList<>();
     private final Button generate = new Button(T.localized(GENERATE), Solid.IMAGE.create(), e -> generate());
     private final Button accept = new Button(T.localized(ACCEPT), Solid.CHECK.create(), e -> accept());
@@ -181,7 +182,7 @@ public class ImageGeneratorDialog extends Dialog {
         height.setWidth("8em");
         initLora();
         // what makes the image, in one row that wraps on a narrow screen
-        HorizontalLayout imageRow = new HorizontalLayout(backendSelect, loraBox, loraStrength, width, height);
+        HorizontalLayout imageRow = new HorizontalLayout(backendSelect, loraBox, readLoras, loraStrength, width, height);
         imageRow.setWidthFull();
         imageRow.setWrap(true);
         imageRow.setAlignItems(FlexComponent.Alignment.END);
@@ -270,7 +271,7 @@ public class ImageGeneratorDialog extends Dialog {
         negative.setValue(bookNegative);
         if (backend.usesLora()) {
             // what the server listed last: it may not run before the first image (its before hooks start it)
-            setLoraItems(backend.getKnownLoras(), backend.getLora());
+            setLoraItems(settings.knownLoras(backend), backend.getLora());
             loraStrength.setValue(backend.getLoraStrength());
             loadLoras(backend);
         }
@@ -346,6 +347,7 @@ public class ImageGeneratorDialog extends Dialog {
 
     private void setLoraVisible(boolean visible) {
         loraBox.setVisible(visible);
+        readLoras.setVisible(visible);
         loraStrength.setVisible(visible);
     }
 
@@ -361,6 +363,9 @@ public class ImageGeneratorDialog extends Dialog {
                 setLoraItems(loraItems, typed);
             }
         });
+        readLoras.setThemeName("tertiary icon");
+        readLoras.setTooltipText(T.localized(START_THE_SERVER_FOR_THE_LORAS));
+        readLoras.setAriaLabel(T.localized(START_THE_SERVER_FOR_THE_LORAS));
         loraStrength.setStep(0.05);
         loraStrength.setMin(-5);
         loraStrength.setMax(5);
@@ -409,13 +414,71 @@ public class ImageGeneratorDialog extends Dialog {
                 if (found != null) {
                     setLoraItems(found, loraBox.getValue());
                     rememberKnownLoras(backend, found);
-                } else if (backend.getKnownLoras().isEmpty()) {
+                } else if (settings.knownLoras(backend).isEmpty()) {
                     // with a list from before nothing is missing: the server is probably just not started yet
                     Notification.warning(T.localized(THE_LORAS_COULD_NOT_BE_READ).formatted(message));
                 }
                 UIPushGuard.push(ui);
             });
         });
+    }
+
+    /** Starts the server as for an image, when it runs only while it is needed, and reads its LoRAs. */
+    private void startForLoras() {
+        BackendConfig backend = backendSelect.getValue();
+        if (backend == null || making || writing) {
+            return;
+        }
+        UI ui = UI.getCurrent();
+        AtomicBoolean cancel = new AtomicBoolean();
+        imageCancel = cancel;
+        making = true;
+        status.setText(T.localized(READING_THE_LORAS));
+        updateButtons();
+        worker.submit(() -> {
+            List<String> names = null;
+            String error = null;
+            try {
+                names = service.startForLoras(backend, waitingStatus(ui, cancel, READING_THE_LORAS));
+            } catch (BackendException | RuntimeException e) {
+                ImageGeneratorLog.get().info("The LoRAs could not be read: {}", e.getMessage());
+                error = cancel.get() ? null : String.valueOf(e.getMessage());
+            }
+            List<String> found = names;
+            String message = error;
+            inRequest(ui, () -> {
+                making = false;
+                status.setText("");
+                if (found != null) {
+                    rememberKnownLoras(backend, found);
+                    setLoraItems(found, loraBox.getValue());
+                } else if (message != null) {
+                    Notification.error(T.localized(THE_LORAS_COULD_NOT_BE_READ).formatted(message));
+                }
+                updateButtons();
+                UIPushGuard.push(ui);
+            });
+        });
+    }
+
+    /** Shows what the backend waits for, and the text when it does not wait. */
+    private ImageBackend.Cancel waitingStatus(UI ui, AtomicBoolean cancel, String text) {
+        return new ImageBackend.Cancel() {
+            @Override
+            public boolean isCancelled() {
+                return cancel.get();
+            }
+
+            @Override
+            public void waiting(ServerGate.Status waiting) {
+                inRequest(ui, () -> {
+                    if (making) {
+                        status.setText(waiting == null ? T.localized(text) : ImageGeneratorService.waitingText(waiting));
+                        UIPushGuard.push(ui);
+                    }
+                });
+            }
+        };
     }
 
     /** Keeps the list the server gave with the backend, for a window that opens while the server is not running. */
@@ -576,22 +639,7 @@ public class ImageGeneratorDialog extends Dialog {
             byte[] bytes = null;
             String error = null;
             try {
-                bytes = service.generate(backend, request, new ImageBackend.Cancel() {
-                    @Override
-                    public boolean isCancelled() {
-                        return cancel.get();
-                    }
-
-                    @Override
-                    public void waiting(ServerGate.Status waiting) {
-                        inRequest(ui, () -> {
-                            if (making) {
-                                status.setText(waiting == null ? T.localized(GENERATING_THE_IMAGE) : ImageGeneratorService.waitingText(waiting));
-                                UIPushGuard.push(ui);
-                            }
-                        });
-                    }
-                });
+                bytes = service.generate(backend, request, waitingStatus(ui, cancel, GENERATING_THE_IMAGE));
                 if (ImageFormats.extension(bytes) == null) {
                     bytes = null;
                     error = T.localized(THE_IMAGE_IS_NOT_VALID);
@@ -681,6 +729,7 @@ public class ImageGeneratorDialog extends Dialog {
         discard.setVisible(image != null);
         discard.setEnabled(!making);
         backendSelect.setEnabled(!making);
+        readLoras.setEnabled(!making && !writing);
         floating.setRunning(writing || making);
     }
 

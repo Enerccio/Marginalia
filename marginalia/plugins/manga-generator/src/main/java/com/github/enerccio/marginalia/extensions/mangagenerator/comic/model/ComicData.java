@@ -19,6 +19,8 @@ public class ComicData {
     public List<ComicPage> pages = new ArrayList<>();
     /** The drawing style of the book, put behind every prompt; null for the user's. */
     public String style;
+    /** The id of the {@link ComicProfile} the book is drawn with, null for the default. */
+    public String profile;
     /** The first panel of a row is on the right. */
     public boolean rightToLeft;
 

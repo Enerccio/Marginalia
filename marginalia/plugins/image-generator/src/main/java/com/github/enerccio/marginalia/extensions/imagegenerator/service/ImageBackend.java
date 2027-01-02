@@ -21,6 +21,11 @@ public interface ImageBackend {
         return List.of();
     }
 
+    /** As {@link #loras()}, but a server that is started on demand is started for it and waited for. */
+    default List<String> loras(Cancel cancel) throws BackendException {
+        return loras();
+    }
+
     /** Asked while waiting; the backend stops (and tells ComfyUI to interrupt) when it is set. */
     interface Cancel {
         boolean isCancelled();

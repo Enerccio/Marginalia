@@ -17,12 +17,14 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -36,6 +38,7 @@ class CastPane extends VerticalLayout {
     private final VerticalLayout characters = list();
     private final VerticalLayout places = list();
     private final TextArea style = new TextArea(T.localized(STYLE_OF_THE_BOOK));
+    private final Select<String> profile = new Select<>();
     private final Checkbox rightToLeft = new Checkbox(T.localized(RIGHT_TO_LEFT));
     private final Button find;
     private final Button sheets;
@@ -44,6 +47,7 @@ class CastPane extends VerticalLayout {
     private final Map<String, Image> backs = new HashMap<>();
     private final Map<String, Button> removeBacks = new HashMap<>();
     private String shown;
+    private Map<String, ComicProfile> profiles = new HashMap<>();
 
     CastPane(ComicDialog window) {
         this.window = window;
@@ -68,6 +72,16 @@ class CastPane extends VerticalLayout {
             window.change(data -> data.places.add(new ComicPlace()));
             refresh();
         });
+        profile.setLabel(T.localized(DRAWING_PROFILE));
+        profile.setHelperText(T.localized(DRAWING_PROFILE_HELP));
+        profile.setWidth("24em");
+        profile.setItemLabelGenerator(id -> ProfilesEditor.nameOf(profiles.get(id)));
+        profile.addValueChangeListener(e -> {
+            if (e.isFromClient() && e.getValue() != null) {
+                window.change(data -> data.profile = e.getValue().isEmpty() ? null : e.getValue());
+                window.refresh();
+            }
+        });
         style.setWidthFull();
         style.setHelperText(T.localized(STYLE_OF_THE_BOOK_HELP));
         style.addValueChangeListener(e -> {
@@ -81,7 +95,7 @@ class CastPane extends VerticalLayout {
                 window.refresh();
             }
         });
-        add(new H4(T.localized(CHARACTERS)), help, buttons, characters, new H4(T.localized(PLACES)), placesHelp, places, addPlace, style, rightToLeft);
+        add(new H4(T.localized(CHARACTERS)), help, buttons, characters, new H4(T.localized(PLACES)), placesHelp, places, addPlace, profile, style, rightToLeft);
     }
 
     private static VerticalLayout list() {
@@ -116,7 +130,13 @@ class CastPane extends VerticalLayout {
         if (!own.equals(style.getValue())) {
             style.setValue(own);
         }
-        String general = window.service().settings().style;
+        ComicSettings settings = window.service().settings();
+        profiles = new LinkedHashMap<>();
+        profiles.put("", null);
+        settings.profiles().forEach(each -> profiles.put(each.id, each));
+        profile.setItems(List.copyOf(profiles.keySet()));
+        profile.setValue(settings.profile(data.profile) == null ? "" : data.profile);
+        String general = settings.drawnWith(data.profile).style;
         style.setPlaceholder(general == null ? ComicPrompts.STYLE : general);
         rightToLeft.setValue(data.rightToLeft);
     }

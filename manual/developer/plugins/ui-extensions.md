@@ -341,10 +341,9 @@ missing, or not shown on the phone, is left out). It is hidden when none of its 
 part when the item is not visible or enabled for the chosen one (the same predicates decide). A `tools` item needs no part. Shortcuts work on the desktop only.
 Pick a default that the browser does not keep (`Ctrl+N/T/W`, `Alt` with a letter on a Mac) or none.
 
-**6. What happens on unload and reload.** `unregisterAll(owner)` removes the items from the registry and from the key bindings table. Menus that are open keep the Vaadin items they were
-built with, but an unregistered item is retired: it is hidden the next time its menu is refreshed (a part menu when it opens, the settings menu after any of its items ran or the
-story tab is entered) and it runs nothing. Registering the same key again (a reloaded extension) replaces the item. New menus, and part menus that are opened for the first
-time, have the items registered at that moment; a menu that was built before your extension loaded does not get them until the story is opened again.
+**6. What happens on unload and reload.** `unregisterAll(owner)` removes the items from the registry and from the key bindings table, and a retired item runs nothing. Registering the same key again
+(a reloaded extension) replaces the item. Pages that are open follow: the settings menu gets the change at once, the menus of the parts when they open the next time. What a decorator
+added to a menu directly stays, behind the items of the registry.
 
 The hooks `createCogsMenuItem` and `createMenuItems` stay for plugins that add other things than items (a decorated method can do anything), and what a decorator adds directly is not
 managed by the registry. Test your items without a browser as the application does (`StoryMenuRegistryTest`): `registry.definition(kind, phone, bindings).build(new ContextMenu(), loc, story, () -> card)`

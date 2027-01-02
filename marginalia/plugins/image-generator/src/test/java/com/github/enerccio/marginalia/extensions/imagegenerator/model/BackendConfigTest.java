@@ -119,4 +119,41 @@ class BackendConfigTest {
 
         assertEquals(List.of("a.safetensors", "styles/b.safetensors"), read.getKnownLoras(), "a copy is handed out, the stored list stays");
     }
+
+    @Test
+    void aBackendOffersTheLorasOfAnotherOneOnTheSameServer() {
+        BackendConfig sheets = new BackendConfig();
+        sheets.setBaseUrl("http://10.0.0.1:8188/");
+        sheets.setKnownLoras(List.of("a.safetensors"));
+        BackendConfig panels = new BackendConfig();
+        panels.setBaseUrl("http://10.0.0.1:8188");
+        BackendConfig elsewhere = new BackendConfig();
+        elsewhere.setBaseUrl("http://10.0.0.2:8188");
+        ImageSettings settings = new ImageSettings();
+        settings.getBackends().addAll(List.of(sheets, panels, elsewhere));
+
+        assertEquals(List.of("a.safetensors"), settings.knownLoras(panels));
+        assertTrue(settings.knownLoras(elsewhere).isEmpty());
+        panels.setKnownLoras(List.of("b.safetensors"));
+        assertEquals(List.of("b.safetensors"), settings.knownLoras(panels));
+    }
+
+    @Test
+    void aDuplicateHasEverythingButTheIdAndTheName() {
+        BackendConfig config = new BackendConfig();
+        config.setName("Sheets");
+        config.setBaseUrl("http://10.0.0.1:8188");
+        config.setProtectedApiKey("protected");
+        config.setWorkflow("{}");
+        config.setGpuLock("lock");
+        config.setLora("a.safetensors");
+
+        BackendConfig copy = config.duplicate("Sheets (copy)");
+        assertNotEquals(config.getId(), copy.getId());
+        assertEquals("Sheets (copy)", copy.getName());
+        copy.setId(config.getId());
+        copy.setName(config.getName());
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        assertEquals(gson.toJson(config), gson.toJson(copy));
+    }
 }

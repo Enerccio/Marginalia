@@ -55,6 +55,8 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
     public static final String BACKENDS = "Backends";
     public static final String ADD_A_BACKEND = "Add a backend";
     public static final String DELETE_THE_BACKEND = "Delete the backend";
+    public static final String DUPLICATE_THE_BACKEND = "Duplicate the backend with all its settings, to change only what differs, for example the workflow";
+    public static final String COPY_OF = "%s (copy)";
     public static final String NEW_BACKEND = "New backend";
     public static final String NAME = "Name";
     public static final String TYPE = "Type";
@@ -94,6 +96,8 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
     public static final String LORA_STRENGTH = "LoRA strength";
     public static final String NO_LORA = "None";
     public static final String THE_LORAS_COULD_NOT_BE_READ = "The LoRAs of the server could not be read: %s";
+    public static final String START_THE_SERVER_FOR_THE_LORAS = "Start the image server if it is not running and read its LoRAs";
+    public static final String READING_THE_LORAS = "Reading the LoRAs";
     public static final String STYLE_FOR_THIS_WINDOW = "The style of the book (its Prompts tab, a folder or your settings); a change here is for this window only";
     public static final String NEGATIVE_PROMPT_HELP = "What the pictures must not show. A turbo model that runs without guidance (CFG 1) ignores it";
     public static final String A_BOOK_OR_A_FOLDER_CAN_CHANGE_THESE = "These are your defaults: a book or a folder can change the style and the negative prompt in its Prompts tab, under Extension Settings.";
@@ -358,6 +362,22 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
         de(DELETE_THE_BACKEND, "Das Backend löschen");
         ko(DELETE_THE_BACKEND, "백엔드 삭제");
         it(DELETE_THE_BACKEND, "Elimina il backend");
+
+        ja(DUPLICATE_THE_BACKEND, "バックエンドをすべての設定ごと複製し、違う部分 (ワークフローなど) だけを変更します");
+        zh(DUPLICATE_THE_BACKEND, "复制后端及其所有设置，只需修改不同之处，例如工作流");
+        fr(DUPLICATE_THE_BACKEND, "Dupliquer le backend avec tous ses réglages, pour ne changer que ce qui diffère, par exemple le workflow");
+        es(DUPLICATE_THE_BACKEND, "Duplicar el backend con todos sus ajustes, para cambiar solo lo que difiere, por ejemplo el flujo de trabajo");
+        de(DUPLICATE_THE_BACKEND, "Das Backend mit allen Einstellungen duplizieren, um nur das Abweichende zu ändern, zum Beispiel den Workflow");
+        ko(DUPLICATE_THE_BACKEND, "백엔드를 모든 설정과 함께 복제하여 다른 부분(예: 워크플로)만 바꿉니다");
+        it(DUPLICATE_THE_BACKEND, "Duplica il backend con tutte le sue impostazioni, per cambiare solo ciò che differisce, per esempio il workflow");
+
+        ja(COPY_OF, "%s (コピー)");
+        zh(COPY_OF, "%s（副本）");
+        fr(COPY_OF, "%s (copie)");
+        es(COPY_OF, "%s (copia)");
+        de(COPY_OF, "%s (Kopie)");
+        ko(COPY_OF, "%s (사본)");
+        it(COPY_OF, "%s (copia)");
 
         ja(NEW_BACKEND, "新しいバックエンド");
         zh(NEW_BACKEND, "新后端");
@@ -657,6 +677,22 @@ public class ImageGeneratorLocalization extends PluginLocalizationBundle {
         de(THE_LORAS_COULD_NOT_BE_READ, "Die LoRAs des Servers konnten nicht gelesen werden: %s");
         ko(THE_LORAS_COULD_NOT_BE_READ, "서버의 LoRA를 읽을 수 없습니다: %s");
         it(THE_LORAS_COULD_NOT_BE_READ, "Impossibile leggere le LoRA del server: %s");
+
+        ja(START_THE_SERVER_FOR_THE_LORAS, "画像サーバーが動いていなければ起動し、LoRA を読み込みます");
+        zh(START_THE_SERVER_FOR_THE_LORAS, "如果图像服务器未运行，则启动它并读取其 LoRA");
+        fr(START_THE_SERVER_FOR_THE_LORAS, "Démarrer le serveur d’images s’il n’est pas lancé et lire ses LoRA");
+        es(START_THE_SERVER_FOR_THE_LORAS, "Iniciar el servidor de imágenes si no está en marcha y leer sus LoRA");
+        de(START_THE_SERVER_FOR_THE_LORAS, "Den Bildserver starten, falls er nicht läuft, und seine LoRAs lesen");
+        ko(START_THE_SERVER_FOR_THE_LORAS, "이미지 서버가 실행 중이 아니면 시작하고 LoRA를 읽습니다");
+        it(START_THE_SERVER_FOR_THE_LORAS, "Avviare il server delle immagini se non è in esecuzione e leggere le sue LoRA");
+
+        ja(READING_THE_LORAS, "LoRA を読み込んでいます");
+        zh(READING_THE_LORAS, "正在读取 LoRA");
+        fr(READING_THE_LORAS, "Lecture des LoRA");
+        es(READING_THE_LORAS, "Leyendo las LoRA");
+        de(READING_THE_LORAS, "Die LoRAs werden gelesen");
+        ko(READING_THE_LORAS, "LoRA를 읽는 중");
+        it(READING_THE_LORAS, "Lettura delle LoRA");
 
         ja(STYLE_FOR_THIS_WINDOW, "本のスタイル (本の「プロンプト」タブ、フォルダー、またはあなたの設定)。ここでの変更はこのウィンドウだけに適用されます");
         zh(STYLE_FOR_THIS_WINDOW, "本书的风格（书的“提示词”选项卡、文件夹或你的设置）；在此处的更改只对本窗口有效");
