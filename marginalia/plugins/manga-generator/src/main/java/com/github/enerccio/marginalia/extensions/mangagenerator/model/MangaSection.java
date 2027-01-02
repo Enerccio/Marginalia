@@ -13,6 +13,8 @@ public class MangaSection {
     /** The parts the model adapts. */
     private int startPart = 1;
     private int endPart = 1;
+    /** How many pages its script should have, 0 for the number of the manga. */
+    private int pageCount;
 
     private String promptOverride;
     private String tagsPromptOverride;
@@ -50,6 +52,14 @@ public class MangaSection {
 
     public void setContextEnd(int contextEnd) {
         this.contextEnd = contextEnd;
+    }
+
+    public int getPageCount() {
+        return pageCount;
+    }
+
+    public void setPageCount(int pageCount) {
+        this.pageCount = pageCount;
     }
 
     public int getStartPart() {

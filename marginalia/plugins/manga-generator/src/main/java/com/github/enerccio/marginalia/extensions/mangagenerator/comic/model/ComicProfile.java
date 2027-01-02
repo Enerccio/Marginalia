@@ -24,6 +24,7 @@ public class ComicProfile {
     public String sheetPrompt;
     public String planPrompt;
     public String checkPrompt;
+    public String sheetCheckPrompt;
 
     /** Empty for no LoRA, null for the one of the default; the strength belongs to it. */
     public String sheetLora;

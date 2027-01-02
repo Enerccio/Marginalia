@@ -61,6 +61,8 @@ class ComicRunnerTest {
     private final List<ComicRunner.Picture> drawn = new ArrayList<>();
     private final ComicSettings settings = new ComicSettings();
     private final Deque<Object> checks = new ArrayDeque<>();
+    private final Deque<Object> sheetChecks = new ArrayDeque<>();
+    private final List<String> sheetPrompts = new ArrayList<>();
     private boolean eyes = true;
     private boolean stop;
     private boolean masks = true;
@@ -83,6 +85,10 @@ class ComicRunnerTest {
                         new ComicAnswers.Pose("Nobody", Posture.STANDING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(), List.of())));
                 case STEPS -> new ComicAnswers.Steps("Wide shot. [Ann] and [Ben] stand. [Cat] is behind them.", List.of(new ComicAnswers.Added("[Cat]", "She stands to the right of [Ben].")));
                 case CHECK -> checks.isEmpty() ? GOOD : checks.removeFirst();
+                case CHECK_SHEET -> {
+                    sheetPrompts.add(prompt);
+                    yield sheetChecks.isEmpty() ? sheetCheck(true, Mistake.NONE) : sheetChecks.removeFirst();
+                }
                 case BUBBLES -> new ComicAnswers.Bubbles(List.of(new ComicAnswers.Bubble(300, 200, 500, 400)));
             };
             if (result instanceof Exception e) {
@@ -421,6 +427,135 @@ class ComicRunnerTest {
         assertEquals("stored-pic1", store.load().characters.getFirst().usual().sheet);
     }
 
+    private static ComicAnswers.SheetCheck sheetCheck(boolean ok, Mistake mistake, String... hands) {
+        return new ComicAnswers.SheetCheck(List.of(new ComicAnswers.Figure("front", "a girl", List.of(hands))), ok ? List.of() : List.of("The shoes are red."), ok, mistake,
+                ok ? "" : "Make the shoes of [Ann] brown.");
+    }
+
+    private ComicOutfit usual() {
+        return store.load().characters.getFirst().usual();
+    }
+
+    @Test
+    void aDetailOfASheetIsCorrectedInIt() throws Exception {
+        sheetChecks.add(sheetCheck(false, Mistake.DETAIL));
+        runner().drawSheets(List.of(usual().id));
+        assertEquals(List.of("sheet []", "CHECK_SHEET [pic1]", "draw [pic1]", "CHECK_SHEET [pic2]"), log);
+        assertTrue(drawn.getLast().prompt().endsWith("Change only this: Make the shoes of Ann brown."), drawn.getLast().prompt());
+        assertTrue(sheetPrompts.getFirst().contains("a tall girl") && sheetPrompts.getFirst().contains("the character sheet to check"), sheetPrompts.getFirst());
+        assertEquals("stored-pic2", usual().sheet);
+        assertTrue(usual().sheetState.good);
+        // the one before the run, not the try in between
+        assertEquals("sheet", usual().sheetState.previous);
+        assertTrue(store.load().pictures().contains("sheet"));
+    }
+
+    @Test
+    void aWrongSheetIsDrawnAgainAndTheBestOneStays() throws Exception {
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        // whatever the model says: nobody has three hands
+        sheetChecks.add(sheetCheck(true, Mistake.NONE, "left", "right", "on the hip"));
+        sheetChecks.add(new ComicAnswers.SheetCheck(List.of(), List.of("a", "b", "c"), false, Mistake.POSE, "x"));
+        runner().drawSheets(List.of(usual().id));
+        assertEquals(List.of("sheet []", "CHECK_SHEET [pic1]", "sheet []", "CHECK_SHEET [pic2]", "sheet []", "CHECK_SHEET [pic3]"), log);
+        assertEquals("stored-pic1", usual().sheet);
+        assertEquals(List.of("The shoes are red."), usual().sheetState.problems);
+        assertFalse(usual().sheetState.good);
+    }
+
+    @Test
+    void otherOutfitsWaitUntilTheFirstSheetIsFinished() throws Exception {
+        String gown = addGown();
+        store.update(data -> data.characters.getFirst().outfits.forEach(each -> each.sheet = null));
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        runner().drawSheets(List.of(usual().id, gown));
+        assertEquals(List.of("sheet []", "CHECK_SHEET [pic1]", "sheet []", "CHECK_SHEET [pic2]", "draw [pic2]", "CHECK_SHEET [pic2, pic3]"), log);
+    }
+
+    @Test
+    void withoutEyesOrWithTheCheckOffASheetIsOnlyDrawn() throws Exception {
+        settings.check = false;
+        runner().drawSheets(List.of(usual().id));
+        assertEquals(List.of("sheet []"), log);
+        // asked for by the author it is checked all the same
+        runner().checkSheet(usual().id, false);
+        assertEquals("CHECK_SHEET [pic1]", log.getLast());
+        assertTrue(usual().sheetState.good);
+        eyes = false;
+        assertThrows(IllegalStateException.class, () -> runner().checkSheet(usual().id, false));
+    }
+
+    @Test
+    void aCheckedSheetThatStaysTheBestIsNotReplaced() throws Exception {
+        settings.rounds = 1;
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        sheetChecks.add(new ComicAnswers.SheetCheck(List.of(), List.of("a", "b"), false, Mistake.POSE, "x"));
+        runner().checkSheet(usual().id, false);
+        assertEquals(List.of("CHECK_SHEET [sheet]", "sheet []", "CHECK_SHEET [pic1]"), log);
+        assertEquals("sheet", usual().sheet);
+        assertNull(usual().sheetState.previous);
+    }
+
+    @Test
+    void anUploadedSheetWithoutADescriptionIsOnlyJudged() throws Exception {
+        store.update(data -> data.characters.getFirst().look = "");
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        runner().checkSheet(usual().id, false);
+        assertEquals(List.of("CHECK_SHEET [sheet]"), log);
+        assertEquals(1, usual().sheetState.problems.size());
+    }
+
+    @Test
+    void theBackIsCheckedAgainstTheSheet() throws Exception {
+        sheetChecks.add(sheetCheck(false, Mistake.DETAIL));
+        runner().drawBacks(List.of(usual().id));
+        assertEquals(List.of("draw [sheet]", "CHECK_SHEET [sheet, pic1]", "draw [pic1]", "CHECK_SHEET [sheet, pic2]"), log);
+        assertTrue(drawn.getLast().prompt().startsWith("Edit image 1, a picture of a person from behind"));
+        assertEquals("stored-pic2", usual().back);
+        assertTrue(usual().backState.good);
+        assertEquals("sheet", usual().sheet);
+    }
+
+    @Test
+    void aMarkedPartOfASheetIsPutIntoItAndNothingIsMadeAgain() throws Exception {
+        BufferedImage image = new BufferedImage(1000, 500, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+        store.pictures.put("old", png.toByteArray());
+        store.update(data -> data.characters.getFirst().usual().sheet = "old");
+        answer = png.toByteArray();
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        runner().correctSheet(usual().id, false, "brown shoes", png.toByteArray());
+        ComicRunner.Picture order = drawn.getFirst();
+        // the shape of the picture, in a size the model can draw; the mask and the picture have it too
+        assertEquals(List.of(0, 0), List.of(order.width() % 16, order.height() % 16));
+        assertEquals(2, (double) order.width() / order.height(), 0.05);
+        for (byte[] sent : List.of(order.references().getFirst(), order.mask())) {
+            BufferedImage read = ImageIO.read(new java.io.ByteArrayInputStream(sent));
+            assertEquals(List.of(order.width(), order.height()), List.of(read.getWidth(), read.getHeight()));
+        }
+        assertEquals(1, drawn.size());
+        assertEquals("old", usual().sheetState.previous);
+        assertEquals(1, usual().sheetState.problems.size());
+        // the picture keeps its own size
+        assertEquals(1000, ImageIO.read(new java.io.ByteArrayInputStream(store.read(usual().sheet))).getWidth());
+
+        // a good one stays good without another check
+        store.update(data -> data.characters.getFirst().usual().sheetState.good = true);
+        int before = log.size();
+        runner().correctSheet(usual().id, false, "brown shoes", png.toByteArray());
+        assertEquals(before + 1, log.size());
+        assertTrue(usual().sheetState.good);
+    }
+
+    @Test
+    void aFailedCheckKeepsTheSheet() throws Exception {
+        sheetChecks.add(new IllegalStateException("no answer"));
+        runner().drawSheets(List.of(usual().id));
+        assertEquals("stored-pic1", usual().sheet);
+        assertEquals("no answer", usual().sheetState.error);
+    }
+
     private String addGown() {
         ComicOutfit gown = new ComicOutfit();
         gown.name = "gown";
@@ -433,7 +568,7 @@ class ComicRunnerTest {
     void anotherOutfitIsDrawnAfterTheFirstSheet() throws Exception {
         String gown = addGown();
         runner().drawSheets(List.of(gown));
-        assertEquals(List.of("draw [sheet]"), log);
+        assertEquals(List.of("draw [sheet]", "CHECK_SHEET [sheet, pic1]"), log);
         assertTrue(drawn.getFirst().prompt().contains("the same person as in image 1 (a tall girl)"), drawn.getFirst().prompt());
         assertTrue(drawn.getFirst().prompt().contains("a black gown"));
         assertEquals("stored-pic1", store.load().characters.getFirst().outfits.getLast().sheet);
@@ -441,11 +576,11 @@ class ComicRunnerTest {
         log.clear();
         store.update(data -> data.characters.getFirst().outfits.forEach(each -> each.sheet = null));
         runner().drawSheets(store.load().characters.getFirst().outfits.stream().map(each -> each.id).toList());
-        assertEquals(List.of("sheet []", "draw [pic2]"), log);
+        assertEquals(List.of("sheet []", "CHECK_SHEET [pic2]", "draw [pic2]", "CHECK_SHEET [pic2, pic3]"), log);
         // the usual one again is another try at the character
         log.clear();
         runner().drawSheets(List.of(store.load().characters.getFirst().usual().id));
-        assertEquals(List.of("sheet []"), log);
+        assertEquals(List.of("sheet []", "CHECK_SHEET [pic4]"), log);
     }
 
     @Test

@@ -12,6 +12,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.Pers
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PictureStrip;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PoseSketch;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ScriptPages;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.SheetSize;
 
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -43,7 +44,7 @@ public class ComicRunner {
     public interface Models {
 
         enum Job {
-            PLAN, CHECK, BUBBLES, POSES, STEPS
+            PLAN, CHECK, CHECK_SHEET, BUBBLES, POSES, STEPS
         }
 
         <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer) throws Exception;
@@ -144,61 +145,36 @@ public class ComicRunner {
     }
 
     /**
-     * Draws the sheets of the outfits, also of those that have one. The first sheet of a character is drawn from the text; the other outfits after it by the
-     * backend of the panels, which keeps the face.
+     * Draws the sheets of the outfits, also of those that have one, checks them and corrects them or draws them again. The first sheet of a character is drawn
+     * from the text; the other outfits after it by the backend of the panels, which keeps the face, and only when it is finished.
      */
     public void drawSheets(Collection<String> outfitIds) throws Exception {
-        List<Sheet> fromText = new ArrayList<>();
-        List<Sheet> fromSheet = new ArrayList<>();
+        List<SheetJob> fromText = new ArrayList<>();
+        List<SheetJob> fromSheet = new ArrayList<>();
         for (ComicCharacter character : store.load().characters) {
             boolean face = character.anySheet() != null;
             for (ComicOutfit outfit : character.outfits) {
                 if (!outfitIds.contains(outfit.id) || character.lookIn(outfit).isEmpty()) {
                     continue;
                 }
-                // the usual outfit again is another try at the character
-                boolean again = outfit == character.usual() && outfit.sheet != null;
-                boolean onlyOne = character.outfits.stream().noneMatch(other -> other != outfit && other.sheet != null);
-                if (drawing.references(null) < 1 || again || !face || onlyOne && outfit.sheet != null || outfit.clothes.isBlank()) {
-                    fromText.add(new Sheet(character, outfit));
+                if (!face || !isDrawnAfterAnother(character, outfit)) {
+                    fromText.add(new SheetJob(outfit, false, false, PanelWork.DRAW));
                     face = true;
                 } else {
-                    fromSheet.add(new Sheet(character, outfit));
+                    fromSheet.add(new SheetJob(outfit, false, true, PanelWork.DRAW));
                 }
             }
         }
-        int all = fromText.size() + fromSheet.size();
-        drawSheets(fromText, false, 0, all);
-        if (!stop.getAsBoolean()) {
-            drawSheets(fromSheet, true, fromText.size(), all);
-        }
+        finish(fromText);
+        finish(fromSheet);
     }
 
-    private void drawSheets(List<Sheet> sheets, boolean fromSheet, int before, int all) throws Exception {
-        List<Sheet> todo = new ArrayList<>(sheets);
-        String[] current = new String[1];
-        draw(!fromSheet, drawing.backend(null), () -> {
-            if (todo.isEmpty()) {
-                return null;
-            }
-            Sheet sheet = todo.removeFirst();
-            current[0] = sheet.outfit.id;
-            String name = sheet.character.name + (sheet.character.outfits.size() < 2 || sheet.outfit.name.isBlank() ? "" : " (" + sheet.outfit.name + ")");
-            progress.doing(T.localized(DRAWING_THE_SHEET).formatted(name, before + sheets.size() - todo.size(), all));
-            // read again: the sheet it is drawn after may be of this run
-            String face = fromSheet ? store.load().characters.stream().filter(character -> character.id.equals(sheet.character.id)).flatMap(character -> character.outfits.stream())
-                    .filter(outfit -> !outfit.id.equals(sheet.outfit.id) && outfit.sheet != null).map(outfit -> outfit.sheet).findFirst().orElse(null) : null;
-            return new Picture(face == null ? ComicPrompts.sheet(templates, orElse(settings.sheetPrompt, ComicPrompts.SHEET), sheet.character, sheet.outfit)
-                    : ComicPrompts.outfit(sheet.character, sheet.outfit), face == null ? List.of() : List.of(store.read(face)), settings.sheetWidth, settings.sheetHeight, newSeed());
-        }, (picture, error) -> {
-            if (picture == null) {
-                throw new IllegalStateException(error);
-            }
-            String uuid = store.store(picture);
-            store.update(data -> data.characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(current[0]))
-                    .forEach(outfit -> outfit.sheet = uuid));
-            progress.changed();
-        });
+    /** Whether the sheet is drawn after the sheet of another outfit, when there is one. */
+    private boolean isDrawnAfterAnother(ComicCharacter character, ComicOutfit outfit) {
+        // the usual outfit again is another try at the character
+        boolean again = outfit == character.usual() && outfit.sheet != null;
+        boolean onlyOne = outfit.sheet != null && character.outfits.stream().noneMatch(other -> other != outfit && other.sheet != null);
+        return drawing.references(null) >= 1 && !again && !onlyOne && !outfit.clothes.isBlank();
     }
 
     /** Draws the backs of the outfits after their sheets, on the backend of the panels; an outfit without a sheet is left out. */
@@ -206,30 +182,208 @@ public class ComicRunner {
         if (drawing.references(null) < 1) {
             throw new IllegalStateException(T.localized(BACK_NEEDS_REFERENCES));
         }
-        List<Sheet> todo = new ArrayList<>();
+        List<SheetJob> jobs = new ArrayList<>();
         store.load().characters.forEach(character -> character.outfits.stream().filter(outfit -> outfitIds.contains(outfit.id) && outfit.sheet != null)
-                .forEach(outfit -> todo.add(new Sheet(character, outfit))));
-        int all = todo.size();
-        String[] current = new String[1];
-        // one figure: as high as on a sheet, and as wide as it needs
-        int width = Math.max(64, settings.sheetWidth * 4 / 7 / 16 * 16);
-        draw(false, drawing.backend(null), () -> {
-            if (todo.isEmpty()) {
-                return null;
+                .forEach(outfit -> jobs.add(new SheetJob(outfit, true, true, PanelWork.DRAW))));
+        finish(jobs);
+    }
+
+    /** Checks a sheet, or a back view, and corrects it or draws it again as after drawing it. */
+    public void checkSheet(String outfitId, boolean back) throws Exception {
+        if (!models.seesPictures(Models.Job.CHECK_SHEET)) {
+            throw new IllegalStateException(T.localized(THE_CHECKING_MODEL_IS_BLIND));
+        }
+        Sheet sheet = sheet(store.load(), outfitId);
+        if (sheet == null || sheet.outfit.picture(back) == null) {
+            return;
+        }
+        SheetJob job = new SheetJob(sheet.outfit, back, back || isDrawnAfterAnother(sheet.character, sheet.outfit), PanelWork.CHECK);
+        job.asked = true;
+        if (sheet.character.lookIn(sheet.outfit).isEmpty() || back && (drawing.references(null) < 1 || sheet.outfit.sheet == null)) {
+            // it can't be drawn
+            job.onlyTell();
+        }
+        finish(List.of(job));
+    }
+
+    /**
+     * Changes something in a sheet or a back view. What the check finds then is only told: the author chose this.
+     *
+     * @param mask white where it is drawn again, null for the whole picture
+     */
+    public void correctSheet(String outfitId, boolean back, String what, byte[] mask) throws Exception {
+        Sheet sheet = sheet(store.load(), outfitId);
+        if (sheet == null || sheet.outfit.picture(back) == null) {
+            return;
+        }
+        if (drawing.references(null) < 1) {
+            throw new IllegalStateException(T.localized(CORRECTING_NEEDS_REFERENCES));
+        }
+        SheetJob job = new SheetJob(sheet.outfit, back, true, PanelWork.CHANGE);
+        job.tries.change = what;
+        job.mask = mask;
+        job.onlyTell();
+        finish(List.of(job));
+    }
+
+    private static Sheet sheet(ComicData data, String outfitId) {
+        for (ComicCharacter character : data.characters) {
+            for (ComicOutfit outfit : character.outfits) {
+                if (outfit.id.equals(outfitId)) {
+                    return new Sheet(character, outfit);
+                }
             }
-            Sheet sheet = todo.removeFirst();
-            current[0] = sheet.outfit.id;
-            progress.doing(T.localized(DRAWING_THE_BACK).formatted(sheet.character.name, all - todo.size(), all));
-            return new Picture(ComicPrompts.back(sheet.character, sheet.outfit), List.of(FrontView.of(store.read(sheet.outfit.sheet))), width, settings.sheetHeight, newSeed());
+        }
+        return null;
+    }
+
+    /** Draws, checks and corrects until nothing is left to do, all of one kind together like the panels. */
+    private void finish(List<SheetJob> jobs) throws Exception {
+        while (!stop.getAsBoolean() && jobs.stream().anyMatch(job -> job.tries.work != PanelWork.NOTHING)) {
+            drawSheets(jobs.stream().filter(job -> job.tries.work == PanelWork.DRAW && !job.fromPicture).toList(), true);
+            drawSheets(jobs.stream().filter(job -> job.tries.work == PanelWork.CHANGE || job.tries.work == PanelWork.DRAW && job.fromPicture).toList(), false);
+            checkSheets(jobs.stream().filter(job -> job.tries.work == PanelWork.CHECK).toList());
+        }
+    }
+
+    private void drawSheets(List<SheetJob> jobs, boolean fromText) throws Exception {
+        if (jobs.isEmpty() || stop.getAsBoolean()) {
+            return;
+        }
+        List<SheetJob> todo = new ArrayList<>(jobs);
+        SheetJob[] current = new SheetJob[1];
+        // the picture the marked part is put into
+        byte[][] old = new byte[1][];
+        draw(fromText, drawing.backend(null), () -> {
+            while (!todo.isEmpty()) {
+                SheetJob job = todo.removeFirst();
+                PanelWork work = job.tries.work;
+                // whatever comes of it, it is not drawn twice
+                job.tries.work = PanelWork.NOTHING;
+                // read again: the sheet it is drawn after may be of this run, and the author may have removed the outfit
+                Sheet sheet = sheet(store.load(), job.outfit);
+                if (sheet == null || job.back && sheet.outfit.sheet == null) {
+                    continue;
+                }
+                current[0] = job;
+                progress.doing(T.localized(job.back ? DRAWING_THE_BACK : DRAWING_THE_SHEET).formatted(nameOf(sheet), jobs.size() - todo.size(), jobs.size()));
+                if (work == PanelWork.CHANGE) {
+                    old[0] = store.read(job.tries.picture);
+                    return changed(job, old[0]);
+                }
+                return drawn(job, sheet);
+            }
+            return null;
         }, (picture, error) -> {
             if (picture == null) {
                 throw new IllegalStateException(error);
             }
-            String uuid = store.store(picture);
-            store.update(data -> data.characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(current[0]))
-                    .forEach(outfit -> outfit.back = uuid));
+            SheetJob job = current[0];
+            boolean good = job.staysGood();
+            job.tries.newPicture(store.store(job.mask == null ? picture : MarkedPart.paste(old[0], picture, job.mask)));
+            job.tries.good = good;
+            job.tries.work = (checking || job.asked) && !good ? PanelWork.CHECK : PanelWork.NOTHING;
+            job.mask = null;
+            store.update(data -> onOutfit(data, job.outfit, job::show));
             progress.changed();
         });
+    }
+
+    private static String nameOf(Sheet sheet) {
+        return sheet.character.name + (sheet.character.outfits.size() < 2 || sheet.outfit.name.isBlank() ? "" : " (" + sheet.outfit.name + ")");
+    }
+
+    /** One figure: as high as on a sheet, and as wide as it needs. */
+    private SheetSize sizeOf(boolean back) {
+        return new SheetSize(back ? Math.max(64, settings.sheetWidth * 4 / 7 / 16 * 16) : settings.sheetWidth, settings.sheetHeight);
+    }
+
+    private Picture drawn(SheetJob job, Sheet sheet) throws Exception {
+        SheetSize size = sizeOf(job.back);
+        if (job.back) {
+            return new Picture(ComicPrompts.back(sheet.character, sheet.outfit), List.of(FrontView.of(store.read(sheet.outfit.sheet))), size.width(), size.height(), newSeed());
+        }
+        String face = job.fromPicture ? otherSheet(sheet) : null;
+        return new Picture(face == null ? sheetOrder(sheet) : ComicPrompts.outfit(sheet.character, sheet.outfit), face == null ? List.of() : List.of(store.read(face)),
+                size.width(), size.height(), newSeed());
+    }
+
+    private Picture changed(SheetJob job, byte[] picture) throws Exception {
+        SheetSize size = SheetSize.of(picture, sizeOf(job.back));
+        String prompt = ComicPrompts.changeSheet(job.back, job.mask == null ? "" : MarkedPart.where(job.mask), job.tries.change);
+        // the mask and its picture have the size that is drawn
+        return new Picture(prompt, List.of(size.fit(picture)), size.width(), size.height(), newSeed(), job.mask == null ? null : size.fit(job.mask));
+    }
+
+    private String sheetOrder(Sheet sheet) {
+        return ComicPrompts.sheet(templates, orElse(settings.sheetPrompt, ComicPrompts.SHEET), sheet.character, sheet.outfit);
+    }
+
+    /** The sheet of another outfit, null when there is none. */
+    private static String otherSheet(Sheet sheet) {
+        return sheet.character.outfits.stream().filter(other -> other != sheet.outfit && other.sheet != null).map(other -> other.sheet).findFirst().orElse(null);
+    }
+
+    private void checkSheets(List<SheetJob> jobs) throws Exception {
+        for (int i = 0; i < jobs.size() && !stop.getAsBoolean(); i++) {
+            SheetJob job = jobs.get(i);
+            job.tries.work = PanelWork.NOTHING;
+            Sheet sheet = sheet(store.load(), job.outfit);
+            String checked = job.tries.picture;
+            if (sheet == null || !checked.equals(sheet.outfit.picture(job.back))) {
+                // the author did something with it meanwhile
+                continue;
+            }
+            progress.doing(T.localized(CHECKING_THE_SHEETS).formatted(i + 1, jobs.size()));
+            // what it has to fit to, before the checked one
+            String model = job.back ? sheet.outfit.sheet : sheet.outfit == sheet.character.usual() ? null : otherSheet(sheet);
+            String pictures = model == null ? "The picture is the character sheet to check."
+                    : job.back ? "Picture 1 is the character sheet. Picture 2 is the one to check: the same person from behind."
+                    : "Picture 1 is the sheet of the same person in another outfit: the face, the hair, the age and the build have to be the same, the clothes are others on purpose. "
+                    + "Picture 2 is the character sheet to check.";
+            try {
+                ComicAnswers.SheetCheck check = models.ask(Models.Job.CHECK_SHEET, ComicPrompts.checkSheet(templates, orElse(settings.sheetCheckPrompt, ComicPrompts.SHEET_CHECK),
+                        pictures, job.back ? ComicPrompts.back(sheet.character, sheet.outfit) : sheetOrder(sheet)),
+                        pictures(model == null ? List.of(checked) : List.of(model, checked)), ComicAnswers.SheetCheck.class);
+                judge(job.tries, asCheck(check, sheet.character.name.strip()), List.of(), settings.rounds);
+                if (job.tries.work == PanelWork.CHANGE && drawing.references(null) < 1) {
+                    job.tries.work = PanelWork.DRAW;
+                    job.tries.change = null;
+                }
+                store.update(data -> onOutfit(data, job.outfit, outfit -> {
+                    if (checked.equals(outfit.picture(job.back))) {
+                        job.show(outfit);
+                    }
+                }));
+            } catch (Exception e) {
+                if (stop.getAsBoolean()) {
+                    return;
+                }
+                MangaGeneratorLog.get().warn("Checking a sheet failed: {}", e.getMessage(), e);
+                store.update(data -> onOutfit(data, job.outfit, outfit -> outfit.state(job.back).error = message(e)));
+            }
+            progress.changed();
+        }
+    }
+
+    /** The answer as one about a panel. A hand too many is a mistake whatever the model makes of it. */
+    private static ComicAnswers.Check asCheck(ComicAnswers.SheetCheck check, String name) {
+        ComicAnswers.Check plain = withoutContradiction(new ComicAnswers.Check(List.of(), check.problems(), check.ok(), check.mistake(), check.fix()));
+        List<String> hands = new ArrayList<>();
+        for (ComicAnswers.Figure figure : check.figures() == null ? List.<ComicAnswers.Figure>of() : check.figures()) {
+            long count = figure == null || figure.hands() == null ? 0 : figure.hands().stream().filter(hand -> hand != null && !hand.isBlank()).count();
+            if (count > 2) {
+                hands.add(T.localized(HAS_TOO_MANY_HANDS).formatted(name, count));
+            }
+        }
+        return withPeople(plain, hands);
+    }
+
+    private static void onOutfit(ComicData data, String id, Consumer<ComicOutfit> change) {
+        Sheet sheet = sheet(data, id);
+        if (sheet != null) {
+            change.accept(sheet.outfit);
+        }
     }
 
     // --- the pages ---

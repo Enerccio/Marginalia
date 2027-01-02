@@ -71,6 +71,7 @@ public class MangaSectionCard extends VerticalLayout {
 
     private IntegerField contextStart;
     private IntegerField contextEnd;
+    private IntegerField pageCount;
     private IntegerField startPart;
     private IntegerField endPart;
     private MenuBar overrides;
@@ -188,10 +189,25 @@ public class MangaSectionCard extends VerticalLayout {
         endPart = rangeField(T.localized(TO_PART), section.getEndPart(), section::setEndPart);
         contextStart = rangeField(T.localized(CONTEXT_FROM_PART), section.getContextStart(), section::setContextStart);
         contextEnd = rangeField(T.localized(TO_PART), section.getContextEnd(), section::setContextEnd);
-        HorizontalLayout ranges = new HorizontalLayout(startPart, endPart, contextStart, contextEnd);
+        pageCount = MangaDialog.pageCountField(T.localized(PAGES), "");
+        pageCount.setWidth("11em");
+        pageCount.setValue(MangaDialog.orEmpty(section.getPageCount()));
+        pageCount.addValueChangeListener(e -> {
+            if (e.getValue() == null || e.getValue() > 0) {
+                section.setPageCount(e.getValue() == null ? 0 : e.getValue());
+                onChange.run();
+            }
+        });
+        refreshPageCount();
+        HorizontalLayout ranges = new HorizontalLayout(startPart, endPart, contextStart, contextEnd, pageCount);
         ranges.setWidthFull();
         ranges.setWrap(true);
         return ranges;
+    }
+
+    /** Shows what an empty field stands for: the number of the manga, else one from the length of the parts. */
+    public void refreshPageCount() {
+        pageCount.setPlaceholder(manga.getPageCount() > 0 ? String.valueOf(manga.getPageCount()) : T.localized(AUTOMATIC));
     }
 
     private IntegerField rangeField(String label, int value, Consumer<Integer> setter) {
@@ -320,7 +336,7 @@ public class MangaSectionCard extends VerticalLayout {
         requestButton.setEnabled(!busy && !editing);
 
         boolean free = !busy && !editing && !frozen;
-        for (IntegerField field : new IntegerField[]{startPart, endPart, contextStart, contextEnd}) {
+        for (IntegerField field : new IntegerField[]{startPart, endPart, contextStart, contextEnd, pageCount}) {
             field.setEnabled(free);
         }
         overrides.setEnabled(free);

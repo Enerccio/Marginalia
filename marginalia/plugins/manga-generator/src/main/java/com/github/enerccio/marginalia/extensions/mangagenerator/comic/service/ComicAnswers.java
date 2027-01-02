@@ -84,6 +84,22 @@ public final class ComicAnswers {
                         @LLMField(description = "One instruction to the image editor, what to change; empty when it is good") String fix) {
     }
 
+    @JsonPropertyOrder({"view", "look", "hands"})
+    @LLMSchema(description = "A figure on the sheet")
+    public record Figure(@LLMField(description = "From which side it is seen: front, side or back, and whether it is seen from head to feet") String view,
+                         @LLMField(description = "The hair, the face, the clothes and the shoes with their colours, as they are drawn") String look,
+                         @LLMField(description = "Every hand of this figure that is visible, one entry each; follow each arm and list also a third hand") List<String> hands) {
+    }
+
+    @JsonPropertyOrder({"figures", "problems", "ok", "mistake", "fix"})
+    @LLMSchema(description = "What the check of a character sheet found")
+    public record SheetCheck(@LLMField(description = "Every figure of the checked picture, from left to right") List<Figure> figures,
+                             @LLMField(description = "Only real mistakes, one short sentence each; empty when there is none") List<String> problems,
+                             @LLMField(description = "Whether the sheet can be used") boolean ok,
+                             @LLMField(description = "NONE, DETAIL (a thing, a colour, an accessory) or POSE (the figures, the views, limbs, another person, other clothes)") Mistake mistake,
+                             @LLMField(description = "One instruction to the image editor, what to change; empty when it is good") String fix) {
+    }
+
     @LLMSchema(description = "Where the texts go")
     public record Bubbles(@LLMField(description = "One for every text, in their order") List<Bubble> bubbles) {
     }

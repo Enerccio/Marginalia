@@ -20,6 +20,7 @@ public class DefaultsIT extends Defaults {
             4. Usa la sezione %3$s fornita come fonte del lore di sfondo.
             5. Adatta ogni evento.
             6. Mantieni gli eventi in ordine cronologico, proprio come nel %1$s.
+            7. Punta a circa {{pageCount}} pagine per queste parti, di più o di meno dove la storia lo richiede.
 
             ### Linee guida di adattamento
             1. Narrazione visiva: traduci i pensieri interiori e le descrizioni narrative in azioni visibili, scelte di inquadratura o elementi simbolici dello sfondo.

@@ -2,8 +2,6 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.comic.ui;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
-import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
-import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicRunner;
@@ -13,7 +11,6 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.combobox.MultiSelectComboBox;
-import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -464,31 +461,13 @@ class PanelCard extends HorizontalLayout {
     }
 
     private void askForChange() {
-        Dialog dialog = new Dialog();
-        dialog.setHeaderTitle(T.localized(CORRECT));
-        dialog.setWidth("40em");
-        dialog.setMaxWidth("96vw");
-        TextArea what = new TextArea(T.localized(WHAT_TO_CHANGE));
-        what.setWidthFull();
-        what.setMinHeight("8em");
-        what.setHelperText(T.localized(WHAT_TO_CHANGE_HELP));
-        Button send = new Button(T.localized(CORRECT), e -> {
-            if (what.getValue().isBlank()) {
-                return;
-            }
-            dialog.close();
+        new ChangeDialog(WHAT_TO_CHANGE_HELP, what -> {
             window.changePanel(id, p -> {
                 p.redraw(ComicRunner.newSeed());
                 p.work = PanelWork.CHANGE;
-                p.change = what.getValue().strip();
+                p.change = what;
             });
             window.drawOpenPage();
-        });
-        send.setThemeName("primary");
-        dialog.add(what);
-        dialog.getFooter().add(new Button(T.localized(CANCEL), e -> dialog.close()), send);
-        DialogFocus.onOpen(dialog, what);
-        DialogShortcuts.submitWith(send, what);
-        dialog.open();
+        }).open();
     }
 }

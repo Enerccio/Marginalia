@@ -20,6 +20,8 @@ public class MangaSettings {
     private String defaultTagsPromptOverride;
     private String defaultAdditionalRules;
     private int defaultTokenBudget = DEFAULT_TOKEN_BUDGET;
+    /** 0: from the length of the parts. */
+    private int defaultPageCount;
     private int defaultSplitCount = DEFAULT_SPLIT_COUNT;
     private int defaultContextLeft = DEFAULT_CONTEXT;
     private int defaultContextRight = DEFAULT_CONTEXT;
@@ -70,6 +72,14 @@ public class MangaSettings {
 
     public void setDefaultTokenBudget(int defaultTokenBudget) {
         this.defaultTokenBudget = defaultTokenBudget;
+    }
+
+    public int getDefaultPageCount() {
+        return defaultPageCount;
+    }
+
+    public void setDefaultPageCount(int defaultPageCount) {
+        this.defaultPageCount = defaultPageCount;
     }
 
     public int getDefaultSplitCount() {

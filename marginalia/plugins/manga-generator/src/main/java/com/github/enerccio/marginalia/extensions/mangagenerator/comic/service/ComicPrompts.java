@@ -84,6 +84,14 @@ public final class ComicPrompts {
 
             The comic is drawn in black and white on purpose: a colour that is named in the order or with a sheet is a shade of grey in the picture. Missing or other colours are no mistakes; colour in the picture is one, a DETAIL.""";
 
+    /** {@code {{pictures}}} and {@code {{order}}} are filled in. */
+    public static final String SHEET_CHECK = """
+            You check the character sheets of a comic before the panels are drawn after them: a mistake on a sheet gets into every panel. {{pictures}}
+            The checked picture was ordered like this: "{{order}}"
+            First list from left to right every figure that is drawn in it: from which side it is seen, the hair, the face, the clothes and the shoes with their colours, and its hands one by one. Judge by what is drawn, not by what was ordered.
+            Then compare the figures with the order and with each other: the views that were ordered are there, each figure whole, from the hair to the shoes (one more view of the same person is no mistake); on all of them the same person with the same face, hair, age and build and the same clothes, shoes and accessories in the same colours; everything the description names is there and has its colour; the limbs and the hands are right; the background is plain, and there is no text. The drawing style, a colour that is somewhat lighter or darker, folds, and what the order leaves open are not mistakes, and neither is what is out of sight from that side. When the order asks for black and white, a colour that is named is a shade of grey, and missing colours are no mistake; colour in the picture is one, a DETAIL.
+            If it is not good: name only real mistakes, say whether it is a DETAIL (a thing, a colour or an accessory that can be corrected in the picture) or a POSE (a view that is missing, a figure that is cut off, limbs, another person, completely different clothes; also when only one of several mistakes is of this kind), and write one instruction to the image editor, what to change in this picture and on which of the figures.""";
+
     /** Whether the prompt explains {@link ComicAnswers.Bodies}: the model does not see the form of its answer, without an explanation its choice means nothing. */
     public static boolean asksForBodies(String planPrompt) {
         return planPrompt.contains(ComicAnswers.Bodies.BOTH_HANDS.name());
@@ -249,6 +257,18 @@ public final class ComicPrompts {
 
     public static String sheet(PromptTemplates templates, String prompt, ComicCharacter character, ComicOutfit outfit) {
         return templates.render(PromptTemplates.uses(prompt, "look") ? prompt : prompt.strip() + " {{look}}", new PromptData.Sheet().with("look", character.lookIn(outfit)));
+    }
+
+    /** @param pictures what each of the pictures shows, the checked one is the last */
+    public static String checkSheet(PromptTemplates templates, String prompt, String pictures, String order) {
+        return templates.render(prompt, new PromptData.SheetCheck().with("pictures", pictures).with("order", order));
+    }
+
+    /** @param where the marked part, see {@link com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.MarkedPart#where}; empty for all of it */
+    public static String changeSheet(boolean back, String where, String what) {
+        return "Edit image 1, " + (back ? "a picture of a person from behind" : "a character reference sheet that shows one person from several sides")
+                + ". Keep the same picture, person, views, poses, clothes, colours, background and drawing style. Change only this: " + where
+                + what.replaceAll("[\\[\\]]", "").strip();
     }
 
     /** The prompts that can't be changed. Replaces the placeholders once: what a value has in double braces stays as it is. */

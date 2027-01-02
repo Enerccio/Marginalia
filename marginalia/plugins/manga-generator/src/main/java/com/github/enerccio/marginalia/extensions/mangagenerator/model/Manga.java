@@ -20,6 +20,8 @@ public class Manga {
 
     /** The size of the script the model is asked for, in tokens. */
     private int tokenBudget = MangaSettings.DEFAULT_TOKEN_BUDGET;
+    /** How many pages a section should have, 0 to take it from the length of its parts. */
+    private int pageCount;
     /** How many story parts a new section adapts. */
     private int splitCount = MangaSettings.DEFAULT_SPLIT_COUNT;
     /** How many parts before and after the adapted ones a new section gets as the context. */
@@ -47,6 +49,7 @@ public class Manga {
         this.tagsPromptOverride = defaults.getDefaultTagsPromptOverride();
         this.additionalRules = defaults.getDefaultAdditionalRules();
         this.tokenBudget = defaults.getDefaultTokenBudget();
+        this.pageCount = defaults.getDefaultPageCount();
         this.splitCount = defaults.getDefaultSplitCount();
         this.contextLeft = defaults.getDefaultContextLeft();
         this.contextRight = defaults.getDefaultContextRight();
@@ -110,6 +113,14 @@ public class Manga {
 
     public void setTokenBudget(int tokenBudget) {
         this.tokenBudget = tokenBudget;
+    }
+
+    public int getPageCount() {
+        return pageCount;
+    }
+
+    public void setPageCount(int pageCount) {
+        this.pageCount = pageCount;
     }
 
     public int getSplitCount() {

@@ -50,7 +50,8 @@ public abstract class PromptData extends StoryTemplateData {
     /** The prompts of the script and of the tags. */
     public static class Script extends PromptData {
         public Script() {
-            super("tokenBudget", THE_TOKEN_BUDGET_OF_THE_MANGA, "additionalRules", THE_ADDITIONAL_RULES_OF_THE_MANGA);
+            super("tokenBudget", THE_TOKEN_BUDGET_OF_THE_MANGA, "pageCount", HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE,
+                    "additionalRules", THE_ADDITIONAL_RULES_OF_THE_MANGA);
         }
     }
 
@@ -83,6 +84,12 @@ public abstract class PromptData extends StoryTemplateData {
     public static class Check extends PromptData {
         public Check() {
             super("pictures", WHAT_THE_PICTURES_SHOW, "order", THE_ORDER_OF_THE_PANEL);
+        }
+    }
+
+    public static class SheetCheck extends PromptData {
+        public SheetCheck() {
+            super("pictures", WHAT_THE_PICTURES_SHOW, "order", WHAT_THE_SHEET_IS_TO_SHOW);
         }
     }
 }

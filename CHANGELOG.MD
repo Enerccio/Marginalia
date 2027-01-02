@@ -29,8 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the export has a **video with subtitles**, shown by the player or drawn into the picture. Extensions can call the translator's `lineLanguages` and
   `translateLines`.
 - **Manga Generator**: **Draw pages** turns the scripts into finished pages. The model plans the panels, the backends of the **Image
-  Generator** draw character sheets and then the panels after them, a model that reads images checks each one, and a panel with a mistake is
-  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. A character can have several **outfits** in an order you can change, as have the characters, chosen for every panel by the model or by you. **Find characters** lists who and which outfits are missing, also clothes a scene needs but nobody mentions, and its prompt can be changed. **Drawing profiles** (colour manga, black and white manga, western comic, your own) hold the style, the prompts and the LoRAs, in the Extension Settings too, and a book chooses one. Every panel can be accepted, corrected (all of it, or only a part you mark with a brush) and
+  Generator** draw character sheets and then the panels after them, a model that reads images checks each sheet and each panel, and one with a mistake is
+  corrected or drawn again; frames, speech bubbles and the layout are drawn by the application. A character can have several **outfits** in an order you can change, as have the characters, chosen for every panel by the model or by you. **Find characters** lists who and which outfits are missing, also clothes a scene needs but nobody mentions, and its prompt can be changed. **Drawing profiles** (colour manga, black and white manga, western comic, your own) hold the style, the prompts and the LoRAs, in the Extension Settings too, and a book chooses one. Every sheet and panel can be accepted, corrected (all of it, or only a part you mark with a brush) and
   drawn again, its characters can be placed as **stick figures** (by you, or by the model where words are not enough), three and more characters are drawn at once or one after the other into the picture, a LoRA can be chosen for the sheets and for the panels, each panel can use another image model, an outfit can have a back view for panels that show the character from behind, bubbles are dragged, and the pages are downloaded as PNG. Characters, outfits, sheets and places are kept with the book. ComfyUI workflows for seven models come with it.
 - **Image Generator**: a ComfyUI workflow can take **reference pictures** (`{{image1}}` to `{{image9}}`) and say what its model needs (the name of its pictures, its size), and a **gate** in front of a ComfyUI
   that shares its GPU is asked to start it before every image, and again when it lost its own connection. Other extensions draw with its backends: `imageBackends`, `imageLoras`, `startForImageLoras` and `drawImages`, also only a part of a picture (`mask`). A backend can be **duplicated**, to use another workflow on the same server, and a button starts a server that is not running to read its **LoRAs**.
@@ -56,10 +56,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   where it ends.
 
 - **Manga Generator**: the prompts of the script, the tags and the translation are templates with conditions and macros, in a field that lists their variables and marks mistakes. A name in double braces
-  that isn't known becomes *Error* instead of being sent as it is. Moving or renaming a manga and deleting a section leave the rest of the window as it is.
+  that isn't known becomes *Error* instead of being sent as it is. **Pages per section** and **Pages** of a section recommend a number of pages to the model (`{{pageCount}}`, in the built-in script prompt
+  too); empty takes it from the length of the parts and the token budget. Moving or renaming a manga and deleting a section leave the rest of the window as it is.
 
 ### Fixed
 
+- **An error message can be closed after a book or another window is opened over the page.** Its button did nothing then.
 - **The large windows of the Manga Generator and the Storyboard** open in the middle of the page instead of at its lower right.
 - **An extension that is updated or loaded while a book is open** has its items in the menus of the story at once; they were missing until the book was
   opened again.

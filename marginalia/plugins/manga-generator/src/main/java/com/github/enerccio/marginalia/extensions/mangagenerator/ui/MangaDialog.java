@@ -69,6 +69,7 @@ public class MangaDialog extends Dialog {
     private Button deleteMangaButton;
     private HorizontalLayout settingsBar;
     private IntegerField tokenBudget;
+    private IntegerField pageCount;
     private IntegerField splitCount;
     private IntegerField contextLeft;
     private IntegerField contextRight;
@@ -157,6 +158,15 @@ public class MangaDialog extends Dialog {
 
         tokenBudget = numberField(T.localized(TOKEN_BUDGET), 512, "9em", Manga::setTokenBudget);
         tokenBudget.setTooltipText(T.localized(HOW_LONG_A_SCRIPT));
+        pageCount = pageCountField(T.localized(PAGES_PER_SECTION), T.localized(AUTOMATIC));
+        pageCount.setWidth("9em");
+        pageCount.addValueChangeListener(e -> {
+            if (!binding && current() != null && (e.getValue() == null || e.getValue() > 0)) {
+                current().setPageCount(e.getValue() == null ? 0 : e.getValue());
+                cards.forEach(MangaSectionCard::refreshPageCount);
+                save();
+            }
+        });
         splitCount = numberField(T.localized(PARTS_PER_SECTION), 1, "9em", Manga::setSplitCount);
         splitCount.setTooltipText(T.localized(HOW_MANY_PARTS));
         contextLeft = numberField(T.localized(CONTEXT_BEFORE), 0, "9em", Manga::setContextLeft);
@@ -196,7 +206,7 @@ public class MangaDialog extends Dialog {
         modelPicker = new ModelProtocolPicker();
         initModelPicker();
 
-        settingsBar = new HorizontalLayout(modelPicker, tokenBudget, splitCount, contextLeft, contextRight, scriptPrompt, tagsPrompt, rules,
+        settingsBar = new HorizontalLayout(modelPicker, tokenBudget, pageCount, splitCount, contextLeft, contextRight, scriptPrompt, tagsPrompt, rules,
                 translation, pages, copyAllButton, addSectionButton, continuousWhat, continuousButton);
         settingsBar.setWidthFull();
         settingsBar.setWrap(true);
@@ -231,6 +241,21 @@ public class MangaDialog extends Dialog {
         button.setThemeName("tertiary icon small");
         button.setTooltipText(tooltip);
         return button;
+    }
+
+    /** A field for a recommended number of pages: empty for the one the placeholder names. */
+    static IntegerField pageCountField(String label, String placeholder) {
+        IntegerField field = new IntegerField(label);
+        field.setMin(1);
+        field.setStepButtonsVisible(true);
+        field.setClearButtonVisible(true);
+        field.setPlaceholder(placeholder);
+        field.setTooltipText(T.localized(RECOMMENDED_PAGES_HELP));
+        return field;
+    }
+
+    static Integer orEmpty(int pages) {
+        return pages > 0 ? pages : null;
     }
 
     private IntegerField numberField(String label, int min, String width, java.util.function.BiConsumer<Manga, Integer> setter) {
@@ -323,6 +348,7 @@ public class MangaDialog extends Dialog {
         binding = true;
         try {
             tokenBudget.setValue(manga.getTokenBudget());
+            pageCount.setValue(orEmpty(manga.getPageCount()));
             splitCount.setValue(manga.getSplitCount());
             contextLeft.setValue(manga.getContextLeft());
             contextRight.setValue(manga.getContextRight());

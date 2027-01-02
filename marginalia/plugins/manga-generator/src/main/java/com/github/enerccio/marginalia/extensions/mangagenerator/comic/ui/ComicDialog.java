@@ -327,6 +327,12 @@ public class ComicDialog extends Dialog {
         return own != null && own.mask();
     }
 
+    /** Whether a sheet can be corrected, and a part of it: that is done by the backend of the panels. */
+    boolean correctsSheets(boolean aPart) {
+        ImageBridge.Backend own = panelBackend();
+        return own != null && own.references() > 0 && (!aPart || own.mask());
+    }
+
     /** The backends that can draw a panel. */
     List<ImageBridge.Backend> backends() {
         return backends;

@@ -20,6 +20,39 @@ public class ComicOutfit {
     /** What only the back shows, in English for the image model: an emblem, a backpack. */
     public String backLook = "";
 
+    /** What is known about the two pictures. */
+    public SheetState sheetState = new SheetState();
+    public SheetState backState = new SheetState();
+
+    /** The sheet, or the back view. */
+    public String picture(boolean ofTheBack) {
+        return ofTheBack ? back : sheet;
+    }
+
+    public SheetState state(boolean ofTheBack) {
+        return ofTheBack ? backState : sheetState;
+    }
+
+    public void put(boolean ofTheBack, String uuid) {
+        if (ofTheBack) {
+            back = uuid;
+        } else {
+            sheet = uuid;
+        }
+    }
+
+    /** The author chose another picture, or none (null): nothing is known about it, and the one that was there can be brought back. */
+    public void replace(boolean ofTheBack, String uuid) {
+        SheetState state = new SheetState();
+        state.previous = picture(ofTheBack);
+        put(ofTheBack, uuid);
+        if (ofTheBack) {
+            backState = state;
+        } else {
+            sheetState = state;
+        }
+    }
+
     /** Whether there is something to say or to show about the back. */
     public boolean hasBack() {
         return back != null || !backLook.isBlank();

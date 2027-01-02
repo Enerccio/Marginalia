@@ -47,6 +47,7 @@ public class ProfilesEditor extends VerticalLayout {
     private final PromptField sheet = new PromptField(T.localized(SHEET_PROMPT), PromptData.Sheet.class, "14em");
     private final PromptField plan = new PromptField(T.localized(PLAN_PROMPT), PromptData.Plan.class, "14em");
     private final PromptField check = new PromptField(T.localized(CHECK_PROMPT), PromptData.Check.class, "14em");
+    private final PromptField sheetCheck = new PromptField(T.localized(SHEET_CHECK_PROMPT), PromptData.SheetCheck.class, "14em");
     private final LoraFields sheetLora;
     private final LoraFields panelLora;
 
@@ -88,7 +89,7 @@ public class ProfilesEditor extends VerticalLayout {
                 add(row);
             }
         }
-        add(style, cast, sheet, plan, check);
+        add(style, cast, sheet, sheetCheck, plan, check);
     }
 
     /** The editor for a page that does not show the backends; it has the LoRAs when the backends are chosen already. */
@@ -144,6 +145,7 @@ public class ProfilesEditor extends VerticalLayout {
         settings.sheetPrompt = edited.sheetPrompt;
         settings.planPrompt = edited.planPrompt;
         settings.checkPrompt = edited.checkPrompt;
+        settings.sheetCheckPrompt = edited.sheetCheckPrompt;
         settings.sheetLora = edited.sheetLora;
         settings.sheetLoraStrength = edited.sheetLoraStrength;
         settings.panelLora = edited.panelLora;
@@ -164,7 +166,7 @@ public class ProfilesEditor extends VerticalLayout {
 
     /** The fields that send the dialog with the keyboard. */
     Component[] fields() {
-        List<Component> fields = new ArrayList<>(List.of(name, style, cast, sheet, plan, check));
+        List<Component> fields = new ArrayList<>(List.of(name, style, cast, sheet, sheetCheck, plan, check));
         for (LoraFields lora : new LoraFields[]{sheetLora, panelLora}) {
             if (lora != null) {
                 fields.add(lora.strength);
@@ -222,6 +224,7 @@ public class ProfilesEditor extends VerticalLayout {
         fill(sheet, empty, own.sheetPrompt, edited.sheetPrompt, ComicPrompts.SHEET);
         fill(plan, empty, own.planPrompt, edited.planPrompt, ComicPrompts.PLAN);
         fill(check, empty, own.checkPrompt, edited.checkPrompt, ComicPrompts.CHECK);
+        fill(sheetCheck, empty, own.sheetCheckPrompt, edited.sheetCheckPrompt, ComicPrompts.SHEET_CHECK);
         if (sheetLora != null) {
             boolean has = own.sheetLora != null;
             sheetLora.choose(has ? emptyToNull(own.sheetLora) : edited.sheetLora, has ? own.sheetLoraStrength : edited.sheetLoraStrength);
@@ -240,6 +243,7 @@ public class ProfilesEditor extends VerticalLayout {
             edited.sheetPrompt = own(sheet, null, ComicPrompts.SHEET);
             edited.planPrompt = own(plan, null, ComicPrompts.PLAN);
             edited.checkPrompt = own(check, null, ComicPrompts.CHECK);
+            edited.sheetCheckPrompt = own(sheetCheck, null, ComicPrompts.SHEET_CHECK);
             if (isChosen(sheetLora)) {
                 edited.sheetLora = sheetLora.value();
                 edited.sheetLoraStrength = sheetLora.strength.getValue();
@@ -259,6 +263,7 @@ public class ProfilesEditor extends VerticalLayout {
         current.sheetPrompt = own(sheet, edited.sheetPrompt, ComicPrompts.SHEET);
         current.planPrompt = own(plan, edited.planPrompt, ComicPrompts.PLAN);
         current.checkPrompt = own(check, edited.checkPrompt, ComicPrompts.CHECK);
+        current.sheetCheckPrompt = own(sheetCheck, edited.sheetCheckPrompt, ComicPrompts.SHEET_CHECK);
         if (isChosen(sheetLora)) {
             double strength = sheetLora.strength.getValue();
             boolean same = Objects.equals(sheetLora.value(), edited.sheetLora) && strength == edited.sheetLoraStrength;

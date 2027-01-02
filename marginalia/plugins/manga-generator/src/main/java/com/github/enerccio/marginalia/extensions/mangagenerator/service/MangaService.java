@@ -273,7 +273,7 @@ public class MangaService {
 
         String userPrompt = compile(templates(manuscript, branch), StringUtils.defaultIfBlank(
                         StringUtils.defaultIfBlank(section.getPromptOverride(), manga.getPromptOverride()), T.defaults().prompt()),
-                manga, rules(manga, section, true));
+                manga, pageCount(manga, section, adapted(branch, section)), rules(manga, section, true));
         String boundary = boundaryRules(section);
         if (!boundary.isEmpty()) {
             userPrompt += "\n\n" + boundary;
@@ -300,7 +300,7 @@ public class MangaService {
 
         String userPrompt = compile(templates(manuscript, branch), StringUtils.defaultIfBlank(
                         StringUtils.defaultIfBlank(section.getTagsPromptOverride(), manga.getTagsPromptOverride()), T.defaults().tagsPrompt()),
-                manga, rules(manga, section, false));
+                manga, pageCount(manga, section, adapted(branch, section)), rules(manga, section, false));
         String after = block(Defaults.MANUSCRIPT, source) + "\n\n" + block(Defaults.SCRIPT, section.getScript().strip());
         return assemble(MangaPass.TAGS, manuscript, branch, settings, source, after, userPrompt);
     }
@@ -433,8 +433,42 @@ public class MangaService {
         return rules;
     }
 
-    static String compile(PromptTemplates templates, String prompt, Manga manga, String rules) {
-        return templates.render(prompt, new PromptData.Script().with("tokenBudget", String.valueOf(manga.getTokenBudget())).with("additionalRules", rules));
+    static String compile(PromptTemplates templates, String prompt, Manga manga, int pages, String rules) {
+        return templates.render(prompt, new PromptData.Script().with("tokenBudget", String.valueOf(manga.getTokenBudget()))
+                .with("pageCount", String.valueOf(pages)).with("additionalRules", rules));
+    }
+
+    private String adapted(List<ChatMessage> branch, MangaSection section) {
+        return partsText(branch, section.getStartPart(), section.getEndPart(), partTexts::forModel);
+    }
+
+    /** How much of a story fits on a page, in letters, and the tokens the script of a page takes. */
+    private static final int LETTERS_PER_PAGE = 800;
+    private static final int TOKENS_PER_PAGE = 300;
+    /** A Chinese, Japanese or Korean character says about as much as this many letters. */
+    private static final double LETTERS_PER_IDEOGRAPH = 2.5;
+
+    /**
+     * The recommended number of pages of a section: its own, else that of the manga, else as many as its parts fill and the token budget has
+     * room for.
+     *
+     * @param text the parts the section adapts
+     */
+    static int pageCount(Manga manga, MangaSection section, String text) {
+        if (section.getPageCount() > 0) {
+            return section.getPageCount();
+        }
+        if (manga.getPageCount() > 0) {
+            return manga.getPageCount();
+        }
+        double letters = text.codePoints().mapToDouble(c -> Character.isIdeographic(c) || isSyllable(c) ? LETTERS_PER_IDEOGRAPH : 1).sum();
+        long pages = Math.min(Math.round(letters / LETTERS_PER_PAGE), manga.getTokenBudget() / TOKENS_PER_PAGE);
+        return (int) Math.max(1, pages);
+    }
+
+    private static boolean isSyllable(int c) {
+        Character.UnicodeScript script = Character.UnicodeScript.of(c);
+        return script == Character.UnicodeScript.HIRAGANA || script == Character.UnicodeScript.KATAKANA || script == Character.UnicodeScript.HANGUL;
     }
 
     /** Renders the prompts for the book: the macros know its last part. */

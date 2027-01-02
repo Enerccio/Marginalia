@@ -37,21 +37,21 @@ class MangaServiceTest {
         Manga manga = new Manga();
         manga.setTokenBudget(2000);
 
-        String text = MangaService.compile(TEMPLATES, "Use {{tokenBudget}} tokens.\n{{ additionalRules }}{{#if other}} x{{/if}}", manga, "No SFX");
+        String text = MangaService.compile(TEMPLATES, "Use {{tokenBudget}} tokens.\n{{ additionalRules }}{{#if other}} x{{/if}} {{pageCount}} pages", manga, 9, "No SFX");
 
-        assertEquals("Use 2000 tokens.\nNo SFX", text);
+        assertEquals("Use 2000 tokens.\nNo SFX 9 pages", text);
     }
 
     @Test
     void compileKeepsDollarsAndBackslashesOfTheRules() {
-        String text = MangaService.compile(TEMPLATES, "{{additionalRules}}", new Manga(), "costs $5 \\ more");
+        String text = MangaService.compile(TEMPLATES, "{{additionalRules}}", new Manga(), 1, "costs $5 \\ more");
 
         assertEquals("costs $5 \\ more", text);
     }
 
     @Test
     void aPromptThatIsNoTemplateIsNamedAsTheReason() {
-        assertTrue(assertThrows(IllegalStateException.class, () -> MangaService.compile(TEMPLATES, "{{#if additionalRules}}", new Manga(), "")).getMessage()
+        assertTrue(assertThrows(IllegalStateException.class, () -> MangaService.compile(TEMPLATES, "{{#if additionalRules}}", new Manga(), 1, "")).getMessage()
                 .startsWith("The prompt is not a valid template"));
     }
 
@@ -59,8 +59,8 @@ class MangaServiceTest {
     void builtInPromptsHaveNoPlaceholderLeftAfterCompile() {
         Manga manga = new Manga();
 
-        assertFalse(MangaService.compile(TEMPLATES, new Defaults().prompt(), manga, "").contains("{{"));
-        assertFalse(MangaService.compile(TEMPLATES, new Defaults().tagsPrompt(), manga, "").contains("{{"));
+        assertFalse(MangaService.compile(TEMPLATES, new Defaults().prompt(), manga, 1, "").contains("{{"));
+        assertFalse(MangaService.compile(TEMPLATES, new Defaults().tagsPrompt(), manga, 1, "").contains("{{"));
         assertFalse(new Defaults().prompt().contains("====="), "the blocks are added by the service, not the prompt");
     }
 
@@ -108,10 +108,27 @@ class MangaServiceTest {
     }
 
     @Test
+    void thePagesAreOfTheSectionThenOfTheMangaThenOfTheLength() {
+        Manga manga = new Manga();
+        MangaSection section = new MangaSection();
+
+        assertEquals(1, MangaService.pageCount(manga, section, ""));
+        assertEquals(5, MangaService.pageCount(manga, section, "a".repeat(4000)));
+        assertEquals(5, MangaService.pageCount(manga, section, "漫".repeat(1600)), "an ideograph says more than a letter");
+        assertEquals(manga.getTokenBudget() / 300, MangaService.pageCount(manga, section, "a".repeat(100_000)), "no more than the budget has room for");
+
+        manga.setPageCount(20);
+        assertEquals(20, MangaService.pageCount(manga, section, "a"));
+        section.setPageCount(3);
+        assertEquals(3, MangaService.pageCount(manga, section, "a"));
+    }
+
+    @Test
     void aNewMangaStartsWithTheDefaultsOfTheUser() {
         MangaSettings settings = new MangaSettings();
         settings.setDefaultTokenBudget(1234);
         settings.setDefaultSplitCount(7);
+        settings.setDefaultPageCount(11);
         settings.setDefaultContextLeft(2);
         settings.setDefaultContextRight(0);
         settings.setDefaultAdditionalRules("rules");
@@ -121,6 +138,7 @@ class MangaServiceTest {
         assertEquals("Title", manga.getTitle());
         assertEquals(1234, manga.getTokenBudget());
         assertEquals(7, manga.getSplitCount());
+        assertEquals(11, manga.getPageCount());
         assertEquals(2, manga.getContextLeft());
         assertEquals(0, manga.getContextRight());
         assertEquals("rules", manga.getAdditionalRules());

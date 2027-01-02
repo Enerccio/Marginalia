@@ -20,6 +20,7 @@ public class DefaultsFR extends Defaults {
             4. Utilise la section %3$s fournie comme source du lore de fond.
             5. Adapte chaque événement.
             6. Garde les événements dans l'ordre chronologique, comme dans le %1$s.
+            7. Vise environ {{pageCount}} pages pour ces parties, plus ou moins selon les besoins de l'histoire.
 
             ### Consignes d'adaptation
             1. Narration visuelle : traduis les pensées intérieures et les descriptions narratives en actions visibles, en choix de cadrage ou en éléments symboliques d'arrière-plan.

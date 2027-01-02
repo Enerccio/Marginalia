@@ -3,7 +3,7 @@ package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
 
 /**
- * The built-in prompts. {@code {{tokenBudget}}} and {@code {{additionalRules}}} are replaced by the settings of the
+ * The built-in prompts. {@code {{tokenBudget}}}, {@code {{pageCount}}} and {@code {{additionalRules}}} are replaced by the settings of the
  * manga ({@code {{targetLanguage}}}, {@code {{translationScope}}} and {@code {{translationRules}}} in the translation prompt),
  * the rest of the text is sent as it is. The names of the blocks of the request are in the prompts, so a changed
  * prompt should keep them: they stay English in every language (a prompt the user wrote names them).
@@ -29,6 +29,7 @@ public class Defaults {
             4. Use provided %3$s section as a source of background lore.
             5. Adapt every event.
             6. Keep events in chronological order just like in %1$s.
+            7. Aim for about {{pageCount}} pages for these parts, more or fewer where the story needs it.
 
             ### Adaptation Guidelines
             1. Visual Storytelling: Translate internal thoughts or narrative descriptions into visual actions, framing choices, or symbolic background elements.

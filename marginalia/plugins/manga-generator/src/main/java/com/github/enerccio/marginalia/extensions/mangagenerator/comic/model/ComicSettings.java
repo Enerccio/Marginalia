@@ -49,6 +49,7 @@ public class ComicSettings {
     public String sheetPrompt;
     public String planPrompt;
     public String checkPrompt;
+    public String sheetCheckPrompt;
 
     /** Null while the user has only the built-in ones. */
     public List<ComicProfile> profiles;
@@ -71,6 +72,7 @@ public class ComicSettings {
             sheetPrompt = orElse(profile.sheetPrompt, sheetPrompt);
             planPrompt = orElse(profile.planPrompt, planPrompt);
             checkPrompt = orElse(profile.checkPrompt, checkPrompt);
+            sheetCheckPrompt = orElse(profile.sheetCheckPrompt, sheetCheckPrompt);
             if (profile.sheetLora != null) {
                 sheetLora = profile.sheetLora.isBlank() ? null : profile.sheetLora;
                 sheetLoraStrength = profile.sheetLoraStrength;

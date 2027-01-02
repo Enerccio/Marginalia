@@ -20,6 +20,7 @@ public class DefaultsDE extends Defaults {
             4. Verwende den gegebenen Abschnitt %3$s als Quelle der Hintergrund-Lore.
             5. Setze jedes Ereignis um.
             6. Halte die Ereignisse in chronologischer Reihenfolge, genau wie im %1$s.
+            7. Plane etwa {{pageCount}} Seiten für diese Abschnitte, mehr oder weniger, wo die Geschichte es braucht.
 
             ### Richtlinien für die Umsetzung
             1. Visuelles Erzählen: Übersetze innere Gedanken und erzählende Beschreibungen in sichtbare Handlungen, Bildausschnitte oder symbolische Hintergrundelemente.

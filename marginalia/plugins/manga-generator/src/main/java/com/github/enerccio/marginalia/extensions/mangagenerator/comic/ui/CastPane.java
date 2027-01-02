@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
@@ -226,11 +227,8 @@ class CastPane extends VerticalLayout {
 
         private final String character;
         private final String id;
-        private final Image picture = ComicDialog.picture(null, T.localized(CHARACTER_SHEET));
-        private final Image back = ComicDialog.picture(null, T.localized(BACK_VIEW));
-        private final Button draw;
-        private final Button drawBack;
-        private final Button removeBack;
+        private final SheetView sheet;
+        private final SheetView back;
         private final TextField name = new TextField(T.localized(OUTFIT));
         private final TextArea clothes = new TextArea(T.localized(CLOTHES));
         private final TextField onTheBack = new TextField(T.localized(ON_THE_BACK));
@@ -241,17 +239,9 @@ class CastPane extends VerticalLayout {
         OutfitRow(String character, String id) {
             this.character = character;
             this.id = id;
-            draw = new Button(T.localized(DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> drawSheets(List.of(id)));
-            draw.setThemeName("small");
-            drawBack = new Button(T.localized(DRAW_THE_BACK), Solid.PAINTBRUSH.create(), e -> CastPane.this.drawBack(id));
-            drawBack.setThemeName("small");
-            removeBack = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
-                editOutfit(id, each -> each.back = null);
-                window.refresh();
-            });
-            HorizontalLayout backButtons = new HorizontalLayout(drawBack, upload(UPLOAD_A_BACK, uuid -> editOutfit(id, each -> each.back = uuid)), removeBack);
-            backButtons.setWrap(true);
-            VerticalLayout left = new VerticalLayout(picture, new HorizontalLayout(draw, upload(UPLOAD_A_SHEET, uuid -> editOutfit(id, each -> each.sheet = uuid))), back, backButtons);
+            sheet = new SheetView(id, false);
+            back = new SheetView(id, true);
+            VerticalLayout left = new VerticalLayout(sheet, back);
             left.setPadding(false);
             left.setWidth("20em");
 
@@ -303,15 +293,14 @@ class CastPane extends VerticalLayout {
         }
 
         void setBusy(boolean busy) {
-            draw.setEnabled(!busy);
-            drawBack.setEnabled(!busy);
+            sheet.setBusy(busy);
+            back.setBusy(busy);
         }
 
         void show(ComicCharacter of, ComicOutfit outfit) {
             boolean usual = outfit == of.usual();
-            ComicDialog.show(picture, outfit.sheet);
-            ComicDialog.show(back, outfit.back);
-            removeBack.setVisible(outfit.back != null);
+            sheet.show(outfit);
+            back.show(outfit);
             Parts.show(name, outfit.name);
             name.setPlaceholder(T.localized(usual ? USUAL_OUTFIT : OUTFIT_EXAMPLE));
             Parts.show(clothes, outfit.clothes);
@@ -321,6 +310,120 @@ class CastPane extends VerticalLayout {
             down.setVisible(of.outfits.size() > 1);
             down.setEnabled(outfit != of.outfits.getLast());
             remove.setVisible(!usual);
+        }
+    }
+
+    /** The sheet of an outfit, or its back view, with what the check said and what can be done with it. */
+    private class SheetView extends VerticalLayout {
+
+        private final String id;
+        private final boolean ofTheBack;
+        private final Image picture;
+        private final Span state = new Span();
+        private final Span problems = new Span();
+        private final Button accept;
+        private final Button draw;
+        private final Button correct;
+        private final Button part;
+        private final Button check;
+        private final Button previous;
+        private final Button remove;
+
+        SheetView(String id, boolean ofTheBack) {
+            this.id = id;
+            this.ofTheBack = ofTheBack;
+            String label = T.localized(ofTheBack ? BACK_VIEW : CHARACTER_SHEET);
+            picture = ComicDialog.picture(null, label);
+            problems.addClassName(MangaStyles.MARK);
+            accept = new Button(T.localized(ACCEPT), Solid.CHECK.create(), e -> {
+                editOutfit(id, outfit -> {
+                    SheetState known = outfit.state(ofTheBack);
+                    known.good = true;
+                    known.problems = new ArrayList<>();
+                    known.error = null;
+                });
+                refresh();
+            });
+            draw = new Button(T.localized(ofTheBack ? DRAW_THE_BACK : DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> {
+                if (ofTheBack) {
+                    drawBack(id);
+                } else {
+                    drawSheets(List.of(id));
+                }
+            });
+            correct = new Button(T.localized(CORRECT), Solid.WAND_MAGIC_SPARKLES.create(), e -> new ChangeDialog(WHAT_TO_CHANGE_IN_A_SHEET, what -> correct(what, null)).open());
+            correct.setTooltipText(T.localized(CORRECT_HELP));
+            part = new Button(T.localized(CORRECT_A_PART), Solid.PAINTBRUSH.create(), e -> {
+                String marked = stored();
+                if (marked != null) {
+                    new PartDialog(marked, label, (mask, what) -> {
+                        // the marks are for the picture they were painted on
+                        if (marked.equals(stored())) {
+                            correct(what, mask);
+                        }
+                    }).open();
+                }
+            });
+            part.setTooltipText(T.localized(CORRECT_A_PART_HELP));
+            check = new Button(T.localized(CHECK_AGAIN), Solid.MAGNIFYING_GLASS.create(), e -> window.start((runner, _) -> runner.checkSheet(id, ofTheBack), false));
+            check.setTooltipText(T.localized(CHECK_A_SHEET_HELP));
+            previous = new Button(T.localized(PREVIOUS_PICTURE), Solid.ROTATE_LEFT.create(), e -> {
+                editOutfit(id, outfit -> {
+                    if (outfit.state(ofTheBack).previous != null) {
+                        outfit.replace(ofTheBack, outfit.state(ofTheBack).previous);
+                    }
+                });
+                window.refresh();
+            });
+            remove = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
+                editOutfit(id, outfit -> outfit.replace(true, null));
+                window.refresh();
+            });
+            for (Button button : new Button[]{accept, draw, correct, part, check, previous}) {
+                button.setThemeName("small");
+            }
+            HorizontalLayout buttons = new HorizontalLayout(accept, draw, correct, part, check, previous,
+                    upload(ofTheBack ? UPLOAD_A_BACK : UPLOAD_A_SHEET, uuid -> editOutfit(id, outfit -> outfit.replace(ofTheBack, uuid))), remove);
+            buttons.setWrap(true);
+            add(picture, state, problems, buttons);
+            setPadding(false);
+        }
+
+        /** The picture as it is stored now, null when there is none. */
+        private String stored() {
+            return window.data().characters.stream().flatMap(character -> character.outfits.stream()).filter(outfit -> outfit.id.equals(id))
+                    .map(outfit -> outfit.picture(ofTheBack)).filter(Objects::nonNull).findFirst().orElse(null);
+        }
+
+        private void correct(String what, byte[] mask) {
+            window.start((runner, _) -> runner.correctSheet(id, ofTheBack, what, mask), false);
+        }
+
+        void setBusy(boolean busy) {
+            for (Button button : new Button[]{accept, draw, correct, part, check, previous, remove}) {
+                button.setEnabled(!busy);
+            }
+        }
+
+        void show(ComicOutfit outfit) {
+            boolean drawn = outfit.picture(ofTheBack) != null;
+            SheetState known = outfit.state(ofTheBack);
+            ComicDialog.show(picture, outfit.picture(ofTheBack));
+            state.setText(T.localized(known.good ? known.problems.isEmpty() ? STATE_GOOD : STATE_GOOD_WITH_NOTES : known.problems.isEmpty() ? STATE_UNCHECKED : STATE_BAD));
+            state.setClassName(MangaStyles.GOOD, known.good);
+            state.setVisible(drawn);
+            List<String> lines = new ArrayList<>(known.problems);
+            if (known.error != null) {
+                lines.add(known.error);
+            }
+            problems.setText(String.join("\n", lines));
+            problems.setVisible(drawn && !lines.isEmpty());
+            accept.setVisible(drawn && !known.good);
+            correct.setVisible(drawn && window.correctsSheets(false));
+            part.setVisible(drawn && window.correctsSheets(true));
+            check.setVisible(drawn);
+            previous.setVisible(known.previous != null);
+            remove.setVisible(ofTheBack && drawn);
         }
     }
 

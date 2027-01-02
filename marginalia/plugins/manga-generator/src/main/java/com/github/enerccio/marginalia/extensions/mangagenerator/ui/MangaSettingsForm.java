@@ -35,6 +35,7 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
 
     private TextArea initialQuery;
     private IntegerField tokenBudget;
+    private IntegerField pageCount;
     private IntegerField splitCount;
     private IntegerField contextLeft;
     private IntegerField contextRight;
@@ -62,10 +63,11 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         initialQuery = area(T.localized(TEXT_BEFORE_EVERY_REQUEST),
                 T.localized(PUT_INTO_THE_SYSTEM_MESSAGE), "8em");
         tokenBudget = number(T.localized(TOKEN_BUDGET), 512);
+        pageCount = MangaDialog.pageCountField(T.localized(PAGES_PER_SECTION), T.localized(AUTOMATIC));
         splitCount = number(T.localized(PARTS_PER_SECTION), 1);
         contextLeft = number(T.localized(CONTEXT_PARTS_BEFORE), 0);
         contextRight = number(T.localized(CONTEXT_PARTS_AFTER), 0);
-        HorizontalLayout numbers = new HorizontalLayout(tokenBudget, splitCount, contextLeft, contextRight);
+        HorizontalLayout numbers = new HorizontalLayout(tokenBudget, pageCount, splitCount, contextLeft, contextRight);
         numbers.setWidthFull();
         numbers.setWrap(true);
 
@@ -113,6 +115,7 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         MangaSettings settings = service.getSettings();
         initialQuery.setValue(settings.getInitialQuery());
         tokenBudget.setValue(settings.getDefaultTokenBudget());
+        pageCount.setValue(MangaDialog.orEmpty(settings.getDefaultPageCount()));
         splitCount.setValue(settings.getDefaultSplitCount());
         contextLeft.setValue(settings.getDefaultContextLeft());
         contextRight.setValue(settings.getDefaultContextRight());
@@ -145,6 +148,7 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         MangaSettings settings = service.getSettings();
         settings.setInitialQuery(initialQuery.getValue());
         settings.setDefaultTokenBudget(valueOr(tokenBudget, MangaSettings.DEFAULT_TOKEN_BUDGET));
+        settings.setDefaultPageCount(valueOr(pageCount, 0));
         settings.setDefaultSplitCount(valueOr(splitCount, MangaSettings.DEFAULT_SPLIT_COUNT));
         settings.setDefaultContextLeft(valueOr(contextLeft, MangaSettings.DEFAULT_CONTEXT));
         settings.setDefaultContextRight(valueOr(contextRight, MangaSettings.DEFAULT_CONTEXT));

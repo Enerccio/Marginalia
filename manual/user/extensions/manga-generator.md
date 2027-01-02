@@ -27,6 +27,7 @@ Below the tabs are the settings of the open manga:
 |---|---|
 | Model and protocol | What the requests go to. The book's own by default; the last choice is remembered. |
 | Token budget | How long a script the model is asked for (`{{tokenBudget}}` in the prompt). |
+| Pages per section | How many pages the model is recommended to make of a section (`{{pageCount}}` in the prompt). Empty is *Automatic*: as many as the parts of the section fill, no more than the token budget has room for. |
 | Parts per section | How many parts of the story a new section adapts. |
 | Context before / after | How many more parts before and after those a new section gives the model as the background. |
 | Script prompt, Tags prompt | Replace the built-in prompts of this manga. **Reset to default** brings the built-in text back. |
@@ -37,8 +38,8 @@ Below the tabs are the settings of the open manga:
 
 ## Settings
 
-*Settings → Extension Settings → Manga Generator Settings* holds what a **new** manga starts with: the token budget, parts per
-section, the context before and after, the script prompt, the tags prompt and the additional rules, the translation settings
+*Settings → Extension Settings → Manga Generator Settings* holds what a **new** manga starts with: the token budget, the pages and parts
+per section, the context before and after, the script prompt, the tags prompt and the additional rules, the translation settings
 (target language, what to translate, translation requirements, *Auto-translate* and the translation prompt) - and a text put before every
 request, for instructions that hold for all of your mangas. A prompt left empty, or unchanged, is the built-in one. A manga you made
 already keeps its own settings. It also holds the [drawing profiles](#drawing-profiles). The panel is saved with the **Save** button of the *Settings* page.
@@ -58,6 +59,8 @@ Parts are numbered from 1 like in the outline. A section shows:
 - **Context from part / to part** - the parts the model reads; the ones outside the adapted range are only the background
   (earlier events, or what comes next), and the model is told not to adapt them. Change any of the four numbers whenever
   you want a different slice.
+- **Pages** - the recommended number of pages of this section; empty takes the one of the manga. The next script you generate
+  uses it. It is a recommendation: the model may make a few more or fewer.
 
 Each section has three views, **Script**, **Tags** and **Translation**:
 
@@ -131,7 +134,7 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | The planning model | writes the order of every panel from the script, finds the characters, and places the bubbles when it reads images |
 | The image model of the sheets | draws the first **character sheet** of each character, from text |
 | The image model of the panels | draws every panel after the sheets of its characters and the panel before it at the same place, and the sheets of further outfits |
-| The checking model | compares each picture with the sheets and the order; it has to read images |
+| The checking model | compares each panel with the sheets and the order, and each sheet with the description of the character; it has to read images |
 | Marginalia | numbers the reference pictures, repeats the fixed descriptions, lays out the page, draws the frames, bubbles and letters |
 
 ### Setting it up
@@ -149,8 +152,8 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 |---|---|
 | Planning model | The model of the scripts when nothing is chosen. A protocol can be chosen for it too. |
 | Checking model | The planning model when nothing is chosen. A model that does not read images checks nothing. |
-| Check the panels | Turns the check off. |
-| Correction rounds | How often a panel with a mistake is made again before it is left to you. The best of the tries stays. A small mistake, such as the wrong shoes, is corrected once; what is left of it is a note, and the panel counts as good. |
+| Check the panels and the sheets | Turns the check off. |
+| Correction rounds | How often a panel, or a sheet, with a mistake is made again before it is left to you. The best of the tries stays. A small mistake, such as the wrong shoes, is corrected once; what is left of it is a note, and the picture counts as good. |
 | Finish a panel before the next one of its place | A panel is checked and corrected before the next one is drawn after it. Mistakes are not handed on, but the language model and the image model take turns more often, which is slow when they share a GPU. |
 | Stick figures where they are needed | The planning model places the characters where words are not enough; see [Poses](#poses). |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
@@ -171,7 +174,7 @@ The texts of a profile:
 |---|---|
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
 | LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
-| Prompts | Find characters, the sheets, the planning and the check. They are [templates](#prompts-are-templates). A text of the Default left empty, or unchanged, is the built-in one. |
+| Prompts | Find characters, the sheets and their check, the planning and the check of the panels. They are [templates](#prompts-are-templates). A text of the Default left empty, or unchanged, is the built-in one. |
 
 Draw the sheets again after you change the profile: the panels take the drawing style of the sheets, so colour sheets lead to colour panels.
 
@@ -252,6 +255,9 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
   one again, draw the others again too. An outfit without a sheet looks different in every panel, so you are asked before such a page is drawn.
   The panels are drawn after the first whole figure on the sheet, the front view. Name what only the other views show, such as a bag on the back, in the clothes. In a picture of your
   own, put the front view on the left, on a plain background.
+- **Sheets are checked** like the panels: the checking model compares a sheet with the description, and the sheet of a further outfit also with the
+  first one. A wrong detail is corrected in the picture, anything else is drawn again, and the best try stays. The sheets of the other outfits wait until
+  the first one is finished. See [Correcting a sheet](#correcting-a-sheet) for what you can do yourself.
 - **Draw the back** adds a view from behind to an outfit, for what the sheet does not show: an emblem on a jacket, a backpack, a braid. Write it into **On the back** first, in
   English. The image model of the panels draws the back after the sheet; you can also upload one. See [Characters from behind](#characters-from-behind).
 - The **Drawing profile** is the way the book is drawn, see [Drawing profiles](#drawing-profiles).
@@ -283,6 +289,22 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Poses | You place the characters as stick figures, and the panel is drawn after them. See [below](#poses). |
 | Check again | Asks the checking model once more. |
 | Previous picture | Goes back to the picture before. |
+
+#### Correcting a sheet
+
+A mistake on a sheet gets into every panel, so look at the sheets before you draw pages. Under each sheet and each back view is what the check said,
+and the buttons of the panels:
+
+| Button | What it does |
+|---|---|
+| Accept | The sheet is good, whatever the check said. |
+| Correct | Changes one thing in the sheet and keeps the rest. Say it for all the figures: *Make the shoes of both figures brown.* |
+| Correct a part | You paint over a part and say what is to be there; only that part is drawn again. See [below](#correcting-a-part). |
+| Check again | Asks the checking model. What it finds is corrected or drawn again, also in a sheet you uploaded. |
+| Previous picture | Goes back to the picture that was there before the last work, also to an uploaded one. |
+
+After *Correct* and *Correct a part* the check only says what it sees; nothing is made again by itself. Both are done by the image model of the panels,
+which has to take reference pictures. The panels that are there stay as they are; draw them again when they show the old sheet.
 
 #### Characters from behind
 

@@ -20,6 +20,7 @@ public class DefaultsES extends Defaults {
             4. Usa la sección %3$s proporcionada como fuente del lore de fondo.
             5. Adapta cada suceso.
             6. Mantén los sucesos en orden cronológico, igual que en el %1$s.
+            7. Apunta a unas {{pageCount}} páginas para estas partes, más o menos según lo que pida la historia.
 
             ### Pautas de adaptación
             1. Narración visual: convierte los pensamientos internos y las descripciones narrativas en acciones visibles, decisiones de encuadre o elementos simbólicos del fondo.

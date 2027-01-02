@@ -35,6 +35,11 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String DELETE_THE_MANGA = "Delete the manga";
     public static final String TOKEN_BUDGET = "Token budget";
     public static final String HOW_LONG_A_SCRIPT = "How long a script the model is asked for";
+    public static final String PAGES_PER_SECTION = "Pages per section";
+    public static final String PAGES = "Pages";
+    public static final String AUTOMATIC = "Automatic";
+    public static final String RECOMMENDED_PAGES_HELP = "How many pages the model is recommended to make; automatic takes it from the length of the parts and the token budget";
+    public static final String HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE = "The recommended number of pages of the section";
     public static final String PARTS_PER_SECTION = "Parts per section";
     public static final String HOW_MANY_PARTS = "How many parts of the story a new section adapts";
     public static final String CONTEXT_BEFORE = "Context before";
@@ -171,11 +176,18 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String PANELS_GOOD_AND_BAD = "Good panels: %d of %d, with problems: %d";
     public static final String THE_IMAGE_GENERATOR_IS_NEEDED = "Drawing needs the Image Generator extension with at least one image backend in its settings";
     public static final String CHOOSE_THE_IMAGE_BACKENDS = "Choose the image backends for the sheets and the panels in the drawing settings";
-    public static final String THE_MODEL_CANT_SEE_PICTURES = "%s does not read images, so the panels are not checked";
+    public static final String THE_MODEL_CANT_SEE_PICTURES = "%s does not read images, so the panels and the sheets are not checked";
     public static final String NO_SHEETS_FOR = "These characters have no sheet and would look different in every panel: %s. Draw anyway?";
     public static final String DRAWING_THE_SHEET = "Drawing the sheet of %s (%d of %d)";
     public static final String PLANNING_THE_PAGE = "Planning page %d of %d";
     public static final String DRAWING_A_PANEL = "Drawing panel %d of %s (%d to go)";
+    public static final String CHECKING_THE_SHEETS = "Checking the sheets (%d of %d)";
+    public static final String THE_CHECKING_MODEL_IS_BLIND = "The checking model does not read images. Choose another one in the drawing settings.";
+    public static final String CORRECTING_NEEDS_REFERENCES = "The image model of the panels takes no reference pictures, so it can't correct one.";
+    public static final String WHAT_TO_CHANGE_IN_A_SHEET = "One instruction in English, for example: Make the shoes of both figures brown.";
+    public static final String CHECK_A_SHEET_HELP = "The checking model compares the picture with the description. What is wrong is corrected or drawn again; the picture of now can be brought back.";
+    public static final String SHEET_CHECK_PROMPT = "Prompt of the check of the sheets";
+    public static final String WHAT_THE_SHEET_IS_TO_SHOW = "What the sheet was ordered to show, with the description of the character";
     public static final String CHECKING_THE_PANELS = "Checking the panels (%d of %d)";
     public static final String PLACING_THE_TEXTS = "Placing the bubbles (%d of %d)";
     public static final String WRITE_A_SCRIPT_FIRST = "Write a script first";
@@ -245,7 +257,7 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String CHECKING_MODEL_HELP = "Compares every picture with the character sheets and the order; it has to read images";
     public static final String THE_ONE_OF_THE_SCRIPTS = "The one of the scripts";
     public static final String THE_ONE_THAT_PLANS = "The one that plans";
-    public static final String CHECK_THE_PANELS = "Check the panels";
+    public static final String CHECK_THE_PANELS = "Check the panels and the sheets";
     public static final String CORRECTION_ROUNDS = "Correction rounds";
     public static final String CORRECTION_ROUNDS_HELP = "How often a panel with problems is corrected or drawn again before it is left to you";
     public static final String CHECK_BEFORE_THE_NEXT = "Finish a panel before the next one of its place";
@@ -454,6 +466,46 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(HOW_LONG_A_SCRIPT, "Wie langes Skript vom Modell verlangt wird");
         ko(HOW_LONG_A_SCRIPT, "모델에 요청하는 스크립트의 길이");
         it(HOW_LONG_A_SCRIPT, "Quanto lungo deve essere il copione richiesto al modello");
+
+        ja(PAGES_PER_SECTION, "セクションあたりのページ数");
+        zh(PAGES_PER_SECTION, "每节的页数");
+        fr(PAGES_PER_SECTION, "Pages par section");
+        es(PAGES_PER_SECTION, "Páginas por sección");
+        de(PAGES_PER_SECTION, "Seiten je Sektion");
+        ko(PAGES_PER_SECTION, "섹션당 페이지 수");
+        it(PAGES_PER_SECTION, "Pagine per sezione");
+
+        ja(PAGES, "ページ数");
+        zh(PAGES, "页数");
+        fr(PAGES, "Pages");
+        es(PAGES, "Páginas");
+        de(PAGES, "Seiten");
+        ko(PAGES, "페이지 수");
+        it(PAGES, "Pagine");
+
+        ja(AUTOMATIC, "自動");
+        zh(AUTOMATIC, "自动");
+        fr(AUTOMATIC, "Automatique");
+        es(AUTOMATIC, "Automático");
+        de(AUTOMATIC, "Automatisch");
+        ko(AUTOMATIC, "자동");
+        it(AUTOMATIC, "Automatico");
+
+        ja(RECOMMENDED_PAGES_HELP, "モデルに推奨するページ数。自動ではパートの長さとトークン予算から決まります");
+        zh(RECOMMENDED_PAGES_HELP, "建议模型生成的页数；自动时根据段落长度和令牌预算确定");
+        fr(RECOMMENDED_PAGES_HELP, "Le nombre de pages recommandé au modèle ; en automatique, il vient de la longueur des parties et du budget de jetons");
+        es(RECOMMENDED_PAGES_HELP, "Cuántas páginas se le recomiendan al modelo; en automático sale de la longitud de las partes y del presupuesto de tokens");
+        de(RECOMMENDED_PAGES_HELP, "Wie viele Seiten dem Modell empfohlen werden; automatisch ergibt es sich aus der Länge der Abschnitte und dem Token-Budget");
+        ko(RECOMMENDED_PAGES_HELP, "모델에 권장하는 페이지 수. 자동이면 파트의 길이와 토큰 예산으로 정해집니다");
+        it(RECOMMENDED_PAGES_HELP, "Quante pagine sono consigliate al modello; in automatico dipende dalla lunghezza delle parti e dal budget di token");
+
+        ja(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "セクションの推奨ページ数");
+        zh(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "本节的建议页数");
+        fr(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "Le nombre de pages recommandé pour la section");
+        es(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "El número de páginas recomendado para la sección");
+        de(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "Die empfohlene Seitenzahl der Sektion");
+        ko(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "섹션의 권장 페이지 수");
+        it(HOW_MANY_PAGES_THE_SECTION_SHOULD_HAVE, "Il numero di pagine consigliato per la sezione");
 
         ja(PARTS_PER_SECTION, "セクションあたりのパート数");
         zh(PARTS_PER_SECTION, "每节的段落数");
@@ -1544,13 +1596,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(CHOOSE_THE_IMAGE_BACKENDS, "그리기 설정에서 설정화와 컷에 쓸 이미지 백엔드를 고르세요");
         it(CHOOSE_THE_IMAGE_BACKENDS, "Scegli nelle impostazioni del disegno i servizi di immagini per le schede e le vignette");
 
-        ja(THE_MODEL_CANT_SEE_PICTURES, "%sは画像を読めないため、コマは確認されません");
-        zh(THE_MODEL_CANT_SEE_PICTURES, "%s 无法读取图片，因此不会检查分格");
-        fr(THE_MODEL_CANT_SEE_PICTURES, "%s ne lit pas les images : les cases ne sont pas vérifiées");
-        es(THE_MODEL_CANT_SEE_PICTURES, "%s no lee imágenes, así que las viñetas no se revisan");
-        de(THE_MODEL_CANT_SEE_PICTURES, "%s liest keine Bilder, die Panels werden also nicht geprüft");
-        ko(THE_MODEL_CANT_SEE_PICTURES, "%s은(는) 이미지를 읽지 못해 컷을 확인하지 않습니다");
-        it(THE_MODEL_CANT_SEE_PICTURES, "%s non legge le immagini, quindi le vignette non vengono controllate");
+        ja(THE_MODEL_CANT_SEE_PICTURES, "%sは画像を読めないため、コマと設定画は確認されません");
+        zh(THE_MODEL_CANT_SEE_PICTURES, "%s 无法读取图片，因此不会检查分格和设定图");
+        fr(THE_MODEL_CANT_SEE_PICTURES, "%s ne lit pas les images : les cases et les planches ne sont pas vérifiées");
+        es(THE_MODEL_CANT_SEE_PICTURES, "%s no lee imágenes, así que las viñetas y las hojas no se revisan");
+        de(THE_MODEL_CANT_SEE_PICTURES, "%s liest keine Bilder, die Panels und die Bögen werden also nicht geprüft");
+        ko(THE_MODEL_CANT_SEE_PICTURES, "%s은(는) 이미지를 읽지 못해 컷과 설정화를 확인하지 않습니다");
+        it(THE_MODEL_CANT_SEE_PICTURES, "%s non legge le immagini, quindi le vignette e le schede non vengono controllate");
 
         ja(NO_SHEETS_FOR, "次のキャラクターには設定画がなく、コマごとに見た目が変わります: %s。それでも描きますか?");
         zh(NO_SHEETS_FOR, "以下角色没有设定图，每格的样子会不同：%s。仍要绘制吗？");
@@ -1583,6 +1635,62 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(DRAWING_A_PANEL, "Panel %d von %s wird gezeichnet (noch %d)");
         ko(DRAWING_A_PANEL, "컷 %d 그리는 중: %s (남은 컷 %d)");
         it(DRAWING_A_PANEL, "Disegno della vignetta %d di %s (ne restano %d)");
+
+        ja(CHECKING_THE_SHEETS, "設定画を確認中（%d / %d）");
+        zh(CHECKING_THE_SHEETS, "正在检查设定图（%d / %d）");
+        fr(CHECKING_THE_SHEETS, "Vérification des planches (%d sur %d)");
+        es(CHECKING_THE_SHEETS, "Comprobando las hojas (%d de %d)");
+        de(CHECKING_THE_SHEETS, "Die Bögen werden geprüft (%d von %d)");
+        ko(CHECKING_THE_SHEETS, "설정화 확인 중 (%d / %d)");
+        it(CHECKING_THE_SHEETS, "Controllo delle schede (%d di %d)");
+
+        ja(THE_CHECKING_MODEL_IS_BLIND, "確認モデルは画像を読めません。描画設定で別のモデルを選んでください。");
+        zh(THE_CHECKING_MODEL_IS_BLIND, "检查模型不能读取图像。请在绘制设置中选择其他模型。");
+        fr(THE_CHECKING_MODEL_IS_BLIND, "Le modèle de vérification ne lit pas les images. Choisis-en un autre dans les réglages du dessin.");
+        es(THE_CHECKING_MODEL_IS_BLIND, "El modelo de comprobación no lee imágenes. Elige otro en los ajustes de dibujo.");
+        de(THE_CHECKING_MODEL_IS_BLIND, "Das prüfende Modell liest keine Bilder. Wähle in den Zeicheneinstellungen ein anderes.");
+        ko(THE_CHECKING_MODEL_IS_BLIND, "확인 모델이 이미지를 읽지 못합니다. 그리기 설정에서 다른 모델을 고르세요.");
+        it(THE_CHECKING_MODEL_IS_BLIND, "Il modello di controllo non legge immagini. Scegline un altro nelle impostazioni del disegno.");
+
+        ja(CORRECTING_NEEDS_REFERENCES, "コマの画像モデルは参照画像を受け取らないため、修正できません。");
+        zh(CORRECTING_NEEDS_REFERENCES, "分格的图像模型不接受参考图，因此无法修正图片。");
+        fr(CORRECTING_NEEDS_REFERENCES, "Le modèle d'image des cases n'accepte pas d'images de référence, il ne peut donc pas en corriger.");
+        es(CORRECTING_NEEDS_REFERENCES, "El modelo de imagen de las viñetas no acepta imágenes de referencia, así que no puede corregir ninguna.");
+        de(CORRECTING_NEEDS_REFERENCES, "Das Bildmodell der Panels nimmt keine Referenzbilder, es kann also keines korrigieren.");
+        ko(CORRECTING_NEEDS_REFERENCES, "컷의 이미지 모델이 참조 이미지를 받지 않아 수정할 수 없습니다.");
+        it(CORRECTING_NEEDS_REFERENCES, "Il modello di immagini delle vignette non accetta immagini di riferimento, quindi non può correggerne.");
+
+        ja(WHAT_TO_CHANGE_IN_A_SHEET, "英語で指示を一つ。例: Make the shoes of both figures brown.");
+        zh(WHAT_TO_CHANGE_IN_A_SHEET, "用英语写一条指令，例如：Make the shoes of both figures brown.");
+        fr(WHAT_TO_CHANGE_IN_A_SHEET, "Une seule consigne en anglais, par exemple : Make the shoes of both figures brown.");
+        es(WHAT_TO_CHANGE_IN_A_SHEET, "Una sola instrucción en inglés, por ejemplo: Make the shoes of both figures brown.");
+        de(WHAT_TO_CHANGE_IN_A_SHEET, "Eine Anweisung auf Englisch, zum Beispiel: Make the shoes of both figures brown.");
+        ko(WHAT_TO_CHANGE_IN_A_SHEET, "영어로 된 지시 하나, 예: Make the shoes of both figures brown.");
+        it(WHAT_TO_CHANGE_IN_A_SHEET, "Una sola istruzione in inglese, per esempio: Make the shoes of both figures brown.");
+
+        ja(CHECK_A_SHEET_HELP, "確認モデルが画像を説明と比べます。間違いは修正するか描き直します。今の画像は元に戻せます。");
+        zh(CHECK_A_SHEET_HELP, "检查模型会将图片与描述比较。有错误时会修正或重画；现在的图片可以恢复。");
+        fr(CHECK_A_SHEET_HELP, "Le modèle de vérification compare l'image à la description. Ce qui est faux est corrigé ou redessiné ; l'image actuelle peut être rétablie.");
+        es(CHECK_A_SHEET_HELP, "El modelo de comprobación compara la imagen con la descripción. Lo que está mal se corrige o se dibuja de nuevo; la imagen actual se puede recuperar.");
+        de(CHECK_A_SHEET_HELP, "Das prüfende Modell vergleicht das Bild mit der Beschreibung. Was falsch ist, wird korrigiert oder neu gezeichnet; das jetzige Bild lässt sich zurückholen.");
+        ko(CHECK_A_SHEET_HELP, "확인 모델이 그림을 설명과 비교합니다. 틀린 것은 수정하거나 다시 그리며, 지금 그림은 되돌릴 수 있습니다.");
+        it(CHECK_A_SHEET_HELP, "Il modello di controllo confronta l'immagine con la descrizione. Ciò che è sbagliato viene corretto o ridisegnato; l'immagine attuale si può ripristinare.");
+
+        ja(SHEET_CHECK_PROMPT, "設定画の確認のプロンプト");
+        zh(SHEET_CHECK_PROMPT, "检查设定图的提示词");
+        fr(SHEET_CHECK_PROMPT, "Prompt de la vérification des planches");
+        es(SHEET_CHECK_PROMPT, "Prompt de la comprobación de las hojas");
+        de(SHEET_CHECK_PROMPT, "Prompt der Prüfung der Bögen");
+        ko(SHEET_CHECK_PROMPT, "설정화 확인 프롬프트");
+        it(SHEET_CHECK_PROMPT, "Prompt del controllo delle schede");
+
+        ja(WHAT_THE_SHEET_IS_TO_SHOW, "設定画に描かれるべき内容。キャラクターの説明を含む");
+        zh(WHAT_THE_SHEET_IS_TO_SHOW, "设定图应当显示的内容，包括角色描述");
+        fr(WHAT_THE_SHEET_IS_TO_SHOW, "Ce que la planche doit montrer, avec la description du personnage");
+        es(WHAT_THE_SHEET_IS_TO_SHOW, "Lo que debe mostrar la hoja, con la descripción del personaje");
+        de(WHAT_THE_SHEET_IS_TO_SHOW, "Was der Bogen zeigen soll, mit der Beschreibung der Figur");
+        ko(WHAT_THE_SHEET_IS_TO_SHOW, "설정화가 보여야 할 내용, 인물 설명 포함");
+        it(WHAT_THE_SHEET_IS_TO_SHOW, "Che cosa deve mostrare la scheda, con la descrizione del personaggio");
 
         ja(CHECKING_THE_PANELS, "コマを確認しています (%d/%d)");
         zh(CHECKING_THE_PANELS, "正在检查分格（%d/%d）");
@@ -2136,13 +2244,13 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(THE_ONE_THAT_PLANS, "계획과 같은 것");
         it(THE_ONE_THAT_PLANS, "Quello che pianifica");
 
-        ja(CHECK_THE_PANELS, "コマを確認する");
-        zh(CHECK_THE_PANELS, "检查分格");
-        fr(CHECK_THE_PANELS, "Vérifier les cases");
-        es(CHECK_THE_PANELS, "Revisar las viñetas");
-        de(CHECK_THE_PANELS, "Die Panels prüfen");
-        ko(CHECK_THE_PANELS, "컷 확인");
-        it(CHECK_THE_PANELS, "Controlla le vignette");
+        ja(CHECK_THE_PANELS, "コマと設定画を確認する");
+        zh(CHECK_THE_PANELS, "检查分格和设定图");
+        fr(CHECK_THE_PANELS, "Vérifier les cases et les planches");
+        es(CHECK_THE_PANELS, "Revisar las viñetas y las hojas");
+        de(CHECK_THE_PANELS, "Die Panels und die Bögen prüfen");
+        ko(CHECK_THE_PANELS, "컷과 설정화 확인");
+        it(CHECK_THE_PANELS, "Controlla le vignette e le schede");
 
         ja(CORRECTION_ROUNDS, "修正の回数");
         zh(CORRECTION_ROUNDS, "修正次数");
