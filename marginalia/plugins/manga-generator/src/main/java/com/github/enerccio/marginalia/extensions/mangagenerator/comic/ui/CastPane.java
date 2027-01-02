@@ -6,12 +6,16 @@ import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.CharacterFile;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicPrompts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaStyles;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.server.streams.DownloadResponse;
+import com.vaadin.flow.server.streams.InputStreamDownloadHandler;
 import com.vaadin.flow.server.streams.UploadHandler;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
@@ -23,6 +27,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 
+import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -63,7 +68,7 @@ class CastPane extends VerticalLayout {
             window.change(data -> data.characters.add(new ComicCharacter()));
             refresh();
         });
-        HorizontalLayout buttons = new HorizontalLayout(add, find, sheets);
+        HorizontalLayout buttons = new HorizontalLayout(add, importing(), find, sheets);
         buttons.setWrap(true);
         Span help = new Span(T.localized(CHARACTERS_HELP));
         help.addClassName(CssStyles.HINT_TEXT);
@@ -199,7 +204,27 @@ class CastPane extends VerticalLayout {
             remove.setThemeName("tertiary error small");
             HorizontalLayout title = new HorizontalLayout(name, up, down);
             title.setAlignItems(FlexComponent.Alignment.BASELINE);
-            add(title, look, rows, new HorizontalLayout(add, remove));
+            add(title, look, rows, new HorizontalLayout(add, exporting(), remove));
+        }
+
+        /** A link around the button: the browser asks for the file, and it is packed then. */
+        private Anchor exporting() {
+            Button export = new Button(T.localized(EXPORT), Solid.DOWNLOAD.create());
+            export.setThemeName("small");
+            export.setTooltipText(T.localized(EXPORT_THE_CHARACTER_HELP));
+            Anchor link = new Anchor(new InputStreamDownloadHandler(event -> {
+                try {
+                    ComicCharacter character = window.data().characters.stream().filter(each -> each.id.equals(id)).findFirst().orElseThrow();
+                    byte[] file = CharacterFile.write(character, window.store());
+                    return new DownloadResponse(new ByteArrayInputStream(file), CharacterFile.nameOf(character), "application/zip", file.length);
+                } catch (Exception e) {
+                    event.getUI().access(() -> window.failed(e));
+                    return DownloadResponse.error(500);
+                }
+            }), "");
+            link.getElement().setAttribute("download", true);
+            link.add(export);
+            return link;
         }
 
         private void move(int by) {
@@ -326,6 +351,7 @@ class CastPane extends VerticalLayout {
         private final Button correct;
         private final Button part;
         private final Button check;
+        private final Button monochrome;
         private final Button previous;
         private final Button remove;
 
@@ -367,22 +393,32 @@ class CastPane extends VerticalLayout {
             part.setTooltipText(T.localized(CORRECT_A_PART_HELP));
             check = new Button(T.localized(CHECK_AGAIN), Solid.MAGNIFYING_GLASS.create(), e -> window.start((runner, _) -> runner.checkSheet(id, ofTheBack), false));
             check.setTooltipText(T.localized(CHECK_A_SHEET_HELP));
+            monochrome = new Button(T.localized(TO_MONOCHROME), Solid.CIRCLE_HALF_STROKE.create(), e -> {
+                String coloured = stored();
+                if (coloured != null) {
+                    MonochromeDialog.open(window, coloured, label, uuid -> {
+                        editOutfit(id, outfit -> {
+                            if (coloured.equals(outfit.picture(ofTheBack))) {
+                                outfit.recolour(ofTheBack, uuid);
+                            }
+                        });
+                        window.refresh();
+                    });
+                }
+            });
+            monochrome.setTooltipText(T.localized(TO_MONOCHROME_HELP));
             previous = new Button(T.localized(PREVIOUS_PICTURE), Solid.ROTATE_LEFT.create(), e -> {
-                editOutfit(id, outfit -> {
-                    if (outfit.state(ofTheBack).previous != null) {
-                        outfit.replace(ofTheBack, outfit.state(ofTheBack).previous);
-                    }
-                });
+                editOutfit(id, outfit -> outfit.goBack(ofTheBack));
                 window.refresh();
             });
             remove = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
                 editOutfit(id, outfit -> outfit.replace(true, null));
                 window.refresh();
             });
-            for (Button button : new Button[]{accept, draw, correct, part, check, previous}) {
+            for (Button button : new Button[]{accept, draw, correct, part, monochrome, check, previous}) {
                 button.setThemeName("small");
             }
-            HorizontalLayout buttons = new HorizontalLayout(accept, draw, correct, part, check, previous,
+            HorizontalLayout buttons = new HorizontalLayout(accept, draw, correct, part, monochrome, check, previous,
                     upload(ofTheBack ? UPLOAD_A_BACK : UPLOAD_A_SHEET, uuid -> editOutfit(id, outfit -> outfit.replace(ofTheBack, uuid))), remove);
             buttons.setWrap(true);
             add(picture, state, problems, buttons);
@@ -400,7 +436,7 @@ class CastPane extends VerticalLayout {
         }
 
         void setBusy(boolean busy) {
-            for (Button button : new Button[]{accept, draw, correct, part, check, previous, remove}) {
+            for (Button button : new Button[]{accept, draw, correct, part, monochrome, check, previous, remove}) {
                 button.setEnabled(!busy);
             }
         }
@@ -422,9 +458,32 @@ class CastPane extends VerticalLayout {
             correct.setVisible(drawn && window.correctsSheets(false));
             part.setVisible(drawn && window.correctsSheets(true));
             check.setVisible(drawn);
+            monochrome.setVisible(drawn);
             previous.setVisible(known.previous != null);
             remove.setVisible(ofTheBack && drawn);
         }
+    }
+
+    private Upload importing() {
+        Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
+            try {
+                ComicCharacter character = CharacterFile.read(bytes, window.data().characters.stream().map(each -> each.name).toList(), window.store());
+                window.change(data -> data.characters.add(character));
+                window.refresh();
+                refresh();
+                Notification.success(T.localized(CHARACTER_IMPORTED).formatted(character.name));
+            } catch (Exception e) {
+                window.failed(e);
+            }
+        }));
+        upload.setAcceptedFileTypes(".zip", "application/zip");
+        upload.setMaxFileSize(CharacterFile.MAX_BYTES);
+        upload.setDropAllowed(false);
+        Button choose = new Button(T.localized(IMPORT_A_CHARACTER), Solid.UPLOAD.create());
+        choose.setTooltipText(T.localized(IMPORT_A_CHARACTER_HELP));
+        upload.setUploadButton(choose);
+        upload.addAllFinishedListener(e -> upload.clearFileList());
+        return upload;
     }
 
     private Upload upload(String label, Consumer<String> uploaded) {

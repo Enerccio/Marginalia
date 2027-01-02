@@ -21,6 +21,7 @@ public final class MangaStyles {
     public static final String MARK = "manga-mark";
     public static final String GOOD = "manga-good";
     public static final String PICTURE = "manga-picture";
+    public static final String COMPARED = "manga-compared";
     public static final String LARGE = "manga-large";
     public static final String PAGE = "manga-page";
     public static final String PART = "manga-part";

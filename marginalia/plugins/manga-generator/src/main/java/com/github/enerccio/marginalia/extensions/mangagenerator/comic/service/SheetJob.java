@@ -45,6 +45,7 @@ class SheetJob {
         target.put(back, tries.picture);
         SheetState state = target.state(back);
         state.previous = tries.picture.equals(pictureBefore) ? before.previous : pictureBefore;
+        state.previousIsTheSameDrawing &= tries.picture.equals(pictureBefore);
         state.problems = new ArrayList<>(tries.problems);
         state.good = tries.good;
         state.error = null;

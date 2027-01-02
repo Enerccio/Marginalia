@@ -8,6 +8,8 @@ public class SheetState {
 
     /** The picture that was there before the last work on it, null for none. */
     public String previous;
+    /** {@link #previous} is the same drawing with other colours. */
+    public boolean previousIsTheSameDrawing;
     /** What the check found. */
     public List<String> problems = new ArrayList<>();
     /** The check, or the author, found it good. */

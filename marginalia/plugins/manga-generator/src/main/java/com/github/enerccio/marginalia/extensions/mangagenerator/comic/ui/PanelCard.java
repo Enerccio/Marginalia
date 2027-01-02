@@ -44,6 +44,7 @@ class PanelCard extends HorizontalLayout {
     private final Button part;
     private final Button back;
     private final Button poses;
+    private final Button monochrome;
     private final Button check;
     private final int number;
     private final TextArea prompt = new TextArea(T.localized(WHAT_IS_SEEN));
@@ -108,15 +109,7 @@ class PanelCard extends HorizontalLayout {
             window.drawOpenPage();
         });
         back = new Button(T.localized(PREVIOUS_PICTURE), Solid.ROTATE_LEFT.create(), e -> {
-            window.changePanel(id, p -> {
-                String current = p.picture;
-                if (p.previous != null) {
-                    p.newPicture(p.previous);
-                    p.previous = current;
-                    p.best = null;
-                    p.work = PanelWork.NOTHING;
-                }
-            });
+            window.changePanel(id, ComicPanel::goBack);
             window.refresh();
         });
         poses = new Button(T.localized(POSES), Solid.PERSON.create(), e -> {
@@ -126,8 +119,24 @@ class PanelCard extends HorizontalLayout {
             }
         });
         poses.setTooltipText(T.localized(POSES_TOOLTIP));
-        Stream.of(accept, redraw, change, part, poses, check, back).forEach(button -> button.addThemeName("small"));
-        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, check, back);
+        monochrome = new Button(T.localized(TO_MONOCHROME), Solid.CIRCLE_HALF_STROKE.create(), e -> {
+            ComicPanel now = window.data().panel(id);
+            if (now != null && now.picture != null) {
+                String coloured = now.picture;
+                MonochromeDialog.open(window, coloured, T.localized(PANEL_X).formatted(number), uuid -> {
+                    window.changePanel(id, p -> {
+                        // a run may have drawn another one meanwhile
+                        if (coloured.equals(p.picture)) {
+                            p.recolour(uuid);
+                        }
+                    });
+                    window.refresh();
+                });
+            }
+        });
+        monochrome.setTooltipText(T.localized(TO_MONOCHROME_HELP));
+        Stream.of(accept, redraw, change, part, poses, monochrome, check, back).forEach(button -> button.addThemeName("small"));
+        HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, monochrome, check, back);
         buttons.setWrap(true);
         VerticalLayout left = new VerticalLayout(new Span(T.localized(PANEL_X).formatted(number)), picture, state, problems, buttons);
         left.setPadding(false);
@@ -433,6 +442,7 @@ class PanelCard extends HorizontalLayout {
         change.setVisible(drawn);
         part.setVisible(drawn && window.drawsParts(panel));
         check.setVisible(drawn);
+        monochrome.setVisible(drawn);
         poses.setText(T.localized(POSES) + (panel.figures.isEmpty() ? "" : " (" + panel.figures.size() + ")"));
         back.setVisible(panel.previous != null);
     }

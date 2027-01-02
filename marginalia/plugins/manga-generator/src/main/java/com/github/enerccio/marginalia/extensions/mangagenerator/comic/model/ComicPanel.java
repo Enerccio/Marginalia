@@ -43,6 +43,8 @@ public class ComicPanel {
     public String picture;
     /** The picture before the last one, to go back to. */
     public String previous;
+    /** {@link #previous} is the same drawing with other colours. */
+    public boolean previousIsTheSameDrawing;
     /** The best picture so far while the panel is made again because of a check, null otherwise. */
     public ComicTry best;
     /** What is wrong with the picture; empty when it was not checked. A good one can have notes: details that are not worth another try. */
@@ -94,6 +96,7 @@ public class ComicPanel {
     /** The picture is another one now: the bubbles have to be placed again. */
     public void newPicture(String uuid) {
         previous = picture;
+        previousIsTheSameDrawing = false;
         picture = uuid;
         problems = new ArrayList<>();
         good = false;
@@ -116,10 +119,33 @@ public class ComicPanel {
     /** Only a part is another one now: the bubbles stay, and the rest is as good as it was. */
     public void newPart(String uuid) {
         previous = picture;
+        previousIsTheSameDrawing = false;
         picture = uuid;
         problems = new ArrayList<>();
         error = null;
         mask = null;
+    }
+
+    /** The same picture without its colours: the bubbles and what the check said stay. */
+    public void recolour(String uuid) {
+        previous = picture;
+        previousIsTheSameDrawing = true;
+        picture = uuid;
+        best = null;
+    }
+
+    /** Back to the picture before; the one of now can be brought back the same way. */
+    public void goBack() {
+        if (previous == null) {
+            return;
+        }
+        if (previousIsTheSameDrawing) {
+            recolour(previous);
+        } else {
+            newPicture(previous);
+            best = null;
+        }
+        work = PanelWork.NOTHING;
     }
 
     /** No more tries: the best picture stays, the last one can be brought back. */

@@ -357,6 +357,29 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String BRUSH_SMALL = "Small";
     public static final String BRUSH_MEDIUM = "Medium";
     public static final String BRUSH_LARGE = "Large";
+    public static final String EXPORT = "Export";
+    public static final String EXPORT_THE_CHARACTER_HELP = "A ZIP file with the description, the outfits and their sheets and back views, for another book";
+    public static final String IMPORT_A_CHARACTER = "Import a character";
+    public static final String IMPORT_A_CHARACTER_HELP = "Adds the character of a ZIP file that was exported here. The characters that are there stay as they are.";
+    public static final String CHARACTER_IMPORTED = "%s was imported";
+    public static final String NO_CHARACTER_FILE = "This is not a file with an exported character";
+    public static final String CHARACTER_FILE_IS_NEWER = "The file comes from a newer version of the extension";
+    public static final String CHARACTER_FILE_HAS_NO_PICTURE = "The picture %s is missing in the file";
+    public static final String CHARACTER_FILE_IS_TOO_LARGE = "The file is too large";
+    public static final String TO_MONOCHROME = "To monochrome";
+    public static final String TO_MONOCHROME_HELP = "Takes the colours out of this picture. Nothing is drawn again, and the picture of now can be brought back. The settings are kept for the next picture of the book.";
+    public static final String MONOCHROME_PREVIEW = "Preview in monochrome";
+    public static final String MONOCHROME_LOOK = "Look";
+    public static final String LOOK_GREYS = "All greys";
+    public static final String LOOK_FLAT = "A few flat greys";
+    public static final String LOOK_TONES = "Screentone";
+    public static final String LOOK_INK = "Only black and white";
+    public static final String BRIGHTNESS = "Brightness";
+    public static final String CONTRAST = "Contrast";
+    public static final String SHADES = "Shades";
+    public static final String DOT_SIZE = "Size of the dots";
+    public static final String CONVERT = "Convert";
+    public static final String PICTURE_CANT_BE_READ = "This picture is in a format that can't be converted. Upload it as PNG or JPEG.";
     public static final String UNDO_THE_LAST_MARK = "Undo the last mark";
     public static final String WHAT_IS_TO_BE_THERE = "What is to be there";
     public static final String WHAT_IS_TO_BE_THERE_HELP = "For example: his hand rests on the wooden railing. Mark both the place where it is now and the place where it is to be.";
@@ -3041,6 +3064,190 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(BRUSH_LARGE, "Groß");
         ko(BRUSH_LARGE, "크게");
         it(BRUSH_LARGE, "Grande");
+
+        ja(EXPORT, "書き出す");
+        zh(EXPORT, "导出");
+        fr(EXPORT, "Exporter");
+        es(EXPORT, "Exportar");
+        de(EXPORT, "Exportieren");
+        ko(EXPORT, "내보내기");
+        it(EXPORT, "Esporta");
+
+        ja(EXPORT_THE_CHARACTER_HELP, "説明、衣装、その設定画と後ろ姿を入れたZIPファイル。別の本で使えます");
+        zh(EXPORT_THE_CHARACTER_HELP, "包含描述、服装及其设定图和背面图的 ZIP 文件，可用于其他书");
+        fr(EXPORT_THE_CHARACTER_HELP, "Un fichier ZIP avec la description, les tenues, leurs planches et leurs vues de dos, pour un autre livre");
+        es(EXPORT_THE_CHARACTER_HELP, "Un archivo ZIP con la descripción, los atuendos y sus hojas y vistas de espaldas, para otro libro");
+        de(EXPORT_THE_CHARACTER_HELP, "Eine ZIP-Datei mit der Beschreibung, den Outfits und ihren Bögen und Rückansichten, für ein anderes Buch");
+        ko(EXPORT_THE_CHARACTER_HELP, "설명, 의상, 설정화와 뒷모습이 담긴 ZIP 파일로, 다른 책에서 쓸 수 있습니다");
+        it(EXPORT_THE_CHARACTER_HELP, "Un file ZIP con la descrizione, gli abiti e le loro schede e viste da dietro, per un altro libro");
+
+        ja(IMPORT_A_CHARACTER, "キャラクターを読み込む");
+        zh(IMPORT_A_CHARACTER, "导入角色");
+        fr(IMPORT_A_CHARACTER, "Importer un personnage");
+        es(IMPORT_A_CHARACTER, "Importar un personaje");
+        de(IMPORT_A_CHARACTER, "Figur importieren");
+        ko(IMPORT_A_CHARACTER, "인물 가져오기");
+        it(IMPORT_A_CHARACTER, "Importa un personaggio");
+
+        ja(IMPORT_A_CHARACTER_HELP, "ここで書き出したZIPファイルのキャラクターを追加します。今あるキャラクターは変わりません。");
+        zh(IMPORT_A_CHARACTER_HELP, "添加从这里导出的 ZIP 文件中的角色。已有的角色保持不变。");
+        fr(IMPORT_A_CHARACTER_HELP, "Ajoute le personnage d'un fichier ZIP exporté ici. Les personnages existants ne changent pas.");
+        es(IMPORT_A_CHARACTER_HELP, "Añade el personaje de un archivo ZIP exportado aquí. Los personajes que ya están no cambian.");
+        de(IMPORT_A_CHARACTER_HELP, "Fügt die Figur aus einer hier exportierten ZIP-Datei hinzu. Die vorhandenen Figuren bleiben, wie sie sind.");
+        ko(IMPORT_A_CHARACTER_HELP, "여기서 내보낸 ZIP 파일의 인물을 추가합니다. 이미 있는 인물은 그대로입니다.");
+        it(IMPORT_A_CHARACTER_HELP, "Aggiunge il personaggio di un file ZIP esportato qui. I personaggi presenti restano come sono.");
+
+        ja(CHARACTER_IMPORTED, "%sを読み込みました");
+        zh(CHARACTER_IMPORTED, "已导入 %s");
+        fr(CHARACTER_IMPORTED, "%s a été importé");
+        es(CHARACTER_IMPORTED, "Se importó %s");
+        de(CHARACTER_IMPORTED, "%s wurde importiert");
+        ko(CHARACTER_IMPORTED, "%s을(를) 가져왔습니다");
+        it(CHARACTER_IMPORTED, "%s è stato importato");
+
+        ja(NO_CHARACTER_FILE, "書き出したキャラクターのファイルではありません");
+        zh(NO_CHARACTER_FILE, "这不是导出的角色文件");
+        fr(NO_CHARACTER_FILE, "Ce n'est pas le fichier d'un personnage exporté");
+        es(NO_CHARACTER_FILE, "Este no es el archivo de un personaje exportado");
+        de(NO_CHARACTER_FILE, "Das ist keine Datei mit einer exportierten Figur");
+        ko(NO_CHARACTER_FILE, "내보낸 인물의 파일이 아닙니다");
+        it(NO_CHARACTER_FILE, "Questo non è il file di un personaggio esportato");
+
+        ja(CHARACTER_FILE_IS_NEWER, "このファイルは拡張機能の新しいバージョンのものです");
+        zh(CHARACTER_FILE_IS_NEWER, "此文件来自该扩展的较新版本");
+        fr(CHARACTER_FILE_IS_NEWER, "Le fichier vient d'une version plus récente de l'extension");
+        es(CHARACTER_FILE_IS_NEWER, "El archivo es de una versión más reciente de la extensión");
+        de(CHARACTER_FILE_IS_NEWER, "Die Datei stammt aus einer neueren Version der Erweiterung");
+        ko(CHARACTER_FILE_IS_NEWER, "이 파일은 확장 기능의 더 새로운 버전에서 만들어졌습니다");
+        it(CHARACTER_FILE_IS_NEWER, "Il file proviene da una versione più recente dell'estensione");
+
+        ja(CHARACTER_FILE_HAS_NO_PICTURE, "ファイルに画像 %s がありません");
+        zh(CHARACTER_FILE_HAS_NO_PICTURE, "文件中缺少图片 %s");
+        fr(CHARACTER_FILE_HAS_NO_PICTURE, "L'image %s manque dans le fichier");
+        es(CHARACTER_FILE_HAS_NO_PICTURE, "Falta la imagen %s en el archivo");
+        de(CHARACTER_FILE_HAS_NO_PICTURE, "Das Bild %s fehlt in der Datei");
+        ko(CHARACTER_FILE_HAS_NO_PICTURE, "파일에 그림 %s이(가) 없습니다");
+        it(CHARACTER_FILE_HAS_NO_PICTURE, "Nel file manca l'immagine %s");
+
+        ja(CHARACTER_FILE_IS_TOO_LARGE, "ファイルが大きすぎます");
+        zh(CHARACTER_FILE_IS_TOO_LARGE, "文件太大");
+        fr(CHARACTER_FILE_IS_TOO_LARGE, "Le fichier est trop volumineux");
+        es(CHARACTER_FILE_IS_TOO_LARGE, "El archivo es demasiado grande");
+        de(CHARACTER_FILE_IS_TOO_LARGE, "Die Datei ist zu groß");
+        ko(CHARACTER_FILE_IS_TOO_LARGE, "파일이 너무 큽니다");
+        it(CHARACTER_FILE_IS_TOO_LARGE, "Il file è troppo grande");
+
+        ja(TO_MONOCHROME, "モノクロにする");
+        zh(TO_MONOCHROME, "转为黑白");
+        fr(TO_MONOCHROME, "En monochrome");
+        es(TO_MONOCHROME, "A monocromo");
+        de(TO_MONOCHROME, "In Schwarz-Weiß umwandeln");
+        ko(TO_MONOCHROME, "흑백으로 변환");
+        it(TO_MONOCHROME, "In monocromia");
+
+        ja(TO_MONOCHROME_HELP, "この画像から色を取り除きます。描き直しはせず、今の画像は元に戻せます。設定はこの本の次の画像にも使われます。");
+        zh(TO_MONOCHROME_HELP, "去掉这张图片的颜色。不会重画，现在的图片可以恢复。设置会保留给本书的下一张图片。");
+        fr(TO_MONOCHROME_HELP, "Retire les couleurs de cette image. Rien n'est redessiné, et l'image actuelle peut être rétablie. Les réglages sont gardés pour la prochaine image du livre.");
+        es(TO_MONOCHROME_HELP, "Quita los colores de esta imagen. No se dibuja nada de nuevo y la imagen actual se puede recuperar. Los ajustes se guardan para la siguiente imagen del libro.");
+        de(TO_MONOCHROME_HELP, "Nimmt die Farben aus diesem Bild. Nichts wird neu gezeichnet, und das jetzige Bild lässt sich zurückholen. Die Einstellungen bleiben für das nächste Bild des Buchs.");
+        ko(TO_MONOCHROME_HELP, "이 그림에서 색을 뺍니다. 다시 그리지 않으며 지금 그림은 되돌릴 수 있습니다. 설정은 이 책의 다음 그림에도 쓰입니다.");
+        it(TO_MONOCHROME_HELP, "Toglie i colori da questa immagine. Non viene ridisegnato nulla e l'immagine attuale si può ripristinare. Le impostazioni restano per la prossima immagine del libro.");
+
+        ja(MONOCHROME_PREVIEW, "モノクロのプレビュー");
+        zh(MONOCHROME_PREVIEW, "黑白预览");
+        fr(MONOCHROME_PREVIEW, "Aperçu en monochrome");
+        es(MONOCHROME_PREVIEW, "Vista previa en monocromo");
+        de(MONOCHROME_PREVIEW, "Vorschau in Schwarz-Weiß");
+        ko(MONOCHROME_PREVIEW, "흑백 미리보기");
+        it(MONOCHROME_PREVIEW, "Anteprima in monocromia");
+
+        ja(MONOCHROME_LOOK, "仕上がり");
+        zh(MONOCHROME_LOOK, "效果");
+        fr(MONOCHROME_LOOK, "Rendu");
+        es(MONOCHROME_LOOK, "Aspecto");
+        de(MONOCHROME_LOOK, "Aussehen");
+        ko(MONOCHROME_LOOK, "표현");
+        it(MONOCHROME_LOOK, "Aspetto");
+
+        ja(LOOK_GREYS, "すべての灰色");
+        zh(LOOK_GREYS, "全部灰阶");
+        fr(LOOK_GREYS, "Tous les gris");
+        es(LOOK_GREYS, "Todos los grises");
+        de(LOOK_GREYS, "Alle Grautöne");
+        ko(LOOK_GREYS, "모든 회색");
+        it(LOOK_GREYS, "Tutti i grigi");
+
+        ja(LOOK_FLAT, "少ない階調の灰色");
+        zh(LOOK_FLAT, "少量平涂灰色");
+        fr(LOOK_FLAT, "Quelques gris en aplat");
+        es(LOOK_FLAT, "Unos pocos grises planos");
+        de(LOOK_FLAT, "Wenige flache Grautöne");
+        ko(LOOK_FLAT, "몇 가지 단색 회색");
+        it(LOOK_FLAT, "Pochi grigi piatti");
+
+        ja(LOOK_TONES, "スクリーントーン");
+        zh(LOOK_TONES, "网点纸");
+        fr(LOOK_TONES, "Trame");
+        es(LOOK_TONES, "Trama de puntos");
+        de(LOOK_TONES, "Rasterfolie");
+        ko(LOOK_TONES, "스크린톤");
+        it(LOOK_TONES, "Retino");
+
+        ja(LOOK_INK, "白と黒のみ");
+        zh(LOOK_INK, "仅黑与白");
+        fr(LOOK_INK, "Noir et blanc seulement");
+        es(LOOK_INK, "Solo blanco y negro");
+        de(LOOK_INK, "Nur Schwarz und Weiß");
+        ko(LOOK_INK, "검정과 흰색만");
+        it(LOOK_INK, "Solo bianco e nero");
+
+        ja(BRIGHTNESS, "明るさ");
+        zh(BRIGHTNESS, "亮度");
+        fr(BRIGHTNESS, "Luminosité");
+        es(BRIGHTNESS, "Brillo");
+        de(BRIGHTNESS, "Helligkeit");
+        ko(BRIGHTNESS, "밝기");
+        it(BRIGHTNESS, "Luminosità");
+
+        ja(CONTRAST, "コントラスト");
+        zh(CONTRAST, "对比度");
+        fr(CONTRAST, "Contraste");
+        es(CONTRAST, "Contraste");
+        de(CONTRAST, "Kontrast");
+        ko(CONTRAST, "대비");
+        it(CONTRAST, "Contrasto");
+
+        ja(SHADES, "階調の数");
+        zh(SHADES, "灰阶数");
+        fr(SHADES, "Nuances");
+        es(SHADES, "Tonos");
+        de(SHADES, "Abstufungen");
+        ko(SHADES, "단계 수");
+        it(SHADES, "Sfumature");
+
+        ja(DOT_SIZE, "網点の大きさ");
+        zh(DOT_SIZE, "网点大小");
+        fr(DOT_SIZE, "Taille des points");
+        es(DOT_SIZE, "Tamaño de los puntos");
+        de(DOT_SIZE, "Größe der Punkte");
+        ko(DOT_SIZE, "점 크기");
+        it(DOT_SIZE, "Dimensione dei punti");
+
+        ja(CONVERT, "変換");
+        zh(CONVERT, "转换");
+        fr(CONVERT, "Convertir");
+        es(CONVERT, "Convertir");
+        de(CONVERT, "Umwandeln");
+        ko(CONVERT, "변환");
+        it(CONVERT, "Converti");
+
+        ja(PICTURE_CANT_BE_READ, "この画像の形式は変換できません。PNGかJPEGでアップロードしてください。");
+        zh(PICTURE_CANT_BE_READ, "此图片的格式无法转换。请以 PNG 或 JPEG 上传。");
+        fr(PICTURE_CANT_BE_READ, "Le format de cette image ne peut pas être converti. Envoie-la en PNG ou en JPEG.");
+        es(PICTURE_CANT_BE_READ, "El formato de esta imagen no se puede convertir. Súbela como PNG o JPEG.");
+        de(PICTURE_CANT_BE_READ, "Das Format dieses Bilds lässt sich nicht umwandeln. Lade es als PNG oder JPEG hoch.");
+        ko(PICTURE_CANT_BE_READ, "이 그림의 형식은 변환할 수 없습니다. PNG나 JPEG로 올려 주세요.");
+        it(PICTURE_CANT_BE_READ, "Il formato di questa immagine non si può convertire. Caricala come PNG o JPEG.");
 
         ja(UNDO_THE_LAST_MARK, "最後の塗りを取り消す");
         zh(UNDO_THE_LAST_MARK, "撤销上一笔");

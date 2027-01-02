@@ -53,6 +53,23 @@ public class ComicOutfit {
         }
     }
 
+    /** The same picture without its colours: what the check said stays. */
+    public void recolour(boolean ofTheBack, String uuid) {
+        state(ofTheBack).previous = picture(ofTheBack);
+        state(ofTheBack).previousIsTheSameDrawing = true;
+        put(ofTheBack, uuid);
+    }
+
+    /** Back to the picture before; the one of now can be brought back the same way. */
+    public void goBack(boolean ofTheBack) {
+        SheetState state = state(ofTheBack);
+        if (state.previous != null && state.previousIsTheSameDrawing) {
+            recolour(ofTheBack, state.previous);
+        } else if (state.previous != null) {
+            replace(ofTheBack, state.previous);
+        }
+    }
+
     /** Whether there is something to say or to show about the back. */
     public boolean hasBack() {
         return back != null || !backLook.isBlank();

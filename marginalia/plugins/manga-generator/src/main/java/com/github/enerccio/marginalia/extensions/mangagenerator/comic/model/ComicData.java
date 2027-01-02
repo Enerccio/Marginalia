@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.model;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.Monochrome;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 
 import java.util.ArrayList;
@@ -23,6 +24,8 @@ public class ComicData {
     public String profile;
     /** The first panel of a row is on the right. */
     public boolean rightToLeft;
+    /** The settings of the last conversion to monochrome, null before the first. */
+    public Monochrome monochrome;
 
     public List<ComicPage> pagesOf(String manga) {
         return pages.stream().filter(page -> Objects.equals(page.manga, manga)).toList();

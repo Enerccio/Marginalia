@@ -57,6 +57,14 @@
     cursor: zoom-in;
 }
 
+/* Two pictures next to each other, below each other on a phone */
+.manga-compared {
+    flex: 1 1 20em;
+    width: 0;
+    height: 50vh;
+    cursor: auto;
+}
+
 .manga-large {
     max-width: 90vw;
     max-height: 80vh;

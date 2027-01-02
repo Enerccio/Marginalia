@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  * The drawn pages in the attributes of the book. A change is applied to them as they are stored at that moment, in one transaction: the run and the author work on
  * them at the same time.
  */
-public class ComicStore implements ComicRunner.Store {
+public class ComicStore implements ComicRunner.Store, CharacterFile.Pictures {
 
     private final Manuscript book;
     private final ManuscriptService manuscripts;

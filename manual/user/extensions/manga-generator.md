@@ -176,7 +176,7 @@ The texts of a profile:
 | LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
 | Prompts | Find characters, the sheets and their check, the planning and the check of the panels. They are [templates](#prompts-are-templates). A text of the Default left empty, or unchanged, is the built-in one. |
 
-Draw the sheets again after you change the profile: the panels take the drawing style of the sheets, so colour sheets lead to colour panels.
+Draw the sheets again after you change the profile: the panels take the drawing style of the sheets, so colour sheets lead to colour panels. Pictures that are there can lose their colours without being drawn again, see [To monochrome](#to-monochrome).
 
 ### Image models
 
@@ -245,6 +245,7 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
   You can also add one by hand. The **look** is English and goes into every panel word for word, so write what is always true: age, build,
   hair, eyes, accessories.
 - The arrows next to the name put the characters into another order; it changes nothing in the pictures.
+- **Export** saves a character as a ZIP file, and **Import a character** adds it to another book. See [Characters as files](#characters-as-files).
 - **Outfits**: what a character wears, with the colours, and a sheet for each. Every character has a usual one; **Add an outfit** for a uniform, an
   evening dress or a costume, also for a haircut or an injury that lasts. Give it a clear name: the planning model chooses the outfit of every panel by
   it, and keeps it until the script changes it, also on the next page. You can choose another one for a panel on the tab **Panels**.
@@ -263,6 +264,14 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
 - The **Drawing profile** is the way the book is drawn, see [Drawing profiles](#drawing-profiles).
 - **Places** are added by the planning. Their words, with the light, go into every panel there.
 - **Read from right to left** puts the first panel of a pair on the right.
+
+#### Characters as files
+
+The ZIP file of a character has the sheets and the back views as pictures, and `character.json` with the rest: the name, the look, the outfits in their order
+with their clothes and what is on the back, and what the check said about each picture. The pictures before (**Previous picture**) are not in it.
+
+An imported character is always a new one. When the book has a character of the same name, the new one gets a number behind it: rename it, or delete the other,
+because the scripts call the characters by their names. You can change the file yourself; the JSON names the picture of each outfit.
 
 ### Making a page
 
@@ -288,6 +297,7 @@ On the tab **Panels** each picture has what the check said, and you decide:
 | Correct a part | You paint over a part of the picture and say what is to be there; only that part is drawn again. See [below](#correcting-a-part). |
 | Poses | You place the characters as stick figures, and the panel is drawn after them. See [below](#poses). |
 | Check again | Asks the checking model once more. |
+| To monochrome | Takes the colours out of the picture. See [below](#to-monochrome). |
 | Previous picture | Goes back to the picture before. |
 
 #### Correcting a sheet
@@ -301,10 +311,29 @@ and the buttons of the panels:
 | Correct | Changes one thing in the sheet and keeps the rest. Say it for all the figures: *Make the shoes of both figures brown.* |
 | Correct a part | You paint over a part and say what is to be there; only that part is drawn again. See [below](#correcting-a-part). |
 | Check again | Asks the checking model. What it finds is corrected or drawn again, also in a sheet you uploaded. |
+| To monochrome | Takes the colours out of the sheet. See [below](#to-monochrome). |
 | Previous picture | Goes back to the picture that was there before the last work, also to an uploaded one. |
 
 After *Correct* and *Correct a part* the check only says what it sees; nothing is made again by itself. Both are done by the image model of the panels,
 which has to take reference pictures. The panels that are there stay as they are; draw them again when they show the old sheet.
+
+#### To monochrome
+
+**To monochrome** on a panel, a sheet or a back view turns this picture into one without colours. It is not drawn again: the lines, the bubbles and what the check
+said stay. The window shows the picture and what comes out of it, and follows the settings:
+
+| Setting | What it does |
+|---|---|
+| Look: All greys | Every colour becomes its shade of grey. The best one for sheets, because the image model still sees the shading. |
+| Look: A few flat greys | Only as many shades as **Shades** says, in flat areas. |
+| Look: Screentone | Black dots on white, like a printed manga; **Size of the dots** makes them finer or coarser. Lines stay solid. |
+| Look: Only black and white | No shades. **Brightness** decides what becomes white. |
+| Brightness, Contrast | Applied before the look. |
+
+The settings are kept with the book, so the next picture is converted the same way. **Previous picture** brings the colours back.
+
+The image model copies the style of its reference pictures, so panels drawn after grey sheets tend to be grey too. To draw a whole book without colours, choose the
+[profile](#drawing-profiles) for black and white manga.
 
 #### Characters from behind
 
