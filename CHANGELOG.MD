@@ -57,6 +57,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **The large windows of the Manga Generator and the Storyboard** open in the middle of the page instead of at its lower right.
 - **A page that was open for a long time froze until a refresh.** The browser is not told when its connection for updates dies (the computer slept,
   the network changed, an idle connection was dropped); a generation started then left the book window disabled. The page now notices it and connects
   again by itself.
