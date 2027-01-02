@@ -13,6 +13,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptData;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -82,64 +83,6 @@ public class MangaDialog extends Dialog {
     private VerticalLayout sectionsList;
     private ScrollPanel sectionsPanel;
     private ModelProtocolPicker modelPicker;
-
-    /**
-     * Remembers where the sections are scrolled: the panel and everything inside a card that scrolls (the box of the script, the
-     * editor), the inner ones by the number of the card and the path of child indexes to them. Put on the panel once.
-     */
-    private static final String REMEMBER_SCROLL = """
-            const root = $0;
-            if (root._scrollMemory) return;
-            const memory = {top: 0, inner: {}};
-            const path = (card, node) => {
-              const steps = [];
-              for (let n = node; n !== card; n = n.parentElement) {
-                steps.unshift(Array.prototype.indexOf.call(n.parentElement.children, n));
-              }
-              return steps.join('.');
-            };
-            root.addEventListener('scroll', e => {
-              const target = e.target;
-              if (target === root) {
-                memory.top = root.scrollTop;
-                return;
-              }
-              const card = target.closest && target.closest('.manga-card');
-              if (!card || !root.contains(card)) return;
-              const cards = Array.from(root.querySelectorAll('.manga-card'));
-              memory.inner[cards.indexOf(card) + ':' + path(card, target)] = target.scrollTop;
-            }, {capture: true, passive: true});
-            root._scrollMemory = memory;
-            """;
-
-    /**
-     * Scrolls the panel and the insides of the cards back to where they were before the sections were built again ($1 is the
-     * number of the card that was removed, -1 when none: the cards after it moved up).
-     */
-    private static final String RESTORE_SCROLL = """
-            const root = $0;
-            const removed = $1;
-            if (!root._scrollMemory) return;
-            const saved = JSON.parse(JSON.stringify(root._scrollMemory));
-            const apply = () => {
-              root.scrollTop = saved.top;
-              const cards = Array.from(root.querySelectorAll('.manga-card'));
-              for (const [key, top] of Object.entries(saved.inner)) {
-                const split = key.indexOf(':');
-                let index = parseInt(key.substring(0, split), 10);
-                if (index === removed) continue;
-                if (removed >= 0 && index > removed) index--;
-                let node = cards[index];
-                for (const step of key.substring(split + 1).split('.').filter(part => part !== '')) {
-                  node = node && node.children[parseInt(step, 10)];
-                }
-                if (node) node.scrollTop = top;
-              }
-            };
-            apply();
-            requestAnimationFrame(() => requestAnimationFrame(apply));
-            setTimeout(apply, 300);
-            """;
 
     private final List<MangaSectionCard> cards = new ArrayList<>();
     /** Set while the widgets are filled in from the data, so that this does not count as the user's change. */
@@ -222,11 +165,11 @@ public class MangaDialog extends Dialog {
         contextRight.setTooltipText(T.localized(PARTS_AFTER_THE_ADAPTED_ONES));
 
         Button scriptPrompt = new Button(T.localized(SCRIPT_PROMPT), e -> editMangaText(T.localized(SCRIPT_PROMPT),
-                current().getPromptOverride(), T.defaults().prompt(), current()::setPromptOverride));
+                current().getPromptOverride(), T.defaults().prompt(), PromptData.Script.class, current()::setPromptOverride));
         Button tagsPrompt = new Button(T.localized(TAGS_PROMPT), e -> editMangaText(T.localized(TAGS_PROMPT),
-                current().getTagsPromptOverride(), T.defaults().tagsPrompt(), current()::setTagsPromptOverride));
+                current().getTagsPromptOverride(), T.defaults().tagsPrompt(), PromptData.Script.class, current()::setTagsPromptOverride));
         Button rules = new Button(T.localized(ADDITIONAL_RULES), e -> editMangaText(T.localized(ADDITIONAL_RULES),
-                current().getAdditionalRules(), "", current()::setAdditionalRules));
+                current().getAdditionalRules(), "", null, current()::setAdditionalRules));
         rules.setTooltipText(T.localized(PUT_IN_PLACE_OF_ADDITIONALRULES));
         Button translation = new Button(T.localized(TRANSLATION), Solid.LANGUAGE.create(), e -> editTranslation());
         translation.setTooltipText(T.localized(THE_LANGUAGE_THE_SCRIPTS_ARE_TRANSLATED_INTO));
@@ -271,7 +214,6 @@ public class MangaDialog extends Dialog {
         sectionsPanel.setWidthFull();
         sectionsPanel.addClassName(CssStyles.MIN_HEIGHT_0);
         sectionsPanel.add(sectionsList);
-        sectionsPanel.getElement().executeJs(REMEMBER_SCROLL, sectionsPanel.getElement());
 
         VerticalLayout content = new VerticalLayout(tabBar, settingsBar, emptyHint, sectionsPanel);
         content.setSizeFull();
@@ -361,17 +303,8 @@ public class MangaDialog extends Dialog {
         showManga();
     }
 
+    /** Shows another manga: builds its sections. */
     private void showManga() {
-        showManga(false, -1);
-    }
-
-    /**
-     * Builds the sections again.
-     *
-     * @param keepScroll scroll the panel and the insides of the cards back to where they were (the sections of the same manga)
-     * @param removed    the number of the card that is not there any more, -1 when none
-     */
-    private void showManga(boolean keepScroll, int removed) {
         Manga manga = current();
         boolean has = manga != null;
         emptyHint.setVisible(!has);
@@ -400,13 +333,14 @@ public class MangaDialog extends Dialog {
         for (int i = 0; i < sections.size(); i++) {
             addCard(manga, sections, i);
         }
-        if (sections.isEmpty()) {
+        showNoSections();
+    }
+
+    private void showNoSections() {
+        if (cards.isEmpty()) {
             noSections = new Span(T.localized(NO_SECTIONS_YET_ADD_ONE));
             noSections.addClassName(MangaStyles.EMPTY);
             sectionsList.add(noSections);
-        }
-        if (keepScroll) {
-            sectionsPanel.getElement().executeJs(RESTORE_SCROLL, sectionsPanel.getElement(), removed);
         }
     }
 
@@ -489,7 +423,7 @@ public class MangaDialog extends Dialog {
             if (StringUtils.isNotBlank(name.getValue())) {
                 manga.setTitle(name.getValue().strip());
                 save();
-                refreshTabs();
+                tabs.getSelectedTab().setLabel(manga.getTitle());
             }
             dialog.close();
         });
@@ -509,7 +443,16 @@ public class MangaDialog extends Dialog {
         data.getMangas().add(to, data.getMangas().remove(from));
         data.setActiveManga(to);
         save();
-        refreshTabs();
+        binding = true;
+        try {
+            Tab tab = tabs.getSelectedTab();
+            tabs.remove(tab);
+            tabs.addTabAtIndex(to, tab);
+            tabs.setSelectedTab(tab);
+        } finally {
+            binding = false;
+        }
+        updateStructureControls();
     }
 
     private void deleteManga() {
@@ -528,8 +471,8 @@ public class MangaDialog extends Dialog {
         });
     }
 
-    private void editMangaText(String title, String currentText, String inherited, Consumer<String> setter) {
-        new TextEditDialog(title, T.localized(EMPTY_OR_UNCHANGED_THE_BUILT), currentText, inherited, value -> {
+    private void editMangaText(String title, String currentText, String inherited, Class<? extends PromptData> type, Consumer<String> setter) {
+        new TextEditDialog(title, T.localized(EMPTY_OR_UNCHANGED_THE_BUILT), currentText, inherited, type, value -> {
             setter.accept(value);
             save();
         }).open();
@@ -707,7 +650,12 @@ public class MangaDialog extends Dialog {
         int index = current().getSections().indexOf(section);
         current().getSections().remove(section);
         save();
-        showManga(true, index);
+        // the other cards stay as they are, with their new numbers
+        sectionsList.remove(cards.remove(index));
+        for (int i = index; i < cards.size(); i++) {
+            cards.get(i).setNumber(i + 1);
+        }
+        showNoSections();
     }
 
     private void copyAll() {
@@ -771,7 +719,7 @@ public class MangaDialog extends Dialog {
         auto.setTooltipText(T.localized(TRANSLATE_A_SCRIPT_AS_SOON));
         String[] prompt = {manga.getTranslationPromptOverride()};
         Button promptButton = new Button(T.localized(TRANSLATION_PROMPT), e -> new TextEditDialog(T.localized(TRANSLATION_PROMPT),
-                T.localized(EMPTY_OR_UNCHANGED_THE_BUILT), prompt[0], T.defaults().translationPrompt(), value -> prompt[0] = value).open());
+                T.localized(EMPTY_OR_UNCHANGED_THE_BUILT), prompt[0], T.defaults().translationPrompt(), PromptData.Translation.class, value -> prompt[0] = value).open());
 
         Button save = new Button(T.localized(SAVE), e -> {
             manga.setTranslationLanguage(StringUtils.strip(language.getValue()));

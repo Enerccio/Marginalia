@@ -12,6 +12,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLo
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaPass;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSection;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptData;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -93,6 +94,7 @@ public class MangaSectionCard extends VerticalLayout {
 
     /** What the card shows. */
     private MangaPass mode = MangaPass.SCRIPT;
+    private final Span title = new Span();
     private boolean editing;
     private boolean locked;
     private boolean frozen;
@@ -140,8 +142,13 @@ public class MangaSectionCard extends VerticalLayout {
 
     // --- building ---
 
+    /** The sections before it are fewer now. */
+    public void setNumber(int number) {
+        title.setText(T.localized(SECTION).formatted(number));
+    }
+
     private HorizontalLayout buildHeader(int number) {
-        Span title = new Span(T.localized(SECTION).formatted(number));
+        setNumber(number);
         title.addClassName(CssStyles.TEXT_BOLD);
 
         scriptTab = new Tab(T.localized(SCRIPT));
@@ -161,13 +168,13 @@ public class MangaSectionCard extends VerticalLayout {
         overrides.addThemeVariants(MenuBarVariant.LUMO_TERTIARY_INLINE);
         SubMenu menu = overrides.addItem(T.localized(OVERRIDE)).getSubMenu();
         menu.addItem(T.localized(SCRIPT_PROMPT), e -> editOverride(T.localized(SCRIPT_PROMPT_OF_THIS_SECTION),
-                section.getPromptOverride(), inheritedPrompt(), section::setPromptOverride));
+                section.getPromptOverride(), inheritedPrompt(), PromptData.Script.class, section::setPromptOverride));
         menu.addItem(T.localized(TAGS_PROMPT), e -> editOverride(T.localized(TAGS_PROMPT_OF_THIS_SECTION),
-                section.getTagsPromptOverride(), inheritedTagsPrompt(), section::setTagsPromptOverride));
+                section.getTagsPromptOverride(), inheritedTagsPrompt(), PromptData.Script.class, section::setTagsPromptOverride));
         menu.addItem(T.localized(ADDITIONAL_RULES), e -> editOverride(T.localized(ADDITIONAL_RULES_OF_THIS_SECTION),
-                section.getAdditionalRules(), StringUtils.defaultString(manga.getAdditionalRules()), section::setAdditionalRules));
+                section.getAdditionalRules(), StringUtils.defaultString(manga.getAdditionalRules()), null, section::setAdditionalRules));
         menu.addItem(T.localized(RULES_ADDENDUM), e -> editOverride(T.localized(RULES_ADDED_TO_THE_RULES),
-                section.getAdditionalRulesAddendum(), "", section::setAdditionalRulesAddendum));
+                section.getAdditionalRulesAddendum(), "", null, section::setAdditionalRulesAddendum));
 
         HorizontalLayout header = new HorizontalLayout(title, modeTabs, overrides);
         header.setWidthFull();
@@ -367,8 +374,8 @@ public class MangaSectionCard extends VerticalLayout {
         return StringUtils.defaultIfBlank(manga.getTagsPromptOverride(), T.defaults().tagsPrompt());
     }
 
-    private void editOverride(String title, String current, String inherited, Consumer<String> setter) {
-        new TextEditDialog(title, T.localized(EMPTY_OR_UNCHANGED_THE_SETTING), current, inherited, value -> {
+    private void editOverride(String title, String current, String inherited, Class<? extends PromptData> type, Consumer<String> setter) {
+        new TextEditDialog(title, T.localized(EMPTY_OR_UNCHANGED_THE_SETTING), current, inherited, type, value -> {
             setter.accept(value);
             onChange.run();
         }).open();

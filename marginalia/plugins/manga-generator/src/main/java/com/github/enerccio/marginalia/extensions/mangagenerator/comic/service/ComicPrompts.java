@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptData;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptTemplates;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.PanelOrder;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
@@ -138,7 +140,7 @@ public final class ComicPrompts {
     private ComicPrompts() {
     }
 
-    public static String plan(String prompt, ComicData data, ComicPage page, List<Boolean> wide) {
+    public static String plan(PromptTemplates templates, String prompt, ComicData data, ComicPage page, List<Boolean> wide) {
         String characters = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> "- " + character.name.strip() + ": " + looks(data, page, character))
                 .collect(Collectors.joining("\n"));
         String places = data.places.stream().map(place -> "- " + place.name + ": " + place.look).collect(Collectors.joining("\n"));
@@ -146,8 +148,8 @@ public final class ComicPrompts {
         for (int i = 0; i < wide.size(); i++) {
             sizes.append(i == 0 ? "" : ", ").append("panel ").append(i + 1).append(wide.get(i) ? " is wide" : " is nearly square");
         }
-        return fill(prompt, "count", String.valueOf(wide.size()), "sizes", sizes.toString(), "characters", characters.isEmpty() ? "-" : characters,
-                "places", places.isEmpty() ? "-" : places, "script", page.script.strip());
+        return templates.render(prompt, new PromptData.Plan().with("count", String.valueOf(wide.size())).with("sizes", sizes.toString())
+                .with("characters", characters.isEmpty() ? "-" : characters).with("places", places.isEmpty() ? "-" : places).with("script", page.script.strip()));
     }
 
     /** The look, and the outfits when there is something to choose. */
@@ -161,7 +163,7 @@ public final class ComicPrompts {
     }
 
     /** @param sheets the characters whose sheets are sent before the drawing, in their order */
-    public static String check(String prompt, List<ComicCharacter> sheets, ComicData data, ComicPanel panel) {
+    public static String check(PromptTemplates templates, String prompt, List<ComicCharacter> sheets, ComicData data, ComicPanel panel) {
         StringBuilder pictures = new StringBuilder();
         for (int i = 0; i < sheets.size(); i++) {
             pictures.append("Picture ").append(i + 1).append(" is the character sheet of ").append(sheets.get(i).name.strip());
@@ -184,7 +186,7 @@ public final class ComicPrompts {
         pictures.append(sheets.isEmpty() ? "The picture is the drawn panel." : "The last picture is the drawn panel.");
         ComicPlace place = data.place(panel.place);
         String order = panel.prompt.strip() + (place == null || place.look.isBlank() ? "" : " The place: " + place.look.strip());
-        return fill(prompt, "pictures", pictures.toString(), "order", order);
+        return templates.render(prompt, new PromptData.Check().with("pictures", pictures.toString()).with("order", order));
     }
 
     /** @param sizes about how big the texts are, in their order */
@@ -220,11 +222,12 @@ public final class ComicPrompts {
     }
 
     /** @param prompt a prompt without a place for the script gets it at its end */
-    public static String cast(String prompt, ComicData data, String script, String lore) {
+    public static String cast(PromptTemplates templates, String prompt, ComicData data, String script, String lore) {
         String known = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip() + " (outfits: "
                 + character.outfits.stream().map(ComicOutfit::modelName).collect(Collectors.joining(", ")) + ")").collect(Collectors.joining(", "));
-        String whole = prompt.contains("{{script}}") ? prompt : prompt.strip() + "\n\nTHE SCRIPT:\n{{script}}";
-        return fill(whole, "known", known.isEmpty() ? "it is empty" : known, "lore", lore.isBlank() ? "" : "\n\nTHE BACKGROUND:\n" + lore.strip(), "script", script.strip());
+        String whole = PromptTemplates.uses(prompt, "script") ? prompt : prompt.strip() + "\n\nTHE SCRIPT:\n{{script}}";
+        return templates.render(whole, new PromptData.Cast().with("known", known.isEmpty() ? "it is empty" : known)
+                .with("lore", lore.isBlank() ? "" : "\n\nTHE BACKGROUND:\n" + lore.strip()).with("script", script.strip()));
     }
 
     /** The sheet of another outfit, drawn after a sheet the character has: from the text alone it would be another face. */
@@ -244,12 +247,11 @@ public final class ComicPrompts {
                 + (outfit.backLook.isBlank() ? "" : " On the back: " + outfit.backLook.strip().replaceAll("[.\\s]+$", "") + ".") + " Only one person, no text.";
     }
 
-    public static String sheet(String prompt, ComicCharacter character, ComicOutfit outfit) {
-        String look = character.lookIn(outfit);
-        return prompt.contains("{{look}}") ? fill(prompt, "look", look) : prompt.strip() + " " + look;
+    public static String sheet(PromptTemplates templates, String prompt, ComicCharacter character, ComicOutfit outfit) {
+        return templates.render(PromptTemplates.uses(prompt, "look") ? prompt : prompt.strip() + " {{look}}", new PromptData.Sheet().with("look", character.lookIn(outfit)));
     }
 
-    /** Replaces the placeholders once: what a value has in double braces stays as it is. */
+    /** The prompts that can't be changed. Replaces the placeholders once: what a value has in double braces stays as it is. */
     private static String fill(String prompt, String... pairs) {
         java.util.Map<String, String> values = new java.util.HashMap<>();
         for (int i = 0; i < pairs.length; i += 2) {

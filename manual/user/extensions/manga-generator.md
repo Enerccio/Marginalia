@@ -43,6 +43,12 @@ section, the context before and after, the script prompt, the tags prompt and th
 request, for instructions that hold for all of your mangas. A prompt left empty, or unchanged, is the built-in one. A manga you made
 already keeps its own settings. It also holds the [drawing profiles](#drawing-profiles). The panel is saved with the **Save** button of the *Settings* page.
 
+### Prompts are templates
+
+The prompts of the script, the tags and the translation, also those of one manga or one section, and the prompts of the [drawing profiles](#drawing-profiles) are templates like those of the
+[prompts of a book](../templates/index.md), with conditions such as `{%{{{#if additionalRules}}}%}` and the macros. The info icon of a field lists the variables of that prompt and the macros, and puts the text that
+is used without your own into the field. A name the prompt doesn't know is named under the field, a mistake in the template is marked, and a request with such a prompt tells the mistake and is not sent.
+
 ## Sections
 
 **Add section** adds a section for the parts of the story that follow the last section (the first one starts with part 1).
@@ -165,7 +171,7 @@ The texts of a profile:
 |---|---|
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
 | LoRA of the sheets, LoRA of the panels | A LoRA for each of the two image models and its strength, usually for a style; see [LoRAs](#loras). |
-| Prompts | Find characters, the sheets, the planning and the check. The prompt of Find characters has `{%{{{known}}}%}` for the characters and outfits that are there, `{%{{{lore}}}%}` for the background and `{%{{{script}}}%}` for the scripts. A text of the Default left empty, or unchanged, is the built-in one. |
+| Prompts | Find characters, the sheets, the planning and the check. They are [templates](#prompts-are-templates). A text of the Default left empty, or unchanged, is the built-in one. |
 
 Draw the sheets again after you change the profile: the panels take the drawing style of the sheets, so colour sheets lead to colour panels.
 
@@ -235,6 +241,7 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
   example *always say the colour of the eyes* or *no outfits for the night*, go into its prompt in the **Drawing settings**.
   You can also add one by hand. The **look** is English and goes into every panel word for word, so write what is always true: age, build,
   hair, eyes, accessories.
+- The arrows next to the name put the characters into another order; it changes nothing in the pictures.
 - **Outfits**: what a character wears, with the colours, and a sheet for each. Every character has a usual one; **Add an outfit** for a uniform, an
   evening dress or a costume, also for a haircut or an injury that lasts. Give it a clear name: the planning model chooses the outfit of every panel by
   it, and keeps it until the script changes it, also on the next page. You can choose another one for a panel on the tab **Panels**.

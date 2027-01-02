@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.ui;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.TestTemplates;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicProfile;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.ComicSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicPrompts;
@@ -19,6 +20,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** The drawing profiles: what a book is drawn with, and the editor of the settings. */
 class ProfilesEditorTest {
+
+    static {
+        TestTemplates.wire();
+    }
 
     private final ProfilesEditor editor = new ProfilesEditor(null, null, null);
 
@@ -117,5 +122,24 @@ class ProfilesEditorTest {
         editor.store(stored);
         assertEquals(List.of(T.localized(BLACK_AND_WHITE_MANGA), "Pencil", "Mine"), stored.profiles.stream().map(ProfilesEditor::nameOf).toList());
         assertNull(stored.profiles.getLast().style);
+    }
+
+    @Test
+    void theBuiltInPromptsAreTemplatesWithoutWarningsAndMistakesAreMarked() {
+        ComicSettings settings = new ComicSettings();
+        editor.show(settings, null);
+        for (String profile : List.of("", ComicProfile.BLACK_AND_WHITE, ComicProfile.WESTERN_COMIC)) {
+            picker().setValue(profile);
+            for (String prompt : List.of(CAST_PROMPT, SHEET_PROMPT, PLAN_PROMPT, CHECK_PROMPT)) {
+                assertFalse(area(prompt).isInvalid(), prompt);
+                assertEquals(T.localized(profile.isEmpty() ? EMPTY_OR_UNCHANGED_THE_BUILT : EMPTY_OR_UNCHANGED_THE_DEFAULT), area(prompt).getHelperText());
+            }
+        }
+        area(SHEET_PROMPT).setValue("A sheet. {{clothes}}");
+        assertTrue(area(SHEET_PROMPT).getHelperText().contains("clothes"));
+        area(SHEET_PROMPT).setValue("A sheet. {{#if look}}");
+        assertTrue(area(SHEET_PROMPT).isInvalid());
+        area(SHEET_PROMPT).setValue("A sheet. {{#if look}}{{look}}{{/if}}");
+        assertFalse(area(SHEET_PROMPT).isInvalid());
     }
 }

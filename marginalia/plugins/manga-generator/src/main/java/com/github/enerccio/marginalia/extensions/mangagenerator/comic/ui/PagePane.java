@@ -51,6 +51,7 @@ class PagePane extends VerticalLayout {
     private final Div pictures = new Div();
     private final Div downloads = new Div();
     private String shown;
+    private List<String> shownOptions;
 
     PagePane(ComicDialog window) {
         this.window = window;
@@ -91,7 +92,11 @@ class PagePane extends VerticalLayout {
             shown = null;
             return;
         }
-        layout.setItems(PageLayout.options(page.panels.size()));
+        List<String> options = PageLayout.options(page.panels.size());
+        if (!options.equals(shownOptions)) {
+            shownOptions = options;
+            layout.setItems(options);
+        }
         layout.setValue(PageLayout.fitting(page.layout, page.panels.size()));
         Page spec = spec(page);
         String json = gson.toJson(spec);

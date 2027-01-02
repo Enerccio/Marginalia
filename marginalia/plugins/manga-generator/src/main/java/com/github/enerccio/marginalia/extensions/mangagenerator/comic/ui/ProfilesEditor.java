@@ -9,6 +9,8 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.Comi
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicPrompts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicService;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ImageBridge;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptData;
+import com.github.enerccio.marginalia.extensions.mangagenerator.ui.PromptField;
 import com.google.gson.Gson;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -40,11 +42,11 @@ public class ProfilesEditor extends VerticalLayout {
     private final Button duplicate = ComicDialog.icon(Solid.COPY, DUPLICATE_THE_PROFILE, this::duplicate);
     private final Button delete = ComicDialog.icon(Solid.TRASH, DELETE_THE_PROFILE, this::delete);
     private final TextField name = new TextField(T.localized(NAME_OF_THE_PROFILE));
-    private final TextArea style = area(PANEL_STYLE);
-    private final TextArea cast = area(CAST_PROMPT);
-    private final TextArea sheet = area(SHEET_PROMPT);
-    private final TextArea plan = area(PLAN_PROMPT);
-    private final TextArea check = area(CHECK_PROMPT);
+    private final TextArea style = new TextArea(T.localized(PANEL_STYLE));
+    private final PromptField cast = new PromptField(T.localized(CAST_PROMPT), PromptData.Cast.class, "14em");
+    private final PromptField sheet = new PromptField(T.localized(SHEET_PROMPT), PromptData.Sheet.class, "14em");
+    private final PromptField plan = new PromptField(T.localized(PLAN_PROMPT), PromptData.Plan.class, "14em");
+    private final PromptField check = new PromptField(T.localized(CHECK_PROMPT), PromptData.Check.class, "14em");
     private final LoraFields sheetLora;
     private final LoraFields panelLora;
 
@@ -73,6 +75,8 @@ public class ProfilesEditor extends VerticalLayout {
         HorizontalLayout bar = new HorizontalLayout(picker, add, duplicate, delete);
         bar.setAlignItems(FlexComponent.Alignment.END);
         name.setWidth("20em");
+        style.setWidthFull();
+        style.setMaxHeight("18em");
         Span help = new Span(T.localized(DRAWING_PROFILES_HELP));
         help.addClassName(CssStyles.HINT_TEXT);
         add(help, bar, name);
@@ -211,16 +215,13 @@ public class ProfilesEditor extends VerticalLayout {
         name.setValue(isDefault ? "" : nameOf(current));
         delete.setEnabled(!isDefault);
         ComicProfile own = isDefault ? new ComicProfile() : current;
-        fill(style, own.style, edited.style, ComicPrompts.STYLE);
-        fill(cast, own.castPrompt, edited.castPrompt, ComicPrompts.CAST);
-        fill(sheet, own.sheetPrompt, edited.sheetPrompt, ComicPrompts.SHEET);
-        fill(plan, own.planPrompt, edited.planPrompt, ComicPrompts.PLAN);
-        fill(check, own.checkPrompt, edited.checkPrompt, ComicPrompts.CHECK);
         String empty = T.localized(isDefault ? EMPTY_OR_UNCHANGED_THE_BUILT : EMPTY_OR_UNCHANGED_THE_DEFAULT);
-        for (TextArea area : List.of(style, sheet, plan, check)) {
-            area.setHelperText(empty);
-        }
-        cast.setHelperText(T.localized(CAST_PROMPT_PLACEHOLDERS) + " " + empty);
+        style.setHelperText(empty);
+        style.setValue(orElse(own.style, orElse(edited.style, ComicPrompts.STYLE)));
+        fill(cast, empty, own.castPrompt, edited.castPrompt, ComicPrompts.CAST);
+        fill(sheet, empty, own.sheetPrompt, edited.sheetPrompt, ComicPrompts.SHEET);
+        fill(plan, empty, own.planPrompt, edited.planPrompt, ComicPrompts.PLAN);
+        fill(check, empty, own.checkPrompt, edited.checkPrompt, ComicPrompts.CHECK);
         if (sheetLora != null) {
             boolean has = own.sheetLora != null;
             sheetLora.choose(has ? emptyToNull(own.sheetLora) : edited.sheetLora, has ? own.sheetLoraStrength : edited.sheetLoraStrength);
@@ -281,15 +282,15 @@ public class ProfilesEditor extends VerticalLayout {
         return text == null || text.isBlank() ? null : text;
     }
 
-    private static TextArea area(String label) {
-        TextArea area = new TextArea(T.localized(label));
-        area.setWidthFull();
-        area.setMaxHeight("18em");
-        return area;
+    private void fill(PromptField field, String help, String own, String ofTheDefault, String builtIn) {
+        // the default falls back on the built-in text, a profile on the default
+        String inherited = current == null ? builtIn : orElse(ofTheDefault, builtIn);
+        field.setValue(orElse(own, orElse(ofTheDefault, builtIn)));
+        field.setInherited(help, inherited);
     }
 
-    private static void fill(TextArea area, String own, String ofTheDefault, String builtIn) {
-        area.setValue(own != null ? own : ofTheDefault != null ? ofTheDefault : builtIn);
+    private static String orElse(String text, String other) {
+        return text == null ? other : text;
     }
 
     /** Null when it is empty or the text that is used without it. */

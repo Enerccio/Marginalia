@@ -8,6 +8,7 @@ import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.Co
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.ui.ProfilesEditor;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.MangaSettings;
 import com.github.enerccio.marginalia.extensions.mangagenerator.service.MangaService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptData;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.TranslationScope;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.H4;
@@ -37,14 +38,14 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
     private IntegerField splitCount;
     private IntegerField contextLeft;
     private IntegerField contextRight;
-    private TextArea prompt;
-    private TextArea tagsPrompt;
+    private PromptField prompt;
+    private PromptField tagsPrompt;
     private TextArea rules;
     private TextField translationLanguage;
     private Select<TranslationScope> translationScope;
     private TextArea translationRules;
     private Checkbox autoTranslate;
-    private TextArea translationPrompt;
+    private PromptField translationPrompt;
 
     public MangaSettingsForm(MangaService service, ComicService comics) {
         this.service = service;
@@ -68,8 +69,10 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         numbers.setWidthFull();
         numbers.setWrap(true);
 
-        prompt = area(T.localized(DEFAULT_SCRIPT_PROMPT), T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), "16em");
-        tagsPrompt = area(T.localized(DEFAULT_TAGS_PROMPT), T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), "12em");
+        prompt = new PromptField(T.localized(DEFAULT_SCRIPT_PROMPT), PromptData.Script.class, "16em");
+        prompt.setInherited(T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), T.defaults().prompt());
+        tagsPrompt = new PromptField(T.localized(DEFAULT_TAGS_PROMPT), PromptData.Script.class, "12em");
+        tagsPrompt.setInherited(T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), T.defaults().tagsPrompt());
         rules = area(T.localized(DEFAULT_ADDITIONAL_RULES), T.localized(PUT_IN_PLACE_OF_ADDITIONALRULES), "6em");
 
         translationLanguage = new TextField(T.localized(TARGET_LANGUAGE));
@@ -79,7 +82,8 @@ public class MangaSettingsForm extends VerticalLayout implements UserSettingsFor
         translationRules = area(T.localized(TRANSLATION_REQUIREMENTS), T.localized(PUT_IN_PLACE_OF_TRANSLATIONRULES), "6em");
         autoTranslate = new Checkbox(T.localized(AUTO_TRANSLATE));
         autoTranslate.setTooltipText(T.localized(TRANSLATE_A_SCRIPT_AS_SOON));
-        translationPrompt = area(T.localized(DEFAULT_TRANSLATION_PROMPT), T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), "12em");
+        translationPrompt = new PromptField(T.localized(DEFAULT_TRANSLATION_PROMPT), PromptData.Translation.class, "12em");
+        translationPrompt.setInherited(T.localized(EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT), T.defaults().translationPrompt());
 
         add(hint, initialQuery, numbers, prompt, tagsPrompt, rules, translationLanguage, translationScope, translationRules, autoTranslate,
                 translationPrompt, new H4(T.localized(DRAWING_PROFILES)), drawing);

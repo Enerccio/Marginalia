@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.service;
 
+import static com.github.enerccio.marginalia.extensions.mangagenerator.TestTemplates.TEMPLATES;
+
 import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
 import com.github.enerccio.llm.commons.domain.service.InferenceSession;
@@ -35,24 +37,30 @@ class MangaServiceTest {
         Manga manga = new Manga();
         manga.setTokenBudget(2000);
 
-        String text = MangaService.compile("Use {{tokenBudget}} tokens.\n{{ additionalRules }}\n{{other}}", manga, "No SFX");
+        String text = MangaService.compile(TEMPLATES, "Use {{tokenBudget}} tokens.\n{{ additionalRules }}{{#if other}} x{{/if}}", manga, "No SFX");
 
-        assertEquals("Use 2000 tokens.\nNo SFX\n{{other}}", text);
+        assertEquals("Use 2000 tokens.\nNo SFX", text);
     }
 
     @Test
     void compileKeepsDollarsAndBackslashesOfTheRules() {
-        String text = MangaService.compile("{{additionalRules}}", new Manga(), "costs $5 \\ more");
+        String text = MangaService.compile(TEMPLATES, "{{additionalRules}}", new Manga(), "costs $5 \\ more");
 
         assertEquals("costs $5 \\ more", text);
+    }
+
+    @Test
+    void aPromptThatIsNoTemplateIsNamedAsTheReason() {
+        assertTrue(assertThrows(IllegalStateException.class, () -> MangaService.compile(TEMPLATES, "{{#if additionalRules}}", new Manga(), "")).getMessage()
+                .startsWith("The prompt is not a valid template"));
     }
 
     @Test
     void builtInPromptsHaveNoPlaceholderLeftAfterCompile() {
         Manga manga = new Manga();
 
-        assertFalse(MangaService.compile(new Defaults().prompt(), manga, "").contains("{{"));
-        assertFalse(MangaService.compile(new Defaults().tagsPrompt(), manga, "").contains("{{"));
+        assertFalse(MangaService.compile(TEMPLATES, new Defaults().prompt(), manga, "").contains("{{"));
+        assertFalse(MangaService.compile(TEMPLATES, new Defaults().tagsPrompt(), manga, "").contains("{{"));
         assertFalse(new Defaults().prompt().contains("====="), "the blocks are added by the service, not the prompt");
     }
 
@@ -173,10 +181,10 @@ class MangaServiceTest {
         manga.setTranslationRules("Keep -san and -kun.");
         Defaults defaults = new Defaults();
 
-        String text = MangaService.compileTranslation("Into {{targetLanguage}}: {{translationScope}}\n{{ translationRules }}\n{{other}}",
+        String text = MangaService.compileTranslation(TEMPLATES, "Into {{targetLanguage}}: {{translationScope}}\n{{#if translationRules}}Rules: {{ translationRules }}{{/if}}",
                 manga, defaults);
 
-        assertEquals("Into English: " + defaults.translationScope(TranslationScope.LETTERING) + "\nKeep -san and -kun.\n{{other}}", text);
+        assertEquals("Into English: " + defaults.translationScope(TranslationScope.LETTERING) + "\nRules: Keep -san and -kun.", text);
     }
 
     @Test
@@ -195,7 +203,7 @@ class MangaServiceTest {
         Manga manga = new Manga();
         manga.setTranslationLanguage("German");
 
-        String text = MangaService.compileTranslation(new Defaults().translationPrompt(), manga, new Defaults());
+        String text = MangaService.compileTranslation(TEMPLATES, new Defaults().translationPrompt(), manga, new Defaults());
 
         assertFalse(text.contains("{{"));
         assertTrue(text.contains("German"));

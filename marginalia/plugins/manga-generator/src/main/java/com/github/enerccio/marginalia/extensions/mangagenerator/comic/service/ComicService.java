@@ -13,6 +13,7 @@ import com.github.enerccio.llm.commons.domain.service.structured.StructuredOutpu
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.marginalia.domain.service.ManuscriptService;
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptTemplates;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.model.Manga;
@@ -196,7 +197,7 @@ public class ComicService {
                 }, stop);
             }
         };
-        return new ComicRunner(store(book), models, drawing, settings, progress, stop);
+        return new ComicRunner(store(book), models, drawing, settings, mangas.templates(book), progress, stop);
     }
 
     /** Asks the model for the characters of the scripts that are not in the list yet and adds them; blocks. */
@@ -212,9 +213,10 @@ public class ComicService {
         InferenceService service = inferenceServices.forAIOrThrow(ai);
         int limit = TokenLimits.promptTokens(ai, protocol);
         String template = StringUtils.defaultIfBlank(settings.castPrompt, ComicPrompts.CAST);
-        String bare = ComicPrompts.cast(template, store.load(), script, "");
+        PromptTemplates templates = mangas.templates(book);
+        String bare = ComicPrompts.cast(templates, template, store.load(), script, "");
         long room = limit <= 0 ? Long.MAX_VALUE : Math.max(0, limit - service.countTokensApprox(bare));
-        String prompt = ComicPrompts.cast(template, store.load(), script, mangas.lore(book, ai, script, room));
+        String prompt = ComicPrompts.cast(templates, template, store.load(), script, mangas.lore(book, ai, script, room));
         ComicAnswers.Cast cast = ask(ai, protocol, "comic-cast", prompt, List.of(), ComicAnswers.Cast.class, stop);
         int[] added = new int[1];
         store.update(data -> {

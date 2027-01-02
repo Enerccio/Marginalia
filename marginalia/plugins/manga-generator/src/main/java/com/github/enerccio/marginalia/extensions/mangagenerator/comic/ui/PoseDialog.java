@@ -26,6 +26,7 @@ import com.vaadin.flow.dom.Element;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -114,8 +115,22 @@ class PoseDialog extends Dialog {
         });
     }
 
+    /** Who has a figure, and the choices in their lines. */
+    private List<String> shownPeople;
+    private final Map<String, Select<Facing>> facings = new HashMap<>();
+    private final List<Select<Posture>> postures = new ArrayList<>();
+
     /** A line for everybody in the panel. */
     private void showPeople(List<ComicFigure> figures) {
+        List<String> placed = figures.stream().map(figure -> figure.character).sorted().toList();
+        if (placed.equals(shownPeople)) {
+            figures.stream().filter(figure -> facings.containsKey(figure.character)).forEach(figure -> facings.get(figure.character).setValue(figure.facing));
+            postures.forEach(Select::clear);
+            return;
+        }
+        shownPeople = placed;
+        facings.clear();
+        postures.clear();
         people.removeAll();
         for (ComicCharacter character : seen) {
             ComicFigure figure = figures.stream().filter(each -> each.character.equals(character.id)).findFirst().orElse(null);
@@ -133,6 +148,7 @@ class PoseDialog extends Dialog {
                 continue;
             }
             Select<Posture> posture = new Select<>();
+            postures.add(posture);
             posture.setItems(Posture.values());
             posture.setItemLabelGenerator(value -> value == null ? "" : name(value));
             posture.setPlaceholder(T.localized(START_FROM_A_POSTURE));
@@ -144,6 +160,7 @@ class PoseDialog extends Dialog {
                 }
             });
             Select<Facing> facing = new Select<>();
+            facings.put(character.id, facing);
             facing.setItems(Facing.values());
             facing.setItemLabelGenerator(value -> value == null ? "" : name(value));
             facing.setValue(figure.facing);

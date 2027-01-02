@@ -18,7 +18,6 @@ class PanelsPane extends VerticalLayout {
     private final ComicDialog window;
     private final Span empty = new Span(T.localized(THE_PAGE_IS_NOT_PLANNED));
     private final List<PanelCard> cards = new ArrayList<>();
-    private String shown;
 
     PanelsPane(ComicDialog window) {
         this.window = window;
@@ -32,25 +31,18 @@ class PanelsPane extends VerticalLayout {
         ComicPage page = window.page();
         List<ComicPanel> panels = page == null ? List.of() : page.panels;
         empty.setVisible(panels.isEmpty());
-        String now = (page == null ? "" : page.id) + panels.stream().map(panel -> panel.id + panel.texts.size()).toList();
-        if (!now.equals(shown)) {
-            shown = now;
-            cards.forEach(this::remove);
-            cards.clear();
-            for (int i = 0; i < panels.size(); i++) {
-                PanelCard card = new PanelCard(window, panels.get(i), i + 1);
-                cards.add(card);
-                add(card);
-            }
+        List<PanelCard> now = new ArrayList<>();
+        for (int i = 0; i < panels.size(); i++) {
+            ComicPanel panel = panels.get(i);
+            int number = i + 1;
+            now.add(cards.stream().filter(card -> card.isOf(panel, number)).findFirst().orElseGet(() -> new PanelCard(window, panel, number)));
         }
+        cards.stream().filter(card -> !now.contains(card)).forEach(this::remove);
+        now.stream().filter(card -> !cards.contains(card)).forEach(this::add);
+        cards.clear();
+        cards.addAll(now);
         for (int i = 0; i < panels.size(); i++) {
             cards.get(i).show(panels.get(i));
         }
-    }
-
-    /** The cards are built again: the places or the characters they offer are others now. */
-    void rebuild() {
-        shown = null;
-        refresh();
     }
 }

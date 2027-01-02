@@ -325,4 +325,19 @@ class ComicLogicTest {
         assertSame(night, atNight.outfitOf(ann));
         assertSame(night, new ComicPanel().outfitOf(ann));
     }
+
+    @Test
+    void aCharacterIsMovedInsideTheList() {
+        ComicData data = new ComicData();
+        ComicCharacter ann = new ComicCharacter();
+        ComicCharacter bea = new ComicCharacter();
+        data.characters.addAll(List.of(ann, bea));
+        data.moveCharacter(bea.id, -1);
+        assertEquals(List.of(bea, ann), data.characters);
+        data.moveCharacter(bea.id, -1);
+        data.moveCharacter("gone", 1);
+        assertEquals(List.of(bea, ann), data.characters);
+        data.moveCharacter(bea.id, 1);
+        assertEquals(List.of(ann, bea), data.characters);
+    }
 }

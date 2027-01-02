@@ -44,8 +44,10 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
@@ -85,6 +87,8 @@ public class ComicDialog extends Dialog {
     private boolean binding;
 
     private final ListBox<String> pageList = new ListBox<>();
+    /** The ids of the pages in the list with their titles. */
+    private final Map<String, String> shownPages = new LinkedHashMap<>();
     private final Button up = icon(Solid.ARROW_UP, MOVE_THE_PAGE_UP, () -> movePage(-1));
     private final Button down = icon(Solid.ARROW_DOWN, MOVE_THE_PAGE_DOWN, () -> movePage(1));
     private final Button delete = icon(Solid.TRASH, DELETE_THE_PAGE, this::deletePage);
@@ -147,11 +151,7 @@ public class ComicDialog extends Dialog {
         head.addClassName(MangaStyles.BAR);
 
         pageList.setWidthFull();
-        pageList.setItemLabelGenerator(id -> {
-            ComicPage page = data.page(id);
-            return page == null ? "" : page.title + (page.panels.isEmpty() ? "" : " \u00b7 " + page.panels.stream().filter(panel -> panel.good).count() + "/"
-                    + page.panels.size());
-        });
+        pageList.setItemLabelGenerator(this::titleOf);
         pageList.addValueChangeListener(e -> {
             if (!binding && e.getValue() != null) {
                 pageId = e.getValue();
@@ -258,6 +258,12 @@ public class ComicDialog extends Dialog {
         return data;
     }
 
+    private String titleOf(String id) {
+        ComicPage page = data.page(id);
+        return page == null ? "" : page.title + (page.panels.isEmpty() ? "" : " \u00b7 " + page.panels.stream().filter(panel -> panel.good).count() + "/"
+                + page.panels.size());
+    }
+
     private List<ComicPage> allPages() {
         return data.pagesOf(manga.getId());
     }
@@ -331,7 +337,7 @@ public class ComicDialog extends Dialog {
         return backends.stream().filter(backend -> backend.id().equals(panelBackend)).findFirst().orElse(null);
     }
 
-    /** Shows the pages as they are stored; what the author types into a card of a panel that is still there stays. */
+    /** Shows the pages as they are stored. Nothing is built again that is there already: only what is another now changes. */
     void refresh() {
         try {
             panelBackend = service.settings().panelBackend;
@@ -345,7 +351,14 @@ public class ComicDialog extends Dialog {
             if (pages.stream().noneMatch(page -> page.id.equals(pageId))) {
                 pageId = pages.isEmpty() ? null : pages.getFirst().id;
             }
-            pageList.setItems(pages.stream().map(page -> page.id).toList());
+            List<String> ids = pages.stream().map(page -> page.id).toList();
+            if (!ids.equals(List.copyOf(shownPages.keySet()))) {
+                pageList.setItems(ids);
+            } else {
+                ids.stream().filter(id -> !titleOf(id).equals(shownPages.get(id))).forEach(id -> pageList.getListDataView().refreshItem(id));
+            }
+            shownPages.clear();
+            ids.forEach(id -> shownPages.put(id, titleOf(id)));
             pageList.setValue(pageId);
         } finally {
             binding = false;

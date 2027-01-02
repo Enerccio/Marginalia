@@ -270,7 +270,6 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String PLAN_PROMPT = "Prompt of the planning";
     public static final String CHECK_PROMPT = "Prompt of the check";
     public static final String CAST_PROMPT = "Prompt of Find characters";
-    public static final String CAST_PROMPT_PLACEHOLDERS = "{{known}}: the characters and outfits that are there, {{lore}}: the background, {{script}}: the scripts.";
     public static final String DRAWING_PROFILE = "Drawing profile";
     public static final String DRAWING_PROFILES = "Drawing profiles";
     public static final String DRAWING_PROFILE_HELP = "The style, the prompts and the LoRAs of this book's pages. After a change draw the sheets again: the panels take the look of the sheets.";
@@ -285,6 +284,22 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String DELETE_THE_PROFILE = "Delete the profile";
     public static final String COPY_OF = "%s (copy)";
     public static final String EMPTY_OR_UNCHANGED_THE_DEFAULT = "Empty or unchanged: the text of the Default is used";
+    public static final String THE_TOKEN_BUDGET_OF_THE_MANGA = "The token budget of the manga";
+    public static final String THE_ADDITIONAL_RULES_OF_THE_MANGA = "The additional rules";
+    public static final String WHAT_IS_TRANSLATED_AS_INSTRUCTIONS = "The instructions of What to translate";
+    public static final String THE_TRANSLATION_REQUIREMENTS = "The translation requirements";
+    public static final String THE_CHARACTERS_THAT_ARE_THERE = "The characters and outfits that are there";
+    public static final String THE_BACKGROUND_WITH_ITS_HEADING = "The lore of the scripts with its heading, empty when there is none";
+    public static final String THE_SCRIPTS_OF_THE_MANGA = "The scripts of the manga";
+    public static final String THE_LOOK_AND_THE_CLOTHES = "The description of the character and the clothes of the outfit";
+    public static final String HOW_MANY_PANELS = "The number of panels of the page";
+    public static final String THE_SHAPE_OF_EACH_PANEL = "The shape of each panel, wide or nearly square";
+    public static final String THE_CHARACTERS_WITH_LOOKS = "The characters with their descriptions and outfits";
+    public static final String THE_KNOWN_PLACES = "The places that are there";
+    public static final String THE_SCRIPT_OF_THE_PAGE = "The script of the page";
+    public static final String WHAT_THE_PICTURES_SHOW = "What each picture the model gets shows";
+    public static final String THE_ORDER_OF_THE_PANEL = "What is to be seen in the panel, with its place";
+    public static final String THE_PROMPT_IS_NOT_VALID = "The prompt is not a valid template: %s";
     public static final String IS_NOT_IN_THE_PICTURE = "%s is not in the picture.";
     public static final String IS_IN_THE_PICTURE_TWICE = "%s is in the picture more than once.";
     public static final String SHEET_LORA = "LoRA of the sheets";
@@ -312,6 +327,8 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String USUAL_OUTFIT = "Usual";
     public static final String MOVE_THE_OUTFIT_UP = "Move the outfit up. The first one is the usual one, and the sheets of the others are drawn after it";
     public static final String MOVE_THE_OUTFIT_DOWN = "Move the outfit down";
+    public static final String MOVE_THE_CHARACTER_UP = "Move the character up";
+    public static final String MOVE_THE_CHARACTER_DOWN = "Move the character down";
     public static final String OUTFIT_EXAMPLE = "For example: evening dress";
     public static final String CLOTHES = "Clothes";
     public static final String CLOTHES_HELP = "What the character wears, in English, with the colours; also anything else that is different only in this outfit";
@@ -2316,13 +2333,6 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         ko(CAST_PROMPT, "캐릭터 찾기 프롬프트");
         it(CAST_PROMPT, "Prompt della ricerca dei personaggi");
 
-        ja(CAST_PROMPT_PLACEHOLDERS, "{{known}}: 既にあるキャラクターと服装、{{lore}}: 設定資料、{{script}}: スクリプト。");
-        zh(CAST_PROMPT_PLACEHOLDERS, "{{known}}：已有的角色和服装，{{lore}}：背景设定，{{script}}：脚本。");
-        fr(CAST_PROMPT_PLACEHOLDERS, "{{known}} : les personnages et tenues déjà présents, {{lore}} : le contexte, {{script}} : les scripts.");
-        es(CAST_PROMPT_PLACEHOLDERS, "{{known}}: los personajes y atuendos que ya están, {{lore}}: el trasfondo, {{script}}: los guiones.");
-        de(CAST_PROMPT_PLACEHOLDERS, "{{known}}: die vorhandenen Figuren und Outfits, {{lore}}: der Hintergrund, {{script}}: die Skripte.");
-        ko(CAST_PROMPT_PLACEHOLDERS, "{{known}}: 이미 있는 캐릭터와 의상, {{lore}}: 배경 설정, {{script}}: 스크립트.");
-        it(CAST_PROMPT_PLACEHOLDERS, "{{known}}: i personaggi e gli abiti già presenti, {{lore}}: lo sfondo, {{script}}: i copioni.");
 
         ja(DRAWING_PROFILE, "作画プロファイル");
         zh(DRAWING_PROFILE, "绘制配置");
@@ -2435,6 +2445,134 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(EMPTY_OR_UNCHANGED_THE_DEFAULT, "Leer oder unverändert: Der Text des Standards wird verwendet");
         ko(EMPTY_OR_UNCHANGED_THE_DEFAULT, "비어 있거나 변경하지 않으면: 기본값의 텍스트를 사용합니다");
         it(EMPTY_OR_UNCHANGED_THE_DEFAULT, "Vuoto o invariato: viene usato il testo del predefinito");
+
+        ja(THE_TOKEN_BUDGET_OF_THE_MANGA, "漫画のトークン予算");
+        zh(THE_TOKEN_BUDGET_OF_THE_MANGA, "漫画的令牌预算");
+        fr(THE_TOKEN_BUDGET_OF_THE_MANGA, "Le budget de jetons du manga");
+        es(THE_TOKEN_BUDGET_OF_THE_MANGA, "El presupuesto de tokens del manga");
+        de(THE_TOKEN_BUDGET_OF_THE_MANGA, "Das Token-Budget des Mangas");
+        ko(THE_TOKEN_BUDGET_OF_THE_MANGA, "만화의 토큰 예산");
+        it(THE_TOKEN_BUDGET_OF_THE_MANGA, "Il budget di token del manga");
+
+        ja(THE_ADDITIONAL_RULES_OF_THE_MANGA, "追加ルール");
+        zh(THE_ADDITIONAL_RULES_OF_THE_MANGA, "附加规则");
+        fr(THE_ADDITIONAL_RULES_OF_THE_MANGA, "Les règles supplémentaires");
+        es(THE_ADDITIONAL_RULES_OF_THE_MANGA, "Las reglas adicionales");
+        de(THE_ADDITIONAL_RULES_OF_THE_MANGA, "Die zusätzlichen Regeln");
+        ko(THE_ADDITIONAL_RULES_OF_THE_MANGA, "추가 규칙");
+        it(THE_ADDITIONAL_RULES_OF_THE_MANGA, "Le regole aggiuntive");
+
+        ja(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "「翻訳する対象」の指示");
+        zh(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "“翻译内容”的说明");
+        fr(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "Les instructions de « Que traduire »");
+        es(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "Las instrucciones de «Qué traducir»");
+        de(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "Die Anweisungen von „Was übersetzt wird“");
+        ko(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "'번역할 대상'의 지시");
+        it(WHAT_IS_TRANSLATED_AS_INSTRUCTIONS, "Le istruzioni di «Cosa tradurre»");
+
+        ja(THE_TRANSLATION_REQUIREMENTS, "翻訳の要件");
+        zh(THE_TRANSLATION_REQUIREMENTS, "翻译要求");
+        fr(THE_TRANSLATION_REQUIREMENTS, "Les exigences de traduction");
+        es(THE_TRANSLATION_REQUIREMENTS, "Los requisitos de traducción");
+        de(THE_TRANSLATION_REQUIREMENTS, "Die Anforderungen an die Übersetzung");
+        ko(THE_TRANSLATION_REQUIREMENTS, "번역 요구 사항");
+        it(THE_TRANSLATION_REQUIREMENTS, "I requisiti della traduzione");
+
+        ja(THE_CHARACTERS_THAT_ARE_THERE, "既にあるキャラクターと服装");
+        zh(THE_CHARACTERS_THAT_ARE_THERE, "已有的角色和服装");
+        fr(THE_CHARACTERS_THAT_ARE_THERE, "Les personnages et tenues déjà présents");
+        es(THE_CHARACTERS_THAT_ARE_THERE, "Los personajes y atuendos que ya están");
+        de(THE_CHARACTERS_THAT_ARE_THERE, "Die vorhandenen Figuren und Outfits");
+        ko(THE_CHARACTERS_THAT_ARE_THERE, "이미 있는 캐릭터와 의상");
+        it(THE_CHARACTERS_THAT_ARE_THERE, "I personaggi e gli abiti già presenti");
+
+        ja(THE_BACKGROUND_WITH_ITS_HEADING, "スクリプトに関する設定資料 (見出し付き)。なければ空");
+        zh(THE_BACKGROUND_WITH_ITS_HEADING, "与脚本相关的背景设定及其标题，没有时为空");
+        fr(THE_BACKGROUND_WITH_ITS_HEADING, "Le contexte des scripts avec son titre, vide s’il n’y en a pas");
+        es(THE_BACKGROUND_WITH_ITS_HEADING, "El trasfondo de los guiones con su título, vacío si no hay");
+        de(THE_BACKGROUND_WITH_ITS_HEADING, "Der Hintergrund der Skripte mit Überschrift, leer, wenn es keinen gibt");
+        ko(THE_BACKGROUND_WITH_ITS_HEADING, "스크립트의 배경 설정과 제목, 없으면 비어 있음");
+        it(THE_BACKGROUND_WITH_ITS_HEADING, "Lo sfondo dei copioni con il suo titolo, vuoto se non c’è");
+
+        ja(THE_SCRIPTS_OF_THE_MANGA, "漫画のスクリプト");
+        zh(THE_SCRIPTS_OF_THE_MANGA, "漫画的脚本");
+        fr(THE_SCRIPTS_OF_THE_MANGA, "Les scripts du manga");
+        es(THE_SCRIPTS_OF_THE_MANGA, "Los guiones del manga");
+        de(THE_SCRIPTS_OF_THE_MANGA, "Die Skripte des Mangas");
+        ko(THE_SCRIPTS_OF_THE_MANGA, "만화의 스크립트");
+        it(THE_SCRIPTS_OF_THE_MANGA, "I copioni del manga");
+
+        ja(THE_LOOK_AND_THE_CLOTHES, "キャラクターの説明と服装");
+        zh(THE_LOOK_AND_THE_CLOTHES, "角色的描述和服装");
+        fr(THE_LOOK_AND_THE_CLOTHES, "La description du personnage et les vêtements de la tenue");
+        es(THE_LOOK_AND_THE_CLOTHES, "La descripción del personaje y la ropa del atuendo");
+        de(THE_LOOK_AND_THE_CLOTHES, "Die Beschreibung der Figur und die Kleidung des Outfits");
+        ko(THE_LOOK_AND_THE_CLOTHES, "캐릭터 설명과 의상의 옷");
+        it(THE_LOOK_AND_THE_CLOTHES, "La descrizione del personaggio e i vestiti dell’abito");
+
+        ja(HOW_MANY_PANELS, "ページのコマ数");
+        zh(HOW_MANY_PANELS, "页面的分格数量");
+        fr(HOW_MANY_PANELS, "Le nombre de cases de la page");
+        es(HOW_MANY_PANELS, "El número de viñetas de la página");
+        de(HOW_MANY_PANELS, "Die Anzahl der Panels der Seite");
+        ko(HOW_MANY_PANELS, "페이지의 컷 수");
+        it(HOW_MANY_PANELS, "Il numero di vignette della pagina");
+
+        ja(THE_SHAPE_OF_EACH_PANEL, "各コマの形 (横長またはほぼ正方形)");
+        zh(THE_SHAPE_OF_EACH_PANEL, "每个分格的形状：宽幅或接近正方形");
+        fr(THE_SHAPE_OF_EACH_PANEL, "La forme de chaque case, large ou presque carrée");
+        es(THE_SHAPE_OF_EACH_PANEL, "La forma de cada viñeta, ancha o casi cuadrada");
+        de(THE_SHAPE_OF_EACH_PANEL, "Die Form jedes Panels, breit oder fast quadratisch");
+        ko(THE_SHAPE_OF_EACH_PANEL, "각 컷의 모양, 넓거나 거의 정사각형");
+        it(THE_SHAPE_OF_EACH_PANEL, "La forma di ogni vignetta, larga o quasi quadrata");
+
+        ja(THE_CHARACTERS_WITH_LOOKS, "キャラクターとその説明、服装");
+        zh(THE_CHARACTERS_WITH_LOOKS, "角色及其描述和服装");
+        fr(THE_CHARACTERS_WITH_LOOKS, "Les personnages avec leurs descriptions et tenues");
+        es(THE_CHARACTERS_WITH_LOOKS, "Los personajes con sus descripciones y atuendos");
+        de(THE_CHARACTERS_WITH_LOOKS, "Die Figuren mit Beschreibungen und Outfits");
+        ko(THE_CHARACTERS_WITH_LOOKS, "캐릭터와 설명, 의상");
+        it(THE_CHARACTERS_WITH_LOOKS, "I personaggi con descrizioni e abiti");
+
+        ja(THE_KNOWN_PLACES, "既にある場所");
+        zh(THE_KNOWN_PLACES, "已有的地点");
+        fr(THE_KNOWN_PLACES, "Les lieux déjà présents");
+        es(THE_KNOWN_PLACES, "Los lugares que ya están");
+        de(THE_KNOWN_PLACES, "Die vorhandenen Orte");
+        ko(THE_KNOWN_PLACES, "이미 있는 장소");
+        it(THE_KNOWN_PLACES, "I luoghi già presenti");
+
+        ja(THE_SCRIPT_OF_THE_PAGE, "ページのスクリプト");
+        zh(THE_SCRIPT_OF_THE_PAGE, "页面的脚本");
+        fr(THE_SCRIPT_OF_THE_PAGE, "Le script de la page");
+        es(THE_SCRIPT_OF_THE_PAGE, "El guion de la página");
+        de(THE_SCRIPT_OF_THE_PAGE, "Das Skript der Seite");
+        ko(THE_SCRIPT_OF_THE_PAGE, "페이지의 스크립트");
+        it(THE_SCRIPT_OF_THE_PAGE, "Il copione della pagina");
+
+        ja(WHAT_THE_PICTURES_SHOW, "モデルに渡す各画像の内容");
+        zh(WHAT_THE_PICTURES_SHOW, "模型收到的每张图片的内容");
+        fr(WHAT_THE_PICTURES_SHOW, "Ce que montre chaque image donnée au modèle");
+        es(WHAT_THE_PICTURES_SHOW, "Lo que muestra cada imagen que recibe el modelo");
+        de(WHAT_THE_PICTURES_SHOW, "Was jedes Bild zeigt, das das Modell bekommt");
+        ko(WHAT_THE_PICTURES_SHOW, "모델이 받는 각 그림의 내용");
+        it(WHAT_THE_PICTURES_SHOW, "Che cosa mostra ogni immagine data al modello");
+
+        ja(THE_ORDER_OF_THE_PANEL, "コマに描かれるべき内容とその場所");
+        zh(THE_ORDER_OF_THE_PANEL, "分格中应看到的内容及其地点");
+        fr(THE_ORDER_OF_THE_PANEL, "Ce que la case doit montrer, avec son lieu");
+        es(THE_ORDER_OF_THE_PANEL, "Lo que debe verse en la viñeta, con su lugar");
+        de(THE_ORDER_OF_THE_PANEL, "Was im Panel zu sehen sein soll, mit dem Ort");
+        ko(THE_ORDER_OF_THE_PANEL, "컷에 보여야 할 내용과 장소");
+        it(THE_ORDER_OF_THE_PANEL, "Che cosa si deve vedere nella vignetta, con il luogo");
+
+        ja(THE_PROMPT_IS_NOT_VALID, "プロンプトが有効なテンプレートではありません: %s");
+        zh(THE_PROMPT_IS_NOT_VALID, "提示词不是有效的模板：%s");
+        fr(THE_PROMPT_IS_NOT_VALID, "Le prompt n’est pas un modèle valide : %s");
+        es(THE_PROMPT_IS_NOT_VALID, "El prompt no es una plantilla válida: %s");
+        de(THE_PROMPT_IS_NOT_VALID, "Der Prompt ist keine gültige Vorlage: %s");
+        ko(THE_PROMPT_IS_NOT_VALID, "프롬프트가 올바른 템플릿이 아닙니다: %s");
+        it(THE_PROMPT_IS_NOT_VALID, "Il prompt non è un modello valido: %s");
 
         ja(IS_NOT_IN_THE_PICTURE, "%sが絵の中にいません。");
         zh(IS_NOT_IN_THE_PICTURE, "%s不在画面中。");
@@ -2651,6 +2789,22 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(MOVE_THE_OUTFIT_DOWN, "Das Outfit nach unten schieben");
         ko(MOVE_THE_OUTFIT_DOWN, "의상을 아래로 이동");
         it(MOVE_THE_OUTFIT_DOWN, "Sposta l’abbigliamento in giù");
+
+        ja(MOVE_THE_CHARACTER_UP, "キャラクターを上へ移動");
+        zh(MOVE_THE_CHARACTER_UP, "上移角色");
+        fr(MOVE_THE_CHARACTER_UP, "Monter le personnage");
+        es(MOVE_THE_CHARACTER_UP, "Subir el personaje");
+        de(MOVE_THE_CHARACTER_UP, "Die Figur nach oben schieben");
+        ko(MOVE_THE_CHARACTER_UP, "캐릭터를 위로 이동");
+        it(MOVE_THE_CHARACTER_UP, "Sposta il personaggio in su");
+
+        ja(MOVE_THE_CHARACTER_DOWN, "キャラクターを下へ移動");
+        zh(MOVE_THE_CHARACTER_DOWN, "下移角色");
+        fr(MOVE_THE_CHARACTER_DOWN, "Descendre le personnage");
+        es(MOVE_THE_CHARACTER_DOWN, "Bajar el personaje");
+        de(MOVE_THE_CHARACTER_DOWN, "Die Figur nach unten schieben");
+        ko(MOVE_THE_CHARACTER_DOWN, "캐릭터를 아래로 이동");
+        it(MOVE_THE_CHARACTER_DOWN, "Sposta il personaggio in giù");
 
         ja(OUTFIT_EXAMPLE, "例: イブニングドレス");
         zh(OUTFIT_EXAMPLE, "例如：晚礼服");

@@ -1,5 +1,6 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 
+import com.github.enerccio.marginalia.extensions.mangagenerator.service.PromptTemplates;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLog;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.BubbleSize;
@@ -108,6 +109,7 @@ public class ComicRunner {
     private final Models models;
     private final Drawing drawing;
     private final ComicSettings settings;
+    private final PromptTemplates templates;
     private final Progress progress;
     private final BooleanSupplier stop;
     private final boolean checking;
@@ -120,11 +122,12 @@ public class ComicRunner {
     /** An error of a callback, thrown when the drawing is over. */
     private Exception broken;
 
-    public ComicRunner(Store store, Models models, Drawing drawing, ComicSettings settings, Progress progress, BooleanSupplier stop) {
+    public ComicRunner(Store store, Models models, Drawing drawing, ComicSettings settings, PromptTemplates templates, Progress progress, BooleanSupplier stop) {
         this.store = store;
         this.models = models;
         this.drawing = drawing;
         this.settings = settings;
+        this.templates = templates;
         this.progress = progress;
         this.stop = stop;
         // a model without eyes would only guess
@@ -185,7 +188,7 @@ public class ComicRunner {
             // read again: the sheet it is drawn after may be of this run
             String face = fromSheet ? store.load().characters.stream().filter(character -> character.id.equals(sheet.character.id)).flatMap(character -> character.outfits.stream())
                     .filter(outfit -> !outfit.id.equals(sheet.outfit.id) && outfit.sheet != null).map(outfit -> outfit.sheet).findFirst().orElse(null) : null;
-            return new Picture(face == null ? ComicPrompts.sheet(orElse(settings.sheetPrompt, ComicPrompts.SHEET), sheet.character, sheet.outfit)
+            return new Picture(face == null ? ComicPrompts.sheet(templates, orElse(settings.sheetPrompt, ComicPrompts.SHEET), sheet.character, sheet.outfit)
                     : ComicPrompts.outfit(sheet.character, sheet.outfit), face == null ? List.of() : List.of(store.read(face)), settings.sheetWidth, settings.sheetHeight, newSeed());
         }, (picture, error) -> {
             if (picture == null) {
@@ -244,7 +247,7 @@ public class ComicRunner {
             List<ComicCharacter> seen = models.seesPictures(Models.Job.PLAN) ? data.characters.stream().filter(character -> character.isUsable() && character.anySheet() != null
                     && character.isIn(page.script)).toList() : List.of();
             String template = orElse(settings.planPrompt, ComicPrompts.PLAN);
-            String prompt = ComicPrompts.plan(template, data, page, PageLayout.wide(layout));
+            String prompt = ComicPrompts.plan(templates, template, data, page, PageLayout.wide(layout));
             if (!seen.isEmpty()) {
                 prompt = "The pictures are the character sheets of: " + String.join(", ", seen.stream().map(character -> character.name.strip()).toList()) + ".\n\n" + prompt;
             }
@@ -647,7 +650,7 @@ public class ComicRunner {
             pictures.add(store.read(panel.picture));
             String checked = panel.picture;
             try {
-                ComicAnswers.Check check = models.ask(Models.Job.CHECK, ComicPrompts.check(orElse(settings.checkPrompt, ComicPrompts.CHECK),
+                ComicAnswers.Check check = models.ask(Models.Job.CHECK, ComicPrompts.check(templates, orElse(settings.checkPrompt, ComicPrompts.CHECK),
                         seen, data, panel), pictures, ComicAnswers.Check.class);
                 store.update(current -> onPanel(current, id, target -> {
                     // not when the author did something with it meanwhile

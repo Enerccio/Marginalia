@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicPrompts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaStyles;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.server.streams.UploadHandler;
@@ -42,12 +43,11 @@ class CastPane extends VerticalLayout {
     private final Checkbox rightToLeft = new Checkbox(T.localized(RIGHT_TO_LEFT));
     private final Button find;
     private final Button sheets;
-    private final List<Button> drawButtons = new ArrayList<>();
-    private final Map<String, Image> pictures = new HashMap<>();
-    private final Map<String, Image> backs = new HashMap<>();
-    private final Map<String, Button> removeBacks = new HashMap<>();
-    private String shown;
+    /** By the ids of the characters, and the rows of the places in their order. */
+    private final Map<String, CharacterCard> cards = new HashMap<>();
+    private final List<PlaceRow> placeRows = new ArrayList<>();
     private Map<String, ComicProfile> profiles = new HashMap<>();
+    private List<String> shownProfiles;
 
     CastPane(ComicDialog window) {
         this.window = window;
@@ -106,147 +106,222 @@ class CastPane extends VerticalLayout {
     }
 
     void refresh() {
+        refresh(null);
+    }
+
+    /** @param still the card or the row that stays where it is in the page while the others move past it */
+    private void refresh(Component still) {
         ComicData data = window.data();
-        String now = data.characters.stream().map(character -> character.id + character.outfits.stream().map(outfit -> outfit.id).toList()).toList() + "/" + data.places.size();
-        if (!now.equals(shown)) {
-            shown = now;
-            drawButtons.clear();
-            pictures.clear();
-            backs.clear();
-            removeBacks.clear();
-            characters.removeAll();
-            data.characters.forEach(character -> characters.add(card(character)));
-            places.removeAll();
-            for (int i = 0; i < data.places.size(); i++) {
-                places.add(row(data.places.get(i), i));
+        cards.keySet().removeIf(id -> data.characters.stream().noneMatch(character -> character.id.equals(id)));
+        data.characters.forEach(character -> cards.computeIfAbsent(character.id, CharacterCard::new).show(character, still));
+        Parts.arrange(characters, data.characters.stream().map(character -> cards.get(character.id)).toList(), still);
+        while (placeRows.size() > data.places.size()) {
+            placeRows.removeLast();
+        }
+        for (int i = 0; i < data.places.size(); i++) {
+            if (i == placeRows.size()) {
+                placeRows.add(new PlaceRow());
             }
+            placeRows.get(i).show(data.places.get(i));
         }
-        data.characters.forEach(character -> character.outfits.forEach(outfit -> {
-            ComicDialog.show(pictures.get(outfit.id), outfit.sheet);
-            ComicDialog.show(backs.get(outfit.id), outfit.back);
-            removeBacks.get(outfit.id).setVisible(outfit.back != null);
-        }));
-        String own = data.style == null ? "" : data.style;
-        if (!own.equals(style.getValue())) {
-            style.setValue(own);
-        }
+        Parts.arrange(places, placeRows, null);
+        Parts.show(style, data.style == null ? "" : data.style);
         ComicSettings settings = window.service().settings();
         profiles = new LinkedHashMap<>();
         profiles.put("", null);
         settings.profiles().forEach(each -> profiles.put(each.id, each));
-        profile.setItems(List.copyOf(profiles.keySet()));
+        List<String> offered = profiles.entrySet().stream().map(each -> each.getKey() + ProfilesEditor.nameOf(each.getValue())).toList();
+        if (!offered.equals(shownProfiles)) {
+            shownProfiles = offered;
+            profile.setItems(List.copyOf(profiles.keySet()));
+        }
         profile.setValue(settings.profile(data.profile) == null ? "" : data.profile);
         String general = settings.drawnWith(data.profile).style;
         style.setPlaceholder(general == null ? ComicPrompts.STYLE : general);
         rightToLeft.setValue(data.rightToLeft);
+        setBusy(window.busy());
     }
 
     void setBusy(boolean busy) {
         find.setEnabled(!busy);
         sheets.setEnabled(!busy);
-        drawButtons.forEach(button -> button.setEnabled(!busy));
+        cards.values().forEach(card -> card.outfits.values().forEach(outfit -> outfit.setBusy(busy)));
     }
 
     static String outfitName(ComicOutfit outfit) {
         return outfit.name.isBlank() ? T.localized(USUAL_OUTFIT) : outfit.name.strip();
     }
 
-    private VerticalLayout card(ComicCharacter character) {
-        String id = character.id;
-        TextField name = new TextField(T.localized(NAME_IN_THE_SCRIPT));
-        name.setValue(character.name);
-        name.addValueChangeListener(e -> edit(id, each -> each.name = e.getValue().strip()));
-        TextArea look = new TextArea(T.localized(LOOK));
-        look.setWidthFull();
-        look.setHelperText(T.localized(LOOK_HELP));
-        look.setValue(character.look);
-        look.addValueChangeListener(e -> edit(id, each -> each.look = e.getValue().strip()));
-        Button add = new Button(T.localized(ADD_AN_OUTFIT), Solid.PLUS.create(), e -> {
-            edit(id, each -> each.outfits.add(new ComicOutfit()));
-            refresh();
-        });
-        add.setTooltipText(T.localized(ADD_AN_OUTFIT_HELP));
-        add.setThemeName("small");
-        Button remove = new Button(T.localized(DELETE), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_CHARACTER_QUESTION), () -> {
-            window.change(data -> data.characters.removeIf(each -> each.id.equals(id)));
-            window.refresh();
-        }));
-        remove.setThemeName("tertiary error small");
-        VerticalLayout card = new VerticalLayout(name, look);
-        character.outfits.forEach(outfit -> card.add(outfitRow(character, outfit)));
-        card.add(new HorizontalLayout(add, remove));
-        card.addClassName(MangaStyles.CARD);
-        return card;
+    /** The buttons that move a card stay in view when it moved. */
+    private static void keepInView(Component component) {
+        component.getElement().executeJs("requestAnimationFrame(() => this.scrollIntoView({block: 'nearest'}))");
     }
 
-    private HorizontalLayout outfitRow(ComicCharacter character, ComicOutfit outfit) {
-        String id = outfit.id;
-        boolean usual = outfit == character.usual();
-        Image picture = ComicDialog.picture(outfit.sheet, T.localized(CHARACTER_SHEET));
-        pictures.put(id, picture);
-        Button draw = new Button(T.localized(DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> drawSheets(List.of(id)));
-        draw.setThemeName("small");
-        drawButtons.add(draw);
-        Image back = ComicDialog.picture(outfit.back, T.localized(BACK_VIEW));
-        backs.put(id, back);
-        Button drawBack = new Button(T.localized(DRAW_THE_BACK), Solid.PAINTBRUSH.create(), e -> drawBack(id));
-        drawBack.setThemeName("small");
-        drawButtons.add(drawBack);
-        Button removeBack = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
-            editOutfit(id, each -> each.back = null);
-            window.refresh();
-        });
-        removeBacks.put(id, removeBack);
-        HorizontalLayout backButtons = new HorizontalLayout(drawBack, upload(UPLOAD_A_BACK, uuid -> editOutfit(id, each -> each.back = uuid)), removeBack);
-        backButtons.setWrap(true);
-        VerticalLayout left = new VerticalLayout(picture, new HorizontalLayout(draw, upload(UPLOAD_A_SHEET, uuid -> editOutfit(id, each -> each.sheet = uuid))), back, backButtons);
-        left.setPadding(false);
-        left.setWidth("20em");
+    /** A character with the outfits. */
+    private class CharacterCard extends VerticalLayout {
 
-        TextField name = new TextField(T.localized(OUTFIT));
-        name.setValue(outfit.name);
-        name.setPlaceholder(T.localized(usual ? USUAL_OUTFIT : OUTFIT_EXAMPLE));
-        name.addValueChangeListener(e -> editOutfit(id, each -> each.name = e.getValue().strip()));
-        TextArea clothes = new TextArea(T.localized(CLOTHES));
-        clothes.setWidthFull();
-        clothes.setHelperText(T.localized(CLOTHES_HELP));
-        clothes.setValue(outfit.clothes);
-        clothes.addValueChangeListener(e -> editOutfit(id, each -> each.clothes = e.getValue().strip()));
-        TextField onTheBack = new TextField(T.localized(ON_THE_BACK));
-        onTheBack.setWidthFull();
-        onTheBack.setHelperText(T.localized(ON_THE_BACK_HELP));
-        onTheBack.setValue(outfit.backLook);
-        onTheBack.addValueChangeListener(e -> {
-            editOutfit(id, each -> each.backLook = e.getValue().strip());
-            // the panels offer the characters with something on the back
-            window.refresh();
-        });
-        HorizontalLayout title = new HorizontalLayout(name);
-        title.setAlignItems(FlexComponent.Alignment.BASELINE);
-        if (character.outfits.size() > 1) {
-            Button up = ComicDialog.icon(Solid.ARROW_UP, MOVE_THE_OUTFIT_UP, () -> move(character.id, id, -1));
-            up.setEnabled(!usual);
-            Button down = ComicDialog.icon(Solid.ARROW_DOWN, MOVE_THE_OUTFIT_DOWN, () -> move(character.id, id, 1));
-            down.setEnabled(outfit != character.outfits.getLast());
-            title.add(up, down);
+        private final String id;
+        private final TextField name = new TextField(T.localized(NAME_IN_THE_SCRIPT));
+        private final TextArea look = new TextArea(T.localized(LOOK));
+        private final Button up = ComicDialog.icon(Solid.ARROW_UP, MOVE_THE_CHARACTER_UP, () -> move(-1));
+        private final Button down = ComicDialog.icon(Solid.ARROW_DOWN, MOVE_THE_CHARACTER_DOWN, () -> move(1));
+        private final VerticalLayout rows = list();
+        private final Map<String, OutfitRow> outfits = new HashMap<>();
+
+        CharacterCard(String id) {
+            this.id = id;
+            addClassName(MangaStyles.CARD);
+            name.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(id, each -> each.name = e.getValue().strip());
+                    // the panels offer the characters by their names
+                    window.refresh();
+                }
+            });
+            look.setWidthFull();
+            look.setHelperText(T.localized(LOOK_HELP));
+            look.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(id, each -> each.look = e.getValue().strip());
+                }
+            });
+            Button add = new Button(T.localized(ADD_AN_OUTFIT), Solid.PLUS.create(), e -> {
+                edit(id, each -> each.outfits.add(new ComicOutfit()));
+                window.refresh();
+            });
+            add.setTooltipText(T.localized(ADD_AN_OUTFIT_HELP));
+            add.setThemeName("small");
+            Button remove = new Button(T.localized(DELETE), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_CHARACTER_QUESTION), () -> {
+                window.change(data -> data.characters.removeIf(each -> each.id.equals(id)));
+                window.refresh();
+            }));
+            remove.setThemeName("tertiary error small");
+            HorizontalLayout title = new HorizontalLayout(name, up, down);
+            title.setAlignItems(FlexComponent.Alignment.BASELINE);
+            add(title, look, rows, new HorizontalLayout(add, remove));
         }
-        VerticalLayout right = new VerticalLayout(title, clothes, onTheBack);
-        if (!usual) {
-            Button remove = new Button(T.localized(DELETE_THE_OUTFIT), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_OUTFIT_QUESTION), () -> {
+
+        private void move(int by) {
+            window.change(data -> data.moveCharacter(id, by));
+            refresh(this);
+            keepInView(name);
+        }
+
+        void show(ComicCharacter character, Component still) {
+            List<ComicCharacter> all = window.data().characters;
+            Parts.show(name, character.name);
+            Parts.show(look, character.look);
+            up.setVisible(all.size() > 1);
+            up.setEnabled(character != all.getFirst());
+            down.setVisible(all.size() > 1);
+            down.setEnabled(character != all.getLast());
+            outfits.keySet().removeIf(outfit -> character.outfits.stream().noneMatch(each -> each.id.equals(outfit)));
+            character.outfits.forEach(outfit -> outfits.computeIfAbsent(outfit.id, each -> new OutfitRow(id, each)).show(character, outfit));
+            Parts.arrange(rows, character.outfits.stream().map(outfit -> outfits.get(outfit.id)).toList(), still);
+        }
+    }
+
+    /** An outfit with its sheets. */
+    private class OutfitRow extends HorizontalLayout {
+
+        private final String character;
+        private final String id;
+        private final Image picture = ComicDialog.picture(null, T.localized(CHARACTER_SHEET));
+        private final Image back = ComicDialog.picture(null, T.localized(BACK_VIEW));
+        private final Button draw;
+        private final Button drawBack;
+        private final Button removeBack;
+        private final TextField name = new TextField(T.localized(OUTFIT));
+        private final TextArea clothes = new TextArea(T.localized(CLOTHES));
+        private final TextField onTheBack = new TextField(T.localized(ON_THE_BACK));
+        private final Button up = ComicDialog.icon(Solid.ARROW_UP, MOVE_THE_OUTFIT_UP, () -> move(-1));
+        private final Button down = ComicDialog.icon(Solid.ARROW_DOWN, MOVE_THE_OUTFIT_DOWN, () -> move(1));
+        private final Button remove;
+
+        OutfitRow(String character, String id) {
+            this.character = character;
+            this.id = id;
+            draw = new Button(T.localized(DRAW_THE_SHEET), Solid.PAINTBRUSH.create(), e -> drawSheets(List.of(id)));
+            draw.setThemeName("small");
+            drawBack = new Button(T.localized(DRAW_THE_BACK), Solid.PAINTBRUSH.create(), e -> CastPane.this.drawBack(id));
+            drawBack.setThemeName("small");
+            removeBack = ComicDialog.icon(Solid.TRASH, REMOVE_THE_BACK, () -> {
+                editOutfit(id, each -> each.back = null);
+                window.refresh();
+            });
+            HorizontalLayout backButtons = new HorizontalLayout(drawBack, upload(UPLOAD_A_BACK, uuid -> editOutfit(id, each -> each.back = uuid)), removeBack);
+            backButtons.setWrap(true);
+            VerticalLayout left = new VerticalLayout(picture, new HorizontalLayout(draw, upload(UPLOAD_A_SHEET, uuid -> editOutfit(id, each -> each.sheet = uuid))), back, backButtons);
+            left.setPadding(false);
+            left.setWidth("20em");
+
+            name.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    editOutfit(id, each -> each.name = e.getValue().strip());
+                    window.refresh();
+                }
+            });
+            clothes.setWidthFull();
+            clothes.setHelperText(T.localized(CLOTHES_HELP));
+            clothes.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    editOutfit(id, each -> each.clothes = e.getValue().strip());
+                }
+            });
+            onTheBack.setWidthFull();
+            onTheBack.setHelperText(T.localized(ON_THE_BACK_HELP));
+            onTheBack.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    editOutfit(id, each -> each.backLook = e.getValue().strip());
+                    // the panels offer the characters with something on the back
+                    window.refresh();
+                }
+            });
+            HorizontalLayout title = new HorizontalLayout(name, up, down);
+            title.setAlignItems(FlexComponent.Alignment.BASELINE);
+            remove = new Button(T.localized(DELETE_THE_OUTFIT), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_OUTFIT_QUESTION), () -> {
                 window.change(data -> data.characters.forEach(each -> each.outfits.removeIf(one -> one.id.equals(id))));
                 window.refresh();
             }));
             remove.setThemeName("tertiary error small");
-            right.add(remove);
+            VerticalLayout right = new VerticalLayout(title, clothes, onTheBack, remove);
+            right.setPadding(false);
+            right.setMinWidth("18em");
+            right.setWidth("0");
+            add(left, right);
+            setWidthFull();
+            setWrap(true);
+            setFlexGrow(1, right);
         }
-        right.setPadding(false);
-        right.setMinWidth("18em");
-        right.setWidth("0");
-        HorizontalLayout row = new HorizontalLayout(left, right);
-        row.setWidthFull();
-        row.setWrap(true);
-        row.setFlexGrow(1, right);
-        return row;
+
+        private void move(int by) {
+            window.change(data -> data.moveOutfit(character, id, by, T.localized(OUTFIT)));
+            refresh(this);
+            // the panels show the outfits in their order
+            window.refresh();
+            keepInView(name);
+        }
+
+        void setBusy(boolean busy) {
+            draw.setEnabled(!busy);
+            drawBack.setEnabled(!busy);
+        }
+
+        void show(ComicCharacter of, ComicOutfit outfit) {
+            boolean usual = outfit == of.usual();
+            ComicDialog.show(picture, outfit.sheet);
+            ComicDialog.show(back, outfit.back);
+            removeBack.setVisible(outfit.back != null);
+            Parts.show(name, outfit.name);
+            name.setPlaceholder(T.localized(usual ? USUAL_OUTFIT : OUTFIT_EXAMPLE));
+            Parts.show(clothes, outfit.clothes);
+            Parts.show(onTheBack, outfit.backLook);
+            up.setVisible(of.outfits.size() > 1);
+            up.setEnabled(!usual);
+            down.setVisible(of.outfits.size() > 1);
+            down.setEnabled(outfit != of.outfits.getLast());
+            remove.setVisible(!usual);
+        }
     }
 
     private Upload upload(String label, Consumer<String> uploaded) {
@@ -276,12 +351,6 @@ class CastPane extends VerticalLayout {
         window.start((runner, _) -> runner.drawBacks(List.of(id)), false);
     }
 
-    private void move(String character, String outfit, int by) {
-        window.change(data -> data.moveOutfit(character, outfit, by, T.localized(OUTFIT)));
-        // the panels show the outfits in their order
-        window.refresh();
-    }
-
     private void editOutfit(String id, Consumer<ComicOutfit> edit) {
         window.change(data -> data.characters.stream().flatMap(each -> each.outfits.stream()).filter(each -> each.id.equals(id)).forEach(edit));
     }
@@ -290,36 +359,54 @@ class CastPane extends VerticalLayout {
         window.change(data -> data.characters.stream().filter(each -> each.id.equals(id)).forEach(edit));
     }
 
-    private HorizontalLayout row(ComicPlace place, int index) {
-        TextField name = new TextField(T.localized(PLACE));
-        name.setValue(place.name);
-        name.addValueChangeListener(e -> editPlace(index, each -> each.name = e.getValue().strip()));
-        TextField look = new TextField(T.localized(LOOK_AND_LIGHT));
-        look.setValue(place.look);
-        look.addValueChangeListener(e -> editPlace(index, each -> each.look = e.getValue().strip()));
-        Button remove = ComicDialog.icon(Solid.TRASH, DELETE, () -> {
-            window.change(data -> {
-                if (index < data.places.size()) {
-                    data.places.remove(index);
+    /** A place; it is known by its position. */
+    private class PlaceRow extends HorizontalLayout {
+
+        private final TextField name = new TextField(T.localized(PLACE));
+        private final TextField look = new TextField(T.localized(LOOK_AND_LIGHT));
+
+        PlaceRow() {
+            name.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(each -> each.name = e.getValue().strip());
+                    // the panels offer the places
+                    window.refresh();
                 }
             });
-            // the rows after it have other numbers now
-            shown = null;
-            refresh();
-        });
-        HorizontalLayout row = new HorizontalLayout(name, look, remove);
-        row.setWidthFull();
-        row.setAlignItems(FlexComponent.Alignment.BASELINE);
-        row.expand(look);
-        return row;
-    }
+            look.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(each -> each.look = e.getValue().strip());
+                }
+            });
+            Button remove = ComicDialog.icon(Solid.TRASH, DELETE, () -> {
+                int index = placeRows.indexOf(this);
+                window.change(data -> {
+                    if (index >= 0 && index < data.places.size()) {
+                        data.places.remove(index);
+                    }
+                });
+                placeRows.remove(this);
+                window.refresh();
+            });
+            add(name, look, remove);
+            setWidthFull();
+            setAlignItems(FlexComponent.Alignment.BASELINE);
+            expand(look);
+        }
 
-    private void editPlace(int index, Consumer<ComicPlace> edit) {
-        window.change(data -> {
-            if (index < data.places.size()) {
-                edit.accept(data.places.get(index));
-            }
-        });
+        private void edit(Consumer<ComicPlace> edit) {
+            int index = placeRows.indexOf(this);
+            window.change(data -> {
+                if (index >= 0 && index < data.places.size()) {
+                    edit.accept(data.places.get(index));
+                }
+            });
+        }
+
+        void show(ComicPlace place) {
+            Parts.show(name, place.name);
+            Parts.show(look, place.look);
+        }
     }
 
     private void drawSheets(List<String> outfits) {

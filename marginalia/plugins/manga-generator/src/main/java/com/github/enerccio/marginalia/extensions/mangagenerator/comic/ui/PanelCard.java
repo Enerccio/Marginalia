@@ -24,8 +24,11 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -45,17 +48,31 @@ class PanelCard extends HorizontalLayout {
     private final Button back;
     private final Button poses;
     private final Button check;
-    /** Whether the bubble of each text points to somebody: the model says so when it places them. */
-    private final List<Checkbox> tails = new ArrayList<>();
+    private final int number;
+    private final TextArea prompt = new TextArea(T.localized(WHAT_IS_SEEN));
+    private final MultiSelectComboBox<String> characters = new MultiSelectComboBox<>(T.localized(CHARACTERS));
+    private List<String> shownCharacters;
+    private final ComboBox<String> place = new ComboBox<>(T.localized(PLACE));
+    private List<String> shownPlaces;
+    private final VerticalLayout texts = new VerticalLayout();
+    /** In the order of the texts. */
+    private final List<TextRow> textRows = new ArrayList<>();
     private final Select<ImageBridge.Backend> backend = new Select<>();
     private List<ImageBridge.Backend> shownBackends;
     private String shownDefault;
     private final HorizontalLayout outfits = new HorizontalLayout();
-    private final MultiSelectComboBox<ComicCharacter> fromBehind = new MultiSelectComboBox<>(T.localized(SEEN_FROM_BEHIND));
+    /** By the ids of the characters. */
+    private final Map<String, Select<String>> outfitChoices = new HashMap<>();
+    private List<String> shownOutfits;
+    private List<String> shownBacks = List.of();
+    private List<String> shownBackNames;
+    /** The ids of the characters. */
+    private final MultiSelectComboBox<String> fromBehind = new MultiSelectComboBox<>(T.localized(SEEN_FROM_BEHIND));
 
     PanelCard(ComicDialog window, ComicPanel panel, int number) {
         this.window = window;
         this.id = panel.id;
+        this.number = number;
         setWidthFull();
         setPadding(true);
         setAlignItems(FlexComponent.Alignment.START);
@@ -112,7 +129,6 @@ class PanelCard extends HorizontalLayout {
             }
         });
         poses.setTooltipText(T.localized(POSES_TOOLTIP));
-        poses.setEnabled(!PanelOrder.seen(window.data(), panel).isEmpty());
         Stream.of(accept, redraw, change, part, poses, check, back).forEach(button -> button.addThemeName("small"));
         HorizontalLayout buttons = new HorizontalLayout(accept, redraw, change, part, poses, check, back);
         buttons.setWrap(true);
@@ -121,42 +137,43 @@ class PanelCard extends HorizontalLayout {
         left.setWidth("26em");
         left.setMaxWidth("100%");
 
-        TextArea prompt = new TextArea(T.localized(WHAT_IS_SEEN));
         prompt.setWidthFull();
         prompt.setHelperText(T.localized(WHAT_IS_SEEN_HELP));
-        prompt.setValue(panel.prompt);
-        prompt.addValueChangeListener(e -> edit(p -> p.changeOrder(e.getValue())));
-        MultiSelectComboBox<String> characters = new MultiSelectComboBox<>(T.localized(CHARACTERS));
-        LinkedHashSet<String> names = new LinkedHashSet<>(panel.characters);
-        window.data().characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip()).forEach(names::add);
-        characters.setItems(names);
-        characters.setValue(new LinkedHashSet<>(panel.characters));
-        characters.addValueChangeListener(e -> edit(p -> {
-            // the most important first: the ones that stay keep their order
-            List<String> chosen = new ArrayList<>(p.characters.stream().filter(e.getValue()::contains).toList());
-            e.getValue().stream().filter(name -> !chosen.contains(name)).forEach(chosen::add);
-            p.characters = chosen;
-            showOutfits(p);
-        }));
+        prompt.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                edit(p -> p.changeOrder(e.getValue()));
+            }
+        });
+        characters.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                edit(p -> {
+                    // the most important first: the ones that stay keep their order
+                    List<String> chosen = new ArrayList<>(p.characters.stream().filter(e.getValue()::contains).toList());
+                    e.getValue().stream().filter(name -> !chosen.contains(name)).forEach(chosen::add);
+                    p.characters = chosen;
+                });
+                showAgain();
+            }
+        });
         outfits.setWrap(true);
-        showOutfits(panel);
         fromBehind.setHelperText(T.localized(SEEN_FROM_BEHIND_HELP));
-        fromBehind.setItemLabelGenerator(character -> character.name.strip());
+        fromBehind.setItemLabelGenerator(this::nameOf);
         fromBehind.addValueChangeListener(e -> {
             if (e.isFromClient()) {
-                List<String> offered = fromBehind.getListDataView().getItems().map(character -> character.id).toList();
+                List<String> offered = List.copyOf(shownBacks);
                 edit(p -> {
                     // who is not offered now stays: a back view can come later
                     p.fromBehind.removeAll(offered);
-                    e.getValue().forEach(character -> p.fromBehind.add(character.id));
+                    p.fromBehind.addAll(e.getValue());
                 });
             }
         });
-        ComboBox<String> place = new ComboBox<>(T.localized(PLACE));
-        place.setItems(Stream.concat(window.data().places.stream().map(each -> each.name), Stream.of(panel.place)).filter(name -> !name.isBlank()).distinct().toList());
         place.setClearButtonVisible(true);
-        place.setValue(panel.place.isBlank() ? null : panel.place);
-        place.addValueChangeListener(e -> edit(p -> p.place = e.getValue() == null ? "" : e.getValue()));
+        place.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                edit(p -> p.place = e.getValue() == null ? "" : e.getValue());
+            }
+        });
         backend.setLabel(T.localized(IMAGE_MODEL));
         backend.setHelperText(T.localized(IMAGE_MODEL_HELP));
         backend.setWidth("16em");
@@ -173,12 +190,8 @@ class PanelCard extends HorizontalLayout {
         who.setWrap(true);
         who.expand(characters);
 
-        VerticalLayout texts = new VerticalLayout();
         texts.setPadding(false);
         texts.setSpacing(false);
-        for (int i = 0; i < panel.texts.size(); i++) {
-            texts.add(textRow(panel.texts.get(i), i));
-        }
         Button addText = new Button(T.localized(ADD_A_TEXT), Solid.PLUS.create(), e -> {
             edit(p -> p.texts.add(new PanelText(TextKind.SPEECH, p.characters.isEmpty() ? "" : p.characters.getFirst(), "")));
             window.refresh();
@@ -192,98 +205,176 @@ class PanelCard extends HorizontalLayout {
         right.setWidth("0");
     }
 
-    /** A choice for everybody in the panel who has more than one outfit. */
-    private void showOutfits(ComicPanel panel) {
-        outfits.removeAll();
-        for (ComicCharacter character : PanelOrder.seen(window.data(), panel)) {
-            if (character.outfits.size() < 2) {
-                continue;
-            }
-            Select<ComicOutfit> outfit = new Select<>();
-            outfit.setLabel(T.localized(OUTFIT_OF).formatted(character.name.strip()));
-            outfit.setItems(character.outfits);
-            outfit.setItemLabelGenerator(each -> each == null ? "" : CastPane.outfitName(each));
-            outfit.setValue(panel.outfitOf(character));
-            String of = character.id;
-            outfit.addValueChangeListener(e -> {
-                if (e.getValue() != null) {
-                    edit(p -> p.outfits.put(of, e.getValue().id));
-                }
-            });
-            outfits.add(outfit);
-        }
-        outfits.setVisible(outfits.getComponentCount() > 0);
+    /** Whether this is the card of the panel at this place of the page. */
+    boolean isOf(ComicPanel panel, int number) {
+        return id.equals(panel.id) && this.number == number;
     }
 
-    private HorizontalLayout textRow(PanelText text, int index) {
-        Select<TextKind> kind = new Select<>();
-        kind.setItems(TextKind.values());
-        kind.setItemLabelGenerator(value -> T.localized(switch (value) {
-            case SPEECH -> SPEECH_BUBBLE;
-            case THOUGHT -> THOUGHT_BUBBLE;
-            case CAPTION -> CAPTION_BOX;
-            case SOUND -> SOUND_EFFECT;
-        }));
-        kind.setValue(text.kind);
-        kind.setWidth("9em");
-        kind.setAriaLabel(T.localized(KIND_OF_THE_TEXT));
-        TextField speaker = new TextField();
-        speaker.setPlaceholder(T.localized(SPEAKER));
-        speaker.setAriaLabel(T.localized(SPEAKER));
-        speaker.setValue(text.speaker);
-        speaker.setWidth("8em");
-        TextField words = new TextField();
-        words.setAriaLabel(T.localized(WORDS));
-        words.setPlaceholder(T.localized(WORDS));
-        words.setValue(text.text);
-        Checkbox tail = new Checkbox(T.localized(POINTS_TO_THE_SPEAKER), text.mouthX != null);
-        kind.addValueChangeListener(e -> editText(index, t -> t.kind = e.getValue()));
-        speaker.addValueChangeListener(e -> editText(index, t -> t.speaker = e.getValue()));
-        words.addValueChangeListener(e -> editText(index, t -> t.text = e.getValue()));
-        tails.add(tail);
-        tail.addValueChangeListener(e -> {
-            if (e.isFromClient()) {
-                point(index, e.getValue());
+    private String nameOf(String character) {
+        return window.data().characters.stream().filter(each -> each.id.equals(character)).map(each -> each.name.strip()).findFirst().orElse("");
+    }
+
+    private void showAgain() {
+        ComicPanel panel = window.data().panel(id);
+        if (panel != null) {
+            show(panel);
+        }
+    }
+
+    private void showCharacters(ComicPanel panel) {
+        List<String> names = Stream.concat(panel.characters.stream(), window.data().characters.stream().filter(ComicCharacter::isUsable)
+                .map(character -> character.name.strip())).distinct().toList();
+        if (!names.equals(shownCharacters)) {
+            shownCharacters = names;
+            characters.setItems(names);
+        }
+        characters.setValue(new LinkedHashSet<>(panel.characters));
+    }
+
+    private void showPlace(ComicPanel panel) {
+        List<String> names = Stream.concat(window.data().places.stream().map(each -> each.name), Stream.of(panel.place)).filter(name -> !name.isBlank()).distinct().toList();
+        if (!names.equals(shownPlaces)) {
+            shownPlaces = names;
+            place.setItems(names);
+        }
+        place.setValue(panel.place.isBlank() ? null : panel.place);
+    }
+
+    /** A choice for everybody in the panel who has more than one outfit. */
+    private void showOutfits(ComicPanel panel) {
+        List<ComicCharacter> choosing = PanelOrder.seen(window.data(), panel).stream().filter(character -> character.outfits.size() > 1).toList();
+        List<String> offered = choosing.stream().map(character -> character.id + character.name + character.outfits.stream().map(each -> each.id + each.name).toList()).toList();
+        if (!offered.equals(shownOutfits)) {
+            shownOutfits = offered;
+            outfits.removeAll();
+            outfitChoices.clear();
+            for (ComicCharacter character : choosing) {
+                String of = character.id;
+                Map<String, String> names = new LinkedHashMap<>();
+                character.outfits.forEach(each -> names.put(each.id, CastPane.outfitName(each)));
+                Select<String> outfit = new Select<>();
+                outfit.setLabel(T.localized(OUTFIT_OF).formatted(character.name.strip()));
+                outfit.setItems(List.copyOf(names.keySet()));
+                outfit.setItemLabelGenerator(each -> names.getOrDefault(each, ""));
+                outfit.addValueChangeListener(e -> {
+                    if (e.isFromClient() && e.getValue() != null) {
+                        edit(p -> p.outfits.put(of, e.getValue()));
+                        showAgain();
+                    }
+                });
+                outfitChoices.put(of, outfit);
+                outfits.add(outfit);
             }
-        });
-        Button remove = ComicDialog.icon(Solid.TRASH, REMOVE_THE_TEXT, () -> {
-            edit(p -> {
-                if (index < p.texts.size()) {
-                    p.texts.remove(index);
+        }
+        choosing.forEach(character -> outfitChoices.get(character.id).setValue(panel.outfitOf(character).id));
+        outfits.setVisible(!choosing.isEmpty());
+    }
+
+    private void showTexts(ComicPanel panel) {
+        while (textRows.size() > panel.texts.size()) {
+            textRows.removeLast();
+        }
+        for (int i = 0; i < panel.texts.size(); i++) {
+            if (i == textRows.size()) {
+                textRows.add(new TextRow());
+            }
+            textRows.get(i).show(panel.texts.get(i));
+        }
+        Parts.arrange(texts, textRows, null);
+    }
+
+    /** A text of the panel; it is known by its position. */
+    private class TextRow extends HorizontalLayout {
+
+        private final Select<TextKind> kind = new Select<>();
+        private final TextField speaker = new TextField();
+        private final TextField words = new TextField();
+        /** Whether the bubble points to somebody: the model says so when it places them. */
+        private final Checkbox tail = new Checkbox(T.localized(POINTS_TO_THE_SPEAKER));
+
+        TextRow() {
+            kind.setItems(TextKind.values());
+            kind.setItemLabelGenerator(value -> T.localized(switch (value) {
+                case SPEECH -> SPEECH_BUBBLE;
+                case THOUGHT -> THOUGHT_BUBBLE;
+                case CAPTION -> CAPTION_BOX;
+                case SOUND -> SOUND_EFFECT;
+            }));
+            kind.setWidth("9em");
+            kind.setAriaLabel(T.localized(KIND_OF_THE_TEXT));
+            speaker.setPlaceholder(T.localized(SPEAKER));
+            speaker.setAriaLabel(T.localized(SPEAKER));
+            speaker.setWidth("8em");
+            words.setAriaLabel(T.localized(WORDS));
+            words.setPlaceholder(T.localized(WORDS));
+            kind.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(t -> t.kind = e.getValue());
+                }
+            });
+            speaker.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(t -> t.speaker = e.getValue());
+                }
+            });
+            words.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    edit(t -> t.text = e.getValue());
+                }
+            });
+            tail.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    point(e.getValue());
+                }
+            });
+            Button remove = ComicDialog.icon(Solid.TRASH, REMOVE_THE_TEXT, () -> {
+                int index = textRows.indexOf(this);
+                PanelCard.this.edit(p -> {
+                    if (index >= 0 && index < p.texts.size()) {
+                        p.texts.remove(index);
+                    }
+                });
+                textRows.remove(this);
+                window.refresh();
+            });
+            add(kind, speaker, words, tail, remove);
+            setWidthFull();
+            setAlignItems(FlexComponent.Alignment.CENTER);
+            setWrap(true);
+            expand(words);
+        }
+
+        void show(PanelText text) {
+            kind.setValue(text.kind);
+            Parts.show(speaker, text.speaker);
+            Parts.show(words, text.text);
+            tail.setValue(text.mouthX != null);
+        }
+
+        private void point(boolean on) {
+            edit(t -> {
+                if (on && t.x == null) {
+                    t.x = 500;
+                    t.y = 150;
+                }
+                t.mouthX = on ? t.x : null;
+                t.mouthY = on ? Integer.valueOf(Math.min(1000, t.y + 350)) : null;
+            });
+        }
+
+        private void edit(Consumer<PanelText> edit) {
+            int index = textRows.indexOf(this);
+            PanelCard.this.edit(p -> {
+                if (index >= 0 && index < p.texts.size()) {
+                    edit.accept(p.texts.get(index));
                 }
             });
             window.refresh();
-        });
-        HorizontalLayout row = new HorizontalLayout(kind, speaker, words, tail, remove);
-        row.setWidthFull();
-        row.setAlignItems(FlexComponent.Alignment.CENTER);
-        row.setWrap(true);
-        row.expand(words);
-        return row;
-    }
-
-    private void point(int index, boolean on) {
-        editText(index, t -> {
-            if (on && t.x == null) {
-                t.x = 500;
-                t.y = 150;
-            }
-            t.mouthX = on ? t.x : null;
-            t.mouthY = on ? Integer.valueOf(Math.min(1000, t.y + 350)) : null;
-        });
+        }
     }
 
     private void edit(Consumer<ComicPanel> edit) {
         window.changePanel(id, edit);
-    }
-
-    private void editText(int index, Consumer<PanelText> edit) {
-        edit(p -> {
-            if (index < p.texts.size()) {
-                edit.accept(p.texts.get(index));
-            }
-        });
-        window.refresh();
     }
 
     private String ofTheSettings() {
@@ -306,15 +397,26 @@ class PanelCard extends HorizontalLayout {
     /** Only for characters with something on the back: for the others the order says enough. */
     private void showFromBehind(ComicPanel panel) {
         List<ComicCharacter> backs = PanelOrder.seen(window.data(), panel).stream().filter(character -> panel.outfitOf(character).hasBack()).toList();
-        fromBehind.setItems(backs);
-        fromBehind.setValue(backs.stream().filter(panel::isFromBehind).toList());
+        List<String> names = backs.stream().map(character -> character.id + character.name).toList();
+        if (!names.equals(shownBackNames)) {
+            shownBackNames = names;
+            shownBacks = backs.stream().map(character -> character.id).toList();
+            fromBehind.setItems(shownBacks);
+        }
+        fromBehind.setValue(backs.stream().filter(panel::isFromBehind).map(character -> character.id).toList());
         fromBehind.setVisible(!backs.isEmpty());
     }
 
-    /** What changes while the work goes on. */
+    /** Shows the panel as it is stored; what the author is typing stays. */
     void show(ComicPanel panel) {
+        Parts.show(prompt, panel.prompt);
+        showCharacters(panel);
+        showPlace(panel);
+        showOutfits(panel);
         showFromBehind(panel);
+        showTexts(panel);
         showBackend(panel);
+        poses.setEnabled(!PanelOrder.seen(window.data(), panel).isEmpty());
         ComicDialog.show(picture, panel.picture);
         state.setText(T.localized(switch (panel.work) {
             case DRAW -> panel.picture == null ? STATE_TO_DRAW : STATE_TO_DRAW_AGAIN;
@@ -329,9 +431,6 @@ class PanelCard extends HorizontalLayout {
         }
         problems.setText(String.join("\n", lines));
         problems.setVisible(!lines.isEmpty());
-        for (int i = 0; i < Math.min(tails.size(), panel.texts.size()); i++) {
-            tails.get(i).setValue(panel.texts.get(i).mouthX != null);
-        }
         boolean drawn = panel.picture != null;
         accept.setVisible(drawn && !panel.good);
         change.setVisible(drawn);

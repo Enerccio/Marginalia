@@ -27,7 +27,6 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static com.github.enerccio.marginalia.extensions.mangagenerator.MangaGeneratorLocalization.*;
@@ -79,10 +78,11 @@ public class MangaService {
     @Autowired
     private InferenceServices inferenceServices;
 
+    @Autowired
+    private TemplateService templateService;
+
     /** The kind of the inference session of the plugin; each pass is a scope of it, see {@link MangaPass#sessionScope()}. */
     public static final String SESSION_KIND = "manga-generator";
-
-    private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{\\s*([a-zA-Z0-9_]+)\\s*}}");
 
     private final Gson gson = new Gson();
 
@@ -271,7 +271,7 @@ public class MangaService {
             throw new IllegalStateException(T.localized(THE_STORY_HAS_NO_TEXT));
         }
 
-        String userPrompt = compile(StringUtils.defaultIfBlank(
+        String userPrompt = compile(templates(manuscript, branch), StringUtils.defaultIfBlank(
                         StringUtils.defaultIfBlank(section.getPromptOverride(), manga.getPromptOverride()), T.defaults().prompt()),
                 manga, rules(manga, section, true));
         String boundary = boundaryRules(section);
@@ -298,7 +298,7 @@ public class MangaService {
         List<ChatMessage> branch = branch(manuscript);
         String source = partsText(branch, section.getContextStart(), section.getContextEnd(), partTexts::forModel);
 
-        String userPrompt = compile(StringUtils.defaultIfBlank(
+        String userPrompt = compile(templates(manuscript, branch), StringUtils.defaultIfBlank(
                         StringUtils.defaultIfBlank(section.getTagsPromptOverride(), manga.getTagsPromptOverride()), T.defaults().tagsPrompt()),
                 manga, rules(manga, section, false));
         String after = block(Defaults.MANUSCRIPT, source) + "\n\n" + block(Defaults.SCRIPT, section.getScript().strip());
@@ -319,7 +319,7 @@ public class MangaService {
             throw new IllegalStateException(T.localized(SET_THE_TARGET_LANGUAGE_FIRST));
         }
         MangaSettings settings = getSettings();
-        String userPrompt = compileTranslation(StringUtils.defaultIfBlank(manga.getTranslationPromptOverride(), T.defaults().translationPrompt()),
+        String userPrompt = compileTranslation(templates(manuscript), StringUtils.defaultIfBlank(manga.getTranslationPromptOverride(), T.defaults().translationPrompt()),
                 manga, T.defaults());
         String after = translationSource(section, previous);
 
@@ -358,25 +358,9 @@ public class MangaService {
         return BLOCK_LINE.matcher(text).replaceAll("").strip();
     }
 
-    /**
-     * Replaces {@code {{targetLanguage}}}, {@code {{translationScope}}} (the instructions of the scope of the manga) and
-     * {@code {{translationRules}}}; any other text in double braces stays as it is.
-     */
-    static String compileTranslation(String prompt, Manga manga, Defaults defaults) {
-        TranslationScope scope = manga.getTranslationScope();
-        Matcher matcher = PLACEHOLDER.matcher(prompt);
-        StringBuilder result = new StringBuilder();
-        while (matcher.find()) {
-            String value = switch (matcher.group(1)) {
-                case "targetLanguage" -> manga.getTranslationLanguage().strip();
-                case "translationScope" -> defaults.translationScope(scope);
-                case "translationRules" -> manga.getTranslationRules().strip();
-                default -> matcher.group();
-            };
-            matcher.appendReplacement(result, Matcher.quoteReplacement(value));
-        }
-        matcher.appendTail(result);
-        return result.toString();
+    static String compileTranslation(PromptTemplates templates, String prompt, Manga manga, Defaults defaults) {
+        return templates.render(prompt, new PromptData.Translation().with("targetLanguage", manga.getTranslationLanguage().strip())
+                .with("translationScope", defaults.translationScope(manga.getTranslationScope())).with("translationRules", manga.getTranslationRules().strip()));
     }
 
     /**
@@ -449,22 +433,17 @@ public class MangaService {
         return rules;
     }
 
-    /**
-     * Replaces {@code {{tokenBudget}}} and {@code {{additionalRules}}}; any other text in double braces stays as it is.
-     */
-    static String compile(String prompt, Manga manga, String rules) {
-        Matcher matcher = PLACEHOLDER.matcher(prompt);
-        StringBuilder result = new StringBuilder();
-        while (matcher.find()) {
-            String value = switch (matcher.group(1)) {
-                case "tokenBudget" -> String.valueOf(manga.getTokenBudget());
-                case "additionalRules" -> rules;
-                default -> matcher.group();
-            };
-            matcher.appendReplacement(result, Matcher.quoteReplacement(value));
-        }
-        matcher.appendTail(result);
-        return result.toString();
+    static String compile(PromptTemplates templates, String prompt, Manga manga, String rules) {
+        return templates.render(prompt, new PromptData.Script().with("tokenBudget", String.valueOf(manga.getTokenBudget())).with("additionalRules", rules));
+    }
+
+    /** Renders the prompts for the book: the macros know its last part. */
+    public PromptTemplates templates(Manuscript manuscript) throws Exception {
+        return templates(manuscript, branch(manuscript));
+    }
+
+    private PromptTemplates templates(Manuscript manuscript, List<ChatMessage> branch) throws Exception {
+        return new PromptTemplates(templateService, createTemplateData(manuscriptService.find(manuscript), branch).templateContext());
     }
 
     // --- lore ---

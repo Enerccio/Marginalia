@@ -52,6 +52,15 @@ public class ComicData {
         return similar.size() == 1 ? similar.getFirst() : null;
     }
 
+    /** Moves the character up (-1) or down (1). */
+    public void moveCharacter(String id, int by) {
+        int from = characters.indexOf(characters.stream().filter(character -> character.id.equals(id)).findFirst().orElse(null));
+        int to = from + by;
+        if (from >= 0 && to >= 0 && to < characters.size()) {
+            characters.add(to, characters.remove(from));
+        }
+    }
+
     /**
      * Moves an outfit of the character, see {@link ComicCharacter#move}. A panel that names no outfit shows the usual one; when another one
      * becomes the usual one, the panels that are there keep what is worn in them.

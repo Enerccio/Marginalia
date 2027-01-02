@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.extensions.mangagenerator.comic.service;
 
+import static com.github.enerccio.marginalia.extensions.mangagenerator.TestTemplates.TEMPLATES;
+
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicAnswers.Mistake;
 import com.google.gson.Gson;
@@ -132,7 +134,7 @@ class ComicRunnerTest {
     };
 
     private ComicRunner runner() {
-        return new ComicRunner(store, models, drawing, settings, new ComicRunner.Progress() {
+        return new ComicRunner(store, models, drawing, settings, TEMPLATES, new ComicRunner.Progress() {
             @Override
             public void doing(String what) {
                 assertFalse(what.isBlank());
@@ -173,8 +175,8 @@ class ComicRunnerTest {
         assertEquals(List.of("PLAN", "draw [sheet]", "draw [sheet, pic1, pic1]", "draw [sheet, pic2]"), log);
         assertFalse(drawn.getFirst().prompt().contains("crane"));
         assertTrue(drawn.get(1).prompt().contains("on the back: a white crane"), drawn.get(1).prompt());
-        assertTrue(ComicPrompts.check(ComicPrompts.CHECK, store.load().characters, store.load(), panels().get(1)).contains("Ann is seen from behind; on the back: a white crane. "));
-        assertFalse(ComicPrompts.check(ComicPrompts.CHECK, store.load().characters, store.load(), panels().getFirst()).contains("crane"));
+        assertTrue(ComicPrompts.check(TEMPLATES, ComicPrompts.CHECK, store.load().characters, store.load(), panels().get(1)).contains("Ann is seen from behind; on the back: a white crane. "));
+        assertFalse(ComicPrompts.check(TEMPLATES, ComicPrompts.CHECK, store.load().characters, store.load(), panels().getFirst()).contains("crane"));
         // a plan that was not asked for it means nothing by it
         settings.planPrompt = "Plan the page: {{script}}";
         store.update(data -> data.page(pageId).panels.clear());
@@ -461,7 +463,7 @@ class ComicRunnerTest {
         next.manga = "m";
         next.script = store.load().page(pageId).script;
         store.update(data -> data.pages.add(next));
-        String prompt = ComicPrompts.plan(ComicPrompts.PLAN, store.load(), next, List.of(true));
+        String prompt = ComicPrompts.plan(TEMPLATES, ComicPrompts.PLAN, store.load(), next, List.of(true));
         assertTrue(prompt.contains("- outfit \"usual\": ") && prompt.contains("- outfit \"gown\": a black gown"), prompt);
         assertTrue(prompt.contains("worn just before this page: \"gown\""), prompt);
         outfit = "";
@@ -542,14 +544,14 @@ class ComicRunnerTest {
         ann.usual().clothes = "charcoal trousers";
         ComicPanel panel = new ComicPanel();
         panel.prompt = "[Ann] waits.";
-        String prompt = ComicPrompts.check(ComicPrompts.CHECK, List.of(ann), data, panel);
+        String prompt = ComicPrompts.check(TEMPLATES, ComicPrompts.CHECK, List.of(ann), data, panel);
         assertTrue(prompt.contains("Picture 1 is the character sheet of Ann (a tall girl; clothes: charcoal trousers). The last picture"), prompt);
         ComicOutfit gown = new ComicOutfit();
         gown.name = "gown";
         gown.clothes = "a black gown.";
         ann.outfits.add(gown);
         panel.outfits.put(ann.id, gown.id);
-        prompt = ComicPrompts.check(ComicPrompts.CHECK, List.of(ann), data, panel);
+        prompt = ComicPrompts.check(TEMPLATES, ComicPrompts.CHECK, List.of(ann), data, panel);
         assertTrue(prompt.contains("sheet of Ann. In this panel Ann wears something else than on the sheet: a black gown. The last picture"), prompt);
     }
 
