@@ -232,7 +232,7 @@ public class ImpersonateDialog extends Dialog {
         try (Runs.Binding _ = request.start(this::stopDrafting)) {
             ImpersonateService.Request asked = ImpersonateService.Request.of(guidance.getValue()).withOutline(outline);
             if (turn != null) {
-                asked = asked.withTurn(turn.sceneSetting(), turn.povCharacter(), turn.presentCharacters());
+                asked = asked.withTurn(turn);
             }
             cancellationToken = impersonateService.impersonate(manuscript, asked, callback);
             if (cancellationToken == null) {

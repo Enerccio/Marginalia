@@ -936,6 +936,7 @@ public class AgentMergeDialog extends Dialog implements LLMInteract {
             case "sceneSetting" -> M_L.LABEL_SCENE_SETTING;
             case "povCharacter" -> M_L.LABEL_POV_CHARACTER;
             case "presentCharacters" -> M_L.LABEL_PRESENT_CHARACTERS;
+            case "narrativePov" -> M_L.LABEL_POV_OF_PART;
             case "summary" -> L.LABEL_SUMMARY;
             case "enabled" -> M_L.LABEL_ENABLED;
             case "subbooks" -> M_L.LABEL_SUBBOOKS;

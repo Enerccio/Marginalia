@@ -83,8 +83,8 @@ Like every tab of the editor it can be dragged out into a panel of its own, see 
 ### The planner tab
 
 The **Planner** tab is a list of the scenes you want the story to go through, in the order you want them. Each scene is the details of a turn that
-writes it: a **title** for the list, the **scene setting**, the **POV character**, the **present characters** and the **instructions**, the same four
-fields as the new turn form.
+writes it: a **title** for the list, the **scene setting**, the **POV character**, the **present characters** and the **instructions**, the same
+fields as the new turn form, with [another point of view](#another-point-of-view-for-one-part) for the scene if you want one.
 
 ![The Planner tab with four scenes, the first one written](../../images/planner-tab.png)
 
@@ -219,6 +219,7 @@ minimized): your texts, the tab each panel shows and the tabs of extensions stay
    |---|---|
    | **Scene Setting** | Where and when the part takes place, e.g. *The lighthouse, a stormy night in late autumn*. |
    | **POV Character** | Whose point of view the part is written from. Several names, separated by commas, ask for a part that is told from the point of view of each of them, one at a time (with the default *User Prompt*). |
+   | **Another point of view for this part** | Tick it to tell only this part in another way than the book says, and write how next to the POV character: *Objective narrator* for an introduction, *First person, as Anya* for a scene in the middle. See [below](#another-point-of-view-for-one-part). |
    | **Present Characters** | Who is in the scene, and in what state. |
    | **Instructions** | What should happen in this part. |
 
@@ -233,6 +234,19 @@ the reasoning appears first under **View Reasoning**.
 
 While a part is being generated, the **+** button turns into a red **Stop** button. Stopping keeps the text written so
 far as the part.
+
+### Another point of view for one part
+
+The book says how the story is told (**Point of View (POV)** in its [prompts](prompts.md), for example *Third-Person Limited*). To tell one part
+differently, an introduction by an objective narrator or a scene in the first person, tick **Another point of view for this part**. A field opens next
+to the POV character: write how this part is told, in your own words.
+
+- It takes the place of the point of view of the book in the prompt of this part only, and the default *User Prompt* tells the model not to carry on
+  the voice of the text before it. The next turn starts without it, so the story goes back to the point of view of the book.
+- It is kept with the part, in its [turn details](#turn-details): *Regenerate* and *Swipe* use it again, and so do a redraft, an annotation and
+  the draft of instructions. Change it there, or untick the box to tell the part the way the book says.
+- A scene of [the planner](#the-planner-tab) can have it too, also when the scenes are written automatically.
+- When you leave the field empty, the point of view of the book is used.
 
 ### While a part is generated
 
@@ -358,7 +372,7 @@ Next to each part:
 ### Turn details
 
 **Turn Details** opens the *Scene Setting*, *POV Character*, *Present Characters* and *Instructions* the part was
-written from. For the last part they can be changed (changes are saved right away) and are used by *Regenerate* and
+written from, and its [own point of view](#another-point-of-view-for-one-part) when it has one. For the last part they can be changed (changes are saved right away) and are used by *Regenerate* and
 *Swipe*. For earlier parts they are read-only.
 
 ![Turn details of a part](../../images/turn-details.png)

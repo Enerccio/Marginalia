@@ -145,6 +145,9 @@ public class GetPartCommand extends ManuscriptReadSupport {
             input.addProperty("scene", message.getSceneSetting());
             input.addProperty("pov", message.getPovCharacter());
             input.addProperty("present", message.getPresentCharacters());
+            if (message.getNarrativePov() != null) {
+                input.addProperty("narrativePov", message.getNarrativePov());
+            }
             result.add("turnInput", input);
         }
         answer(context, result);

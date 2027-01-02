@@ -930,6 +930,8 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Figurennamen angleichen");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Nur die Namen behalten");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Zusätzliche Anweisungen");
+        setValue(M_L.LABEL_OVERRIDE_POV, "Eine andere Perspektive für diesen Teil");
+        setValue(M_L.LABEL_POV_OF_PART, "Perspektive dieses Teils");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Keine Sicherungen");
@@ -1620,6 +1622,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "Szenen, die sich ändern: %d. Entferne die Häkchen bei dem, was falsch ist.");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Geänderte Szenen: %d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Geänderte Szenen: %d. Unverändert gelassen, weil sie inzwischen geändert wurden: %d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "Ich-Perspektive, aus Anyas Sicht");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Ein Chat, der Fragen zu Marginalia anhand des Handbuchs beantwortet, für die Benutzer mit der Berechtigung „Hilfeassistent“. Wähle eines deiner eigenen Modelle; die Benutzer brauchen kein eigenes.");
@@ -1753,6 +1756,7 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "Ein Modell ändert die Perspektivfigur und die anwesenden Figuren der Szenen auf die genauen Namen der Figuren des Buchs. Du wählst die Änderungen aus.");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "Entfernt alles, was keine Figur ist: aus „Anya (verletzt, auf dem Bett)“ wird nur ihr Name");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "Zum Beispiel, für wen ein Spitzname oder ein Titel steht");
+        setValue(M_L.HELP_OVERRIDE_POV, "Erzählt nur diesen Teil anders, als das Buch es vorgibt (die Perspektive in seinen Prompts). Leer: wie im Buch.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Fasst alles bisher Geschehene zusammen und ersetzt die früheren Runden durch die Zusammenfassung, um den Kontext freizugeben. Das Argument, falls vorhanden, ist das, was die Zusammenfassung betonen soll.");
@@ -2186,5 +2190,6 @@ public class MarginaliaLocalizationBundleDE extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON mit der Kurzfassung des Eintrags nach der Änderung");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "Die Kurzfassung, wenige Sätze; ein leerer Text schaltet sie aus");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (den Inhalt senden, wenn der Filter passt) oder SHORT; leer behält die Einstellung");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "Wie dieser eine Teil erzählt wird, wenn der Autor die Perspektive des Buchs für ihn überschreibt, sonst leer.");
     }
 }

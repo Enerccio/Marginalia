@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.collections.Language;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.marginalia.domain.model.impl.Folder;
 import com.github.enerccio.marginalia.domain.model.impl.Lorebook;
+import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.llm.commons.domain.model.impl.Protocol;
 import com.github.enerccio.marginalia.domain.repository.ManuscriptRepository;
@@ -174,6 +175,11 @@ public interface ManuscriptService extends ExtendableService<Manuscript, Manuscr
 
     String getMasterTemplate(Manuscript manuscript) throws Exception;
     String getPov(Manuscript manuscript) throws Exception;
+
+    /** The point of view a part is told in: its own when the author gave it one, otherwise the one of the book. */
+    default String getPov(Manuscript manuscript, ChatMessage part) throws Exception {
+        return part == null || part.getNarrativePov() == null || part.getNarrativePov().isBlank() ? getPov(manuscript) : part.getNarrativePov().strip();
+    }
     String getTense(Manuscript manuscript) throws Exception;
     String getStyle(Manuscript manuscript) throws Exception;
     String getUserPrompt(Manuscript manuscript) throws Exception;

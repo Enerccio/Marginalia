@@ -42,4 +42,15 @@ class TurnDetailsFormTest extends MarginaliaTestBase {
         assertThat(message.getPresentCharacters()).isEqualTo("Ana, Ben");
         assertThat(saves.get()).isEqualTo(2);
     }
+
+    @Test
+    void aPartToldInItsOwnWayIsRegeneratedThatWay() throws Exception {
+        login();
+        ChatMessage message = new ChatMessage();
+        message.setNarrativePov("First person");
+        assertThat(new TurnDetailsForm(loc, message, () -> message, () -> true, () -> {
+        }).toTurnInput().narrativePov()).isEqualTo("First person");
+        assertThat(new TurnDetailsForm(loc, new ChatMessage(), () -> message, () -> false, () -> {
+        }).toTurnInput().narrativePov()).isEmpty();
+    }
 }

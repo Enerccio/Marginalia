@@ -129,7 +129,7 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
         Book.Located at = position == null ? null : book.locate(position, branch);
         ChatMessage part = at == null ? null : at.message();
         TurnInput input = part == null ? null : new TurnInput(part.getSceneSetting(), part.getPovCharacter(),
-                part.getPresentCharacters(), part.getInstructions());
+                part.getPresentCharacters(), part.getInstructions(), part.getNarrativePov());
         StoryTemplateContext templateContext = templateContext(manuscript, input, part);
         String matched = part == null ? StringUtils.defaultString(text) : userPrompt(manuscript, input, templateContext);
 
@@ -266,7 +266,8 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
             context.setSceneSetting(input.sceneSetting());
             context.setInstructions(input.instructions());
         }
-        context.setNarrativePov(manuscriptService.getPov(manuscript));
+        String pov = manuscriptService.getPov(manuscript);
+        context.setNarrativePov(input == null ? pov : input.narrativePovOr(pov));
         context.setNarrativeTense(manuscriptService.getTense(manuscript));
         context.setStyle(manuscriptService.getStyle(manuscript));
         context.setManuscriptName(manuscript.getName());
@@ -290,6 +291,7 @@ public class PreviewLoreActivationCommand extends LorebookReadSupport {
         data.setPovCharacter(input.povCharacter());
         data.setPresentCharacters(input.presentCharacters());
         data.setSceneSetting(input.sceneSetting());
+        data.setNarrativePovOverride(input.narrativePov());
         data.setTemplateContext(context);
         try {
             String rendered = templateService.processTemplate(manuscriptService.getUserPrompt(manuscript), "userPrompt", data);

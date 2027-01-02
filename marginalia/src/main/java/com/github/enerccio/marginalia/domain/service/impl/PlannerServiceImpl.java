@@ -86,6 +86,8 @@ public class PlannerServiceImpl implements PlannerService {
             int first = indexOf(scenes, firstUuid);
             int second = indexOf(scenes, secondUuid);
             changed.setDone(scenes.get(first).isDone() && scenes.get(second).isDone());
+            changed.setNarrativePov(StringUtils.firstNonBlank(merged.getNarrativePov(), scenes.get(first).getNarrativePov(),
+                    scenes.get(second).getNarrativePov()));
             scenes.set(first, changed);
             scenes.remove(second);
         });
@@ -109,7 +111,9 @@ public class PlannerServiceImpl implements PlannerService {
                     continue;
                 }
                 String firstLine = named.lines().filter(StringUtils::isNotBlank).findFirst().orElse(named).strip();
-                imported.add(new PlannedScene(StringUtils.abbreviate(firstLine, "…", IMPORTED_TITLE_LENGTH), setting, pov, present, instructions));
+                PlannedScene scene = new PlannedScene(StringUtils.abbreviate(firstLine, "…", IMPORTED_TITLE_LENGTH), setting, pov, present, instructions);
+                scene.setNarrativePov(StringUtils.trimToNull(cut(part.getNarrativePov())));
+                imported.add(scene);
             }
         }
         if (imported.isEmpty()) {
@@ -232,8 +236,10 @@ public class PlannerServiceImpl implements PlannerService {
         if (title.length() > MAX_TITLE_LENGTH) {
             throw new IllegalArgumentException("The title is longer than " + MAX_TITLE_LENGTH + " characters");
         }
-        return new PlannedScene(title,
+        PlannedScene cleaned = new PlannedScene(title,
                 text(scene.getSceneSetting()), text(scene.getPovCharacter()), text(scene.getPresentCharacters()), text(scene.getInstructions()));
+        cleaned.setNarrativePov(StringUtils.trimToNull(text(scene.getNarrativePov())));
+        return cleaned;
     }
 
     /** The text stripped and cut to the longest one a scene takes. */

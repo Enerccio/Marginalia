@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.DialogFocus;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.marginalia.ui.widgets.NarrativePovField;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -41,10 +42,12 @@ class PlannedSceneDialog extends Dialog {
 
         TextArea setting = area(loc, M_L.LABEL_SCENE_SETTING, scene.getSceneSetting());
         TextArea pov = smallArea(loc, M_L.LABEL_POV_CHARACTER, scene.getPovCharacter());
+        NarrativePovField narrativePov = new NarrativePovField(loc, pov, scene.getNarrativePov());
+        narrativePov.getTextField().setMaxLength(PlannerService.MAX_TEXT_LENGTH);
         TextArea present = smallArea(loc, M_L.LABEL_PRESENT_CHARACTERS, scene.getPresentCharacters());
         TextArea instructions = area(loc, M_L.LABEL_INSTRUCTIONS, scene.getInstructions());
 
-        VerticalLayout layout = new VerticalLayout(title, setting, pov, present, instructions);
+        VerticalLayout layout = new VerticalLayout(title, setting, narrativePov.getRow(), narrativePov.getCheckbox(), present, instructions);
         layout.setPadding(false);
         layout.getThemeList().add("spacing-xs");
         add(layout);
@@ -60,6 +63,7 @@ class PlannedSceneDialog extends Dialog {
             changed.setTitle(title.getValue());
             changed.setSceneSetting(setting.getValue());
             changed.setPovCharacter(pov.getValue());
+            changed.setNarrativePov(narrativePov.getValue());
             changed.setPresentCharacters(present.getValue());
             changed.setInstructions(instructions.getValue());
             close();
@@ -67,7 +71,7 @@ class PlannedSceneDialog extends Dialog {
         });
         save.setThemeName("primary");
         getFooter().add(new Button(loc.getValue(L.LABEL_CANCEL), _ -> close()), save);
-        DialogShortcuts.submitWith(save, title, setting, pov, present, instructions);
+        DialogShortcuts.submitWith(save, title, setting, pov, narrativePov.getTextField(), present, instructions);
     }
 
     /** POV and present characters can be several lines, but are short: a small text area. */

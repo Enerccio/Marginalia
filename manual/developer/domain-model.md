@@ -301,7 +301,7 @@ Tags of a book are `TagRelation`s (see [Tags](#tags)).
 
 ### `PlannedScene` (the planner of a book)
 
-A scene the author plans to write: `uuid`, `title`, `sceneSetting`, `povCharacter`, `presentCharacters`, `instructions` (the four fields of the new turn form) and `done`. The list is
+A scene the author plans to write: `uuid`, `title`, `sceneSetting`, `povCharacter`, `presentCharacters`, `instructions` (the fields of the new turn form), `narrativePov` (another point of view for the scene, `null` for the one of the book) and `done`. The list is
 the extended attribute `Manuscript.plan` (`@ExtendedAttribute(inject = true, injectPrefix = "plan")`: a list can't be flattened into keys, so it is stored as one JSON value), so there
 is no table and no migration, and the scenes are in the backups and copies of the book. `Manuscript.getPlan()` never returns null; a list that is changed on the entity is stored only
 when the book is saved, so changes go through `PlannerService`, which reads the book again (`ManuscriptService.update`), changes a copy of the list, saves it and tells the listeners
@@ -368,6 +368,7 @@ Siblings are ordered by `creation`. The branch from the root to a leaf is read w
 | `originalResponse` | JSON | The text as the LLM produced it: filled chunk by chunk by `InferenceStep`, cleared by `GenerateNewMessageStep` (regenerate), never changed by editing; `null` for a part that was not generated. The authorship (*Highlight Generated Text*, the ratio, the export statement) is not read from it but from the versions of the history, see [Version history](version-history.md#who-wrote-the-words); it only stands in for a part whose history is switched off. The column `edited` was dropped (V27): the history tells what was edited. Existing parts got a copy of `response` from `OriginalResponseMigration`. |
 | `responseReasoning` | JSON | Reasoning of a reasoning model. |
 | `instructions`, `sceneSetting`, `povCharacter`, `presentCharacters` | JSON | The instruction panel it was generated from (`TurnInput`). |
+| `narrativePov` | JSON | How this one part is told instead of the point of view of the book, `null` for the one of the book. `ManuscriptService.getPov(book, part)` gives the one that counts. |
 | `builtPromptTokens` | JSON | Tokens of the full prompt sent to the model. The prompt itself and the activated lore (*Show Prompt*) are not in the part, see [`MessagePrompt`](#messageprompt). |
 | `tokenBreakdown` | JSON | Token counts of the prompt (`PromptTokenBreakdown`, JSON in an extended attribute); `null` for parts generated before it was recorded. |
 | `modelUsed`, `protocolUsed`, `promptTokens`, `tokenReasoningCount` | JSON | Generation metadata. |

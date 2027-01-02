@@ -54,7 +54,7 @@ point for your own version. The template fields also list the **Available Templa
 | Field | Used in | |
 |---|---|---|
 | **Master Template** | system message | The frame of the prompt: the model's role, and where the lore, narrative settings and summaries go. A template. |
-| **Point of View (POV)** | master template | The narrative voice, e.g. *First person*, *Third-Person Limited*. Plain text. |
+| **Point of View (POV)** | master template | The narrative voice, e.g. *First person*, *Third-Person Limited*. Plain text. A single part can have [another one](story-editor.md#another-point-of-view-for-one-part). |
 | **Tense** | master template | e.g. *Past Tense*, *Present Tense*. Plain text. |
 | **Style** | master template | Style and tone guidelines for the prose. Plain text. |
 | **Default User Prompt** | last message | The request for the next part, built from the [turn instructions](story-editor.md#writing-the-next-part). A template. |
@@ -79,7 +79,7 @@ Templates are text with placeholders in double curly braces. Each template gets 
 | Template | Variables |
 |---|---|
 | Master Template | `{%{{{backgroundLore}}}%}` (activated lorebook entries), `{%{{{narrativePov}}}%}`, `{%{{{narrativeTense}}}%}`, `{%{{{style}}}%}`, `{%{{{summaries}}}%}`, `{%{{{annotations}}}%}` (the notes you gave to the model) |
-| User Prompt | `{%{{{sceneSetting}}}%}`, `{%{{{povCharacter}}}%}`, `{%{{{presentCharacters}}}%}`, `{%{{{instructions}}}%}` |
+| User Prompt | `{%{{{sceneSetting}}}%}`, `{%{{{povCharacter}}}%}`, `{%{{{presentCharacters}}}%}`, `{%{{{instructions}}}%}`, `{%{{{narrativePovOverride}}}%}` (the [point of view of this part](story-editor.md#another-point-of-view-for-one-part), empty when it is the one of the book) |
 | Summary Prompt | `{%{{{backgroundLore}}}%}` (the lore the lorebooks give the part now), `{%{{{text}}}%}` (the parts to summarize) |
 | Meta Summary Prompt | `{%{{{backgroundLore}}}%}` (as above), `{%{{{summaryBlocks}}}%}` (the summaries to merge) |
 | Redraft System Prompt, Redraft Prompt | `{%{{{text}}}%}` (the part), `{%{{{redraftInstructions}}}%}` (what you want changed), `{%{{{previousStory}}}%}`, `{%{{{summaries}}}%}`, `{%{{{followingStory}}}%}`, `{%{{{backgroundLore}}}%}`, `{%{{{narrativePov}}}%}`, `{%{{{narrativeTense}}}%}`, `{%{{{style}}}%}`, and the turn the part was written from: `{%{{{sceneSetting}}}%}`, `{%{{{povCharacter}}}%}`, `{%{{{presentCharacters}}}%}`, `{%{{{instructions}}}%}`, and `{%{{{annotations}}}%}` (your open notes on the part, empty unless you ask for them in the redraft window), and for the [redraft of a selection](story-editor.md#redrafting-only-a-passage) `{%{{{selection}}}%}` (the selected text; empty when the whole part is redrafted), `{%{{{selectionBefore}}}%}` and `{%{{{selectionAfter}}}%}` (the text of the part around it) |

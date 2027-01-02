@@ -86,6 +86,7 @@ L'auteur a marqué pour toi ces passages de l'histoire ci-dessus. Tiens compte d
 Écris la section suivante de **MANUSCRIPT CHRONICLE** selon les indications suivantes.
 
 {{#povCharacter}}Personnage du point de vue : {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. Il y en a plusieurs : raconte la partie du point de vue de chacun d'eux, un seul à la fois. Ne passe de l'un à l'autre qu'à une coupure nette, jamais à l'intérieur d'un paragraphe.{{/if}}
+{{#narrativePovOverride}}Voix narrative de cette partie : {{.}}. Seule cette partie est racontée ainsi, volontairement : ne poursuis pas la voix narrative du texte qui précède.{{/narrativePovOverride}}
 {{#sceneSetting}}Lieu et moment actuels : {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Personnages présents / état : {{.}}{{/presentCharacters}}
 
@@ -96,7 +97,7 @@ L'auteur a marqué pour toi ces passages de l'histoire ci-dessus. Tiens compte d
 **Contraintes d'exécution strictes :**
 1. **Aucun nouveau personnage :** N'introduis AUCUN nouveau personnage nommé, aucune entité d'arrière-plan ni aucun figurant anonyme, sauf si les indications d'intrigue ci-dessus le demandent explicitement. Utilise SEULEMENT les personnages établis dans le lore ou listés comme présents.
 2. **Respect de l'intrigue :** Suis précisément les indications d'intrigue fournies. N'invente pas de rebondissements majeurs imprévus ni de détours narratifs.
-3. **Continuité :** Conserve le ton, le rythme, le point de vue, le temps et la voix narrative établis.
+3. **Continuité :** Conserve le ton, le rythme, le point de vue, le temps et la voix narrative établis{{#narrativePovOverride}}, sauf pour le point de vue et la voix narrative, qui sont ceux indiqués plus haut pour cette partie{{/narrativePovOverride}}.
 4. **Sortie directe :** Renvoie SEULEMENT la suite du texte de l'histoire. Pas de titre, pas d'en-tête de chapitre, pas de remarque d'introduction ni de résumé final.
 """;
     }

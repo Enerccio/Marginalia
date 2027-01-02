@@ -179,7 +179,7 @@ public class ImpersonateServiceImpl implements ImpersonateService {
 
         ImpersonateTemplateData data = new ImpersonateTemplateData();
         data.setBackgroundLore(last == null ? "" : StringUtils.defaultString(messagePromptService.getBackgroundLore(last)));
-        data.setNarrativePov(manuscriptService.getPov(book));
+        data.setNarrativePov(StringUtils.isBlank(request.narrativePov()) ? manuscriptService.getPov(book) : request.narrativePov().strip());
         data.setNarrativeTense(manuscriptService.getTense(book));
         data.setStyle(manuscriptService.getStyle(book));
         data.setSceneSetting(request.sceneSetting() != null ? request.sceneSetting() : last == null ? "" : StringUtils.defaultString(last.getSceneSetting()));

@@ -930,6 +930,8 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "캐릭터 이름 맞추기");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "이름만 남기기");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "추가 지시");
+        setValue(M_L.LABEL_OVERRIDE_POV, "이 부분만 다른 시점으로");
+        setValue(M_L.LABEL_POV_OF_PART, "이 부분의 시점");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "백업 없음");
@@ -1620,6 +1622,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "변경되는 장면: %d. 잘못된 것은 체크를 해제하세요.");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "변경한 장면: %d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "변경한 장면: %d. 그사이 변경되어 그대로 둔 장면: %d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "1인칭, 아냐의 시점");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "도움말 어시스턴트 권한이 있는 사용자를 위해 매뉴얼을 바탕으로 Marginalia에 대한 질문에 답하는 채팅입니다. 본인의 모델 중 하나를 선택하세요. 사용자는 자신의 모델이 필요 없습니다.");
@@ -1753,6 +1756,7 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "모델이 장면의 시점 캐릭터와 등장 캐릭터를 책의 캐릭터의 정확한 이름으로 바꿉니다. 변경 사항은 직접 고릅니다.");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "캐릭터가 아닌 것을 모두 제거합니다. \"아냐(다쳐서 침대에 있음)\"는 이름만 남습니다");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "예: 별명이나 칭호가 누구를 가리키는지");
+        setValue(M_L.HELP_OVERRIDE_POV, "이 부분만 책의 설정(프롬프트의 시점)과 다르게 서술합니다. 비워 두면 책의 설정을 따릅니다.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "지금까지의 모든 것을 요약하고 이전 라운드를 요약으로 대체하여 컨텍스트를 비웁니다. 인수가 있으면 요약이 강조해야 할 내용입니다.");
@@ -2186,5 +2190,6 @@ public class MarginaliaLocalizationBundleKO extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "변경 후 항목의 짧은 버전이 담긴 JSON");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "짧은 버전, 몇 문장; 빈 텍스트는 끕니다");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (필터가 일치하면 내용을 보냄) 또는 SHORT; 비우면 설정을 유지합니다");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "작가가 이 부분에 대해서만 책의 시점을 바꿨을 때의 서술 시점이며, 그렇지 않으면 비어 있습니다.");
     }
 }

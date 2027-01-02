@@ -20,6 +20,17 @@ public class UserPromptData extends StoryTemplateData {
     @LocalizedTemplateDescription(loc = L.DESC_TEMPLATE_INSTRUCTIONS)
     private String instructions;
 
+    @MarginaliaTemplateDescription(loc = M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE)
+    private String narrativePovOverride = "";
+
+    public String getNarrativePovOverride() {
+        return narrativePovOverride;
+    }
+
+    public void setNarrativePovOverride(String narrativePovOverride) {
+        this.narrativePovOverride = narrativePovOverride == null ? "" : narrativePovOverride.strip();
+    }
+
     public String getPovCharacter() {
         return povCharacter;
     }

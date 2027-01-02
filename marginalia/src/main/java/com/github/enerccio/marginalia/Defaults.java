@@ -141,6 +141,7 @@ The author marked these passages of the story above for you. Take the notes into
 Write the next section of **MANUSCRIPT CHRONICLE** using the following specifications.
 
 {{#povCharacter}}Point of View Character: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. There is more than one: tell the part from the point of view of each of them, one at a time. Change from one to the next only at a clear break, never within a paragraph.{{/if}}
+{{#narrativePovOverride}}Narrative Voice of This Part: {{.}}. Only this part is told this way, on purpose: do not carry on the narrative voice of the text before it.{{/narrativePovOverride}}
 {{#sceneSetting}}Current Location & Time: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Characters Currently Present / State: {{.}}{{/presentCharacters}}
 
@@ -151,7 +152,7 @@ Write the next section of **MANUSCRIPT CHRONICLE** using the following specifica
 **Strict Execution Constraints:**
 1. **No New Characters:** Do NOT introduce any new named characters, background entities, or unnamed extra characters unless explicitly requested in the plot specifications above. Use ONLY characters established in the lore or listed as currently present.
 2. **Plot Adherence:** Follow the provided plot specifications precisely. Do not invent major unscheduled plot points or narrative detours.
-3. **Continuity:** Maintain the established tone, pacing, point of view (POV), tense, and narrative voice.
+3. **Continuity:** Maintain the established tone, pacing, point of view (POV), tense, and narrative voice{{#narrativePovOverride}}, except for the point of view and the narrative voice, which are the ones given above for this part{{/narrativePovOverride}}.
 4. **Direct Output:** Output ONLY the story text continuation. Do not include titles, chapter headings, intro remarks, or outro summaries.
 """;
     }

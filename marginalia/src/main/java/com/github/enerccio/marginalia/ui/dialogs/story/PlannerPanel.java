@@ -413,6 +413,7 @@ public class PlannerPanel extends VerticalLayout {
         state.addProperty("pov", StringUtils.defaultString(scene.getPovCharacter()));
         state.addProperty("present", StringUtils.defaultString(scene.getPresentCharacters()));
         state.addProperty("instructions", StringUtils.defaultString(scene.getInstructions()));
+        state.addProperty("narrativePov", StringUtils.defaultString(scene.getNarrativePov()));
         state.addProperty("edited", true);
         return state;
     }

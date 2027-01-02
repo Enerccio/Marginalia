@@ -85,6 +85,7 @@ public class InstructionExporterExtension implements ApplicationExtension {
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("Scene Setting", message.getSceneSetting());
         fields.put("POV Character", message.getPovCharacter());
+        fields.put("Narrative POV", message.getNarrativePov());
         fields.put("Present Characters", message.getPresentCharacters());
         fields.put("Instructions", message.getInstructions());
 

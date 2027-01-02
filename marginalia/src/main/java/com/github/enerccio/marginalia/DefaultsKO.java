@@ -85,6 +85,7 @@ public class DefaultsKO extends Defaults {
 다음 사양에 따라 **MANUSCRIPT CHRONICLE**의 다음 부분을 써라.
 
 {{#povCharacter}}시점 인물: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. 시점 인물이 여러 명입니다. 각 인물의 시점에서 한 번에 한 명씩 이 부분을 서술하세요. 시점은 장면이 분명하게 나뉘는 곳에서만 바꾸고, 한 문단 안에서는 절대 바꾸지 마세요.{{/if}}
+{{#narrativePovOverride}}이 부분의 서술 시점: {{.}}. 이 부분만 의도적으로 이렇게 서술합니다. 앞 글의 서술 시점을 이어 가지 마세요.{{/narrativePovOverride}}
 {{#sceneSetting}}현재 장소와 시간: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}현재 등장인물 / 상태: {{.}}{{/presentCharacters}}
 
@@ -95,7 +96,7 @@ public class DefaultsKO extends Defaults {
 **엄격한 실행 제약:**
 1. **새 인물 금지:** 위 줄거리 사양에서 명시적으로 요구하지 않는 한 이름 있는 새 인물, 배경 존재, 이름 없는 단역을 등장시키지 마라. 설정에 정해져 있거나 현재 등장인물로 나열된 인물만 써라.
 2. **줄거리 준수:** 주어진 줄거리 사양을 정확히 따라라. 예정에 없던 큰 사건이나 서사적 곁가지를 만들어 내지 마라.
-3. **연속성:** 정해진 어조, 속도, 시점, 시제, 서술 목소리를 유지하라.
+3. **연속성:** 정해진 어조, 속도, 시점, 시제, 서술 목소리를 유지하라{{#narrativePovOverride}} (단, 시점과 서술 목소리는 위에서 이 부분에 대해 지정한 것을 따르라){{/narrativePovOverride}}.
 4. **직접 출력:** 이야기 본문의 이어지는 부분만 출력하라. 제목, 장 머리글, 도입 설명, 마무리 요약을 넣지 마라.
 """;
     }

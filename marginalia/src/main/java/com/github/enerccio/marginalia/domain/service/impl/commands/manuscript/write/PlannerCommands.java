@@ -361,6 +361,9 @@ public class PlannerCommands extends ManuscriptReadSupport {
         row.addProperty("sceneSetting", StringUtils.defaultString(scene.getSceneSetting()));
         row.addProperty("povCharacter", StringUtils.defaultString(scene.getPovCharacter()));
         row.addProperty("presentCharacters", StringUtils.defaultString(scene.getPresentCharacters()));
+        if (StringUtils.isNotBlank(scene.getNarrativePov())) {
+            row.addProperty("narrativePov", scene.getNarrativePov());
+        }
         row.addProperty("instructions", StringUtils.defaultString(scene.getInstructions()));
         return row;
     }

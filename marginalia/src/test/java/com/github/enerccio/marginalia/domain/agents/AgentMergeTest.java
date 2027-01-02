@@ -498,6 +498,21 @@ class AgentMergeTest extends AgentTestBase {
     // --- the apply
 
     @Test
+    void howAPartIsToldIsTakenOverForAChangedAndANewPart() throws Exception {
+        ChatMessage changed = chatMessageService.find(inCopy("there was a dragon").getId());
+        changed.setNarrativePov("Objective narrator");
+        chatMessageService.save(changed);
+        ChatMessage added = chatMessageService.find(addTo(copy(), inCopy("and a castle"), "I ran.").getId());
+        added.setNarrativePov("First person");
+        chatMessageService.save(added);
+
+        applyAll(plan());
+
+        assertThat(chatMessageService.find(inBook("there was a dragon").getId()).getNarrativePov()).isEqualTo("Objective narrator");
+        assertThat(chatMessageService.find(inBook("I ran.").getId()).getNarrativePov()).isEqualTo("First person");
+    }
+
+    @Test
     void anEditedPartIsTakenOverInPlaceAndTheRunIsApplied() throws Exception {
         String uuid = inBook("there was a dragon").getUuid();
         edit(inCopy("there was a dragon"), "there was a small dragon");

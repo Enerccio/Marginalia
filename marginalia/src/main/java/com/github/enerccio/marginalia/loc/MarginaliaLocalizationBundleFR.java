@@ -931,6 +931,8 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Aligner les noms des personnages");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Ne garder que les noms");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Instructions supplémentaires");
+        setValue(M_L.LABEL_OVERRIDE_POV, "Un autre point de vue pour cette partie");
+        setValue(M_L.LABEL_POV_OF_PART, "Point de vue de cette partie");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Aucune sauvegarde");
@@ -1621,6 +1623,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "Scènes qui changent : %d. Décochez ce qui est faux.");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Scènes modifiées : %d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Scènes modifiées : %d. Laissées telles quelles car modifiées entre-temps : %d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "Première personne, par Anya");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Une discussion qui répond aux questions sur Marginalia à partir de son manuel, pour les utilisateurs ayant l'autorisation Assistant d'aide. Choisissez l'un de vos propres modèles ; les utilisateurs n'ont pas besoin des leurs.");
@@ -1754,6 +1757,7 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "Un modèle remplace les personnages point de vue et présents des scènes par les noms exacts des personnages du livre. Vous choisissez les changements.");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "Retire tout ce qui n'est pas un personnage : « Anya (blessée, sur le lit) » devient seulement son nom");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "Par exemple qui désigne un surnom ou un titre");
+        setValue(M_L.HELP_OVERRIDE_POV, "Raconte seulement cette partie autrement que ne le dit le livre (point de vue dans ses prompts). Vide : comme le dit le livre.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Résume tout jusqu'ici et remplace les tours précédents par le résumé, pour libérer le contexte. L'argument, s'il y en a un, indique sur quoi le résumé doit insister.");
@@ -2187,5 +2191,6 @@ public class MarginaliaLocalizationBundleFR extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON avec la version courte de l'entrée après la modification");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "La version courte, quelques phrases ; un texte vide la désactive");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (envoyer le contenu quand le filtre correspond) ou SHORT ; vide conserve le réglage");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "Comment cette seule partie est racontée quand l'auteur remplace pour elle le point de vue du livre, sinon vide.");
     }
 }

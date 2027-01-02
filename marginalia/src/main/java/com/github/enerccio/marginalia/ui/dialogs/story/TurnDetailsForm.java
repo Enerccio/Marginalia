@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.marginalia.ui.widgets.NarrativePovField;
 import com.vaadin.flow.component.HasComponents;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -30,6 +31,7 @@ public class TurnDetailsForm {
     @PublicAPI(from = "1.14.1", type = TextArea.class)
     private final TextArea presentField;
     private final TextArea instructionsField;
+    private final NarrativePovField narrativePovField;
 
     private final Supplier<ChatMessage> current;
     private final BooleanSupplier isLast;
@@ -68,6 +70,15 @@ public class TurnDetailsForm {
             }
         });
 
+        narrativePovField = new NarrativePovField(loc, povField, message.getNarrativePov());
+        narrativePovField.setReadOnly(!last);
+        narrativePovField.onChange(fromClient -> {
+            if (fromClient && isLast.getAsBoolean()) {
+                current.get().setNarrativePov(StringUtils.trimToNull(narrativePovField.getValue()));
+                save.run();
+            }
+        });
+
         presentField = new TextArea(loc.getValue(M_L.LABEL_PRESENT_CHARACTERS), StringUtils.defaultString(message.getPresentCharacters()), "");
         presentField.setReadOnly(!last);
         presentField.setWidthFull();
@@ -95,7 +106,7 @@ public class TurnDetailsForm {
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "container", type = HasComponents.class)})
     public void addTo(HasComponents container) {
-        container.add(sceneField, povField, presentField, instructionsField);
+        container.add(sceneField, narrativePovField.getRow(), narrativePovField.getCheckbox(), presentField, instructionsField);
     }
 
     @PublicAPI(from = "1.2.0",
@@ -104,6 +115,7 @@ public class TurnDetailsForm {
     public void setLastMessage(boolean isLast) {
         sceneField.setReadOnly(!isLast);
         povField.setReadOnly(!isLast);
+        narrativePovField.setReadOnly(!isLast);
         presentField.setReadOnly(!isLast);
         instructionsField.setReadOnly(!isLast);
     }
@@ -144,7 +156,8 @@ public class TurnDetailsForm {
     @PublicAPI(from = "1.2.0",
             returns = @APIReturn(type = TurnInput.class))
     public TurnInput toTurnInput() {
-        return new TurnInput(sceneField.getValue(), povField.getValue(), presentField.getValue(), instructionsField.getValue());
+        return new TurnInput(sceneField.getValue(), povField.getValue(), presentField.getValue(), instructionsField.getValue(),
+                narrativePovField.getValue());
     }
 
 }

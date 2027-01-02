@@ -2,6 +2,7 @@ package com.github.enerccio.marginalia.domain.service;
 
 import com.github.enerccio.llm.commons.domain.service.CancellationToken;
 
+import com.github.enerccio.marginalia.domain.components.TurnInput;
 import com.github.enerccio.marginalia.domain.model.impl.Manuscript;
 import com.github.enerccio.marginalia.domain.service.impl.generation.GenerationOptions;
 
@@ -39,28 +40,40 @@ public interface ImpersonateService {
      *                          the book, blank for the one of the book
      * @param options           the AI and the protocol to write with when they are set (see {@link GenerationOptions}), otherwise the
      *                          ones of the book; the book is not changed by them
+     * @param narrativePov      how the next turn is told when it is not the point of view of the book, blank for the one of the book
      */
     record Request(String instructions, String outline, String sceneSetting, String povCharacter, String presentCharacters,
-                   String prompt, GenerationOptions options) {
+                   String prompt, GenerationOptions options, String narrativePov) {
+
+        public Request(String instructions, String outline, String sceneSetting, String povCharacter, String presentCharacters,
+                       String prompt, GenerationOptions options) {
+            this(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options, null);
+        }
 
         public static Request of(String instructions) {
             return new Request(instructions, null, null, null, null, null, GenerationOptions.defaults());
         }
 
         public Request withOutline(String outline) {
-            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options);
+            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options, narrativePov);
         }
 
         public Request withTurn(String sceneSetting, String povCharacter, String presentCharacters) {
-            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options);
+            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options, narrativePov);
+        }
+
+        /** The details of the turn the instructions are for, also how it is told when that is not the way of the book. */
+        public Request withTurn(TurnInput turn) {
+            return new Request(instructions, outline, turn.sceneSetting(), turn.povCharacter(), turn.presentCharacters(), prompt, options,
+                    turn.narrativePov());
         }
 
         public Request withPrompt(String prompt) {
-            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options);
+            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options, narrativePov);
         }
 
         public Request withOptions(GenerationOptions options) {
-            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options);
+            return new Request(instructions, outline, sceneSetting, povCharacter, presentCharacters, prompt, options, narrativePov);
         }
     }
 

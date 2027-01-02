@@ -486,7 +486,7 @@ public class StoryGenerationCommands extends ManuscriptWriteSupport {
                     ? new TurnInput(text(scene), text(pov), text(present), text(instructions))
                     : new TurnInput(scene != null ? scene : text(target.getSceneSetting()), pov != null ? pov : text(target.getPovCharacter()),
                     present != null ? present : text(target.getPresentCharacters()),
-                    instructions != null ? instructions : text(target.getInstructions()));
+                    instructions != null ? instructions : text(target.getInstructions()), target.getNarrativePov());
             GenerationRequest request = switch (type) {
                 case NEW_MESSAGE -> GenerationRequest.newMessage();
                 case SWIPE -> GenerationRequest.newSwipe(target);

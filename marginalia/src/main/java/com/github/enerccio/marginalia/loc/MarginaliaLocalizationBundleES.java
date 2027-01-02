@@ -930,6 +930,8 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Ajustar los nombres de los personajes");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Dejar solo los nombres");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Instrucciones adicionales");
+        setValue(M_L.LABEL_OVERRIDE_POV, "Otro punto de vista para esta parte");
+        setValue(M_L.LABEL_POV_OF_PART, "Punto de vista de esta parte");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "Sin copias de seguridad");
@@ -1620,6 +1622,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "Escenas que cambian: %d. Desmarca lo que esté mal.");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Escenas cambiadas: %d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Escenas cambiadas: %d. Sin tocar porque cambiaron entretanto: %d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "Primera persona, como Anya");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "Un chat que responde preguntas sobre Marginalia a partir de su manual, para los usuarios con el permiso de Asistente de ayuda. Elige uno de tus propios modelos; los usuarios no necesitan ninguno propio.");
@@ -1753,6 +1756,7 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "Un modelo cambia el personaje de punto de vista y los personajes presentes de las escenas a los nombres exactos de los personajes del libro. Tú eliges los cambios.");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "Quita todo lo que no es un personaje: «Anya (herida, en la cama)» se queda solo en su nombre");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "Por ejemplo, a quién se refiere un apodo o un título");
+        setValue(M_L.HELP_OVERRIDE_POV, "Cuenta solo esta parte de otra manera que la del libro (el punto de vista de sus prompts). Vacío: como dice el libro.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Resume todo lo hecho hasta ahora y reemplaza los turnos anteriores por el resumen, para liberar el contexto. El argumento, si lo hay, es lo que el resumen debe destacar.");
@@ -2186,5 +2190,6 @@ public class MarginaliaLocalizationBundleES extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON con la versión corta de la entrada después del cambio");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "La versión corta, unas pocas frases; un texto vacío la desactiva");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (enviar el contenido cuando el filtro coincide) o SHORT; vacío conserva el ajuste");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "Cómo se cuenta esta única parte cuando el autor cambia para ella el punto de vista del libro; si no, vacío.");
     }
 }

@@ -15,6 +15,7 @@ public class PlannedScene {
     private String povCharacter;
     private String presentCharacters;
     private String instructions;
+    private String narrativePov;
     private boolean done;
 
     public PlannedScene() {
@@ -76,6 +77,15 @@ public class PlannedScene {
         this.instructions = instructions;
     }
 
+    /** How this scene is told instead of the way the book says, blank for the point of view of the book. */
+    public String getNarrativePov() {
+        return narrativePov;
+    }
+
+    public void setNarrativePov(String narrativePov) {
+        this.narrativePov = narrativePov;
+    }
+
     public boolean isDone() {
         return done;
     }
@@ -88,6 +98,7 @@ public class PlannedScene {
     public PlannedScene copy() {
         PlannedScene copy = new PlannedScene(title, sceneSetting, povCharacter, presentCharacters, instructions);
         copy.uuid = uuid;
+        copy.narrativePov = narrativePov;
         copy.done = done;
         return copy;
     }

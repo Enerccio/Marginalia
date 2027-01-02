@@ -239,7 +239,7 @@ public class RedraftServiceImpl implements RedraftService {
         // only when the book has no lorebook to ask
         String lore = loreActivationService.currentBackgroundLore(book, part, ai);
         data.setBackgroundLore(StringUtils.defaultString(lore != null ? lore : messagePromptService.getBackgroundLore(part)));
-        data.setNarrativePov(manuscriptService.getPov(book));
+        data.setNarrativePov(manuscriptService.getPov(book, part));
         data.setNarrativeTense(manuscriptService.getTense(book));
         data.setStyle(manuscriptService.getStyle(book));
         data.setPovCharacter(StringUtils.defaultString(part.getPovCharacter()));

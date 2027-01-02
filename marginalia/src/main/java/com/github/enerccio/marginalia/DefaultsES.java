@@ -85,6 +85,7 @@ El autor ha marcado para ti estos pasajes de la historia anterior. Ten en cuenta
 Escribe la siguiente sección de **MANUSCRIPT CHRONICLE** según estas especificaciones.
 
 {{#povCharacter}}Personaje del punto de vista: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. Hay más de uno: narra la parte desde el punto de vista de cada uno de ellos, de uno en uno. Cambia de uno a otro solo en una pausa clara, nunca dentro de un párrafo.{{/if}}
+{{#narrativePovOverride}}Voz narrativa de esta parte: {{.}}. Solo esta parte se cuenta así, a propósito: no continúes la voz narrativa del texto anterior.{{/narrativePovOverride}}
 {{#sceneSetting}}Lugar y momento actuales: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Personajes presentes / estado: {{.}}{{/presentCharacters}}
 
@@ -95,7 +96,7 @@ Escribe la siguiente sección de **MANUSCRIPT CHRONICLE** según estas especific
 **Restricciones estrictas de ejecución:**
 1. **Ningún personaje nuevo:** NO introduzcas personajes nuevos con nombre, entidades de fondo ni figurantes sin nombre, salvo que las especificaciones de la trama de arriba lo pidan expresamente. Usa SOLO personajes establecidos en el lore o indicados como presentes.
 2. **Fidelidad a la trama:** Sigue con precisión las especificaciones de la trama. No inventes giros importantes no previstos ni desvíos narrativos.
-3. **Continuidad:** Mantén el tono, el ritmo, el punto de vista, el tiempo verbal y la voz narrativa establecidos.
+3. **Continuidad:** Mantén el tono, el ritmo, el punto de vista, el tiempo verbal y la voz narrativa establecidos{{#narrativePovOverride}}, salvo el punto de vista y la voz narrativa, que son los indicados arriba para esta parte{{/narrativePovOverride}}.
 4. **Salida directa:** Devuelve SOLO la continuación del texto de la historia. Sin títulos, encabezados de capítulo, comentarios introductorios ni resúmenes finales.
 """;
     }

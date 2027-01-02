@@ -85,6 +85,7 @@ public class DefaultsZH extends Defaults {
 按照以下要求，写出 **MANUSCRIPT CHRONICLE** 的下一部分。
 
 {{#povCharacter}}视角人物：{{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}。视角人物不止一位：请依次从每位人物的视角讲述这个部分，一次只用一位的视角。只在明确的分段处切换视角，绝不在段落内部切换。{{/if}}
+{{#narrativePovOverride}}这个部分的叙事视角：{{.}}。只有这个部分有意这样讲述：不要延续前文的叙事视角。{{/narrativePovOverride}}
 {{#sceneSetting}}当前地点与时间：{{.}}{{/sceneSetting}}
 {{#presentCharacters}}在场人物及其状态：{{.}}{{/presentCharacters}}
 
@@ -95,7 +96,7 @@ public class DefaultsZH extends Defaults {
 **必须严格遵守的约束：**
 1. **不加新人物：** 除非上面的情节要求明确提出，否则不要引入任何有名字的新人物、背景角色或无名的龙套。只使用设定中已有的人物或标明在场的人物。
 2. **紧扣情节：** 严格按照给出的情节要求写作。不要擅自编造计划之外的重大情节或叙事岔路。
-3. **连贯性：** 保持已确立的基调、节奏、视角、时态和叙事声音。
+3. **连贯性：** 保持已确立的基调、节奏、视角、时态和叙事声音{{#narrativePovOverride}}（视角和叙事声音除外，以上文为这个部分指定的为准）{{/narrativePovOverride}}。
 4. **只输出正文：** 只输出故事续写的正文。不要包含标题、章节名、开场白或结尾总结。
 """;
     }

@@ -13,6 +13,7 @@ import com.github.enerccio.llm.commons.domain.templates.TemplateVariables;
 import com.github.enerccio.llm.commons.utils.AppClock;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,6 +57,7 @@ public class GenerateNewMessageStep extends GenerationStepBase {
             initialNode.setPovCharacter(input.povCharacter());
             initialNode.setPresentCharacters(input.presentCharacters());
             initialNode.setInstructions(input.instructions());
+            initialNode.setNarrativePov(StringUtils.trimToNull(input.narrativePov()));
             initialNode.setResponseReasoning("");
             initialNode.setResponse("");
             initialNode.setOriginalResponse("");

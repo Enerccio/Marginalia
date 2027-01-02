@@ -930,6 +930,8 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "Match character names");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "Keep only the names");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "Extra instructions");
+        setValue(M_L.LABEL_OVERRIDE_POV, "Another point of view for this part");
+        setValue(M_L.LABEL_POV_OF_PART, "Point of view of this part");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "No Backups");
@@ -1620,6 +1622,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "Scenes that change: %d. Untick what is wrong.");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "Scenes changed: %d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "Scenes changed: %d. Left alone because they were changed meanwhile: %d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "First person, as Anya");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "A chat that answers questions about Marginalia from its manual, for the users with the Help assistant permission. Choose one of your own models; the users need none of their own.");
@@ -1753,6 +1756,7 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "A model changes the POV and present characters of the scenes to the exact names of the characters of the book. You pick the changes.");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "Removes everything that is not a character: \"Anya (injured, on the bed)\" becomes only her name");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "For example who a nickname or a title stands for");
+        setValue(M_L.HELP_OVERRIDE_POV, "Tells only this part in another way than the book says (Point of View (POV) in its prompts). Empty: as the book says.");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "Summarizes everything so far and replaces the earlier rounds with the summary, to free the context. The argument, if any, is what the summary should stress.");
@@ -2186,5 +2190,6 @@ public class MarginaliaLocalizationBundleEN extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "JSON with the short version of the entry after the change");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "The short version, a few sentences; an empty text switches it off");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL (send the content when the filter matches) or SHORT; empty keeps what is set");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "How this one part is told when the author overrides the point of view of the book for it, empty otherwise.");
     }
 }

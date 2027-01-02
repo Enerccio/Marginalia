@@ -278,7 +278,7 @@ public class PlannerRunServiceImpl implements PlannerRunService {
             Manuscript fresh = manuscriptService.find(book);
             TurnInput input = new TurnInput(StringUtils.defaultString(scene.getSceneSetting()),
                     StringUtils.defaultString(scene.getPovCharacter()), StringUtils.defaultString(scene.getPresentCharacters()),
-                    StringUtils.defaultString(scene.getInstructions()));
+                    StringUtils.defaultString(scene.getInstructions()), scene.getNarrativePov());
             GenerationRequest request = GenerationRequest.newMessage();
             GenerationView view = display.view();
             GenerationListener shown = view == null ? null : view.show(fresh, request);

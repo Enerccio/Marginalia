@@ -1,5 +1,7 @@
 package com.github.enerccio.marginalia.ui.dialogs.story;
 
+import com.github.enerccio.marginalia.domain.model.impl.ChatMessage;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.marginalia.loc.M_L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -102,5 +104,58 @@ class NewTurnFormTest extends MarginaliaTestBase {
         form.setInstructions("Alice confronts Bob.");
 
         assertThat(form.toTurnInput().instructions()).isEqualTo("Alice confronts Bob.");
+    }
+
+    private <C extends Component> C labelled(VerticalLayout content, Class<C> type, M_L label) {
+        return all(content).filter(type::isInstance).map(type::cast)
+                .filter(c -> loc.getValue(label).equals(c.getElement().getProperty("label"))).findFirst().orElseThrow();
+    }
+
+    @Test
+    void theCheckboxOpensTheFieldForThePointOfViewOfThisPart() {
+        NewTurnForm form = new NewTurnForm(loc);
+        VerticalLayout content = form.createContent(() -> {
+        });
+        Checkbox override = labelled(content, Checkbox.class, M_L.LABEL_OVERRIDE_POV);
+        TextArea pov = labelled(content, TextArea.class, M_L.LABEL_POV_OF_PART);
+        assertThat(pov.isVisible()).isFalse();
+
+        override.setValue(true);
+        pov.setValue("First person");
+        assertThat(pov.isVisible()).isTrue();
+        assertThat(form.toTurnInput().narrativePov()).isEqualTo("First person");
+
+        // the text waits while the box is not ticked
+        override.setValue(false);
+        assertThat(form.toTurnInput().narrativePov()).isEmpty();
+        override.setValue(true);
+        assertThat(form.toTurnInput().narrativePov()).isEqualTo("First person");
+
+        NewTurnForm restored = new NewTurnForm(loc);
+        restored.restoreState(form.storeState());
+        assertThat(restored.toTurnInput().narrativePov()).isEqualTo("First person");
+        assertThat(labelled(restored.createContent(() -> {
+        }), Checkbox.class, M_L.LABEL_OVERRIDE_POV).getValue()).isTrue();
+    }
+
+    @Test
+    void theNextTurnIsToldTheWayOfTheBookAgain() {
+        NewTurnForm form = new NewTurnForm(loc);
+        VerticalLayout content = form.createContent(() -> {
+        });
+        labelled(content, Checkbox.class, M_L.LABEL_OVERRIDE_POV).setValue(true);
+        labelled(content, TextArea.class, M_L.LABEL_POV_OF_PART).setValue("First person");
+        // the generation reads the turn after it was consumed
+        assertThat(form.consume().narrativePov()).isEqualTo("First person");
+        assertThat(form.toTurnInput().narrativePov()).isEqualTo("First person");
+
+        ChatMessage written = new ChatMessage();
+        written.setPovCharacter("Anya");
+        written.setNarrativePov("First person");
+        form.syncIfUntouched(written);
+
+        assertThat(form.toTurnInput().povCharacter()).isEqualTo("Anya");
+        assertThat(form.toTurnInput().narrativePov()).isEmpty();
+        assertThat(labelled(content, Checkbox.class, M_L.LABEL_OVERRIDE_POV).getValue()).isFalse();
     }
 }

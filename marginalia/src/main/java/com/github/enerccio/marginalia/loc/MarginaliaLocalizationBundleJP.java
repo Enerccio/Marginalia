@@ -930,6 +930,8 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "キャラクター名を合わせる");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "名前だけを残す");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "追加の指示");
+        setValue(M_L.LABEL_OVERRIDE_POV, "このパートだけ視点を変える");
+        setValue(M_L.LABEL_POV_OF_PART, "このパートの視点");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "バックアップなし");
@@ -1620,6 +1622,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "変更されるシーン：%d。間違っているもののチェックを外してください。");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "変更したシーン：%d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "変更したシーン：%d。その間に変更されたためそのままにしたシーン：%d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "一人称、アーニャの視点");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "マニュアルをもとにMarginaliaについての質問に答えるチャットを、ヘルプアシスタントの権限を持つユーザーに提供します。ご自身のモデルを選んでください。ユーザー自身のモデルは不要です。");
@@ -1753,6 +1756,7 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "モデルがシーンの視点キャラクターと登場キャラクターを、本のキャラクターの正確な名前に直します。変更はあなたが選びます。");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "キャラクター以外のものをすべて取り除きます。「アーニャ（負傷してベッドにいる）」は名前だけになります");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "例：あだ名や肩書きが誰を指すか");
+        setValue(M_L.HELP_OVERRIDE_POV, "このパートだけを、本の設定（プロンプトの「視点」）とは別の視点で語ります。空欄なら本の設定に従います。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "これまでのすべてを要約し、以前のラウンドを要約で置き換えてコンテキストを空けます。引数があれば、要約で重視する内容です。");
@@ -2186,5 +2190,6 @@ public class MarginaliaLocalizationBundleJP extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "変更後のエントリの短縮版を含む JSON");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "短縮版（数文）。空のテキストでオフになります");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL（フィルターが一致したら内容を送る）または SHORT。空なら設定を維持します");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "作者がこのパートだけ本の視点を上書きしたときの語りの視点。それ以外は空。");
     }
 }

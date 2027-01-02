@@ -260,7 +260,7 @@ public class PartMergeDialog extends Dialog {
         }
         TurnInput input = new TurnInput(
                 blankToNull(sceneSetting.getValue()), blankToNull(povCharacter.getValue()),
-                blankToNull(presentCharacters.getValue()), blankToNull(instructions.getValue()));
+                blankToNull(presentCharacters.getValue()), blankToNull(instructions.getValue()), preview.input().narrativePov());
         try {
             ChatMessage merged = chatMessageService.mergeIntoPrevious(manuscript, part, input, join.getValue(), fromPrevious, dropped);
             close();

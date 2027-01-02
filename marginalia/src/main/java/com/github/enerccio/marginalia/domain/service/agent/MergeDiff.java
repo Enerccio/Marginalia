@@ -46,7 +46,7 @@ public final class MergeDiff {
     public static final String ATTRIBUTES = "attributes_";
 
     public static final List<String> MESSAGE_FIELDS = List.of("response", "instructions", "sceneSetting", "povCharacter",
-            "presentCharacters", "summary");
+            "presentCharacters", "narrativePov", "summary");
     public static final List<String> LOREBOOK_FIELDS = List.of("name", "enabled", "rating", "tags", "subbooks");
     public static final List<String> ENTRY_FIELDS = List.of("name", "rating", "sections", "comment", "enabled", "order", "filtering",
             "filteringMode", "insertionMode", "shortVersion", "shortVersionEnabled", "shortVersionOnMatch", "tags", "negativeTags", "lorebook");
@@ -67,7 +67,7 @@ public final class MergeDiff {
     private static final Set<String> SETS = Set.of("tags", "negativeTags", "subbooks");
     private static final Set<String> EDITABLE = Set.of("name", "description", "pov", "tense", "style", "template", "userPrompt",
             "summaryPrompt", "metaSummaryPrompt", "response", "instructions", "sceneSetting", "povCharacter", "presentCharacters",
-            "summary", "payload", "comment", "filtering", "text", "type");
+            "narrativePov", "summary", "payload", "comment", "filtering", "text", "type");
 
     private static final Pattern UUID = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
     private static final String SEPARATOR = "\u0000";

@@ -863,7 +863,8 @@ public class ChatMessageServiceImpl extends ExtendableServiceImpl<ChatMessage, C
                 PartMerge.combineText(previous.getSceneSetting(), later.getSceneSetting()),
                 PartMerge.combineText(previous.getPovCharacter(), later.getPovCharacter()),
                 PartMerge.combineText(previous.getPresentCharacters(), later.getPresentCharacters()),
-                PartMerge.combineText(previous.getInstructions(), later.getInstructions()));
+                PartMerge.combineText(previous.getInstructions(), later.getInstructions()),
+                StringUtils.firstNonBlank(previous.getNarrativePov(), later.getNarrativePov()));
         return new MergePreview(previous, later, input, PartMerge.Join.suggest(previous.getResponse(), later.getResponse()),
                 PartMerge.diffAttributes(previous.getAttributes(), later.getAttributes()));
     }
@@ -905,6 +906,7 @@ public class ChatMessageServiceImpl extends ExtendableServiceImpl<ChatMessage, C
             previous.setPovCharacter(input.povCharacter());
             previous.setPresentCharacters(input.presentCharacters());
             previous.setInstructions(input.instructions());
+            previous.setNarrativePov(blankToNull(input.narrativePov()));
         }
         previous.setAttributes(PartMerge.mergeAttributes(previous.getAttributes(), later.getAttributes(),
                 fromPrevious == null ? Set.of() : fromPrevious, dropped == null ? Set.of() : dropped));
@@ -1044,6 +1046,7 @@ public class ChatMessageServiceImpl extends ExtendableServiceImpl<ChatMessage, C
             created.setPovCharacter(input.povCharacter());
             created.setPresentCharacters(input.presentCharacters());
             created.setInstructions(input.instructions());
+            created.setNarrativePov(blankToNull(input.narrativePov()));
         }
         return created;
     }

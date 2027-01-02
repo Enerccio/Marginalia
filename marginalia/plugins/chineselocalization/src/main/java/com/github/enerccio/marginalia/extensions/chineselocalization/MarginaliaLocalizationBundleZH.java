@@ -931,6 +931,8 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.LABEL_MATCH_CHARACTER_NAMES, "统一角色名称");
         setValue(M_L.LABEL_MATCH_NAMES_ONLY, "只保留名称");
         setValue(M_L.LABEL_EXTRA_INSTRUCTIONS, "额外指示");
+        setValue(M_L.LABEL_OVERRIDE_POV, "此部分使用另一种视角");
+        setValue(M_L.LABEL_POV_OF_PART, "此部分的视角");
 
         // --- ENUM ---
         setValue(M_L.ENUM_BACKUP_STRATEGY_NONE, "不备份");
@@ -1621,6 +1623,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.MSG_MATCH_NAMES_FOUND, "将更改的场景：%d。请取消勾选有误的项。");
         setValue(M_L.MSG_MATCH_NAMES_APPLIED, "已更改的场景：%d");
         setValue(M_L.MSG_MATCH_NAMES_SKIPPED, "已更改的场景：%d。因期间被修改而保持原样的场景：%d");
+        setValue(M_L.MSG_POV_OF_PART_EXAMPLE, "第一人称，安雅的视角");
 
         // --- HELP ---
         setValue(M_L.HELP_ASSISTANT, "根据手册回答有关 Marginalia 的问题的聊天，面向拥有“帮助助手”权限的用户。请选择您自己的模型；用户无需自己的模型。");
@@ -1754,6 +1757,7 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.HELP_MATCH_CHARACTER_NAMES, "由模型把场景的视点角色和在场角色改为本书角色的准确名称。由你选择要应用的更改。");
         setValue(M_L.HELP_MATCH_NAMES_ONLY, "移除所有不是角色的内容：“安雅（受伤，躺在床上）”只保留她的名字");
         setValue(M_L.HELP_MATCH_NAMES_EXTRA, "例如某个昵称或头衔指的是谁");
+        setValue(M_L.HELP_OVERRIDE_POV, "仅此部分以不同于本书设定（提示词中的视角）的方式讲述。留空则按本书设定。");
 
         // --- DESC ---
         setValue(M_L.DESC_AGENT_COMMAND_COMPACT, "总结到目前为止的全部内容,并用摘要取代此前各轮,以腾出上下文。若有参数,则为摘要应着重的内容。");
@@ -2187,5 +2191,6 @@ public class MarginaliaLocalizationBundleZH extends TextBundleBase<M_L> {
         setValue(M_L.DESC_COMMAND_SET_LORE_SHORT_VERSION_RETURN, "包含更改后条目简短版本的 JSON");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_TEXT_PARAM, "简短版本，几句话；留空则关闭");
         setValue(M_L.DESC_COMMAND_LORE_SHORT_VERSION_ON_MATCH_PARAM, "FULL（过滤器匹配时发送内容）或 SHORT；留空则保持设置");
+        setValue(M_L.DESC_TEMPLATE_NARRATIVE_POV_OVERRIDE, "作者仅为这一部分覆盖本书视角时的叙事视角，否则为空。");
     }
 }

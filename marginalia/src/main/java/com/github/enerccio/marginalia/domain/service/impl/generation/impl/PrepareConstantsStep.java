@@ -32,7 +32,9 @@ public class PrepareConstantsStep extends GenerationStepBase {
             log.trace("Processing manuscript prompts");
             data.setGeneralTemplate(manuscriptService.getMasterTemplate(controller.getManuscript()));
             data.setTense(manuscriptService.getTense(controller.getManuscript()));
-            data.setPov(manuscriptService.getPov(controller.getManuscript()));
+            String pov = manuscriptService.getPov(controller.getManuscript());
+            // the author may want this one part told in another way than the book
+            data.setPov(controller.getInput() == null ? pov : controller.getInput().narrativePovOr(pov));
             data.setStyle(manuscriptService.getStyle(controller.getManuscript()));
             data.setUserPrompt(manuscriptService.getUserPrompt(controller.getManuscript()));
             controller.setPrePromptData(data);
@@ -45,6 +47,7 @@ public class PrepareConstantsStep extends GenerationStepBase {
                 userPromptData.setPovCharacter(controller.getInput().povCharacter());
                 userPromptData.setPresentCharacters(controller.getInput().presentCharacters());
                 userPromptData.setSceneSetting(controller.getInput().sceneSetting());
+                userPromptData.setNarrativePovOverride(controller.getInput().narrativePov());
                 userPromptData.setTemplateContext(getTemplateContext(controller));
 
                 String userPrompt = templateService.processTemplate(currentData.getUserPrompt(), "userPrompt", userPromptData);

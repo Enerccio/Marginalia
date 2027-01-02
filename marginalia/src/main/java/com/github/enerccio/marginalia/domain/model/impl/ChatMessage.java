@@ -53,6 +53,11 @@ public class ChatMessage extends ExtendableEntity {
     @Transient
     private String presentCharacters;
 
+    // how this one part is told, instead of the point of view of the book; null for the one of the book
+    @ExtendedAttribute
+    @Transient
+    private String narrativePov;
+
     @ExtendedAttribute
     @Transient
     private String responseReasoning;
@@ -139,6 +144,7 @@ public class ChatMessage extends ExtendableEntity {
         this.parentScript = source.parentScript;
         this.povCharacter = source.povCharacter;
         this.presentCharacters = source.presentCharacters;
+        this.narrativePov = source.narrativePov;
         this.promptTokens = source.promptTokens;
         this.protocolUsed = source.protocolUsed;
         this.reasoningEnd = source.reasoningEnd;
@@ -200,6 +206,15 @@ public class ChatMessage extends ExtendableEntity {
 
     public void setPovCharacter(String povCharacter) {
         this.povCharacter = povCharacter;
+    }
+
+    /** How this one part is told (first person, an objective narrator...) instead of the way the book says; blank for the one of the book. */
+    public String getNarrativePov() {
+        return narrativePov;
+    }
+
+    public void setNarrativePov(String narrativePov) {
+        this.narrativePov = narrativePov;
     }
 
     public String getPresentCharacters() {

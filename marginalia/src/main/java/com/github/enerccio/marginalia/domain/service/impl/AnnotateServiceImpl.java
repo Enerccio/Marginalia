@@ -733,7 +733,7 @@ public class AnnotateServiceImpl implements AnnotateService {
         // the lore as the lorebooks are now; the lore the part was written with only when the book has no lorebook
         String lore = loreActivationService.currentBackgroundLore(book, part, ai);
         data.setBackgroundLore(StringUtils.defaultString(lore != null ? lore : messagePromptService.getBackgroundLore(part)));
-        data.setNarrativePov(manuscriptService.getPov(book));
+        data.setNarrativePov(manuscriptService.getPov(book, part));
         data.setNarrativeTense(manuscriptService.getTense(book));
         data.setStyle(manuscriptService.getStyle(book));
         data.setPovCharacter(StringUtils.defaultString(part.getPovCharacter()));

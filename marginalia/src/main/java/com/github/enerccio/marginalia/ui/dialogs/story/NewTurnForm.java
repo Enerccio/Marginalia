@@ -12,6 +12,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.Restorable;
 import com.github.enerccio.llm.commons.ui.RestorableState;
 import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.marginalia.ui.widgets.NarrativePovField;
 import com.google.gson.JsonObject;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
@@ -35,6 +36,7 @@ public class NewTurnForm implements Restorable {
     @PublicAPI(from = "1.2.0", type = TextArea.class)
     private TextArea presentCharactersField;
     private TextArea instructionsField;
+    private NarrativePovField narrativePovField;
     private Button generateButton;
     private Button impersonateButton;
 
@@ -42,6 +44,7 @@ public class NewTurnForm implements Restorable {
     private String pendingPovCharacter = "";
     private String pendingPresentCharacters = "";
     private String pendingInstructions = "";
+    private String pendingNarrativePov = "";
     private boolean editedByUser = false;
     private Runnable onChange;
     private Runnable onImpersonate;
@@ -85,6 +88,13 @@ public class NewTurnForm implements Restorable {
             fireChanged(e.isFromClient());
         });
 
+        narrativePovField = new NarrativePovField(loc, povCharacterField, pendingNarrativePov);
+        narrativePovField.onChange(fromClient -> {
+            pendingNarrativePov = narrativePovField.getValue();
+            editedByUser = true;
+            fireChanged(fromClient);
+        });
+
         presentCharactersField = new TextArea(loc.getValue(M_L.LABEL_PRESENT_CHARACTERS));
         presentCharactersField.setWidthFull();
         ResizableTextArea.install(loc, presentCharactersField, "80px");
@@ -117,7 +127,7 @@ public class NewTurnForm implements Restorable {
         impersonateBtn.setVisible(onImpersonate != null);
         impersonateButton = impersonateBtn;
 
-        content.add(title, sceneSettingField, povCharacterField, presentCharactersField, instructionsField, impersonateBtn, generateBtn);
+        content.add(title, sceneSettingField, narrativePovField.getRow(), narrativePovField.getCheckbox(), presentCharactersField, instructionsField, impersonateBtn, generateBtn);
         return content;
     }
 
@@ -228,11 +238,14 @@ public class NewTurnForm implements Restorable {
             pendingPresentCharacters = StringUtils.defaultString(lastMsg.getPresentCharacters());
         }
         pendingInstructions = "";
+        // for the one part it was written for, never for the next
+        pendingNarrativePov = "";
 
         sceneSettingField.setValue(pendingSceneSetting);
         povCharacterField.setValue(pendingPovCharacter);
         presentCharactersField.setValue(pendingPresentCharacters);
         instructionsField.setValue(pendingInstructions);
+        narrativePovField.setValue(pendingNarrativePov);
     }
 
     /**
@@ -248,7 +261,7 @@ public class NewTurnForm implements Restorable {
     @PublicAPI(from = "1.2.0",
             returns = @APIReturn(type = TurnInput.class))
     public TurnInput toTurnInput() {
-        return new TurnInput(pendingSceneSetting, pendingPovCharacter, pendingPresentCharacters, pendingInstructions);
+        return new TurnInput(pendingSceneSetting, pendingPovCharacter, pendingPresentCharacters, pendingInstructions, pendingNarrativePov);
     }
 
     /**
@@ -280,7 +293,7 @@ public class NewTurnForm implements Restorable {
     }
 
     /**
-     * The scene, the POV character, the present characters and the instructions, as the user left them.
+     * The scene, the POV character, the present characters, the instructions and the point of view of this one part, as the user left them.
      */
     @PublicAPI(from = "1.3.0",
             returns = @APIReturn(type = JsonObject.class),
@@ -292,6 +305,9 @@ public class NewTurnForm implements Restorable {
         state.addProperty("pov", pendingPovCharacter);
         state.addProperty("present", pendingPresentCharacters);
         state.addProperty("instructions", pendingInstructions);
+        if (!pendingNarrativePov.isEmpty()) {
+            state.addProperty("narrativePov", pendingNarrativePov);
+        }
         state.addProperty("edited", editedByUser);
         return state;
     }
@@ -309,11 +325,14 @@ public class NewTurnForm implements Restorable {
         pendingPovCharacter = RestorableState.string(self, "pov", pendingPovCharacter);
         pendingPresentCharacters = RestorableState.string(self, "present", pendingPresentCharacters);
         pendingInstructions = RestorableState.string(self, "instructions", pendingInstructions);
+        // not given: the turn is told the way of the book
+        pendingNarrativePov = RestorableState.string(self, "narrativePov", "");
         if (sceneSettingField != null) {
             sceneSettingField.setValue(pendingSceneSetting);
             povCharacterField.setValue(pendingPovCharacter);
             presentCharactersField.setValue(pendingPresentCharacters);
             instructionsField.setValue(pendingInstructions);
+            narrativePovField.setValue(pendingNarrativePov);
         }
         // the fields set it when their value changed
         editedByUser = RestorableState.bool(self, "edited", editedByUser);

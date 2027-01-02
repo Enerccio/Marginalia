@@ -1026,6 +1026,7 @@ public class AgentMergeServiceImpl implements AgentMergeService {
                     case "sceneSetting" -> created.setSceneSetting(edited);
                     case "povCharacter" -> created.setPovCharacter(edited);
                     case "presentCharacters" -> created.setPresentCharacters(edited);
+                    case "narrativePov" -> created.setNarrativePov(StringUtils.trimToNull(edited));
                     default -> {
                         if (field.name().startsWith(MergeDiff.ATTRIBUTES)) {
                             setAttribute(created, field.name(), edited);
@@ -1071,6 +1072,10 @@ public class AgentMergeServiceImpl implements AgentMergeService {
                     }
                     case "presentCharacters" -> {
                         message.setPresentCharacters(edited);
+                        fields = true;
+                    }
+                    case "narrativePov" -> {
+                        message.setNarrativePov(StringUtils.trimToNull(edited));
                         fields = true;
                     }
                     default -> {

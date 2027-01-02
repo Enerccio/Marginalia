@@ -498,13 +498,14 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
         if (root == null) {
             return null;
         }
-        TurnInput input = new TurnInput(part.getSceneSetting(), part.getPovCharacter(), part.getPresentCharacters(), part.getInstructions());
+        TurnInput input = new TurnInput(part.getSceneSetting(), part.getPovCharacter(), part.getPresentCharacters(), part.getInstructions(),
+                part.getNarrativePov());
         StoryTemplateContext context = new StoryTemplateContext();
         context.setPovCharacter(input.povCharacter());
         context.setPresentCharacters(input.presentCharacters());
         context.setSceneSetting(input.sceneSetting());
         context.setInstructions(input.instructions());
-        context.setNarrativePov(manuscriptService.getPov(manuscript));
+        context.setNarrativePov(input.narrativePovOr(manuscriptService.getPov(manuscript)));
         context.setNarrativeTense(manuscriptService.getTense(manuscript));
         context.setStyle(manuscriptService.getStyle(manuscript));
         context.setManuscriptName(manuscript.getName());
@@ -521,6 +522,7 @@ public class LorebookActivationServiceImpl implements LorebookActivationService 
         prompt.setPovCharacter(input.povCharacter());
         prompt.setPresentCharacters(input.presentCharacters());
         prompt.setSceneSetting(input.sceneSetting());
+        prompt.setNarrativePovOverride(input.narrativePov());
         prompt.setTemplateContext(context.fork());
         String matched;
         try {

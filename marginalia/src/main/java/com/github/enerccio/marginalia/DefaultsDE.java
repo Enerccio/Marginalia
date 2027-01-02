@@ -85,6 +85,7 @@ Der Autor hat diese Stellen der obigen Geschichte für dich markiert. Berücksic
 Schreibe den nächsten Abschnitt von **MANUSCRIPT CHRONICLE** nach diesen Vorgaben.
 
 {{#povCharacter}}Perspektivfigur: {{.}}{{/povCharacter}}{{if {{eval::povCharacter contains ","}} }}. Es sind mehrere: Erzähle den Teil aus der Perspektive jeder dieser Figuren, immer nur einer auf einmal. Wechsle nur an einem klaren Einschnitt von einer zur nächsten, nie innerhalb eines Absatzes.{{/if}}
+{{#narrativePovOverride}}Erzählperspektive dieses Teils: {{.}}. Nur dieser Teil wird so erzählt, mit Absicht: Führe die Erzählperspektive des Textes davor nicht fort.{{/narrativePovOverride}}
 {{#sceneSetting}}Aktueller Ort & Zeitpunkt: {{.}}{{/sceneSetting}}
 {{#presentCharacters}}Anwesende Figuren / Zustand: {{.}}{{/presentCharacters}}
 
@@ -95,7 +96,7 @@ Schreibe den nächsten Abschnitt von **MANUSCRIPT CHRONICLE** nach diesen Vorgab
 **Strikte Vorgaben für die Ausführung:**
 1. **Keine neuen Figuren:** Führe KEINE neuen benannten Figuren, Hintergrundwesen oder namenlosen Statisten ein, außer die Handlungsvorgaben oben verlangen es ausdrücklich. Verwende NUR Figuren, die in der Lore etabliert oder als anwesend aufgeführt sind.
 2. **Treue zur Handlung:** Folge den Handlungsvorgaben genau. Erfinde keine größeren ungeplanten Wendungen oder erzählerischen Umwege.
-3. **Kontinuität:** Behalte den etablierten Ton, das Tempo, die Perspektive, die Zeitform und die Erzählstimme bei.
+3. **Kontinuität:** Behalte den etablierten Ton, das Tempo, die Perspektive, die Zeitform und die Erzählstimme bei{{#narrativePovOverride}}, außer bei Perspektive und Erzählstimme: dafür gilt, was oben für diesen Teil steht{{/narrativePovOverride}}.
 4. **Direkte Ausgabe:** Gib NUR die Fortsetzung des Geschichtentexts aus. Keine Titel, keine Kapitelüberschriften, keine einleitenden Bemerkungen und keine abschließenden Zusammenfassungen.
 """;
     }

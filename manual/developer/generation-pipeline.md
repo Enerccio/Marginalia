@@ -81,8 +81,10 @@ If there is neither a request nor a `context`, the call throws `IllegalStateExce
 | `regenerate(part)` | `REGENERATE` | Write the given part (the last one) again, in place. |
 | `newSwipe(part)` | `SWIPE` | Write another version of a part as its sibling. |
 
-`TurnInput` holds the four fields of the instruction panel: `sceneSetting`, `povCharacter`, `presentCharacters`,
-`instructions`.
+`TurnInput` holds the fields of the instruction panel: `sceneSetting`, `povCharacter`, `presentCharacters`,
+`instructions`, and `narrativePov`, how this one part is told instead of the point of view of the book (left out in the constructor with four
+arguments). `PrepareConstantsStep` puts it into `PrePromptData.pov` in the place of the one of the book, so the master template and the lore read it
+as `narrativePov`, and into the user prompt as `narrativePovOverride`; the part keeps it.
 
 ## The engine
 
@@ -146,7 +148,7 @@ Fills a new `PrePromptData` with the parts of the prompt that don't depend on th
   active leaf), so settings changed, or a book moved to a folder, while the generation ran are not overwritten.
 
 After `AFTER_STATIC_TEMPLATE_DATA` (where listeners may replace any of these), it renders the **user prompt** template
-with `UserPromptData` (the four `TurnInput` fields) into `userPromptProcessed` and counts its tokens. The first
+with `UserPromptData` (the `TurnInput` fields) into `userPromptProcessed` and counts its tokens. The first
 template rendering creates the generation's `TemplateContext` (see [Template context](#template-context)).
 
 Events: `BEFORE_PREPARE_CONSTANT_DATA`, `AFTER_STATIC_TEMPLATE_DATA`, `AFTER_PREPARE_CONSTANT_DATA`.

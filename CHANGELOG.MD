@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   scenes to the exact names of the characters in the Character Tracker (*Anya* to *Anya of the Silent Radiance*), if wanted without notes such
   as *(injured on bed)*, and you pick the changes from a table. The **Converter**'s wand gets the characters too (`{{characters}}`) and uses their
   names. Extensions offer characters with `StoryCharactersRegistry`.
+- **Another point of view for this part**: a checkbox in the new turn form, the turn details and the scenes of the **Planner** opens a field next to
+  the POV character that says how this one part is told (an objective narrator, the first person...) instead of the **Point of View** of the book.
+  Regenerate, swipe, redraft and annotation keep to it. Templates have `{{narrativePovOverride}}`, `TurnInput` and `ChatMessage` have `narrativePov`.
 - **Limit the reasoning** of a model: a **Reasoning Token Budget** in the general settings of the provider, lower than its Max Response
   Tokens. The model stops thinking there and writes the answer (llama.cpp, vLLM, OpenRouter, and the Claude and Gemini models that take a
   budget).
