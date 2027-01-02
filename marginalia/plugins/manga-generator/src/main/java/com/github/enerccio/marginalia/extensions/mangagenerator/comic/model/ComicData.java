@@ -89,6 +89,7 @@ public class ComicData {
             pictures.add(outfit.back);
             pictures.add(outfit.sheetState.previous);
             pictures.add(outfit.backState.previous);
+            pictures.add(outfit.reference);
             Stream.of(outfit.sheetLog, outfit.backLog).flatMap(List::stream).flatMap(LogEntry::resources).forEach(pictures::add);
         }));
         pages.stream().flatMap(page -> page.panels.stream()).flatMap(panel -> Stream.of(panel.picture, panel.previous, panel.best == null ? null : panel.best.picture, panel.mask).filter(Objects::nonNull))

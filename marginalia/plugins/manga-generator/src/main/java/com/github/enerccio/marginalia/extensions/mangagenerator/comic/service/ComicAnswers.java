@@ -150,6 +150,13 @@ public final class ComicAnswers {
                          @LLMField(description = "What the character wears, the usual outfit first") List<Outfit> outfits) {
     }
 
+    @JsonPropertyOrder({"look", "clothes", "chosen"})
+    @LLMSchema(description = "The character in the picture")
+    public record Described(@LLMField(description = "How the character always looks, in English, without the clothes", minLength = 1) String look,
+                            @LLMField(description = "The clothes, the shoes and the things worn, with their colours, in English", minLength = 1) String clothes,
+                            @LLMField(description = "What of the look and the clothes the picture does not show and you chose, a few words; empty for nothing") String chosen) {
+    }
+
     @JsonPropertyOrder({"name", "clothes"})
     @LLMSchema(description = "An outfit")
     public record Outfit(@LLMField(description = "A short name, for example usual or evening dress", minLength = 1) String name,

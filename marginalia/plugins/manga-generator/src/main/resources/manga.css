@@ -13,6 +13,29 @@
     flex-shrink: 0;
 }
 
+/* A character with the outfits: long, so a strong frame and a coloured head show where the next one begins */
+.manga-character {
+    border: 2px solid var(--lumo-contrast-40pct);
+    margin-bottom: var(--lumo-space-l);
+    padding-top: 0;
+    overflow: hidden;
+}
+
+.manga-character-title {
+    align-self: stretch;
+    box-sizing: content-box;
+    margin-inline: calc(-1 * var(--lumo-space-m));
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    background-color: var(--lumo-primary-color-10pct);
+    border-bottom: 1px solid var(--lumo-contrast-40pct);
+}
+
+/* A line above each outfit of a character, and above the buttons after them */
+.manga-divided {
+    border-top: 1px solid var(--lumo-contrast-30pct);
+    padding-top: var(--lumo-space-m);
+}
+
 /* The script or the tags of a section: a fixed height (smaller in a small window) that scrolls instead of growing with the text */
 .manga-output {
     height: 22em;

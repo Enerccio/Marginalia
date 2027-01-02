@@ -399,6 +399,19 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String SECONDS = "%d s";
     public static final String KEEP_A_LOG = "Keep a log";
     public static final String KEEP_A_LOG_HELP = "Every try of a panel and a sheet stays with its picture, and can be used again. Takes space: a picture is one or two megabytes.";
+    public static final String REFERENCE_PICTURE = "Reference picture";
+    public static final String UPLOAD_A_REFERENCE = "Upload a reference picture";
+    public static final String UPLOAD_A_REFERENCE_HELP = "A picture of the character in any pose, for example a portrait or a scene. The sheet is drawn after it.";
+    public static final String REMOVE_THE_REFERENCE = "Remove the reference picture";
+    public static final String REFERENCE_IS_ONLY_DESCRIBED = "The image model of the panels takes no pictures: the sheet is drawn from the description alone.";
+    public static final String DESCRIBE_THE_PICTURE = "Describe it";
+    public static final String DESCRIBE_THE_PICTURE_HELP = "The checking model writes the look and the clothes from the picture. You can change them before they are saved.";
+    public static final String DESCRIPTION_FROM_THE_PICTURE = "Description from the picture";
+    public static final String DESCRIPTION_FROM_THE_PICTURE_HELP = "These texts replace the ones of the character. An empty field leaves its text as it is.";
+    public static final String LOOK_COUNTS_FOR_ALL_OUTFITS = "Counts for all outfits of the character";
+    public static final String NOT_IN_THE_PICTURE = "Not in the picture, chosen by the model: %s";
+    public static final String LOOKING_AT_THE_PICTURE = "Describing the picture";
+    public static final String LOG_DESCRIBE = "Description of the reference picture";
     public static final String TO_MONOCHROME = "To monochrome";
     public static final String TO_MONOCHROME_HELP = "Takes the colours out of this picture. Nothing is drawn again, and the picture of now can be brought back. The settings are kept for the next picture of the book.";
     public static final String MONOCHROME_PREVIEW = "Preview in monochrome";
@@ -3433,6 +3446,110 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(KEEP_A_LOG_HELP, "Jeder Versuch eines Panels und eines Bogens bleibt mit seinem Bild und lässt sich wieder verwenden. Braucht Platz: ein Bild hat ein bis zwei Megabyte.");
         ko(KEEP_A_LOG_HELP, "컷과 설정화의 모든 시도를 그림과 함께 남겨 다시 쓸 수 있습니다. 그림 하나에 1~2MB를 차지합니다.");
         it(KEEP_A_LOG_HELP, "Ogni tentativo di una vignetta e di una scheda resta con la sua immagine e si può riusare. Occupa spazio: un'immagine è di uno o due megabyte.");
+
+        ja(REFERENCE_PICTURE, "参考画像");
+        zh(REFERENCE_PICTURE, "参考图片");
+        fr(REFERENCE_PICTURE, "Image de référence");
+        es(REFERENCE_PICTURE, "Imagen de referencia");
+        de(REFERENCE_PICTURE, "Vorlage");
+        ko(REFERENCE_PICTURE, "참고 그림");
+        it(REFERENCE_PICTURE, "Immagine di riferimento");
+
+        ja(UPLOAD_A_REFERENCE, "参考画像をアップロード");
+        zh(UPLOAD_A_REFERENCE, "上传参考图片");
+        fr(UPLOAD_A_REFERENCE, "Envoyer une image de référence");
+        es(UPLOAD_A_REFERENCE, "Subir una imagen de referencia");
+        de(UPLOAD_A_REFERENCE, "Vorlage hochladen");
+        ko(UPLOAD_A_REFERENCE, "참고 그림 올리기");
+        it(UPLOAD_A_REFERENCE, "Carica un'immagine di riferimento");
+
+        ja(UPLOAD_A_REFERENCE_HELP, "ポートレートや場面など、どんなポーズでもよいキャラクターの画像です。設定画はこれをもとに描かれます。");
+        zh(UPLOAD_A_REFERENCE_HELP, "角色任意姿势的图片，例如肖像或场景。设定图将据此绘制。");
+        fr(UPLOAD_A_REFERENCE_HELP, "Une image du personnage dans n'importe quelle pose, par exemple un portrait ou une scène. La planche est dessinée d'après elle.");
+        es(UPLOAD_A_REFERENCE_HELP, "Una imagen del personaje en cualquier pose, por ejemplo un retrato o una escena. La hoja se dibuja a partir de ella.");
+        de(UPLOAD_A_REFERENCE_HELP, "Ein Bild der Figur in beliebiger Pose, zum Beispiel ein Porträt oder eine Szene. Der Bogen wird danach gezeichnet.");
+        ko(UPLOAD_A_REFERENCE_HELP, "초상화나 장면처럼 어떤 포즈든 좋은 인물 그림입니다. 설정화를 이 그림에 따라 그립니다.");
+        it(UPLOAD_A_REFERENCE_HELP, "Un'immagine del personaggio in qualsiasi posa, per esempio un ritratto o una scena. La scheda viene disegnata sulla sua base.");
+
+        ja(REMOVE_THE_REFERENCE, "参考画像を削除");
+        zh(REMOVE_THE_REFERENCE, "移除参考图片");
+        fr(REMOVE_THE_REFERENCE, "Retirer l'image de référence");
+        es(REMOVE_THE_REFERENCE, "Quitar la imagen de referencia");
+        de(REMOVE_THE_REFERENCE, "Vorlage entfernen");
+        ko(REMOVE_THE_REFERENCE, "참고 그림 제거");
+        it(REMOVE_THE_REFERENCE, "Rimuovi l'immagine di riferimento");
+
+        ja(REFERENCE_IS_ONLY_DESCRIBED, "コマの画像モデルは画像を受け取れないため、設定画は説明だけから描かれます。");
+        zh(REFERENCE_IS_ONLY_DESCRIBED, "分格的图像模型不接受图片：设定图仅根据描述绘制。");
+        fr(REFERENCE_IS_ONLY_DESCRIBED, "Le modèle d'image des cases n'accepte pas d'images : la planche est dessinée d'après la seule description.");
+        es(REFERENCE_IS_ONLY_DESCRIBED, "El modelo de imagen de las viñetas no acepta imágenes: la hoja se dibuja solo a partir de la descripción.");
+        de(REFERENCE_IS_ONLY_DESCRIBED, "Das Bildmodell der Panels nimmt keine Bilder an: Der Bogen wird nur nach der Beschreibung gezeichnet.");
+        ko(REFERENCE_IS_ONLY_DESCRIBED, "컷의 이미지 모델이 그림을 받지 않아 설정화를 설명만으로 그립니다.");
+        it(REFERENCE_IS_ONLY_DESCRIBED, "Il modello di immagini delle vignette non accetta immagini: la scheda viene disegnata solo dalla descrizione.");
+
+        ja(DESCRIBE_THE_PICTURE, "説明を書く");
+        zh(DESCRIBE_THE_PICTURE, "描述图片");
+        fr(DESCRIBE_THE_PICTURE, "La décrire");
+        es(DESCRIBE_THE_PICTURE, "Describirla");
+        de(DESCRIBE_THE_PICTURE, "Beschreiben");
+        ko(DESCRIBE_THE_PICTURE, "설명 쓰기");
+        it(DESCRIBE_THE_PICTURE, "Descrivila");
+
+        ja(DESCRIBE_THE_PICTURE_HELP, "確認用のモデルが画像から外見と服装を書きます。保存前に変更できます。");
+        zh(DESCRIBE_THE_PICTURE_HELP, "检查模型根据图片写出外貌和服装，保存前可以修改。");
+        fr(DESCRIBE_THE_PICTURE_HELP, "Le modèle de vérification écrit l'apparence et les vêtements d'après l'image. Tu peux les modifier avant de les enregistrer.");
+        es(DESCRIBE_THE_PICTURE_HELP, "El modelo de revisión escribe el aspecto y la ropa a partir de la imagen. Puedes cambiarlos antes de guardarlos.");
+        de(DESCRIBE_THE_PICTURE_HELP, "Das prüfende Modell schreibt Aussehen und Kleidung nach dem Bild. Du kannst beides ändern, bevor es gespeichert wird.");
+        ko(DESCRIBE_THE_PICTURE_HELP, "확인 모델이 그림을 보고 외모와 옷을 씁니다. 저장하기 전에 고칠 수 있습니다.");
+        it(DESCRIBE_THE_PICTURE_HELP, "Il modello di controllo scrive l'aspetto e i vestiti dall'immagine. Puoi modificarli prima di salvarli.");
+
+        ja(DESCRIPTION_FROM_THE_PICTURE, "画像からの説明");
+        zh(DESCRIPTION_FROM_THE_PICTURE, "根据图片的描述");
+        fr(DESCRIPTION_FROM_THE_PICTURE, "Description d'après l'image");
+        es(DESCRIPTION_FROM_THE_PICTURE, "Descripción a partir de la imagen");
+        de(DESCRIPTION_FROM_THE_PICTURE, "Beschreibung nach dem Bild");
+        ko(DESCRIPTION_FROM_THE_PICTURE, "그림에서 얻은 설명");
+        it(DESCRIPTION_FROM_THE_PICTURE, "Descrizione dall'immagine");
+
+        ja(DESCRIPTION_FROM_THE_PICTURE_HELP, "これらのテキストはキャラクターの説明を置き換えます。空欄にすると元のテキストが残ります。");
+        zh(DESCRIPTION_FROM_THE_PICTURE_HELP, "这些文本将替换角色的描述。留空则保留原文本。");
+        fr(DESCRIPTION_FROM_THE_PICTURE_HELP, "Ces textes remplacent ceux du personnage. Un champ vide laisse son texte tel quel.");
+        es(DESCRIPTION_FROM_THE_PICTURE_HELP, "Estos textos sustituyen a los del personaje. Un campo vacío deja su texto como está.");
+        de(DESCRIPTION_FROM_THE_PICTURE_HELP, "Diese Texte ersetzen die der Figur. Ein leeres Feld lässt den Text, wie er ist.");
+        ko(DESCRIPTION_FROM_THE_PICTURE_HELP, "이 글이 인물의 설명을 대신합니다. 비워 두면 원래 글이 그대로 남습니다.");
+        it(DESCRIPTION_FROM_THE_PICTURE_HELP, "Questi testi sostituiscono quelli del personaggio. Un campo vuoto lascia il testo com'è.");
+
+        ja(LOOK_COUNTS_FOR_ALL_OUTFITS, "キャラクターのすべての衣装に共通です");
+        zh(LOOK_COUNTS_FOR_ALL_OUTFITS, "适用于该角色的所有服装");
+        fr(LOOK_COUNTS_FOR_ALL_OUTFITS, "Vaut pour toutes les tenues du personnage");
+        es(LOOK_COUNTS_FOR_ALL_OUTFITS, "Vale para todos los atuendos del personaje");
+        de(LOOK_COUNTS_FOR_ALL_OUTFITS, "Gilt für alle Outfits der Figur");
+        ko(LOOK_COUNTS_FOR_ALL_OUTFITS, "인물의 모든 의상에 적용됩니다");
+        it(LOOK_COUNTS_FOR_ALL_OUTFITS, "Vale per tutti gli abiti del personaggio");
+
+        ja(NOT_IN_THE_PICTURE, "画像になくモデルが選んだもの：%s");
+        zh(NOT_IN_THE_PICTURE, "图片中没有、由模型选择：%s");
+        fr(NOT_IN_THE_PICTURE, "Absent de l'image, choisi par le modèle : %s");
+        es(NOT_IN_THE_PICTURE, "No está en la imagen, lo eligió el modelo: %s");
+        de(NOT_IN_THE_PICTURE, "Nicht im Bild, vom Modell gewählt: %s");
+        ko(NOT_IN_THE_PICTURE, "그림에 없어 모델이 정한 것: %s");
+        it(NOT_IN_THE_PICTURE, "Non è nell'immagine, scelto dal modello: %s");
+
+        ja(LOOKING_AT_THE_PICTURE, "画像の説明を作成中");
+        zh(LOOKING_AT_THE_PICTURE, "正在描述图片");
+        fr(LOOKING_AT_THE_PICTURE, "Description de l'image");
+        es(LOOKING_AT_THE_PICTURE, "Describiendo la imagen");
+        de(LOOKING_AT_THE_PICTURE, "Das Bild wird beschrieben");
+        ko(LOOKING_AT_THE_PICTURE, "그림 설명 쓰는 중");
+        it(LOOKING_AT_THE_PICTURE, "Descrizione dell'immagine");
+
+        ja(LOG_DESCRIBE, "参考画像の説明");
+        zh(LOG_DESCRIBE, "参考图片的描述");
+        fr(LOG_DESCRIBE, "Description de l'image de référence");
+        es(LOG_DESCRIBE, "Descripción de la imagen de referencia");
+        de(LOG_DESCRIBE, "Beschreibung der Vorlage");
+        ko(LOG_DESCRIBE, "참고 그림 설명");
+        it(LOG_DESCRIBE, "Descrizione dell'immagine di riferimento");
 
         ja(TO_MONOCHROME, "モノクロにする");
         zh(TO_MONOCHROME, "转为黑白");

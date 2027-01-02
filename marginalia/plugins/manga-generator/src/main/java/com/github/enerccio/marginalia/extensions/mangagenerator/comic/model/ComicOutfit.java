@@ -22,6 +22,9 @@ public class ComicOutfit {
     /** What only the back shows, in English for the image model: an emblem, a backpack. */
     public String backLook = "";
 
+    /** The image resource of a picture of the character in this outfit, in any pose: the sheet is drawn after it. Null when there is none. */
+    public String reference;
+
     /** What is known about the two pictures. */
     public SheetState sheetState = new SheetState();
     public SheetState backState = new SheetState();

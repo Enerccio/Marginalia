@@ -147,20 +147,20 @@ public class ComicService {
         ComicRunner.Models models = new ComicRunner.Models() {
             @Override
             public <T> T ask(Job job, String prompt, List<byte[]> pictures, Class<T> answer, Consumer<LogDetails.Answer> said) throws Exception {
-                boolean check = job == Job.CHECK || job == Job.CHECK_SHEET;
+                boolean check = job.looks;
                 return ComicService.this.ask(check ? checkAi : planAi, check ? checkProtocol : planProtocol, "comic-" + job.name().toLowerCase(Locale.ROOT), prompt,
                         pictures, answer, stop, said);
             }
 
             @Override
             public String name(Job job) {
-                AI ai = job == Job.CHECK || job == Job.CHECK_SHEET ? checkAi : planAi;
+                AI ai = job.looks ? checkAi : planAi;
                 return ai == null ? "" : ai.getName();
             }
 
             @Override
             public boolean seesPictures(Job job) {
-                AI ai = job == Job.CHECK || job == Job.CHECK_SHEET ? checkAi : planAi;
+                AI ai = job.looks ? checkAi : planAi;
                 return ai != null && ai.isMultimodal();
             }
         };

@@ -113,6 +113,7 @@ class LogDialog extends Dialog {
             case CORRECT -> LOG_CORRECT;
             case CHECK -> LOG_CHECK;
             case TEXTS -> LOG_TEXTS;
+            case DESCRIBE -> LOG_DESCRIBE;
             case OTHER -> LOG_OTHER;
         });
     }

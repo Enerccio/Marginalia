@@ -44,7 +44,14 @@ public class ComicRunner {
     public interface Models {
 
         enum Job {
-            PLAN, CHECK, CHECK_SHEET, BUBBLES, POSES, STEPS
+            PLAN(false), CHECK(true), CHECK_SHEET(true), BUBBLES(false), POSES(false), STEPS(false), DESCRIBE(true);
+
+            /** Whether it is for the model that looks at the pictures. */
+            final boolean looks;
+
+            Job(boolean looks) {
+                this.looks = looks;
+            }
         }
 
         /** @param said gets every answer with the reasoning, also one that can't be used */
@@ -172,14 +179,16 @@ public class ComicRunner {
         for (ComicCharacter character : store.load().characters) {
             boolean face = character.anySheet() != null;
             for (ComicOutfit outfit : character.outfits) {
-                if (!outfitIds.contains(outfit.id) || character.lookIn(outfit).isEmpty()) {
+                if (!outfitIds.contains(outfit.id) || character.lookIn(outfit).isEmpty() && !isDrawnAfterReference(outfit)) {
                     continue;
                 }
                 if (!face || !isDrawnAfterAnother(character, outfit)) {
-                    fromText.add(new SheetJob(outfit, false, false, PanelWork.DRAW));
+                    fromText.add(new SheetJob(outfit, false, isDrawnAfterReference(outfit), PanelWork.DRAW));
                     face = true;
                 } else {
-                    fromSheet.add(new SheetJob(outfit, false, true, PanelWork.DRAW));
+                    SheetJob job = new SheetJob(outfit, false, true, PanelWork.DRAW);
+                    job.afterAnother = true;
+                    fromSheet.add(job);
                 }
             }
         }
@@ -192,7 +201,32 @@ public class ComicRunner {
         // the usual outfit again is another try at the character
         boolean again = outfit == character.usual() && outfit.sheet != null;
         boolean onlyOne = outfit.sheet != null && character.outfits.stream().noneMatch(other -> other != outfit && other.sheet != null);
-        return drawing.references(null) >= 1 && !again && !onlyOne && !outfit.clothes.isBlank();
+        return drawing.references(null) >= 1 && !again && !onlyOne && (!outfit.clothes.isBlank() || isDrawnAfterReference(outfit));
+    }
+
+    private boolean isDrawnAfterReference(ComicOutfit outfit) {
+        return outfit.reference != null && drawing.references(null) >= 1;
+    }
+
+    /** Has a model look at the reference picture of an outfit and say what it shows. Null when there is no picture. */
+    public ComicAnswers.Described describe(String outfitId) throws Exception {
+        if (!models.seesPictures(Models.Job.DESCRIBE)) {
+            throw new IllegalStateException(T.localized(THE_CHECKING_MODEL_IS_BLIND));
+        }
+        Sheet sheet = sheet(store.load(), outfitId);
+        if (sheet == null || sheet.outfit.reference == null) {
+            return null;
+        }
+        progress.doing(T.localized(LOOKING_AT_THE_PICTURE));
+        // not a picture of a step: it is no sheet that could be used
+        return ask(data -> sheet(data, outfitId) == null ? null : sheet(data, outfitId).outfit.sheetLog, LogEntry.Kind.DESCRIBE, null, Models.Job.DESCRIBE,
+                ComicPrompts.describe(sheet.character, sheet.outfit), List.of(reference(sheet.outfit)), ComicAnswers.Described.class);
+    }
+
+    private byte[] reference(ComicOutfit outfit) throws Exception {
+        byte[] picture = store.read(outfit.reference);
+        log.knows(picture, outfit.reference);
+        return picture;
     }
 
     /** Draws the backs of the outfits after their sheets, on the backend of the panels; an outfit without a sheet is left out. */
@@ -215,9 +249,11 @@ public class ComicRunner {
         if (sheet == null || sheet.outfit.picture(back) == null) {
             return;
         }
-        SheetJob job = new SheetJob(sheet.outfit, back, back || isDrawnAfterAnother(sheet.character, sheet.outfit), PanelWork.CHECK);
+        boolean afterAnother = !back && isDrawnAfterAnother(sheet.character, sheet.outfit);
+        SheetJob job = new SheetJob(sheet.outfit, back, back || afterAnother || isDrawnAfterReference(sheet.outfit), PanelWork.CHECK);
+        job.afterAnother = afterAnother;
         job.asked = true;
-        if (sheet.character.lookIn(sheet.outfit).isEmpty() || back && (drawing.references(null) < 1 || sheet.outfit.sheet == null)) {
+        if (sheet.character.lookIn(sheet.outfit).isEmpty() && !isDrawnAfterReference(sheet.outfit) || back && (drawing.references(null) < 1 || sheet.outfit.sheet == null)) {
             // it can't be drawn
             job.onlyTell();
         }
@@ -330,7 +366,14 @@ public class ComicRunner {
         if (job.back) {
             return new Picture(ComicPrompts.back(sheet.character, sheet.outfit), List.of(FrontView.of(store.read(sheet.outfit.sheet))), size.width(), size.height(), newSeed());
         }
-        String face = job.fromPicture ? otherSheet(sheet) : null;
+        String face = job.afterAnother ? otherSheet(sheet) : null;
+        if (isDrawnAfterReference(sheet.outfit)) {
+            byte[] reference = reference(sheet.outfit);
+            // with room for one picture only, the one the author chose
+            return face == null || drawing.references(null) < 2
+                    ? new Picture(ComicPrompts.afterReference(sheetOrder(sheet)), List.of(reference), size.width(), size.height(), newSeed())
+                    : new Picture(ComicPrompts.outfitAfterReference(sheet.character, sheet.outfit), List.of(store.read(face), reference), size.width(), size.height(), newSeed());
+        }
         return new Picture(face == null ? sheetOrder(sheet) : ComicPrompts.outfit(sheet.character, sheet.outfit), face == null ? List.of() : List.of(store.read(face)),
                 size.width(), size.height(), newSeed());
     }
@@ -364,14 +407,15 @@ public class ComicRunner {
             progress.doing(T.localized(CHECKING_THE_SHEETS).formatted(i + 1, jobs.size()));
             // what it has to fit to, before the checked one
             String model = job.back ? sheet.outfit.sheet : sheet.outfit == sheet.character.usual() ? null : otherSheet(sheet);
-            String pictures = model == null ? "The picture is the character sheet to check."
+            boolean after = !job.back && isDrawnAfterReference(sheet.outfit);
+            String pictures = after ? withReference(model != null) : model == null ? "The picture is the character sheet to check."
                     : job.back ? "Picture 1 is the character sheet. Picture 2 is the one to check: the same person from behind."
                     : "Picture 1 is the sheet of the same person in another outfit: the face, the hair, the age and the build have to be the same, the clothes are others on purpose. "
                     + "Picture 2 is the character sheet to check.";
             try {
                 ComicAnswers.SheetCheck check = ask(ofSheet(job), LogEntry.Kind.CHECK, checked, Models.Job.CHECK_SHEET, ComicPrompts.checkSheet(templates, orElse(settings.sheetCheckPrompt, ComicPrompts.SHEET_CHECK),
                         pictures, job.back ? ComicPrompts.back(sheet.character, sheet.outfit) : sheetOrder(sheet)),
-                        pictures(model == null ? List.of(checked) : List.of(model, checked)), ComicAnswers.SheetCheck.class);
+                        pictures(Stream.of(model, after ? sheet.outfit.reference : null, checked).filter(Objects::nonNull).toList()), ComicAnswers.SheetCheck.class);
                 ComicAnswers.Check judged = asCheck(check, sheet.character.name.strip());
                 judge(job.tries, judged, List.of(), settings.rounds);
                 String entry = lastEntry;
@@ -394,6 +438,15 @@ public class ComicRunner {
             }
             progress.changed();
         }
+    }
+
+    /** What the checking model is sent when the author gave a picture of the outfit. */
+    private static String withReference(boolean andAnotherSheet) {
+        String reference = " shows the person the sheet was drawn after. Compare the two first: whoever is on the sheet has to be recognised as this person, with the same sex, age, build, face, "
+                + "hair colour and haircut and, as far as they are seen, the same clothes; somebody else is a mistake, a POSE, also when the order leaves it open. Pose, framing, background, light and "
+                + "drawing style are others on purpose, and so is what the order expressly describes in another way. ";
+        return andAnotherSheet ? "Picture 1 is the sheet of the same person in another outfit: the face, the hair, the age and the build have to be the same, the clothes are others on purpose. "
+                + "Picture 2" + reference + "Picture 3 is the character sheet to check." : "Picture 1" + reference + "Picture 2 is the character sheet to check.";
     }
 
     /** The answer as one about a panel. A hand too many is a mistake whatever the model makes of it. */

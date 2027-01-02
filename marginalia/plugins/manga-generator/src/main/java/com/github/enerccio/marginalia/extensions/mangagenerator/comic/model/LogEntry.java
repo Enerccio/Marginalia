@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 public class LogEntry {
 
     public enum Kind {
-        PLAN, POSES, STEPS, DRAW, ADD_A_CHARACTER, CORRECT, CHECK, TEXTS,
+        PLAN, POSES, STEPS, DRAW, ADD_A_CHARACTER, CORRECT, CHECK, TEXTS, DESCRIBE,
         /** A picture that came from elsewhere: uploaded, or turned into monochrome. */
         OTHER
     }

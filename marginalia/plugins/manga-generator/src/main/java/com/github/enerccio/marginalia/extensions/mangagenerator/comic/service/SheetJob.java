@@ -11,6 +11,8 @@ class SheetJob {
     final boolean back;
     /** Drawn after another picture of the character on the backend of the panels, not from the text. */
     final boolean fromPicture;
+    /** That picture, or one of them, is the sheet of another outfit. */
+    boolean afterAnother;
     /** The tries are judged like those of a panel. */
     final ComicPanel tries = new ComicPanel();
     /** The part that is drawn again, null for the whole picture. */

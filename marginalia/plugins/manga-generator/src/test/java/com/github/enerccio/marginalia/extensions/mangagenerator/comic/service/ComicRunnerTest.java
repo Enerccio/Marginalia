@@ -78,6 +78,7 @@ class ComicRunnerTest {
     private boolean eyes = true;
     private boolean stop;
     private boolean masks = true;
+    private int maxReferences = 3;
     private String drawError;
     private final List<String> drawnOn = new ArrayList<>();
     private Runnable whileDrawing = () -> { };
@@ -105,6 +106,7 @@ class ComicRunnerTest {
                 case POSES -> new ComicAnswers.Poses(List.of(new ComicAnswers.Pose("[Ann]", Posture.SITTING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(400, 400), List.of()),
                         new ComicAnswers.Pose("Nobody", Posture.STANDING, ComicFigure.Facing.LEFT, 800, List.of(600, 300), List.of(), List.of())));
                 case STEPS -> new ComicAnswers.Steps("Wide shot. [Ann] and [Ben] stand. [Cat] is behind them.", List.of(new ComicAnswers.Added("[Cat]", "She stands to the right of [Ben].")));
+                case DESCRIBE -> new ComicAnswers.Described("a girl with a braid", "a red coat", "the shoes");
                 case CHECK -> checks.isEmpty() ? GOOD : checks.removeFirst();
                 case CHECK_SHEET -> {
                     sheetPrompts.add(prompt);
@@ -141,7 +143,7 @@ class ComicRunnerTest {
 
         @Override
         public int references(ComicPanel panel) {
-            return "many".equals(backend(panel)) ? 5 : 3;
+            return "many".equals(backend(panel)) ? 5 : maxReferences;
         }
 
         @Override
@@ -659,6 +661,73 @@ class ComicRunnerTest {
             assertTrue(panel.isBad());
             assertEquals(PanelWork.NOTHING, panel.work);
         });
+    }
+
+    private void givesReference(int outfit, String name) {
+        store.pictures.put(name, name.getBytes(StandardCharsets.UTF_8));
+        store.update(data -> data.characters.getFirst().outfits.get(outfit).reference = name);
+    }
+
+    @Test
+    void aSheetIsDrawnAfterAPictureOfTheAuthor() throws Exception {
+        givesReference(0, "photo");
+        sheetChecks.add(sheetCheck(false, Mistake.POSE));
+        runner().drawSheets(List.of(usual().id));
+        // on the backend that takes pictures, also the second time, when there is a sheet already
+        assertEquals(List.of("draw [photo]", "CHECK_SHEET [photo, pic1]", "draw [photo]", "CHECK_SHEET [photo, pic2]"), log);
+        assertTrue(drawn.getFirst().prompt().startsWith("Draw the person of image 1 anew"), drawn.getFirst().prompt());
+        assertTrue(drawn.getFirst().prompt().contains("Clean modern seinen"), drawn.getFirst().prompt());
+        assertTrue(sheetPrompts.getFirst().contains("Picture 1 shows the person the sheet was drawn after"), sheetPrompts.getFirst());
+        // the log names the picture that is there instead of another copy
+        assertEquals(List.of("photo"), usual().sheetLog.getFirst().references);
+        assertTrue(store.load().pictures().contains("photo"));
+    }
+
+    @Test
+    void aPictureIsEnoughForASheet() throws Exception {
+        givesReference(0, "photo");
+        store.update(data -> {
+            data.characters.getFirst().look = "";
+            data.characters.getFirst().usual().clothes = "";
+        });
+        runner().drawSheets(List.of(usual().id));
+        assertEquals("draw [photo]", log.getFirst());
+        // a backend without pictures has only the words, and there are none
+        log.clear();
+        maxReferences = 0;
+        runner().drawSheets(List.of(usual().id));
+        assertEquals(List.of(), log);
+    }
+
+    @Test
+    void anotherOutfitHasTheFaceOfTheSheetAndTheClothesOfThePicture() throws Exception {
+        store.update(data -> data.characters.getFirst().outfits.add(new ComicOutfit()));
+        int last = store.load().characters.getFirst().outfits.size() - 1;
+        String id = store.load().characters.getFirst().outfits.get(last).id;
+        givesReference(last, "coat");
+        runner().drawSheets(List.of(id));
+        assertEquals(List.of("draw [sheet, coat]", "CHECK_SHEET [sheet, coat, pic1]"), log);
+        assertTrue(drawn.getFirst().prompt().contains("what is worn in image 2."), drawn.getFirst().prompt());
+        assertTrue(sheetPrompts.getFirst().contains("Picture 3 is the character sheet to check."));
+        log.clear();
+        maxReferences = 1;
+        runner().drawSheets(List.of(id));
+        assertEquals("draw [coat]", log.getFirst());
+    }
+
+    @Test
+    void thePictureIsDescribed() throws Exception {
+        assertNull(runner().describe(usual().id));
+        givesReference(0, "photo");
+        assertEquals("a red coat", runner().describe(usual().id).clothes());
+        assertEquals(List.of("DESCRIBE [photo]"), log);
+        LogEntry entry = usual().sheetLog.getLast();
+        assertEquals(LogEntry.Kind.DESCRIBE, entry.kind);
+        // it is no sheet that could be used
+        assertNull(entry.picture);
+        assertEquals(List.of("photo"), entry.references);
+        eyes = false;
+        assertThrows(IllegalStateException.class, () -> runner().describe(usual().id));
     }
 
     @Test

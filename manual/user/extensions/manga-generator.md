@@ -260,15 +260,35 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
 - **Sheets are checked** like the panels: the checking model compares a sheet with the description, and the sheet of a further outfit also with the
   first one. A wrong detail is corrected in the picture, anything else is drawn again, and the best try stays. The sheets of the other outfits wait until
   the first one is finished. See [Correcting a sheet](#correcting-a-sheet) for what you can do yourself.
+- **Upload a reference picture** when you have a picture of the character that is no sheet: the sheet is drawn after it. See [A picture to start from](#a-picture-to-start-from).
 - **Draw the back** adds a view from behind to an outfit, for what the sheet does not show: an emblem on a jacket, a backpack, a braid. Write it into **On the back** first, in
   English. The image model of the panels draws the back after the sheet; you can also upload one. See [Characters from behind](#characters-from-behind).
 - The **Drawing profile** is the way the book is drawn, see [Drawing profiles](#drawing-profiles).
 - **Places** are added by the planning. Their words, with the light, go into every panel there.
 - **Read from right to left** puts the first panel of a pair on the right.
 
+#### A picture to start from
+
+A portrait, a scene or a photo in any pose can be the **reference picture** of an outfit. The panels are not drawn after it, because an image model would copy its pose and
+background too; the sheet is:
+
+1. **Upload a reference picture** on the outfit. One person who is seen well is best.
+2. **Describe it** has the checking model write the look and the clothes from the picture. You can change both before you save them, and you see what the picture does not show and
+   the model chose, such as the shoes. The look counts for all outfits of the character. The words go into every panel and into the checks, so they should fit to the picture.
+3. **Draw the sheet** draws the person of the picture as a sheet, with the image model of the panels and in the style of the book. The check compares the sheet with the
+   picture too. Where your words and the picture differ, the words count.
+
+The reference picture of a further outfit gives only the clothes when the character has a sheet already: the face comes from that sheet. This needs an image model that takes two
+pictures; with one that takes a single picture, the sheet is drawn after the reference picture alone.
+
+With an image model for the panels that takes no pictures, the sheet is drawn from the description only. When you have a picture that is almost a sheet, the whole person from the front on
+a plain background, **Upload a sheet** uses it as it is.
+
+Use only pictures you may use for this, above all of real people.
+
 #### Characters as files
 
-The ZIP file of a character has the sheets and the back views as pictures, and `character.json` with the rest: the name, the look, the outfits in their order
+The ZIP file of a character has the sheets, the back views and the reference pictures, and `character.json` with the rest: the name, the look, the outfits in their order
 with their clothes and what is on the back, and what the check said about each picture. The pictures before (**Previous picture**) are not in it.
 
 An imported character is always a new one. When the book has a character of the same name, the new one gets a number behind it: rename it, or delete the other,
@@ -344,7 +364,7 @@ The image model copies the style of its reference pictures, so panels drawn afte
 
 - **Drawings and corrections**: the picture, the pictures that were sent along, the marked part, the order, the image model, the size and the seed.
 - **Checks**: the picture that was looked at, what was wrong with it, and what followed: corrected, drawn again, left to you, or an earlier picture stays.
-- **The other questions to a language model**: the plan of the page, the poses, the orders of the steps, the places of the texts.
+- **The other questions to a language model**: the plan of the page, the poses, the orders of the steps, the places of the texts, the description of a reference picture.
 
 For every question to a language model you see its **Reasoning** and its **Answer** in boxes of their own, also of an answer that could not be used, and what
 it was sent. A model that does not show its reasoning, or is set to answer without it, leaves that box empty.

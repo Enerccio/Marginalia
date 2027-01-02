@@ -145,6 +145,13 @@ public final class ComicPrompts {
             THE SCRIPT:
             {{script}}""";
 
+    private static final String DESCRIBE = """
+            The picture shows a character of a comic. An artist who does not see it has to draw the same character in every panel from your words, so describe them in English, in short phrases with commas between them, not in sentences. Only what can be seen: nothing about the pose, the expression, the background, the light or the style of the picture, no name, no character or story. When there are several people in it, describe the one it is about.
+            look: how the character always looks, as one description: age, build and height, skin, hair with its colour, length and cut, eyes, face, glasses, scars or other marks. Without clothes.
+            clothes: everything the character wears from top to bottom, with the colours, the cut and the patterns, also the shoes, jewellery and bags.
+            What the picture does not show, such as the legs and the shoes when it is cut off, choose so that it fits, describe it as surely as the rest, and name it in chosen.
+            This is written already, in any language; keep what fits to the picture and say the rest from the picture. The look: {{look}}. The clothes: {{clothes}}.""";
+
     private ComicPrompts() {
     }
 
@@ -244,6 +251,30 @@ public final class ComicPrompts {
                 + (character.look.isBlank() ? "" : " (" + character.look.strip().replaceAll("[.\\s]+$", "") + ")") + ", shown twice side by side: full body front view "
                 + "on the left, full body side view on the right, arms relaxed, feet visible. The background is one solid white area without any pattern. Keep the face, the "
                 + "hair, the age and the build of image 1. Replace all clothes and the shoes of image 1; the person now wears: " + outfit.clothes.strip().replaceAll("[.\\s]+$", "") + ". No text.";
+    }
+
+    /** @param order the order of a sheet from the text: it says how it is drawn */
+    public static String afterReference(String order) {
+        return "Draw the person of image 1 anew as a character reference sheet. Image 1 only shows who it is: keep the face, the hair, the age, the build, the clothes, the shoes and "
+                + "the accessories. Do not keep the pose, the framing, the background, the light and the drawing style of image 1, and draw whole what is cut off there. " + order;
+    }
+
+    /** The sheet of another outfit after a sheet the character has (image 1) and a picture of the outfit (image 2). */
+    public static String outfitAfterReference(ComicCharacter character, ComicOutfit outfit) {
+        return "Character reference sheet in the drawing style of image 1: the same person as in image 1"
+                + (character.look.isBlank() ? "" : " (" + character.look.strip().replaceAll("[.\\s]+$", "") + ")") + ", shown twice side by side: full body front view "
+                + "on the left, full body side view on the right, arms relaxed, feet visible. The background is one solid white area without any pattern. Keep the face, the "
+                + "hair, the age and the build of image 1. Replace all clothes and the shoes of image 1: the person now wears what is worn in image 2"
+                + (outfit.clothes.isBlank() ? "" : ": " + outfit.clothes.strip().replaceAll("[.\\s]+$", "")) + ". Take nothing else from image 2, not its pose, its framing, its background or "
+                + "its drawing style. No text.";
+    }
+
+    public static String describe(ComicCharacter character, ComicOutfit outfit) {
+        return fill(DESCRIBE, "look", orNothing(character.look), "clothes", orNothing(outfit.clothes));
+    }
+
+    private static String orNothing(String text) {
+        return text.isBlank() ? "nothing yet" : text.strip().replaceAll("[.\\s]+$", "");
     }
 
     /** The back of a character, drawn after the front view of the sheet. */

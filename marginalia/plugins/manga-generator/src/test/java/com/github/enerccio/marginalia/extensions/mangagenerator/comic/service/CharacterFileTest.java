@@ -41,6 +41,7 @@ class CharacterFileTest {
     private ComicCharacter ann() {
         from.pictures.put("sheet", new byte[]{(byte) 0x89, 1});
         from.pictures.put("back", new byte[]{(byte) 0xFF, 2});
+        from.pictures.put("photo", new byte[]{(byte) 0xFF, 3});
         ComicCharacter ann = new ComicCharacter();
         ann.name = "Ann: the 1st";
         ann.look = "tall, <red> hair";
@@ -50,6 +51,7 @@ class CharacterFileTest {
         gown.backLook = "a bow";
         gown.sheet = "sheet";
         gown.back = "back";
+        gown.reference = "photo";
         gown.sheetState.good = true;
         gown.sheetState.previous = "older";
         gown.backState.problems.add("no bow");
@@ -82,7 +84,7 @@ class CharacterFileTest {
     void everythingComesBackWithOtherIds() throws Exception {
         ComicCharacter ann = ann();
         byte[] file = CharacterFile.write(ann, from);
-        assertEquals(List.of("sheet-2.png", "back-2.jpg", "character.json"), List.copyOf(entries(file).keySet()));
+        assertEquals(List.of("sheet-2.png", "back-2.jpg", "reference-2.jpg", "character.json"), List.copyOf(entries(file).keySet()));
         assertEquals("Ann_ the 1st.zip", CharacterFile.nameOf(ann));
 
         ComicCharacter read = CharacterFile.read(file, List.of(), to);
@@ -98,6 +100,7 @@ class CharacterFileTest {
         assertEquals("a bow", gown.backLook);
         assertArrayEquals(from.pictures.get("sheet"), to.pictures.get(gown.sheet));
         assertArrayEquals(from.pictures.get("back"), to.pictures.get(gown.back));
+        assertArrayEquals(from.pictures.get("photo"), to.pictures.get(gown.reference));
         assertTrue(gown.sheetState.good);
         assertNull(gown.sheetState.previous);
         assertEquals(List.of("no bow"), gown.backState.problems);

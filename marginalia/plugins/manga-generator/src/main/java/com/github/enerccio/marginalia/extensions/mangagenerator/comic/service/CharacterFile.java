@@ -59,6 +59,8 @@ public final class CharacterFile {
         String onTheBack;
         Sheet sheet;
         Sheet back;
+        /** The name of the reference picture in the ZIP. */
+        String reference;
     }
 
     private static class Sheet {
@@ -93,6 +95,11 @@ public final class CharacterFile {
                 one.onTheBack = outfit.backLook;
                 one.sheet = write(zip, "sheet-" + number, outfit, false, pictures);
                 one.back = write(zip, "back-" + number, outfit, true, pictures);
+                if (outfit.reference != null) {
+                    byte[] reference = pictures.read(outfit.reference);
+                    one.reference = "reference-" + number + "." + ComicStore.extension(reference);
+                    put(zip, one.reference, reference);
+                }
                 written.outfits.add(one);
             }
             put(zip, JSON, GSON.toJson(written).getBytes(StandardCharsets.UTF_8));
@@ -146,6 +153,9 @@ public final class CharacterFile {
         List<Outfit> outfits = read.outfits == null ? List.of() : read.outfits.stream().filter(Objects::nonNull).toList();
         // all of it is there before the first picture is stored
         for (Outfit outfit : outfits) {
+            if (outfit.reference != null && !entries.containsKey(folder + outfit.reference)) {
+                throw new IllegalArgumentException(T.localized(CHARACTER_FILE_HAS_NO_PICTURE).formatted(outfit.reference));
+            }
             for (Sheet sheet : new Sheet[]{outfit.sheet, outfit.back}) {
                 if (sheet != null && !entries.containsKey(folder + sheet.file)) {
                     throw new IllegalArgumentException(T.localized(CHARACTER_FILE_HAS_NO_PICTURE).formatted(sheet.file));
@@ -165,6 +175,9 @@ public final class CharacterFile {
             outfit.backLook = text(one.onTheBack);
             store(outfit, false, one.sheet, entries, folder, pictures);
             store(outfit, true, one.back, entries, folder, pictures);
+            if (one.reference != null) {
+                outfit.reference = pictures.store(entries.get(folder + one.reference));
+            }
             character.outfits.add(outfit);
         }
         return character;

@@ -14,6 +14,9 @@ public final class MangaStyles {
 
     public static final String BAR = "manga-bar";
     public static final String CARD = "manga-card";
+    public static final String CHARACTER = "manga-character";
+    public static final String CHARACTER_TITLE = "manga-character-title";
+    public static final String DIVIDED = "manga-divided";
     public static final String OUTPUT = "manga-output";
     public static final String EMPTY = "manga-empty";
 

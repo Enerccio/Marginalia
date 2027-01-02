@@ -6,10 +6,13 @@ import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.model.*;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.logic.ReferencePicture;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.CharacterFile;
+import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicAnswers;
 import com.github.enerccio.marginalia.extensions.mangagenerator.comic.service.ComicPrompts;
 import com.github.enerccio.marginalia.extensions.mangagenerator.ui.MangaStyles;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.server.streams.DownloadResponse;
@@ -176,7 +179,7 @@ class CastPane extends VerticalLayout {
 
         CharacterCard(String id) {
             this.id = id;
-            addClassName(MangaStyles.CARD);
+            addClassNames(MangaStyles.CARD, MangaStyles.CHARACTER);
             name.addValueChangeListener(e -> {
                 if (e.isFromClient()) {
                     edit(id, each -> each.name = e.getValue().strip());
@@ -204,7 +207,12 @@ class CastPane extends VerticalLayout {
             remove.setThemeName("tertiary error small");
             HorizontalLayout title = new HorizontalLayout(name, up, down);
             title.setAlignItems(FlexComponent.Alignment.BASELINE);
-            add(title, look, rows, new HorizontalLayout(add, exporting(), remove));
+            title.addClassName(MangaStyles.CHARACTER_TITLE);
+            title.setWidthFull();
+            HorizontalLayout buttons = new HorizontalLayout(add, exporting(), remove);
+            buttons.addClassName(MangaStyles.DIVIDED);
+            buttons.setWidthFull();
+            add(title, look, rows, buttons);
         }
 
         /** A link around the button: the browser asks for the file, and it is packed then. */
@@ -254,6 +262,7 @@ class CastPane extends VerticalLayout {
         private final String id;
         private final SheetView sheet;
         private final SheetView back;
+        private final ReferenceView reference;
         private final TextField name = new TextField(T.localized(OUTFIT));
         private final TextArea clothes = new TextArea(T.localized(CLOTHES));
         private final TextField onTheBack = new TextField(T.localized(ON_THE_BACK));
@@ -266,7 +275,8 @@ class CastPane extends VerticalLayout {
             this.id = id;
             sheet = new SheetView(id, false);
             back = new SheetView(id, true);
-            VerticalLayout left = new VerticalLayout(sheet, back);
+            reference = new ReferenceView(character, id);
+            VerticalLayout left = new VerticalLayout(sheet, back, reference);
             left.setPadding(false);
             left.setWidth("20em");
 
@@ -304,6 +314,7 @@ class CastPane extends VerticalLayout {
             right.setMinWidth("18em");
             right.setWidth("0");
             add(left, right);
+            addClassName(MangaStyles.DIVIDED);
             setWidthFull();
             setWrap(true);
             setFlexGrow(1, right);
@@ -320,12 +331,14 @@ class CastPane extends VerticalLayout {
         void setBusy(boolean busy) {
             sheet.setBusy(busy);
             back.setBusy(busy);
+            reference.setBusy(busy);
         }
 
         void show(ComicCharacter of, ComicOutfit outfit) {
             boolean usual = outfit == of.usual();
             sheet.show(outfit);
             back.show(outfit);
+            reference.show(outfit);
             Parts.show(name, outfit.name);
             name.setPlaceholder(T.localized(usual ? USUAL_OUTFIT : OUTFIT_EXAMPLE));
             Parts.show(clothes, outfit.clothes);
@@ -496,6 +509,71 @@ class CastPane extends VerticalLayout {
         }
     }
 
+    /** A picture of the character in any pose, which the sheet is drawn after. */
+    private class ReferenceView extends VerticalLayout {
+
+        private final Span label = new Span(T.localized(REFERENCE_PICTURE));
+        private final Image picture = ComicDialog.picture(null, T.localized(REFERENCE_PICTURE));
+        private final Span onlyDescribed = new Span(T.localized(REFERENCE_IS_ONLY_DESCRIBED));
+        private final Button describe;
+        private final Button remove;
+
+        ReferenceView(String character, String id) {
+            label.addClassName(CssStyles.HINT_TEXT);
+            onlyDescribed.addClassName(CssStyles.HINT_TEXT);
+            describe = new Button(T.localized(DESCRIBE_THE_PICTURE), Solid.WAND_MAGIC_SPARKLES.create(), e -> describe(character, id));
+            describe.setTooltipText(T.localized(DESCRIBE_THE_PICTURE_HELP));
+            describe.setThemeName("small");
+            remove = ComicDialog.icon(Solid.TRASH, REMOVE_THE_REFERENCE, () -> {
+                editOutfit(id, outfit -> outfit.reference = null);
+                window.refresh();
+            });
+            Upload upload = upload(UPLOAD_A_REFERENCE, ReferencePicture::of, uuid -> editOutfit(id, outfit -> outfit.reference = uuid));
+            ((Button) upload.getUploadButton()).setTooltipText(T.localized(UPLOAD_A_REFERENCE_HELP));
+            HorizontalLayout buttons = new HorizontalLayout(describe, upload, remove);
+            buttons.setWrap(true);
+            add(label, picture, onlyDescribed, buttons);
+            setPadding(false);
+        }
+
+        private void describe(String character, String id) {
+            UI ui = UI.getCurrent();
+            window.start((runner, _) -> {
+                ComicAnswers.Described described = runner.describe(id);
+                if (described != null) {
+                    ui.access(() -> {
+                        // the window may have been closed meanwhile
+                        if (isAttached()) {
+                            new DescriptionDialog(described, (look, clothes) -> {
+                                if (!look.isEmpty()) {
+                                    edit(character, each -> each.look = look);
+                                }
+                                if (!clothes.isEmpty()) {
+                                    editOutfit(id, outfit -> outfit.clothes = clothes);
+                                }
+                                window.refresh();
+                            }).open();
+                        }
+                    });
+                }
+            }, false);
+        }
+
+        void setBusy(boolean busy) {
+            describe.setEnabled(!busy);
+            remove.setEnabled(!busy);
+        }
+
+        void show(ComicOutfit outfit) {
+            boolean there = outfit.reference != null;
+            ComicDialog.show(picture, outfit.reference);
+            label.setVisible(there);
+            onlyDescribed.setVisible(there && !window.correctsSheets(false));
+            describe.setVisible(there);
+            remove.setVisible(there);
+        }
+    }
+
     private Upload importing() {
         Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
             try {
@@ -518,10 +596,19 @@ class CastPane extends VerticalLayout {
         return upload;
     }
 
+    /** What is done with a picture before it is stored. */
+    private interface Prepared {
+        byte[] of(byte[] picture) throws Exception;
+    }
+
     private Upload upload(String label, Consumer<String> uploaded) {
+        return upload(label, picture -> picture, uploaded);
+    }
+
+    private Upload upload(String label, Prepared prepared, Consumer<String> uploaded) {
         Upload upload = new Upload(UploadHandler.inMemory((metadata, bytes) -> {
             try {
-                uploaded.accept(window.store().store(bytes));
+                uploaded.accept(window.store().store(prepared.of(bytes)));
                 window.refresh();
             } catch (Exception e) {
                 window.failed(e);
@@ -606,7 +693,7 @@ class CastPane extends VerticalLayout {
     private void drawSheets(List<String> outfits) {
         // the usual outfit can be a part of the look, another one has to say what is different
         List<String> ids = window.data().characters.stream().flatMap(character -> character.outfits.stream().filter(outfit -> outfits.contains(outfit.id))
-                .filter(outfit -> outfit == character.usual() ? !character.look.isBlank() : !outfit.clothes.isBlank())).map(outfit -> outfit.id).toList();
+                .filter(outfit -> outfit.reference != null && window.correctsSheets(false) || (outfit == character.usual() ? !character.look.isBlank() : !outfit.clothes.isBlank()))).map(outfit -> outfit.id).toList();
         if (ids.isEmpty()) {
             Notification.warning(T.localized(DESCRIBE_THE_CHARACTER_FIRST));
             return;
