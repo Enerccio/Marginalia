@@ -530,13 +530,13 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
     }
 
     @Test
-    void aMenuIsRefreshedWithADefinitionThatWasAskedLaterAndKeepsItsShape() {
+    void aMenuIsRefreshedWithADefinitionThatWasAskedLater() {
         ContextMenu menu = new ContextMenu(new Button());
         BuiltMenu<StoryEditor, StoryCard> built = registry.definition(MenuKind.TOOLS, false, KeyBindings.of(null))
                 .build(menu, loc, editor(new AtomicReference<>(false), new ArrayList<>()), () -> null);
         List<String> before = menu.getItems().stream().map(MenuItem::getText).collect(Collectors.toList());
 
-        // the story tab asks again when it is entered (the user may have changed the keys); an extension registered since is not in the menu
+        // the story tab asks again when it is entered (the user may have changed the keys); an extension registered since is in the menu
         UserSetting setting = new UserSetting();
         JsonObject stored = new JsonObject();
         stored.addProperty(MarginaliaShortcuts.STORY_SEARCH_REPLACE, "Ctrl+Alt+h");
@@ -546,7 +546,7 @@ class StoryMenuRegistryTest extends MarginaliaTestBase {
         built.refresh(registry.definition(MenuKind.TOOLS, false, KeyBindings.of(setting)));
 
         assertThat(keyOf(built.get(StoryMenuKeys.SEARCH_REPLACE))).isEqualTo("Ctrl+Alt+h");
-        assertThat(built.get("test.late")).isNull();
+        assertThat(built.getGroup(StoryMenuKeys.GROUP_ANALYSIS).getSubMenu().getItems()).contains(built.get("test.late"));
         assertThat(menu.getItems().stream().map(MenuItem::getText).collect(Collectors.toList())).isEqualTo(before);
     }
 

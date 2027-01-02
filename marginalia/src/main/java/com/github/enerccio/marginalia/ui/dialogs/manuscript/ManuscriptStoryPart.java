@@ -573,6 +573,8 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
             UIUtils.internalServerError(loc, e);
         }
         toolsMenu = menuDefinition(MenuKind.TOOLS).build(cogs.getSubMenu(), loc, this, () -> null);
+        // an extension that is loaded, unloaded or updated while the book is open
+        menuRegistry.onChange(bar, this::refreshKeysAndMenu);
         return cogs;
     }
 
@@ -1699,12 +1701,21 @@ public class ManuscriptStoryPart implements ManuscriptDialogPart, StoryEditor {
         }
         if (keyBindings != null) {
             // the user may have changed the keys in the settings
-            loadKeyBindings();
-            toolsMenu.refresh(menuDefinition(MenuKind.TOOLS));
-            JavascriptLibrary.setShortcutKeys(UI.getCurrent().getPage(), keyBindings.toJson());
-            newTurnForm.setGenerateShortcut(keyBindings.get(MarginaliaShortcuts.STORY_GENERATE));
-            refreshActionTooltip();
+            refreshKeysAndMenu();
         }
+    }
+
+    /**
+     * Gives the settings menu the items there are now, and the page the keys of the user.
+     */
+    @PublicAPI(from = "1.14.1",
+            returns = @APIReturn(type = void.class))
+    private void refreshKeysAndMenu() {
+        loadKeyBindings();
+        toolsMenu.refresh(menuDefinition(MenuKind.TOOLS));
+        JavascriptLibrary.setShortcutKeys(UI.getCurrent().getPage(), keyBindings.toJson());
+        newTurnForm.setGenerateShortcut(keyBindings.get(MarginaliaShortcuts.STORY_GENERATE));
+        refreshActionTooltip();
     }
 
     @Extendable

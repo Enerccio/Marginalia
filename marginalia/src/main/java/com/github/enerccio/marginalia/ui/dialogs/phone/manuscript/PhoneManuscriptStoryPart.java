@@ -294,6 +294,8 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
         MenuItem cogs = bar.addItem(Solid.COGS.create());
         // the phone has no keyboard: no keys in the menus
         toolsMenu = menuRegistry.definition(MenuKind.TOOLS, true, null).build(cogs.getSubMenu(), loc, this, () -> null);
+        // an extension that is loaded, unloaded or updated while the book is open
+        menuRegistry.onChange(bar, () -> toolsMenu.refresh(menuRegistry.definition(MenuKind.TOOLS, true, null)));
         return cogs;
     }
 
@@ -1393,7 +1395,7 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
                 createMenuItems();
             }
             refreshSummaryMenuItems();
-            cardMenu.refresh();
+            cardMenu.refresh(menuRegistry.definition(MenuKind.CARD, true, null));
         }
 
         /**
@@ -1417,7 +1419,7 @@ public class PhoneManuscriptStoryPart implements PhoneManuscriptDialogPart, Stor
             if (textMenu == null) {
                 textMenu = menuRegistry.definition(MenuKind.TEXT, true, null).build(menu, loc, PhoneManuscriptStoryPart.this, () -> this);
             }
-            textMenu.refresh();
+            textMenu.refresh(menuRegistry.definition(MenuKind.TEXT, true, null));
         }
 
         @PublicAPI(from = "1.1.0",
