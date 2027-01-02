@@ -1,7 +1,7 @@
 ---
 label: Templating & macros
 order: 920
-verified: 76e577a65
+verified: 4e97d6fa7
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/templates
   - marginalia/src/main/java/com/github/enerccio/marginalia/Defaults.java

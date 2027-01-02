@@ -7,7 +7,7 @@ covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/templates/AnnotateTemplateData.java
   - marginalia/plugins/knowledge-tracker/src/main/java/com/github/enerccio/marginalia/extensions/knowledgetracker/facts/KnowledgeFactsBuilder.java
   - marginalia/plugins/knowledge-tracker/src/main/java/com/github/enerccio/marginalia/extensions/knowledgetracker/facts/KnowledgeFactsProvider.java
-verified: e0da0ccf9
+verified: 4e97d6fa7
 ---
 
 # Facts for the annotation

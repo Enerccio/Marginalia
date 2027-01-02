@@ -1,7 +1,7 @@
 ---
 label: Generation pipeline
 order: 930
-verified: d26db4e69
+verified: 4e97d6fa7
 covers:
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/generation
   - marginalia/src/main/java/com/github/enerccio/marginalia/domain/service/impl/StoryGenerationServiceImpl.java
