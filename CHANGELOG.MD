@@ -41,7 +41,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Reviewer**: a review and a thread have a prompt of their own instead of following the prompt the part was written from, whose instructions to
   write the story contradicted them. A profile has five templates (system prompt, summaries, story, review request, thread request) with the
   variables `{{part}}`, `{{story}}`, `{{summaries}}` and `{{lore}}`, and says whether lore (off by default) and summaries are sent. The reviewed part
-  is always sent whole. Prompts you wrote are kept as templates; the old way is **Use standard prompt info** in the advanced options.
+  is always sent whole. With the lore, the built-in requests let the made-up readers use it for theories but not as something they know. Prompts you wrote are kept as templates; the old way is **Use standard prompt info** in the advanced options.
 - **Character Tracker**: the characters can be picked in the **Turn Details** of the last part too, for **POV Character** and **Present
   Characters**. <kbd>Ctrl/Cmd</kbd>+click on a name adds it to the ones in the field and leaves the list open, for the POV character too.
 - **Several POV characters**: with more than one name in **POV Character**, separated by commas, the default **User Prompt** asks for a part that

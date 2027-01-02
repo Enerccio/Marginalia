@@ -58,7 +58,11 @@ class ReviewPromptTest {
         assertTrue(story.contains("<story>\nOne.\n\nTwo.\n\nThree.\n</story>"), story);
         // the text of the story is not a template and nothing in it is escaped
         assertTrue(story.contains("<part>\nShe opened the \"door\" & left {{char}}.\n</part>"), story);
-        assertEquals(ReviewerSetting.DEFAULT_REQUEST, payload.get(3).getContent());
+        // with the lore the request says how the made-up readers may use it
+        String request = payload.get(3).getContent();
+        assertTrue(request.startsWith("Simulate a reddit thread"), request);
+        assertTrue(request.contains("Use the notes to give their theories"), request);
+        assertFalse(request.contains("{{"), request);
     }
 
     @Test
@@ -68,6 +72,11 @@ class ReviewPromptTest {
         assertFalse(payload.get(0).getContent().contains("lore"));
         assertTrue(payload.get(0).getContent().endsWith("nothing else."));
         assertTrue(payload.get(1).getContent().startsWith("# The part under review"));
+        assertTrue(payload.get(2).getContent().endsWith("the part in the post."), payload.get(2).getContent());
+
+        ReviewPrompt.Request thread = new ReviewPrompt.Request(ReviewerSetting.DEFAULT_THREAD, "", 0);
+        assertTrue(ReviewPrompt.request(templates, thread, data("", "")).strip().endsWith("at least 1 pun."));
+        assertTrue(ReviewPrompt.request(templates, thread, data("Elves.", "")).contains("Use the notes to give their theories"));
     }
 
     @Test

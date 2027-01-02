@@ -126,7 +126,8 @@ Keep the role of the reviewer and its rules in the system prompt, and what you w
 part then share everything but the last message.
 
 The built-in review request simulates a discussion on a story forum: a made-up thread with thirty comments from different
-readers, positive and negative. Other ideas:
+readers, positive and negative. When the lore is sent, the built-in requests also say how the made-up readers may use it: for their
+theories and guesses, but never as something they know. Say the same in a request of your own, inside `{{#if lore}}…{{/if}}`. Other ideas:
 
 - *List continuity errors in the part under review compared to the earlier story. Quote the passages.*
 - *As a line editor, point out clichés, repetitions and weak verbs in the part under review, with suggestions.*

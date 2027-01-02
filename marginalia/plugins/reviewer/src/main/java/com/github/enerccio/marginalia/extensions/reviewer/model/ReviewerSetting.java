@@ -56,17 +56,25 @@ public class ReviewerSetting {
             {{part}}
             </part>""";
 
+    /** What the built-in requests say about the lore: the simulated readers have not read it. In the last message, where a model minds it most. */
+    private static final String LORE_IN_COMMENTS = """
+            {{#if lore}}
+
+            The users have read only the story, not the notes about the background of its world. Use the notes to give their theories and \
+            guesses something to go on, some close to the truth and some far off. But no comment refers to the notes, quotes them or tells \
+            what stands only in them as something known.{{/if}}""";
+
     public static final String DEFAULT_REQUEST = """
             Simulate a reddit thread about this story. Its author has posted the part under review to a fitting subreddit as a work in \
             progress and asks for reviews. Make up the subreddit and the title from the content, then write at least 30 comments of \
             various users who review the part. Include both positive and negative feedback, at least 1 troll and at least 1 pun. \
             Users also reply to each other, so that the comments form threads. Do not repeat the text of \
-            the part in the post.""";
+            the part in the post.""" + LORE_IN_COMMENTS;
 
     public static final String DEFAULT_THREAD = """
             Simulate a reddit thread about this story. Its author has posted the part under review to a fitting subreddit as a work in \
             progress and asks for reviews. Make up the subreddit and the title from the content, then write the comments of various \
-            users who review the part. Include both positive and negative feedback, at least 1 troll and at least 1 pun.""";
+            users who review the part. Include both positive and negative feedback, at least 1 troll and at least 1 pun.""" + LORE_IN_COMMENTS;
 
     // stable id of the profile, books refer to it (the name can be changed); settings saved before it was added get one on load
     private String uuid = UUID.randomUUID().toString();
