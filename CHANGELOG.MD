@@ -57,6 +57,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **A page that was open for a long time froze until a refresh.** The browser is not told when its connection for updates dies (the computer slept,
+  the network changed, an idle connection was dropped); a generation started then left the book window disabled. The page now notices it and connects
+  again by itself.
 - **Reviewer**: **Generate** in the advanced options writes a new review also when the part has one already.
 - **Converter**: the prompt of the wand names the last message of the range (`{{lastMessage}}` was empty).
 - **Automatic annotation**: a note you write with **Give to the model with the part** while the model still annotates is redrafted also when
