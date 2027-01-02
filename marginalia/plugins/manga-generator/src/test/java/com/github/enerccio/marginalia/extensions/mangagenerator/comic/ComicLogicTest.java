@@ -268,4 +268,61 @@ class ComicLogicTest {
         BubbleSize japanese = BubbleSize.of(new PanelText(TextKind.SPEECH, "", "\u608A\u3044\u8A00\u8449\u3067\u3059\u304B\uFF1F\u608A\u3044\u8A00\u8449\u3067\u3059\u304B\uFF1F"), false, 0.78);
         assertTrue(japanese.halfWidth() < 270 && japanese.halfHeight() > 60, japanese.toString());
     }
+
+    @Test
+    void theOutfitThatIsMovedToTheTopIsTheUsualOne() {
+        ComicCharacter ann = new ComicCharacter();
+        ComicOutfit coat = ann.usual();
+        coat.sheet = "coat";
+        ComicOutfit school = new ComicOutfit();
+        school.name = "school";
+        ComicOutfit night = new ComicOutfit();
+        night.name = "Outfit 2";
+        night.sheet = "night";
+        ann.outfits.addAll(List.of(school, night));
+
+        assertFalse(ann.move(coat.id, -1, "Outfit"));
+        assertFalse(ann.move(night.id, 1, "Outfit"));
+        assertFalse(ann.move("unknown", 1, "Outfit"));
+        assertEquals("", coat.name);
+
+        // the others keep their place, and the usual one its name, until it is moved itself
+        assertTrue(ann.move(night.id, -1, "Outfit"));
+        assertEquals(List.of(coat, night, school), ann.outfits);
+        assertEquals("", coat.name);
+        assertEquals("coat", ann.anySheet());
+
+        assertTrue(ann.move(night.id, -1, "Outfit"));
+        assertSame(night, ann.usual());
+        assertEquals("Outfit 3", coat.name);
+        assertEquals("night", ann.anySheet());
+    }
+
+    @Test
+    void thePanelsKeepWhatIsWornWhenAnotherOutfitBecomesTheUsualOne() {
+        ComicData data = new ComicData();
+        ComicCharacter ann = new ComicCharacter();
+        ComicOutfit coat = ann.usual();
+        ComicOutfit school = new ComicOutfit();
+        school.name = "school";
+        ComicOutfit night = new ComicOutfit();
+        night.name = "night";
+        ann.outfits.addAll(List.of(school, night));
+        data.characters.add(ann);
+        ComicPanel inTheCoat = new ComicPanel();
+        ComicPanel atNight = new ComicPanel();
+        atNight.outfits.put(ann.id, night.id);
+        ComicPage page = new ComicPage();
+        page.panels.addAll(List.of(inTheCoat, atNight));
+        data.pages.add(page);
+
+        data.moveOutfit(ann.id, night.id, -1, "Outfit");
+        assertTrue(inTheCoat.outfits.isEmpty());
+        data.moveOutfit(ann.id, coat.id, 1, "Outfit");
+
+        assertSame(night, ann.usual());
+        assertSame(coat, inTheCoat.outfitOf(ann));
+        assertSame(night, atNight.outfitOf(ann));
+        assertSame(night, new ComicPanel().outfitOf(ann));
+    }
 }

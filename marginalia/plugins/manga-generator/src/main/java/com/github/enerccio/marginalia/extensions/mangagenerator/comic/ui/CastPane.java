@@ -201,7 +201,16 @@ class CastPane extends VerticalLayout {
             // the panels offer the characters with something on the back
             window.refresh();
         });
-        VerticalLayout right = new VerticalLayout(name, clothes, onTheBack);
+        HorizontalLayout title = new HorizontalLayout(name);
+        title.setAlignItems(FlexComponent.Alignment.BASELINE);
+        if (character.outfits.size() > 1) {
+            Button up = ComicDialog.icon(Solid.ARROW_UP, MOVE_THE_OUTFIT_UP, () -> move(character.id, id, -1));
+            up.setEnabled(!usual);
+            Button down = ComicDialog.icon(Solid.ARROW_DOWN, MOVE_THE_OUTFIT_DOWN, () -> move(character.id, id, 1));
+            down.setEnabled(outfit != character.outfits.getLast());
+            title.add(up, down);
+        }
+        VerticalLayout right = new VerticalLayout(title, clothes, onTheBack);
         if (!usual) {
             Button remove = new Button(T.localized(DELETE_THE_OUTFIT), Solid.TRASH.create(), e -> ConfirmDialog.show(T.localized(DELETE_THE_OUTFIT_QUESTION), () -> {
                 window.change(data -> data.characters.forEach(each -> each.outfits.removeIf(one -> one.id.equals(id))));
@@ -245,6 +254,12 @@ class CastPane extends VerticalLayout {
             return;
         }
         window.start((runner, _) -> runner.drawBacks(List.of(id)), false);
+    }
+
+    private void move(String character, String outfit, int by) {
+        window.change(data -> data.moveOutfit(character, outfit, by, T.localized(OUTFIT)));
+        // the panels show the outfits in their order
+        window.refresh();
     }
 
     private void editOutfit(String id, Consumer<ComicOutfit> edit) {

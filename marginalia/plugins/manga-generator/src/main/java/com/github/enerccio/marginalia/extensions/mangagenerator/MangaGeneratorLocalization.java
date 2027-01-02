@@ -293,6 +293,8 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String SEEN_FROM_BEHIND = "Seen from behind";
     public static final String SEEN_FROM_BEHIND_HELP = "They are drawn after their back views";
     public static final String USUAL_OUTFIT = "Usual";
+    public static final String MOVE_THE_OUTFIT_UP = "Move the outfit up. The first one is the usual one, and the sheets of the others are drawn after it";
+    public static final String MOVE_THE_OUTFIT_DOWN = "Move the outfit down";
     public static final String OUTFIT_EXAMPLE = "For example: evening dress";
     public static final String CLOTHES = "Clothes";
     public static final String CLOTHES_HELP = "What the character wears, in English, with the colours; also anything else that is different only in this outfit";
@@ -2480,6 +2482,22 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(USUAL_OUTFIT, "Üblich");
         ko(USUAL_OUTFIT, "평소");
         it(USUAL_OUTFIT, "Abituale");
+
+        ja(MOVE_THE_OUTFIT_UP, "衣装を上へ移動。一番上がいつもの衣装で、ほかの衣装の設定画はそれをもとに描かれます");
+        zh(MOVE_THE_OUTFIT_UP, "上移服装。第一套是日常服装，其他服装的设定图以它为准绘制");
+        fr(MOVE_THE_OUTFIT_UP, "Monter la tenue. La première est l’habituelle, et les planches des autres sont dessinées d’après elle");
+        es(MOVE_THE_OUTFIT_UP, "Subir el atuendo. El primero es el habitual, y las hojas de los demás se dibujan a partir de él");
+        de(MOVE_THE_OUTFIT_UP, "Das Outfit nach oben schieben. Das erste ist das übliche, und die Bögen der anderen werden nach ihm gezeichnet");
+        ko(MOVE_THE_OUTFIT_UP, "의상을 위로 이동합니다. 첫 번째가 평소 의상이며, 다른 의상의 설정화는 그것을 바탕으로 그립니다");
+        it(MOVE_THE_OUTFIT_UP, "Sposta l’abbigliamento in su. Il primo è quello abituale, e le schede degli altri sono disegnate a partire da esso");
+
+        ja(MOVE_THE_OUTFIT_DOWN, "衣装を下へ移動");
+        zh(MOVE_THE_OUTFIT_DOWN, "下移服装");
+        fr(MOVE_THE_OUTFIT_DOWN, "Descendre la tenue");
+        es(MOVE_THE_OUTFIT_DOWN, "Bajar el atuendo");
+        de(MOVE_THE_OUTFIT_DOWN, "Das Outfit nach unten schieben");
+        ko(MOVE_THE_OUTFIT_DOWN, "의상을 아래로 이동");
+        it(MOVE_THE_OUTFIT_DOWN, "Sposta l’abbigliamento in giù");
 
         ja(OUTFIT_EXAMPLE, "例: イブニングドレス");
         zh(OUTFIT_EXAMPLE, "例如：晚礼服");

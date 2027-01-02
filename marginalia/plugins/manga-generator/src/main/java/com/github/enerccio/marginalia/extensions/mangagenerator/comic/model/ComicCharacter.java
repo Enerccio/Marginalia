@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 /** A character of the drawn pages, kept with the book: the same description and the sheet of the outfit go into every panel. */
 public class ComicCharacter {
@@ -25,6 +26,32 @@ public class ComicCharacter {
             outfits.add(new ComicOutfit());
         }
         return outfits.getFirst();
+    }
+
+    /**
+     * Moves the outfit up (-1) or down (1). The first is the usual one: worn when nothing else is said, and the sheets of the others are
+     * drawn after its sheet.
+     *
+     * @param name a name for the outfit that is the usual one no longer and has none (without one it is "usual" for the models), with a
+     *             number behind it
+     * @return whether it was moved
+     */
+    public boolean move(String outfitId, int by, String name) {
+        int from = IntStream.range(0, outfits.size()).filter(i -> outfits.get(i).id.equals(outfitId)).findFirst().orElse(-1);
+        int to = from + by;
+        if (from < 0 || to < 0 || to >= outfits.size() || by == 0) {
+            return false;
+        }
+        ComicOutfit usual = usual();
+        outfits.add(to, outfits.remove(from));
+        if (usual() != usual && usual.name.isBlank()) {
+            int number = 2;
+            while (outfit(name + " " + number) != null) {
+                number++;
+            }
+            usual.name = name + " " + number;
+        }
+        return true;
     }
 
     /** The outfit of that name, or the only one whose name has these words; null when there is none. */

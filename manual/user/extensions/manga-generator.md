@@ -221,6 +221,8 @@ The tab **Characters and look** belongs to the book: all its mangas and pages us
 - **Outfits**: what a character wears, with the colours, and a sheet for each. Every character has a usual one; **Add an outfit** for a uniform, an
   evening dress or a costume, also for a haircut or an injury that lasts. Give it a clear name: the planning model chooses the outfit of every panel by
   it, and keeps it until the script changes it, also on the next page. You can choose another one for a panel on the tab **Panels**.
+  The arrows change the order. The first outfit is the usual one: it is worn when the script says nothing else, and the sheets of the others are
+  drawn after its sheet, so put one there that shows the face, the hair and the build well, without a hood or a heavy coat. The panels that are there keep their outfits.
 - **Draw the sheet** draws the first sheet of a character from the look and the clothes; do it again until you like it, or upload a picture of your
   own. The sheets of the other outfits are drawn after it by the image model of the panels, so the face stays the same. When you draw the usual
   one again, draw the others again too. An outfit without a sheet looks different in every panel, so you are asked before such a page is drawn.

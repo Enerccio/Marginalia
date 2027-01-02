@@ -50,6 +50,19 @@ public class ComicData {
         return similar.size() == 1 ? similar.getFirst() : null;
     }
 
+    /**
+     * Moves an outfit of the character, see {@link ComicCharacter#move}. A panel that names no outfit shows the usual one; when another one
+     * becomes the usual one, the panels that are there keep what is worn in them.
+     */
+    public void moveOutfit(String characterId, String outfitId, int by, String name) {
+        characters.stream().filter(character -> character.id.equals(characterId)).forEach(character -> {
+            ComicOutfit usual = character.usual();
+            if (character.move(outfitId, by, name) && character.usual() != usual) {
+                pages.stream().flatMap(page -> page.panels.stream()).forEach(panel -> panel.outfits.putIfAbsent(characterId, usual.id));
+            }
+        });
+    }
+
     public ComicPlace place(String name) {
         return name == null || name.isBlank() ? null : places.stream().filter(place -> place.name.equalsIgnoreCase(name.strip())).findFirst().orElse(null);
     }
