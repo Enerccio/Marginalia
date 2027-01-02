@@ -110,10 +110,11 @@ public final class ComicPrompts {
             - "first": the order of the first picture. Copy the order of the panel without the people who come later: the camera, the framing, the place, and what {{first}} do, where they look and what their hands do. Do not mention the others, not even that they are missing: the image model draws whoever is named. When somebody looks at one of them, say to which side of the picture they look instead. The later people are drawn into the places that are still empty, so say that the ground or the seat they need is there and reaches far enough: "a broad jetty that is empty on the left", "a long bench whose right third is empty".
             - "others": for each of the others one entry with the name and an order of one to three sentences that begins with the name in square brackets: the posture, from which side the person is seen, the face, where they look, and what each hand does. Write about this person alone, as if nobody else were in the picture: a stick figure shows the place, so do not say beside whom they stand, and instead of the person they look at say the side: "looks to the right". Name another person only when the two touch or overlap: say then who is in front, and what changes for the other, for example an arm that is touched. Say nothing about the rest of the picture.""";
 
-    private static final String CAST = """
+    /** The missing characters and outfits; the background comes with its own heading, or not at all. */
+    public static final String CAST = """
             Below is the script of a comic. List the characters that are drawn in it and are missing in this list: {{known}}.
             For each write how they always look, in English, as one description for an artist: age, build and height, hair with its colour and cut, eyes, glasses or accessories, without clothes. Only what can be seen, nothing about character or story, and without the name. Take it from the background and the script; what they do not say, choose so that it fits and tells the characters apart. Use the names as the script writes them. Only people who matter: no crowds.
-            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and shoes and their colours, and another one for everything else they wear in the script, also what they put on over their clothes, for example a raincoat, a uniform, a night dress or a costume: write all that can be seen of it then. Go through the script panel by panel for this. Something that is only taken off, or gets dirty, is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
+            Then write what they wear, as outfits: the usual one, named "usual", with its clothes and shoes and their colours, and another one for everything else they wear in the script, also what they put on over their clothes, for example a raincoat, a uniform, a night dress or a costume: write all that can be seen of it then. Go through the script panel by panel for this. Often nobody says what they wear: when a scene needs other clothes than the usual ones, for example for sleeping, swimming, sport, a feast, a uniformed job or the cold, choose fitting ones yourself and name the outfit after its use. Scenes that do not need it keep the usual outfit, and one outfit is enough for scenes of the same kind. Something that is only taken off, or gets dirty, is no outfit. A character of the list who wears an outfit there that the list does not have: write them again with only the new outfits.{{lore}}
 
             THE SCRIPT:
             {{script}}""";
@@ -202,10 +203,12 @@ public final class ComicPrompts {
         return characters.stream().map(character -> "[" + character.name.strip() + "]").collect(Collectors.joining(between));
     }
 
-    public static String cast(ComicData data, String script, String lore) {
+    /** @param prompt a prompt without a place for the script gets it at its end */
+    public static String cast(String prompt, ComicData data, String script, String lore) {
         String known = data.characters.stream().filter(ComicCharacter::isUsable).map(character -> character.name.strip() + " (outfits: "
                 + character.outfits.stream().map(ComicOutfit::modelName).collect(Collectors.joining(", ")) + ")").collect(Collectors.joining(", "));
-        return fill(CAST, "known", known.isEmpty() ? "it is empty" : known, "lore", lore.isBlank() ? "" : "\n\nTHE BACKGROUND:\n" + lore.strip(), "script", script.strip());
+        String whole = prompt.contains("{{script}}") ? prompt : prompt.strip() + "\n\nTHE SCRIPT:\n{{script}}";
+        return fill(whole, "known", known.isEmpty() ? "it is empty" : known, "lore", lore.isBlank() ? "" : "\n\nTHE BACKGROUND:\n" + lore.strip(), "script", script.strip());
     }
 
     /** The sheet of another outfit, drawn after a sheet the character has: from the text alone it would be another face. */

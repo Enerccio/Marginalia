@@ -40,6 +40,7 @@ public class ComicSettings {
 
     /** Null for the built-in ones. */
     public String style;
+    public String castPrompt;
     public String sheetPrompt;
     public String planPrompt;
     public String checkPrompt;

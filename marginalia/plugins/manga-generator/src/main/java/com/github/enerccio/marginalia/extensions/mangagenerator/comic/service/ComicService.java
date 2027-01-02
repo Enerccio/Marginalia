@@ -206,9 +206,10 @@ public class ComicService {
         ComicStore store = store(book);
         InferenceService service = inferenceServices.forAIOrThrow(ai);
         int limit = TokenLimits.promptTokens(ai, protocol);
-        String bare = ComicPrompts.cast(store.load(), script, "");
+        String template = StringUtils.defaultIfBlank(settings.castPrompt, ComicPrompts.CAST);
+        String bare = ComicPrompts.cast(template, store.load(), script, "");
         long room = limit <= 0 ? Long.MAX_VALUE : Math.max(0, limit - service.countTokensApprox(bare));
-        String prompt = ComicPrompts.cast(store.load(), script, mangas.lore(book, ai, script, room));
+        String prompt = ComicPrompts.cast(template, store.load(), script, mangas.lore(book, ai, script, room));
         ComicAnswers.Cast cast = ask(ai, protocol, "comic-cast", prompt, List.of(), ComicAnswers.Cast.class, stop);
         int[] added = new int[1];
         store.update(data -> {

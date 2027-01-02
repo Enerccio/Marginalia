@@ -150,7 +150,7 @@ into view. To get the scripts and the tags, run *Scripts only* first and *Tags o
 | Stick figures where they are needed | The planning model places the characters where words are not enough; see [Poses](#poses). |
 | Sizes | The pictures of a panel over the whole page, of one over half of it, and of a sheet. |
 | Drawing style | Put behind every order. A book can have its own style, on the tab *Characters and look*. |
-| Prompts | The sheets, the planning and the check. A prompt left empty, or unchanged, is the built-in one. |
+| Prompts | Find characters, the sheets, the planning and the check. The prompt of Find characters has `{%{{{known}}}%}` for the characters and outfits that are there, `{%{{{lore}}}%}` for the background and `{%{{{script}}}%}` for the scripts. A prompt left empty, or unchanged, is the built-in one. |
 
 ### Image models
 
@@ -213,7 +213,9 @@ strength; [Choosing a LoRA](image-generator.md#choosing-a-lora) tells how to wri
 
 The tab **Characters and look** belongs to the book: all its mangas and pages use the same characters, sheets and places.
 
-- **Find characters** has the planning model list the characters and outfits of the scripts that are missing, described from the scripts and the lore.
+- **Find characters** has the planning model list the characters and outfits of the scripts that are missing, described from the scripts and the lore. When a scene needs
+  other clothes and nobody says which, as at a lake, at night or at a ball, the model chooses fitting ones; change them before you draw the sheets. Your own rules, for
+  example *always say the colour of the eyes* or *no outfits for the night*, go into its prompt in the **Drawing settings**.
   You can also add one by hand. The **look** is English and goes into every panel word for word, so write what is always true: age, build,
   hair, eyes, accessories.
 - **Outfits**: what a character wears, with the colours, and a sheet for each. Every character has a usual one; **Add an outfit** for a uniform, an

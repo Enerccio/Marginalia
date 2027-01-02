@@ -269,6 +269,8 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
     public static final String SHEET_PROMPT = "Prompt of the sheets";
     public static final String PLAN_PROMPT = "Prompt of the planning";
     public static final String CHECK_PROMPT = "Prompt of the check";
+    public static final String CAST_PROMPT = "Prompt of Find characters";
+    public static final String CAST_PROMPT_HELP = "{{known}}: the characters and outfits that are there, {{lore}}: the background, {{script}}: the scripts. Empty or unchanged: the built-in prompt.";
     public static final String IS_NOT_IN_THE_PICTURE = "%s is not in the picture.";
     public static final String IS_IN_THE_PICTURE_TWICE = "%s is in the picture more than once.";
     public static final String SHEET_LORA = "LoRA of the sheets";
@@ -2286,6 +2288,22 @@ public class MangaGeneratorLocalization extends PluginLocalizationBundle {
         de(CHECK_PROMPT, "Prompt der Prüfung");
         ko(CHECK_PROMPT, "확인 프롬프트");
         it(CHECK_PROMPT, "Prompt del controllo");
+
+        ja(CAST_PROMPT, "キャラクターを探すプロンプト");
+        zh(CAST_PROMPT, "查找角色的提示词");
+        fr(CAST_PROMPT, "Prompt de la recherche des personnages");
+        es(CAST_PROMPT, "Prompt de la búsqueda de personajes");
+        de(CAST_PROMPT, "Prompt für „Figuren finden“");
+        ko(CAST_PROMPT, "캐릭터 찾기 프롬프트");
+        it(CAST_PROMPT, "Prompt della ricerca dei personaggi");
+
+        ja(CAST_PROMPT_HELP, "{{known}}: 既にあるキャラクターと服装、{{lore}}: 設定資料、{{script}}: スクリプト。空欄または変更なし: 組み込みのプロンプト。");
+        zh(CAST_PROMPT_HELP, "{{known}}：已有的角色和服装，{{lore}}：背景设定，{{script}}：脚本。留空或未更改：使用内置提示词。");
+        fr(CAST_PROMPT_HELP, "{{known}} : les personnages et tenues déjà présents, {{lore}} : le contexte, {{script}} : les scripts. Vide ou inchangé : le prompt intégré.");
+        es(CAST_PROMPT_HELP, "{{known}}: los personajes y atuendos que ya están, {{lore}}: el trasfondo, {{script}}: los guiones. Vacío o sin cambios: el prompt integrado.");
+        de(CAST_PROMPT_HELP, "{{known}}: die vorhandenen Figuren und Outfits, {{lore}}: der Hintergrund, {{script}}: die Skripte. Leer oder unverändert: der eingebaute Prompt.");
+        ko(CAST_PROMPT_HELP, "{{known}}: 이미 있는 캐릭터와 의상, {{lore}}: 배경 설정, {{script}}: 스크립트. 비워 두거나 바꾸지 않으면 기본 프롬프트를 씁니다.");
+        it(CAST_PROMPT_HELP, "{{known}}: i personaggi e gli abiti già presenti, {{lore}}: lo sfondo, {{script}}: i copioni. Vuoto o invariato: il prompt integrato.");
 
         ja(IS_NOT_IN_THE_PICTURE, "%sが絵の中にいません。");
         zh(IS_NOT_IN_THE_PICTURE, "%s不在画面中。");

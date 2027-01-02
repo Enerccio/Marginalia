@@ -76,6 +76,7 @@ class ComicSettingsDialog extends Dialog {
         IntegerField[] numbers = {wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds};
 
         TextArea style = area(PANEL_STYLE, EMPTY_OR_UNCHANGED_THE_BUILT, settings.style, ComicPrompts.STYLE);
+        TextArea cast = area(CAST_PROMPT, CAST_PROMPT_HELP, settings.castPrompt, ComicPrompts.CAST);
         TextArea sheet = area(SHEET_PROMPT, EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT, settings.sheetPrompt, ComicPrompts.SHEET);
         TextArea plan = area(PLAN_PROMPT, EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT, settings.planPrompt, ComicPrompts.PLAN);
         TextArea checkPrompt = area(CHECK_PROMPT, EMPTY_OR_UNCHANGED_THE_BUILT_IN_PROMPT, settings.checkPrompt, ComicPrompts.CHECK);
@@ -84,7 +85,7 @@ class ComicSettingsDialog extends Dialog {
         Span checkHelp = hint(CHECKING_MODEL_HELP);
         VerticalLayout content = new VerticalLayout(new H4(T.localized(PLANNING_MODEL)), planHelp, planner, poses, new H4(T.localized(CHECKING_MODEL)), checkHelp, checker, check,
                 row(rounds, strict), new H4(T.localized(DRAWING)), row(sheets, sheetLora.file, sheetLora.strength),
-                row(panels, panelLora.file, panelLora.strength), row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), style, sheet, plan,
+                row(panels, panelLora.file, panelLora.strength), row(wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight), style, cast, sheet, plan,
                 checkPrompt);
         content.setPadding(false);
         add(content);
@@ -122,6 +123,7 @@ class ComicSettingsDialog extends Dialog {
                 changed.sheetWidth = sheetWidth.getValue();
                 changed.sheetHeight = sheetHeight.getValue();
                 changed.style = own(style, ComicPrompts.STYLE);
+                changed.castPrompt = own(cast, ComicPrompts.CAST);
                 changed.sheetPrompt = own(sheet, ComicPrompts.SHEET);
                 changed.planPrompt = own(plan, ComicPrompts.PLAN);
                 changed.checkPrompt = own(checkPrompt, ComicPrompts.CHECK);
@@ -134,7 +136,7 @@ class ComicSettingsDialog extends Dialog {
         });
         save.setThemeName("primary");
         getFooter().add(new Button(T.localized(CANCEL), e -> close()), save);
-        DialogShortcuts.submitWith(save, sheetLora.strength, panelLora.strength, wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds, style, sheet, plan, checkPrompt);
+        DialogShortcuts.submitWith(save, sheetLora.strength, panelLora.strength, wideWidth, wideHeight, halfWidth, halfHeight, sheetWidth, sheetHeight, rounds, style, cast, sheet, plan, checkPrompt);
     }
 
     private static Select<ImageBridge.Backend> backends(String label, String help, List<ImageBridge.Backend> backends, String chosen) {
